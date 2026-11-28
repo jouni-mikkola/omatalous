@@ -170,6 +170,7 @@ async function pullConnector(s: Services, repo: FinanceRepo, connector: Connecto
     const attemptsBefore = tally.attempts;
     const failuresBefore = tally.failures;
     const own = accounts.filter((a) => a.connectionId === conn.id && a.externalId);
+    if (only && !own.length) continue; // none of its accounts is in this run: nothing of it is fetched or stamped
     for (const account of own) {
       if (atLimit.has(accountKey(account))) {
         skipped++;

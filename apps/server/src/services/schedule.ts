@@ -86,7 +86,7 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
   try {
     if (due && (await s.settings.claim("sync_slot", `${today} ${hour}`))) {
       synced = await syncEveryone(s, "schedule");
-      // a run in which every fetch was refused as already going has done nothing: the hour's slot stays free
+      // a run in which every fetch was refused as already going has done nothing: the hour's slot is released (only a restart within the same hour makes use of it; the catch-up covers the member otherwise)
       const ran = Object.values(synced);
       if (ran.length && ran.every((r) => r.status === "skipped")) await s.settings.delete("sync_slot");
     } else {
