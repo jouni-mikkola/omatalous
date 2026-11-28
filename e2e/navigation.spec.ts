@@ -95,10 +95,12 @@ for (const width of [390, 1440]) {
     await expect(page.locator('nav.nav [aria-current="page"]')).toHaveCount(0);
     await expect(review(page)).toHaveAttribute("aria-current", "page");
     // on its own page the count is the queue's; on the others it is the count the header asked for
-    const queue = ((await (await context.request.get("/api/review")).json()) as { items: { small?: true }[] }).items.filter((i) => !i.small).length;
+    // the mark leaves the small questions out; the place line on the page counts them all
+    const items = ((await (await context.request.get("/api/review")).json()) as { items: { small?: true }[] }).items;
+    const queue = items.filter((i) => !i.small).length;
     expect(queue, "the demo household has open questions").toBeGreaterThan(0);
     await expect(review(page).locator(".nav-count")).toHaveText(new RegExp(`^${queue}(\\D|$)`));
-    await expect(page.locator(".review-item").getByRole("heading", { level: 2 })).toContainText(`/ ${queue}`);
+    await expect(page.locator(".review-item").getByRole("heading", { level: 2 })).toContainText(`/ ${items.length}`);
     for (const [n, address] of ADDRESSES.entries()) {
       await expect(tabs(page).nth(n)).toBeVisible();
       await tabs(page).nth(n).click();
