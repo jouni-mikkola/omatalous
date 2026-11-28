@@ -75,6 +75,8 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.trial_enough": "In the trial the money lasts to payday",
   "home.trial_short": "In the trial the money does not last to payday",
   "home.trial_bill": "Bill {payee}, {sum}",
+  "home.trial_pick": "Pick a bill",
+  "home.trial_option": "{payee}, {sum}, {date}",
   "home.trial_earlier": "Earlier",
   "home.trial_later": "Later",
   "home.trial_after": "After payday",

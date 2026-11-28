@@ -50,7 +50,15 @@ export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint;
   const trial = tryOut?.trial ?? null;
   const picked = tryOut ? shownBill(tryOut.levers, tryOut.choice) : null;
   // a pick replaces the move: the bill comes back to its own day until a day is chosen for it
-  const pick = tryOut && { marks: realSteps(low.steps, trial?.steps ?? low.steps, tryOut.choice, tryOut.levers), picked: picked?.step ?? null, onPick: (step: number) => step !== tryOut.choice.bill && tryOut.onChoice({ ...tryOut.choice, bill: step, to: null }) };
+  const pick = tryOut
+    ? {
+        marks: realSteps(low.steps, trial?.steps ?? low.steps, tryOut.choice, tryOut.levers),
+        picked: picked?.step ?? null,
+        onPick: (step: number) => {
+          if (step !== tryOut.choice.bill) tryOut.onChoice({ ...tryOut.choice, bill: step, to: null });
+        },
+      }
+    : undefined;
   const rows = trial ? [] : rowsOf(low);
   const columns: Column<DayRow>[] = [
     { key: "day", label: t("home.days_col_day"), kind: "text", rowHead: true, cell: (r) => dayMonth(r.date) },

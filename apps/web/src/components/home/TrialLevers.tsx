@@ -33,9 +33,24 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
       <span id={`${id}-g`} className="field-label">
         {t("home.trial_group")}
       </span>
+      {levers.bills.length > 0 && (
+        <div className="home-trial-move">
+          <select
+            value={bill?.step ?? ""}
+            aria-label={t("home.trial_pick")}
+            onChange={(e) => onChoice({ ...choice, bill: Number(e.target.value), to: null })}
+          >
+            {!bill && <option value="">{t("home.trial_pick")}</option>}
+            {levers.bills.map((b) => (
+              <option key={b.step} value={b.step}>
+                {t("home.trial_option", { payee: b.payee, sum: answerMoney(b.cents), date: dayMonth(b.date) })}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {bill && day && (
         <div className="home-trial-move" role="group" aria-label={t("home.trial_bill", { payee: bill.payee, sum: answerMoney(bill.cents) })}>
-          <span>{t("home.trial_bill", { payee: bill.payee, sum: answerMoney(bill.cents) })}</span>
           <Button disabled={day <= bill.date} onClick={() => moveTo(day === after ? lastDay : addDays(day, -1))}>
             {t("home.trial_earlier")}
           </Button>

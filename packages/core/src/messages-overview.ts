@@ -78,6 +78,8 @@ export const FI_OVERVIEW = {
   "home.trial_enough": "Kokeilussa raha riittää palkkapäivään",
   "home.trial_short": "Kokeilussa raha ei riitä palkkapäivään",
   "home.trial_bill": "Lasku {payee}, {sum}",
+  "home.trial_pick": "Valitse lasku",
+  "home.trial_option": "{payee}, {sum}, {date}",
   "home.trial_earlier": "Aiemmin",
   "home.trial_later": "Myöhemmin",
   "home.trial_after": "Palkkapäivän jälkeen",

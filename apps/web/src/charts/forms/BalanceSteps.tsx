@@ -41,6 +41,8 @@ const BILL_DOT = 5;
 const BREAK_DOT = 8;
 /** The radius of the button over a dot: 44 px across. */
 const BILL_PICK = 22;
+/** Under this radius a button is too small to hit (24 px across). */
+const BILL_PICK_MIN = 12;
 
 interface Box {
   x0: number;
@@ -142,6 +144,8 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
     const w = lowText.length * LABEL_CHAR_W;
     taken.push({ x0: at.anchor === "start" ? at.x : at.anchor === "end" ? at.x - w : at.x - w / 2, x1: at.anchor === "start" ? at.x + w : at.anchor === "end" ? at.x : at.x + w / 2, y0: at.y - BILL_H / 2, y1: at.y + BILL_H / 2 });
   }
+  // the button over a dot is as wide as the room to the dots beside it lets it be, so no two buttons overlap; a dot too close to another has none and is picked in the list under the picture
+  const reach = (b: (typeof bills)[number]) => Math.min(BILL_PICK, ...bills.filter((o) => o !== b && o.mark !== null).map((o) => Math.max(Math.abs(o.px - b.px), Math.abs(o.py - b.py)) / 2 - 0.5));
   const billLabels = [...bills]
     .sort((a, b) => a.s.cents - b.s.cents)
     .slice(0, narrow ? NAMED_STEPS : bills.length)
@@ -225,7 +229,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
           <ReadoutLayer xs={days.map((d) => x.x(d))} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} focusAt={Math.max(0, days.indexOf(low.date))} label={t("home.days_readout")} />
           {pick &&
             bills.flatMap((b) =>
-              b.mark === null
+              b.mark === null || reach(b) < BILL_PICK_MIN
                 ? []
                 : [
                     <circle
@@ -233,7 +237,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
                       className={b.mark === pick.picked ? "bs-pick bs-picked" : "bs-pick"}
                       cx={b.px}
                       cy={b.py}
-                      r={BILL_PICK}
+                      r={reach(b)}
                       role="button"
                       tabIndex={0}
                       aria-pressed={b.mark === pick.picked}
