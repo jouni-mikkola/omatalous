@@ -149,7 +149,7 @@ export const FI_BILLS = {
   "start.connect": "Yhdistä pankki",
   "start.loading": "Ladataan…",
   "start.demo": "Lataa esimerkkitiedot",
-  "start.linked": "Pankki on yhdistetty. Haemme tapahtumia, ja sivut täyttyvät, kun haku on valmis.",
+  "start.linked": "Pankki on yhdistetty. Sivut täyttyvät, kun haku on valmis.",
   "start.fetch_failed_title": "Haku ei onnistunut",
   "start.fetch_failed": "Ensimmäinen haku ei onnistunut. Tapahtumia ei saatu pankista.",
   "start.fetch_failed_open": "Avaa Pankit ja tilit",

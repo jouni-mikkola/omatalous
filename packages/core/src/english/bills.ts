@@ -147,7 +147,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "start.connect": "Connect a bank",
   "start.loading": "Loading…",
   "start.demo": "Load the example data",
-  "start.linked": "The bank is connected. Transactions are being fetched, and the pages fill in when the fetch is done.",
+  "start.linked": "The bank is connected. The pages fill in when the fetch is done.",
   "start.fetch_failed_title": "The fetch failed",
   "start.fetch_failed": "The first fetch failed. No transactions came from the bank.",
   "start.fetch_failed_open": "Open Banks and accounts",

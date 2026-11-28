@@ -23,7 +23,7 @@ test("a bank CSV file is read in the browser, its columns are remembered and onl
     await expect(page.getByText("PRISMA TIKKURILA")).toBeVisible();
     // the columns the header suggests are shown for the household to check; the text column is changed once
     await page.getByLabel("Summan sarake").selectOption({ label: "Määrä EUR" });
-    await expect(page.getByRole("button", { name: "Tallenna rivit" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Tallenna rivit" })).toBeEnabled();
     await page.getByLabel("Tilin nimi").fill("Käyttötili");
     await page.getByRole("button", { name: "Tallenna rivit" }).click();
     await expect(page.getByText(/Uusia rivejä 2, valmiiksi tallessa olleita 0/)).toBeVisible();
