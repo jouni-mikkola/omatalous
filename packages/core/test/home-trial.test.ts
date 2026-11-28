@@ -62,6 +62,17 @@ describe("trialWalk", () => {
     expect(trialWalk(walk, PAYDAY, { dailyCents: 6000 })).toEqual(same);
   });
 
+  it("names the first of two tied lowest days among the days of a payment, as lowPoint does, not a quiet day before them", () => {
+    const line = [
+      { date: "2026-11-01", cents: 700, lowCents: 700, highCents: 700 },
+      { date: "2026-11-02", cents: 600, lowCents: 600, highCents: 600 },
+      { date: "2026-11-03", cents: 600, lowCents: 600, highCents: 600 },
+    ];
+    const steps = [{ date: "2026-11-01", payee: "Vuokra", cents: -300, estimate: false, afterCents: 700, rowAfterCents: 700 }];
+    const trial = trialWalk({ line, steps, startCents: 1000, spending: [] }, "2026-11-03", {});
+    expect(trial).toMatchObject({ date: "2026-11-03", cents: 600, line });
+  });
+
   it("takes the daily spending off a day at a time: 20 € a day instead of 60 € leaves 18 days of 40 € more on the payday", () => {
     const { walk, leftCents } = withSpending();
     const lower = trialWalk(walk, PAYDAY, { dailyCents: 2000 });

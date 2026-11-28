@@ -9,8 +9,9 @@ import { type Levers, NO_TRIAL, type TrialChoice } from "./trial.ts";
 /**
  * The levers of the trial under the picture: a checkbox that moves the bill that breaks the line past the payday (only
  * while a bill does), and a slider for the daily spending (only while the walk takes some off). A change redraws the line
- * and the sum above at once, Palauta gives the real line back, and nothing is sent or stored. The result is told to a
- * screen reader as a status, since the figure it changes stands in another place on the page.
+ * and the sum above at once, Palauta gives the real line back, and nothing is sent or stored. The slider's own value text
+ * is what a screen reader hears at each step; the status tells only when the verdict turns between enough and short, since
+ * the figure it changes stands in another place on the page.
  */
 export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers: Levers; choice: TrialChoice; onChoice: (choice: TrialChoice) => void; trial: Trial | null; said: string }) {
   const id = useId();
@@ -35,7 +36,7 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
         <div className="home-trial-daily">
           <label htmlFor={`${id}-d`}>{t("home.trial_daily")}</label>
           <input id={`${id}-d`} type="range" min={0} max={Math.max(10, levers.usualEuros * 2)} step={1} value={euros} aria-valuetext={t("home.trial_daily_value", { sum: answerMoney(euros * 100) })} onChange={(e) => onChoice({ ...choice, dailyEuros: Number(e.target.value) })} />
-          <output htmlFor={`${id}-d`}>{t("home.trial_daily_value", { sum: answerMoney(euros * 100) })}</output>
+          <span className="home-trial-value" aria-hidden="true">{t("home.trial_daily_value", { sum: answerMoney(euros * 100) })}</span>
         </div>
       )}
       {trial && (

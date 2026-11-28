@@ -63,7 +63,7 @@ export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint;
         rows={rows.length}
         chart={
           <>
-            <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} />
+            <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} trial={trial !== null} />
             {tryOut && <TrialLevers {...tryOut} />}
           </>
         }

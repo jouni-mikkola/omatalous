@@ -155,14 +155,16 @@ export function trialWalk(walk: TrialSource, payday: IsoDate, change: TrialChang
     return { ...s, rowAfterCents, afterCents: heldOn(s.date) + paidIn(s.date) - spentBy.get(s.date)!.cents };
   });
 
-  // the first lowest corner is the figure, as in `lowPoint`
-  const lowest = line.reduce((min, c) => (c.cents < min.cents ? c : min), line[0]!);
+  // the figure is read as `lowPoint` reads it: the first lowest balance by a day's payments, among the days of a payment or a pay and the last
+  const checked = new Set<IsoDate>([last, ...steps.map((s) => s.date)]);
+  const lows = days.filter((day) => checked.has(day)).map((day) => corner(day, heldOn(day)));
+  const lowest = lows.reduce((min, c) => (c.cents < min.cents ? c : min), lows[0]!);
   const onPayday = line.filter((c) => c.date === payday);
   return {
     date: lowest.date,
     cents: lowest.cents,
-    lowCents: Math.min(...line.map((c) => c.lowCents)),
-    highCents: Math.min(...line.map((c) => c.highCents)),
+    lowCents: Math.min(...lows.map((c) => c.lowCents)),
+    highCents: Math.min(...lows.map((c) => c.highCents)),
     line,
     steps: walked,
     leftOnPaydayCents: onPayday.length > 0 ? Math.min(...onPayday.map((c) => c.cents)) : lowest.cents,

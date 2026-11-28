@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { query } from "../api.ts";
 import { BalanceDays } from "../components/home/BalanceDays.tsx";
-import { Now, paydayOf, verdictText } from "../components/home/Now.tsx";
+import { Now, paydayOf } from "../components/home/Now.tsx";
 import { leversOf, NO_TRIAL, trialOf } from "../components/home/trial.ts";
-import { dayMonth } from "../format.ts";
 import { FirstFetch } from "../components/home/FirstFetch.tsx";
 import { HomeSkeleton } from "../components/home/Skeleton.tsx";
 import { FirstRun } from "./FirstRun.tsx";
@@ -18,7 +17,7 @@ import { t } from "../text.ts";
 type Data = DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
 
 /**
- * The answer and the picture with the household's trial between them (Kokeile): the choice lives here, in no store, so a
+ * The answer and the picture with the household's trial between them (Kokeilu): the choice lives here, in no store, so a
  * reload shows the real line, and both blocks read the one walk of core's `trialWalk` or the real one.
  */
 function Front({ data }: { data: Data }) {
@@ -28,7 +27,8 @@ function Front({ data }: { data: Data }) {
   const low = lowPoint?.known && lowPoint.line.length > 1 ? lowPoint : null;
   const levers = low && runway?.leftOnPayday.known ? leversOf(low, payday) : null;
   const trial = low ? trialOf(low, payday, choice, levers) : null;
-  const said = trial && payday !== null ? verdictText(trial.leftOnPaydayCents, dayMonth(payday)) : "";
+  // told when the verdict turns between enough and short, not at every step of the slider, which has its own value text
+  const said = trial ? t(trial.leftOnPaydayCents < 0 ? "home.trial_short" : "home.trial_enough") : "";
   return (
     <>
       <Now data={data} trial={trial} />

@@ -24,7 +24,7 @@ export function paydayOf(data: Data): string | null {
 }
 
 /** The verdict of the card for a sum left on the payday: enough, or the sum that is missing. */
-export function verdictText(leftCents: number, date: string): string {
+function verdictText(leftCents: number, date: string): string {
   return leftCents < 0 ? t("home.verdict_short", { sum: -leftCents < 50 ? rowMoney(-leftCents) : answerMoney(-leftCents) }) : t("home.verdict_enough", { date });
 }
 
@@ -42,7 +42,7 @@ function leftUnknown(left: Extract<Data["nyt"]["left"], { known: false }>): stri
  * Each row is a field of `runway.parts`, to the cent and with its sign, as every row that adds up to a shown sum is; the big figure is the same sum in whole euros, as the verdict says it; the card adds nothing up. The spending row is an estimate
  * and names its usual range. The card debt whose bill falls on the payday or later takes nothing off the sum
  * and is one quiet line under the rows. While the household tries a change (`trial`, the walk of core's `trialWalk`) the card shows the sum
- * and the day the money runs out of that walk, marked as a trial, and its parts stay shut, since they are the real ones.
+ * and the day the money runs out of that walk, the verdict marked as a trial, and its parts stay shut, since they are the real ones.
  */
 function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; lowLine: ReactNode; ends: MoneyEnds | null; trial: Trial | null }) {
   const leftCents = trial ? trial.leftOnPaydayCents : runway.leftCents;
@@ -53,12 +53,13 @@ function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; low
     <section className={`card home-now home-card${short ? " home-short" : ""}`} aria-labelledby="home-now-h">
       <h2 id="home-now-h" className="home-verdict">
         {verdictText(leftCents, date)}
+        {trial && <span className="home-row-note">{t("home.trial_chip")}</span>}
       </h2>
       <div data-tile="left" className="home-left-figure">
         {trial ? (
           <>
             {figure}
-            <span className="home-row-note">{t("home.trial_chip")}</span>
+            <span className="home-row-note">{t("home.tile_runway", { date })}</span>
           </>
         ) : (
           <FigurePanel label={t("home.tile_runway", { date })} figure={figure}>

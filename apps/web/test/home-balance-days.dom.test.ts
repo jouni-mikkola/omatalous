@@ -152,7 +152,7 @@ describe("BalanceDays", () => {
     const tryOut = { levers, choice: { moved: false, dailyEuros: null }, onChoice, trial: null, said: "" };
     const c = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut })).container;
     expect(flat(c.querySelector(".home-trial-move")?.textContent)).toBe("Siirrä lasku Vuokra, 600 €, palkkapäivän jälkeen");
-    expect(flat(c.querySelector(".home-trial-daily output")?.textContent)).toBe("60 € päivässä");
+    expect(flat(c.querySelector(".home-trial-daily .home-trial-value")?.textContent)).toBe("60 € päivässä");
     expect(c.querySelector(".home-trial .btn")).toBeNull();
     fireEvent.click(c.querySelector('.home-trial-move input[type="checkbox"]')!);
     expect(onChoice).toHaveBeenCalledWith({ moved: true, dailyEuros: null });

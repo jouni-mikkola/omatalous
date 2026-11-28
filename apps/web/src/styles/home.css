@@ -43,7 +43,7 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-trial-move { display: flex; align-items: center; gap: var(--sp-8); min-block-size: var(--tap-min); }
 .home-trial-daily { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; align-items: center; gap: var(--sp-12); }
 .home-trial-daily input[type="range"] { min-block-size: var(--tap-min); margin: 0; accent-color: var(--accent); }
-.home-trial-daily output { min-inline-size: 6ch; text-align: end; font-weight: var(--w-strong); }
+.home-trial-daily .home-trial-value { min-inline-size: 6ch; text-align: end; font-weight: var(--w-strong); }
 .home-trial .btn-link { justify-self: start; }
 
 /* the lowest balance of the next days, one line under the sum left to the payday */
