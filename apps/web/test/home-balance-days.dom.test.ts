@@ -126,7 +126,7 @@ describe("BalanceDays", () => {
     const c = view("2026-12-14", history);
     // only the days from today on are drawn: the three days before a payday of 14.12. start on 11.12.
     expect(c.querySelectorAll(".bs-ghost")).toHaveLength(3);
-    expect(flat(c.querySelector(".bs-ghost-count")?.textContent)).toBe("Rahat riittivät 1 / 3 edellisellä palkkakaudella");
+    expect(flat(c.querySelector(".bs-ghost-count")?.textContent)).toBe("Rahat riittivät 1 palkkakautena 3 edellisestä");
     expect(c.querySelectorAll(".qc-now")).toHaveLength(1);
     const bare = view();
     expect(bare.querySelector(".bs-ghost")).toBeNull();

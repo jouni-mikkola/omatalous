@@ -113,10 +113,10 @@ describe("Yhteenveto's sum left to the payday", () => {
     it("below zero is the problem colour, the verdict tells the sum that is missing and the figure is the answer's", () => {
       const el = withRunway(runway({ leftCents: -213761 }));
       expect(el.closest("section")!.classList.contains("home-short")).toBe(true);
-      expect(flat(questionOf(el))).toBe("Puuttuu 2 138 € ennen palkkapäivää");
+      expect(flat(questionOf(el))).toMatch(/^Puuttuu 2 138 € ennen palkkapäivää \d{1,2}\.\d{1,2}\.$/);
       expect(flat(el.querySelector(".fig")?.textContent)).toBe("−2 138 €");
       // under 50 cents missing the verdict tells the cents, not 0 €
-      expect(flat(questionOf(withRunway(runway({ leftCents: -30 }))))).toBe("Puuttuu 0,30 € ennen palkkapäivää");
+      expect(flat(questionOf(withRunway(runway({ leftCents: -30 }))))).toMatch(/^Puuttuu 0,30 € ennen palkkapäivää \d/);
       expect(el.closest("section")!.querySelector(".home-fig-line")).toBeNull();
     });
 

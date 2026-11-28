@@ -139,7 +139,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
   };
   // the biggest payments are named first, each at the first of six places beside its dot (right and above, left and below, right and below, left and above, then the same two higher) that stays on the plot and clear of the dots, the lowest sum and the names placed before it
   const taken: Box[] = bills.map((b) => ({ x0: b.px - BREAK_DOT, x1: b.px + BREAK_DOT, y0: b.py - BREAK_DOT, y1: b.py + BREAK_DOT }));
-  if (lowCorner) {
+  if (lowCorner && lowCorner.date !== paydayIn) {
     const at = lowLabel(lowCorner);
     const w = lowText.length * LABEL_CHAR_W;
     taken.push({ x0: at.anchor === "start" ? at.x : at.anchor === "end" ? at.x - w : at.x - w / 2, x1: at.anchor === "start" ? at.x + w : at.anchor === "end" ? at.x : at.x + w / 2, y0: at.y - BILL_H / 2, y1: at.y + BILL_H / 2 });
