@@ -36,6 +36,8 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.remove_named": "Remove bill {name}",
   "bills.frequency": "Frequency",
   "bills.per_year": "Per year",
+  "bills.year_title": "Fixed costs",
+  "bills.year_month": "Per month",
   "bills.last": "Last",
   "bills.remove_typed": "Remove the one added by hand",
   "bills.merchant_wide": "Applies to all subscriptions of the merchant.",
