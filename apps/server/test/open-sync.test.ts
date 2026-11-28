@@ -441,7 +441,7 @@ describe("inside what the bank allows", () => {
     expect((await admin.call("GET", "/api/meta")).body.freshness).toMatchObject({ state: "current" });
     const accounts = (await admin.call("GET", "/api/meta")).body.accounts as { id: string }[];
     // a good run that fetched nothing does not make the old account new
-    const old = new Date(Date.now() - 20 * 3600_000).toISOString();
+    const old = new Date(s.now().getTime() - 20 * 3600_000).toISOString();
     await s.db.run("UPDATE accounts SET last_synced_at = ? WHERE id = ?", [old, accounts[0]!.id]);
     await addRun(adminId, "schedule", 1);
     const { freshness } = (await admin.call("GET", "/api/meta")).body;

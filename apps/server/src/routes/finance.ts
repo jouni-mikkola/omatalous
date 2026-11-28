@@ -91,13 +91,14 @@ export function financeRoutes(s: Services) {
       const facts = traces.get(a.id);
       return facts ? tracedFields(s, facts.key, facts.split, own) : {};
     };
+    const accountViews = await accountsView(s, user.id, accounts);
     return c.json({
       today,
       opening,
       user,
       categories: categoriesIn(user.language),
       kinds: kindLabelsIn(user.language),
-      accounts: await Promise.all((await accountsView(s, user.id, accounts)).map(async (account) => ({ ...account, digits: accountDigits(account), ...(paying.has(account.id) ? { loanPayment: true as const } : {}), ...uses.get(account.id), ...(await split(account, true)), reconcile: reconciled.get(account.id) ?? null }))),
+      accounts: await Promise.all(accountViews.map(async (account) => ({ ...account, digits: accountDigits(account), ...(paying.has(account.id) ? { loanPayment: true as const } : {}), ...uses.get(account.id), ...(await split(account, true)), reconcile: reconciled.get(account.id) ?? null }))),
       // without the bank of the owner's connection: the member sees the account by its name, and a card has no IBAN that tells more
       sharedAccounts: await Promise.all(sharedAccounts.map(async ({ bank: _bank, ...account }) => ({ ...account, digits: accountDigits(account), ...uses.get(account.id), ...(await split(account, false)), reconcile: reconciled.get(account.id) ?? null }))),
       members: members.map((m) => ({ id: m.id, displayName: m.displayName })),
@@ -107,7 +108,7 @@ export function financeRoutes(s: Services) {
       renewal: await renewalOf(s, user.id, views, new Set(banks.map((b) => b.id))),
       lastSync: runs[0] ?? null,
       // how old the bank figures are, by the oldest connected account (core bank-freshness.ts); null with no fetched account
-      freshness: await freshnessOf(s, user.id, accounts, sharedAccounts, connections),
+      freshness: await freshnessOf(s, accountViews, sharedAccounts, connections),
       // the version of the data the viewer sees (the analysis cache's key): the web app drops its cached answers when it moves
       dataVersion: await s.settings.dataVersionOf([user.id, ...sharedAccounts.map((a) => a.userId)]),
       bank: {

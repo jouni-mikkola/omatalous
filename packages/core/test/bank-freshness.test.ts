@@ -17,7 +17,7 @@ const account = (id: string, ageHours: number, extra: Partial<FreshnessAccount> 
 describe("longest gap between sync hours", () => {
   it("is the widest gap round the clock, a day with fewer than two hours", () => {
     expect(longestSyncGapMs([6, 18])).toBe(12 * 3600_000);
-    expect(longestSyncGapMs([6, 8, 18])).toBe(10 * 3600_000);
+    expect(longestSyncGapMs([0, 6, 8, 18])).toBe(10 * 3600_000);
     expect(longestSyncGapMs([6])).toBe(24 * 3600_000);
     expect(longestSyncGapMs([])).toBe(24 * 3600_000);
   });
