@@ -108,9 +108,9 @@ describe("Pankkiyhteydet: the accounts a connection reads", () => {
       account({ id: "a3", connectionId: "c1", name: "Nordea Gold", bankName: "Nordea Gold", type: "credit_card", cardMask: "•••• 1144", lastSyncedAt: "2026-10-03T08:00:00Z" }),
     ];
     const out = text(renderToStaticMarkup(createElement(BankConnections, { meta: metaOf(accounts, [connection("c1"), connection("c2")]), pickerOpen: false, onChange: () => {}, onMessage: () => {} })));
-    expect(out).toContain("Käyttötili · FI21 1234 5600 0007 85");
+    expect(out).toContain("Käyttötili · •••• 0785");
     expect(out).toContain("Nordea Gold · •••• 1144");
-    expect(out).toContain("Pikasäästötili · FI74 1234 5600 0008 01");
+    expect(out).toContain("Pikasäästötili · •••• 0801");
     expect(out).toContain("3.10.2026");
     expect(out).toContain("Odottaa ensimmäistä hakua");
   });
