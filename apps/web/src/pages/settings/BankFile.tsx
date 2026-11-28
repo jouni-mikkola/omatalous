@@ -43,6 +43,13 @@ function open(text: string) {
 }
 
 /** `text` is the file as the picker read it; a new pick mounts this again (`key`). */
+/** The default name not yet taken: the server derives the account from its name, so an unnamed second file would land in the first one's account. */
+export function freeDefaultName(base: string, taken: string[]): string {
+  let name = base;
+  for (let n = 2; taken.includes(name); n++) name = `${base} ${n}`;
+  return name;
+}
+
 export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; onChange: () => void }) {
   const [start] = useState(() => open(text));
   const [table, setTable] = useState<BankCsvTable | null>(start.table);
@@ -95,7 +102,7 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
       for (const part of splitRowsByDay(rows)) {
         const one = await api<{ inserted: number; fetched: number; skipped?: number; accountId?: string }>("/api/bank-file", {
           method: "POST",
-          body: { accountId, name: accountId ? null : name.trim() || t("bank_file.default_name"), last4: null, rows: part },
+          body: { accountId, name: accountId ? null : name.trim() || freeDefaultName(t("bank_file.default_name"), accounts.map((a) => a.name)), last4: null, rows: part },
         });
         r.inserted += one.inserted;
         r.fetched += one.fetched;
