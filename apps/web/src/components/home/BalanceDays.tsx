@@ -15,6 +15,8 @@ interface TrialProps {
   onChoice: (choice: TrialChoice) => void;
   trial: Trial | null;
   said: string;
+  /** The id of the levers' block, which the Kokeile button controls. */
+  panelId: string;
 }
 
 interface DayRow {

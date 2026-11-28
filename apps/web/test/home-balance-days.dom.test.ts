@@ -42,7 +42,6 @@ const walk: KnownLowPoint = {
     { date: "2026-12-14", payee: "Palkka", cents: 200_000, estimate: true, afterCents: 225_000, rowAfterCents: 225_000 },
   ],
   startCents: 120_000,
-  cardDebtCents: 0,
   spending: [
     { date: "2026-12-13", since: "2026-12-10", until: "2026-12-12", kind: "everyday", cents: -30_000, afterCents: 90_000 },
     { date: "2026-12-14", since: "2026-12-13", until: "2026-12-13", kind: "everyday", cents: -2_000, afterCents: 28_000 },
@@ -100,10 +99,10 @@ describe("BalanceDays", () => {
     }
   });
 
-  it("names a card's debt taken off today as the card's bill, a row of its own", () => {
+  it("names a card's debt taken off today as the card debt, a row of its own", () => {
     const debt = { date: "2026-12-10", payee: "Testikortti", cents: -20_000, estimate: false, cardDebt: true as const, afterCents: 100_000, rowAfterCents: 100_000 };
-    const c = render(createElement(BalanceDays, { low: { ...walk, startCents: 120_000, cardDebtCents: 20_000, steps: [debt, ...walk.steps] }, payday: "2026-12-14", past: null })).container;
-    expect(cells(c.querySelector("tbody tr")!)).toEqual(["10.12.", "Kortin lasku, Testikortti", "−200,00 €", "1 000,00 €"]);
+    const c = render(createElement(BalanceDays, { low: { ...walk, startCents: 120_000, steps: [debt, ...walk.steps] }, payday: "2026-12-14", past: null })).container;
+    expect(cells(c.querySelector("tbody tr")!)).toEqual(["10.12.", "Korttivelka, Testikortti", "−200,00 €", "1 000,00 €"]);
   });
 
   it("draws each payment as a dot with its name and sum and the payday as a rule only inside the days", () => {
@@ -156,7 +155,7 @@ describe("BalanceDays", () => {
     const onChoice = vi.fn();
     const levers = { payday: "2026-12-14", bills: [{ step: 0, payee: "Vuokra", cents: 60_000, date: "2026-12-13" }], breaking: null, usualEuros: 60 };
     const none = { bill: null, to: null, dailyEuros: null };
-    const tryOut = { levers, choice: none, onChoice, trial: null, said: "" };
+    const tryOut = { levers, choice: none, onChoice, trial: null, said: "", panelId: "levers" };
     const c = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut })).container;
     // no bill is named until one is picked on the picture, as none breaks the line
     expect(c.querySelector(".home-trial-move")).toBeNull();

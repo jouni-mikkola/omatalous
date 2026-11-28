@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { query } from "../api.ts";
 import { BalanceDays } from "../components/home/BalanceDays.tsx";
 import { Now, paydayOf } from "../components/home/Now.tsx";
@@ -22,6 +22,7 @@ type Data = DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
  */
 function Front({ data }: { data: Data }) {
   const [choice, setChoice] = useState(NO_TRIAL);
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   const { lowPoint, pastPeriods, runway } = data.home;
   const payday = paydayOf(data);
@@ -39,13 +40,13 @@ function Front({ data }: { data: Data }) {
       <Now data={data} trial={trial} />
       {levers && (
         <div className="home-try">
-          <Button aria-expanded={open} onClick={toggle}>
-            {t(open ? "home.trial_close" : "home.trial_open")}
+          <Button aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+            {t("home.trial_open")}
           </Button>
           {!open && <p className="home-detail">{t("home.trial_effect")}</p>}
         </div>
       )}
-      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers && open ? { levers, choice, onChoice: setChoice, trial, said } : null} />}
+      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers && open ? { levers, choice, onChoice: setChoice, trial, said, panelId } : null} />}
     </>
   );
 }
