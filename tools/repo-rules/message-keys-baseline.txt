@@ -23,7 +23,6 @@ rep.prev_month
 rep.prev_period
 rep.year_month
 rep.year_period
-rep.goals
 rep.borrowed
 rep.consumption
 rep.debt_service
@@ -39,8 +38,6 @@ rep.expected_one_month
 rep.no_budget
 rep.gap_previous
 rep.gap_year_ago
-rep.goals_month
-rep.goals_exact
 rep.spending_question
 rep.spending_none
 rep.spending_method
@@ -156,22 +153,8 @@ rpt.period_total
 rpt.fv_datum
 rpt.fv_question
 rpt.fv_buffer_low
-rpt.cg_enter
-rpt.cg_goal_month
-rpt.cg_none
-rpt.cg_goal
-rpt.cg_accept
-rpt.cg_own
-rpt.cg_change_aria
 rpt.edit
-rpt.cg_remove_aria
 rpt.remove
-rpt.cg_title
-rpt.cg_datum
-rpt.cg_set
-rpt.cg_pick
-rpt.cg_total
-rpt.cg_form
 rpt.u_month
 rpt.u_months
 rpt.u_event
@@ -316,7 +299,6 @@ rpt.hm_total
 rpt.hm_average
 rpt.hm_caption
 rpt.more
-rpt.sec_categorygoals
 rpt.sec_dataquality
 rpt.sec_drift
 rpt.sec_fixedvariable
