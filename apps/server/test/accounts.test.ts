@@ -255,3 +255,64 @@ describe("what the bank says about an account (made-up holders and IBANs)", () =
     expect(creditLimitCents({ uid: "1" })).toBeNull();
   });
 });
+
+describe("sharing an account", () => {
+  type Event = { kind: string; detail: string | null };
+  const shareEvents = async (call: (m: string, p: string) => Promise<{ body: { events: Event[] } }>) =>
+    (await call("GET", "/api/security/events")).body.events.filter((e) => e.kind === "account_shared" || e.kind === "account_unshared");
+
+  it("writes an event and bumps the versions only when a share was added or taken away", async () => {
+    const { admin, s, adminId, member, checkingId } = await importBoth();
+    const eero = await member("eero");
+    const versions = () => s.settings.dataVersionOf([adminId, eero.id]);
+    const path = `/api/accounts/${checkingId}/shares/${eero.id}`;
+
+    const before = await versions();
+    expect((await admin.call("PUT", path)).status).toBe(200);
+    const shared = await versions();
+    expect(shared).not.toBe(before);
+    expect((await admin.call("PUT", path)).status).toBe(200);
+    expect(await versions()).toBe(shared);
+    const events = await shareEvents(admin.call);
+    expect(events.map((e) => e.kind)).toEqual(["account_shared"]);
+    expect(events[0]?.detail).toContain("Käyttötili");
+    expect(events[0]?.detail).not.toContain(CHECKING.replaceAll(" ", ""));
+
+    expect((await admin.call("DELETE", path)).status).toBe(200);
+    const unshared = await versions();
+    expect(unshared).not.toBe(shared);
+    expect((await admin.call("DELETE", path)).status).toBe(200);
+    expect(await versions()).toBe(unshared);
+    expect((await shareEvents(admin.call)).map((e) => e.kind).sort()).toEqual(["account_shared", "account_unshared"]);
+
+    // an account named by its IBAN keeps the number out of the event
+    const ibanNamed = "FI1212345600078541";
+    await s.finance(adminId).upsertAccount({ id: "named-by-iban", connectionId: null, provider: "csv", externalId: "y", identity: "y", name: ibanNamed, iban: ibanNamed, currency: "EUR", type: "checking" });
+    await admin.call("PUT", `/api/accounts/named-by-iban/shares/${eero.id}`);
+    expect((await shareEvents(admin.call)).some((e) => e.detail?.includes(ibanNamed))).toBe(false);
+  });
+
+  it("says why a share is refused", async () => {
+    const { admin, s, adminId, member, checkingId } = await importBoth();
+    const eero = await member("eero");
+    const refused = async (accountId: string, userId: string) => (await admin.call("PUT", `/api/accounts/${accountId}/shares/${userId}`)).body.error as string;
+    expect(await refused(checkingId, adminId)).toBe("Tiliä ei voi jakaa itselle.");
+    expect(await refused("no-such-account", eero.id)).toBe("Tiliä ei löydy.");
+    expect(await refused(checkingId, "no-such-member")).toBe("Jäsentä ei löydy.");
+    await s.finance(eero.id).upsertAccount({ id: "eero-1", connectionId: null, provider: "csv", externalId: "x", identity: "x", name: "Eeron tili", iban: null, currency: "EUR", type: "checking" });
+    expect(await refused("eero-1", eero.id)).toBe("Tiliä ei löydy.");
+    expect(await shareEvents(admin.call)).toEqual([]);
+  });
+
+  it("bumps the versions of the viewers when the owner's name changes", async () => {
+    const { admin, s, adminId, member, checkingId } = await importBoth();
+    const eero = await member("eero");
+    await admin.call("PUT", `/api/accounts/${checkingId}/shares/${eero.id}`);
+    const before = await s.settings.dataVersionOf([eero.id]);
+    expect((await admin.call("PATCH", `/api/users/${adminId}`, { displayName: "Aino Uusi" })).status).toBe(200);
+    const renamed = await s.settings.dataVersionOf([eero.id]);
+    expect(renamed).not.toBe(before);
+    await admin.call("PATCH", `/api/users/${adminId}`, { displayName: "Aino Uusi" });
+    expect(await s.settings.dataVersionOf([eero.id])).toBe(renamed);
+  });
+});

@@ -172,14 +172,21 @@ export class HouseholdRepo {
     ).map((r) => ({ accountId: String(r.account_id), userId: String(r.user_id) }));
   }
 
-  /** Only the account's owner can share it; the INSERT … SELECT enforces that. Sharing twice is fine. */
-  async share(ownerId: string, accountId: string, withUserId: string): Promise<boolean> {
+  /** Whether this call added the share row; the INSERT … SELECT only lets the account's owner add one. */
+  async addShare(ownerId: string, accountId: string, withUserId: string): Promise<boolean> {
     if (ownerId === withUserId) return false;
-    await this.db.run(
+    const done = await this.db.run(
       `INSERT OR IGNORE INTO account_shares (account_id, user_id, created_at)
        SELECT a.id, u.id, ? FROM accounts a, users u WHERE a.id = ? AND a.user_id = ? AND u.id = ?`,
       [new Date().toISOString(), accountId, ownerId, withUserId],
     );
+    return done.changes > 0;
+  }
+
+  /** Only the account's owner can share it. Sharing twice is fine. */
+  async share(ownerId: string, accountId: string, withUserId: string): Promise<boolean> {
+    if (ownerId === withUserId) return false;
+    await this.addShare(ownerId, accountId, withUserId);
     const shared = await this.db.first(
       "SELECT 1 FROM account_shares s JOIN accounts a ON a.id = s.account_id WHERE s.account_id = ? AND s.user_id = ? AND a.user_id = ?",
       [accountId, withUserId, ownerId],
@@ -187,12 +194,14 @@ export class HouseholdRepo {
     return shared !== null;
   }
 
-  async unshare(ownerId: string, accountId: string, withUserId: string): Promise<void> {
-    await this.db.run("DELETE FROM account_shares WHERE account_id = ? AND user_id = ? AND account_id IN (SELECT id FROM accounts WHERE user_id = ?)", [
+  /** Whether a share was taken away. */
+  async unshare(ownerId: string, accountId: string, withUserId: string): Promise<boolean> {
+    const done = await this.db.run("DELETE FROM account_shares WHERE account_id = ? AND user_id = ? AND account_id IN (SELECT id FROM accounts WHERE user_id = ?)", [
       accountId,
       withUserId,
       ownerId,
     ]);
+    return done.changes > 0;
   }
 
   /** What the household said of who uses these real accounts. A key with no row was never said, or was taken back. */

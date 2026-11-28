@@ -13,6 +13,8 @@ export const EN_SET_SECURITY: Record<keyof typeof FI_SET_SECURITY, string> = {
   "set.sec.member_added": "Member added",
   "set.sec.member_removed": "Member removed",
   "set.sec.member_s_role_changed": "Member's role changed",
+  "set.sec.account_shown_to_a_member": "Account shown to a member",
+  "set.sec.account_no_longer_shown_to_a_member": "Account no longer shown to a member",
   "set.sec.own_bank_key_saved": "Own bank key saved",
   "set.sec.own_bank_key_removed": "Own bank key removed",
   "set.sec.key_of_the_shared_bank": "Key of the shared bank app made",

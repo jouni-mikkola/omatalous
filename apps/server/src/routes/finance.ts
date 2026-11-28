@@ -23,7 +23,7 @@ import { runningSettlement } from "../services/settlement.ts";
 import { addRule, deleteRule, parseCategoryUndo, setTransactionCategory, undoTransactionCategory } from "../services/rules.ts";
 import { transactionsView } from "../services/transactions-view.ts";
 import { withoutWrongBills } from "../services/wrong-bills.ts";
-import { body, optionalString, parseRange, parseReportIds, queryInt } from "./shared.ts";
+import { body, optionalString, parseRange, requestInfo, parseReportIds, queryInt } from "./shared.ts";
 
 const RULE_FIELDS: RuleField[] = ["merchant", "merchant_exact", "description", "counterparty", "any"];
 
@@ -258,12 +258,12 @@ export function financeRoutes(s: Services) {
   });
 
   app.put("/accounts/:id/shares/:userId", async (c) => {
-    await shareAccount(s, c.get("user").id, c.req.param("id"), c.req.param("userId"));
+    await shareAccount(s, c.get("user").id, c.req.param("id"), c.req.param("userId"), requestInfo(c, s));
     return c.json({ ok: true });
   });
 
   app.delete("/accounts/:id/shares/:userId", async (c) => {
-    await unshareAccount(s, c.get("user").id, c.req.param("id"), c.req.param("userId"));
+    await unshareAccount(s, c.get("user").id, c.req.param("id"), c.req.param("userId"), requestInfo(c, s));
     return c.json({ ok: true });
   });
 

@@ -329,6 +329,11 @@ export async function updateUser(s: Services, actor: User, userId: string, input
     throw UserError.of("user.last_admin_role");
   }
   await s.users.update(userId, { displayName, role: input.role });
+  // the name is shown on the accounts the member shares, so those viewers' cached views change too
+  if (displayName && displayName !== before.displayName) {
+    const viewers = (await s.household.sharesOf(userId)).map((x) => x.userId);
+    await Promise.all([...new Set([userId, ...viewers])].map((id) => s.settings.bumpUserDataVersion(id)));
+  }
   if (input.role && input.role !== before.role) {
     await recordEvent(s, { kind: "role_changed", userId, ...req, detail: `${before.role} -> ${input.role}, ylläpitäjä ${actor.username}` });
   }

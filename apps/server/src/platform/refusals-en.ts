@@ -19,6 +19,8 @@ const LINES: readonly (readonly [string, string])[] = [
   ["Saldon voi asettaa vain tuodulle tilille.", "A balance can be set only on an imported account."],
   ["Pankkiyhteyden tiliä ei voi poistaa.", "An account of a bank connection cannot be deleted."],
   ["Tiliä ei voi jakaa.", "The account cannot be shared."],
+  ["Tiliä ei voi jakaa itselle.", "You cannot share an account with yourself."],
+  ["Jäsentä ei löydy.", "The member was not found."],
   ["Virheellinen maksaja.", "Invalid payer."],
   ["Virheellinen vastaus.", "Invalid answer."],
   ["Maksajaa ei löydy.", "The payer was not found."],
