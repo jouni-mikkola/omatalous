@@ -3,7 +3,7 @@
  * sections of `reports/sections/` (page `balances`) and has no period switch: the balance is today's, the trend is the last
  * twelve months, or the days the address names (`from` and `to`, picked on the chart of Saldot). A household with no bank can still add a loan here.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isRealDay } from "@banking/core";
 import { query } from "../api.ts";
 import { ErrorCard } from "../components/ErrorCard.tsx";
@@ -22,7 +22,7 @@ import "../styles/report-debts.css";
 const SECTIONS = REPORT_SECTIONS.filter((s) => s.page === "balances");
 const REPORTS = [...new Set(SECTIONS.flatMap((s) => s.reports))];
 
-export function Balances({ meta, scope, anchor, params }: { meta: Meta; scope: Scope; anchor?: string; params?: URLSearchParams }) {
+export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; scope: Scope; anchor?: string; params?: URLSearchParams; start?: ReactNode }) {
   const from = params?.get("from") ?? "";
   const to = params?.get("to") ?? "";
   const spanned = isRealDay(from) && isRealDay(to) && from <= to;
@@ -45,6 +45,7 @@ export function Balances({ meta, scope, anchor, params }: { meta: Meta; scope: S
         <header className="q-head">
           <h2 className="q-title">{t("rpt.page_balances")}</h2>
         </header>
+        {start}
         <BalancesTiles ctx={ctx} />
         <DebtFree ctx={ctx} />
         {visibleSections(ctx, "balances").map((s) => (

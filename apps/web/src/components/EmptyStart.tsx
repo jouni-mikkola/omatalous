@@ -43,7 +43,7 @@ export function firstRunSteps(meta: Pick<Meta, "bank" | "connections" | "lastSyn
 /**
  * Shown on every data page while the user has no accounts, so nobody meets a blank chart or a row of zeros that looks
  * like real data. The same centred card as the end of Tarkistettavat: a heading, one sentence on what happens next, the
- * steps in their order on the first-run page only (`guide`; done ones ticked, the next one named as the current step) and the ways on. The heading takes
+ * steps in their order on the first-run page only (`guide`; done ones ticked, the next one named as the current step) and the way on. The heading takes
  * the focus when nothing else has it, as after the example data is removed.
  */
 export function EmptyStart({ onDemo, meta, onReload, guide = false }: { onDemo: () => Promise<void>; guide?: boolean; meta?: Pick<Meta, "bank" | "connections" | "lastSync" | "accounts" | "householdHasAccounts">; onReload?: () => void }) {
@@ -64,7 +64,7 @@ export function EmptyStart({ onDemo, meta, onReload, guide = false }: { onDemo: 
   const failed = !!meta && firstFetchFailed(meta.connections, meta.accounts, meta.lastSync);
   useLookAgain(!!meta && !failed && waitsForFirstFetch(meta.connections, meta.accounts) && onReload !== undefined, () => onReload?.());
   const member = use(SessionContext)?.user.role === "member";
-  // a member with no bank app of the household has two ways on, both named: their own bank or an account another member shares
+  // a member with no bank app of the household is told to link their own bank
   const ownWay = member && !!meta && meta.bank.source === null && !linked;
   // another member's accounts are in the household: they can be shared, and the example data would only mislead
   const shared = !!meta?.householdHasAccounts;

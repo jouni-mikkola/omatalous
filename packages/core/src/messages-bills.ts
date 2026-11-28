@@ -155,7 +155,7 @@ export const FI_BILLS = {
   "start.fetch_failed_open": "Avaa Pankit ja tilit",
   "start.unlinked": "Yhdistä pankki, niin haemme tapahtumat ja sivut täyttyvät.",
   "start.no_app": "Ylläpitäjä asettaa pankkiyhteyden. Siihen asti voit tuoda tapahtumat tiliotteesta.",
-  "start.no_service": "Pankin voi yhdistää, kun pankkipalvelun asetukset on tehty. Tapahtumat voi tuoda myös tiliotteesta.",
+  "start.no_service": "Voit tuoda tapahtumat tiliotteesta, ja pankin voit yhdistää, kun pankkipalvelu on käytössä.",
   "start.setup_service": "Ota pankkipalvelu käyttöön",
   "start.statement": "Tuo tiliote",
   "start.setup": "Käyttöönotto",

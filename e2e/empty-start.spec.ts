@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { makeMember, overflow, removeMember, watch } from "./helpers.ts";
 
 // The page of a household with no account: the centred card the end of Tarkistettavat also is. A heading, one sentence
-// on what happens next, the steps in their order with the next one named, and the two buttons in one row. Made for a
+// on what happens next, on a first-run page the steps in their order with the next one named, and the two buttons in one row. Made for a
 // member of their own, who has not linked a bank and has not loaded the example data.
 for (const width of [1440, 390]) {
   test(`at ${width} px the empty start is a heading, a sentence, and the way on`, async ({ browser }) => {
@@ -95,8 +95,8 @@ test("with no data in the household the example data is offered", async ({ brows
   }
 });
 
-// The administrator's bank service is not set up: no bank connection is offered, the way on is its set-up, and the checklist
-// names that step first and never the supplier.
+// The administrator's bank service is not set up: no bank connection is offered, the way on is its set-up, and the
+// button is named once and never the supplier.
 test("before the bank service is set up the administrator is offered its set-up, not a connection", async ({ browser }) => {
   const context = await browser.newContext({ storageState: join(process.env.E2E_DIR ?? ".", "admin-state.json"), viewport: { width: 390, height: 844 } });
   try {

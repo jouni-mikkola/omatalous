@@ -6,9 +6,12 @@ import { useShell } from "../shell-context.ts";
 export function BalancesView() {
   const { meta, scope, anchor, params, noData, loadDemo, reloadMeta } = useShell();
   return (
-    <div className="stack">
-      {noData && <EmptyStart onDemo={loadDemo} meta={meta} onReload={reloadMeta} />}
-      <Balances meta={meta} scope={scope} anchor={anchor} params={params} />
-    </div>
+    <Balances
+      meta={meta}
+      scope={scope}
+      anchor={anchor}
+      params={params}
+      start={noData ? <EmptyStart onDemo={loadDemo} meta={meta} onReload={reloadMeta} /> : undefined}
+    />
   );
 }
