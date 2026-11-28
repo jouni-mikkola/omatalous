@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { query } from "../api.ts";
 import { BalanceDays } from "../components/home/BalanceDays.tsx";
 import { Now, paydayOf } from "../components/home/Now.tsx";
+import { leversOf, NO_TRIAL, trialOf } from "../components/home/trial.ts";
 import { FirstFetch } from "../components/home/FirstFetch.tsx";
 import { HomeSkeleton } from "../components/home/Skeleton.tsx";
 import { FirstRun } from "./FirstRun.tsx";
@@ -11,6 +13,29 @@ import { periodRange } from "../period.ts";
 import type { DashboardData, Meta, Scope } from "../types.ts";
 import "../styles/home.css";
 import { t } from "../text.ts";
+
+type Data = DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
+
+/**
+ * The answer and the picture with the household's trial between them (Kokeilu): the choice lives here, in no store, so a
+ * reload shows the real line, and both blocks read the one walk of core's `trialWalk` or the real one.
+ */
+function Front({ data }: { data: Data }) {
+  const [choice, setChoice] = useState(NO_TRIAL);
+  const { lowPoint, pastPeriods, runway } = data.home;
+  const payday = paydayOf(data);
+  const low = lowPoint?.known && lowPoint.line.length > 1 ? lowPoint : null;
+  const levers = low && runway?.leftOnPayday.known ? leversOf(low, payday) : null;
+  const trial = low ? trialOf(low, payday, choice, levers) : null;
+  // told when the verdict turns between enough and short, not at every step of the slider, which has its own value text
+  const said = trial ? t(trial.leftOnPaydayCents < 0 ? "home.trial_short" : "home.trial_enough") : "";
+  return (
+    <>
+      <Now data={data} trial={trial} />
+      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers ? { levers, choice, onChoice: setChoice, trial, said } : null} />}
+    </>
+  );
+}
 
 /**
  * Yhteenveto: what is left until the payday (Nyt, its parts behind the figure) and the balance of the days to it (BalanceDays).
@@ -61,10 +86,7 @@ export function Overview({
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       <FirstFetch meta={meta} onReload={onReload} />
       {nyt ? (
-        <>
-          <Now data={{ ...data, nyt }} />
-          {data.home.lowPoint?.known && data.home.lowPoint.line.length > 1 && <BalanceDays low={data.home.lowPoint} payday={paydayOf({ ...data, nyt })} past={data.home.pastPeriods} />}
-        </>
+        <Front data={{ ...data, nyt }} />
       ) : (
         <p className="home-detail">{t("home.no_payments_shown")}</p>
       )}

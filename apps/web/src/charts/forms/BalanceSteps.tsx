@@ -65,9 +65,10 @@ export function stepName(s: Step): string {
  * once from today to the payday and again when the walk changes.
  * Behind it, when core has the household's past pay periods (`past`), each is a thin muted line of its balance aligned by days
  * before the payday, and under the picture one count says in how many of them the money held out. The scale is the walk's,
- * so a past line outside it is cut at the frame.
+ * so a past line outside it is cut at the frame. While the walk is the household's trial (`trial`) the picture's name and
+ * its lowest sum say so.
  */
-export function BalanceSteps({ low, payday, past }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null }) {
+export function BalanceSteps({ low, payday, past, trial = false }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; trial?: boolean }) {
   const clipId = useId().replace(/:/g, "");
   const [ref, measured] = useWidth<HTMLDivElement>();
   const [at, setAt] = useReadout();
@@ -117,10 +118,10 @@ export function BalanceSteps({ low, payday, past }: { low: KnownLowPoint; payday
   const fixed = [...(todayIndex > 0 && todayIndex * dayW < DAY_LABEL_W ? [] : [0]), todayIndex, days.length - 1];
   const ticks = days.flatMap((_, i) => (fixed.includes(i) || (i % every === 0 && fixed.every((k) => Math.abs(k - i) * dayW >= DAY_LABEL_W)) ? [i] : []));
   const range = `${dayMonth(first)}–${dayMonth(last)}`;
-  const label = t("home.days_aria", { range, date: dayMonth(low.date), sum: answerMoney(low.cents) });
+  const label = t(trial ? "home.days_aria_trial" : "home.days_aria", { range, date: dayMonth(low.date), sum: answerMoney(low.cents) });
   const shownDay = days[at ?? 0]!;
   const atCorner = at === null ? undefined : dayCorner(days[at]!);
-  const lowText = narrow ? t("home.days_low_short", { sum: answerMoney(low.cents) }) : t("home.days_low", { date: dayMonth(low.date), sum: answerMoney(low.cents) });
+  const lowText = narrow ? t(trial ? "home.days_low_short_trial" : "home.days_low_short", { sum: answerMoney(low.cents) }) : t(trial ? "home.days_low_trial" : "home.days_low", { date: dayMonth(low.date), sum: answerMoney(low.cents) });
   // the lowest sum stands under its ring, where the line never is, and over it when the axis is too close; centred unless an edge cuts it
   const lowLabel = (c: Corner) => {
     const px = x.x(c.date);
