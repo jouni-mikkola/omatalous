@@ -1,11 +1,11 @@
 /**
- * Asetukset > Tiedot: the tax-year card has no explanation lines and names the days it covers in its caption.
+ * Raportit > Tulot ja menot: the tax-year card has no explanation lines and names the days it covers in its caption.
  */
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import "@banking/core/late";
-import { hasTaxRows, TaxYearSheet } from "../src/pages/settings/TaxYear.tsx";
+import { hasTaxRows, TaxYearSheet } from "../src/pages/reports/sections/TaxYear.tsx";
 import type { ReportsData } from "../src/types.ts";
 import "./fixed-clock.ts";
 

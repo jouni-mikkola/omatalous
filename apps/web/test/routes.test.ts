@@ -150,12 +150,11 @@ describe("Asetukset: the target and the card every address lands on", () => {
     expect(redirectRoute(parseHash("#/settings/members"), "admin")).toBeNull();
   });
 
-  it("Verovuoden rivit of Raportit open their card on Tiedot, and Tiedot with the card is left alone", () => {
+  it("Verovuoden rivit on Asetukset open their section of Raportit, and the section's own address is left alone", () => {
     for (const role of both) {
-      expect(lands("#/reports?q=tulot#verovuosi", role)).toBe("#/settings/data#verovuosi");
-      expect(lands("#/reports#verovuosi", role)).toBe("#/settings/data#verovuosi");
-      expect(lands("#/settings/banks#verovuosi", role)).toBe("#/settings/data#verovuosi");
-      expect(redirectRoute(parseHash("#/settings/data#verovuosi"), role)).toBeNull();
+      expect(lands("#/settings/data#verovuosi", role)).toBe("#/reports?q=tulot#verovuosi");
+      expect(lands("#/settings/banks#verovuosi", role)).toBe("#/reports?q=tulot#verovuosi");
+      expect(redirectRoute(parseHash("#/reports?q=tulot#verovuosi"), role)).toBeNull();
       // a near miss: another section of the page stays where it is
       expect(redirectRoute(parseHash("#/reports?q=tulot#tulot"), role)).toBeNull();
     }
@@ -228,7 +227,7 @@ describe("the addresses of the loans in Varat ja velat", () => {
 
 describe("the targets of Asetukset", () => {
   it("are five for an admin and three for a member, without the admin's", () => {
-    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Tiedot", "Palvelin ja ylläpito"]);
+    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Vienti ja tuonti", "Palvelin ja ylläpito"]);
     expect(settingsTargets("member").map((t) => t.id)).toEqual(["banks", "security", "data"]);
   });
 

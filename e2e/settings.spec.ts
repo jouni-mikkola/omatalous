@@ -6,7 +6,7 @@ import { linkFakeBank, makeMember, overflow, removeMember, waitForSync, watch } 
 // that ended. The server has the administrator and the demo household already (e2e/run.mjs makes them). A member lives in
 // the household for the length of the file.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
-const TARGET_LABELS = ["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Tiedot", "Palvelin ja ylläpito"];
+const TARGET_LABELS = ["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Vienti ja tuonti", "Palvelin ja ylläpito"];
 /** Cards that were removed: each is a row, a field or a line of another card now, and no address brings it back. */
 const REMOVED = ["Tietoja", "Palvelutunnukset", "Jäsenet ilman tunnusta", "Tilien jakaminen", "Kokeiltavat toiminnot"];
 /**
@@ -29,7 +29,7 @@ const INVENTORY: { heading: string; target: string; admin?: true; example?: true
   { heading: "Palvelin", target: "server", admin: true },
   { heading: "Ylläpito", target: "server", admin: true },
 ];
-const TARGET_LABEL: Record<string, string> = { banks: "Pankit ja tilit", members: "Jäsenet", security: "Turvallisuus", data: "Tiedot", server: "Palvelin ja ylläpito" };
+const TARGET_LABEL: Record<string, string> = { banks: "Pankit ja tilit", members: "Jäsenet", security: "Turvallisuus", data: "Vienti ja tuonti", server: "Palvelin ja ylläpito" };
 /** The targets only an admin is offered. */
 const ADMIN_TARGETS = ["members", "server"];
 
@@ -192,8 +192,8 @@ test("every address of Asetukset lands on the card it names, on the target that 
     ["/#/settings?section=maintenance", "#/settings/server#yllapito", "yllapito"],
     ["/#/settings/members", "#/settings/members", null],
     ["/#/settings/data", "#/settings/data", null],
-    // the tax year loads its own rows: the page scrolls to it once they are there
-    ["/#/settings/data#verovuosi", "#/settings/data#verovuosi", "verovuosi"],
+    // the tax year rows are a section of Raportit: the old address of the card opens it
+    ["/#/settings/data#verovuosi", "#/reports?q=tulot#verovuosi", "verovuosi"],
     // an address from the time the cards were on three targets: it opens the target that has the card now
     ["/#/settings/household#salasana", "#/settings/security#salasana", "salasana"],
     ["/#/settings/household#kirjautuminen", "#/settings/security#kirjautuminen", "kirjautuminen"],

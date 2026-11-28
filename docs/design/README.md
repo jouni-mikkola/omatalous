@@ -94,12 +94,12 @@ The month's sums are on Tapahtumat, the coming months on Laskut and the accounts
 - Rows: one list (`components/table/Table.tsx`), opened by any figure with its filter in the address, with search.
   Each row is date, name, category as text and amount. Kauppiaat is the view by merchant.
 - Raportit has four reports, one list on every report page, named as short nouns (docs/UI_STYLE.md): Tulot ja menot
-  (the twelve months of income and spending, the sentence on a gap the months left and what paid it and the kinds of
-  income), Menot kategorioittain (the categories and their months, borrowing, the
+  (the twelve months of income and spending, the sentence on a gap the months left and what paid it and the rows of the
+  tax year), Menot kategorioittain (the categories and their months, borrowing, the
   category parts and the year comparison), Varat ja velat (the balances, the accounts, cards and loans) and Yhteiset
   menot (how shared spending is split, only with a shared account). A report with nothing to show is not listed. The
   fixed bills are on Laskut; the old addresses of Kiinteät menot and Velat open Laskut and Varat ja velat.
-- Asetukset has the tabs Pankit ja tilit, Jäsenet (admin only), Turvallisuus, Tiedot (export, import, the rows of the tax year, example data)
+- Asetukset has the tabs Pankit ja tilit, Jäsenet (admin only), Turvallisuus, Vienti ja tuonti (export, import, example data)
   and Palvelin ja ylläpito (admin only). The loans are kept in Varat ja velat.
 - Tapahtumat has the views Lista, Kauppiaat (`?view=merchants`) and Säännöt (`?view=rules`); the old `#saannot` anchor opens Säännöt.
 

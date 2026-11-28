@@ -5,7 +5,7 @@ export const EN_SET_TABS: Record<keyof typeof FI_SET_TABS, string> = {
   "set.tab.banks": "Banks and accounts",
   "set.tab.members": "Members",
   "set.tab.security": "Security",
-  "set.tab.data": "Data",
+  "set.tab.data": "Export and import",
   "set.tab.server": "Server and maintenance",
   "set.tab.addon": "Add-on",
   "set.tab.nav": "Settings",

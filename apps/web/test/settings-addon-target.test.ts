@@ -37,8 +37,8 @@ describe("Asetukset without an add-on module", () => {
 describe("Asetukset with an add-on module that has a settings card", () => {
   it("offers Lisäosa after the five to an admin and after the three to a member", () => {
     WEB_EXTENSIONS.push(withCard);
-    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Tiedot", "Palvelin ja ylläpito", "Lisäosa"]);
-    expect(settingsTargets("member").map((t) => t.label)).toEqual(["Pankit ja tilit", "Turvallisuus", "Tiedot", "Lisäosa"]);
+    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Vienti ja tuonti", "Palvelin ja ylläpito", "Lisäosa"]);
+    expect(settingsTargets("member").map((t) => t.label)).toEqual(["Pankit ja tilit", "Turvallisuus", "Vienti ja tuonti", "Lisäosa"]);
   });
 
   it("names Lisäosa as the target of the module's card and of the code card", () => {

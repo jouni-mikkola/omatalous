@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { makeMember, removeMember, watch } from "./helpers.ts";
 
-// Asetukset > Tiedot: "Vie kaikki tiedot" downloads one JSON file of what the signed-in user sees. The server has the
+// Asetukset > Vienti ja tuonti: "Vie kaikki tiedot" downloads one JSON file of what the signed-in user sees. The server has the
 // administrator and the demo household already (e2e/run.mjs makes them).
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 

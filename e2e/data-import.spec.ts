@@ -2,7 +2,7 @@ import { type Browser, expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { makeMember, removeMember, watch } from "./helpers.ts";
 
-// Asetukset > Tiedot > "Tuo tiedot": the file of "Vie kaikki tiedot" comes back in, checked first. The administrator's
+// Asetukset > Vienti ja tuonti > "Tuo tiedot": the file of "Vie kaikki tiedot" comes back in, checked first. The administrator's
 // demo household is the data; a fresh member imports the same file under their own name.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const FETCH = { "X-Requested-With": "fetch" };
