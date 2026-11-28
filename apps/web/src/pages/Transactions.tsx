@@ -24,8 +24,8 @@ import { IconButton } from "../components/ui/IconButton.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
-import { Empty } from "../components/ui/Empty.tsx";
-import { CONNECT_BANK_HASH, hashOf, withParams } from "../routes.ts";
+import { EmptyList } from "./transactions/EmptyList.tsx";
+import { hashOf, withParams } from "../routes.ts";
 interface MerchantHistory {
   merchant: string;
   count: number;
@@ -455,29 +455,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
             {data && ready && items.length > 0 && <TxTable items={items} whole={data.total <= items.length} allRows={allRows} today={meta.today} daySums={daySums} rowProps={rowProps} scope={scope} open={opened} onOpen={setOpened} view={view} onView={onView} />}
             {/* before the first answer the page is loading, not empty: grey rows stand where the list will */}
             {(!data || (!ready && data.items.length > 0)) && !error && <RowsSkeleton />}
-            {data && !data.items.length && (
-              <Empty>
-                {data.hidden ? (
-                  <>
-                    {t("tx.only_transfers")}{" "}
-                    <Button variant="link" onClick={() => set({ transfers: "1" })}>
-                      {t("fchip.transfers")}
-                    </Button>
-                  </>
-                ) : !nothingAsked ? (
-                  <>
-                    {t("tx.no_match")}{" "}
-                    <Button variant="link" onClick={() => open({ from: "", to: "" })}>
-                      {t("tx.clear")}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    {t("tx.none_a")} <a href={CONNECT_BANK_HASH}>{t("start.connect")}</a>, {t("tx.none_b")}
-                  </>
-                )}
-              </Empty>
-            )}
+            {data && !data.items.length && <EmptyList hidden={data.hidden ?? 0} asked={!nothingAsked} onShowTransfers={() => set({ transfers: "1" })} onClear={() => open({ from: "", to: "" })} />}
           </div>
           {data && ready && whole && data.total > items.length && (
             <p className="small muted tx-cut">
