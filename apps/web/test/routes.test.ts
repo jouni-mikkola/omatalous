@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashOf, loanEditHash, loanHash, loansRoute, parseHash, redirectRoute, type Route, settingsCardHash, settingsHash, settingsTargets, withParams } from "../src/routes.ts";
+import { hashOf, loanEditHash, loanHash, LOANS_LIST_HASH, loansRoute, parseHash, redirectRoute, type Route, settingsCardHash, settingsHash, settingsTargets, withParams } from "../src/routes.ts";
 
 const route = (page: string, query = "", anchor?: string): Route => ({ page, params: new URLSearchParams(query), ...(anchor ? { anchor } : {}) });
 /** Where an address ends up: the redirect when there is one, else itself. */
@@ -211,6 +211,7 @@ describe("Asetukset: the target and the card every address lands on", () => {
 describe("the addresses of the loans in Varat ja velat", () => {
   it("open Varat ja velat, a loan's row in Lainat, and that row with its editor and the account chosen for its link", () => {
     expect(hashOf(loansRoute())).toBe("#/balances");
+    expect(LOANS_LIST_HASH).toBe("#/balances#lainat");
     expect(loanHash("home")).toBe("#/balances?drill=velat-kalleimmasta-halvimpaan%3Ahome#lainat");
     expect(loanEditHash("home")).toBe("#/balances?drill=velat-kalleimmasta-halvimpaan%3Ahome&linkLoan=home#lainat");
     expect(loanEditHash("home", "card")).toBe("#/balances?drill=velat-kalleimmasta-halvimpaan%3Ahome&linkLoan=home&linkAccount=card#lainat");

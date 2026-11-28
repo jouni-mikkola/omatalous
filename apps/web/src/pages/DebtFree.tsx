@@ -4,7 +4,7 @@ import { DebtLanes, type DebtLane, DebtLanesTable } from "../charts/forms/DebtLa
 import { money, monthYear } from "../format.ts";
 import { QuestionChart } from "../charts/forms/parts.tsx";
 import { headAsks, lackingDebts, showsHead } from "../components/net-label.ts";
-import { hashOf, LOAN_TERMS_HASH, loansRoute } from "../routes.ts";
+import { LOAN_TERMS_HASH, LOANS_LIST_HASH } from "../routes.ts";
 import { t, tn } from "../text.ts";
 import type { SectionProps } from "./reports/types.ts";
 import "../styles/report-debts.css";
@@ -27,7 +27,7 @@ export function DebtFree({ ctx }: SectionProps) {
     const text = tn(lacking, "rpt.dl_ask_one", "rpt.dl_ask_many");
     return (
       <section className="debt-free">
-        <a className="debt-ask" href={headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : hashOf(loansRoute())}>
+        <a className="debt-ask" href={headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : LOANS_LIST_HASH}>
           {text}
         </a>
       </section>

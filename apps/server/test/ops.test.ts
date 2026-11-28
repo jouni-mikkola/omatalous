@@ -16,6 +16,7 @@ import {
   READ_ONLY,
   sanitiseOutput,
 } from "../src/services/ops-validate.ts";
+import { noticesFor } from "../src/services/security.ts";
 import { NOW, setupApp } from "./helpers.ts";
 
 const PASSWORD = "aino-salasana-123";
@@ -407,6 +408,35 @@ describe("ops: requests", () => {
     t.advance(25 * 3600_000);
     const r = await admin.call("POST", "/api/ops/request", { action: "restart" });
     expect(r.status).toBe(409);
+  });
+});
+
+describe("ops: the notice of a new version", () => {
+  const offer = (latest: string, extra: object = {}) => ({ channel: "release", update_available: true, latest_version: latest, ...extra });
+  const texts = async (s: Awaited<ReturnType<typeof setupApp>>["s"], user: { id: string; role: string }) => (await noticesFor(s, user)).filter((n) => n.kind === "update_available").map((n) => n.text);
+
+  it("tells an admin once for each new version, nobody else, and goes when the check says current", async () => {
+    const { s, adminId, member } = await setupApp();
+    const admin = { id: adminId, role: "admin" };
+    const matti = await member("matti");
+    expect(await texts(s, admin)).toEqual([]);
+    await cli(s, ["state", "--helper", "2"], JSON.stringify(offer("99.0.0")));
+    await cli(s, ["state", "--helper", "2"], JSON.stringify(offer("99.0.0", { checked_at: "2026-11-14T10:00:00Z" })));
+    expect(await texts(s, admin)).toEqual(["Uusi versio 99.0.0 on saatavilla. Päivitä kohdassa Asetukset > Palvelin ja ylläpito."]);
+    expect(await texts(s, { id: matti.id, role: "member" })).toEqual([]);
+    await cli(s, ["state", "--helper", "2"], JSON.stringify(offer("99.1.0")));
+    expect(await texts(s, admin)).toEqual(["Uusi versio 99.1.0 on saatavilla. Päivitä kohdassa Asetukset > Palvelin ja ylläpito."]);
+    await cli(s, ["state", "--helper", "2"], JSON.stringify({ update_available: false, latest_version: "99.1.0" }));
+    expect(await texts(s, admin)).toEqual([]);
+  });
+
+  it("is not told for the version the install runs or for a source install", async () => {
+    const { s, adminId } = await setupApp();
+    const admin = { id: adminId, role: "admin" };
+    await cli(s, ["state", "--helper", "2"], JSON.stringify(offer(s.build.version)));
+    expect(await texts(s, admin)).toEqual([]);
+    await cli(s, ["state", "--helper", "2"], JSON.stringify({ channel: "source", update_available: true, latest_version: "99.0.0" }));
+    expect(await texts(s, admin)).toEqual([]);
   });
 });
 

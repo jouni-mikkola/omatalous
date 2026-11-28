@@ -9,7 +9,7 @@ import { partCents } from "./account-use.ts";
 import type { Debt } from "./debt-part.ts";
 import type { LoanProposal } from "./loan-detect.ts";
 import { type MonthlyProposal, paymentOf, type Side, sumShared } from "./shared.ts";
-import { creditAccountLoan, type DebtFigure, debtInterestNext12Months, debtTotalOn, loanBalanceOn, loanLastDueDate, loansOf, settledCardLoan } from "./loans.ts";
+import { creditAccountLoan, type DebtFigure, debtInterestNext12Months, debtTotalOn, creditUse, loanBalanceOn, loanLastDueDate, loansOf, settledCardLoan } from "./loans.ts";
 import { belowWhole } from "./part-shape.ts";
 import { parseSeriesId } from "./series-id.ts";
 import { type Account, type BalanceInput, type IsoDate, isRevolving, type Loan, type Part, type UserInputs } from "./types.ts";
@@ -189,6 +189,22 @@ export function householdDebts(accounts: readonly DebtAccount[], inputs: UserInp
 export function cardDebtOf(debts: ReturnType<typeof householdDebts>, account: DebtAccount): Debt | null {
   const at = debts.sources.findIndex((s) => s.accountId === account.id);
   return (at >= 0 ? debts.connected[at] : undefined) ?? creditAccountLoan(account, debts.day);
+}
+
+/**
+ * What each credit card in view owes on a day, by account id: `creditUse` of the card's debt, null while its balance is
+ * not known. Nyt, the window's free sum and the buffer read a card here.
+ */
+export function cardsUsedOn(balances: readonly BalanceInput[], inputs: UserInputs, day: IsoDate): Map<string, number | null> {
+  const debts = householdDebts(balances, inputs, day);
+  return new Map(
+    balances
+      .filter((b) => b.type === "credit_card")
+      .map((b) => {
+        const debt = cardDebtOf(debts, b);
+        return [b.id, debt ? creditUse(debt, day).usedCents : null] as const;
+      }),
+  );
 }
 
 /**

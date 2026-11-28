@@ -4,6 +4,7 @@
  * Säästövinkit). Without a link every figure is what it was. Made-up loans and accounts only.
  */
 import { describe, expect, it } from "vitest";
+import { bufferCash } from "../src/analysis/buffer-cash.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { householdDebts } from "../src/household-debts.ts";
 import { creditAccountLoan, loanBalanceOn, loanInterestNext12Months, loanLastDueDate, loanPayoffDate } from "../src/loans.ts";
@@ -219,6 +220,20 @@ function run(loans: Loan[], balances: BalanceInput[], from = "2026-08-01", rowDa
   const ctx = createContext([tx({ bookingDate: rowDay, amountCents: -50000 })], balances.map((b): Account => ({ id: b.id, name: b.name, iban: null, currency: "EUR", type: b.type })), today);
   return buildReports({ ctx, range: { from, to: today }, balances, inputs: inputsOf(loans) });
 }
+
+describe("the buffer's card debt", () => {
+  it("reads a linked saved card loan newer than the bank's balance as the holdings do", () => {
+    const bankCard: BalanceInput = { ...card, balanceCents: -139_854, balanceAt: "2026-10-08" };
+    const saved: Loan = { ...typedCard, balanceCents: 150_000, balanceDate: today, accountId: "card" };
+    const balances = [checking, bankCard];
+    const ctx = createContext([tx({ bookingDate: "2026-09-03", amountCents: -50000 })], balances.map((b): Account => ({ id: b.id, name: b.name, iban: null, currency: "EUR", type: b.type })), today);
+    const plain = bufferCash(ctx, balances, inputsOf([]));
+    const linked = bufferCash(ctx, balances, inputsOf([saved]));
+    expect(plain.cardDebtCents).toBe(139_854);
+    expect(linked.cardDebtCents).toBe(150_000);
+    expect(linked.netCents).toBe(plain.netCents! - 10_146);
+  });
+});
 
 describe("the Lainat report and Saldot with a link", () => {
   const linkedHome: Loan = { ...home, accountId: "loan-acc" };
