@@ -78,6 +78,10 @@ export type Role = "income" | "spending" | "bills" | "kept" | "debt" | "neutral"
 /** The figures of a table are right-aligned; these kinds hold figures. */
 export const FIGURE: readonly ColumnKind[] = ["money", "count", "share"];
 
+/** The classes of a column's cell or head: figures on the right, a column hidden on a phone, a month column, and the caller's own. */
+export const cellClass = <R,>(c: Column<R>, extra?: string): string | undefined =>
+  [FIGURE.includes(c.kind) ? "num" : "", c.phone === "hide" ? "hide-phone" : "", c.series ? "rt-series" : "", extra ?? ""].filter(Boolean).join(" ") || undefined;
+
 /** The column's name as text: for the sort sentence, the pairs of a phone row, the CSV head and the menus. */
 export const textOf = <R,>(c: Column<R>): string => c.text ?? (typeof c.label === "string" ? c.label : c.key);
 
