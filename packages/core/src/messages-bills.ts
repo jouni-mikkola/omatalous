@@ -188,7 +188,7 @@ export const FI_BILLS = {
   "holdings.class_very_dear": "Erittäin kallis",
   "holdings.twice": "Sama velka voi olla summassa kahdesti",
   "holdings.twice_see": "{twice}: katso Lainat.",
-  "holdings.left": "Lainaa jäljellä",
+  "holdings.left": "Velkaa jäljellä",
   "holdings.monthly": "Kuukausierä",
   "holdings.title": "Varat ja velat",
   "holdings.debts_total": "Velat yhteensä",

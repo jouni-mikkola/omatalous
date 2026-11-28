@@ -14,7 +14,7 @@ import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { listsLoans } from "./Loans.tsx";
 import { headAsks, lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { hashOf, LOAN_TERMS_HASH, loansRoute } from "../../../routes.ts";
+import { LOAN_TERMS_HASH, LOANS_LIST_HASH } from "../../../routes.ts";
 import { t } from "../../../text.ts";
 
 /**
@@ -58,7 +58,7 @@ export function BalancesTiles({ ctx }: SectionProps) {
     ...(h.typeCents.savings !== null && h.accounts.some((a) => a.type !== "savings") ? [{ label: t("holdings.savings_total"), figure: answerMoney(h.typeCents.savings) }] : []),
     ...(owes ? [{ label: t(lacking > 0 ? "holdings.debts_known" : "holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
     // the debts the known ones leave out are counted beside them, and the figure leads to where their amounts are added
-    ...(owes && lacking > 0 ? [{ label: t("holdings.debts_without_amount"), figure: String(lacking), href: headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : hashOf(loansRoute()) }] : []),
+    ...(owes && lacking > 0 ? [{ label: t("holdings.debts_without_amount"), figure: String(lacking), href: headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : LOANS_LIST_HASH }] : []),
     // an unknown total is said, so the row never looks debt-free
     ...(h.debtCents === null ? [{ label: t("holdings.debts_total"), figure: t("bills.after_unknown") }] : []),
     ...(owes && lacking === 0 && h.netCents !== null && netLabel ? [{ label: netLabel, figure: answerMoney(h.netCents) }] : []),

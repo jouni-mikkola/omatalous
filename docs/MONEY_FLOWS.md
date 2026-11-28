@@ -637,7 +637,7 @@ accounts*).
   for every card that has a number.
   With two cards or more the last row is *Luottokortit yhteensä*, `cardsCents`: the cards' known use added together.
 - **Lainat.** Every debt of `householdDebts` that is no connected card's: a saved loan, a loan account, and a saved loan
-  linked to its account once. *Lainaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
+  linked to its account once. *Velkaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
   known shows a dash and is left out of the debt total. *Kuukausierä* is the next payment spread over a month, and only a
   loan that has one shows it. The last row is *Lainat yhteensä*, `loansCents`: the loans' known balances added together.
   Debts with no balance stand under the totals as rows of their own (`unsavedLoans.rows`): a lender paid every month whose

@@ -186,7 +186,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "holdings.class_very_dear": "Very dear",
   "holdings.twice": "The same debt may be in the sum twice",
   "holdings.twice_see": "{twice}: see Loans.",
-  "holdings.left": "Loan left",
+  "holdings.left": "Debt left",
   "holdings.monthly": "Monthly payment",
   "holdings.title": "Assets and debts",
   "holdings.debts_total": "Debts total",
