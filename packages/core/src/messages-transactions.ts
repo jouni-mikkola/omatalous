@@ -65,6 +65,7 @@ export const FI_TRANSACTIONS = {
   "fchip.search_clear": "Tyhjennä haku",
   "tx.series": "Suunta",
   "fchip.income_only": "Vain tulot",
+  "fchip.transfers": "Näytä siirrot",
   "fchip.merchant": "Kauppias",
   "tx.type_card": "Kortti",
   "tx.type_checking": "Käyttötili",

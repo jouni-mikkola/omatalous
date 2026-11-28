@@ -15,7 +15,7 @@ afterEach(() => {
   setLanguage("fi");
 });
 
-const empty: Filters = { q: "", chip: "", category: "", kind: "", accountId: "", merchant: "", from: "", to: "" };
+const empty: Filters = { q: "", chip: "", category: "", kind: "", transfers: "", accountId: "", merchant: "", from: "", to: "" };
 const marks = [
   { key: "manual", label: "Käsin luokitellut" },
   { key: "pending", label: "Varaukset" },

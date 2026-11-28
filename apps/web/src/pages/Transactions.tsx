@@ -134,6 +134,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     chip: rowChips().some((c) => c.key === params.get("chip")) ? params.get("chip")! : "",
     category: params.get("category") ?? "",
     kind: params.get("kind") === "income" ? "income" : "",
+    transfers: params.get("transfers") === "1" ? "1" : "",
     // a shared account stays in the address after switching back to the own view
     accountId: accounts.some((a) => a.id === params.get("accountId")) ? params.get("accountId")! : "",
     merchant: params.get("merchant") ?? "",
@@ -165,7 +166,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const [edits, setEdits] = useState(0);
   const [opened, setOpened] = useState<string | null>(null);
   // the chip narrows the rows the table has; the server does not know it
-  const serverFilters = { ...filters, chip: undefined };
+  const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: filters.transfers ? undefined : "1" };
   const listPath = (offset: number) => `/api/transactions${query({ ...serverFilters, scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS));
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's

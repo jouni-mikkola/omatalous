@@ -31,6 +31,8 @@ export interface TransactionsQuery {
   accountId?: string;
   category?: string;
   kind?: string;
+  /** "1" leaves the rows that moved money between own accounts out of the list; the sums still count them as they always do. */
+  hideTransfers?: string;
   merchant?: string;
   q?: string;
   scope?: string;
@@ -49,6 +51,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     category: q.category,
     kind: q.kind === "income" ? ("income" as const) : undefined,
     merchant: q.merchant,
+    hideTransfers: q.hideTransfers === "1",
     q: q.q?.slice(0, 100),
     limit: q.limit,
     offset: q.offset,

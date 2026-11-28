@@ -18,6 +18,8 @@ export interface Filters {
   chip: string;
   category: string;
   kind: string;
+  /** "1" lists the money moved between the reader's own accounts too; unset, those rows are left out. */
+  transfers: string;
   accountId: string;
   merchant: string;
   from: string;

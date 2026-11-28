@@ -26,6 +26,8 @@ export interface TransactionFilter {
   /** Only the rows of the categories of this kind: the income categories. */
   kind?: "income";
   merchant?: string;
+  /** Leave out the rows the view counts as a transfer between own accounts. */
+  hideTransfers?: boolean;
   q?: string;
   limit?: number;
   offset?: number;
@@ -78,6 +80,10 @@ export class TransactionListRepo {
     if (f.category) add(`${category.sql} = ?`, ...category.params, f.category);
     if (f.kind) add(`${category.sql} IN (${INCOME_CATEGORIES.map(() => "?").join(",")})`, ...category.params, ...INCOME_CATEGORIES);
     if (f.merchant) add("merchant = ?", f.merchant);
+    if (f.hideTransfers) {
+      const moved = toldSql(f.own).moved;
+      add(`${moved.sql} = 0`, ...moved.params);
+    }
     const q = f.q ? fold(f.q.trim()) : "";
     const amount = f.q ? amountQuery(f.q) : null;
     if (amount) {
@@ -131,6 +137,11 @@ export class TransactionListRepo {
       }
     }
     const total = ids.length;
+    // the sums add up every row the filter names, hidden transfers too, so showing them changes no figure
+    if (f.hideTransfers) {
+      ids.length = 0;
+      for (const side of this.filterSides({ ...f, hideTransfers: false }, accountIds)) ids.push(...(await this.ctx.db.all<{ id: string }>(`SELECT id FROM transactions WHERE ${side.where.join(" AND ")}`, side.params)).map((r) => r.id));
+    }
     const items = await this.pageRows(sides, Math.min(Math.max(f.limit ?? 100, 1), MAX_LIST_ROWS), Math.max(f.offset ?? 0, 0));
     const days = [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
     return { total, ids, days, items };

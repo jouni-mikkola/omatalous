@@ -63,6 +63,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "fchip.search_clear": "Clear search",
   "tx.series": "Direction",
   "fchip.income_only": "Income only",
+  "fchip.transfers": "Show transfers",
   "fchip.merchant": "Merchant",
   "tx.type_card": "Card",
   "tx.type_checking": "Checking account",
