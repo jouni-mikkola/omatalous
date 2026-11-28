@@ -189,8 +189,7 @@ const DEVICE_STORE_BILLING = words(alternation("DEVICE_STORE_BILLING_WORDS"));
 const SECONDHAND_MARKETPLACE = words(alternation("SECONDHAND_MARKETPLACE_WORDS"));
 /** Both lists as one alternation: the words of the rule that reads such a row as shopping. */
 export const PAYMENT_SERVICE_PURCHASE_WORDS = `${alternation("DEVICE_STORE_BILLING_WORDS")}|${alternation("SECONDHAND_MARKETPLACE_WORDS")}`;
-/** Above this an Apple charge is a device, not a plan (200 EUR). */
-const DEVICE_PURCHASE_MIN_CENTS = 20000;
+const DEVICE_PURCHASE_MIN_CENTS = 20000; // above 200 EUR an Apple charge is a device, not a plan
 /** Money out at a payment service or a resale site that is a purchase: a charge of Apple above the bound is a device; any sum at a resale site. */
 export const isPurchaseAtPaymentService = (text: string, amountCents: number): boolean =>
   amountCents < 0 && (SECONDHAND_MARKETPLACE.test(text) || (DEVICE_STORE_BILLING.test(text) && -amountCents > DEVICE_PURCHASE_MIN_CENTS));
