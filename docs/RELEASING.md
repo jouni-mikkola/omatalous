@@ -37,6 +37,29 @@ the private repository first ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 Snapshots are signed when git is set to sign commits. The release channel does not need that, it checks the image
 signature. An install with `ops/allowed_signers` does, so sign them before such an install updates.
 
+## Cutting a release
+
+1. Decide the version. `prepare.mjs` refuses a version that is not above the newest `v*` tag and the current version.
+2. Start from a clean tree on `main` of the private repository, up to date with `origin/main`.
+3. Write the `changelog.d/*.md` fragments for what changed (format in [changelog.d/README.md](../changelog.d/README.md)),
+   with the refactors under `section: Internal`. Five or more fragments also need `changelog.d/_highlights.md`.
+4. Run `pnpm release:prepare X.Y.Z --dry-run` and read the output. Then run it without `--dry-run` and read the diff:
+   `CHANGELOG.md`, `apps/server/src/version.ts` and the three `package.json` files.
+5. A release with new migrations also needs `contracts/X.Y.Z/` and the frozen database
+   `apps/server/test/fixtures/db/X.Y.Z.sql`. `prepare.mjs` writes both where they are missing. It stops and writes nothing
+   where a person must decide: the helper files changed since the last release, or a new table that needs seed rows
+   first (`tools/release/fixture.mjs` says where). Make that change, then run step 4 again.
+6. Run the release gate on the release machine: `pnpm check`, and `tools/ci/local-proof.sh` for the smoke test and the
+   upgrade rehearsal from every baseline. The light CI does not replace either.
+7. Commit `Release X.Y.Z (#N)` through a pull request. The author is the GitHub no-reply address.
+8. Publish the snapshot to the public repository: `main`, and the tag `vX.Y.Z` if wanted. The release workflow creates
+   the tag on `main` itself and runs plan, verify, build, smoke, publish and release.
+9. Watch the run. A fault of the runner is *Re-run failed jobs*. A fault in the code is a new commit.
+10. After the run, check that the GitHub release is marked latest. On an install, run `./scripts/update.sh --check`,
+    press *Päivitä* and confirm the version in *Asetukset > Turvallisuus*. If the release is bad, hold it with
+    `gh release edit vX.Y.Z --draft` (see Holding and pulling below).
+11. Delete the work branch.
+
 ## The smoke test and the rehearsal
 
 The upgrade rehearsals (full.yml, `tools/ci/local-proof.sh` with `tools/ci/upgrade-baselines.txt`) update an install
