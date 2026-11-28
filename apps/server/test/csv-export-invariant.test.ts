@@ -5,6 +5,7 @@
  * and a joint account that is cut into parts.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { categoriesIn } from "../src/services/category-names.ts";
 import { AUGUST, BOTH_MONTHS, loadSumsHousehold, SEPTEMBER, type SumsHousehold } from "./sums-household.ts";
 
 type Scope = "own" | "household";
@@ -71,6 +72,17 @@ describe("the rows file adds up to the transaction list", () => {
     expect(sum(rows.map((r) => cents(r[7])))).toBe(sum(list.items.map((t: { amountCents: number }) => t.amountCents)));
     const marked = (r: { isTransfer: boolean; bookingDate: string; amountCents: number }) => `${r.bookingDate} ${r.amountCents} ${r.isTransfer}`;
     expect(rows.map((r) => `${r[0]} ${cents(r[7])} ${r[10] !== ""}`).sort()).toEqual(list.items.map(marked).sort());
+  });
+
+  it.each(SCOPES)("has the category column at the category of the list's row, by its name (%s view)", async (scope) => {
+    const [, ...rows] = await csvOf(`/api/export/transactions.csv?${query(BOTH_MONTHS, scope)}`);
+    const list = (await home.aino.call("GET", `/api/transactions?${query(BOTH_MONTHS, scope)}&limit=500`)).body;
+    const names = new Map(categoriesIn("fi").map((c) => [c.id, c.label]));
+    const named = (date: string, amountCents: number, category: string) => `${date} ${amountCents} ${category}`;
+    expect(rows.map((r) => named(r[0]!, cents(r[7]), r[5]!)).sort()).toEqual(
+      list.items.map((t: { bookingDate: string; amountCents: number; category: string }) => named(t.bookingDate, t.amountCents, names.get(t.category) ?? t.category)).sort(),
+    );
+    expect(new Set(rows.map((r) => r[5])).size).toBeGreaterThan(2);
   });
 
   it("holds the fixture's kinds of row, so each check above can fail", async () => {

@@ -22,7 +22,8 @@
 .bills-bar-bill:last-child { border-start-end-radius: var(--radius-m); border-end-end-radius: var(--radius-m); }
 .bills-bar-name { overflow: hidden; font-weight: var(--w-strong); text-overflow: ellipsis; white-space: nowrap; }
 .bills-bar-day { color: var(--text-2); font-weight: var(--w-regular); }
-.bills-bar-cents { font-size: var(--fs-fig-s); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a long sum may break anywhere, so large text never pushes it out of its bill */
+.bills-bar-cents { min-inline-size: 0; font-size: var(--fs-fig-s); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* said in words for a reader who sees no colour: on a wide screen the cut and the border say it, on a phone the line does */
 .bills-bar-state { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bills-bar-covered { background: var(--good-bg); border-color: color-mix(in oklch, var(--good) 40%, transparent); }
