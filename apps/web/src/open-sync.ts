@@ -1,5 +1,6 @@
+import type { BankFreshness } from "@banking/core";
 import { dateTime, localDay } from "./format.ts";
-import { t } from "./text.ts";
+import { t, tn } from "./text.ts";
 
 /** What `POST /api/sync/open` answers: whether rows were fetched when the app was opened, and when. */
 export type OpenSync = {
@@ -21,34 +22,54 @@ export function holdsPage(doc: Document): boolean {
 /** A time as the page reads it: "23.10. klo 18.02", with the year when it is not this year. */
 const stamp = (iso: string, now: Date): string => dateTime(iso, localDay(now.toISOString()));
 
+const HOUR_MS = 3600_000;
+
+/** "14 tuntia" up to two days, then whole days. */
+export function ageText(ageMs: number): string {
+  const hours = Math.floor(ageMs / HOUR_MS);
+  if (hours < 48) return tn(hours, "sync.age_hours_one", "sync.age_hours_many");
+  const days = Math.floor(hours / 24);
+  return tn(days, "sync.age_days_one", "sync.age_days_many");
+}
+
+/** The quiet line every page carries: when the oldest account was last fetched. Null before any account was fetched. */
+export function stampText(freshness: BankFreshness | null, now: Date): string | null {
+  return freshness ? t("sync.updated", { stamp: stamp(freshness.oldest.lastSyncedAt, now) }) : null;
+}
+
 /**
- * What the foot of the page says about the fetch, or null when the rows are current: that a fetch is running, that the
- * bank holds the next one back, or that some accounts were left out. The last two are the states where the figures are
- * older than the reader expects, so they carry the time of the last fetch. A fetch that went well says nothing, as its
- * time is in Asetukset > Pankit ja tilit. A failed fetch is not here: it rises to the top of the page (`failureText`).
+ * The foot of the page while a fetch runs or the bank holds the next one back, else null. The limit carries the time of
+ * the last fetch, as the figures are then older than the reader expects.
  */
 export function footText(answer: OpenSync | null, now: Date): string | null {
   if (!answer) return null;
   const { state, lastAt, nextAt } = answer;
-  switch (state) {
-    case "partial":
-      return lastAt ? t("sync.partial", { updated: t("sync.updated", { stamp: stamp(lastAt, now) }) }) : null;
-    case "running":
-      return t("sync.running");
-    case "limited": {
-      const limit = nextAt ? t("sync.next", { stamp: stamp(nextAt, now) }) : t("sync.no_next");
-      return lastAt ? t("sync.limited", { updated: t("sync.updated", { stamp: stamp(lastAt, now) }), limit }) : limit;
-    }
-    default:
-      return null;
-  }
+  if (state === "running") return t("sync.running");
+  if (state !== "limited") return null;
+  const limit = nextAt ? t("sync.next", { stamp: stamp(nextAt, now) }) : t("sync.no_next");
+  return lastAt ? t("sync.limited", { updated: t("sync.updated", { stamp: stamp(lastAt, now) }), limit }) : limit;
 }
 
-/** The exception that rises to the top of the page: the fetch failed. Everything else is quiet. */
-export function failureText(answer: OpenSync | null, now: Date): string | null {
-  if (answer?.state !== "failed") return null;
-  const failed = t("sync.failed");
-  return answer.lastAt ? t("sync.failed_last", { failed, stamp: stamp(answer.lastAt, now) }) : failed;
+/**
+ * The one notice about how old the figures are: none while they are current. `late` waits for a fetch and offers Hae nyt
+ * unless the bank holds the next one back (`limited`; the foot says until when); `action` needs the person to connect
+ * again and names the oldest account that needs it. A fetch that failed before any account was ever fetched is late.
+ */
+export interface FreshnessNotice {
+  kind: "late" | "action";
+  text: string;
+  limited: boolean;
+}
+
+export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSync | null, now: Date): FreshnessNotice | null {
+  const limited = answer?.state === "limited";
+  if (!freshness) return answer?.state === "failed" ? { kind: "late", text: t("sync.failed"), limited } : null;
+  if (freshness.state === "action") {
+    const worst = freshness.accounts.find((a) => a.state === "action") ?? freshness.oldest;
+    return { kind: "action", text: t("sync.action", { name: worst.name, age: ageText(worst.ageMs) }), limited };
+  }
+  if (freshness.state === "late") return { kind: "late", text: t("sync.late", { name: freshness.oldest.name, stamp: stamp(freshness.oldest.lastSyncedAt, now) }), limited };
+  return null;
 }
 
 /** The page asks when it was never asked, or the last question is a minute old. */

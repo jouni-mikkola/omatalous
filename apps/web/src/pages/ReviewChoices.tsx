@@ -84,11 +84,11 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
         </div>
       );
     case "fetch":
-      // the fetch is tried again where the connections are (Hae nyt is there); the item goes when a fetch succeeds
+      // the bank is connected again where the connections are; the item goes when the accounts are up to date
       return (
         <div className="review-choices">
           <Button className="review-choice" href={settingsHash("banks")}>
-            {t("set.conn.fetch_now")}
+            {t("shell.reconnect")}
           </Button>
         </div>
       );

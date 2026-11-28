@@ -40,10 +40,10 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   // an item that shows what its answer saved stays until Seuraava, though the queue read again after the save lacks it
   const [held, setHeld] = useState<ReviewItem | null>(null);
   // the header's mark and the page's heading say the number the queue below does, an answer included
-  // a failed fetch is an item of the queue, first in it: made here from the last run the server tells
-  const read = queue.data ? linkedFirst(withFetch(queue.data.items, meta.lastSync), first) : null;
+  // old bank data that needs the person is an item of the queue, first in it: made here from the freshness the server tells
+  const read = queue.data ? linkedFirst(withFetch(queue.data.items, meta.freshness), first) : null;
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
-  // the shell's count adds the failed fetch itself, so what is published is the server's kind of count: without the small questions
+  // the shell's count adds the old-data item itself, so what is published is the server's kind of count: without the small questions
   const asked = items ? openItems(items, sitting).filter((i) => !i.small && i.kind !== "fetch").length : undefined;
   useEffect(() => {
     if (asked !== undefined) publishReviewCount(asked);

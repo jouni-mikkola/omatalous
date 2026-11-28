@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { failureText, footText, type OpenSync, shouldAsk } from "../src/open-sync.ts";
+import type { BankFreshness } from "@banking/core";
+import { ageText, footText, freshnessNotice, type OpenSync, shouldAsk, stampText } from "../src/open-sync.ts";
 
 // the clock of the instance (Europe/Helsinki, +03:00 until 25.10.), not the machine's
 const stamped = (day: number, h: number, min: number) => `2026-10-${String(day).padStart(2, "0")}T${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}:00+03:00`;
@@ -20,36 +21,65 @@ describe("the foot of the page", () => {
     );
   });
 
-  it("a half fetch says that some accounts were not fetched", () => {
-    expect(footText(answer({ state: "partial", lastAt: at(13, 18, 42) }), NOW)).toBe("Päivitetty 13.10. klo 18.42. Emme saaneet kaikkien tilien tapahtumia");
-  });
-
   it("a limit without a last time drops that sentence", () => {
     expect(footText(answer({ state: "limited", nextAt: at(13, 18, 0) }), NOW)).toBe("Pankki sallii seuraavan haun 13.10. klo 18.00");
   });
 
   it("a time of another day has its date and a time of another year its year", () => {
-    expect(footText(answer({ state: "partial", lastAt: at(12, 18, 2) }), NOW)).toBe("Päivitetty 12.10. klo 18.02. Emme saaneet kaikkien tilien tapahtumia");
-    expect(footText(answer({ state: "partial", lastAt: "2025-12-30T18:02:00+02:00" }), NOW)).toBe("Päivitetty 30.12.2025 klo 18.02. Emme saaneet kaikkien tilien tapahtumia");
+    expect(footText(answer({ state: "limited", lastAt: at(12, 18, 2) }), NOW)).toBe("Päivitetty 12.10. klo 18.02. Pankki ei salli uutta hakua vielä");
+    expect(footText(answer({ state: "limited", lastAt: "2025-12-30T18:02:00+02:00" }), NOW)).toBe("Päivitetty 30.12.2025 klo 18.02. Pankki ei salli uutta hakua vielä");
   });
 
-  it("a failed fetch, no bank connection and no answer leave the foot empty", () => {
+  it("a half fetch, a failed fetch, no bank connection and no answer leave the foot empty", () => {
+    expect(footText(answer({ state: "partial", lastAt: at(13, 18, 42) }), NOW)).toBeNull();
     expect(footText(answer({ state: "failed", lastAt: at(13, 6, 2) }), NOW)).toBeNull();
     expect(footText(answer({ state: "none" }), NOW)).toBeNull();
     expect(footText(null, NOW)).toBeNull();
   });
 });
 
-describe("the exception at the top", () => {
-  it("only a failed fetch rises to the top, with the time of the last one when there is one", () => {
-    expect(failureText(answer({ state: "failed", lastAt: at(13, 6, 2) }), NOW)).toBe("Emme saaneet tapahtumia pankista. Edellinen haku 13.10. klo 6.02.");
-    expect(failureText(answer({ state: "failed" }), NOW)).toBe("Emme saaneet tapahtumia pankista.");
-    expect(failureText(answer({ state: "failed", lastAt: at(12, 18, 2) }), NOW)).toBe("Emme saaneet tapahtumia pankista. Edellinen haku 12.10. klo 18.02.");
+const HOUR = 3600_000;
+const account = (name: string, ageMs: number, state: "current" | "late" | "action") => ({ id: name, name, shared: false, state, lastSyncedAt: new Date(NOW.getTime() - ageMs).toISOString(), ageMs });
+const freshness = (...accounts: ReturnType<typeof account>[]): BankFreshness => {
+  const sorted = [...accounts].sort((x, y) => y.ageMs - x.ageMs);
+  const state = sorted.some((a) => a.state === "action") ? "action" : sorted.some((a) => a.state === "late") ? "late" : "current";
+  return { state, ageMs: sorted[0]!.ageMs, gapMs: 12 * HOUR, oldest: sorted[0]!, accounts: sorted };
+};
+
+describe("the stamp and the one notice about old data", () => {
+  it("current data has the stamp of the oldest account and no notice", () => {
+    const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 5 * HOUR + 40 * 60_000, "current"));
+    expect(stampText(f, NOW)).toBe("Päivitetty 13.10. klo 14.20");
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toBeNull();
+    expect(stampText(null, NOW)).toBeNull();
   });
 
-  it("a good fetch, a running one, the bank's limit, none and no answer say nothing there", () => {
-    for (const state of ["fresh", "running", "limited", "none"] as const) expect(failureText(answer({ state, lastAt: at(13, 6, 2) }), NOW), state).toBeNull();
-    expect(failureText(null, NOW)).toBeNull();
+  it("late says when the oldest account was fetched, and Hae nyt is left to the page unless the bank's limit holds", () => {
+    const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 15 * HOUR, "late"));
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toEqual({ kind: "late", text: "Pankkitiedot ovat vanhat: tilin Käyttö tiedot haettiin viimeksi 13.10. klo 5.00.", limited: false });
+    expect(freshnessNotice(f, answer({ state: "limited" }), NOW)?.limited).toBe(true);
+  });
+
+  it("action names the account and its age", () => {
+    const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 8 * 24 * HOUR, "action"));
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toMatchObject({ kind: "action", text: "Käyttö: tiedot ovat 8 päivää vanhat." });
+  });
+
+  it("an ok or partial run does not clear an account that is still old", () => {
+    const f = freshness(account("Tili", HOUR, "current"), account("Käyttö", 15 * HOUR, "late"));
+    for (const state of ["fresh", "partial"] as const) expect(freshnessNotice(f, answer({ state, lastAt: at(13, 19, 0) }), NOW), state).not.toBeNull();
+  });
+
+  it("a failed fetch with no fetched account is told; with no answer nothing is", () => {
+    expect(freshnessNotice(null, answer({ state: "failed" }), NOW)).toMatchObject({ kind: "late", text: "Emme saaneet tapahtumia pankista." });
+    expect(freshnessNotice(null, answer({ state: "fresh" }), NOW)).toBeNull();
+    expect(freshnessNotice(null, null, NOW)).toBeNull();
+  });
+
+  it("the age is in hours up to two days and then in days", () => {
+    expect(ageText(14 * HOUR + 5)).toBe("14 tuntia");
+    expect(ageText(47 * HOUR)).toBe("47 tuntia");
+    expect(ageText(72 * HOUR)).toBe("3 päivää");
   });
 });
 

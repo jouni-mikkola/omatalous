@@ -122,7 +122,6 @@ test("a failed fetch is the one thing that rises to the top: a Notice, and the f
   await page.goto("/#/overview");
   const notice = page.locator('.notice[data-tone="warning"]', { hasText: "Emme saaneet tapahtumia pankista." });
   await expect(notice).toBeVisible({ timeout: 15_000 });
-  await expect(notice).toContainText(/Edellinen haku \d{1,2}\.\d{1,2}\. klo 6\.02\./);
   await expect(page.locator(".sheet-foot")).not.toContainText("Päivitetty");
   await context.close();
 });

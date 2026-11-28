@@ -81,6 +81,8 @@ colours stay apart for a reader with a colour vision deficiency. When a token fa
   line or under the heading is moved into the strip.
 - Empty line (`.empty`, `Empty` with no title): one line in the secondary colour at the height of a row, so a section
   keeps its height when its first row comes. A part with nothing to show and nothing to do is not drawn.
+- Sync stamp (`.sync-stamp`): one quiet line under the header of every page, when the oldest bank account was last
+  fetched. Old data adds one notice (late: with Hae nyt; action: with Yhdistä uudelleen), never more than one.
 - Foot (`.sheet-foot`): drawn only while a fetch runs or is held back, one sentence in the secondary text colour under a
   hairline. The app's name, licence and links are in Asetukset > Turvallisuus, not on every page.
 - Key figures: one strip with a vertical hairline between figures. The first figure of a page may use the display size.

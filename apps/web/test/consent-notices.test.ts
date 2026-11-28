@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { consentNoticeText, roundLabel, consentNotices, dueText, expiresIn, leftOutText, maskedNumber, reminderDay, renewalReminder, roundText, unlinkedAccounts, unlinkedStep, unlinkedTitle, validityText } from "../src/consent-notices.ts";
+import { consentNoticeText, consentTone, roundLabel, consentNotices, dueText, expiresIn, leftOutText, maskedNumber, reminderDay, renewalReminder, roundText, unlinkedAccounts, unlinkedStep, unlinkedTitle, validityText } from "../src/consent-notices.ts";
 import type { Account, Connection } from "../src/types.ts";
 
 const conn = (id: string, institution: string, state: Connection["state"], daysLeft: number | null, extra: Partial<Connection> = {}): Connection => ({
@@ -78,6 +78,15 @@ describe("consentNoticeText", () => {
     expect(consentNoticeText({ id: "a", institution: "Nordea", kind: "expiring", endedOn: null, daysLeft: 1 })).toBe("Nordea: yhteys vanhenee huomenna.");
     expect(consentNoticeText({ id: "a", institution: "Nordea", kind: "expiring", endedOn: null, daysLeft: 9 })).toBe("Nordea: yhteys vanhenee 9 päivän päästä.");
     expect(leftOutText("Säästötili")).toMatch(/^Säästötili ei tullut mukaan uuteen yhteyteen\./);
+  });
+
+  it("is calm more than three days ahead and a warning from three days on, when ended or when an account was left out", () => {
+    const expiring = (daysLeft: number) => ({ kind: "expiring" as const, daysLeft });
+    expect(consentTone(expiring(14))).toBe("info");
+    expect(consentTone(expiring(4))).toBe("info");
+    expect(consentTone(expiring(3))).toBe("warning");
+    expect(consentTone({ kind: "lapsed", daysLeft: null })).toBe("warning");
+    expect(consentTone({ kind: "left_out", daysLeft: null })).toBe("warning");
   });
 
   it("counts today as 0 days left", () => {

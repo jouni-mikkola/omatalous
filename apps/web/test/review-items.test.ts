@@ -277,15 +277,21 @@ describe("a link to one item", () => {
 
 });
 
-describe("a failed fetch", () => {
-  const run = (status: string) => ({ id: 7, status, startedAt: "2026-09-20T05:00:00Z", finishedAt: null, message: "Pankki ei vastannut" }) as unknown as Parameters<typeof withFetch>[1];
-  it("is the first item of the queue, with the run's message", () => {
-    const items = withFetch(queue(2), run("failed"));
+describe("old bank data", () => {
+  const account = { id: "a1", name: "Käyttötili", shared: false, state: "action", lastSyncedAt: "2026-09-20T05:00:00Z", ageMs: 3 * 86_400_000 };
+  const freshness = (state: string) => ({ state, ageMs: account.ageMs, gapMs: 0, oldest: account, accounts: [account] }) as unknown as Parameters<typeof withFetch>[1];
+  it("is the first item of the queue while the state is action, with the account and its age", () => {
+    const items = withFetch(queue(2), freshness("action"));
     expect(items).toHaveLength(3);
-    expect(items[0]).toMatchObject({ kind: "fetch", id: "fetch:7", at: "2026-09-20T05:00:00Z", message: "Pankki ei vastannut" });
+    expect(items[0]).toMatchObject({ kind: "fetch", id: "fetch:a1", at: "2026-09-20T05:00:00Z", message: "Käyttötili: tiedot ovat 3 päivää vanhat." });
   });
-  it("leaves the queue as it is when the last run did not fail", () => {
-    expect(withFetch(queue(2), run("ok"))).toHaveLength(2);
+  it("leaves the queue as it is when the data is current or late, or unknown", () => {
+    expect(withFetch(queue(2), freshness("late"))).toHaveLength(2);
+    expect(withFetch(queue(2), freshness("current"))).toHaveLength(2);
     expect(withFetch(queue(2), null)).toHaveLength(2);
+  });
+  it("adds nothing when a due consent has its own item", () => {
+    const consent = { kind: "consent", id: "consent:c", cents: 0 } as unknown as ReviewItem;
+    expect(withFetch([consent, ...queue(1)], freshness("action"))).toHaveLength(2);
   });
 });
