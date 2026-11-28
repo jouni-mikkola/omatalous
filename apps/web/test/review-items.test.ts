@@ -178,7 +178,7 @@ describe("the debts that lack a balance, a rate or a payment", () => {
   });
   it("ask what the answer gives, by the kind of the debt", () => {
     const heading = (...args: Parameters<typeof debt>) => questionOf(listOf(debt(...args)));
-    expect(heading("proposal")).toBe("Kerro lainan saldo, niin näet velan kokonaismäärän ja kalleimman lainan.");
+    expect(heading("proposal")).toBe("Kerro, paljonko lainaa on jäljellä, niin näet velkasi yhteensä ja kalleimman lainan.");
     expect(heading("loan", ["payment"])).toBe("Täydennä lainan tiedot, niin näet, milloin laina päättyy ja paljonko korkoa vielä jää.");
     expect(heading("loan", ["rate"])).toBe("Kerro lainan korko, niin näet, paljonko korkoa vielä jää.");
     expect(heading("card", ["rate"])).toBe("Kerro, maksetaanko kortti kokonaan joka kuukausi, niin näet, paljonko korko maksaa.");
