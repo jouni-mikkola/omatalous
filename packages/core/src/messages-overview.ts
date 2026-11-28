@@ -43,6 +43,7 @@ export const FI_OVERVIEW = {
   "home.verdict_short": "Puuttuu {sum} ennen palkkapäivää {date}",
   "home.ends_on_payment": "Rahat loppuvat {date}, kun {payee} lähtee.",
   "home.ends_on_spending": "Rahat loppuvat {date}.",
+  "home.ends_on_card": "Rahat loppuvat {date}, kun korttivelka ({payee}) maksetaan.",
   "home.row_balance": "Käyttötileillä nyt",
   "home.row_cards": "Korttilaskut ennen palkkapäivää",
   "home.row_spending": "Arvioitu kulutus {days} päivältä",
