@@ -46,6 +46,8 @@ export const FI_REPORTS_5 = {
   "rpt.ln_col_rate": "Todellinen korko",
   "rpt.ln_caption": "Velat kalleimmasta halvimpaan",
   "rpt.ln_fill": "Täydennä lainat",
+  "rpt.ln_balance_missing": "Saldo puuttuu",
+  "rpt.ln_rate_unknown": "Ei tiedossa",
   "rpt.ln_ended": "Päättyneet",
   "rpt.ln_ended_row": "päättyi {date}",
   "rpt.ln_last_due": "Viimeinen maksupäivä",

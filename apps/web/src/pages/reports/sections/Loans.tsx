@@ -140,10 +140,10 @@ type Entry = { id: string; loan: LoanRow; unsaved?: undefined } | { id: string; 
 
 const Unknown = ({ children = DASH }: { children?: ReactNode }) => <span className="loan-unknown">{children}</span>;
 
-/** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost says nothing. */
+/** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost is said to be unknown, never shown as 0 %. */
 function rateCell(l: LoanRow) {
   const rateMilli = l.cost?.rateMilli ?? null;
-  if (rateMilli === null) return <Unknown />;
+  if (rateMilli === null) return <Unknown>{t("rpt.ln_rate_unknown")}</Unknown>;
   const word = dearWord(l.cost?.costClass ?? null);
   return (
     <>
@@ -151,6 +151,13 @@ function rateCell(l: LoanRow) {
       {word && <strong className="loan-class">{word}</strong>}
     </>
   );
+}
+
+/** An empty balance says so and, where the household can add it, links to where: the question for an unsaved debt still asked, the loan's own form for a saved one. */
+function MissingBalance({ e }: { e: Entry }) {
+  const href = e.unsaved ? (e.unsaved.asked ? null : LOAN_TERMS_HASH) : e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null;
+  const text = t("rpt.ln_balance_missing");
+  return <Unknown>{href ? <a href={href}>{text}</a> : text}</Unknown>;
 }
 
 /** The columns of the debts. `rates` and `costs`: some debt has that figure; a column that would hold only dashes is left out. */
@@ -175,9 +182,9 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     label: t("rpt.ln_col_balance"),
     kind: "money",
     main: true,
-    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <Unknown />),
+    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <MissingBalance e={e} />),
   },
-  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown />) } satisfies Column<Entry>] : []),
+  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("rpt.ln_rate_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
 ];
 
@@ -305,7 +312,9 @@ function Loans({ ctx }: SectionProps) {
   // the limit of a connected card is the account's own: a card at a part shows the viewer's part of what is used, and no limit beside it
   const limitOf = (l: LoanRow) => (l.accountType === "credit_card" && !belowWhole(l.part) ? cardLimitCents(ctx.meta.accounts.find((a) => `account:${a.id}` === l.id)?.creditLimitCents) : null);
   // the server's order, dearest first: the web never sorts the debts
-  const entries: Entry[] = [...inCostOrder(r.loans).map((loan): Entry => ({ id: loan.id, loan })), ...r.unsaved.map((unsaved, i): Entry => ({ id: `unsaved ${i}`, unsaved }))];
+  // a connected card the page shows under Luottokortit is shown there only: its row would tell the same card twice
+  const shownCards = new Set(b.holdings.cards.map((c) => `account:${c.id}`));
+  const entries: Entry[] = [...inCostOrder(r.loans).filter((loan) => !shownCards.has(loan.id)).map((loan): Entry => ({ id: loan.id, loan })), ...r.unsaved.map((unsaved, i): Entry => ({ id: `unsaved ${i}`, unsaved }))];
   // where "Täydennä lainat" leads: the list when it still asks about an unsaved debt (not `asked`) or a connected card's
   // unknown rate (the list keeps asking it), else the drill of the first saved loan the viewer can change whose cost has a
   // missing fact (its own form asks for it), else nowhere
@@ -395,6 +404,7 @@ function Loans({ ctx }: SectionProps) {
       )}
       {path && path.tops[0]! > 0 && <hr className="qc-rule" />}
       <PlanDrill plan={r.plan} basis={r.consolidation} loans={r.loans} today={ctx.meta.today} />
+      {entries.length > 0 && (
       <Table<Entry>
         caption={t("rpt.ln_caption")}
         className="loan-table"
@@ -414,6 +424,7 @@ function Loans({ ctx }: SectionProps) {
         toolbar={false}
         csv={false}
       />
+      )}
     </ReportPanel>
   );
 }
