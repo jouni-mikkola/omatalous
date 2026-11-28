@@ -19,7 +19,7 @@ export function UnreadLines({ lines }: { lines: string[] }) {
           rowKey={(r) => String(r.i)}
           columns={[{ key: "text", label: t("card_file.unread_col"), kind: "text", rowHead: true, cell: (r) => r.text }]}
         />
-        {rest > 0 && <p>{t("card_file.unread_rest", { count: rest })}</p>}
+        {rest > 0 && <p>{tn(rest, "card_file.unread_rest_one", "card_file.unread_rest")}</p>}
       </details>
     </Notice>
   );

@@ -18,6 +18,7 @@ export const FI_CARD_FILE = {
   "card_file.unread": "{count} riviä jäi lukematta.",
   "card_file.unread_caption": "Lukematta jääneet rivit",
   "card_file.unread_col": "Rivi",
+  "card_file.unread_rest_one": "Ja {count} muu rivi.",
   "card_file.unread_rest": "Ja {count} muuta riviä.",
   "card_file.saved_unread_one": "{count} rivi jäi lukematta eikä tallentunut.",
   "card_file.saved_unread": "{count} riviä jäi lukematta eikä tallentunut.",
