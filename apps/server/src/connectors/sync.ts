@@ -342,11 +342,12 @@ async function readDetails(repo: FinanceRepo, puller: Puller, account: StoredAcc
   }
 }
 
-/** Scheduler entry point: every user with an active consent, one after another. */
-export async function syncEveryone(s: Services, trigger: string): Promise<Record<string, SyncSummary>> {
+/** Scheduler entry point: every user with an active consent, or only those named in `only`, one after another. */
+export async function syncEveryone(s: Services, trigger: string, only?: readonly string[]): Promise<Record<string, SyncSummary>> {
   await s.instance.load();
   const results: Record<string, SyncSummary> = {};
   for (const userId of await s.users.usersWithActiveConnections()) {
+    if (only && !only.includes(userId)) continue;
     // one member's fault (a database error before the fetch even starts) does not stop the others
     try {
       results[userId] = await syncUser(s, userId, trigger);

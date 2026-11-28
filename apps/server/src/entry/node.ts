@@ -192,6 +192,9 @@ if (staticDir) {
 // Ticks every hour; the sync hours and time zone are read from the settings each
 // time, so changes made in the browser apply without a restart.
 const scheduler = new Cron("15 * * * *", { protect: true }, () => track(tick()));
+// one tick shortly after the start, so a fetch missed while the app was down is made up for at once
+const startTick = setTimeout(() => void track(tick()), 60_000);
+startTick.unref();
 async function tick(): Promise<void> {
   try {
     const { synced, lookup } = await hourlyTick(s);
@@ -241,7 +244,7 @@ const server = serve({ fetch: app.fetch, port, hostname: env.HOST ?? "0.0.0.0" }
 applyServerTimeouts(server);
 
 const stop = stopHandler({
-  stopScheduler: () => scheduler.stop(),
+  stopScheduler: () => (clearTimeout(startTick), scheduler.stop()),
   closeServer: (done) => void server.close(done),
   closeConnections: () => (server as unknown as { closeAllConnections?: () => void }).closeAllConnections?.(),
   waitForInflight,
