@@ -34,6 +34,7 @@ interface ItemRow {
 interface PayeeItem extends Base {
   kind: "payee_out" | "payee_in";
   merchant: string;
+  names?: string[]; // every spelling the question covers
   count: number;
   lastDate: string;
   service?: string;
