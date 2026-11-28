@@ -21,6 +21,7 @@ export const FI_SET_CONNECTIONS = {
   "set.conn.the_bank_connection_ended": "Pankin yhteys päättyi.",
   "set.conn.not_added_in_the_control": "Ei lisätty Control Panelissa",
   "set.conn.fetch_failed": "Haku epäonnistui",
+  "set.conn.confirm_at_the_bank": "Vahvista pankissa",
   "set.conn.waiting_for_the_first_fetch": "Odottaa ensimmäistä hakua",
   "set.conn.the_bank_gave_no_accounts": "Pankki ei antanut tilejä. Lisää tilit Enable Bankingissa (Link accounts) ja yritä uudelleen.",
   "set.conn.bank_connections": "Pankkiyhteydet",

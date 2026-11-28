@@ -65,6 +65,16 @@ export class EnableBankingError extends UpstreamError {
     return this.status === 429 || this.code === "ASPSP_RATE_LIMIT_EXCEEDED";
   }
 
+  /** The bank wants the person to act at the bank before it lets the application read again. */
+  get actionRequired(): boolean {
+    return this.code === "ASPSP_PSU_ACTION_REQUIRED";
+  }
+
+  /** A fault of the bank's service that Enable Banking advises to try again after a while. */
+  get transient(): boolean {
+    return this.code === "ASPSP_ERROR" || this.code === "ASPSP_TIMEOUT";
+  }
+
   /** The application may not read this account: it is not linked to a restricted application. */
   get notLinked(): boolean {
     return NOT_LINKED_CODES.includes(this.code);

@@ -178,6 +178,8 @@ interface FetchItem extends Base {
   /** When the account was last fetched. */
   at: string;
   ageMs: number;
+  /** The bank itself asks the person to act at the bank. */
+  bankAsks: boolean;
 }
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
@@ -432,7 +434,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
     case "fetch":
       // no sum: the account and its age, and when it was last fetched
-      return { text: "", line: [t("sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
+      return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
     case "row":
       return { text: money(item.cents), line: date(item.date) };
   }

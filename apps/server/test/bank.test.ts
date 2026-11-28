@@ -61,7 +61,7 @@ describe("Enable Banking flow (mocked API)", () => {
     bank.calls.length = 0;
     const sync = await admin.call("POST", "/api/sync");
     expect(sync.body.status).toBe("partial");
-    expect(sync.body.messages).toEqual(["Nordea Gold: pankki ei vastannut oikein, yritä myöhemmin uudelleen."]);
+    expect(sync.body.messages).toEqual(["Nordea Gold: pankin palvelussa on häiriö, yritämme uudelleen."]);
     expect(bank.calls.filter((c) => c.startsWith("GET /accounts/u-card/transactions"))).toHaveLength(1);
   });
 
