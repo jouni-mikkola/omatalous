@@ -62,6 +62,12 @@ describe("how much of the spending is known (knownSpending)", () => {
     expect(part).toMatchObject({ share: 1 - 6000 / 86000, items: [{ kind: "payee_out", merchant: "Kioski Oy", cents: 6000, count: 1 }] });
   });
 
+  it("asks one question for a person written both ways, and none for one small payment in or out", () => {
+    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownIn(30, "Kaveri Kolmas")];
+    const { items } = questionsOf(rows);
+    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", cents: 11000, count: 2 }]);
+  });
+
   it("names the refund among the rows of the payee's question, so the rows add up to its sum", () => {
     const rows = [...base(), unknownOut(150, "Kioski Oy", { bookingDate: "2026-08-08" }), unknownOut(150, "Kioski Oy", { bookingDate: "2026-09-08" }), tx({ bookingDate: "2026-08-18", amountCents: eur(50), merchant: "Kioski Oy" })];
     const [q] = questionsOf(rows).items as { cents: number; count: number; rowIds?: string[] }[];
