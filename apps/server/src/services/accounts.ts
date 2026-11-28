@@ -129,7 +129,7 @@ async function shareParties(s: Services, ownerId: string, accountId: string, vie
 }
 
 /** A bank account without a product name is named by its IBAN, which stays out of the log. */
-const eventName = (name: string) => (normalizeIban(name) ? "tili" : name);
+const eventName = (name: string) => (/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(normalizeIban(name) ?? "") ? "tili" : name);
 
 /** The owner's and the viewer's analyses change, nobody else's, and only when a share was added. */
 export async function shareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {

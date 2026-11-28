@@ -300,7 +300,7 @@ describe("sharing an account", () => {
     expect(await refused("no-such-account", eero.id)).toBe("Tiliä ei löydy.");
     expect(await refused(checkingId, "no-such-member")).toBe("Jäsentä ei löydy.");
     await s.finance(eero.id).upsertAccount({ id: "eero-1", connectionId: null, provider: "csv", externalId: "x", identity: "x", name: "Eeron tili", iban: null, currency: "EUR", type: "checking" });
-    expect(await refused("eero-1", adminId)).toBe("Tiliä ei löydy.");
+    expect(await refused("eero-1", eero.id)).toBe("Tiliä ei löydy.");
     expect(await shareEvents(admin.call)).toEqual([]);
   });
 
