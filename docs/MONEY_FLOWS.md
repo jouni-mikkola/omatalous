@@ -131,7 +131,7 @@ the category totals, Velanhoito, spending by month and year over year, the tax-y
 instalment interest, and it is a row of Laskut and the loan views. The spending total of the identity is therefore
 less than the sum of the categories by exactly these rows. Where a spending report's total stands beside the first
 page's Menot, it names them as *Säästöistä maksettu* (a row under the tiles of *Menot kategorioittain* from `fromSavingsCents` of
-`spendingMonthsReport`, `fromSavingsCents` of the first page's categories) and shows the row only when the sum is a hundredth of the spending or more. The tile of the whole period there is named *Kaikki menot* (note *koko jakso*), since it keeps the debt paid from savings and the partial months, and so is not the *Menot* of *Tulot ja menot*. Raportit has these two bases and no third: the complete months (the tiles of *Tulot ja menot*, whose Tulot is the income report's months and the income side of *Rahan lähteet ja käyttö*) and the whole period (*Kaikki menot*). `packages/core/test/reports-bases.test.ts` holds that they reconcile.
+`spendingMonthsReport`, `fromSavingsCents` of the first page's categories) and shows the row only when the sum is a hundredth of the spending or more. The tile of the whole period there is named *Kaikki menot* (its part *josta velanhoitoa* is `debtPaidCents` of the categories report), and the figure of the complete months on *Tulot ja menot* is named *Menot, päättyneet kuukaudet*: one name per figure. The panel of each tile holds the bridge to the other (`figureParts`). *Kaikki menot* keeps the debt paid from savings and the partial months, so it is not the *Menot* of *Tulot ja menot*. Raportit has these two bases and no third: the complete months (the tiles of *Tulot ja menot*, whose Tulot is the income report's months and the income side of *Rahan lähteet ja käyttö*) and the whole period (*Kaikki menot*). `packages/core/test/reports-bases.test.ts` holds that they reconcile.
 
 Credit drawn (*Luotonnostot*) is money on the account that is not income. It is in *Tulos* and in no income figure,
 savings rate or margin (`netCents`).
@@ -154,7 +154,7 @@ takaisin* and what stayed on the accounts. Every band is read from the same flow
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
 The picture shows the two sides as two columns of equal height. Its sentence says how much of the spending the credit
 cover paid over the months, and the same sum per month (`creditPerMonthCents`, rounded to the cent); with no credit
-cover it has no sentence. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
+cover it has no sentence. The section is shown only when credit or savings were drawn, or something was saved or credit paid back in those months (the savings, credit, saved and repaid bands); otherwise it has no decision to serve. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
 
 A sentence on the covers names them with sums the figures show, and a credit line gives the credit drawn with the debt
 service of the period under the tile's own word ("Luottoa nostettiin 20 000 €, velanhoitoon meni 1 200 €."). How much
@@ -771,11 +771,10 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   complete months, with the money that came back for them. The bars, the totals and the categories' own sums keep them.
   *Tavallinen kuukausi* has one source, `typicalFlowCents`: the line under the bars of *Tulot ja menot* reads it. The level of a
   category (the dashed line of *Kehitys* and the base of *Ero kategorian tavalliseen* in the category table) is the level of its own sums, which keep a debt paid from savings, and the line of *Tulot kuukausittain* is the
-  mean of the income months under that label. *Ero tavalliseen kuukauteen* starts from the categories' levels added up, labelled *Kategoriat keskimäärin kuussa*: that sum keeps a debt paid from savings and reads only the months the categories have a level for, so it can differ from *Tavallinen kuukausi*, and the two never share a name. The categories with no level at all (in practice those of a card connected late) are one step, *Kategoriat ilman tasoa*, and their whole sum is the step. The buffer's *Menot ja lainanmaksut kuukaudessa* is another figure, the
+  mean of the income months under that label. The buffer's *Menot ja lainanmaksut kuukaudessa* is another figure, the
   *Odotettu* month with its loan payments, and does not carry the label. `apps/web/test/usual-month-label.test.ts` lists every reader of the label.
   `spendingChangeReport` (`reports/spending-change.ts`) is an older bridge of a month against its *Odotettu* plan with
-  one-offs left out; no page shows it, the findings and the module-host contract still read it, so it stays until
-  those move to *Ero tavalliseen kuukauteen*.
+  one-offs left out; no page shows it, and the findings and the module-host contract still read it.
 - A category whose refunds were greater than its spending in the range stays in *Kategoriat* as a
   row with its minus, last in the order (in the view by theme its theme is under *Loput yhteensä*). Its share is negative, the shares add up to 100 %, and the page shows "–" for
   the share with a line under the table. The previous period is not cut at zero either, so *Muutos* adds up. The

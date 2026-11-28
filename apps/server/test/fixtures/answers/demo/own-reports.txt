@@ -4723,9 +4723,6 @@
   "categoryMonths": 0,
   "cardGap": false,
   "last": null,
-  "changes": [
-   null
-  ],
   "categories": [
    {
     "category": "housing",
