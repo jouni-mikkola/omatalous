@@ -12,8 +12,6 @@
 .home-answer { min-inline-size: 0; padding-inline-end: var(--sp-32); }
 .home-left { display: grid; justify-items: start; gap: var(--sp-4); min-block-size: var(--tap-min); color: var(--text); text-decoration: none; }
 .home-left .fig-l { font-weight: var(--w-strong); }
-/* the decimals and the unit take the line height of the display figure as a length, which gives their smaller type a taller box and lifts the figure's baseline off the line; a line height of their own size keeps the baseline of the whole part */
-.home-now .fig-dec, .home-now .fig-unit { line-height: 1; }
 /* the answer card: the verdict, then the sum left, large; its parts are one row to a part in the panel of the figure */
 .home-card { grid-template-columns: minmax(0, 1fr); }
 .home-verdict { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-body); font-weight: var(--w-strong); color: var(--good); }

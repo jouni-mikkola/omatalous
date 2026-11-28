@@ -34,8 +34,6 @@
 .review-progress::-webkit-progress-bar { background: var(--grid); }
 .review-progress::-webkit-progress-value { background: var(--accent); }
 .review-progress::-moz-progress-bar { background: var(--accent); }
-/* a question over the debts' list: its rule runs the card's width like the rules between the debts, its words keep the measure */
-.review-item:has(.review-debts) .review-q { max-inline-size: none; padding-inline-end: calc(100% - 62ch); }
 .review-q:focus { outline: none; }
 .review-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -91,7 +89,8 @@
 .review-debts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
 .review-debt-totals { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-24); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 .review-debt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); margin: 0; padding: 0; list-style: none; }
-.review-debt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-12); padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--grid); }
+/* the rule between the debts is as long as the question's rule above them (the measure), though the form's fields run wider */
+.review-debt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-12); padding-block-start: var(--sp-16); background: linear-gradient(var(--grid), var(--grid)) top left / min(100%, 62ch) var(--hairline) no-repeat; }
 .review-debt-name { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); overflow-wrap: anywhere; }
 .review-debt-facts { font-weight: normal; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* the one field of a row, its buttons beneath */
