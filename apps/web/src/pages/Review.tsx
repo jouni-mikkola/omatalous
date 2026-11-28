@@ -96,6 +96,7 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
             item={view.item}
             position={view.position}
             of={view.of}
+            smallLeft={view.smallLeft}
             meta={meta}
             heading={heading}
             busy={busy !== null}
@@ -129,6 +130,8 @@ interface CardProps {
   /** The item's place in the sitting and how far the sitting goes. */
   position: number;
   of: number;
+  /** The small questions still open: a small item's heading says it in place of the place. */
+  smallLeft: number;
   meta: Meta;
   heading: React.RefObject<HTMLHeadingElement | null>;
   busy: boolean;
@@ -142,7 +145,7 @@ interface CardProps {
   onSkip: () => void;
 }
 
-function ItemCard({ item, position, of, meta, heading, busy, waiting, problem, onAnswer, onHold, onReload, onSkip }: CardProps) {
+function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting, problem, onAnswer, onHold, onReload, onSkip }: CardProps) {
   const figure = figureOf(item);
   const name = nameOf(item);
   const [all, setAll] = useState(false);
@@ -163,8 +166,8 @@ function ItemCard({ item, position, of, meta, heading, busy, waiting, problem, o
   return (
     <section className="card review-item" aria-labelledby="review-q" aria-busy={waiting || undefined}>
       {/* the place is said once, in the heading; the line only shows it */}
-      <progress className="review-progress" value={position} max={of} aria-hidden="true" />
-      <span className="review-kind">{item.small ? `${t("set.rv.small_questions")}: ${eyebrow(item)}` : eyebrow(item)}</span>
+      {!item.small && <progress className="review-progress" value={position} max={of} aria-hidden="true" />}
+      <span className="review-kind">{item.small ? `${t("set.rv.small_question")}: ${eyebrow(item)}` : eyebrow(item)}</span>
       <div className="review-who">
         <MarkCell name={name} person={personOf(item)} size="l">
           <span className="review-name">{name}</span>
@@ -198,7 +201,7 @@ function ItemCard({ item, position, of, meta, heading, busy, waiting, problem, o
 
       <h2 id="review-q" className="review-q" ref={heading} tabIndex={-1}>
         {/* in the heading, so the focus that moves here says the place once, with the question */}
-        <span className="review-place">{t("set.rv.place", { position, of })} </span>
+        <span className="review-place">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
         {questionOf(item)}
       </h2>
       <Choices item={item} meta={meta} busy={busy} onAnswer={onAnswer} onHold={onHold} onReload={onReload} />

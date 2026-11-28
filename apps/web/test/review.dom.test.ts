@@ -67,6 +67,18 @@ describe("Tarkistettavat", () => {
     expect([line.value, line.max]).toEqual([2, 3]);
   });
 
+  it("asks a price rise three ways, and En tiedä stores nothing and moves on", async () => {
+    const seen = stubApi({ "PUT /api/marks": {} });
+    const rise = { id: "subscription:price:a", kind: "subscription", reason: "price", price: { fromCents: 1000, toCents: 1100, date: "2026-07-04" }, seriesId: "a", subject: "series:a", merchant: "Esimerkkipalvelu", monthlyCents: 1100, lastDate: "2026-10-04", cents: 13_200 };
+    const items = [rise, { ...rise, id: "subscription:price:b", merchant: "Toinen palvelu" }] as unknown as ReviewItem[];
+    const meta = { accounts: [{}], sharedAccounts: [], bank: { banks: [] } } as unknown as Meta;
+    render(createElement(Review, { meta, queue: { data: { items }, error: null, reload: () => {} } }));
+    expect(choices().map((b) => b.textContent?.trim())).toEqual(["Hinta on oikein", "Lopetin tilauksen", "En tiedä"]);
+    fireEvent.click(screen.getByRole("button", { name: "En tiedä" }));
+    await waitFor(() => expect(document.querySelector(".review-item")!.textContent).toContain("Toinen palvelu"), T);
+    expect(seen).toHaveLength(0);
+  });
+
   it("answers a bill that did not come with Tulee vielä for its due day or Lopetettu for its series", async () => {
     const seen = stubApi({ "PUT /api/marks": {} });
     const bill = { kind: "bill", seriesId: "out:acc-1:Esimerkkisähkö", subject: "series:out:acc-1:Esimerkkisähkö", comingSubject: "question:bill-due:2026-09-01:out:acc-1:Esimerkkisähkö", merchant: "Esimerkkisähkö", dueDate: "2026-09-01", cents: 6420 };

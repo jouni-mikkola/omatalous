@@ -57,14 +57,14 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
       );
     }
     case "subscription":
-      // a price rise asks of the price: Käytössä and Lopetettu settle it as they settle the subscription, and an unknown price is left as it is
+      // a price rise asks of the price: Käytössä and Lopetettu settle it as they settle the subscription, and En tiedä stores nothing: the question comes again in the next sitting
       if (item.reason === "price" && item.price) {
         return (
           <Buttons
-            choices={[plain(t("set.rc.price_is_right"), "in_use"), plain(t("set.rc.i_cancelled"), "cancelled"), plain(t("set.rc.i_don_t_know"), "in_use")]}
+            choices={[plain(t("set.rc.price_is_right"), "in_use"), plain(t("set.rc.i_cancelled"), "cancelled"), plain(t("set.rc.i_don_t_know"), "unknown")]}
             busy={busy}
             label={named}
-            onPick={(value) => onAnswer(mark(item.subject, value))}
+            onPick={(value) => onAnswer(value === "unknown" ? () => Promise.resolve() : mark(item.subject, value))}
           />
         );
       }

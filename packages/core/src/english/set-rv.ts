@@ -12,6 +12,7 @@ export const EN_SET_RV: Record<keyof typeof FI_SET_RV, string> = {
   "set.rv.newest_of": "The newest {shown} of {total} transactions",
   "set.rv.hide_rows": "Hide transactions: {name}",
   "set.rv.show_rows": "Show transactions: {name}",
-  "set.rv.small_questions": "Small questions",
+  "set.rv.small_questions": "Small questions ({n})",
+  "set.rv.small_question": "Small question",
   "set.rv.place": "Question {position} / {of}",
 };

@@ -230,7 +230,7 @@ describe("the review queue", () => {
     const items = await queue(t.admin);
     const small = items.filter((i) => i.small);
     expect(small.map((i) => [i.kind, i.merchant])).toEqual([["payee_out", "Pieni Palvelu"]]);
-    expect(items.at(-2)).toBe(small[0]);
+    expect(items.at(-1)).toBe(small[0]);
     expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length - 1 });
   });
 
@@ -335,6 +335,8 @@ describe("what is wrong, in the same queue", () => {
     const { t, yearCents } = await troubled();
     const items = await wrong(t.admin);
     expect(items.map((i) => i.kind).sort()).toEqual(["balance", "bill", "consent", "row"]);
+    // the bill's 64,20 € and the balance's 10 € are under the small limit, but their cents is not a yearly figure: none is small
+    expect(items.some((i) => i.small)).toBe(false);
     const of = (kind: string) => items.find((i) => i.kind === kind)!;
     expect(of("balance")).toMatchObject({ id: "balance:chk", cents: 1000, accountId: "chk", accountName: "Käyttötili", fromDay: "2026-10-01", toDay: "2026-10-07", bankCents: -4750, rowsCents: -3750 });
     expect(of("consent")).toMatchObject({ id: "consent:sess-1", cents: yearCents, connection: "sess-1", institution: "Esimerkkipankki", daysLeft: 6, accounts: ["Käyttötili"] });
