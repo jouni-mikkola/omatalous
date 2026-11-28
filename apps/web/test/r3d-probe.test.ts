@@ -48,6 +48,7 @@ const household = (): Transaction[] =>
 
 const october = { from: "2026-10-01", to: "2026-10-31" };
 const august = { from: "2026-08-01", to: "2026-08-31" };
+const previousSpend = (d: ReturnType<typeof buildDashboard>) => d.categories.reduce((sum, c) => sum + c.previousCents, 0);
 const dashboardOf = (rows: Transaction[], range = october, statements: StatementBill[] = []) => buildDashboard(createContext(rows, ACCOUNTS, today, undefined, [], [], statements), range);
 
 describe("a card linked this month", () => {
@@ -58,7 +59,7 @@ describe("a card linked this month", () => {
     expect(data.comparable).toBe(true);
     // September 1-16 on the old account: rent, three grocery purchases, and the monthly café payment of the 26th, which
     // this month booked on the 16th, so the matched basis counts September's as well
-    expect(data.previousTotals.expenseCents).toBe(90_000 + 3 * 4_000 + 2_000);
+    expect(previousSpend(data)).toBe(90_000 + 3 * 4_000 + 2_000);
   });
 
   it("does not tell the card's purchases as a change in groceries: the row is compared on the shared account on both sides", () => {
@@ -133,8 +134,8 @@ describe("an account that ended in the earlier period", () => {
     expect(data.range.previousFrom).toBe("2026-07-01");
     // July on the shared account, read from spendRows: the statement rows count in July, the old account's 300 € does not
     const july = spendRows(ctx, { fromDay: 0, toDay: Number.MAX_SAFE_INTEGER }).filter((t) => t.bookingDate.startsWith("2026-07") && t.accountId === "acc-1");
-    expect(data.previousTotals.expenseCents).toBe(totalsOf(july.map((t) => t.flows)).expenseCents);
-    expect(data.previousTotals.expenseCents).toBe(90_000 + 12_000 + 2_000 + 12_000);
+    expect(previousSpend(data)).toBe(totalsOf(july.map((t) => t.flows)).expenseCents);
+    expect(previousSpend(data)).toBe(90_000 + 12_000 + 2_000 + 12_000);
   });
 
   it("gives each category's earlier sum on the shared account only", () => {
@@ -157,4 +158,4 @@ describe("a pending row on the new card", () => {
 
 // Covers: card linked this month (comparison kept on the old account, no false category change, account left out), near miss without it.
 // Covers: left-out share over and just under a tenth, a refund on the new card, a pending row, an account closed before both periods.
-// Covers: an account that ended in the earlier period with a card bill read from statement rows (previousTotals and previousCents from spendRows on shared).
+// Covers: an account that ended in the earlier period with a card bill read from statement rows (previousCents from spendRows on shared).

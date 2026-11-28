@@ -45,36 +45,32 @@ function earlier(): Transaction[] {
 
 const october = (today: IsoDate, rows: Transaction[], accounts: Account[] = [checking]) => buildDashboard(createContext(rows, accounts, today), { from: "2026-10-01", to: today });
 
-/** Both same-day lines of Yhteenveto: Menot's (`pace`) and Tulos's (`previousTotals`). */
-const lines = (d: ReturnType<typeof october>) => ({ menot: d.pace.previous!.toToday, tulos: d.previousTotals.expenseCents });
+/** The spending of the month before the categories are set against. */
+const previousSpend = (d: ReturnType<typeof october>) => d.categories.reduce((sum, c) => sum + c.previousCents, 0);
+
+/** Both same-day lines of Yhteenveto: Menot's (`pace`) and Tulos's (the categories' month before). */
+const lines = (d: ReturnType<typeof october>) => ({ menot: d.pace.previous!.toToday, tulos: previousSpend(d) });
 
 describe("the same-day comparison of a running month", () => {
   it("leaves out a monthly payment the month before booked by this day and this month has not booked yet, in both lines", () => {
     const d = october("2026-10-16", household(false));
     // 1.–16.9.: the rent and the groceries; the insurance of the 16th is a payment this month has not booked yet
-    expect(d.previousTotals.expenseCents).toBe(105_000 + 10_000);
-    expect(d.previousTotals.incomeCents).toBe(300_000);
-    expect(d.previousTotals.leftCents).toBe(300_000 - 105_000 - 10_000);
     expect(lines(d)).toEqual({ menot: 115_000, tulos: 115_000 });
-    expect(d.categories.reduce((sum, c) => sum + c.previousCents, 0)).toBe(115_000);
   });
 
   it("adds the payment the month before books later when this month booked it earlier, in both lines", () => {
     const d = october("2026-10-16", earlier());
     // 1.–16.9. holds the rent and the groceries, the insurance of the 18th is the one this month booked on the 15th
     expect(lines(d)).toEqual({ menot: 150_000, tulos: 150_000 });
-    expect(d.previousTotals.leftCents).toBe(300_000 - 150_000);
-    expect(d.categories.reduce((sum, c) => sum + c.previousCents, 0)).toBe(150_000);
     expect(d.categories.every((c) => c.comparedCents === c.cents)).toBe(true);
     expect(d.top.rows.find((c) => c.category === "insurance")?.previousCents).toBe(35_000);
   });
 
-  it("never changes the month's own totals, nor the whole month before", () => {
+  it("never changes the month's own totals", () => {
     for (const rows of [household(false), earlier()]) {
       const d = october("2026-10-16", rows);
       const paid = rows.some((t) => t.bookingDate === "2026-10-15");
       expect(d.totals.expenseCents).toBe(105_000 + 12_000 + (paid ? 35_000 : 0));
-      expect(d.previousMonthTotals!.totals.expenseCents).toBe(105_000 + 35_000 + 10_000);
     }
   });
 
@@ -93,21 +89,21 @@ describe("the same-day comparison of a running month", () => {
     const d = buildDashboard(ctx, { from: "2026-10-01", to: "2026-10-16" });
     const sept = rows.filter((t) => t.bookingDate >= "2026-09-01" && t.bookingDate <= "2026-09-16" && t.amountCents < 0).reduce((sum, t) => sum - t.amountCents, 0);
     // every payment of September stays: the rent is one on each side
-    expect(d.previousTotals.expenseCents).toBe(sept);
-    expect(d.previousTotals.expenseCents).toBeGreaterThanOrEqual(105_000);
+    expect(previousSpend(d)).toBe(sept);
+    expect(previousSpend(d)).toBeGreaterThanOrEqual(105_000);
   });
 
   it("compares a period that is over as it is", () => {
     const ended = buildDashboard(createContext(household(false), [checking], "2026-11-20"), { from: "2026-10-01", to: "2026-10-31" });
     expect(ended.running).toBe(false);
-    expect(ended.previousTotals.expenseCents).toBe(105_000 + 35_000 + 10_000);
+    expect(previousSpend(ended)).toBe(105_000 + 35_000 + 10_000);
   });
 
   it("compares a running range that is no month as it is", () => {
     // 1.9.–16.10. against 1.7.–16.8.: a series that has a payment more in one is a real difference there
     const d = buildDashboard(createContext(household(false), [checking], "2026-10-16"), { from: "2026-09-01", to: "2026-10-16" });
     expect(d.running).toBe(true);
-    expect(d.previousTotals.expenseCents).toBe(2 * 105_000 + 2 * 35_000);
+    expect(previousSpend(d)).toBe(2 * 105_000 + 2 * 35_000);
   });
 });
 
@@ -159,7 +155,6 @@ describe("the last days of a month", () => {
     const d = buildDashboard(createContext(monthEndHousehold("2026-10-31", "2026-09"), [checking], "2026-10-31"), { from: "2026-10-01", to: "2026-10-31" });
     expect(d.pace.previous!.day).toBe(30);
     expect(lines(d)).toEqual({ menot: 115_000, tulos: 115_000 });
-    expect(d.previousMonthTotals!.totals.expenseCents).toBe(115_000);
   });
 });
 

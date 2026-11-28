@@ -679,14 +679,12 @@
       ],
       "source": "owner"
      },
-     "costClass": null,
-     "costRank": null
+     "costClass": null
     }
    ],
    "cardsCents": 63077,
    "loans": [],
    "loansCents": null,
-   "loansEndDate": null,
    "debtCents": 63077,
    "unsavedLoans": {
     "count": 1,
@@ -2853,9 +2851,7 @@
     "reference": null,
     "marginBp": null,
     "referenceBp": null,
-    "reviewDate": null,
-    "reviewPassed": false,
-    "typedByOther": false
+    "reviewDate": null
    }
   ],
   "charges": [
@@ -2874,9 +2870,6 @@
     "monthlyCents": 7416
    }
   ],
-  "loansMonthlyCents": 61240,
-  "chargesMonthlyCents": 112416,
-  "totalMonthlyCents": 173656,
   "partial": false,
   "atPart": false,
   "ask": false

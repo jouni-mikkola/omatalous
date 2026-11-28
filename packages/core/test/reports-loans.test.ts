@@ -297,8 +297,6 @@ describe("the plan of the debts and the slider steps", () => {
       debtFreeDate: "2029-05-01",
       baseDebtFreeDate: "2029-10-01",
       savedCents: 2_300,
-      bufferCents: 0,
-      bufferFullDate: null,
       debts: [
         { id: "a", order: 1, endDate: "2028-10-01", baseEndDate: "2028-10-01" },
         { id: "b", order: 2, endDate: "2029-05-01", baseEndDate: "2029-10-01" },

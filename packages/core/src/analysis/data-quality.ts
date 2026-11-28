@@ -10,7 +10,7 @@ import type { BalanceInput, IsoDate } from "../types.ts";
 
 type QualityTone = "warning" | "info";
 
-export interface QualitySignal {
+interface QualitySignal {
   id: "short_history" | "uncategorised" | "gap" | "stale" | "card_bills" | "own_unconnected" | "no_balance" | "unproven_balance";
   tone: QualityTone;
   title: string;

@@ -30,6 +30,8 @@ const loan = (p: Partial<Loan> & Pick<Loan, "id">): Loan => ({
 const monthly = (merchant: string, cents: number, day: string, more: Partial<Transaction> = {}): Transaction[] =>
   ["05", "06", "07", "08", "09", "10"].map((month) => tx({ bookingDate: `2026-${month}-${day}`, amountCents: -cents, merchant, counterparty: merchant, category: "housing", ...more }));
 const instalments = (cents = 91_240, payee = "ESIMERKKIPANKKI") => monthly(payee, cents, "02", { category: "mortgage", description: "Lainan lyhennys" });
+/** The months of every row, a row that tells no payment counting nothing. */
+const monthlyTotal = (housing: { loans: readonly { monthlyCents: number | null }[]; charges: readonly { monthlyCents: number }[] }): number => [...housing.loans, ...housing.charges].reduce((sum, row) => sum + (row.monthlyCents ?? 0), 0);
 const answer: UserMark = { subject: "question:mortgage", mark: "dismissed", markedAt: "2026-10-01T08:00:00.000Z" };
 
 /** The first page of a household with the rows, loans and marks given. */
@@ -51,13 +53,10 @@ describe("the home loans of Asuminen", () => {
         {
           id: "home", name: "Asuntolaina", lender: "ESIMERKKIPANKKI", seriesId: null, monthlyCents: 91_240,
           next: { cents: 91_240, interestCents: 38_293, amortisationCents: 52_947, intervalMonths: 1, unknown: null, date: "2026-10-15" },
-          rateBp: 310, reference: "euribor_12", marginBp: 65, referenceBp: 245, reviewDate: "2027-03-15", reviewPassed: false, typedByOther: false,
+          rateBp: 310, reference: "euribor_12", marginBp: 65, referenceBp: 245, reviewDate: "2027-03-15",
         },
       ],
       charges: [],
-      loansMonthlyCents: 91_240,
-      chargesMonthlyCents: 0,
-      totalMonthlyCents: 91_240,
       partial: false,
       atPart: false,
       ask: false,
@@ -67,7 +66,7 @@ describe("the home loans of Asuminen", () => {
     expect(holdings.loans.map((row) => [row.id, row.monthlyPaymentCents])).toEqual([["home", 91_240]]);
   });
 
-  it("the reference rate is told only when the rate, the margin and a reference rate are, and the review day says when it has passed", () => {
+  it("the reference rate is told only when the rate, the margin and a reference rate are, and a fixed rate has no review day", () => {
     const loans = [
       loan({ id: "ahead", rateReviewDate: "2026-10-10" }),
       loan({ id: "today", rateReviewDate: today }),
@@ -80,26 +79,26 @@ describe("the home loans of Asuminen", () => {
       loan({ id: "no-margin", marginBp: null }),
       loan({ id: "no-rate", rateBp: null }),
     ];
-    const terms = Object.fromEntries(page([], loans).housing!.loans.map((row) => [row.id, [row.referenceBp, row.reviewDate, row.reviewPassed]]));
+    const terms = Object.fromEntries(page([], loans).housing!.loans.map((row) => [row.id, [row.referenceBp, row.reviewDate]]));
     expect(terms).toEqual({
-      ahead: [245, "2026-10-10", false],
-      today: [245, today, true],
-      passed: [245, "2026-03-15", true],
-      "no-day": [245, null, false],
+      ahead: [245, "2026-10-10"],
+      today: [245, today],
+      passed: [245, "2026-03-15"],
+      "no-day": [245, null],
       // a fixed rate is not set again: neither a reference rate nor a day
-      fixed: [null, null, false],
-      "no-reference": [null, "2027-03-15", false],
-      "at-margin": [0, null, false],
-      "under-margin": [null, null, false],
-      "no-margin": [null, null, false],
-      "no-rate": [null, null, false],
+      fixed: [null, null],
+      "no-reference": [null, "2027-03-15"],
+      "at-margin": [0, null],
+      "under-margin": [null, null],
+      "no-margin": [null, null],
+      "no-rate": [null, null],
     });
   });
 
-  it("only a home loan that is still owed is a row, and a loan that tells no payment leaves the total partial", () => {
+  it("only a home loan that is still owed is a row, and a loan that tells no payment makes the block partial", () => {
     const { housing } = page([], [loan({ id: "other", kind: "consumer" }), loan({ id: "paid", balanceCents: 0 }), loan({ id: "open", repayment: null, intervalMonths: null, paymentCents: null }), loan({ id: "home" })]);
     expect(Object.fromEntries(housing!.loans.map((row) => [row.id, row.monthlyCents]))).toEqual({ open: null, home: 91_240 });
-    expect(housing).toMatchObject({ loansMonthlyCents: null, totalMonthlyCents: null, partial: true, ask: false });
+    expect(housing).toMatchObject({ partial: true, ask: false });
     // a home loan paid off is no row, and nothing is asked of a household that saved one
     expect(page([], [loan({ id: "paid", balanceCents: 0 })]).housing).toBeNull();
   });
@@ -109,16 +108,17 @@ describe("the home loans of Asuminen", () => {
     const { ctx, housing } = page(rows);
     const series = ctx.recurring.find((s) => s.category === "mortgage")!;
     expect(housing!.loans).toEqual([
-      { id: null, name: null, lender: "ESIMERKKIPANKKI", seriesId: series.id, monthlyCents: series.monthlyCents, next: null, rateBp: null, reference: null, marginBp: null, referenceBp: null, reviewDate: null, reviewPassed: false, typedByOther: false },
+      { id: null, name: null, lender: "ESIMERKKIPANKKI", seriesId: series.id, monthlyCents: series.monthlyCents, next: null, rateBp: null, reference: null, marginBp: null, referenceBp: null, reviewDate: null },
     ]);
-    expect(housing).toMatchObject({ totalMonthlyCents: series.monthlyCents, partial: false, ask: false });
+    expect(housing).toMatchObject({ partial: false, ask: false });
+    expect(monthlyTotal(housing!)).toBe(series.monthlyCents);
     expect(series.monthlyCents).toBeGreaterThan(0);
 
     const proposals = loanProposals(ctx, { marks: [], expectedBills: [], loans: [] });
     expect(proposals.map((p) => p.seriesId)).toEqual([series.id]);
     const linked = page(rows, [loan({ id: "home", seriesKey: proposals[0]!.key })]);
     expect(linked.housing!.loans.map((row) => [row.id, row.seriesId, row.monthlyCents])).toEqual([["home", null, 91_240]]);
-    expect(linked.housing!.totalMonthlyCents).toBe(91_240);
+    expect(monthlyTotal(linked.housing!)).toBe(91_240);
     expect(loanProposals(linked.ctx, linked.inputs)).toEqual([]);
 
     // "Ei ole velan maksu" of the proposal: the payments are no home loan
@@ -130,12 +130,12 @@ describe("the home loans of Asuminen", () => {
     const typed = loan({ id: "home" });
     const one = page(instalments(), [typed]);
     expect(one.housing!.loans.map((row) => row.id)).toEqual(["home"]);
-    expect(one.housing!.totalMonthlyCents).toBe(91_240);
+    expect(monthlyTotal(one.housing!)).toBe(91_240);
 
     // a second loan's payments stay a row of their own
     const two = page([...instalments(), ...monthly("TOINEN PANKKI", 30_000, "20", { category: "mortgage", description: "Lainan lyhennys" })], [typed]);
     expect(two.housing!.loans.map((row) => [row.id, row.lender])).toEqual([["home", "ESIMERKKIPANKKI"], [null, "TOINEN PANKKI"]]);
-    expect(two.housing!.totalMonthlyCents).toBe(91_240 + monthOf(two.ctx, "TOINEN PANKKI")[0]!);
+    expect(monthlyTotal(two.housing!)).toBe(91_240 + monthOf(two.ctx, "TOINEN PANKKI")[0]!);
   });
 
   const other = monthly("TOINEN PANKKI", 30_000, "20", { category: "mortgage", description: "Lainan lyhennys" });
@@ -145,7 +145,7 @@ describe("the home loans of Asuminen", () => {
     // its payments leave an account outside the view: the other bank's payments are a second loan
     const outside = page(other, [loan({ id: "home" })]);
     expect(shown(outside.housing!)).toEqual([["home", "ESIMERKKIPANKKI", 91_240], [null, "TOINEN PANKKI", monthOf(outside.ctx, "TOINEN PANKKI")[0]!]]);
-    expect(outside.housing!.totalMonthlyCents).toBe(91_240 + monthOf(outside.ctx, "TOINEN PANKKI")[0]!);
+    expect(monthlyTotal(outside.housing!)).toBe(91_240 + monthOf(outside.ctx, "TOINEN PANKKI")[0]!);
     // 91 240 and a tenth of it, 9 124, either side: 100 000 fits, 101 000 does not
     expect(page(instalments(100_000), [loan({ id: "home" })]).housing!.loans.map((row) => row.id)).toEqual(["home"]);
     expect(page(instalments(101_000), [loan({ id: "home" })]).housing!.loans.map((row) => row.id)).toEqual(["home", null]);
@@ -158,7 +158,7 @@ describe("the home loans of Asuminen", () => {
     const first = page(rahoitus);
     const linked = page([...rahoitus, ...other], [loan({ id: "home", seriesKey: loanProposals(first.ctx, first.inputs)[0]!.key })]);
     expect(shown(linked.housing!)).toEqual([["home", "ESIMERKKIPANKKI", 91_240], [null, "TOINEN PANKKI", monthOf(linked.ctx, "TOINEN PANKKI")[0]!]]);
-    expect(linked.housing!.totalMonthlyCents).toBe(91_240 + monthOf(linked.ctx, "TOINEN PANKKI")[0]!);
+    expect(monthlyTotal(linked.housing!)).toBe(91_240 + monthOf(linked.ctx, "TOINEN PANKKI")[0]!);
     // a key that names no series today still makes the loan a linked one
     expect(page(other, [loan({ id: "home", seriesKey: "out:acc-1:ESIMERKKIRAHOITUS OY" })]).housing!.loans.map((row) => row.id)).toEqual(["home", null]);
   });
@@ -168,12 +168,13 @@ describe("the home loans of Asuminen", () => {
     const one = page(instalments(), [bare]);
     expect(monthOf(one.ctx, "ESIMERKKIPANKKI")).toEqual([91_240]);
     expect(shown(one.housing!)).toEqual([["home", "ESIMERKKIPANKKI", 91_240]]);
-    expect(one.housing).toMatchObject({ totalMonthlyCents: 91_240, partial: false });
+    expect(one.housing).toMatchObject({ partial: false });
+    expect(monthlyTotal(one.housing!)).toBe(91_240);
 
     const two = page([...instalments(), ...other], [bare]);
     const months = monthOf(two.ctx, "TOINEN PANKKI")[0]!;
     expect(shown(two.housing!)).toEqual([["home", "ESIMERKKIPANKKI", null], [null, "ESIMERKKIPANKKI", 91_240], [null, "TOINEN PANKKI", months]]);
-    expect(two.housing).toMatchObject({ loansMonthlyCents: null, chargesMonthlyCents: 0, totalMonthlyCents: null, partial: true });
+    expect(two.housing).toMatchObject({ partial: true });
 
     // two loans with no payment and one series: neither is told from the other, so the series stays a row of its own
     const both = page(instalments(), [bare, loan({ ...bare, id: "second" })]);
@@ -193,39 +194,27 @@ describe("the home loans of Asuminen", () => {
 
     const household = view(null, [typed]);
     expect(shown(household.housing!)).toEqual([["home", "ESIMERKKIPANKKI", 91_240]]);
-    expect(household.housing).toMatchObject({ totalMonthlyCents: 91_240, atPart: false });
+    expect(household.housing).toMatchObject({ atPart: false });
+    expect(monthlyTotal(household.housing!)).toBe(91_240);
 
     const own = view(mine, [typed]);
     expect(shown(own.housing!)).toEqual([["home", "ESIMERKKIPANKKI", 54_744]]);
     expect(own.housing!.loans[0]!.next).toMatchObject({ cents: loanNextPayment({ ...typed, part: mine }, today).cents, date: own.ctx.recurring[0]!.nextDate });
-    expect(own.housing).toMatchObject({ totalMonthlyCents: 54_744, atPart: true });
+    expect(own.housing).toMatchObject({ atPart: true });
+    expect(monthlyTotal(own.housing!)).toBe(54_744);
 
     // the partner typed nothing: the payments are a row without terms, at his part
     const partner = view(his, []);
     expect(shown(partner.housing!)).toEqual([[null, "ESIMERKKIPANKKI", 36_496]]);
-    expect(own.housing!.totalMonthlyCents! + partner.housing!.totalMonthlyCents!).toBe(household.housing!.totalMonthlyCents);
+    expect(monthlyTotal(own.housing!) + monthlyTotal(partner.housing!)).toBe(monthlyTotal(household.housing!));
     // near miss: the payments leave an account that is the viewer's whole, so the row is whole and says no part
-    expect(page(instalments(), [typed], [], [checking, { ...joint, part: mine }]).housing).toMatchObject({ totalMonthlyCents: 91_240, atPart: false });
+    const wholeAccount = page(instalments(), [typed], [], [checking, { ...joint, part: mine }]).housing!;
+    expect(wholeAccount).toMatchObject({ atPart: false });
+    expect(monthlyTotal(wholeAccount)).toBe(91_240);
     // each row says whose part it holds: the loan that takes the payments, the payments with no loan, and no part on a whole row
     expect(own.housing!.loans[0]!.part).toEqual(mine);
     expect(partner.housing!.loans[0]!.part).toEqual(his);
     expect(household.housing!.loans[0]).not.toHaveProperty("part");
-  });
-
-  it("a loan another member typed in says so in the member's own view and in the household's, and the viewer's own does not", () => {
-    const joint: BalanceInput = { ...checking, id: "joint", name: "Yhteinen tili" };
-    const rows = monthly("ESIMERKKIPANKKI", 91_240, "02", { accountId: "joint", category: "mortgage", description: "Lainan lyhennys" });
-    const mine: Part = { from: 0, to: 3, of: 5 };
-    const flags = (loans: Loan[], part: Part | null) =>
-      page(part ? applyUse(rows, [accountOf(joint)], new Map([["joint", part]])) : rows, loans, [], [part ? { ...joint, part } : joint]).housing!.loans.map((row) => [row.id, row.typedByOther]);
-    // the server names the typist on a loan a view holds for another member (`Loan.typedBy`)
-    const partners = loan({ id: "home", typedBy: "Eero" });
-    expect(flags([partners], mine)).toEqual([["home", true]]);
-    expect(flags([partners], null)).toEqual([["home", true]]);
-    // near miss: the viewer's own loan, in both views, and payments with no saved loan
-    expect(flags([loan({ id: "home" })], mine)).toEqual([["home", false]]);
-    expect(flags([loan({ id: "home" })], null)).toEqual([["home", false]]);
-    expect(flags([], mine)).toEqual([[null, false]]);
   });
 
   it("a refund from the lender and money in change no figure of the block", () => {
@@ -283,7 +272,7 @@ describe("the charges of Asuminen", () => {
     const months = housing!.charges.map((c) => c.monthlyCents);
     expect(months).toEqual(housing!.charges.map((c) => ctx.recurring.find((s) => s.id === c.seriesId)!.monthlyCents));
     expect(months[1]).toBe(25_000);
-    expect(housing).toMatchObject({ loans: [], totalMonthlyCents: months.reduce((sum, cents) => sum + cents, 0), partial: false, atPart: false, ask: false });
+    expect(housing).toMatchObject({ loans: [], partial: false, atPart: false, ask: false });
   });
 
   it("two payments to one payee on one day are one charge, named by the payee where their words differ", () => {
@@ -349,7 +338,7 @@ describe("the charges of Asuminen", () => {
   });
 
   it("a view with nothing of a home is the question alone, and null once it is answered", () => {
-    expect(page([]).housing).toEqual({ loans: [], charges: [], loansMonthlyCents: 0, chargesMonthlyCents: 0, totalMonthlyCents: 0, partial: false, atPart: false, ask: true });
+    expect(page([]).housing).toEqual({ loans: [], charges: [], partial: false, atPart: false, ask: true });
     expect(page([], [], [answer]).housing).toBeNull();
     expect(page(monthly("ESIMERKKI KUNTOSALI", 3_900, "07", { category: "other" }), [], [answer]).housing).toBeNull();
   });
@@ -358,9 +347,9 @@ describe("the charges of Asuminen", () => {
     const part = { from: 0, to: 3, of: 5 };
     const joint: BalanceInput = { ...checking, id: "joint", name: "Yhteinen tili" };
     const whole = monthly(company, 50_000, "02", { accountId: "joint", description: "Hoitovastike" });
-    expect(page(whole, [], [answer], [joint]).housing).toMatchObject({ charges: [{ label: "Hoitovastike", monthlyCents: 50_000 }], totalMonthlyCents: 50_000, atPart: false });
+    expect(page(whole, [], [answer], [joint]).housing).toMatchObject({ charges: [{ label: "Hoitovastike", monthlyCents: 50_000 }], atPart: false });
     const own = page(applyUse(whole, [accountOf(joint)], new Map([["joint", part]])), [], [answer], [{ ...joint, part }]);
-    expect(own.housing).toMatchObject({ charges: [{ label: "Hoitovastike", monthlyCents: 30_000, part }], totalMonthlyCents: 30_000, atPart: true });
+    expect(own.housing).toMatchObject({ charges: [{ label: "Hoitovastike", monthlyCents: 30_000, part }], atPart: true });
     // the whole account's row carries no part
     expect(page(whole, [], [answer], [joint]).housing!.charges[0]).not.toHaveProperty("part");
   });
@@ -404,13 +393,6 @@ describe("Asuminen against the first page's holdings", () => {
         const s = ctx.recurring.find((r) => r.id === c.seriesId);
         if (!s || (s.category !== "housing" && s.category !== "utilities") || s.monthlyCents !== c.monthlyCents) problems.push(`${seed}: the charge ${c.seriesId}`);
       }
-      // a row that tells no month leaves the sum null: no sum passes for the whole by leaving it out
-      const months = (of: readonly { monthlyCents: number | null }[]) => (of.some((row) => row.monthlyCents === null) ? null : of.reduce((total, row) => total + row.monthlyCents!, 0));
-      const sum = months([...housing.loans, ...housing.charges]);
-      if (housing.totalMonthlyCents !== sum) problems.push(`${seed}: the total ${housing.totalMonthlyCents} against ${sum}`);
-      // the two sums are the loans' rows and the charges' rows, and nothing is in both
-      if (housing.loansMonthlyCents !== months(housing.loans) || housing.chargesMonthlyCents !== months(housing.charges)) problems.push(`${seed}: the two sums`);
-      if (housing.loansMonthlyCents === null ? housing.totalMonthlyCents !== null : housing.loansMonthlyCents + housing.chargesMonthlyCents !== housing.totalMonthlyCents) problems.push(`${seed}: the sums against the total`);
       if (housing.partial !== housing.loans.some((row) => row.monthlyCents === null)) problems.push(`${seed}: partial`);
       if (housing.ask) problems.push(`${seed}: asks with a home loan saved`);
       rows += housing.loans.length + housing.charges.length;

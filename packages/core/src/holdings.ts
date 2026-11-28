@@ -66,12 +66,10 @@ function percentsOf(parts: readonly (number | null)[], total: number): (number |
 
 /**
  * How dear a debt is. `costClass` is the class of its yearly cost with fees in (`debtCost`), null where that cost is
- * not known or nothing is owed: an unknown cost is no class, never a guess. `costRank` is 1 for the dearest debt of its
- * list, counted over the debts that cost something, and null for the rest (a debt whose cost is not known, a Maksuton one).
+ * not known or nothing is owed: an unknown cost is no class, never a guess.
  */
 interface Dearness {
   costClass: DebtClass | null;
-  costRank: number | null;
 }
 
 /**
@@ -156,8 +154,6 @@ export interface Holdings {
   })[];
   /** The known `leftCents` of `loans` added once; a loan without a balance is not in it, as it is not in `debtCents`. Null when no loan has one. */
   loansCents: number | null;
-  /** The latest `endDate` of the loans that owe: the month the last loan payment falls due. Null when a loan that owes has no end date, so an unknown end is never read as the end of the others. */
-  loansEndDate: IsoDate | null;
   /** What the household owes in all, the one debt total of `householdDebts`: the cards' `usedCents` and the loans' `leftCents` add up to it, to the cent. 0 without debt. Null when a loan's balance is not known on the day, as Lainat tells it: the total of a part is no total. */
   debtCents: number | null;
   /** `accountsCents` less `debtCents`: what the household has net, the head figure of Varat ja velat. Null when `accountsCents` is, and when `debtCents` is: the accounts less a part of the debt is no net. */
@@ -243,14 +239,13 @@ export function debtPayments(ctx: AnalysisContext, debt: Debt, keys: readonly st
 
 /**
  * The rows in the order of what their debts cost: those that cost something, the dearest first, then those whose cost is
- * not known in their own order, and a debt that is Maksuton (free) last. Each row gets its class; a rank only the debts
- * that cost something have, since a debt that costs nothing is not one to pay down first.
+ * not known in their own order, and a debt that is Maksuton (free) last. Each row gets its class.
  */
 function rankedByCost<R extends object>(items: readonly { row: R; cost: DebtCost | null }[]): (R & Dearness)[] {
   const costing = items.filter((i) => i.cost?.rateMilli != null && i.cost.costClass !== "free").sort((a, b) => b.cost!.rateMilli! - a.cost!.rateMilli!);
   const unknown = items.filter((i) => i.cost?.rateMilli == null);
   const free = items.filter((i) => i.cost?.rateMilli != null && i.cost.costClass === "free");
-  return [...costing, ...unknown, ...free].map((item, at) => ({ ...item.row, costClass: item.cost?.costClass ?? null, costRank: at < costing.length ? at + 1 : null }));
+  return [...costing, ...unknown, ...free].map((item) => ({ ...item.row, costClass: item.cost?.costClass ?? null }));
 }
 
 /**
@@ -322,18 +317,9 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
     cardsCents: sumKnown(rankedCards.map((c) => c.usedCents)),
     loans,
     loansCents: sumKnown(loans.map((l) => l.leftCents)),
-    loansEndDate: lastEnd(loans),
     debtCents: debts.totalKnown ? debts.total.cents : null,
     ...unsaved,
   };
-}
-
-/** The latest end of the loans that owe; null when none owes or one of them has no end. */
-function lastEnd(loans: readonly Holdings["loans"][number][]): IsoDate | null {
-  const owing = loans.filter((l) => l.leftCents !== null && l.leftCents > 0);
-  const ends = owing.map((l) => l.endDate);
-  if (ends.length === 0 || ends.some((end) => end === null)) return null;
-  return ends.reduce((last, end) => (end! > last! ? end : last))!;
 }
 
 /**

@@ -24,7 +24,7 @@ function nytOf(known: boolean, billsCents = 189954, elsewhereCents = 0, paydayCe
 function data(more: Partial<DashboardData> = {}): Data {
   // only the parts the block reads; the rest of the answer is not drawn here
   const rest = {
-    home: { paceGap: null, pace: null, lowPoint: null, runway: { leftOnPayday: { known: false, reason: "history" } } },
+    home: { pace: null, lowPoint: null, runway: { leftOnPayday: { known: false, reason: "history" } } },
   } as unknown as DashboardData;
   return { ...rest, ...more, nyt: nytOf(true) };
 }
