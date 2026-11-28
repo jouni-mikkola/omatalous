@@ -66,7 +66,7 @@ export * from "./loan-detect.ts";
 export { endedCredits } from "./ended-credit.ts";
 export { cardGaps, openCardRows, unconnectedCards, unlinkedCardLoans, unlinkedCreditLoans } from "./unconnected-cards.ts";
 export * from "./loan-intake/index.ts";
-export { cardSeriesKeys, mortgageSeriesKeys } from "./declared-loans.ts";
+export { cardSeriesKeys, lenderMerchants, mortgageSeriesKeys, studentLenderMerchants } from "./declared-loans.ts";
 export * from "./plan-answer.ts";
 export * from "./bill-answer.ts";
 export * from "./unresolved-answer.ts";
