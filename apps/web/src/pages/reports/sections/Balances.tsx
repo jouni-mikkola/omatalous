@@ -1,12 +1,15 @@
 // Decision: is the buffer growing and the debt shrinking
 import type { LoansReport } from "@banking/core";
+import { useRef } from "react";
 import { useAddLoan } from "../../../components/loans/AddLoan.tsx";
 import { BalanceLine } from "../../../charts/forms/BalanceLine.tsx";
 import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { Holdings } from "../holdings/Holdings.tsx";
-import { answerMoney, date, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
+import { Button } from "../../../components/ui/Button.tsx";
+import { navigate } from "../../../hooks.ts";
+import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
 import { partText } from "../../../part.ts";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import "../../../styles/statement.css";
@@ -86,6 +89,17 @@ function Balances({ ctx }: SectionProps) {
   const r = ctx.data.balances;
   // the loans are added here, also by a viewer with no account, whose panel has nothing else
   const adding = useAddLoan(ctx.meta, ctx.sayLoan);
+  // the address the chart's own pick set: leaving the span goes back one step only from there, else to the twelve months
+  const pickedHash = useRef<string | null>(null);
+  const pickSpan = (from: string, to: string) => {
+    if (from >= to) return;
+    navigate("balances", { from, to });
+    pickedHash.current = window.location.hash;
+  };
+  const leaveSpan = () => {
+    if (window.location.hash === pickedHash.current) window.history.back();
+    else navigate("balances");
+  };
   const last = r.months.length - 1;
   // the month in progress has no end yet: its point is the balance of today
   const lastIsToday = last >= 0 && r.months[last] === ctx.running;
@@ -136,15 +150,30 @@ function Balances({ ctx }: SectionProps) {
             id="saldot-kaavio"
             question={t("rpt.bal_q_trend")}
             answer={
-              moved && (
+              (moved || ctx.spanned) && (
                 <>
-                  <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span> {t("rpt.bal_since", { date: date(moved.from) })}
+                  {ctx.spanned && `${dateRange(ctx.range.from, ctx.range.to, ctx.meta.today)} `}
+                  {moved && (
+                    <>
+                      <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span>
+                      {/* a span names its first day already */}
+                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}`}
+                    </>
+                  )}
+                  {ctx.spanned && (
+                    <>
+                      {" "}
+                      <Button variant="link" onClick={leaveSpan}>
+                        {t("rpt.bl_span_back")}
+                      </Button>
+                    </>
+                  )}
                 </>
               )
             }
             table={tableView}
           >
-            <BalanceLine r={r} />
+            <BalanceLine r={r} onSpan={pickSpan} onRelease={leaveSpan} taken={ctx.spanned} />
           </QuestionChart>
           {/* the page is named Varat ja velat and its net figure is the row above the page; Lainat (shown with a saved or an unsaved loan) lists the loans */}
           <Holdings holdings={r.holdings} meta={ctx.meta} title={null} net={false} loansListed={listsLoans(ctx.data.loans)} />
