@@ -32,6 +32,8 @@ dialog.bill-dialog .bill-form p { color: var(--text-2); }
 /* the toggle of a month's paid rows, or of the rows a card pays, heads a group of rows inside the month, so it has no band of its own */
 .bill-table tr.rt-group:has(.bill-subfold), .bill-table tr.rt-group:has(.bill-subfold) > * { background: none; }
 .bill-subfold { color: var(--text-2); }
+/* a toggle is read at the size of a row, not of a group head */
+.bill-table tr.rt-group :is(.bill-subfold, .bill-month) { font-size: var(--fs-body); line-height: var(--lh-body); }
 /* on a phone its row has no line of figures under the toggle. Its padding is the --reach-pad its button takes back, and below
    it also the one the next opener takes back, whose head is padded less at a larger text: the two never overlap */
 .rt-wrap[data-block] .rt.bill-table tr.rt-group:has(.bill-subfold) { padding-block: var(--sp-8) calc(2 * var(--sp-8)); }

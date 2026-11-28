@@ -88,7 +88,7 @@ describe("BalanceDays", () => {
         ],
       };
       const c = render(createElement(BalanceDays, { low: more, payday: "2026-12-14", past: null })).container;
-      expect([...c.querySelectorAll(".qc-end-sub")].map((e) => flat(e.textContent))).toEqual(["palkkapäivä 14.12."]);
+      expect(c.querySelectorAll(".kit-event-rule")).toHaveLength(1);
       expect(c.querySelectorAll(".bs-bill")).toHaveLength(3);
       // at most the two biggest are named; a name with no free place beside its dot is dropped
       const named = c.querySelectorAll(".bs-bill-name").length;
@@ -102,7 +102,8 @@ describe("BalanceDays", () => {
 
   it("draws each payment as a dot with its name and sum and the payday as a rule only inside the days", () => {
     const c = view();
-    expect([...c.querySelectorAll(".qc-end-sub")].map((e) => flat(e.textContent))).toEqual(["palkkapäivä 14.12."]);
+    expect(c.querySelectorAll(".kit-event-rule")).toHaveLength(1);
+    expect(c.querySelector(".qc-end-sub")).toBeNull();
     expect(c.querySelectorAll(".bs-bill")).toHaveLength(1);
     expect([...c.querySelectorAll(".bs-bill-name")].map((e) => flat(e.textContent))).toEqual(["Vuokra 600 €"]);
     expect(c.querySelector(".bs-break")).toBeNull();
@@ -125,7 +126,7 @@ describe("BalanceDays", () => {
     const c = view("2026-12-14", history);
     // only the days from today on are drawn: the three days before a payday of 14.12. start on 11.12.
     expect(c.querySelectorAll(".bs-ghost")).toHaveLength(3);
-    expect(flat(c.querySelector(".bs-ghost-count")?.textContent)).toBe("edelliset palkkakaudet: 1 / 3 riitti");
+    expect(flat(c.querySelector(".bs-ghost-count")?.textContent)).toBe("Rahat riittivät 1 palkkakautena 3 edellisestä");
     expect(c.querySelectorAll(".qc-now")).toHaveLength(1);
     const bare = view();
     expect(bare.querySelector(".bs-ghost")).toBeNull();
@@ -135,7 +136,7 @@ describe("BalanceDays", () => {
   it("folds the payments, pays and spending under the picture, each balance the one before plus the row's sum", () => {
     const c = view();
     expect(flat(c.querySelector(".chart-fold-title")?.textContent)).toBe("Maksut taulukkona");
-    expect(flat(c.querySelector(".chart-fold-count")?.textContent)).toBe("6 riviä");
+    expect(c.querySelector(".chart-fold-count")).toBeNull();
     expect([...c.querySelectorAll("tbody tr")].map(cells)).toEqual([
       ["10.12.", "Korttivelka laskujen lisäksi", "−200,00 €", "1 200,00 €"],
       ["10.12.", "Arvioitu kulutus 10.–12.12.", "−300,00 €", "900,00 €"],

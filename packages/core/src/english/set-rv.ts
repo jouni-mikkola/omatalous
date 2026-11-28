@@ -2,7 +2,7 @@
 import type { FI_SET_RV } from "../messages-set-rv.ts";
 
 export const EN_SET_RV: Record<keyof typeof FI_SET_RV, string> = {
-  "set.rv.this_batch_of_questions_is": "This batch of questions is done",
+  "set.rv.this_batch_of_questions_is": "That is enough for now",
   "set.rv.the_rest_are_waiting": "The rest are waiting",
   "set.rv.nothing_to_ask": "Nothing to ask",
   "set.rv.go_to_summary": "Go to summary",

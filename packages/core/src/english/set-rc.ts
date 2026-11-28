@@ -40,7 +40,6 @@ export const EN_SET_RC: Record<keyof typeof FI_SET_RC, string> = {
   "set.rc.ask_for_a_refund": "I ask for a refund",
   "set.rc.the_charge_is_right": "The charge is right",
   "set.rc.why": "Why we suggest this: {why}.",
-  "set.rc.lt_no_balance": "Without an amount {count}",
   "set.rc.lt_due_day": "due on day {day}",
   "set.rc.lt_kind": "Type",
   "set.rc.lt_left_now": "Debt left (€)",
