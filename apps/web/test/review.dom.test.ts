@@ -46,7 +46,7 @@ describe("Tarkistettavat", () => {
       fireEvent.click(screen.getByRole("button", { name: "Ohita" }));
       await waitFor(() => expect(question()).not.toBe(q), T);
     }
-    await screen.findByText("Ohitit loput", {}, T);
+    await screen.findByText("Loput odottavat", {}, T);
   }, 90000);
 
   it("says in the question's heading where the sitting is: a queue of three reads 2 / 3 after one answer", async () => {

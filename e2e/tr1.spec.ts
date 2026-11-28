@@ -194,7 +194,7 @@ test("each kind is asked in its own words and answered through its own route, th
   await expect.poll(() => stub.posted.at(-1)).toEqual({ path: "/api/marks", method: "PUT", body: { subject: "question:payee:Esimerkki Täti", mark: "dismissed" } });
 
   // only the skipped one is left
-  await expect(page.getByRole("heading", { name: "Ohitit loput" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Loput odottavat" })).toBeVisible();
   await expect(page.getByText("1 kysymys jäi seuraavaan kertaan.")).toBeVisible();
   await expect(headerCount(page)).toHaveText("1 avoinna");
   expect(await overflow(page)).toBeLessThanOrEqual(1);
@@ -331,7 +331,7 @@ test("a sitting ends after 25 items with the count left", async ({ browser }) =>
   for (let n = 1; n <= 25; n++) {
     await card(page).getByRole("button", { name: n % 2 ? "Ohita" : "Älä kysy tästä enää" }).click();
   }
-  await expect(page.getByRole("heading", { name: "Kävit tämän erän läpi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tältä kerralta riittää" })).toBeVisible();
   // 12 answered, 13 skipped: 18 wait for the next sitting
   await expect(page.getByText("18 kysymystä jäi seuraavaan kertaan.")).toBeVisible();
   await expect(headerCount(page)).toHaveText("18 avoinna");
