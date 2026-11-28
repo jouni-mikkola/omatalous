@@ -22,7 +22,6 @@ for (const width of [1440, 390]) {
       // a member whose install has no bank app is told the administrator sets it up, and is offered the statement file, not the bank list
       await expect(start.locator("p")).toContainText("Ylläpitäjä asettaa pankkiyhteyden");
       await expect(start.locator("p")).toContainText("tiliotteesta");
-      await expect(start.locator("p")).toContainText("pyytää toista jäsentä jakamaan tilinsä");
       await expect(start.getByText("Enable Banking")).toHaveCount(0);
       await expect(start.getByRole("list", { name: "Käyttöönotto" })).toHaveCount(0);
       // the administrator's accounts are in the household: no example data on offer
@@ -111,7 +110,8 @@ test("before the bank service is set up the administrator is offered its set-up,
     const start = page.locator(".empty-start");
     await expect(start.getByRole("button")).toHaveText(["Ota pankkipalvelu käyttöön", "Tuo tiliote", "Lataa esimerkkitiedot"]);
     await expect(start.getByRole("button", { name: "Yhdistä pankki" })).toHaveCount(0);
-    await expect(start.locator("li[aria-current=step]")).toHaveText("Pankkipalvelun käyttöönotto");
+    await expect(start.locator("li")).toHaveCount(0);
+    await expect(page.getByText("Ota pankkipalvelu käyttöön")).toHaveCount(1);
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     await start.getByRole("button", { name: "Ota pankkipalvelu käyttöön" }).click();
     await expect(page).toHaveURL(/#\/settings\/banks/);

@@ -43,10 +43,10 @@ export function firstRunSteps(meta: Pick<Meta, "bank" | "connections" | "lastSyn
 /**
  * Shown on every data page while the user has no accounts, so nobody meets a blank chart or a row of zeros that looks
  * like real data. The same centred card as the end of Tarkistettavat: a heading, one sentence on what happens next, the
- * steps in their order (done ones ticked, the next one named as the current step) and the two ways on. The heading takes
+ * steps in their order on the first-run page only (`guide`; done ones ticked, the next one named as the current step) and the ways on. The heading takes
  * the focus when nothing else has it, as after the example data is removed.
  */
-export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<void>; meta?: Pick<Meta, "bank" | "connections" | "lastSync" | "accounts" | "householdHasAccounts">; onReload?: () => void }) {
+export function EmptyStart({ onDemo, meta, onReload, guide = false }: { onDemo: () => Promise<void>; guide?: boolean; meta?: Pick<Meta, "bank" | "connections" | "lastSync" | "accounts" | "householdHasAccounts">; onReload?: () => void }) {
   const [demo, setDemo] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -73,7 +73,7 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
   const noApp = ownWay;
   // the administrator's bank connection waits for the set-up of the bank service: no connecting is offered before it
   const needsService = !!meta && !member && !bankServiceReady(meta) && !linked;
-  const steps = meta && !ownWay ? firstRunSteps(meta, member, failed) : [];
+  const steps = guide && meta && !ownWay ? firstRunSteps(meta, member, failed) : [];
   const next = steps.findIndex((st) => !st.done);
   return (
     <Empty
@@ -112,8 +112,6 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
     >
       <p>
         {failed ? t("start.fetch_failed") : ownWay ? t("start.no_app") : needsService ? t("start.no_service") : linked ? t("start.linked") : t("start.unlinked")}
-        {shared && !linked && ` ${t("start.shared_hint")}`}
-        {showDemo && !linked && ` ${t("start.demo_hint")}`}
       </p>
       {steps.length > 0 && (
         <ol className="empty-steps" aria-label={t("start.setup")}>

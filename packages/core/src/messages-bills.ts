@@ -155,11 +155,9 @@ export const FI_BILLS = {
   "start.fetch_failed_open": "Avaa Pankit ja tilit",
   "start.unlinked": "Yhdistä pankki, niin haemme tapahtumat ja sivut täyttyvät.",
   "start.no_app": "Ylläpitäjä asettaa pankkiyhteyden. Siihen asti voit tuoda tapahtumat tiliotteesta.",
-  "start.no_service": "Ota ensin pankkipalvelu käyttöön. Sen jälkeen voit yhdistää pankin, ja haemme tapahtumat. Voit tuoda tapahtumat myös tiliotteesta.",
+  "start.no_service": "Pankin voi yhdistää, kun pankkipalvelun asetukset on tehty. Tapahtumat voi tuoda myös tiliotteesta.",
   "start.setup_service": "Ota pankkipalvelu käyttöön",
-  "start.shared_hint": "Voit myös pyytää toista jäsentä jakamaan tilinsä sinulle: hän tekee sen sivulla Asetukset > Pankit ja tilit.",
   "start.statement": "Tuo tiliote",
-  "start.demo_hint": "Esimerkkitiedoilla näet sivut heti.",
   "start.setup": "Käyttöönotto",
   "start.done": "(tehty)",
   // Holdings and parts
