@@ -37,7 +37,7 @@ import { merchantRoutes } from "./routes/merchants.ts";
 import { userRoutes } from "./routes/users.ts";
 import { apiCompression } from "./platform/api-compress.ts";
 import { refusalIn } from "./platform/refusals-en.ts";
-import { codedFor, errorBody, languageOf, HttpUserError, NotFound, sentenceFor, TooManyAttempts, UpstreamError, UserError } from "./platform/errors.ts";
+import { codedFor, errorBody, languageOf, logFault, HttpUserError, NotFound, sentenceFor, TooManyAttempts, UpstreamError, UserError } from "./platform/errors.ts";
 import { type AppDeps, type AppEnv, createServices, type Services } from "./services/context.ts";
 import { checkHealth } from "./services/health.ts";
 import { EXTENSIONS } from "./extensions.ts";
@@ -57,10 +57,10 @@ export function createApp(deps: AppDeps): Hono<AppEnv> & { services: Services } 
     if (err instanceof HttpUserError) return c.json(errorBody(sentenceFor(err, languageOf(c)), err.info), err.status);
     if (err instanceof UserError) return c.json(errorBody(sentenceFor(err, languageOf(c)), err.info), 400);
     if (err instanceof UpstreamError) {
-      console.error(err.message);
+      logFault("upstream:", err);
       return c.json({ error: err.userMessage }, 502);
     }
-    console.error(err);
+    logFault("unhandled:", err, true);
     return c.json(codedFor(c, "app.error"), 500);
   });
 

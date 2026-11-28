@@ -148,7 +148,7 @@ listens on `127.0.0.1` only.
   or an admin password reset. `sessions revoke-all` signs everyone out.
 - Behind a proxy (`TRUST_PROXY=true`) the client address comes from `CF-Connecting-IP` or the last
   `X-Forwarded-For` entry, the parts the proxy wrote itself. Caddy removes a `CF-Connecting-IP` sent by the
-  client.
+  client. `scripts/doctor.sh` warns when `TRUST_PROXY=true` and `BIND_ADDRESS` is not a local address.
 - The first admin is created in the browser with a one-time setup code that only the server can show. A generated code
   works for 24 hours, and the page then says *Asennuskoodi on vanhentunut.* A new one comes from the command
   `setup-code` in the app container. A fixed `SETUP_CODE` from `.env` does not expire and must have at least 16

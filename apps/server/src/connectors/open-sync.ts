@@ -5,6 +5,7 @@
  */
 import { longestSyncGapMs } from "@banking/core";
 import { hourIn } from "../platform/config.ts";
+import { logFault } from "../platform/errors.ts";
 import type { Services } from "../services/context.ts";
 import { accountKey } from "../db/household-repo.ts";
 import { accountsAtLimit, rateLimitedUntil } from "./bank-limit.ts";
@@ -71,6 +72,6 @@ export async function openSync(s: Services, userId: string, userHeaders: UserHea
     if (keys.length && (await accountsAtLimit(s, keys, WITHOUT_HEADERS)).size === new Set(keys).size) return limited();
   }
 
-  syncUser(s, userId, userHeaders ? WITH_HEADERS : WITHOUT_HEADERS, userHeaders ?? undefined).catch((err) => console.error("fetch at open failed:", err));
+  syncUser(s, userId, userHeaders ? WITH_HEADERS : WITHOUT_HEADERS, userHeaders ?? undefined).catch((err) => logFault("fetch at open failed:", err));
   return answer("running");
 }

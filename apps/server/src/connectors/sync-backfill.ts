@@ -3,7 +3,7 @@ import { addDays } from "@banking/core";
 import type { FinanceRepo } from "../db/finance-repo.ts";
 import { accountKey } from "../db/household-repo.ts";
 import type { StoredAccount } from "../db/rows.ts";
-import { UpstreamError } from "../platform/errors.ts";
+import { logFault, UpstreamError } from "../platform/errors.ts";
 import type { Services } from "../services/context.ts";
 import { ingestTransactions } from "../services/ingest.ts";
 import { accountsAtLimit } from "./bank-limit.ts";
@@ -111,6 +111,6 @@ export async function backfill(s: Services, repo: FinanceRepo, connector: Connec
     }
   } catch (err) {
     // the bank's refusal of a long period is its answer, not a fault; anything else goes to the log
-    if (!(err instanceof UpstreamError)) console.error(`backfill ${account.id}:`, err);
+    if (!(err instanceof UpstreamError)) logFault(`backfill ${account.id}:`, err);
   }
 }

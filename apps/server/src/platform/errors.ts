@@ -78,6 +78,18 @@ export class UpstreamError extends Error {
   }
 }
 
+/**
+ * The one way a fault reaches the log. Prints `what` and the error's name; the message only for the two kinds whose
+ * message is written to be read (UserError, UpstreamError). Never the cause, fields or a bank's answer: those are what a
+ * raw error object would print. `withStack` is for the unknown error behind a 500, which needs its stack to be found.
+ */
+export function logFault(what: string, err: unknown, withStack = false): void {
+  if (!(err instanceof Error)) return console.error(`${what} [non-error]`);
+  if (withStack && err.stack) return console.error(`${what} ${err.stack}`);
+  const readable = err instanceof UserError || err instanceof UpstreamError;
+  console.error(`${what} ${err.name}${readable ? `: ${err.message}` : ""}`);
+}
+
 /** Too many attempts: HTTP 429 with Retry-After (seconds). */
 export class TooManyAttempts extends UserError {
   constructor(
