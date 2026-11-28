@@ -62,8 +62,8 @@ describe("how much of the spending is known (knownSpending)", () => {
     expect(part).toMatchObject({ share: 1 - 6000 / 86000, items: [{ kind: "payee_out", merchant: "Kioski Oy", cents: 6000, count: 1 }] });
   });
 
-  it("asks one question for a person written both ways, and none for one small payment in or out", () => {
-    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownIn(30, "Kaveri Kolmas")];
+  it("asks one question for a person written both ways, and none for one small payment out", () => {
+    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownOut(30, "Kaveri Kolmas")];
     const { items } = questionsOf(rows);
     expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", cents: 11000, count: 2 }]);
   });

@@ -30,7 +30,7 @@ const MAX_ITEMS = 5;
 const MAX_ITEMS_WITH_PAYERS = 3;
 
 /**
- * A payee of Muut menot or Muut tulot with one payment of the window under `QUIET_PAYMENT_CENTS` is not asked about: the money stays
+ * A payee of Muut menot with one payment of the window under `QUIET_PAYMENT_CENTS` is not asked about: the money stays
  * in Muut menot and counts once in the spending. A second payment or one of the limit asks it.
  */
 const isQuietPayment = (g: Group): boolean => g.count === 1 && g.cents < QUIET_PAYMENT_CENTS;
@@ -138,7 +138,7 @@ const groupName = (g: Group): string => [...g.names].sort(([a, x], [b, y]) => y 
 function add(groups: Map<string, Group>, t: AnalysisTx, cents: number): void {
   if (cents === 0 || isUnknownMerchant(t.merchant)) return;
   const key = payeeKey(t.merchant);
-  const g = groups.get(key) ?? { cents: 0, count: 0, lastDate: t.bookingDate, rowIds: [], names: new Map() };
+  const g: Group = groups.get(key) ?? { cents: 0, count: 0, lastDate: t.bookingDate, rowIds: [], names: new Map() };
   g.names.set(t.merchant, (g.names.get(t.merchant) ?? 0) + cents);
   g.cents += cents;
   g.count += 1;
@@ -269,7 +269,7 @@ export function buildQuestions(ctx: AnalysisContext, range: DateRange, inputs: U
     for (const g of groups.values()) {
       const merchant = groupName(g);
       const named = [...g.names.keys()];
-      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !isQuietPayment(g)) items.push({ kind, merchant, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
+      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
     }
   }
   for (const p of proposals) {
