@@ -139,7 +139,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
   };
   // the biggest payments are named first, each at the first of six places beside its dot (right and above, left and below, right and below, left and above, then the same two higher) that stays on the plot and clear of the dots, the lowest sum and the names placed before it
   const taken: Box[] = bills.map((b) => ({ x0: b.px - BREAK_DOT, x1: b.px + BREAK_DOT, y0: b.py - BREAK_DOT, y1: b.py + BREAK_DOT }));
-  if (lowCorner) {
+  if (lowCorner && lowCorner.date !== paydayIn) {
     const at = lowLabel(lowCorner);
     const w = lowText.length * LABEL_CHAR_W;
     taken.push({ x0: at.anchor === "start" ? at.x : at.anchor === "end" ? at.x - w : at.x - w / 2, x1: at.anchor === "start" ? at.x + w : at.anchor === "end" ? at.x : at.x + w / 2, y0: at.y - BILL_H / 2, y1: at.y + BILL_H / 2 });
@@ -196,12 +196,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
             )}
             <path className="est-band" d={areaPath(line.map((c) => c.lowCents), line.map((c) => c.highCents), cornerX, y)} />
             {paydayIn && (
-              <g>
-                <line className="kit-event-rule" x1={crisp(x.x(paydayIn))} x2={crisp(x.x(paydayIn))} y1={0} y2={f.innerH} />
-                <text className="qc-end-sub" x={x.x(paydayIn) + (x.x(paydayIn) < f.innerW * 0.7 ? 6 : -6)} y={-6} textAnchor={x.x(paydayIn) < f.innerW * 0.7 ? "start" : "end"}>
-                  {t("home.days_payday", { date: dayMonth(paydayIn) })}
-                </text>
-              </g>
+              <line className="kit-event-rule" x1={crisp(x.x(paydayIn))} x2={crisp(x.x(paydayIn))} y1={0} y2={f.innerH} />
             )}
             {/* keyed by the walk, so a change of it draws the line again */}
             <g className="draw" key={line.map((c) => `${c.date}:${c.cents}`).join()}>
@@ -219,9 +214,12 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
             {lowCorner && (
               <g>
                 <circle className="qc-low" cx={x.x(lowCorner.date)} cy={y(lowCorner.cents)} r={5} />
-                <text className="qc-note" x={lowLabel(lowCorner).x} y={lowLabel(lowCorner).y} dy="0.32em" textAnchor={lowLabel(lowCorner).anchor}>
-                  {lowText}
-                </text>
+                {/* the lowest sum on the payday is the figure of the card above, so the ring is left without its words */}
+                {lowCorner.date !== paydayIn && (
+                  <text className="qc-note" x={lowLabel(lowCorner).x} y={lowLabel(lowCorner).y} dy="0.32em" textAnchor={lowLabel(lowCorner).anchor}>
+                    {lowText}
+                  </text>
+                )}
               </g>
             )}
             {atCorner && <circle className="qc-dot" cx={x.x(atCorner.date)} cy={y(atCorner.cents)} r={4} pointerEvents="none" />}
