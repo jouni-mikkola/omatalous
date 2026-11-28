@@ -270,11 +270,11 @@
   "packages/core/test/flows-lenders.test.ts": [
    "card:5209b1df230295b33eb28c89385ce0419f1a38fa89183e5ba19f34323dc4af2e"
   ],
-  "packages/core/test/flows-money-back.test.ts": [
-   "word:a64e98ff18a83009e15ef5bf714722bffd0a669d9c2700cf7ccd9ee625dc5733"
-  ],
   "packages/core/test/flows-own-accounts.test.ts": [
    "iban:0659193bff8046ab86bcdb2c78badb5629b2412222f495f3858b347535fde5c9"
+  ],
+  "packages/core/test/flows.test.ts": [
+   "word:a64e98ff18a83009e15ef5bf714722bffd0a669d9c2700cf7ccd9ee625dc5733"
   ],
   "packages/core/test/instalment-plans.test.ts": [
    "iban:11556ba4350be6b799f80d790ed60d1519dbc6e743fb5b01d8e8050d27702e27"
