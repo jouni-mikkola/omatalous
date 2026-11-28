@@ -23,7 +23,7 @@ on:
       - docs/**
       - relay/**
       - LICENSE
-  pull_request: # every one runs, documents alone too: main requires full-ok to merge
+  pull_request:
   workflow_dispatch:
 
 permissions:
