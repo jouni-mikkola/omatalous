@@ -446,13 +446,12 @@ test("an expected bill is added at the head of Tulossa, shows in its one table, 
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/bills");
-  const coming = page.locator("#tulossa");
   const table = page.locator("#laskut-taulukko");
-  await expect(coming.getByRole("heading", { name: "Tulevat maksut" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut kuukausittain", exact: true })).toBeVisible();
   // the form is a dialog behind the button: it pushes nothing down
   await expect(page.getByRole("dialog", { name: "Lisää lasku" })).toHaveCount(0);
   const tableTop = (await table.boundingBox())!.y;
-  await coming.getByRole("button", { name: "Lisää lasku" }).click();
+  await page.getByRole("button", { name: "Lisää lasku" }).click();
   const form = page.getByRole("dialog", { name: "Lisää lasku" });
   expect((await table.boundingBox())!.y, "the table stays where it was").toBe(tableTop);
 
@@ -499,9 +498,8 @@ test("an expected bill is added at the head of Tulossa, shows in its one table, 
   await remove(page).click();
   await page.getByRole("dialog", { name: "Poista lasku E2E-ajoneuvovero?" }).getByRole("button", { name: "Poista lasku" }).click();
   await expect(open(page)).toHaveCount(0);
-  await expect(page.locator("#tulossa").getByText("E2E-ajoneuvovero")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator("#tulossa").getByRole("button", { name: "Lisää lasku" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lisää lasku" })).toBeVisible();
   await expect(page.getByText("E2E-ajoneuvovero")).toHaveCount(0);
   expect(seen.problems).toEqual([]);
   await context.close();
@@ -518,7 +516,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   await page.goto("/#/recurring");
   await expect.poll(() => new URL(page.url()).hash).toBe("#/bills");
   await expect(page).toHaveTitle(/^Laskut/);
-  await expect(page.locator("#tulossa").getByRole("heading", { name: "Tulevat maksut" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut kuukausittain", exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Laskut" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Toistuvat" })).toHaveCount(0);
   await page.goBack();
@@ -526,10 +524,9 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
 
   // what the page holds: the year's figure and the one table of the months, and no old tile or list
   await page.goto("/#/bills");
-  for (const heading of ["Tulevat maksut", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  for (const heading of ["Laskut kuukausittain", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   // the head holds no cards and no link to a report; under it the months in one picture
   await expect(page.locator("#laskut-taulukko .card-datum")).toHaveCount(0);
-  await expect(page.locator("#tulossa .kind-card")).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Laskut kuukausittain, 12 kuukautta" })).toBeVisible();
   await expect(page.locator("#laskut-taulukko").getByRole("link", { name: "Kiinteät menot", exact: true })).toHaveCount(0);
   for (const gone of ["Seuraavaksi erääntyy", "Tilaukset", "Sopimukset ja laskut", "Harvoin tulevat laskut", "Tulevat laskut", "Hinnanmuutokset"]) await expect(page.getByRole("heading", { name: gone, exact: true })).toHaveCount(0);
@@ -542,7 +539,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   await page.goto("/#/overview");
   await page.getByRole("link", { name: "Laskut", exact: true }).first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe("#/bills");
-  await expect(page.locator("#tulossa").getByRole("heading", { name: "Tulevat maksut" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut kuukausittain", exact: true })).toBeVisible();
   expect(seen.problems).toEqual([]);
   await context.close();
 });

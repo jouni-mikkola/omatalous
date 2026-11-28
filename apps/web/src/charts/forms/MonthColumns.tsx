@@ -63,6 +63,7 @@ export function MonthColumns({
   label,
   today = null,
   states = null,
+  ahead = null,
   keepHeight = false,
   low = false,
   onSelect,
@@ -84,6 +85,8 @@ export function MonthColumns({
   today?: string | null;
   /** The words of a column's paid and coming parts, for the readout, when the months have `paid`. */
   states?: { paid: string; coming: string } | null;
+  /** The word the readout puts on a whole month after the running one, which is a forecast. */
+  ahead?: string | null;
   /** The strip for the usual level's name is taken out of the plot, so the chart is as tall as it is without that level (a page with a height limit). */
   keepHeight?: boolean;
   /** The plot is half as high: the chart stands under the list that tells its figures. */
@@ -134,7 +137,11 @@ export function MonthColumns({
     ...series.map((s, k) => ({ name: s.label, value: m.totalCents === null ? "–" : answerMoney(m.parts[k] ?? 0), swatch: <span className={`ms-key ms-s${k}`} /> })),
     ...(series.length > 1 ? [{ name: t("rpt.total"), value: m.totalCents === null ? "–" : answerMoney(m.totalCents), swatch: null }] : []),
         ];
-  const note = (m: MonthColumn) => (whole(m) || m.totalCents === null ? undefined : t(m.month === running ? "home.months_running" : "home.months_partial"));
+  const note = (m: MonthColumn) => {
+    if (m.totalCents === null) return undefined;
+    if (!whole(m)) return t(m.month === running ? "home.months_running" : "home.months_partial");
+    return ahead !== null && running !== null && m.month > running ? ahead : undefined;
+  };
   const shownMonth = months[shown];
   const capEnd = (sum: number) => (sum > 0 ? -CAP_OVERSHOOT : f.innerH + CAP_OVERSHOOT);
   const capDir = (sum: number) => (sum > 0 ? -1 : 1);
