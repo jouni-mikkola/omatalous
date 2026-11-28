@@ -330,12 +330,24 @@ function isPerson(item: ReviewItem): boolean {
 }
 
 /**
- * What the item's mark takes as `person`: true for a person's money, undefined for a payee, whose name core reads, and
- * false for a loan, card or account, whose name is a bank's or the household's own and never a person's.
+ * What the item's mark takes as `person`: true for a person's money, false for a debt, card, account or bank, whose
+ * name is an institution's or the household's own and never a person's, and undefined for every other name (a payee, a
+ * member, a bill's merchant), which the mark's own check reads so a person is never shown as a brand.
  */
 export function personOf(item: ReviewItem): boolean | undefined {
   if (isPerson(item)) return true;
-  return item.kind === "payee_out" || item.kind === "payee_in" || item.kind === "subscription" || item.kind === "money_back" || item.kind === "payer" ? undefined : false;
+  switch (item.kind) {
+    case "loan_terms_list":
+    case "loan_drift":
+    case "mortgage":
+    case "balance":
+    case "card_balance":
+    case "consent":
+    case "fetch":
+      return false;
+    default:
+      return undefined;
+  }
 }
 
 /** The question itself, the page's heading for the item. */

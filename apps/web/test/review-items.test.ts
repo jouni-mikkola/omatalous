@@ -82,6 +82,13 @@ describe("the choices", () => {
     expect(personOf(split)).toBe(true);
   });
 
+  it("leave the person check to the mark for a name that may be a person's", () => {
+    const password: ReviewItem = { kind: "temporary_password", id: "temporary_password:u1", cents: 0, userId: "u1", name: "Eero" };
+    const bill: ReviewItem = { kind: "bill", id: "bill:a", cents: 6420, seriesId: "a", subject: "series:a", comingSubject: "question:bill-due:2026-09-01:a", merchant: "Esimerkki Ville", dueDate: "2026-09-01" };
+    const unresolved: ReviewItem = { kind: "unresolved", id: "unresolved:x", cents: 0, reason: "card_payer_unseen", names: ["Esimerkki Ville"], subjects: [] };
+    expect([password, bill, unresolved].map(personOf)).toEqual([undefined, undefined, undefined]);
+  });
+
   it("say a subscription's month and year", () => {
     const sub: ReviewItem = { kind: "subscription", id: "s", cents: 15_588, seriesId: "out:chk:Max", subject: "series:out:chk:Max#1299", merchant: "Max", monthlyCents: 1299, lastDate: "2026-10-08" };
     const f = figureOf(sub);
