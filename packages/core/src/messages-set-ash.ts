@@ -5,5 +5,7 @@
  */
 export const FI_SET_ASH = {
   "set.ash.sharing_the_account": "Tilin jakaminen",
+  "set.ash.who_sees_what": "Kuka näkee mitä",
+  "set.ash.read_only_owner": "jaettu sinulle, vain luku (omistaja {name})",
   "set.ash.visible_to": "Näkyy käyttäjälle {name}",
 } as const;
