@@ -226,7 +226,7 @@ export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => ite
 
 /**
  * Where the sitting stands. An answered item is gone from the queue as soon as the page knows it, also before the queue
- * is read again; a skipped one waits for the next sitting. The count is of the items still open, skipped ones too.
+ * is read again; a skipped one (Ohita, or En tiedä where a question has it) waits for the next sitting. The count is of the items still open, skipped ones too, so it does not dip when a question is skipped.
  */
 export function sittingView(items: readonly ReviewItem[], sitting: Sitting): SittingView {
   const open = openItems(items, sitting);
