@@ -14,6 +14,8 @@ export const FI_SET_IFORM = {
   "set.iform.saved": "Tallennettu.",
   "set.iform.app_address": "Sovelluksen osoite",
   "set.iform.fetches_per_day": "Hakuja päivässä",
+  "set.iform.fetch_limit": "Pankki sallii enintään 4 hakua vuorokaudessa, ja sovelluksen avaaminen kuluttaa yhden.",
+  "set.iform.no_fetch_hours": "Haku tapahtuu vain kun avaat sovelluksen.",
   "set.iform.look_up_industry": "Hae tuntemattoman kauppiaan toimiala kaupparekisteristä",
   "set.iform.only_the_merchant_name": "Rekisteriin lähtee vain kauppiaan nimi.",
 } as const;
