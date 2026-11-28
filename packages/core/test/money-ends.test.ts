@@ -12,6 +12,11 @@ const walk = {
 };
 
 describe("moneyEnds", () => {
+  it("marks a card's debt as the payment that takes the money", () => {
+    const debt = { line: [corner("2026-12-01", -2_000)], steps: [{ date: "2026-12-01", payee: "Testikortti", cents: -20_000, cardDebt: true as const }] };
+    expect(moneyEnds(debt, "2026-12-10")).toEqual({ date: "2026-12-01", payee: "Testikortti", cardDebt: true });
+  });
+
   it("is the first day the line is below zero and the biggest payment of that day", () => {
     expect(moneyEnds(walk, "2026-12-10")).toEqual({ date: "2026-12-03", payee: "Korttilasku" });
   });

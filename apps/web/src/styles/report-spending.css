@@ -1,9 +1,5 @@
 /* Spending of Raportit (pages/reports/pages/Spending.tsx): the styles of its own sections, which no other page reads. */
 @layer pages {
-/* Mikä muuttui: the month's name with the months beside it, at the right; the usual month and the month itself in bold */
-.mc-pick { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-12); margin-bottom: var(--sp-8); }
-.rt .mc-whole th, .rt .mc-whole td { font-weight: var(--w-strong); }
-
 /* Kategoriat: on a phone the line stands under the sum it draws, without its column's name; a category's two tables stand apart */
 .rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label] { justify-content: flex-end; }
 .rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label]::before { display: none; }

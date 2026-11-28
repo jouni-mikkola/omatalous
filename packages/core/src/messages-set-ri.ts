@@ -58,6 +58,7 @@ export const FI_SET_RI = {
   "set.ri.what_is_this_income": "Mitä tämä tulo on?",
   "set.ri.what_are_these_payments": "Mitä nämä maksut ovat?",
   "set.ri.whose_money_was_this": "Kenen rahaa tämä oli?",
+  "set.ri.is_the_price_right": "Onko uusi hinta oikein?",
   "set.ri.is_the_subscription_still_in": "Onko tilaus vielä käytössä?",
   "set.ri.is_the_subscription_in_use": "Onko tilaus käytössä?",
   "set.ri.do_you_have_a_home": "Onko taloudessa asuntolaina?",

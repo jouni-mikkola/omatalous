@@ -57,6 +57,17 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
       );
     }
     case "subscription":
+      // a price rise asks of the price: Käytössä and Lopetettu settle it as they settle the subscription, and En tiedä stores nothing: the question comes again in the next sitting
+      if (item.reason === "price" && item.price) {
+        return (
+          <Buttons
+            choices={[plain(t("set.rc.price_is_right"), "in_use"), plain(t("set.rc.i_cancelled"), "cancelled"), plain(t("set.rc.i_don_t_know"), "unknown")]}
+            busy={busy}
+            label={named}
+            onPick={(value) => onAnswer(value === "unknown" ? () => Promise.resolve() : mark(item.subject, value))}
+          />
+        );
+      }
       return <Buttons choices={[plain(t("set.rc.in_use"), "in_use"), plain(t("set.rc.ended"), "cancelled")]} busy={busy} label={named} onPick={(value) => onAnswer(mark(item.subject, value))} />;
     case "row":
       return <CategoryChoices item={item} income={item.side === "in"} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(() => api(`/api/transactions/${encodeURIComponent(item.rowId)}`, { method: "PATCH", body: { category } }))} />;

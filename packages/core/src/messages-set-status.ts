@@ -8,5 +8,4 @@ export const FI_SET_STATUS = {
   "set.status.enough": "riittää",
   "set.status.low": "niukalla",
   "set.status.full": "lopussa",
-  "set.status.unknown": "ei tietoa",
 } as const;

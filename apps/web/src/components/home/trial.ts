@@ -1,4 +1,4 @@
-import { addDays, breakingStep, movableSteps, type Trial, trialWalk, usualDailyCents } from "@banking/core";
+import { addDays, breakingStep, movableSteps, TRIAL_DAILY_FLOOR_CENTS, type Trial, trialWalk, usualDailyCents } from "@banking/core";
 import type { KnownLowPoint } from "../../charts/forms/BalanceSteps.tsx";
 
 /**
@@ -28,7 +28,9 @@ export interface Levers {
 export function leversOf(low: KnownLowPoint, payday: string | null): Levers | null {
   const ends = payday !== null && low.line[low.line.length - 1]!.date === payday;
   const bills = ends ? movableSteps(low, payday).map((step) => ({ step, payee: low.steps[step]!.payee, cents: -low.steps[step]!.cents, date: low.steps[step]!.date })) : [];
-  const usualEuros = Math.round(usualDailyCents(low) / 100);
+  // a usual spending under the floor is no level to try: the slider would start at a figure nobody lives at
+  const usualCents = usualDailyCents(low);
+  const usualEuros = usualCents >= TRIAL_DAILY_FLOOR_CENTS ? Math.round(usualCents / 100) : 0;
   return payday === null || (bills.length === 0 && usualEuros === 0) ? null : { payday, bills, breaking: ends ? breakingStep(low, payday) : null, usualEuros };
 }
 

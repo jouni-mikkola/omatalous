@@ -54,6 +54,7 @@ const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 &
 
 /** The name of a payment or a pay, with its estimate said. */
 export function stepName(s: Step): string {
+  if (s.cardDebt) return t("home.card_bill", { payee: s.payee });
   return s.estimate ? t("home.days_estimate", { payee: s.payee }) : s.payee;
 }
 

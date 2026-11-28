@@ -5,7 +5,6 @@ import { KeyValue, type Fact } from "../../../components/table/KeyValue.tsx";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import type { ReportPage, SectionProps } from "../types.ts";
 import { categorySpendPanel } from "../MenotPanels.tsx";
-import { section as MonthChange } from "../sections/MonthChange.tsx";
 import { section as SpendingMonths } from "../sections/SpendingMonths.tsx";
 import { section as CategoryParts } from "../sections/CategoryParts.tsx";
 import { section as YearOverYear } from "../sections/YearOverYear.tsx";
@@ -43,5 +42,5 @@ export const page: ReportPage = {
   },
   Lead: SpendingLead,
   fold: true,
-  sections: [MonthChange, SpendingMonths, CategoryParts, YearOverYear],
+  sections: [SpendingMonths, CategoryParts, YearOverYear],
 };

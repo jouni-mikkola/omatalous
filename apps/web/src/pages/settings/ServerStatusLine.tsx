@@ -9,8 +9,9 @@ import { t } from "../../text.ts";
 export function ServerStatusLine({ ops }: { ops: OpsState | null }) {
   const disk = ops ? diskItem(ops.state.doctor) : undefined;
   const parts: { label: string; value: string; bad?: boolean }[] = [];
-  if (ops) {
-    parts.push({ label: t("set.status.disk"), value: disk ? (disk.level === "ok" ? t("set.status.enough") : disk.level === "warn" ? t("set.status.low") : t("set.status.full")) : t("set.status.unknown"), bad: disk !== undefined && disk.level !== "ok" });
+  // an unknown disk says nothing the admin can act on, so the line is left out
+  if (disk) {
+    parts.push({ label: t("set.status.disk"), value: disk.level === "ok" ? t("set.status.enough") : disk.level === "warn" ? t("set.status.low") : t("set.status.full"), bad: disk.level !== "ok" });
   }
   if (parts.length === 0) return null;
   return (

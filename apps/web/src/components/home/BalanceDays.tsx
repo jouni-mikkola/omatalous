@@ -15,6 +15,8 @@ interface TrialProps {
   onChoice: (choice: TrialChoice) => void;
   trial: Trial | null;
   said: string;
+  /** The id of the levers' block, which the Kokeile button controls. */
+  panelId: string;
 }
 
 interface DayRow {
@@ -25,10 +27,9 @@ interface DayRow {
   afterCents: number;
 }
 
-/** The rows of the table in the order of the walk: the card debt, then for each step day its spending rows and its payments and pays. Core gives each its sum and the balance after it. */
+/** The rows of the table in the order of the walk: for each step day its spending rows and its payments and pays, a card's bill among them. Core gives each its sum and the balance after it. */
 function rowsOf(low: KnownLowPoint): DayRow[] {
   const rows: DayRow[] = [];
-  if (low.cardDebtCents > 0 && low.steps.length > 0) rows.push({ key: "debt", date: low.line[0]!.date, name: t("home.ledger_cards"), cents: -low.cardDebtCents, afterCents: low.startCents });
   const dates = [...new Set(low.steps.map((s) => s.date))];
   for (const date of dates) {
     for (const [i, p] of low.spending.filter((p) => p.date === date).entries()) {

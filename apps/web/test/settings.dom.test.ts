@@ -67,6 +67,9 @@ describe("Turvallisuus", () => {
     await openApp("#/settings/security", "Asetukset");
     await screen.findByRole("heading", { name: "Omat istunnot" }, T);
     expect(screen.queryByRole("button", { name: "Kirjaa ulos muut laitteet" })).toBeNull();
+    // the device name and its badge are two words, not one
+    const badge = await screen.findByText("tämä laite", {}, T);
+    expect(badge.parentElement?.textContent).toMatch(/\S tämä laite$/);
     expect(server.seen.some((s) => s.path === "/api/security/sessions")).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Vaihda salasana" }, T));
     expect(await screen.findAllByLabelText(/salasana/i)).not.toHaveLength(0);
