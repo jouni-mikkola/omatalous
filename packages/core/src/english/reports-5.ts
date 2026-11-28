@@ -44,7 +44,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.ln_caption": "Debts from the dearest to the cheapest",
   "rpt.ln_fill": "Complete the loans",
   "rpt.ln_balance_missing": "Balance missing",
-  "rpt.ln_rate_unknown": "Not known",
   "rpt.ln_ended": "Ended",
   "rpt.ln_ended_row": "ended {date}",
   "rpt.ln_last_due": "Last due date",

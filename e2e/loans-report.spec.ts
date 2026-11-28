@@ -159,7 +159,8 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
   expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
   const unsaved = await rowLine(2);
-  expect(unsaved).not.toContain("saldo puuttuu");
+  expect(unsaved).toContain("Saldo puuttuu");
+  await expect(rows.nth(2).locator("a")).toHaveCount(0);
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
   // the links to what is missing (in the tiles, the debt line and the head of Lainat) all go to the same list

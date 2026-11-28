@@ -312,9 +312,7 @@ function Loans({ ctx }: SectionProps) {
   // the limit of a connected card is the account's own: a card at a part shows the viewer's part of what is used, and no limit beside it
   const limitOf = (l: LoanRow) => (l.accountType === "credit_card" && !belowWhole(l.part) ? cardLimitCents(ctx.meta.accounts.find((a) => `account:${a.id}` === l.id)?.creditLimitCents) : null);
   // the server's order, dearest first: the web never sorts the debts
-  // a connected card the page shows under Luottokortit is shown there only: its row would tell the same card twice
-  const shownCards = new Set(b.holdings.cards.map((c) => `account:${c.id}`));
-  const entries: Entry[] = [...inCostOrder(r.loans).filter((loan) => !shownCards.has(loan.id)).map((loan): Entry => ({ id: loan.id, loan })), ...r.unsaved.map((unsaved, i): Entry => ({ id: `unsaved ${i}`, unsaved }))];
+  const entries: Entry[] = [...inCostOrder(r.loans).map((loan): Entry => ({ id: loan.id, loan })), ...r.unsaved.map((unsaved, i): Entry => ({ id: `unsaved ${i}`, unsaved }))];
   // where "Täydennä lainat" leads: the list when it still asks about an unsaved debt (not `asked`) or a connected card's
   // unknown rate (the list keeps asking it), else the drill of the first saved loan the viewer can change whose cost has a
   // missing fact (its own form asks for it), else nowhere
@@ -322,8 +320,8 @@ function Loans({ ctx }: SectionProps) {
   const ownUnknown = r.loans.find((l) => changesLoan(l) && l.cost?.unknown != null);
   const fillHref = listAsks ? LOAN_TERMS_HASH : ownUnknown ? loanHash(ownUnknown.id) : null;
   // a column is shown when a debt has its figure: one of dashes alone says nothing
-  const rates = r.loans.some((l) => (l.cost?.rateMilli ?? null) !== null);
-  const costs = r.cost12.cents !== null || r.loans.some((l) => l.cost?.next12 != null);
+  const rates = entries.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
+  const costs = r.cost12.cents !== null || entries.some((e) => e.loan?.cost?.next12 != null);
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
   const asking = r.unsaved.filter((u) => !u.asked).length;
   const addBalances = asking > 0 && !headAsks(b);
@@ -404,7 +402,6 @@ function Loans({ ctx }: SectionProps) {
       )}
       {path && path.tops[0]! > 0 && <hr className="qc-rule" />}
       <PlanDrill plan={r.plan} basis={r.consolidation} loans={r.loans} today={ctx.meta.today} />
-      {entries.length > 0 && (
       <Table<Entry>
         caption={t("rpt.ln_caption")}
         className="loan-table"
@@ -424,7 +421,6 @@ function Loans({ ctx }: SectionProps) {
         toolbar={false}
         csv={false}
       />
-      )}
     </ReportPanel>
   );
 }
