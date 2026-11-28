@@ -33,6 +33,12 @@ export function usePhone(): boolean {
 
 /** How many rows the list asks the server for at once: one page of it. */
 export const PAGE_ROWS = 100;
+/** The offsets of the pages from the row `from` on, up to `cap` rows of the `total` in all. */
+export const pageOffsets = (from: number, total: number, cap: number): number[] => {
+  const offsets: number[] = [];
+  for (let offset = from; offset < Math.min(total, cap); offset += PAGE_ROWS) offsets.push(offset);
+  return offsets;
+};
 /** The page of the list the address names (`?page=2`), from 1; anything that is no whole number above 1 is the first. */
 export const pageOf = (params: URLSearchParams): number => {
   const n = Number(params.get("page"));
@@ -136,7 +142,9 @@ function CategoryWords({ t, categories, pending }: { t: ListedRow } & Pick<RowPr
   return (
     <span className="tx-category">
       <span className="tx-chip-label">{categories.find((c) => c.id === shown)?.label ?? shown}</span>
-      {t.categorySource === "user" && <span className="tx-chip-manual">{msg("tx.manual")}</span>}
+      {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
+          <span className="sr-only">{msg("tx.manual")}</span>
+        </span>}
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { setLanguage } from "../src/format.ts";
-import { type DaySum, type ListedRow, ownerLink, rowFacts, TxTable } from "../src/pages/TransactionRows.tsx";
+import { type DaySum, type ListedRow, ownerLink, pageOffsets, rowFacts, TxTable } from "../src/pages/TransactionRows.tsx";
 
 const row = (over: Partial<ListedRow> = {}): ListedRow =>
   ({ id: "t1", accountId: "a/1", bookingDate: "2026-10-05", merchant: "ESIMERKKI OY", amountCents: 80_000, own: false, status: "booked", category: "other", ...over }) as ListedRow;
@@ -227,5 +227,13 @@ describe("a mark that no row of the whole list has", () => {
     expect(html).not.toContain("ESIMERKKI OY");
     expect(html).not.toContain("TOINEN OY");
     expect(html).toContain("Ei osumia");
+  });
+});
+
+describe("pageOffsets", () => {
+  it("asks only for the pages after the ones already fetched, up to the cap and the total", () => {
+    expect(pageOffsets(100, 350, 5000)).toEqual([100, 200, 300]);
+    expect(pageOffsets(300, 1000, 500)).toEqual([300, 400]);
+    expect(pageOffsets(500, 500, 1000)).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import { t, tn } from "../text.ts";
 import type { CategoryUndo, Meta, Scope } from "../types.ts";
 import { Merchants } from "./Merchants.tsx";
 import { Rules } from "./Rules.tsx";
-import { type DaySum, type ListedRow, PAGE_ROWS, pageOf, rowChips, RowsSkeleton, TxTable, usePhone } from "./TransactionRows.tsx";
+import { type DaySum, type ListedRow, PAGE_ROWS, pageOf, pageOffsets, rowChips, RowsSkeleton, TxTable, usePhone } from "./TransactionRows.tsx";
 import { listPeriodOf, periodOf, periodParams } from "./transactions/DateRange.tsx";
 import { accountLooks } from "./transactions/Marks.tsx";
 import type { Filters } from "./transactions/FilterChips.tsx";
@@ -174,9 +174,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const shownPageNo = answered.current.page;
   /** The pages of the filter from the row `from` on, each asked for by itself, up to `rowCap` rows in all. */
   const pagesFrom = (from: number, total: number, cap = rowCap): Promise<ListAnswer[]> => {
-    const offsets: number[] = [];
-    for (let offset = from; offset < Math.min(total, cap); offset += PAGE_ROWS) offsets.push(offset);
-    return Promise.all(offsets.map((offset) => api<ListAnswer>(listPath(offset))));
+    return Promise.all(pageOffsets(from, total, cap).map((offset) => api<ListAnswer>(listPath(offset))));
   };
   /** Rows of several answers; a row that came between two questions can be on two pages. */
   const joined = (lists: ListedRow[][]): ListedRow[] => {
@@ -193,16 +191,23 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     }
   };
   // the pages after the first of a whole list, fetched page by page once the first says how many rows there are
-  const restKey = whole ? `${listPath(0)}#${rowCap}` : null;
-  const [rest, setRest] = useState<{ key: string; items: ListedRow[]; daySums: DaySum[] } | null>(null);
+  // "Näytä lisää" raises the cap only: the rows already there stay on screen and only the new pages are asked for
+  const restKey = whole ? listPath(0) : null;
+  const [rest, setRest] = useState<{ key: string; base: ListAnswer; end: number; items: ListedRow[]; daySums: DaySum[] } | null>(null);
   const [restError, setRestError] = useState<string | null>(null);
   useEffect(() => {
     setRestError(null);
     if (!restKey || !data || loading) return;
     let stale = false;
-    pagesFrom(PAGE_ROWS, data.total)
+    // the same first answer: keep what was fetched and ask from where it ended; a new answer starts again
+    const before = rest && rest.key === restKey && rest.base === data ? rest : null;
+    const from = before?.end ?? PAGE_ROWS;
+    const end = from + pageOffsets(from, data.total, rowCap).length * PAGE_ROWS;
+    pagesFrom(from, data.total)
       .then((answers) => {
-        if (!stale) setRest({ key: restKey, items: answers.flatMap((a) => a.items), daySums: answers.flatMap((a) => a.daySums ?? []) });
+        if (stale) return;
+        const items = [...(before?.items ?? []), ...answers.flatMap((a) => a.items)];
+        setRest({ key: restKey, base: data, end, items, daySums: [...(before?.daySums ?? []), ...answers.flatMap((a) => a.daySums ?? [])] });
       })
       .catch((err: Error) => {
         if (!stale) setRestError(err.message);
@@ -211,7 +216,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- listPath is the address restKey is made of
-  }, [restKey, data, loading]);
+  }, [restKey, data, loading, rowCap]);
   const restOf = rest && rest.key === restKey ? rest : null;
   /** The table has every row it will show: a page, or all the pages of a whole list. */
   const ready = data !== null && (!whole || data.total <= PAGE_ROWS || restOf !== null);
@@ -466,7 +471,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
           </div>
           {data && ready && whole && data.total > items.length && (
             <p className="small muted tx-cut">
-              {count(items.length)} / {count(data.total)}{" "}
+              {t("tx.shown", { shown: count(items.length), total: count(data.total) })}{" "}
               <Button variant="link" onClick={() => setMoreRows({ key: filterKey, cap: rowCap + MAX_LIST_ROWS })}>
                 {t("tx.more")}
               </Button>
