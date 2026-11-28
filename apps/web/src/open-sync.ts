@@ -32,6 +32,12 @@ export function ageText(ageMs: number): string {
   return tn(days, "sync.age_days_one", "sync.age_days_many");
 }
 
+/** The account that needs the person first: the oldest one in the state `action`, else the oldest. */
+export const worstAccount = (f: BankFreshness) => f.accounts.find((a) => a.state === "action") ?? f.oldest;
+
+/** Whether old data is a queue item and a count of the header: the state is `action` and no due consent speaks for it. */
+export const fetchItemNeeded = (freshness: BankFreshness | null | undefined, consentDue: boolean): freshness is BankFreshness => freshness?.state === "action" && !consentDue;
+
 /** The quiet line every page carries: when the oldest account was last fetched. Null before any account was fetched. */
 export function stampText(freshness: BankFreshness | null, now: Date): string | null {
   return freshness ? t("sync.updated", { stamp: stamp(freshness.oldest.lastSyncedAt, now) }) : null;
@@ -65,7 +71,7 @@ export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSyn
   const limited = answer?.state === "limited";
   if (!freshness) return answer?.state === "failed" ? { kind: "late", text: t("sync.failed"), limited } : null;
   if (freshness.state === "action") {
-    const worst = freshness.accounts.find((a) => a.state === "action") ?? freshness.oldest;
+    const worst = worstAccount(freshness);
     return { kind: "action", text: t("sync.action", { name: worst.name, age: ageText(worst.ageMs) }), limited };
   }
   if (freshness.state === "late") return { kind: "late", text: t("sync.late", { name: freshness.oldest.name, stamp: stamp(freshness.oldest.lastSyncedAt, now) }), limited };

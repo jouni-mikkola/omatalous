@@ -11,8 +11,7 @@ import { CONTROL_PANEL, consentNoticeText, consentNotices, consentTone } from ".
 import { dateTime, count, initialsOf } from "./format.ts";
 import { MetaContext, navigate, useApi } from "./hooks.ts";
 import { markAllCurrent, holdFiguresFor, forgetFigures, useFiguresFrom } from "./offline.ts";
-import { footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
-import { fetchItemNeeded } from "./pages/review-items.ts";
+import { fetchItemNeeded, footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
 import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS } from "./nav.ts";
 import { addOnLoadFailed, extensionPages } from "./extensions.ts";
 import { ErrorCard } from "./components/ErrorCard.tsx";

@@ -6,7 +6,7 @@ import { addMonths, type BankFreshness, fold, type LoanKind, monthOf, type Payer
 import { KIND_LABEL } from "../components/loans/labels.ts";
 import { PAYER_ROLE_LABEL, WALLET_ROLE_LABEL } from "../components/questions.ts";
 import { date, dateTime, money } from "../format.ts";
-import { ageText } from "../open-sync.ts";
+import { ageText, fetchItemNeeded, worstAccount } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
 
@@ -173,7 +173,7 @@ interface TemporaryPasswordItem extends Base {
 /** An account's bank data is old enough that the person must connect again. The page makes it from the freshness `/api/meta` tells; it goes when a fetch brings the account up to date. */
 interface FetchItem extends Base {
   kind: "fetch";
-  /** When the oldest account was last fetched. */
+  /** When the account was last fetched. */
   at: string;
   /** The account and its age. */
   message: string | null;
@@ -181,17 +181,10 @@ interface FetchItem extends Base {
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
 
-/**
- * Old bank data is a queue item while the state is `action` (core `bank-freshness.ts`): it stays first in the queue
- * until the accounts are up to date again, whatever page was open and whatever the last run said. A late state heals
- * alone and is no item. A consent that is due has its own item, so then there is none. No answer here removes it;
- * Ohita passes it for this sitting. The queue the page shows: old data first, then what the server asks.
- */
-export const fetchItemNeeded = (freshness: BankFreshness | null | undefined, consentDue: boolean): freshness is BankFreshness => freshness?.state === "action" && !consentDue;
-
+/** Old bank data is a queue item while the state is `action` (`fetchItemNeeded`), first until the accounts are up to date again; Ohita passes it for this sitting. */
 export function withFetch(items: readonly ReviewItem[], freshness: BankFreshness | null | undefined): ReviewItem[] {
   if (!fetchItemNeeded(freshness, items.some((i) => i.kind === "consent"))) return [...items];
-  const worst = freshness.accounts.find((a) => a.state === "action") ?? freshness.oldest;
+  const worst = worstAccount(freshness);
   return [{ kind: "fetch", id: `fetch:${worst.id}`, cents: 0, at: worst.lastSyncedAt, message: t("sync.action", { name: worst.name, age: ageText(worst.ageMs) }) }, ...items];
 }
 
