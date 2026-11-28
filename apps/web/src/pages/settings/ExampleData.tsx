@@ -25,7 +25,7 @@ export function ExampleData({ meta, busy, run }: { meta: Meta; busy: string | nu
               {hasDemo ? t("set.dpage.reload") : t("set.dpage.load_example_data")}
             </Button>
             {hasDemo && (
-              <Button danger className="row-action-apart" disabled={busy !== null} aria-busy={busy === "demo-del" || undefined} onClick={() => setAskDemo(true)}>
+              <Button className="row-action-apart" disabled={busy !== null} aria-busy={busy === "demo-del" || undefined} onClick={() => setAskDemo(true)}>
                 {t("set.dpage.remove_example_data")}
               </Button>
             )}

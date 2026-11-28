@@ -344,7 +344,7 @@ export function formatIban(iban: string | null | undefined): string {
   return (iban ?? "").replace(/\s+/g, "").toUpperCase().replace(/(.{4})(?=.)/g, "$1 ");
 }
 
-/** The same with an IBAN cut to its last four digits: enough to tell accounts apart in a list. The whole number is in the account's Muokkaa form. */
+/** An IBAN cut to its last four digits (else a card's masked number): enough to tell accounts apart in a list. The whole number is in the account's Muokkaa form. */
 export function accountNumberShort(a: { iban: string | null; cardMask?: string | null }): string {
   return a.iban ? `•••• ${a.iban.replace(/\s+/g, "").slice(-4)}` : (a.cardMask ?? "");
 }

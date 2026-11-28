@@ -2,7 +2,7 @@
  * The member's bank consents: "Yhdistä pankki" opens a bank picker
  * (components/BankPicker.tsx: the banks the server offers), the list
  * has one row per bank (bank-rows.ts): the day its first consent ends with the calendar button of the first one to end, and
- * under the bank's name the accounts of each consent (name and IBAN); a consent whose state is not the row's says its own.
+ * under the bank's name the accounts of each consent (name and the last four digits of the IBAN); a consent whose state is not the row's says its own.
  * A bank connection is a consent at the bank, so its one Poista is on the bank's row, not in the form of an account: it asks first and names
  * the accounts it stops reading, or says it reads none.
  * A fallback finishes a consent whose redirect page did not open. Every bank has "Yhdistä uudelleen", which starts
@@ -289,7 +289,7 @@ export function BankConnections({
               cell: (b) => (
                 <>
                   <span className="bank-cell">{b.lead.institution}</span>
-                  {/* the consents of the bank are told apart by their accounts: the name and the IBAN or card number */}
+                  {/* the consents of the bank are told apart by their accounts: the name and the last four digits of the IBAN, or the card number */}
                   <div className="conn-accounts">
                     {b.consents.map((c) => {
                       const own = accountsOf(c.id);
@@ -354,7 +354,7 @@ export function BankConnections({
                     </Button>
                   )}
                   {activeOf(b).length > 0 && (
-                    <Button variant="link" danger className="row-action-apart" disabled={busy !== null} aria-busy={busy === `del-${b.key}` || undefined} aria-label={t("set.conn.remove_of", { bank: c.institution })} onClick={() => setRemoving(b)}>
+                    <Button variant="link" className="row-action-apart" disabled={busy !== null} aria-busy={busy === `del-${b.key}` || undefined} aria-label={t("set.conn.remove_of", { bank: c.institution })} onClick={() => setRemoving(b)}>
                       {t("set.conn.remove")}
                     </Button>
                   )}

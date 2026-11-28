@@ -11,11 +11,13 @@ export function AboutApp() {
       <div className="card-head">
         <h2>{t("set.sv.software")}</h2>
         <div className="form-row flush">
-          <span>{ABOUT.appName}</span>
+          <span>
+            {ABOUT.appName},{" "}
+            <Button variant="link" href={ABOUT.authorUrl} {...outside}>
+              {ABOUT.authorName}
+            </Button>
+          </span>
           <span>{ABOUT.licence}</span>
-          <Button variant="link" href={ABOUT.authorUrl} {...outside}>
-            {ABOUT.authorName}
-          </Button>
           <Button variant="link" href={ABOUT.sourceUrl} {...outside}>
             {t("foot.source")}
           </Button>
