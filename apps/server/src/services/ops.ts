@@ -42,6 +42,7 @@ import {
   LOGS_MAX_LINES,
   sanitiseOutput,
   scrub,
+  STATE_KEY,
   validOpsId,
   wrongWord,
   XYZ,
@@ -50,7 +51,6 @@ import { takeWatchdog } from "./ops-watchdog.ts";
 import { recordEvent } from "./security.ts";
 
 const VERSION_KEY = "ops_helper_version";
-const STATE_KEY = "ops_state";
 
 const ACTION_LABEL: Record<OpsAction, string> = {
   update: "päivitys",
