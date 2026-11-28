@@ -19,7 +19,8 @@ name: check
 #
 # The public repository runs this file on each of those, which is free. The private one pays for its minutes, so a push
 # to main or a pull request there skips every job, ci-ok included, and it runs only by hand. ci-ok is the one check
-# that says whether all the jobs passed, so a job added or renamed here changes nothing outside this file.
+# that says whether all the jobs passed, so a job added or renamed here changes nothing outside this file. Every pull
+# request runs, one that changes documents alone too, as main requires ci-ok to merge it.
 on:
   push:
     branches: [main]
@@ -29,11 +30,6 @@ on:
       - relay/**
       - LICENSE
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - docs/**
-      - relay/**
-      - LICENSE
   workflow_dispatch:
 
 permissions:

@@ -24,11 +24,6 @@ on:
       - relay/**
       - LICENSE
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - docs/**
-      - relay/**
-      - LICENSE
   workflow_dispatch:
 
 permissions:
