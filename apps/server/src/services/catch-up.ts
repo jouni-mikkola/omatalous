@@ -38,8 +38,8 @@ async function failedSeries(s: Services, userId: string): Promise<number[]> {
 
 /**
  * The accounts (keys, by member) to fetch for outside a sync hour. After a failed scheduled run the account whose problem may pass is tried
- * again when the wait has passed (an ended consent has no active connection, and an account that is not linked has its
- * own kind of problem, so neither is tried). Otherwise an account that missed a fetch is caught up. Only those accounts are fetched, so one failing account does not use up the fetches of the member's others. Nothing
+ * again when the wait has passed (an ended consent has no active connection, and an account that is not linked or that the
+ * bank asks the person to confirm has its own kind of problem, so none of those is tried). Otherwise an account that missed a fetch is caught up. Only those accounts are fetched, so one failing account does not use up the fetches of the member's others. Nothing
  * is due when no sync hour is set: the household chose to fetch only when it opens the app.
  */
 export async function accountsDueOutsideSyncHour(s: Services): Promise<Map<string, Set<string>>> {
@@ -61,10 +61,11 @@ export async function accountsDueOutsideSyncHour(s: Services): Promise<Map<strin
     if (series.length) {
       const wait = RETRY_AFTER_HOURS[series.length - 1];
       if (wait === undefined || now < series[0]! + wait * HOUR_MS - TICK_TOLERANCE_MS) continue;
-      wanted = accounts.filter((a) => problems[a.id]?.kind === "failed");
+      // only a cause that may pass: an account that waits for the person (or the bank's limit) is not asked again
+      wanted = accounts.filter((a) => problems[a.id]?.kind === "failed" && problems[a.id]!.transient);
     } else {
       // a failed account waits for its sync hour once its series of retries is over
-      wanted = accounts.filter((a) => problems[a.id]?.kind !== "not_linked" && problems[a.id]?.kind !== "failed" && (!a.lastSyncedAt || Date.parse(a.lastSyncedAt) < staleBefore));
+      wanted = accounts.filter((a) => (problems[a.id]?.kind ?? "none") === "none" && (!a.lastSyncedAt || Date.parse(a.lastSyncedAt) < staleBefore));
     }
     if (!wanted.length) continue;
     // the whole 24 hours count: this fetch is at any minute, so none may be the fifth within a day

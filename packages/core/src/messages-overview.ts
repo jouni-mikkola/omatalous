@@ -125,6 +125,7 @@ export const FI_OVERVIEW = {
   "sync.failed": "Emme saaneet tapahtumia pankista.",
   "sync.late": "Pankkitiedot ovat vanhoja: tilin {name} tiedot haettiin viimeksi {stamp}.",
   "sync.action": "Tilin {name} tiedot ovat {age} vanhoja.",
+  "sync.action_bank": "Pankki pyytää sinua kirjautumaan pankkiin ja vahvistamaan tilin {name} käytön. Valitse Asetukset > Pankit ja tilit > Yhdistä uudelleen.",
   "sync.stale": "Pankkitiedot ovat vanhoja.",
   "sync.age_under_hour": "alle tunnin",
   "sync.age_hour": "tunnin",

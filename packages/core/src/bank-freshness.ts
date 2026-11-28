@@ -41,8 +41,8 @@ export interface FreshnessAccount {
   leftOut?: boolean;
   /** Days to the end of a consent still active, else null. */
   daysLeft: number | null;
-  /** The last fetch's problem of the account: not linked needs the person, any other waits. */
-  problem: "not_linked" | "failed" | null;
+  /** The last fetch's problem of the account: not linked and the bank's request to act need the person, any other waits. */
+  problem: "not_linked" | "action_required" | "failed" | null;
 }
 
 export interface AccountFreshness {
@@ -51,6 +51,8 @@ export interface AccountFreshness {
   shared: boolean;
   /** A consent banner or queue item of the viewer already speaks for the account: its consent lapsed, broke or ends soon, and the viewer holds it. An account a replaced consent left out is not covered: only its own fetch item asks for it. */
   covered: boolean;
+  /** The bank itself asks the person to act at the bank (the notice and the queue item say so). */
+  bankAsks: boolean;
   state: FreshnessState;
   lastSyncedAt: string;
   ageMs: number;
@@ -72,7 +74,7 @@ const RANK: Record<FreshnessState, number> = { current: 0, late: 1, action: 2 };
 
 function stateOf(a: FreshnessAccount, ageMs: number, gapMs: number): FreshnessState {
   const ending = a.daysLeft !== null && a.daysLeft <= WARN_DAYS;
-  if (a.consentEnded || ending || a.problem === "not_linked" || ageMs > ACTION_AGE_MS) return "action";
+  if (a.consentEnded || ending || a.problem === "not_linked" || a.problem === "action_required" || ageMs > ACTION_AGE_MS) return "action";
   return ageMs > gapMs + LATE_MARGIN_MS ? "late" : "current";
 }
 
@@ -82,7 +84,7 @@ export function bankFreshness(accounts: readonly FreshnessAccount[], syncHours: 
   const judged = accounts
     .map((a): AccountFreshness => {
       const ageMs = Math.max(0, nowMs - Date.parse(a.lastSyncedAt));
-      return { id: a.id, name: a.name, shared: a.shared, covered: !a.shared && ((a.consentEnded && !a.leftOut) || (a.daysLeft !== null && a.daysLeft <= WARN_DAYS)), state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
+      return { id: a.id, name: a.name, shared: a.shared, covered: !a.shared && ((a.consentEnded && !a.leftOut) || (a.daysLeft !== null && a.daysLeft <= WARN_DAYS)), bankAsks: a.problem === "action_required", state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
     })
     .filter((a) => Number.isFinite(a.ageMs))
     .sort((x, y) => y.ageMs - x.ageMs);
