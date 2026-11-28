@@ -1,9 +1,6 @@
 import { flushSync } from "react-dom";
 import { motion } from "./design/tokens.ts";
 
-/** Only one thing moves at a time, so one name is enough; a name must be unique on the page while a transition runs. */
-const MOVING = "moving";
-
 type Transitions = { startViewTransition?: (update: () => void) => { finished: Promise<unknown> } };
 
 /** True where the browser can animate a change and the reader has not asked for less motion. */
@@ -13,9 +10,8 @@ export function transitionsOn(): boolean {
   return !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
-const name = (el: Element | null | undefined, on: boolean) => {
-  if (el instanceof HTMLElement) el.style.setProperty("view-transition-name", on ? MOVING : "");
-};
+/** Only one thing moves at a time, so one name is enough (motion.css gives `[data-moving]` its view-transition-name); a name must be unique on the page while a transition runs. */
+const name = (el: Element | null | undefined, on: boolean) => el?.toggleAttribute("data-moving", on);
 
 /**
  * Runs a state change as a view transition, so what opens grows from where it was. Without the browser API, or under

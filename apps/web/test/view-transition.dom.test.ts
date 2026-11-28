@@ -39,8 +39,8 @@ describe("withViewTransition", () => {
     const update = vi.fn();
     withViewTransition(update, { from: row });
     expect(update).toHaveBeenCalledOnce();
-    expect(row.style.getPropertyValue("view-transition-name")).toBe("moving");
+    expect(row.hasAttribute("data-moving")).toBe(true);
     finish();
-    return Promise.resolve().then(() => Promise.resolve()).then(() => expect(row.style.getPropertyValue("view-transition-name")).toBe(""));
+    return Promise.resolve().then(() => Promise.resolve()).then(() => expect(row.hasAttribute("data-moving")).toBe(false));
   });
 });
