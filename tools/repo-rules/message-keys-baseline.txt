@@ -153,8 +153,6 @@ rpt.period_total
 rpt.fv_datum
 rpt.fv_question
 rpt.fv_buffer_low
-rpt.edit
-rpt.remove
 rpt.u_month
 rpt.u_months
 rpt.u_event

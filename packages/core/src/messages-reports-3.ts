@@ -70,8 +70,6 @@ export const FI_REPORTS_3 = {
   "rpt.fv_datum": "Kiinteät {amount} kuussa",
   "rpt.fv_question": "Kiinteiden menojen osuus",
   "rpt.fv_buffer_low": "Tilien saldo ei riitä kuukauden tavallisiin menoihin.",
-  "rpt.edit": "Muuta",
-  "rpt.remove": "Poista",
   "rpt.same_debt_twice": "Sama velka voi olla summassa kahdesti",
   "rpt.u_month": "kuukausi",
   "rpt.u_months": "kuukautta",

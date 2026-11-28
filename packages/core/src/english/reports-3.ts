@@ -67,8 +67,6 @@ export const EN_REPORTS_3: Record<keyof typeof FI_REPORTS_3, string> = {
   "rpt.fv_datum": "Fixed {amount} a month",
   "rpt.fv_question": "Share of fixed spending",
   "rpt.fv_buffer_low": "The account balance does not cover a month of expected spending.",
-  "rpt.edit": "Change",
-  "rpt.remove": "Remove",
   "rpt.same_debt_twice": "The same debt may be in the sum twice",
   "rpt.u_month": "month",
   "rpt.u_months": "months",
