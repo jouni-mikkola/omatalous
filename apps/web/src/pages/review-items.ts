@@ -336,18 +336,7 @@ function isPerson(item: ReviewItem): boolean {
  */
 export function personOf(item: ReviewItem): boolean | undefined {
   if (isPerson(item)) return true;
-  switch (item.kind) {
-    case "loan_terms_list":
-    case "loan_drift":
-    case "mortgage":
-    case "balance":
-    case "card_balance":
-    case "consent":
-    case "fetch":
-      return false;
-    default:
-      return undefined;
-  }
+  return ["loan_terms_list", "loan_drift", "mortgage", "balance", "card_balance", "consent", "fetch"].includes(item.kind) ? false : undefined;
 }
 
 /** The question itself, the page's heading for the item. */
