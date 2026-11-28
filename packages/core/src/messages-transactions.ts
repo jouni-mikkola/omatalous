@@ -234,6 +234,7 @@ export const FI_TRANSACTIONS = {
   "mer.and_more": "ja {count} muuta",
   "mer.unknown_hint": "Vaihda kategoria tapahtuma kerrallaan",
   "mer.rule_badge": "Sääntö",
+  "mer.loan_badge": "Laina",
   "mer.heading": "Kauppiaat",
   "mer.search": "Hae kauppiasta",
   "mer.changed_one": "Muutettu {count} tapahtuma.",

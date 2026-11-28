@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Flows } from "../src/analysis/flows.ts";
 import { enrichTransactions } from "../src/pipeline.ts";
 import { detectTransfers } from "../src/transfers.ts";
-import type { Account, Transaction } from "../src/types.ts";
+import type { Account, Loan, Transaction } from "../src/types.ts";
 import { row, run } from "./flow-helpers.ts";
 
 const checking: Account = { id: "chk", name: "Käyttötili", iban: "FI2112345600000785", currency: "EUR", type: "checking" };
@@ -605,5 +605,34 @@ describe("the bank's own transaction codes, on rows whose wording decides nothin
     const { final, totals } = run([row("chk", "2026-09-05", -25, "TITAN SPORTS BAR", null, { mcc: "5813" })], [checking]);
     expect(final[0]!.category).toBe("restaurants");
     expect(totals).toMatchObject({ consumptionCents: 2500, savedCents: 0 });
+  });
+});
+
+describe("payments to the lender of a saved loan", () => {
+  const saved: Loan = {
+    id: "l1", name: "Esimerkkilaina", lender: "Testilaina Oy", kind: "consumer", grantedCents: null, balanceCents: 100_000, balanceDate: "2026-10-01", rateBp: null, reference: null,
+    marginBp: null, repayment: null, intervalMonths: null, paymentCents: null, endDate: null, limitCents: null, seriesKey: null,
+  };
+  const rows = () => [
+    row("chk", "2026-09-05", -150, "LASKU 1001", "TESTILAINA OY"),
+    row("chk", "2026-10-05", -150, "LASKU 1002", "TESTILAINA OY"),
+    row("chk", "2026-10-06", -40, "OSTO", "K-MARKET KAMPPI"),
+  ];
+  const categories = (loans: Loan[]) => {
+    const input = rows();
+    const changed = new Map(enrichTransactions(input, [checking], [], new Map(), undefined, undefined, undefined, loans).map((t) => [t.id, t]));
+    return input.map((t) => (changed.get(t.id) ?? t).category);
+  };
+
+  it("are debt service and a shop row stays as it was", () => {
+    expect(categories([saved])).toEqual(["loans", "loans", "groceries"]);
+  });
+
+  it("are a student loan when the saved loan is one", () => {
+    expect(categories([{ ...saved, kind: "student" }])).toEqual(["student_loan", "student_loan", "groceries"]);
+  });
+
+  it("are no loan before a loan names the lender", () => {
+    expect(categories([])).toEqual(["other", "other", "groceries"]);
   });
 });

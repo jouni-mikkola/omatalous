@@ -147,14 +147,14 @@ with both never shows less borrowing than there was. Drawn money that paid for n
     income + credit drawn + savings drawn + from the accounts = spending + debt service + saved + credit paid back + Tulos above zero
 
 Sources and uses (`moneyFlowReport`, *Rahan lähteet ja käyttö*) is that equation for the complete months of the range,
-the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut tulot*, *Otettu säästöistä*, *Katettu luotolla*
-(the credit cover) and *Tileiltä tai korteilta*. Uses: the largest spending categories and the rest of the spending,
+the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut tulot*, *Otettu säästöistä*, *Luottoa nostettu*
+(the credit drawn) and *Tileiltä tai korteilta*. Uses: the largest spending categories and the rest of the spending,
 *Korot ja luottokulut*, *Lyhennykset* and the debt service no evidence splits, *Säästöön siirretty*, *Luottoa maksettu
 takaisin* and what stayed on the accounts. Every band is read from the same flows as *Tulos*, so the two sides are equal
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
-The picture shows the two sides as two columns of equal height. Its sentence says how much of the spending the credit
-cover paid over the months, and the same sum per month (`creditPerMonthCents`, rounded to the cent); with no credit
-cover it has no sentence. The section is shown only when credit or savings were drawn, or something was saved or credit paid back in those months (the savings, credit, saved and repaid bands); otherwise it has no decision to serve. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
+The picture shows the two sides as two columns of equal height. Its sentence says how much credit was drawn over the months, and the same sum per month (`creditPerMonthCents`, rounded
+to the cent), and adds how much of the spending and saving the credit paid (`creditCoverCents`, the credit cover) only when that is
+less than the credit drawn, with its own wording when it is zero; with no credit drawn it has no sentence. The section is shown only when credit or savings were drawn, or something was saved or credit paid back in those months (the savings, credit, saved and repaid bands); otherwise it has no decision to serve. The credit band is the credit drawn and nothing else, never the gap between income and spending; drawn credit that paid for nothing stays in *Jäi tileille*, as in the equation above.
 
 A sentence on the covers names them with sums the figures show, and a credit line gives the credit drawn with the debt
 service of the period under the tile's own word ("Luottoa nostettiin 20 000 €, velanhoitoon meni 1 200 €."). How much
@@ -177,6 +177,7 @@ without saying how the difference was paid.
 | Credit moved from a card to the current account | transfer if both are connected, otherwise borrowing | borrowed money is not income |
 | Mortgage payment, or a loan payment text (*lainanmaksu*, *lyhennys*) to a bank that lends mortgages (Nordea, OP, Danske, S-Pankki, Aktia and others) | debt ("Asuntolaina") | other lenders' loans, such as a car or appliance instalment, are "Kulutusluotot" |
 | A payment of the series a saved home loan is linked to, whatever the row says (a lender's name and a reference alone), and the payments before and after it that the rate moved (one a month, within 15 % of the payment before) | debt ("Asuntolaina") | the household's saved loan is the proof; a name or an amount alone never is, and another saved loan's rows stay as they are. Saving, changing or deleting such a loan runs the categories again |
+| A payment to the lender a saved loan names (not a card), when no rule gave the row a category and the payee matches the lender's name exactly | debt ("Kulutusluotot", "Opintolaina" for a student loan) | a lender's name with no loan word reads as a shop otherwise. Rows the household or the run settled stay as they are. Saving, changing or deleting the lender runs the categories again |
 | Mortgage account connected | its own rows are not counted, and the payment from the current account stays debt | the loan account only mirrors the payment |
 | Payment to an own account the bank typed as a loan that pays shops (three purchases or more) | transfer | a joint current account listed as a loan; a loan account takes instalments and books interest |
 | A housing company's charge for its own loan (*rahoitusvastike*, *yhtiölaina*, or a loan named by its purpose such as *remonttilaina*) | spending (housing), or debt when the text says *lyhennys* or *lainaosuus* | the company owes the loan and the shareholder pays a charge, so it is never proposed as a loan to save |

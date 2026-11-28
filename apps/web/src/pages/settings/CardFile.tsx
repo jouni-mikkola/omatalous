@@ -9,6 +9,7 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { date, money } from "../../format.ts";
 import type { Meta } from "../../types.ts";
 import { t, tn } from "../../text.ts";
+import { UnreadLines } from "./UnreadLines.tsx";
 
 type Problem = "empty" | "many" | "save";
 
@@ -38,7 +39,7 @@ export function CardRows({ text, meta, onChange }: { text: string; meta: Meta; o
         method: "POST",
         body: { accountId: account || null, name: account ? null : name, last4: read.cardLast4, rows: read.rows.map(({ day, cents, text }) => ({ day, cents, text })) },
       });
-      setSaved(t("card_file.saved", { inserted: r.inserted, known: r.fetched - r.inserted }));
+      setSaved(t("card_file.saved", { inserted: r.inserted, known: r.fetched - r.inserted }) + (read.unread.length ? ` ${tn(read.unread.length, "card_file.saved_unread_one", "card_file.saved_unread")}` : ""));
       setRead(null);
       onChange();
     } catch (e) {
@@ -64,7 +65,7 @@ export function CardRows({ text, meta, onChange }: { text: string; meta: Meta; o
         {read && (
           <>
             <p>{t("card_file.found", { rows: read.rows.length, from: date(read.periodFrom!), to: date(read.periodTo!) })}</p>
-            {read.unread.length > 0 && <Notice tone="warning">{tn(read.unread.length, "card_file.unread_one", "card_file.unread")}</Notice>}
+            <UnreadLines lines={read.unread} />
             <Table
               caption={t("card_file.caption")}
               rows={read.rows.map((r, i) => ({ ...r, i }))}

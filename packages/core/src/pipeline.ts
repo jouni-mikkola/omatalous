@@ -1,4 +1,4 @@
-import { applyDeclaredCards, applyDeclaredMortgages } from "./declared-loans.ts";
+import { applyDeclaredCards, applyDeclaredLenders, applyDeclaredMortgages } from "./declared-loans.ts";
 import { loanPaymentAccounts } from "./loan-payment.ts";
 import { getCategory } from "./categories.ts";
 import { applyCardBills } from "./card-bills.ts";
@@ -237,6 +237,7 @@ function* enrichSteps(
   applyPayerConsistency(next, locked);
   // a person paid back whole is one pair: the payment stays with its return, whatever role the person has
   applyPayerRoles(next, locked, payers);
+  applyDeclaredLenders(next, locked, loans);
   applyDeclaredMortgages(next, locked, loans);
   applyDeclaredCards(next, locked, loans);
   return changedRows(next, txs);
@@ -326,6 +327,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     const locked = new Set([...staged.byUserRule, ...staged.returns.keys(), ...staged.returns.values()]);
     applyPayerConsistency(next, locked);
     applyPayerRoles(next, locked, input.payers, history);
+    applyDeclaredLenders(next, locked, input.loans);
     applyDeclaredMortgages(next, locked, input.loans);
     applyDeclaredCards(next, locked, input.loans);
     return next;
