@@ -135,14 +135,14 @@ export async function shareAccount(s: Services, ownerId: string, accountId: stri
   if (!(await s.household.share(ownerId, accountId, viewerId))) throw new UserError("Tiliä ei voi jakaa.");
   if (had) return;
   await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
-  await recordEvent(s, { kind: "account_shared", userId: ownerId, ...req, detail: `${owner.displayName} näyttää tilin ${account.name} jäsenelle ${viewer.displayName}, vain luku` });
+  await recordEvent(s, { kind: "account_shared", userId: ownerId, ...req, detail: `${owner.displayName} antoi tilin ${account.name} jäsenen ${viewer.displayName} luettavaksi, vain luku` });
 }
 
 export async function unshareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {
   const { account, owner, viewer } = await shareParties(s, ownerId, accountId, viewerId);
   if (!(await s.household.unshare(ownerId, accountId, viewerId))) return;
   await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
-  await recordEvent(s, { kind: "account_unshared", userId: ownerId, ...req, detail: `${owner.displayName} lopetti tilin ${account.name} näyttämisen jäsenelle ${viewer.displayName}` });
+  await recordEvent(s, { kind: "account_unshared", userId: ownerId, ...req, detail: `${owner.displayName} otti tilin ${account.name} pois jäseneltä ${viewer.displayName}` });
 }
 
 /** The demo rows go; transfers and series that leaned on them are worked out again. */
