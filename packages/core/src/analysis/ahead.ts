@@ -11,9 +11,8 @@
 import { cancelledSubjects, type ExpectedCharge, expectedCharges } from "../commitments.ts";
 import { addDays, daysBetween, monthOf } from "../dates.ts";
 import { accountDigits } from "../day-bins.ts";
-import { cardDebtOf, householdDebts } from "../household-debts.ts";
+import { cardsUsedOn } from "../household-debts.ts";
 import { plannedLoanRow } from "../loan-planned-row.ts";
-import { creditUse } from "../loans.ts";
 import { parseSeriesId, type RecurringSeries } from "../recurring.ts";
 import { normalizeIban } from "../transfers.ts";
 import type { BalanceInput, IsoDate, UserInputs } from "../types.ts";
@@ -391,15 +390,7 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
   const { moves, asItGoes, settling, unapplied, unshown } = counted ? expectedMoves(ctx, counted.ids, balances, from, reachPayday) : { moves: [], asItGoes: new Set<string>(), settling: [], unapplied: new Map<string, number>(), unshown: new Map<string, number>() };
   // every card in view owes what `creditUse` says, null while its balance is not known. The payments that pay a card are
   // reconciled with that debt in one place (`reconcileCardPayments`), whatever way they reach it
-  const debts = householdDebts(balances, inputs, from);
-  const used = new Map(
-    balances
-      .filter((b) => b.type === "credit_card")
-      .map((b) => {
-        const debt = cardDebtOf(debts, b);
-        return [b.id, debt ? creditUse(debt, from).usedCents : null] as const;
-      }),
-  );
+  const used = cardsUsedOn(balances, inputs, from);
   const typedToCards = all.flatMap((r): TypedCardBill[] => (r.source === "expected" && r.cardId ? [{ cardId: r.cardId, date: r.date, amountCents: Math.abs(centsOf(r)) }] : []));
   // a row of the window is one that `rows` keeps
   const inWindow = (date: IsoDate) => date <= to;

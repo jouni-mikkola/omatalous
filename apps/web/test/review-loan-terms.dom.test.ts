@@ -57,12 +57,12 @@ describe("Täydennä lainat", () => {
       debtOf({ id: "loan-8", source: "loan", name: "Autolaina", loanId: "loan-8", kind: "car", owedCents: 1_200_000, gaps: ["payment"] }),
     ];
     show([listOf(debts, null, 1)]);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kerro lainan saldo");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kerro, paljonko lainaa on jäljellä");
     const names = [...document.querySelectorAll(".review-debt-name")].map((h) => plain(h.textContent));
     // a loan the rows show reads payee, the kind guessed and the monthly payment
     expect(names).toEqual([plain("Esimerkkipankki · Asuntolaina · 861,41 €/kk"), plain("Autolaina · Jäljellä 12 000,00 €")]);
     // the total is unknown while a debt has no balance: a dash, never a sum the page adds itself
-    expect(totals()).toBe(plain("Velat yhteensä, tiedossa –Ilman saldoa 1"));
+    expect(totals()).toBe(plain("Tiedossa olevat velat –Ilman määrää 1"));
   });
 
   it("words the total as the front page does: known only while a debt has no balance", () => {
@@ -70,9 +70,9 @@ describe("Täydennä lainat", () => {
     stubApi({ "GET /api/loans": { loans: [], fixings: {} } });
     const debts = [debtOf({ id: "loan-8", source: "loan", name: "Autolaina", loanId: "loan-8", kind: "car", owedCents: 1_200_000, gaps: ["payment"] })];
     const view = show([listOf(debts, 12_000_000, 1)]);
-    expect(totals()).toBe(plain("Velat yhteensä, tiedossa 120 000,00 €Ilman saldoa 1"));
+    expect(totals()).toBe(plain("Tiedossa olevat velat 120 000,00 €Ilman määrää 1"));
     view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [listOf(debts, 12_000_000, 0)] }, error: null, reload: () => {} } }));
-    expect(totals()).toBe(plain("Velat yhteensä 120 000,00 €Ilman saldoa 0"));
+    expect(totals()).toBe(plain("Velat yhteensä 120 000,00 €Ilman määrää 0"));
   });
 
   it("asks a saved loan only the fact it lacks, saves the loan's own form, closes the row into its result line and reads the queue again", async () => {
@@ -104,7 +104,7 @@ describe("Täydennä lainat", () => {
     await waitFor(() => expect(document.activeElement).toBe(line), T);
     // the question that was answered stays as it was asked, though the queue read again has the other debt's question only
     view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [listOf(debts.slice(1), 31_000_000, 0)] }, error: null, reload: () => {} } }));
-    expect(totals()).toBe(plain("Velat yhteensä 300 000,00 €Ilman saldoa 0"));
+    expect(totals()).toBe(plain("Velat yhteensä 300 000,00 €Ilman määrää 0"));
     expect(screen.getByText(/^Jäljellä [^·]+ · korko 3,5/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Seuraava" })).toBeNull();
   });
@@ -155,11 +155,11 @@ describe("Täydennä lainat", () => {
     const meta = metaOf([], "2026-10-12");
     const view = show(items, meta);
     const heading = () => screen.getByRole("heading", { level: 2 });
-    fireEvent.change(await screen.findByLabelText("Jäljellä nyt (€)", {}, T), { target: { value: "100 000" } });
+    fireEvent.change(await screen.findByLabelText("Velkaa jäljellä (€)", {}, T), { target: { value: "100 000" } });
     // the rate, the reference rate, the margin and the review day are edited at the loan, not asked here
     expect(screen.queryAllByLabelText(/^Korko|^Marginaali|^Viitekorko|^Koron tarkistuspäivä/)).toHaveLength(0);
     expect(screen.getByRole("button", { name: "En tiedä" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Ei ole velan maksu" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ei ole laina" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Tallenna" }));
     await waitFor(() => expect(seen.some((s) => s.method === "POST" && s.path === "/api/loans")).toBe(true), T);
     // what the rows tell of its terms is saved with it: the reference rate and the cycle's review day
@@ -179,12 +179,12 @@ describe("Täydennä lainat", () => {
     await waitFor(() => expect(heading().textContent).toContain("Kysymys 2 / 2"), T);
   });
 
-  it("asks a proposed loan only what it owes now, with the kind the rows guess in its heading, and saves the loan with that kind; En tiedä and Ei ole velan maksu answer through marks", async () => {
+  it("asks a proposed loan only what it owes now, with the kind the rows guess in its heading, and saves the loan with that kind; En tiedä and Ei ole laina answer through marks", async () => {
     queryClient.clear();
     const seen = stubApi({ "GET /api/loans": { loans: [], fixings: {} }, "POST /api/loans": { loan: savedLoan({ id: "loan-2", kind: "consumer", balanceCents: 200_000, paymentCents: 25_000, seriesKey: "k" }) }, "PUT /api/marks": {} });
     const debt = debtOf({ id: "proposal:k", source: "proposal", name: "Esimerkkirahoitus", key: "k", kind: "consumer", placed: false, monthlyCents: 25_000, latestCents: 25_000, lastDate: "2026-09-05" });
     show([listOf([debt, { ...debt, id: "proposal:j", key: "j", name: "Toinen rahoitus" }, { ...debt, id: "proposal:i", key: "i", name: "Kolmas rahoitus" }])]);
-    const field = await within(openRow(0)).findByLabelText("Jäljellä nyt (€)", {}, T);
+    const field = await within(openRow(0)).findByLabelText("Velkaa jäljellä (€)", {}, T);
     // the kind is the guess, read from the heading and changed at the loan's home: it is not asked
     expect(within(openRow(0)).queryByRole("group", { name: "Laji" })).toBeNull();
     expect(plain(openRow(0).querySelector(".review-debt-name")!.textContent)).toBe(plain("Esimerkkirahoitus · Kulutusluotto · 250,00 €/kk"));
@@ -200,7 +200,7 @@ describe("Täydennä lainat", () => {
     await waitFor(() => expect(seen.some((s) => s.path === "/api/marks")).toBe(true), T);
     expect(seen.find((s) => s.path === "/api/marks")!.body).toEqual({ subject: loanUnknownSubject(25_000, "j"), mark: "in_use" });
     await screen.findByText("En tiedä", { selector: ".review-debt-result" }, T);
-    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei ole velan maksu" }));
+    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei ole laina" }));
     await waitFor(() => expect(seen.filter((s) => s.path === "/api/marks")).toHaveLength(2), T);
     expect(seen.filter((s) => s.path === "/api/marks")[1]!.body).toEqual(notLoanMark({ key: "i" }));
   });
@@ -212,12 +212,12 @@ describe("Täydennä lainat", () => {
     const debt = debtOf({ id: "proposal:k", source: "proposal", name: "Esimerkkirahoitus", key: "k", kind: "consumer", monthlyCents: 25_000, latestCents: 25_000, lastDate: "2026-09-05" });
     // two rows: each asks its own balance, empty, so one account's balance is never saved with two loans
     const two = show([listOf([debt, { ...debt, id: "proposal:j", key: "j", name: "Toinen rahoitus" }])], metaOf([account]));
-    for (const n of [0, 1]) expect((await within(openRow(n)).findByLabelText<HTMLInputElement>(/^Jäljellä/, {}, T)).value).toBe("");
+    for (const n of [0, 1]) expect((await within(openRow(n)).findByLabelText<HTMLInputElement>(/^Velkaa jäljellä/, {}, T)).value).toBe("");
     two.unmount();
     // one row: the account's balance is its own, told in the field for the household to confirm
     queryClient.clear();
     show([listOf([debt])], metaOf([account]));
-    expect((await within(openRow(0)).findByLabelText<HTMLInputElement>(/^Jäljellä/, {}, T)).value).toMatch(/^5\D?000/);
+    expect((await within(openRow(0)).findByLabelText<HTMLInputElement>(/^Velkaa jäljellä/, {}, T)).value).toMatch(/^5\D?000/);
   });
 
   it("saves only the loan whose balance is filled in the form of several, and leaves the other asked", async () => {
@@ -225,7 +225,7 @@ describe("Täydennä lainat", () => {
     const seen = stubApi({ "GET /api/loans": { loans: [], fixings: {} }, "POST /api/loans": { loan: savedLoan({ id: "loan-4", name: "Esimerkkirahoitus", kind: "consumer", balanceCents: 200_000, seriesKey: "k" }) } });
     const debt = debtOf({ id: "proposal:k", source: "proposal", name: "Esimerkkirahoitus", key: "k", kind: "consumer", monthlyCents: 25_000, latestCents: 25_000, lastDate: "2026-09-05" });
     const view = show([{ ...listOf([debt, { ...debt, id: "proposal:j", key: "j", name: "Toinen rahoitus" }]), id: "loan-terms:balances" } as ReviewItem]);
-    fireEvent.change(await within(openRow(0)).findByLabelText(/^Jäljellä/, {}, T), { target: { value: "2 000" } });
+    fireEvent.change(await within(openRow(0)).findByLabelText(/^Velkaa jäljellä/, {}, T), { target: { value: "2 000" } });
     fireEvent.click(screen.getByRole("button", { name: "Tallenna" }));
     await waitFor(() => expect(document.querySelectorAll("li.review-debt.is-done")).toHaveLength(1), T);
     expect(seen.filter((s) => s.method === "POST")).toHaveLength(1);
@@ -235,7 +235,7 @@ describe("Täydennä lainat", () => {
     // the queue read again lists only the unsaved debt under the same id: the saved row stays closed and the form stays
     view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [{ ...listOf([{ ...debt, id: "proposal:j", key: "j", name: "Toinen rahoitus" }]), id: "loan-terms:balances" } as ReviewItem] }, error: null, reload: () => {} } }));
     expect(document.querySelectorAll("li.review-debt.is-done")).toHaveLength(1);
-    expect(within(openRow(0)).getByLabelText(/^Jäljellä/)).toBeTruthy();
+    expect(within(openRow(0)).getByLabelText(/^Velkaa jäljellä/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Tallenna" })).toBeTruthy();
   });
 
@@ -248,7 +248,7 @@ describe("Täydennä lainat", () => {
     });
     const debt = debtOf({ id: "proposal:k", source: "proposal", name: "Esimerkkirahoitus", key: "k", kind: "consumer", monthlyCents: 25_000, latestCents: 25_000, lastDate: "2026-09-05" });
     show([{ ...listOf([debt, { ...debt, id: "proposal:j", key: "j", name: "Toinen rahoitus" }]), id: "loan-terms:balances" } as ReviewItem]);
-    for (const n of [0, 1]) fireEvent.change(await within(openRow(n)).findByLabelText(/^Jäljellä/, {}, T), { target: { value: "2 000" } });
+    for (const n of [0, 1]) fireEvent.change(await within(openRow(n)).findByLabelText(/^Velkaa jäljellä/, {}, T), { target: { value: "2 000" } });
     fireEvent.click(screen.getByRole("button", { name: "Tallenna" }));
     await screen.findByText("Lainaa ei voitu tallentaa.", {}, T);
     expect(within(openRow(0)).getByText("Lainaa ei voitu tallentaa.")).toBeTruthy();
@@ -280,7 +280,7 @@ describe("a card in the list that is not connected", () => {
     expect(within(openRow(0)).getByRole("button", { name: "En tiedä" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Kortti on jo kirjattu" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Lisää kortin velka" }));
-    await screen.findByLabelText(/^Jäljellä/, {}, T);
+    await screen.findByLabelText(/^Velkaa jäljellä/, {}, T);
     // nothing is saved until the form is
     expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual(["GET /api/loans"]);
   });
@@ -368,13 +368,13 @@ describe("a credit of unknown kind in the list", () => {
     expect(kinds.querySelector("button[aria-pressed='true']")).toBeNull();
     expect(openRow(0).textContent).not.toContain("Ehdotus");
     // nothing to fill in until the kind is told; the two other answers are there
-    expect(within(openRow(0)).queryByLabelText(/^Jäljellä/)).toBeNull();
+    expect(within(openRow(0)).queryByLabelText(/^Velkaa jäljellä/)).toBeNull();
     expect(within(openRow(0)).queryByRole("button", { name: "Tallenna" })).toBeNull();
     expect(within(openRow(0)).getByRole("button", { name: "En tiedä" })).toBeTruthy();
-    expect(within(openRow(0)).getByRole("button", { name: "Ei ole velan maksu" })).toBeTruthy();
+    expect(within(openRow(0)).getByRole("button", { name: "Ei ole laina" })).toBeTruthy();
     fireEvent.click(within(kinds).getByRole("button", { name: "Joustoluotto" }));
     expect(kinds.querySelector("button[aria-pressed='true']")!.textContent).toMatch(/^Joustoluotto/);
-    fireEvent.change(await within(openRow(0)).findByLabelText(/^Jäljellä/, {}, T), { target: { value: "2 400" } });
+    fireEvent.change(await within(openRow(0)).findByLabelText(/^Velkaa jäljellä/, {}, T), { target: { value: "2 400" } });
     // a credit line asks no credit limit
     expect(within(openRow(0)).queryAllByLabelText(/^Luottoraja/)).toHaveLength(0);
     fireEvent.click(within(openRow(0)).getByRole("button", { name: "Tallenna" }));
@@ -383,15 +383,15 @@ describe("a credit of unknown kind in the list", () => {
     expect(seen.some((s) => s.path === "/api/marks")).toBe(false);
   });
 
-  it("a card picked asks the balance alone, and Ei ole velan maksu marks the series", async () => {
+  it("a card picked asks the balance alone, and Ei ole laina marks the series", async () => {
     queryClient.clear();
     const seen = stubApi({ "GET /api/loans": { loans: [], fixings: {} }, "PUT /api/marks": {} });
     show([listOf([debt])]);
     const kinds = await within(openRow(0)).findByRole("group", { name: "Laji" }, T);
     fireEvent.click(within(kinds).getByRole("button", { name: "Luottokortti" }));
-    await within(openRow(0)).findByLabelText(/^Jäljellä/, {}, T);
+    await within(openRow(0)).findByLabelText(/^Velkaa jäljellä/, {}, T);
     expect(within(openRow(0)).queryAllByLabelText(/^Luottoraja/)).toHaveLength(0);
-    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei ole velan maksu" }));
+    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei ole laina" }));
     await waitFor(() => expect(seen.some((s) => s.path === "/api/marks")).toBe(true), T);
     expect(seen.find((s) => s.path === "/api/marks")!.body).toEqual(notLoanMark({ key: debt.key! }));
   });
