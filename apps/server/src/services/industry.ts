@@ -192,5 +192,5 @@ export async function drainLookups(s: Services, opts: { maxBatches?: number; pau
  * merchant names.
  */
 export function startLookup(s: Services): void {
-  void drainLookups(s).then(logLookup).catch((err) => console.error("industry lookup failed:", err));
+  void drainLookups(s).then(logLookup).catch((err) => console.error("industry lookup failed:", (err as Error).name));
 }

@@ -636,3 +636,21 @@ describe("payments to the lender of a saved loan", () => {
     expect(categories([])).toEqual(["other", "other", "groceries"]);
   });
 });
+
+describe("a payment service or resale site by the sum and the direction", () => {
+  it("reads a large Apple charge and a Huuto.net purchase as shopping, a small charge and a sale as before", () => {
+    const { byDesc } = run(
+      [
+        row("chk", "2026-09-03", -1299, "APPLE.COM/BILL"),
+        row("chk", "2026-09-04", -9.99, "APPLE.COM/BILL SUB"),
+        row("chk", "2026-09-05", -45, "HUUTO.NET"),
+        row("chk", "2026-09-06", 70, "HUUTO.NET SALE"),
+      ],
+      [checking],
+    );
+    expect(byDesc("APPLE.COM/BILL").category).toBe("shopping");
+    expect(byDesc("APPLE.COM/BILL SUB").category).toBe("subscriptions");
+    expect(byDesc("HUUTO.NET").category).toBe("shopping");
+    expect(byDesc("HUUTO.NET SALE").category).toBe("sales");
+  });
+});

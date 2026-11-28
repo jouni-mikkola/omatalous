@@ -202,7 +202,7 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
         <span className="review-place">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
         {questionOf(item)}
       </h2>
-      <Choices item={item} meta={meta} busy={busy} onAnswer={onAnswer} onHold={onHold} onReload={onReload} />
+      <Choices item={item} meta={meta} busy={busy} onAnswer={onAnswer} onHold={onHold} onReload={onReload} onSkip={onSkip} />
       {problem && (
         <Notice tone="error" className="review-error" as="p">
           {problem}
