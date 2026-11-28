@@ -161,7 +161,7 @@ describe("BalanceDays", () => {
     cleanup();
     const picked = { ...tryOut, choice: { ...none, bill: 0 } };
     const named = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: picked })).container;
-    expect(named.querySelector(".home-trial-move")?.getAttribute("aria-label")).toBe("Lasku Vuokra, 600 €");
+    expect(flat(named.querySelector(".home-trial-move")?.getAttribute("aria-label"))).toBe("Lasku Vuokra, 600 €");
     expect(flat(named.querySelector(".home-trial-move output")?.textContent)).toBe("13.12.");
     expect(named.querySelector(".bs-picked")).not.toBeNull();
     fireEvent.click([...named.querySelectorAll(".home-trial-move .btn")].find((b) => flat(b.textContent) === "Palkkapäivän jälkeen")!);
