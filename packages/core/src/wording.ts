@@ -55,6 +55,8 @@ export const isPaymentMethodName = (folded: string) => PAYMENT_METHOD_NAME.test(
 export { SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD } from "./wording-swedish.ts";
 /** Landlords that rent homes, as a regex alternation: the housing rule of categorize.ts and `isRent` read it. */
 export const LANDLORD_WORDS = alternation("LANDLORD_WORDS");
+export const DEVICE_STORE_BILLING_WORDS = alternation("DEVICE_STORE_BILLING_WORDS");
+export const SECONDHAND_MARKETPLACE_WORDS = alternation("SECONDHAND_MARKETPLACE_WORDS");
 const RENT = new RegExp(`(?<![A-Z])(?:VUOKRA[A-Z]*|${LANDLORD_WORDS})(?![A-Z])`);
 const CAR_PLACE_WORDS = alternation("CAR_PLACE_WORDS");
 /** A housing company's vastike, a parking place (`CAR_PLACE_WORDS`, a row of its own in Asuminen) or a storage unit: no home's rent, even when the text says VUOKRA. */
