@@ -52,6 +52,22 @@ interface Box {
 }
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+/** How many payments are named on a screen of normal width. */
+const NAMED_STEPS_WIDE = 3;
+/** The share of the walk's span the axis keeps under its lowest value, so the lowest ring is not on the axis. */
+const LOW_AIR = 0.1;
+
+/**
+ * The scale of the walk: the axis starts under the lowest value of the walk and not at zero, so a fall between two high
+ * balances is as long as it is. A walk that goes below zero has zero inside its axis as any other value does.
+ */
+export function balanceScale(values: readonly number[], range: readonly [number, number], target: number) {
+  const finite = values.filter(Number.isFinite);
+  const span = finite.length ? Math.max(...finite) - Math.min(...finite) : 0;
+  const floor = finite.length ? Math.min(...finite) - span * LOW_AIR : 0;
+  return linear([...finite, floor], range, { zero: false, target });
+}
+
 /** The name of a payment or a pay, with its estimate said. */
 export function stepName(s: Step): string {
   if (s.cardDebt) return t("home.card_bill", { payee: s.payee });
@@ -66,7 +82,7 @@ export function stepName(s: Step): string {
  * is core's; nothing is added up here. The readout line above stays empty until a day is pointed at, then reads out
  * that day: its balance after the day's payments, the range and the payments and pays of the day.
  * Each payment of the walk is a dot on its step with its name and sum beside it, the one that takes the balance below zero
- * (core's `moneyEnds`) larger and in the problem colour; on a phone only the two biggest are named. The line is drawn
+ * (core's `moneyEnds`) larger and in the problem colour; only the three biggest are named, on a phone two; the table holds the rest. The line is drawn
  * once from today to the payday and again when the walk changes.
  * Behind it, when core has the household's past pay periods (`past`), each is a thin muted line of its balance aligned by days
  * before the payday, and under the picture one count says in how many of them the money held out. The scale is the walk's,
@@ -90,9 +106,9 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
   const options = narrow ? { minHeight: 160, tallest: 160, ratio: 0.3 } : { minHeight: 200, tallest: 280, ratio: 0.3 };
   const margin = { top: 20, right: 8, bottom: BOTTOM };
   const draft = frame(width, { ...margin, left: 48 }, options);
-  const y0 = linear(values, [draft.innerH, 0], { target: tickTarget(draft.innerH) });
+  const y0 = balanceScale(values, [draft.innerH, 0], tickTarget(draft.innerH));
   const f = frame(width, { ...margin, left: axisRoom(y0.ticks.map(moneyAxis)) }, options);
-  const y = linear(values, [f.innerH, 0], { target: tickTarget(f.innerH) });
+  const y = balanceScale(values, [f.innerH, 0], tickTarget(f.innerH));
   const x = time(first, last, f.innerW);
   const days = Array.from({ length: x.days }, (_, i) => addDays(first, i));
   const cornerX = (i: number) => x.x(line[i]!.date);
@@ -149,7 +165,7 @@ export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: 
   const reach = (b: (typeof bills)[number]) => Math.min(BILL_PICK, ...bills.filter((o) => o !== b && o.mark !== null).map((o) => Math.max(Math.abs(o.px - b.px), Math.abs(o.py - b.py)) / 2 - 0.5));
   const billLabels = [...bills]
     .sort((a, b) => a.s.cents - b.s.cents)
-    .slice(0, narrow ? NAMED_STEPS : bills.length)
+    .slice(0, narrow ? NAMED_STEPS : NAMED_STEPS_WIDE)
     .flatMap(({ s, i, px, py }) => {
       const text = `${s.payee} ${answerMoney(-s.cents)}`;
       const w = text.length * BILL_CHAR_W;
