@@ -385,3 +385,35 @@ describe("DELETE /api/merchants/rule", () => {
     expect((await admin.call("DELETE", "/api/merchants/rule")).status).toBe(400);
   });
 });
+
+describe("GET /api/merchants/siblings", () => {
+  const siblings = async (c: Client, merchant: string, category = "shopping") => ((await c.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(merchant)}&category=${category}`)).body.items as { merchant: string }[]).map((i) => i.merchant).sort();
+
+  it("offers own namesakes only, and none set by hand, ruled, mixed or shaped like a person", async () => {
+    const { admin, member, s } = await setupApp();
+    const row = (name: string, day: string) => `2026/09/${day};-10,00;${CHECKING};;;${name};;EUR`;
+    await seedCsv(s, admin, {
+      content: file(row("ZZQUX BAKERY ONE", "01"), row("ZZQUX BAKERY TWO", "02"), row("ZZQUX BAKERY THREE", "03"), row("ZZQUX BAKERY FOUR", "04"), row("AMAZON PRIME", "05"), row("AMAZON MKTPLACE ZZ", "06"), `2026/09/07;-50,00;${CHECKING};FI49 5000 9420 0287 31;MAIJA NIEMINEN;;;EUR`, `2026/09/08;-50,00;${CHECKING};FI21 1234 5600 0007 85;MAIJA VIRTANEN;;;EUR`),
+      accountName: "Käyttötili",
+    });
+    const eero = await member("eero");
+    await seedCsv(s, eero, { content: file(row("ZZQUX BAKERY FIVE", "05")), accountName: "Eeron tili" });
+    const [kamppi, itis, oulu, turku, amazon] = ["Zzqux Bakery One", "Zzqux Bakery Two", "Zzqux Bakery Three", "Zzqux Bakery Four", "Amazon Prime"] as const;
+
+    // a namesake with a rule and one with a row set by hand are left alone, and Eero's namesake is not Aino's to offer
+    expect((await admin.call("PUT", "/api/merchants/category", { merchant: oulu, category: "restaurants" })).status).toBe(200);
+    const turkuRow = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { id: string; merchant: string }[]).find((t) => t.merchant === turku)!;
+    await admin.call("PATCH", `/api/transactions/${turkuRow.id}`, { category: "restaurants" });
+    expect(await siblings(admin, kamppi)).toEqual([itis]);
+    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=shopping`)).body.totalCents).toBe(1000);
+
+    // a namesake already in the category is not offered again
+    await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "shopping" });
+    expect(await siblings(admin, kamppi)).toEqual([]);
+
+    // a mixed merchant, a person's name have none, an unknown category is refused
+    expect(await siblings(admin, amazon)).toEqual([]);
+    expect(await siblings(admin, "Maija Nieminen")).toEqual([]);
+    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=nope`)).status).toBe(400);
+  });
+});

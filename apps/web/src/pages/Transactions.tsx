@@ -25,6 +25,7 @@ import { Notice } from "../components/ui/Notice.tsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
 import { EmptyList } from "./transactions/EmptyList.tsx";
+import { fetchSiblings, removeSiblings, type Siblings, SiblingsLine } from "./transactions/Siblings.tsx";
 import { hashOf, withParams } from "../routes.ts";
 interface MerchantHistory {
   merchant: string;
@@ -160,7 +161,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   rememberRef.current = remember;
   const [saving, setSaving] = useState<{ id: string; category: string } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [changed, setChanged] = useState<{ id: string; count: number; merchant: string; category: string; rule: boolean; undo: CategoryUndo } | null>(null);
+  const [changed, setChanged] = useState<{ id: string; count: number; merchant: string; category: string; categoryId: string; rule: boolean; undo: CategoryUndo; siblings?: Siblings } | null>(null);
   // the answer to "Kumoa": the line that says the change is back, in the place of the one that offered it
   const [undone, setUndone] = useState(false);
   const [undoing, setUndoing] = useState(false);
@@ -293,8 +294,10 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
           count: typeof r?.changed === "number" ? r.changed : 1,
           merchant,
           category: meta.categories.find((c) => c.id === category)?.label ?? category,
+          categoryId: category,
           rule: createRule,
         });
+        if (createRule) void fetchSiblings(merchant, category).then((found) => found && setChanged((c) => (c?.id === id ? { ...c, siblings: found } : c)));
         setEdits((n) => n + 1);
         reload();
       } catch (err) {
@@ -309,6 +312,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     setUndoing(true);
     setSaveError(null);
     try {
+      if (changed.siblings?.applied) await removeSiblings(changed.siblings);
       await api(`/api/transactions/${encodeURIComponent(changed.id)}/undo-category`, { method: "POST", body: changed.undo });
       setChanged(null);
       setUndone(true);
@@ -433,6 +437,9 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
                 {changed.rule && changed.merchant
                   ? tn(changed.count, "tx.moved_rule_one", "tx.moved_rule_many", { merchant: changed.merchant, category: changed.category })
                   : t("tx.moved", { category: changed.category })}
+                {changed.siblings && (
+                  <SiblingsLine siblings={changed.siblings} categoryId={changed.categoryId} onError={setSaveError} onApplied={(siblings) => { setChanged({ ...changed, siblings }); setEdits((n) => n + 1); reload(); }} />
+                )}
                 {phone && (
                   <IconButton label={t("ui.close")} onClick={() => setChanged(null)}>
                     ×

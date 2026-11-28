@@ -2,7 +2,7 @@
  * Category rules and the categories set by hand. Each write here also decides how much to reprocess: a merchant's own
  * rule redoes that merchant's rows, anything broader redoes everything (both bump the user's data version).
  */
-import { type CategoryRule, compileRules, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
+import { type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
 import type { FinanceRepo, MerchantRule } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
@@ -191,4 +191,43 @@ export async function clearMerchantRule(s: Services, userId: string, merchant: s
   const oldRules = await repo.listRules();
   if (!(await repo.deleteMerchantRules(merchant))) return 0;
   return reprocessRule(s, repo, merchant, oldRules);
+}
+
+/**
+ * First words of merchants that sell several kinds of goods (marketplaces, payment services, electronics and
+ * department chains): one purchase there says nothing of the merchant's others, so a correction is never offered to
+ * its namesakes. Folded, as `fold` writes names.
+ */
+const MIXED_MERCHANT_WORDS = new Set(["AMAZON", "PAYPAL", "KLARNA", "EBAY", "ALIEXPRESS", "TEMU", "ETSY", "WISH", "TORI", "HUUTO.NET", "APPLE.COM", "APPLE", "GOOGLE", "VERKKOKAUPPA.COM", "GIGANTTI", "POWER", "STOCKMANN", "SUMUP", "IZETTLE", "ZETTLE", "STRIPE", "MOBILEPAY", "NETS"]);
+
+/** At most this many namesakes are offered at once. */
+const MAX_SIBLINGS = 10;
+
+export interface SiblingMerchant {
+  merchant: string;
+  count: number;
+  outCents: number;
+}
+
+/**
+ * Other merchants of the user that share the corrected merchant's first word ("K-Market Itis" for "K-Market Kamppi"),
+ * to offer the same category to. Own rows only. Nothing is offered for a merchant of the mixed list or one that was paid
+ * to a payee account or as a payment to a person, and such a namesake is left out too: a person's name never joins a
+ * business, nor does a business join a person's. Also left out: a merchant with a row set by hand, one with a rule
+ * already, one already in the category, and the placeholder for unnamed rows. The count is limited by the room left
+ * under the cap of rules.
+ */
+export async function siblingMerchants(s: Services, userId: string, merchant: string, category: string): Promise<SiblingMerchant[]> {
+  if (!isKnownCategory(category) || isUnknownMerchant(merchant)) return [];
+  const word = merchant.trim().split(/\s+/)[0]!;
+  if (word.replace(/[^\p{L}]/gu, "").length < 3 || MIXED_MERCHANT_WORDS.has(fold(word))) return [];
+  const repo = s.finance(userId);
+  const room = MAX_RULES - (await repo.ruleCount()) - 1;
+  const named = (await repo.merchantsStartingWith(word, category)).filter((m) => fold(m.merchant.split(/\s+/)[0]!) === fold(word));
+  if (named.find((m) => m.merchant === merchant)?.paysPerson !== false) return [];
+  // a bare first word is a name of its own the normaliser keeps apart ("Uber" from "Uber Eats", "Sokos" from "Sokos Hotels")
+  const bare = (name: string) => !/\s/.test(name.trim());
+  if (bare(merchant)) return [];
+  const found = named.filter((m) => m.merchant !== merchant && !bare(m.merchant) && !isUnknownMerchant(m.merchant) && !m.paysPerson && !m.handSet && !m.hasRule && !m.inCategory);
+  return found.slice(0, Math.max(0, Math.min(MAX_SIBLINGS, room))).map(({ merchant: name, count, outCents }) => ({ merchant: name, count, outCents }));
 }

@@ -352,6 +352,22 @@ export class MerchantsRepo {
     return new Map(rows.map((r) => [String(r.merchant), { outCents: Number(r.outc), months: Number(r.months) }]));
   }
 
+  /**
+   * Merchants of the user whose name is `word` or begins with it and a space: each with its purchases (not transfers),
+   * their sum, whether any row was set by hand, whether all of them are in `category` already, whether any went to a payee account or a person (not the shape of a shop) and whether the merchant has a rule of its own. The caller judges which
+   * of them may share a correction.
+   */
+  async merchantsStartingWith(word: string, category: string): Promise<{ merchant: string; count: number; outCents: number; handSet: boolean; hasRule: boolean; inCategory: boolean; paysPerson: boolean }[]> {
+    const like = `${word.replace(/[\\%_]/g, (c) => `\\${c}`)} %`;
+    const rows = await this.ctx.db.all<{ merchant: string; n: number; outc: number; hand: number; other: number; person: number }>(
+      `SELECT merchant, COUNT(*) AS n, -SUM(amount_cents) AS outc, MAX(category_source = 'user') AS hand, MAX(category <> ?) AS other,
+         MAX(counterparty_iban IS NOT NULL OR category = 'p2p') AS person FROM transactions
+       WHERE user_id = ? AND is_transfer = 0 AND amount_cents < 0 AND (merchant = ? OR merchant LIKE ? ESCAPE '\\') GROUP BY merchant ORDER BY outc DESC, merchant`,
+      [category, this.ctx.userId, word, like],
+    );
+    return Promise.all(rows.map(async (r) => ({ merchant: String(r.merchant), count: Number(r.n), outCents: Number(r.outc), handSet: Number(r.hand) === 1, inCategory: Number(r.other) === 0, paysPerson: Number(r.person) === 1, hasRule: await this.rules.hasMerchantRule(String(r.merchant)) })));
+  }
+
   async hasMerchant(merchant: string): Promise<boolean> {
     return (await this.ctx.db.first("SELECT 1 FROM transactions WHERE user_id = ? AND merchant = ? AND is_transfer = 0 LIMIT 1", [this.ctx.userId, merchant])) !== null;
   }
