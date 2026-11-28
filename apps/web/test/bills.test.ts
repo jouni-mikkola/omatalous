@@ -130,7 +130,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
   it("shows the next month alone when every bill of the running month is paid, and lists every row of it", () => {
     const cal = calendar([
       month("2026-10", [monthly("2026-10-03", "Vesiyhtiö", 2000, { state: "paid" })], { paidCents: 2000 }),
-      month("2026-11", [monthly("2026-11-12", "Vesiyhtiö", 2000), monthly("2026-11-15", "Kaasuyhtiö", 3000)], { monthlyBillsCount: 2, monthlyBillsCents: 5000 }),
+      month("2026-11", [monthly("2026-11-12", "Vesiyhtiö", 2000), monthly("2026-11-15", "Kaasuyhtiö", 3000)], { monthlyBillsCount: 2, monthlyBillsCents: 5000, wholeBillsCents: 5000 }),
       month("2026-12", [monthly("2026-12-12", "Vesiyhtiö", 2000)]),
     ]);
     const out = cardOf([], [], cal);
