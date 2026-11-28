@@ -12,10 +12,12 @@ import { Fragment, type KeyboardEvent, useState } from "react";
 import { t } from "../../text.ts";
 import { useMore } from "../More.tsx";
 import { Button } from "../ui/Button.tsx";
-import { cellOf, figureWidths, SortHead } from "./Cells.tsx";
+import { cellOf, figureWidths } from "./Cells.tsx";
+import { GroupHead, SectionHead, TotalRows } from "./Bands.tsx";
+import { TableHead } from "./Head.tsx";
 import { RowFilterNotice, useRowPick } from "./selection.tsx";
 import "../../styles/table.css";
-import { type Column, FIGURE, searchFns, textOf, valueOf } from "./columns.ts";
+import { cellClass, searchFns, textOf, valueOf } from "./columns.ts";
 import { saveCsv, tableCsv } from "./csv.ts";
 import { type Section, useShown } from "./model.ts";
 import { sortMessage, sortPhrase, sortRows } from "./sort.ts";
@@ -25,7 +27,7 @@ import { Toolbar } from "./LazyToolbar.ts";
 import { useOwnView } from "./use-view.ts";
 import { useWindow, WINDOW_MIN_ROWS } from "./use-window.ts";
 import { SLIM, useBlock } from "./use-block.ts";
-import type { HeadCell, RowGroup, TableProps } from "./types.ts";
+import type { RowGroup, TableProps } from "./types.ts";
 import { LONG_LIST_ROWS, pressSort, type TableView } from "./view.ts";
 import { css } from "../../css.ts";
 
@@ -33,13 +35,6 @@ export type { Column } from "./columns.ts";
 export type { TableView } from "./view.ts";
 
 export type { HeadCell, RowGroup, TableProps } from "./types.ts";
-
-const spanOf = (h: HeadCell) => ({
-  key: h.key,
-  colSpan: h.colSpan,
-  rowSpan: h.rowSpan,
-  className: h.className,
-});
 
 export function Table<R>({
   caption,
@@ -116,15 +111,6 @@ export function Table<R>({
   const figureCh = figureWidths(columns, rows);
   // a picked mark leaves one row: the page's total sums every row, so it is not drawn beside that one
   const totals = total === undefined || kept !== null ? [] : Array.isArray(total) ? total : [total];
-  const cls = (c: Column<R>, extra?: string) =>
-    [
-      FIGURE.includes(c.kind) ? "num" : "",
-      c.phone === "hide" ? "hide-phone" : "",
-      c.series ? "rt-series" : "",
-      extra ?? "",
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
   const { shown: visible, more } = useMore(only(shown.rows), groups ? Infinity : (page ?? Infinity));
   const last = visible.length - 1;
   const ordered = !shown.sections && groups ? orderGroups(groups) : [];
@@ -221,7 +207,7 @@ export function Table<R>({
                 <th
                   key={c.key}
                   scope="row"
-                  className={cls(
+                  className={cellClass(
                     c,
                     ["rt-rowhead", c.className?.(row) ?? ""]
                       .filter(Boolean)
@@ -250,7 +236,7 @@ export function Table<R>({
             return (
               <td
                 key={c.key}
-                className={cls(
+                className={cellClass(
                   c,
                   [summed.has(c.key) ? (groups?.some((g) => g.cells) ? "sum-pad" : "sum") : "", c.className?.(row) ?? ""]
                     .filter(Boolean)
@@ -315,45 +301,7 @@ export function Table<R>({
           <caption className={captionVisible ? captionClass : "sr-only"}>
             {caption}
           </caption>
-          <thead>
-            {headTop && (
-              <tr>
-                {headTop.cells.map((h) => (
-                  <th
-                    {...spanOf(h)}
-                    scope={h.colSpan && h.colSpan > 1 ? "colgroup" : "col"}
-                  >
-                    {h.hidden ? <span className="sr-only">{h.label}</span> : h.label}
-                  </th>
-                ))}
-              </tr>
-            )}
-            <tr>
-              {columns
-                .filter((c) => !headTop?.covered?.includes(c.key))
-                .map((c) => {
-                  const value = valueOf(c);
-                  if (!value || c.headHidden) {
-                    return (
-                      <th key={c.key} scope="col" className={cls(c, c.headClass)}>
-                        {c.headHidden ? <span className="sr-only">{textOf(c)}</span> : c.label}
-                      </th>
-                    );
-                  }
-                  const dir = sort?.key === c.key ? sort.dir : null;
-                  return (
-                    <SortHead
-                      key={c.key}
-                      label={c.label}
-                      dir={dir}
-                      numeric={FIGURE.includes(c.kind)}
-                      className={cls(c, c.headClass)}
-                      onSort={() => change(pressSort(view, c.key, textKeys))}
-                    />
-                  );
-                })}
-            </tr>
-          </thead>
+          <TableHead columns={columns} headTop={headTop} sort={sort} onSort={(key) => change(pressSort(view, key, textKeys))} />
           {pickedSections ? (
             <>
               {win && <Spacer px={win.before} span={columns.length} />}
@@ -361,17 +309,7 @@ export function Table<R>({
                 const figure = sectionFigure?.(sec) ?? null;
                 return (
                   <tbody key={sec.key} data-vkey={win ? sec.key : undefined}>
-                    <tr className="rt-group">
-                      <th colSpan={columns.length - (figure ? figure.span : 0)} scope="rowgroup">
-                        {sec.title || t("table.no_value")}
-                        <span className="rt-group-count">{sec.rows.length}</span>
-                      </th>
-                      {figure && (
-                        <td colSpan={figure.span} className={cls(columns[columns.length - 1]!)}>
-                          {figure.figure}
-                        </td>
-                      )}
-                    </tr>
+                    <SectionHead section={sec} columns={columns} figure={figure} />
                     {sec.rows.map((row, at) => renderRow(row, at, sec.rows.length - 1, false))}
                   </tbody>
                 );
@@ -385,41 +323,7 @@ export function Table<R>({
                 const gi = (win?.from ?? 0) + at;
                 return (
               <tbody key={g.key} className={g.adds ? "adds-up" : undefined} data-vkey={win ? g.key : undefined}>
-                {g.title !== undefined && (
-                  <tr className={["rt-group", g.adds && g.cells ? (gi === 0 ? "part-first" : "") : "", g.adds && g.cells && gi === ordered.length - 1 ? "part-last" : ""].filter(Boolean).join(" ")}>
-                    {g.cells ? (
-                      <>
-                        <th scope="rowgroup" className={cls(columns[0]!)}>
-                          {g.title}
-                        </th>
-                        {columns.slice(1).map((c) => (
-                          <td
-                            key={c.key}
-                            className={cls(c, summed.has(c.key) ? "sum" : undefined)}
-                            data-label={c.main || c.headHidden ? undefined : textOf(c)}
-                            data-rt={c.main ? "main" : undefined}
-                          >
-                            {g.cells![c.key] ?? null}
-                          </td>
-                        ))}
-                      </>
-                    ) : (
-                      <>
-                        <th
-                          colSpan={columns.length - (g.figure === undefined ? 0 : (g.figureSpan ?? 1))}
-                          scope="rowgroup"
-                        >
-                          {g.title}
-                        </th>
-                        {g.figure !== undefined && (
-                          <td colSpan={g.figureSpan} className={cls(columns[columns.length - 1]!)}>
-                            {g.figure}
-                          </td>
-                        )}
-                      </>
-                    )}
-                  </tr>
-                )}
+                {g.title !== undefined && <GroupHead group={g} columns={columns} summed={summed} first={gi === 0} last={gi === ordered.length - 1} />}
                 {order(only(g.rows)).map((row, at) =>
                   renderRow(row, at, only(g.rows).length - 1, g.adds === true && !g.cells),
                 )}
@@ -433,34 +337,7 @@ export function Table<R>({
               {visible.map((row, at) => renderRow(row, at, last, summed.size > 0))}
             </tbody>
           )}
-          {totals.length > 0 && (
-            <tfoot>
-              {totals.map((t) => (
-                <tr key={t.label} className="rt-total" data-series-open={hasSeries && folded.has(`total:${t.label}`) ? "" : undefined}>
-                  {columns.map((c, i) =>
-                    i === 0 ? (
-                      <th key={c.key} scope="row">
-                        {t.label}
-                        {hasSeries ? foldButton(`total:${t.label}`) : null}
-                      </th>
-                    ) : (
-                      <td
-                        key={c.key}
-                        className={cls(
-                          c,
-                          summed.has(c.key) ? "sum-pad" : undefined,
-                        )}
-                        data-label={c.main ? undefined : textOf(c)}
-                        data-rt={c.main ? "main" : undefined}
-                      >
-                        {t.cells[c.key] ?? null}
-                      </td>
-                    ),
-                  )}
-                </tr>
-              ))}
-            </tfoot>
-          )}
+          {totals.length > 0 && <TotalRows totals={totals} columns={columns} summed={summed} hasSeries={hasSeries} folded={folded} foldButton={foldButton} />}
         </table>
         <div className="sr-only" role="status" aria-live="polite">
           {live}

@@ -112,13 +112,16 @@ for (const width of [390, 1440]) {
     await expect(page.locator("#laskut-taulukko .bill-month-name")).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches), "forced colours are on").toBe(true);
-    // the first month of the picture with an estimated bill among its rows (the answer lists the months in the picture's order), picked with the keys
+    // the first month of the picture with an estimated bill among its rows (the answer lists the months in the picture's order), picked with the keys.
+    // The table folds some rows out of sight: a bill a card pays, and from the third month on the monthly bills (calendar-rows.ts), so a month counts only with an estimated row that is listed
     const estimated = page.locator("#laskut-taulukko .fig-est");
     const months = page.getByRole("group", { name: /Laskut kuukausittain/ });
     const answer = await page.request.get("/api/reports?scope=own&reports=billCalendar");
-    const calendar = ((await answer.json()) as { billCalendar: { months: { rows: { kind: string; state: string }[] }[] } }).billCalendar;
-    const target = calendar.months.findIndex((m) => m.rows.some((r) => r.kind !== "income" && r.state === "estimate"));
-    expect(target, "a month with an estimated bill").toBeGreaterThanOrEqual(0);
+    const calendar = ((await answer.json()) as { billCalendar: { months: { monthlyBillsCount: number; rows: { kind: string; state: string; monthly?: true; onCard?: true }[] }[] } }).billCalendar;
+    const target = calendar.months.findIndex((m, at) =>
+      m.rows.some((r) => r.kind !== "income" && r.state === "estimate" && !r.onCard && !(at >= 2 && m.monthlyBillsCount > 0 && r.monthly && (r.kind === "bill" || r.kind === "loan"))),
+    );
+    expect(target, "a month with an estimated bill that the table lists").toBeGreaterThanOrEqual(0);
     await months.focus();
     await page.keyboard.press("Home");
     for (let k = 0; k < target; k++) await page.keyboard.press("ArrowRight");

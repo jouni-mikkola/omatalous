@@ -38,7 +38,7 @@ export type RowGroup<R> = {
   csv?: string;
 };
 
-type Total = { label: string; cells: Record<string, ReactNode> };
+export type Total = { label: string; cells: Record<string, ReactNode> };
 
 export type TableProps<R> = {
   caption: string;
