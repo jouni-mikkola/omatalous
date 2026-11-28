@@ -20,7 +20,7 @@ describe("logFault", () => {
   });
 
   it("prints the message of a refusal and of an upstream fault", () => {
-    expect(printed(() => logFault("x", new UserError("plain words")))).toBe("x UserError: plain words");
+    expect(printed(() => logFault("x", new UserError("plain words")))).toBe("x Error: plain words");
     expect(printed(() => logFault("x", new UpstreamError("bank answered 500 on /accounts", "later")))).toBe("x Error: bank answered 500 on /accounts");
   });
 
