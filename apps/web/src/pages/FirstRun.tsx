@@ -22,7 +22,7 @@ export function FirstRun({ view, meta, onDemo, onReload }: { view: FirstRunView;
       <div className="first-run" data-view={view}>
         <h2 className="first-run-title">{TITLE[view]()}</h2>
       </div>
-      <EmptyStart onDemo={onDemo} meta={meta} onReload={onReload} />
+      <EmptyStart guide onDemo={onDemo} meta={meta} onReload={onReload} />
     </div>
   );
 }
