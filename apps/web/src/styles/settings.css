@@ -72,6 +72,9 @@
 /* one width for the fields of a form; the text areas and the check boxes keep their own */
 .setup-form input:not([type="checkbox"]):not([type="radio"]), .setup-form select { max-width: 24rem; }
 .setup-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 16px; }
+.setup-steps .guide-title { display: flex; align-items: center; gap: var(--sp-8); }
+/* a tick before the title of a done step of the first-run guide */
+.setup-steps .guide-step.done .guide-title::before { content: "✓" / ""; color: var(--good); font-weight: var(--w-strong); }
 .setup-steps li::marker { color: var(--muted); font-weight: 600; }
 .setup-steps li > .small.muted { margin-top: 8px; }
 .setup-steps ul { margin: 8px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }

@@ -205,9 +205,7 @@ export function Wizard({ meta, onDone, onSkip }: { meta: Meta; onDone: (next: "o
           )
         ) : step === 0 ? (
           <>
-            <p className="small muted">{t("set.wizard.intro")}</p>
             <BankAppSetup state={current} onState={setState} />
-            <p className="small muted">{t("set.wizard.where_settings")}</p>
             <div className="form-row wizard-nav">
               <span className="spacer" />
               <Button variant={current.bankApp.source ? "primary" : "secondary"} onClick={() => goTo(1)}>

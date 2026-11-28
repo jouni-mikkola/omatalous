@@ -25,7 +25,5 @@ export const FI_SET_WIZARD = {
   "set.wizard.address_not_saved": "Emme voineet tallentaa osoitetta: {message} Muuta se kohdassa Asetukset > Palvelin ja ylläpito.",
   "set.wizard.title": "Käyttöönotto",
   "set.wizard.loading": "Ladataan…",
-  "set.wizard.intro": "Yksi sovellus riittää koko taloudelle. Omien tilien käyttö on maksutonta.",
-  "set.wizard.where_settings": "Osoitteen ja aikataulun löydät kohdasta Asetukset > Palvelin ja ylläpito, Enable Banking -sovelluksen kohdasta Asetukset > Pankit ja tilit.",
   "set.wizard.continue": "Jatka",
 } as const;

@@ -3,12 +3,14 @@
  * the key, the values to type into Enable Banking's registration form, and the Application ID with its test.
  */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { GUIDE_STEPS, GuideStep, type GuideStepId, STEP_TITLE, Step } from "./GuideStep.tsx";
 import { api } from "../../api.ts";
 import { dateTime } from "../../format.ts";
 import type { InstanceState } from "../../types.ts";
 import { useBankSeen } from "./bank-seen.ts";
 import { BankRedirectTest } from "./BankRedirectTest.tsx";
-import { CopyAll, Copyable } from "./CopyValue.tsx";
+import { CopyAll } from "./CopyValue.tsx";
+import { APP_NAME, appDescription, RegistrationValues } from "./RegistrationValues.tsx";
 import "../../styles/settings.css";
 import { Button } from "../../components/ui/Button.tsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
@@ -20,9 +22,6 @@ const MAX_KEY_BYTES = 16 * 1024;
 /** Enable Banking's Control Panel (its application list) and the page where an account is made. */
 const EB_PANEL = "https://enablebanking.com/cp/applications";
 const EB_SIGN_IN = "https://enablebanking.com/sign-in/";
-/** The values the registration form asks for that do not depend on the install. */
-const APP_NAME = "Omatalous";
-const appDescription = () => t("set.app.description");
 
 const CERTIFICATE_URL = "/api/admin/bank-app/certificate";
 
@@ -96,6 +95,29 @@ export function BankAppSetup({
       .catch((err: Error) => checked.current === signature && setCheck({ signature, busy: false, result: { verified: false, message: err.message } }));
   }, [signature, appId, mode, keyFile]);
 
+  // first-run wizard only: one guide step is open at a time, the first one not yet done unless the reader picked another
+  const [signedIn, setSignedIn] = useState(false);
+  const [registerOpened, setRegisterOpened] = useState(false);
+  const [panelOpened, setPanelOpened] = useState(false);
+  const pressed = useRef(false); // focus follows only a press of the reader, never a fetch that changes the open step
+  const [picked, setPicked] = useState<GuideStepId | null>(null);
+  const stepDone: Record<GuideStepId, boolean> = {
+    signin: signedIn || keyReady || app.source !== null,
+    key: keyReady || app.source !== null,
+    register: registerOpened || app.source !== null, // nothing in the app shows that the form was filled in before the Application ID is saved
+    activate: panelOpened || banksSeen,
+    id: !!check.result?.verified || (app.source !== null && !app.inactiveMessage && message?.ok !== false),
+  };
+  const stepIds = GUIDE_STEPS.filter((id) => mode === "generate" || id !== "key");
+  const firstOpen = stepIds.find((id) => !stepDone[id]) ?? stepIds[stepIds.length - 1]!;
+  useEffect(() => setPicked(null), [firstOpen]);
+  const openStep = picked ?? firstOpen;
+  const guideStep = (id: GuideStepId, lead: ReactNode, body: ReactNode) => (
+    <GuideStep calm={!!calm} title={t(STEP_TITLE[id])} done={stepDone[id]} open={openStep === id} pressed={pressed} onOpen={() => { pressed.current = true; if (stepIds.indexOf(id) > stepIds.indexOf("register")) setRegisterOpened(true); setPicked(id); }} lead={lead}>
+      {body}
+    </GuideStep>
+  );
+
   const needsSave = autoSaveWanted(app.source !== null, busy !== null, signature, check);
   useEffect(() => {
     if (!needsSave || autoSaved.current === signature) return;
@@ -155,6 +177,7 @@ export function BankAppSetup({
       fileInput.current?.focus();
       return;
     }
+    pressed.current = true;
     void save(false);
   };
 
@@ -228,14 +251,16 @@ export function BankAppSetup({
 
       {configured && <BankRedirectTest redirectUrl={app.redirectUrl} />}
 
-      <ul className="checklist" aria-label={t("set.app.steps_of_the_enable_banking")}>
-        <Step done={keyReady || configured}>{mode === "generate" ? t("set.app.key_made") : t("set.app.key_file_chosen")}</Step>
-        {mode === "generate" && <Step done={downloaded || configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
-        <Step done={!!check.result?.verified || (configured && !app.inactiveMessage && message?.ok !== false)}>
-          {check.busy ? t("set.app.testing_the_application_id") : t("set.app.application_id_works")}
-        </Step>
-        <Step done={banksSeen}>{t("set.app.accounts_added_in_enable_banking")}</Step>
-      </ul>
+      {calm && (
+        <ul className="checklist" aria-label={t("set.app.steps_of_the_enable_banking")}>
+          <Step done={keyReady || configured}>{mode === "generate" ? t("set.app.key_made") : t("set.app.key_file_chosen")}</Step>
+          {mode === "generate" && <Step done={downloaded || configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
+          <Step done={!!check.result?.verified || (configured && !app.inactiveMessage && message?.ok !== false)}>
+            {check.busy ? t("set.app.testing_the_application_id") : t("set.app.application_id_works")}
+          </Step>
+          <Step done={banksSeen}>{t("set.app.accounts_added_in_enable_banking")}</Step>
+        </ul>
+      )}
       {configured && !showSetup && !banksSeen && (
         <div className="small muted">
           {rich("set.app.press_activate")}{" "}
@@ -255,22 +280,24 @@ export function BankAppSetup({
       {showSetup && !guideFolded && (
         <>
           <ol className="setup-steps">
-            <li>
-              {t("set.app.sign_in_to_enable_banking")}
+            {guideStep(
+              "signin",
+              t("set.app.sign_in_to_enable_banking"),
               <div className="form-row">
-                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer">
+                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer" onClick={() => { pressed.current = true; setSignedIn(true); }}>
                   {t("set.app.open_sign_in")}
                 </Button>
-              </div>
-            </li>
-            {mode === "generate" && (
-              <li>
-                {t("set.app.make_a_key_the_certificate")}
+              </div>,
+            )}
+            {mode === "generate" &&
+              guideStep(
+                "key",
+                t("set.app.make_a_key_the_certificate"),
                 <div className="form-row">
                   {app.pendingSince ? (
                     <>
                       <span className="badge good">{t("set.app.key_made_on", { date: dateTime(app.pendingSince) })}</span>
-                      <Button href={CERTIFICATE_URL} download onClick={() => setDownloaded(true)}>
+                      <Button href={CERTIFICATE_URL} download onClick={() => { pressed.current = true; setDownloaded(true); }}>
                         {t("set.app.download_certificate_crt")}
                       </Button>
                       <Button
@@ -283,15 +310,16 @@ export function BankAppSetup({
                       </Button>
                     </>
                   ) : (
-                    <Button variant={calm ? undefined : "primary"} disabled={busy !== null} aria-busy={busy === "key" || undefined} onClick={() => void makeKey()}>
+                    <Button variant={calm ? undefined : "primary"} disabled={busy !== null} aria-busy={busy === "key" || undefined} onClick={() => { pressed.current = true; void makeKey(); }}>
                       {busy === "key" ? t("set.app.making") : t("set.app.make_key")}
                     </Button>
                   )}
-                </div>
-              </li>
-            )}
-            <li>
-              {rich("set.app.open_applications")}
+                </div>,
+              )}
+            {guideStep(
+              "register",
+              rich("set.app.open_applications"),
+              <>
               <div className="form-row">
                 <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
                   {t("set.app.open_enable_banking")}
@@ -304,49 +332,55 @@ export function BankAppSetup({
                 {mode === "generate" ? (
                   <li>
                     <span className="eb-label">Private key</span>: {rich("set.app.choose_outside")}
+                    {!calm && app.pendingSince && (
+                      <>
+                        {" "}
+                        <Button href={CERTIFICATE_URL} download onClick={() => setDownloaded(true)}>
+                          {t("set.app.download_certificate_crt")}
+                        </Button>
+                      </>
+                    )}
                   </li>
                 ) : (
                   <li>
                     <span className="eb-label">Private key</span>: {rich("set.app.choose_inside")}
                   </li>
                 )}
-                <li>
-                  <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
-                </li>
-                <li>
-                  <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
-                  {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
-                </li>
-                <li>
-                  <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
-                </li>
+                {calm && <RegistrationValues app={app} fields={["name", "redirect", "description"]} />}
                 <li>
                   <span className="eb-label">Email for data protection matters</span>: {t("set.app.your_email")}
                 </li>
-                <li>
-                  <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
-                </li>
-                <li>
-                  <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
-                </li>
+                {calm && <RegistrationValues app={app} fields={["privacy", "terms"]} />}
               </ul>
               <div className="form-row">
                 <CopyAll fields={registration} />
               </div>
+              {!calm && (
+                <details className="small">
+                  <summary className="muted">{t("set.app.values_one_by_one")}</summary>
+                  <ul>
+                    <RegistrationValues app={app} fields={["name", "redirect", "description", "privacy", "terms"]} />
+                  </ul>
+                </details>
+              )}
               <div className="small muted">{rich("set.app.press_register")}</div>
-            </li>
-            <li>
-              {rich("set.app.activate_steps")}
+              </>,
+            )}
+            {guideStep(
+              "activate",
+              rich("set.app.activate_steps"),
               <div className="form-row">
-                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
+                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => { pressed.current = true; setPanelOpened(true); setRegisterOpened(true); }}>
                   {t("set.app.open_control_panel")}
                 </Button>
-              </div>
-            </li>
-            <li>
-              {configured
+              </div>,
+            )}
+            {guideStep(
+              "id",
+              configured
                 ? t(mode === "upload" ? "set.app.save_id_and_key" : "set.app.save_id")
-                : t(mode === "upload" ? "set.app.paste_id_and_key" : "set.app.paste_id")}
+                : t(mode === "upload" ? "set.app.paste_id_and_key" : "set.app.paste_id"),
+              <>
               <form className="form-row" onSubmit={activate} noValidate>
                 <input
                   ref={idInput}
@@ -388,7 +422,8 @@ export function BankAppSetup({
               </form>
               {check.result && <Notice tone={check.result.verified ? "good" : "warning"}>{check.result.message}</Notice>}
               {mode === "upload" && <div className="small muted">{t("set.app.delete_the_pem_file_from")}</div>}
-            </li>
+              </>,
+            )}
           </ol>
           <details className="small" open={mode === "upload" || undefined}>
             <summary className="muted">{t("set.app.other_options")}</summary>
@@ -453,15 +488,3 @@ export function BankAppSetup({
   );
 }
 
-/**
- * One line of the checklist. Each line is worded as done ("Salausavain luotu") and the tick or dash before it has no
- * text, so a screen reader is told in words whether the step is done or still open.
- */
-function Step({ done, children }: { done: boolean; children: ReactNode }) {
-  return (
-    <li className={done ? "done" : undefined}>
-      {children}
-      <span className="sr-only"> {t(done ? "start.done" : "set.app.step_open")}</span>
-    </li>
-  );
-}
