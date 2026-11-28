@@ -40,7 +40,7 @@ export const FI_BILLS = {
   "bills.per_year": "Vuodessa",
   "bills.year_title": "Sopimukset ja tilaukset vuodessa",
   "bills.year_name": "Sopimus",
-  "bills.year_month": "Kuukaudessa",
+  "bills.year_month": "Kuussa",
   "bills.year_sentence": "Kiinteät menot ovat {sum} kuukaudessa",
   "bills.year_sentence_share": "Kiinteät menot ovat {sum} kuukaudessa, {share} tuloista",
   "bills.last": "Viimeksi",
