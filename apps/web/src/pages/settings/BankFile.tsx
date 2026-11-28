@@ -9,6 +9,7 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { date, money } from "../../format.ts";
 import type { Meta } from "../../types.ts";
 import { t, tn } from "../../text.ts";
+import { UnreadLines } from "./UnreadLines.tsx";
 
 type Problem = "table" | "camt" | "currency" | "accounts" | "balance" | "entry" | "mismatch" | "empty" | "date" | "save";
 
@@ -107,7 +108,8 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
         // a browser that keeps nothing asks for the columns again
       }
       const skipped = r.skipped ?? 0;
-      setSaved(t("card_file.saved", { inserted: r.inserted, known: r.fetched - r.inserted - skipped }) + (skipped ? ` ${t("card_file.skipped", { count: skipped })}` : ""));
+      const unread = found?.unread.length ?? 0;
+      setSaved(t("card_file.saved", { inserted: r.inserted, known: r.fetched - r.inserted - skipped }) + (skipped ? ` ${t("card_file.skipped", { count: skipped })}` : "") + (unread ? ` ${tn(unread, "card_file.saved_unread_one", "card_file.saved_unread")}` : ""));
       if (future[0]) setLeftOut(t(future.length === 1 ? "card_file.left_out" : "card_file.left_out_many", { count: future.length, day: date(future[0].day), text: future[0].text }));
       setTable(null);
       setCamt(null);
@@ -189,7 +191,7 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
         {found && (
           <>
             <p>{t("card_file.found", { rows: found.rows.length, from: date(found.periodFrom), to: date(found.periodTo) })}</p>
-            {found.unread.length > 0 && <Notice tone="warning">{tn(found.unread.length, "card_file.unread_one", "card_file.unread")}</Notice>}
+            <UnreadLines lines={found.unread} />
             <Table
               caption={t("card_file.caption")}
               rows={found.rows.map((r, i) => ({ ...r, i }))}
