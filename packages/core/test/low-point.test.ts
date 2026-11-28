@@ -46,7 +46,7 @@ function shopping(from: IsoDate, cents: number, more: readonly string[] = []): T
 /** The figure of a lowest balance without the walk's line and steps, which their own tests read. */
 function figureOf(point: LowPoint): LowPoint {
   if (!point.known) return point;
-  const { line: _line, steps: _steps, spending: _spending, startCents: _start, ...figure } = point;
+  const { line: _line, steps: _steps, spending: _spending, startCents: _start, cardDebtCents: _debt, ...figure } = point;
   return figure as LowPoint;
 }
 
@@ -589,14 +589,15 @@ describe("lowPoint's spending between the steps", () => {
   });
 
   it("names the card's purchases that no bill holds as a row of their own, and the card debt of today", () => {
-    const rows = [...pays(), ...rents(), ...cardShopping(), ...statements()].filter((t) => t.bookingDate <= TODAY);
+    // no bill of the card is known, so what it owes is the debt of today
+    const rows = [...pays(), ...rents(), ...cardShopping()].filter((t) => t.bookingDate <= TODAY);
     const { walked, basis } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
     if (!walked.known) throw new Error("no figure");
     expect(walked.spending.length).toBeGreaterThan(0);
     // the line starts from the accounts' balance alone: the card debt of today is a row of its own, none lost and none twice
     expect(walked.startCents).toBe(basis.ahead.balance!.startCents);
-    expect(basis.ahead.balance!.cardDebtCents).toBeGreaterThan(0);
-    expect(walked.steps.filter((s) => s.cardDebt).reduce((sum, s) => sum - s.cents, 0)).toBe(basis.ahead.balance!.cardDebtCents);
+    expect(walked.cardDebtCents).toBeGreaterThan(0);
+    expect(walked.steps.filter((s) => s.cardDebt).reduce((sum, s) => sum - s.cents, 0)).toBe(walked.cardDebtCents);
     expectRowsAddUp(walked);
   });
 });

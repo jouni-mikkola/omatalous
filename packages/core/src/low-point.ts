@@ -80,9 +80,10 @@ export type LowPoint =
       steps: LowPointStep[];
       /**
        * The balance of the counted accounts today, which the table starts from, so its balance column adds up row by row
-       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own.
+       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own, `cardDebtCents` its sum. Kept in the answer for clients that read it, though the web does not.
        */
       startCents: number;
+      cardDebtCents: number;
       /**
        * The spending taken off between two step days, date ascending: before the steps of `date`, for the days `since`
        * to `until`. `afterCents` is the balance once the row is taken off, so the balance of the earlier step day (or
@@ -309,5 +310,5 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
     stepped.set(m.date, rowAfterCents);
     return { ...m, afterCents: afterOf(m.date), rowAfterCents };
   });
-  return { known: true, date: point.date, cents: point.cents, lowCents: lowest, highCents: highest, days, line, steps, startCents, spending };
+  return { known: true, date: point.date, cents: point.cents, lowCents: lowest, highCents: highest, days, line, steps, startCents, cardDebtCents: ahead.balance.cardDebtCents, spending };
 }
