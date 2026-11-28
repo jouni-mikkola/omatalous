@@ -22,7 +22,7 @@ const BALANCES_HASH = "#/settings/banks";
 const share = (cents: number, whole: number): string => `${(100 * cents) / whole}%`;
 
 export function BillsBar({ before, today, action = null }: { before: BillsBeforePayday; today: string; action?: ReactNode }) {
-  const { bills, billsCents, moneyCents, coveredCents, missingCents, leftOverCount, payday } = before;
+  const { bills, billsCents, savingCents, moneyCents, coveredCents, missingCents, leftOverCount, payday } = before;
   if (bills.length === 0) return null;
   const say = payday ? tn(bills.length, "bills.bar_before_one", "bills.bar_before_many", { date: date(payday, today) }) : tn(bills.length, "bills.bar_days_one", "bills.bar_days_many");
   const known = moneyCents !== null && coveredCents !== null && missingCents !== null && leftOverCount !== null;
@@ -45,6 +45,7 @@ export function BillsBar({ before, today, action = null }: { before: BillsBefore
         </FigurePanel>
         {known && <span className={leftOverCount > 0 ? "bills-bar-over" : "bills-bar-fine"}>{leftOverCount > 0 ? ` · ${tn(leftOverCount, "bills.bar_over_one", "bills.bar_over_many")}` : ` · ${t("bills.bar_enough")}`}</span>}
       </p>
+      {savingCents > 0 && <p className="small muted bills-bar-saving">{t("bills.bar_saving", { sum: answerMoney(savingCents) })}</p>}
       <div className="bills-bar-tank">
         {known && missingCents > 0 && <span className="bills-bar-cut" aria-hidden="true" ref={css({ left: share(coveredCents, billsCents) })} />}
         {known && (

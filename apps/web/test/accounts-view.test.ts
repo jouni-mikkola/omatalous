@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { accountNumber, formatIban } from "../src/format.ts";
+import { accountNumber, accountNumberShort, formatIban } from "../src/format.ts";
 import { Accounts } from "../src/pages/settings/Accounts.tsx";
 import { BankConnections } from "../src/pages/settings/BankConnections.tsx";
 import { fetchedText } from "../src/pages/settings/connection-text.ts";
@@ -35,6 +35,14 @@ describe("accountNumber", () => {
     expect(accountNumber({ iban: "FI7412345600000801", cardMask: null })).toBe("FI74 1234 5600 0008 01");
     expect(accountNumber({ iban: null, cardMask: "•••• 1144" })).toBe("•••• 1144");
     expect(accountNumber({ iban: null })).toBe("");
+  });
+});
+
+describe("accountNumberShort", () => {
+  it("cuts an IBAN to its last four digits and leaves a card's mask whole", () => {
+    expect(accountNumberShort({ iban: "FI74 1234 5600 0008 01" })).toBe("•••• 0801");
+    expect(accountNumberShort({ iban: null, cardMask: "•••• 1144" })).toBe("•••• 1144");
+    expect(accountNumberShort({ iban: null })).toBe("");
   });
 });
 
@@ -100,9 +108,9 @@ describe("Pankkiyhteydet: the accounts a connection reads", () => {
       account({ id: "a3", connectionId: "c1", name: "Nordea Gold", bankName: "Nordea Gold", type: "credit_card", cardMask: "•••• 1144", lastSyncedAt: "2026-10-03T08:00:00Z" }),
     ];
     const out = text(renderToStaticMarkup(createElement(BankConnections, { meta: metaOf(accounts, [connection("c1"), connection("c2")]), pickerOpen: false, onChange: () => {}, onMessage: () => {} })));
-    expect(out).toContain("Käyttötili · FI21 1234 5600 0007 85");
+    expect(out).toContain("Käyttötili · •••• 0785");
     expect(out).toContain("Nordea Gold · •••• 1144");
-    expect(out).toContain("Pikasäästötili · FI74 1234 5600 0008 01");
+    expect(out).toContain("Pikasäästötili · •••• 0801");
     expect(out).toContain("3.10.2026");
     expect(out).toContain("Odottaa ensimmäistä hakua");
   });

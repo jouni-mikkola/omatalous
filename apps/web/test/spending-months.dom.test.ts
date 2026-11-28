@@ -50,7 +50,6 @@ const report = (typical: boolean): Report => {
     categoryMonths: typical ? 3 : 1,
     cardGap: true,
     last: 4,
-    changes: MONTHS.map(() => null),
     categories: [category("card_bill", "Luottokortin lasku", bills, typical ? 0 : null, typical ? 0 : null), category("groceries", "Ruokakauppa", groceries, typical ? 40000 : null, typical ? 0 : null)],
   };
 };

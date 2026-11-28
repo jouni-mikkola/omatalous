@@ -130,7 +130,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
   it("shows the next month alone when every bill of the running month is paid, and lists every row of it", () => {
     const cal = calendar([
       month("2026-10", [monthly("2026-10-03", "Vesiyhtiö", 2000, { state: "paid" })], { paidCents: 2000 }),
-      month("2026-11", [monthly("2026-11-12", "Vesiyhtiö", 2000), monthly("2026-11-15", "Kaasuyhtiö", 3000)], { monthlyBillsCount: 2, monthlyBillsCents: 5000 }),
+      month("2026-11", [monthly("2026-11-12", "Vesiyhtiö", 2000), monthly("2026-11-15", "Kaasuyhtiö", 3000)], { monthlyBillsCount: 2, monthlyBillsCents: 5000, wholeBillsCents: 5000 }),
       month("2026-12", [monthly("2026-12-12", "Vesiyhtiö", 2000)]),
     ]);
     const out = cardOf([], [], cal);
@@ -171,7 +171,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
     const out = cardOf([], [], cal);
     expect(out).toMatch(new RegExp(`bill-total-after[^>]*>${flat(money(-241000))}`));
     expect(out).toMatch(/bill-total-name[^>]*>Laskujen jälkeen/);
-    expect(out).not.toContain("Tulot");
+    expect(out).not.toMatch(/bill-total-name[^>]*>Tulot/);
     expect(out).not.toContain("Ei tiedossa");
   });
 
@@ -209,7 +209,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
   it("keeps the pays and what is left after the bills under a toggle, closed until pressed", () => {
     const cal = calendar([month("2026-10", [bill()], { knownCents: 1000, billsCents: 1000, incomeCents: 10000, afterCents: 9000 })]);
     const out = cardOf([], [], cal, null, false);
-    expect(out).toContain("Loput laskujen jälkeen");
+    expect(out).toContain("Tulot ja mitä laskujen jälkeen jää");
     expect(out).toMatch(/aria-expanded="false"/);
     expect(out).toMatch(/bill-total-name[^>]*>Maksamatta/);
     expect(out).not.toMatch(/bill-total-name[^>]*>Tulot/);

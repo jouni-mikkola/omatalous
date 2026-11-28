@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { money } from "../../format.ts";
 import { cellText, type Column, type Role } from "./columns.ts";
-import { barShare, deltaTone, type Meaning, sparkGeometry, spanGeometry } from "./cells.ts";
+import { barShare, deltaTone, type Meaning, sparkGeometry } from "./cells.ts";
 import type { SortDir } from "./sort.ts";
 import { MerchantAvatar } from "../MerchantAvatar.tsx";
 import "../../styles/table.css";
@@ -26,19 +26,6 @@ export function BarFigure({ value, max, color, tone, figureCh, children }: { val
     <span className="rt-barcell">
       <BarCell value={value} max={max} color={color} tone={tone} />
       {children !== undefined && children !== null && <span className="rt-barfigure" ref={figureCh ? css({ "--figure-ch": figureCh }) : undefined}>{children}</span>}
-    </span>
-  );
-}
-
-/**
- * A bar that starts at an offset: from `from` to `to` on the column's `axis` (`spanAxis`), the way a step of a waterfall
- * is drawn. `tone` is its meaning (a rise, a fall, a whole); the figure stands in its own cell and the bar is hidden from readers.
- */
-export function SpanCell({ from, to, axis, tone }: { from: number | null; to: number; axis: { lo: number; hi: number }; tone: "rise" | "fall" | "usual" | "whole" }) {
-  const g = spanGeometry(from, to, axis);
-  return (
-    <span className="rt-span" data-tone={tone} aria-hidden="true">
-      <span ref={css({ left: `${(g.left * 100).toFixed(2)}%`, width: `${(g.width * 100).toFixed(2)}%` })} />
     </span>
   );
 }

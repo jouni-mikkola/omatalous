@@ -93,7 +93,7 @@ export function breakingStep(walk: Pick<KnownLowPoint, "line" | "steps">, payday
 
 /** The payments a trial can move: the steps (by index) that pay out on a day before the payday, the breaking one among them. */
 export function movableSteps(walk: Pick<KnownLowPoint, "steps">, payday: IsoDate): number[] {
-  return walk.steps.flatMap((s, i) => (s.cents < 0 && s.date < payday ? [i] : []));
+  return walk.steps.flatMap((s, i) => (s.cents < 0 && s.date < payday && !s.cardDebt ? [i] : []));
 }
 
 /** `walk` with `change` made, on the walk that ends on `payday`. The same walk comes back for no change. */

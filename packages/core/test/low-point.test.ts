@@ -443,7 +443,7 @@ describe("lowPoint with a card", () => {
     const { point, runway, basis, walked } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
     if (!point.known || !runway.known || !walked.known) throw new Error("no figure");
     expect(basis.ahead.balance!.cardDebtCents).toBe(0);
-    expect(walked.cardDebtCents).toBe(0);
+    expect(walked.steps.some((s) => s.cardDebt)).toBe(false);
     expect(runway.freeCents).toBe(200_000 - RENT);
     expect(point.highCents).toBeLessThanOrEqual(runway.freeCents);
     // the debt is one step on the bill's day, in place of the bill's own row
@@ -567,7 +567,7 @@ describe("lowPoint's spending between the steps", () => {
     const { walked } = walk([...pays(), ...rents(), ...shopping("2026-03-01", 4000)], [bal(900_000)], 30);
     if (!walked.known) throw new Error("no figure");
     expect(walked.startCents).toBe(900_000);
-    expect(walked.cardDebtCents).toBe(0);
+    expect(walked.steps.some((s) => s.cardDebt)).toBe(false);
     expect(walked.spending).toEqual([
       { date: "2026-11-01", since: "2026-10-26", until: "2026-10-31", kind: "everyday", cents: -24_000, afterCents: 876_000 },
       { date: "2026-11-13", since: "2026-11-01", until: "2026-11-12", kind: "everyday", cents: -48_000, afterCents: 738_000 },
@@ -589,10 +589,15 @@ describe("lowPoint's spending between the steps", () => {
   });
 
   it("names the card's purchases that no bill holds as a row of their own, and the card debt of today", () => {
-    const rows = [...pays(), ...rents(), ...cardShopping(), ...statements()].filter((t) => t.bookingDate <= TODAY);
-    const { walked } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
+    // no bill of the card is known, so what it owes is the debt of today
+    const rows = [...pays(), ...rents(), ...cardShopping()].filter((t) => t.bookingDate <= TODAY);
+    const { walked, basis } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
     if (!walked.known) throw new Error("no figure");
     expect(walked.spending.length).toBeGreaterThan(0);
+    // the line starts from the accounts' balance alone: the card debt of today is a row of its own, none lost and none twice
+    expect(walked.startCents).toBe(basis.ahead.balance!.startCents);
+    expect(walked.cardDebtCents).toBeGreaterThan(0);
+    expect(walked.steps.filter((s) => s.cardDebt).reduce((sum, s) => sum - s.cents, 0)).toBe(walked.cardDebtCents);
     expectRowsAddUp(walked);
   });
 });
