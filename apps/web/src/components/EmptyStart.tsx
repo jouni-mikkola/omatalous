@@ -30,12 +30,12 @@ export function bankServiceReady(meta: Pick<Meta, "bank">): boolean {
  * service is the administrator's work and is a step only while it is undone: a household that already has the service
  * has nothing to tick there, and a member's list starts at the bank.
  */
-export function firstRunSteps(meta: Pick<Meta, "bank" | "connections" | "lastSync">, member = false): FirstRunStep[] {
+export function firstRunSteps(meta: Pick<Meta, "bank" | "connections" | "lastSync">, member = false, failed = false): FirstRunStep[] {
   const linked = bankLinked(meta);
   const fetched = meta.lastSync?.status === "ok" || meta.lastSync?.status === "partial";
   const steps: FirstRunStep[] = [
     { id: "connect", label: t("start.step_bank"), done: linked },
-    { id: "fetch", label: t("start.step_fetch"), done: linked && fetched },
+    { id: "fetch", label: t("start.step_fetch"), done: linked && fetched && !failed },
   ];
   return member || bankServiceReady(meta) ? steps : [{ id: "service", label: t("start.step_service"), done: false }, ...steps];
 }
@@ -73,7 +73,7 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
   const noApp = ownWay;
   // the administrator's bank connection waits for the set-up of the bank service: no connecting is offered before it
   const needsService = !!meta && !member && !bankServiceReady(meta) && !linked;
-  const steps = meta && !ownWay ? firstRunSteps(meta, member) : [];
+  const steps = meta && !ownWay ? firstRunSteps(meta, member, failed) : [];
   const next = steps.findIndex((st) => !st.done);
   return (
     <Empty

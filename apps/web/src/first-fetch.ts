@@ -15,12 +15,14 @@ export function waitsForFirstFetch(connections: readonly Pick<Connection, "id" |
 }
 
 /**
- * True when the last fetch has ended with an error and an active consent still has no account: nothing is on its way, so
- * the pages show the reason and stop looking again.
+ * True when the last fetch has ended with an error, started after an active consent was made, and none of that consent's
+ * accounts (there may be none) has ever been fetched: nothing is on its way, so the pages show the reason and stop looking
+ * again. A consent whose accounts have data is not the one that failed, whatever else made a run partial.
  */
-export function firstFetchFailed(connections: readonly Pick<Connection, "id" | "state">[], accounts: readonly Pick<Account, "connectionId">[], lastSync: Pick<SyncRun, "status" | "finishedAt"> | null | undefined): boolean {
+export function firstFetchFailed(connections: readonly Pick<Connection, "id" | "state" | "createdAt">[], accounts: readonly Pick<Account, "connectionId" | "lastSyncedAt">[], lastSync: Pick<SyncRun, "status" | "startedAt" | "finishedAt"> | null | undefined): boolean {
   if (!lastSync?.finishedAt || (lastSync.status !== "failed" && lastSync.status !== "partial")) return false;
-  return connections.some((c) => c.state === "active" && !accounts.some((a) => a.connectionId === c.id));
+  const started = Date.parse(lastSync.startedAt);
+  return connections.some((c) => c.state === "active" && started >= Date.parse(c.createdAt) && accounts.every((a) => a.connectionId !== c.id || !a.lastSyncedAt));
 }
 
 /**

@@ -32,7 +32,8 @@ export function FirstFetch({ meta, onReload }: { meta: FetchMeta; onReload?: () 
   useLookAgain(waiting && onReload !== undefined, () => onReload?.());
   if (failed) {
     return (
-      <Card className="first-fetch" title={t("start.fetch_failed")} role="alert">
+      <Card className="first-fetch" title={t("start.fetch_failed_title")}>
+        <p>{t("start.fetch_failed")}</p>
         {meta.lastSync?.message && <Notice tone="error">{meta.lastSync.message}</Notice>}
         <Button variant="primary" onClick={() => { window.location.hash = settingsHash("banks"); }}>
           {t("start.fetch_failed_open")}

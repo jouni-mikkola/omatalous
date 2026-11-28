@@ -2,35 +2,42 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FirstFetch, fetchLines } from "../src/components/home/FirstFetch.tsx";
-import { EmptyStart } from "../src/components/EmptyStart.tsx";
+import { EmptyStart, firstRunSteps } from "../src/components/EmptyStart.tsx";
 import { firstFetchFailed, rowsSoFar } from "../src/first-fetch.ts";
 import type { Account, Connection, SyncRun } from "../src/types.ts";
 
-const conn = (id: string, institution = "Nordea", state: Connection["state"] = "active") => ({ id, institution, state }) as Connection;
+const conn = (id: string, institution = "Nordea", state: Connection["state"] = "active") => ({ id, institution, state, createdAt: "2026-10-08T09:00:00.000Z" }) as Connection;
 const acc = (connectionId: string, lastSyncedAt: string | null = null) => ({ connectionId, lastSyncedAt, problem: null }) as unknown as Account;
 
 describe("a first fetch that fails", () => {
-  const ended = (status: SyncRun["status"]) => ({ status, finishedAt: "2026-10-08T09:30:00.000Z", fetched: 0, message: "Pankkisovellus ei kelpaa." }) as SyncRun;
-  it("is a failure only when the run ended badly and an active consent has no account", () => {
+  const ended = (status: SyncRun["status"], startedAt = "2026-10-08T09:10:00.000Z") => ({ status, startedAt, finishedAt: "2026-10-08T09:30:00.000Z", fetched: 0, message: "Pankkisovellus ei kelpaa." }) as SyncRun;
+  it("is a failure only when the run ended badly after the consent and none of its accounts was ever fetched", () => {
+    expect(firstFetchFailed([conn("a")], [acc("a")], ended("failed"))).toBe(true);
+    expect(firstFetchFailed([conn("a")], [acc("a")], ended("partial"))).toBe(true);
     expect(firstFetchFailed([conn("a")], [], ended("failed"))).toBe(true);
-    expect(firstFetchFailed([conn("a")], [], ended("partial"))).toBe(true);
-    expect(firstFetchFailed([conn("a")], [], ended("ok"))).toBe(false);
-    expect(firstFetchFailed([conn("a")], [], { status: "failed", finishedAt: null })).toBe(false);
-    expect(firstFetchFailed([conn("a")], [acc("a")], ended("failed"))).toBe(false);
-    expect(firstFetchFailed([conn("a", "Nordea", "lapsed")], [], ended("failed"))).toBe(false);
-    expect(firstFetchFailed([conn("a")], [], null)).toBe(false);
+    expect(firstFetchFailed([conn("a")], [acc("a")], ended("ok"))).toBe(false);
+    expect(firstFetchFailed([conn("a")], [acc("a")], { status: "failed", startedAt: "2026-10-08T09:10:00.000Z", finishedAt: null })).toBe(false);
+    expect(firstFetchFailed([conn("a")], [acc("a", "2026-10-08T09:20:00.000Z")], ended("failed"))).toBe(false);
+    expect(firstFetchFailed([conn("a", "Nordea", "lapsed")], [acc("a")], ended("failed"))).toBe(false);
+    expect(firstFetchFailed([conn("a")], [acc("a")], null)).toBe(false);
+    // a run that started before the consent is not its run
+    expect(firstFetchFailed([conn("a")], [acc("a")], ended("failed", "2026-10-08T08:00:00.000Z"))).toBe(false);
+    // a partial run caused by a bank whose data is in does not fail the other bank's consent that has data too
+    expect(firstFetchFailed([conn("a"), conn("b")], [acc("a", "2026-10-08T09:20:00.000Z"), acc("b", "2026-10-08T09:20:00.000Z")], ended("partial"))).toBe(false);
   });
 
   it("shows the message and the way to Pankit ja tilit instead of the waiting text", () => {
-    const meta = { connections: [conn("a")], accounts: [], lastSync: ended("failed") };
+    const meta = { connections: [conn("a")], accounts: [acc("a")], lastSync: ended("failed") };
     const card = renderToStaticMarkup(createElement(FirstFetch, { meta }));
     expect(card).toContain("Pankkisovellus ei kelpaa.");
+    expect(card.match(/role="alert"/g)).toHaveLength(1);
     expect(card).toContain("Avaa Pankit ja tilit");
     expect(card).not.toContain("haemme tilejä");
     const empty = renderToStaticMarkup(createElement(EmptyStart, { onDemo: async () => {}, meta: { ...meta, bank: { source: "app" }, householdHasAccounts: false } as never }));
     expect(empty).toContain("Pankkisovellus ei kelpaa.");
     expect(empty).toContain("Avaa Pankit ja tilit");
     expect(empty).not.toContain("Haemme tapahtumia");
+    expect(firstRunSteps({ ...meta, bank: { source: "app" } } as never, true, true).find((s) => s.id === "fetch")?.done).toBe(false);
   });
 });
 
