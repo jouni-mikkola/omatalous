@@ -25,7 +25,7 @@ export function paydayOf(data: Data): string | null {
 
 /** The verdict of the card for a sum left on the payday: enough, or the sum that is missing. */
 function verdictText(leftCents: number, date: string): string {
-  return leftCents < 0 ? t("home.verdict_short", { sum: -leftCents < 50 ? rowMoney(-leftCents) : answerMoney(-leftCents) }) : t("home.verdict_enough", { date });
+  return leftCents < 0 ? t("home.verdict_short", { sum: -leftCents < 50 ? rowMoney(-leftCents) : answerMoney(-leftCents), date }) : t("home.verdict_enough", { date });
 }
 
 /** Why there is no sum left to the payday, in a line's words. */
@@ -57,12 +57,9 @@ function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; low
       </h2>
       <div data-tile="left" className="home-left-figure">
         {trial ? (
-          <>
-            {figure}
-            <span className="home-row-note">{t("home.tile_runway", { date })}</span>
-          </>
+          figure
         ) : (
-          <FigurePanel label={t("home.tile_runway", { date })} figure={figure}>
+          <FigurePanel label={verdictText(leftCents, date)} figure={figure}>
             <RunwayParts runway={runway} date={date} />
           </FigurePanel>
         )}
@@ -92,7 +89,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
             {parts.bills.count > 0 && (
               <>
                 {" "}
-                <span className="home-row-note">{t("home.row_count", { count: plural(parts.bills.count, t("bills.u_bill"), t("bills.u_bills")) })}</span>
+                <span className="home-row-note">{plural(parts.bills.count, t("bills.u_bill"), t("bills.u_bills"))}</span>
               </>
             )}
           </dt>
@@ -101,7 +98,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
         {parts.cardBills.count > 0 && (
           <div data-row="cards">
             <dt>
-              {t("home.row_cards")} <span className="home-row-note">{t("home.row_count", { count: plural(parts.cardBills.count, t("bills.u_bill"), t("bills.u_bills")) })}</span>
+              {t("home.row_cards")} <span className="home-row-note">{plural(parts.cardBills.count, t("bills.u_bill"), t("bills.u_bills"))}</span>
             </dt>
             <dd className="num">{rowMoney(parts.cardBills.cents)}</dd>
           </div>
@@ -114,10 +111,6 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
           </dt>
           <dd className="num">{rowMoney(parts.spending.cents)}</dd>
         </div>
-        <div data-row="left">
-          <dt>{t("home.tile_runway", { date })}</dt>
-          <dd className="num">{Math.abs(runway.leftCents) < 50 ? rowMoney(runway.leftCents) : answerMoney(runway.leftCents)}</dd>
-        </div>
       </dl>
       {parts.laterCards.count > 0 && <p className="home-later-cards">{t("home.later_cards", { sum: answerMoney(parts.laterCards.cents), date })}</p>}
     </>
@@ -125,7 +118,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
 }
 
 /**
- * Nyt: what is left on the payday (`home.runway.leftOnPayday`, Jää palkkapäivänä), the one figure of the page that is a payday
+ * Nyt: what is left on the payday (`home.runway.leftOnPayday`, named by the verdict), the one figure of the page that is a payday
  * period and not the month: the answer card (AnswerCard). While the everyday spending cannot be expected (under three complete
  * months, a card's purchases missing) the figure is `nyt.left` (Käytettävissä palkkapäivään), the money after the payments
  * alone, with its sum a day; it leads to Laskut, whose list holds the bills it takes off. Under either stands the lowest balance of

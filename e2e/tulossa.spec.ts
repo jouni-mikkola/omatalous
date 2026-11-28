@@ -152,7 +152,7 @@ test("a missing bill added by hand on Tulossa is a row of the list and is in the
 
   try {
     await page.goto("/#/bills");
-    await page.locator("#tulossa").getByRole("button", { name: "Lisää lasku" }).click();
+    await page.getByRole("button", { name: "Lisää lasku" }).click();
     const form = page.getByRole("dialog", { name: "Lisää lasku" });
     await form.getByLabel("Nimi").fill(NAME);
     await form.getByLabel("Summa").fill("43,21");
