@@ -71,6 +71,15 @@ const MCC_RANGES: ReadonlyArray<readonly [number, number, string]> = [
   [9211, 9399, "taxes"],
 ];
 
+const GENERIC_MCC = new Set([5999]);
+const MONEY_MOVING = new Set(["cash", "investments", "savings", "pension", "p2p", "transfer"]);
+
+/** True when a card's merchant code names a trade of spending. The name words of money moving (a fund, cash) yield to it; a generic code (5999) does not. */
+export function codeNamesSpending(mcc: string | null): boolean {
+  const category = categoryForMcc(mcc);
+  return !!category && !MONEY_MOVING.has(category) && !GENERIC_MCC.has(Number(mcc));
+}
+
 export function categoryForMcc(mcc: string | null): string | null {
   const code = mcc && /^\d+$/.test(mcc) ? Number.parseInt(mcc, 10) : Number.NaN;
   if (!Number.isFinite(code)) return null;

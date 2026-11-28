@@ -1,6 +1,6 @@
 import { getCategory } from "./categories.ts";
 import { bankRowRules } from "./categorize-bank-rows.ts";
-import { categoryForMcc } from "./categorize-mcc.ts";
+import { categoryForMcc, codeNamesSpending } from "./categorize-mcc.ts";
 import { type Holders, holdersOf, namesTradeStem, noCard, peopleRules } from "./categorize-people.ts";
 import { categoryForIndustry, type RegisterAnswer } from "./industry.ts";
 import { fieldText } from "./categorize-text.ts";
@@ -49,6 +49,8 @@ interface BuiltinRule {
   /** A further condition on the folded text or the row, e.g. who was paid. */
   when?: (text: string, input: CategorizeInput) => boolean;
 }
+
+const noSpendingCode = (_text: string, input: CategorizeInput): boolean => !codeNamesSpending(input.mcc);
 
 /** Whole-word alternation: the one word boundary of the bank dialect (wording.ts). */
 const w = words;
@@ -122,18 +124,21 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
   { category: "loans", direction: "out", re: w(INSTALMENT_SERVICE_WORDS), when: (text) => isInstalmentPlanText(text) },
 
   // ── savings & investments (both directions: money back from them reduces savings) ──
-  { category: "pension", re: w(String.raw`ELAKEVAKUUTUS|ELAKESAASTO[A-Z]*|PS-TILI|PITKAAIKAISSAASTO[A-Z]*|VAPAAEHTOINEN ELAKE`) },
+  // for pension, investments, savings and cash words, a card's merchant code that names spending vetoes the name (TITAN SPORTS BAR, OTTO GMBH)
+  { category: "pension", re: w(String.raw`ELAKEVAKUUTUS|ELAKESAASTO[A-Z]*|PS-TILI|PITKAAIKAISSAASTO[A-Z]*|VAPAAEHTOINEN ELAKE`), when: noSpendingCode },
   {
     category: "investments",
     re: w(
       String.raw`NORDNET|AVANZA|RAHASTO[A-Z]*|NORDEA RAHASTO[A-Z]*|SAASTOSOPIMUS|KUUKAUSISAASTO[A-Z]*|OSAKESAASTOTILI|OST|ARVOPAPERI[A-Z]*|SIJOITUS[A-Z]*|SELIGSON|EVLI|EQ|SAXO|DEGIRO|INTERACTIVE BROKERS|LYNX|TRADE REPUBLIC|LIGHTYEAR|MONTHIO|TITAN|${PEER_LENDING_WORDS}|COINBASE|BITSTAMP|KRAKEN|BINANCE|NORTHCRYPTO|COINMOTION|TAVEX|SIJOITUSKULTA|KULTAHARKKO|HOPEAHARKKO|JALOMETALLI[A-Z]*|GOLD BULLION`,
     ),
+    when: noSpendingCode,
   },
   {
     category: "savings",
     re: w(
       String.raw`SAASTOTILI[A-Z]*|SAASTO|SAASTOON|TAVOITESAASTO[A-Z]*|MAARAAIKAISTALLETUS|MAARAAIKAISTILI|SAASTOTALLETUS|KASVUTILI|SAVINGS|OMA SIIRTO|OMAN TILIN|OMALLE TILILLE|OMALTA TILILTA|SIIRTO OMALLE|OWN TRANSFER|TRANSFER BETWEEN OWN`,
     ),
+    when: noSpendingCode,
   },
 
   // ── fees, cash, public payments ──
@@ -145,7 +150,7 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
       String.raw`PALVELUMAKSU|PALVELUPAKETTI|PAIVITTAISPALVELU[A-Z]*|KUUKAUSIMAKSU NORDEA|TILINHOITOMAKSU|KORTTIMAKSU|KORTIN VUOSIMAKSU|KORTTIVUOSIMAKSU|PANKKIMAKSU|SERVICE FEE|VALUUTANVAIHTO[A-Z]*|VALUUTTAMUUNNOS[A-Z]*|ULKOMAANMAKSU|NOSTOMAKSU|MUISTUTUSMAKSU|${SWEDISH_BANK_FEE_WORDS}`,
     ),
   },
-  { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|OTTO|ATM|AUTOMAATTI|CASH WITHDRAWAL`) },
+  { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|OTTO|ATM|AUTOMAATTI|CASH WITHDRAWAL`), when: noSpendingCode },
   {
     category: "taxes",
     direction: "out",
