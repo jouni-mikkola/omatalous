@@ -108,7 +108,7 @@ export function financeRoutes(s: Services) {
       renewal: await renewalOf(s, user.id, views, new Set(banks.map((b) => b.id))),
       lastSync: runs[0] ?? null,
       // how old the bank figures are, by the oldest connected account (core bank-freshness.ts); null with no fetched account
-      freshness: await freshnessOf(s, accountViews, sharedAccounts, connections),
+      freshness: await freshnessOf(s, user.id, accountViews, sharedAccounts, connections),
       // the version of the data the viewer sees (the analysis cache's key): the web app drops its cached answers when it moves
       dataVersion: await s.settings.dataVersionOf([user.id, ...sharedAccounts.map((a) => a.userId)]),
       bank: {

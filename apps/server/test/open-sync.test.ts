@@ -450,6 +450,9 @@ describe("inside what the bank allows", () => {
     expect((await eero.call("GET", "/api/meta")).body.freshness).toBeNull();
     await admin.call("PUT", `/api/accounts/${accounts[0]!.id}/shares/${eero.id}`);
     expect((await eero.call("GET", "/api/meta")).body.freshness).toMatchObject({ state: "late", oldest: { id: accounts[0]!.id, shared: true } });
+    // a bank the user removed on purpose is no longer judged
+    await s.db.run("UPDATE connections SET status = 'revoked' WHERE user_id = ?", [adminId]);
+    expect((await admin.call("GET", "/api/meta")).body.freshness).toBeNull();
   });
 
   it("counts a bare HTTP 429 as the rate limit, and other errors not", () => {

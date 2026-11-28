@@ -35,7 +35,7 @@ export interface FreshnessAccount {
   lastSyncedAt: string;
   /** Another member's account, shared with the viewer. */
   shared: boolean;
-  /** The consent no longer lets the app fetch (lapsed, broken or removed). */
+  /** The consent no longer lets the app fetch (lapsed, broken, or removed and replaced by a newer consent that left the account behind). An account on a consent the user removed is not given. */
   consentEnded: boolean;
   /** Days to the end of a consent still active, else null. */
   daysLeft: number | null;

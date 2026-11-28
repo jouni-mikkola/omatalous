@@ -129,11 +129,20 @@ export class HouseholdRepo {
     return rows.map((r) => ({ ...toAccount(r), ownerName: String(r.owner_name) }));
   }
 
-  /** The consents of shared accounts, by id: the freshness of a shared account reads whether its consent still stands. */
-  async connectionsOf(ids: readonly string[]): Promise<Connection[]> {
+  /**
+   * The consents, by id, of accounts shared with the viewer: the freshness of a shared account reads whether its consent
+   * still stands. A connection none of whose accounts is shared with the viewer is not returned.
+   */
+  async connectionsOf(viewerId: string, ids: readonly string[]): Promise<Connection[]> {
     if (!ids.length) return [];
     const marks = ids.map(() => "?").join(",");
-    return (await this.db.all<Row>(`SELECT * FROM connections WHERE id IN (${marks})`, [...ids])).map(toConnection);
+    const rows = await this.db.all<Row>(
+      `SELECT DISTINCT c.id, c.user_id, c.provider, c.institution, c.country, c.status, c.valid_until, c.created_at, c.last_synced_at
+       FROM connections c JOIN accounts a ON a.connection_id = c.id JOIN account_shares s ON s.account_id = a.id
+       WHERE s.user_id = ? AND c.id IN (${marks})`,
+      [viewerId, ...ids],
+    );
+    return rows.map(toConnection);
   }
 
   async transactionsOfAccounts(accountIds: readonly string[]): Promise<StoredTransaction[]> {
