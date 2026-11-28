@@ -138,7 +138,9 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .rt-wrap[data-block] .rt.tx-table tr.rt-group:has(.rt-sub ~ .rt-sub) { grid-template-columns: minmax(0, 1fr); }
 .rt-wrap[data-block] .rt.tx-table tr.rt-group:has(.rt-sub ~ .rt-sub) > td:not([data-label]) { grid-column: 1; grid-row: 2; text-align: left; white-space: normal; }
 .rt-wrap[data-block] .rt.tx-table tr.rt-group:has(.rt-sub ~ .rt-sub) > td:not([data-label]) .rt-sub:first-child { margin-left: 0; }
-.tx-who { display: flex; align-items: center; gap: var(--sp-8); min-width: 0; }
+.tx-who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* the category's word under the payee: the colour edge is not the only way to read it */
+.tx-category { display: flex; align-items: center; gap: var(--sp-4); max-width: 100%; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .tx-line { display: flex; flex: 0 1 auto; align-items: center; gap: var(--sp-8); min-width: 0; min-height: 24px; }
 .tx-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* a block is one line: the payee and the amount */

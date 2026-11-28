@@ -82,7 +82,7 @@ export const FI_TABLES = {
   "row.booked": "Kirjauspäivä",
   "row.value_date": "Arvopäivä",
   "row.status": "Tila",
-  "row.pending_fact": "Ei vielä kirjattu",
+  "row.pending_fact": "Varaus",
   // Shared
   "period.m3": "3 kk",
   "period.m6": "6 kk",

@@ -130,11 +130,11 @@ function Part({ t }: { t: ListedRow }) {
 /** The payee's name as the reader sees it: a row with no payee is stored under one fixed word, shown in the reader's language. */
 const nameOf = (t: Pick<ListedRow, "merchant">): string => (t.merchant === UNKNOWN_MERCHANT ? msg("tx.unknown_merchant") : t.merchant);
 
-/** The category's name for readers of a closed row, whose colour edge says it to the eye alone; the opened row shows it as a chip. */
+/** The category's name under the payee on a closed row, so the colour edge is not the only way to read it; the opened row shows it as a chip. */
 function CategoryWords({ t, categories, pending }: { t: ListedRow } & Pick<RowProps, "categories" | "pending">) {
   const shown = pending ?? t.category;
   return (
-    <span className="tx-category sr-only">
+    <span className="tx-category">
       <span className="tx-chip-label">{categories.find((c) => c.id === shown)?.label ?? shown}</span>
       {t.categorySource === "user" && <span className="tx-chip-manual">{msg("tx.manual")}</span>}
     </span>
@@ -219,7 +219,7 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
         )}
       </div>
       <ExtensionRowParts row={t} />
-      <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />
+      <MerchantDrill merchant={t.merchant} scope={scope} />
     </div>
   );
 }
@@ -236,8 +236,8 @@ function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "savedCen
   const saved = sum.savedCents ?? 0;
   return (
     <>
-      {sum.outCents !== 0 && <span className="rt-sub">{sum.outCents < 0 ? "+" : ""}{money(-sum.outCents)}</span>}
-      {sum.inCents !== 0 && <span className="rt-sub rt-sub-in">{sum.inCents > 0 ? "+" : ""}{money(sum.inCents)}</span>}
+      {sum.outCents !== 0 && <span className="rt-sub">{`${msg("tx.spending")} ${sum.outCents < 0 ? "+" : ""}${money(-sum.outCents)}`}</span>}
+      {sum.inCents !== 0 && <span className="rt-sub rt-sub-in">{`${msg("tx.income")} ${sum.inCents > 0 ? "+" : ""}${money(sum.inCents)}`}</span>}
       {saved !== 0 && <span className="rt-sub">{msg(saved > 0 ? "tx.saved" : "tx.savings_drawn")} {money(Math.abs(saved))}</span>}
     </>
   );

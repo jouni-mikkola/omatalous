@@ -148,6 +148,9 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const pageNo = whole ? 1 : pageOf(params);
   const pageHref = (n: number) => hashOf({ page: "transactions", params: withParams(params, { page: n > 1 ? String(n) : undefined }) });
   const filterKey = `${scope}?${params.toString()}`;
+  // a whole list stops at MAX_LIST_ROWS rows; "Näytä lisää" asks for as many again, for this filter only
+  const [moreRows, setMoreRows] = useState<{ key: string; cap: number } | null>(null);
+  const rowCap = moreRows?.key === filterKey ? moreRows.cap : MAX_LIST_ROWS;
   const phone = usePhone();
   const [remember, setRemember] = useState(true);
   const rememberRef = useRef(remember);
@@ -169,10 +172,10 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const answered = useRef<{ data: ListAnswer | null; page: number }>({ data: null, page: pageNo });
   if (answered.current.data !== data) answered.current = { data, page: pageNo };
   const shownPageNo = answered.current.page;
-  /** The pages of the filter from the row `from` on, each asked for by itself, up to MAX_LIST_ROWS rows in all. */
-  const pagesFrom = (from: number, total: number): Promise<ListAnswer[]> => {
+  /** The pages of the filter from the row `from` on, each asked for by itself, up to `rowCap` rows in all. */
+  const pagesFrom = (from: number, total: number, cap = rowCap): Promise<ListAnswer[]> => {
     const offsets: number[] = [];
-    for (let offset = from; offset < Math.min(total, MAX_LIST_ROWS); offset += PAGE_ROWS) offsets.push(offset);
+    for (let offset = from; offset < Math.min(total, cap); offset += PAGE_ROWS) offsets.push(offset);
     return Promise.all(offsets.map((offset) => api<ListAnswer>(listPath(offset))));
   };
   /** Rows of several answers; a row that came between two questions can be on two pages. */
@@ -183,14 +186,14 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   /** Every row of the filter, for the file of a paged list. */
   const allRows = async (): Promise<ListedRow[] | null> => {
     try {
-      return joined((await pagesFrom(0, data?.total ?? 0)).map((a) => a.items));
+      return joined((await pagesFrom(0, data?.total ?? 0, MAX_LIST_ROWS)).map((a) => a.items));
     } catch (err) {
       setSaveError((err as Error).message);
       return null;
     }
   };
   // the pages after the first of a whole list, fetched page by page once the first says how many rows there are
-  const restKey = whole ? listPath(0) : null;
+  const restKey = whole ? `${listPath(0)}#${rowCap}` : null;
   const [rest, setRest] = useState<{ key: string; items: ListedRow[]; daySums: DaySum[] } | null>(null);
   const [restError, setRestError] = useState<string | null>(null);
   useEffect(() => {
@@ -463,7 +466,10 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
           </div>
           {data && ready && whole && data.total > items.length && (
             <p className="small muted tx-cut">
-              {t("tx.cut", { shown: count(items.length), total: count(data.total) })}
+              {count(items.length)} / {count(data.total)}{" "}
+              <Button variant="link" onClick={() => setMoreRows({ key: filterKey, cap: rowCap + MAX_LIST_ROWS })}>
+                {t("tx.more")}
+              </Button>
             </p>
           )}
           {data && !whole && data.items.length > 0 && lastPage !== null && lastPage > 1 && (
