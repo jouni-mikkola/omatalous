@@ -52,7 +52,7 @@ export interface Account {
   balanceAt: string | null;
   lastSyncedAt: string | null;
   /** What the last fetch of the user's own account ran into; a shared account has none. */
-  problem?: { kind: "not_linked" | "failed"; message: string } | null;
+  problem?: { kind: "not_linked" | "action_required" | "failed"; message: string } | null;
   /** The rows of the last fetch of the user's own account that are not among the stored ones, by reason (unreadable, or the same payment stored from another source); null when every row was stored. */
   refused?: Partial<Record<"status" | "amount" | "date" | "twin", number>> | null;
   /** Who uses the account. /api/meta always tells it; a page reads a missing one as nothing to say. */

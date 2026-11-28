@@ -54,8 +54,17 @@ export type SyncProblem =
   | { kind: "consent_expired" }
   /** The source does not let the app read this one account. The message says who fixes it and where. */
   | { kind: "not_linked"; message: string }
+  /** The bank asks the person to act at the bank (confirm, sign in). Waiting or retrying does not help; the consent is still valid. */
+  | { kind: "action_required"; message: string }
   /** The source answered with an error. The message is short and safe to show. */
-  | { kind: "upstream"; message: string; /** The source says the app has fetched as often as it allows (bank-limit.ts). */ rateLimited?: boolean };
+  | {
+      kind: "upstream";
+      message: string;
+      /** The source says the app has fetched as often as it allows (bank-limit.ts). */
+      rateLimited?: boolean;
+      /** A fault on the bank's side that may pass, so a scheduled run tries again (services/catch-up.ts). */
+      transient?: boolean;
+    };
 
 /**
  * What the bank says the account is, as sent and trimmed (migration 0023). `bankTypeCode` is "" when the bank sent no

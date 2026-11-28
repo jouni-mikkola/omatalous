@@ -122,6 +122,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "sync.failed": "The transactions could not be fetched from the bank.",
   "sync.late": "The bank figures are old: the data of {name} was last fetched {stamp}.",
   "sync.action": "The data of account {name} is {age} old.",
+  "sync.action_bank": "The bank asks you to sign in at the bank and confirm access to account {name}. Choose Settings > Banks and accounts > Reconnect.",
   "sync.stale": "The bank figures are old.",
   "sync.age_under_hour": "under an hour",
   "sync.age_hour": "1 hour",
