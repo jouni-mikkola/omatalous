@@ -39,7 +39,8 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     ? t("rpt.mf_hero_month", { month: monthLongIn(month.month).replace(/^./, (c) => c.toUpperCase()), credit: answerMoney(month.creditCents) })
     : t("rpt.mf_hero", { span: dateRange(shown.from, shown.to), months: plural(r.monthCount, t("rpt.mf_ended_month"), t("rpt.mf_ended_months")), credit: answerMoney(shown.creditCents), perMonth: answerMoney(r.creditPerMonthCents) });
   // the cover is added only when the credit drawn paid for less than it came to
-  const hero = shown.creditCoverCents < shown.creditCents ? `${heroBase} ${t("rpt.mf_hero_cover", { cover: answerMoney(shown.creditCoverCents) })}` : heroBase;
+  const coverText = shown.creditCoverCents === 0 ? t("rpt.mf_hero_cover_none") : t("rpt.mf_hero_cover", { cover: answerMoney(shown.creditCoverCents) });
+  const hero = shown.creditCoverCents < shown.creditCents ? `${heroBase} ${coverText}` : heroBase;
   const href = (band: Band) => {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
