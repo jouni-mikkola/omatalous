@@ -202,7 +202,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_unsplit": "Velanhoito, erittelemättä",
   "rpt.mf_saved": "Säästöön siirretty",
   "rpt.mf_repaid": "Luottoa maksettu takaisin",
-  "rpt.mf_hero": "Jaksolla {span} ({months} täyttä kuukautta) menoja katettiin luotolla {credit}. Se on {perMonth} kuussa.",
+  "rpt.mf_hero": "Jaksolla {span} ({months} valmista kuukautta) menoja katettiin luotolla {credit}. Se on {perMonth} kuussa.",
   "rpt.mf_hero_month": "{month} menoja katettiin luotolla {credit}.",
   "rpt.mf_months": "Kuukausi",
   "rpt.sec_loans": "Lainat",
