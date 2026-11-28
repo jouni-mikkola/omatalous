@@ -40,9 +40,22 @@ export function withViewTransition(update: () => void, mark?: { from?: Element |
   });
 }
 
-/** Names an element while a transition the router runs for it is under way (the router gives no hook for its end). */
+const named = new Set<Element>();
+
+/** Names an element while a transition the router runs for it is under way; `clearMoving` (the router's onResolved) takes the name off. */
 export function nameWhileMoving(el: Element | null | undefined): void {
   if (!el || !transitionsOn()) return;
+  clearMoving();
   name(el, true);
-  setTimeout(() => name(el, false), motion.open * 2);
+  named.add(el);
+}
+
+/** Takes the name off what `nameWhileMoving` named, once the running transition has finished (at once when none runs). */
+export function clearMoving(): void {
+  const active = (document as unknown as { activeViewTransition?: { finished: Promise<unknown> } }).activeViewTransition;
+  const els = [...named];
+  named.clear();
+  const off = () => els.forEach((el) => name(el, false));
+  if (active) void active.finished.finally(off);
+  else off();
 }

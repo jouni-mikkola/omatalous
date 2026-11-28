@@ -22,7 +22,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
   useEffect(() => {
     if (!open) return;
     const down = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      if (!wrap.current?.contains(e.target as Node)) move(false);
     };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -44,7 +44,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
       className="fig-panel"
       onBlur={(e) => {
         // a null target is the window losing focus or a press on something that takes none, which the pointer handler covers
-        if (open && e.relatedTarget instanceof Node && !wrap.current?.contains(e.relatedTarget)) setOpen(false);
+        if (open && e.relatedTarget instanceof Node && !wrap.current?.contains(e.relatedTarget)) move(false);
       }}
     >
       <button ref={button} type="button" className="fig-open" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => move(!open)}>
