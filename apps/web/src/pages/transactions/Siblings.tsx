@@ -36,10 +36,16 @@ export function SiblingsLine({ siblings, categoryId, onApplied, onError }: { sib
   if (siblings.applied) return <> {t("tx.siblings_done", { names })}</>;
   const apply = async () => {
     setBusy(true);
+    const done: Siblings["items"] = [];
     try {
-      for (const { merchant } of siblings.items) await api("/api/merchants/category", { method: "PUT", body: { merchant, category: categoryId } });
+      for (const item of siblings.items) {
+        await api("/api/merchants/category", { method: "PUT", body: { merchant: item.merchant, category: categoryId } });
+        done.push(item);
+      }
       onApplied({ ...siblings, applied: true });
     } catch (err) {
+      // The rules already made stay, so the notice names them and its undo removes them.
+      if (done.length) onApplied({ ...siblings, items: done, applied: true });
       onError((err as Error).message);
       setBusy(false);
     }
