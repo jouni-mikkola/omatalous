@@ -7,13 +7,53 @@ start, after a copy is taken.
 
 - The app shows how old the bank data is, and a failed bank fetch names its cause.
 - A missed bank fetch is made up, and a failed one is tried again.
-- A corrected merchant category is offered to the other rows of that merchant.
+- A corrected merchant category is offered to other merchants whose name starts with the same word.
 - Review has an En tiedä answer that skips the question.
+
+Money and reports
+
+- Yhteenveto starts the line to payday from the account balance, with card bills as rows.
+- Yhteenveto shows regular saving as its own part of Jää palkkapäivänä.
+- Yhteenveto lets you try a bill on a later day or a daily spending level, behind Kokeile.
+- Yhteenveto shows past pay periods behind the balance line, with the count that held out.
+- Varat ja velat has a slider for paying more on the debts each month.
+- Varat ja velat lets you pick two days on the balance line and shows the change between them.
+- Varat ja velat shows known debts as one figure; the total is unknown while a balance is missing.
+- Laskut shows one month at a time, picked on the month picture, and lists each contract's cost.
+- Laskut shows saving apart from the bills; trailing empty months share one line.
+- Raportit lets you pick a month of the money flow.
+- Raportit drops the month waterfall and shows the money flow only when credit or savings moved.
+- The net figure and the yearly change open the parts they add up.
+- The money flow sentence names the credit drawn, and the cover only when it is less.
+- Tapahtumat hides own transfers until Näytä siirrot is chosen.
+- An opened row in Tapahtumat says why it has its category.
+- Payments to the lender of a saved loan count as loans.
+- A card's merchant code overrules name words that suggest money moving.
+- A large Apple charge and a Huuto.net purchase are read as shopping.
+- A person written in either name order is asked about once; one small payment is not asked.
+- Small questions are left out of the Review count, and a price rise is asked about the price.
+
+Fetching and importing
+
+- A failed first fetch shows as a failure with the sync's message.
+- Pages that wait for the first fetch show the row count and a note that it runs in the background.
+- The sync hours form states the bank's daily fetch limit.
+- A bank CSV file with title lines above the header or two-digit years is read; a bad file names its cause.
+- A statement file shows the lines it could not read.
+- A bank file is saved with a default account name.
 
 Look
 
 - The tab Tiedot of Asetukset is Vienti ja tuonti; the tax year rows are back in Raportit.
 - Page changes, opening rows and figure panels fade in, except under reduced motion.
+- Asetukset has fewer repeated lines, and a panel shows who sees which account.
+- The setup guide opens one step at a time.
+- Tapahtumat shows a category word on each row and labels the day sums.
+- Laskut and Yhteenveto have fewer cards, notes and repeated labels.
+- The balance chart of Yhteenveto starts under the lowest balance.
+- Raw bank names are cleaned for display, such as ASCII-spelled towns and shop domains.
+- The empty start card is one sentence, and the steps show on the first-run pages only.
+- Finnish category names, headings and empty states are reworded.
 
 Reliability
 
@@ -22,6 +62,14 @@ Reliability
 Maintenance
 
 - An admin sees a notice when a new release is available.
+- Sharing and unsharing an account are recorded as security events.
+- The doctor warns when proxy trust is on and the app port is not local.
+- Faults are logged without the raw error object.
+
+For developers
+
+- A repo rule refuses a message key that no code reads.
+- Docs say which debt service rows stay unsplit, and the new report recipe lists the message tables.
 
 ## 1.8.8
 
