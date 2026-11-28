@@ -1,7 +1,6 @@
 /**
- * A row opened in place: the payee's last twelve months as small bars, with the count, the mean purchase and the
- * total. Decision: is this payee a habit worth a look, and is this row like its others. The months, their counts and
- * means are server fields (`/api/merchants/summary`); the web scales the bars and adds nothing up.
+ * A row opened in place: the payee's last twelve months as small bars, with the total. Decision: is this payee a habit worth a look, and is this row like its others. The months and their sums
+ * are server fields (`/api/merchants/summary`); the web scales the bars and adds nothing up.
  */
 import { query } from "../../api.ts";
 import { Figure } from "../../components/Figure.tsx";
