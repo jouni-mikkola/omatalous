@@ -23,6 +23,7 @@ const before: BillsBeforePayday = {
   moneyCents: 54_000,
   bills: [bill("2026-12-01", "Vakuutus", 120, 120), bill("2026-12-02", "Vesi", 180, 180), bill("2026-12-03", "Korttilasku", 420, 240), bill("2026-12-05", "Asuntolaina", 390, 0), bill("2026-12-06", "Sähkö", 130, 0)],
   billsCents: 124_000,
+  savingCents: 15_000,
   coveredCents: 54_000,
   missingCents: 70_000,
   leftOverCount: 3,
@@ -37,6 +38,8 @@ describe("Laskut: the bills before payday", () => {
     expect(screen.getByText("Ennen palkkaa 10.12. erääntyy 5 laskua")).toBeTruthy();
     expect(plain(container.querySelector(".bills-bar-sum")!.textContent)).toBe("1 240 €");
     expect(container.querySelector(".bills-bar-over")!.textContent).toBe(" · 3 laskua jää maksamatta");
+    // the saving is one line apart from the sum
+    expect(plain(container.textContent)).toContain("Säästöön 150 €");
   });
 
   it("shows each bill as wide as its sum and the split bill half covered", () => {
@@ -67,7 +70,7 @@ describe("Laskut: the bills before payday", () => {
   });
 
   it("is not drawn without bills", () => {
-    const { container } = show({ ...before, bills: [], billsCents: 0, coveredCents: 0, missingCents: 0, leftOverCount: 0 });
+    const { container } = show({ ...before, bills: [], billsCents: 0, savingCents: 0, coveredCents: 0, missingCents: 0, leftOverCount: 0 });
     expect(container.innerHTML).toBe("");
   });
 });

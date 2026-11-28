@@ -20,7 +20,7 @@ import { MonthColumns } from "../charts/forms/MonthColumns.tsx";
 import { BillForm } from "../components/bills/BillForm.tsx";
 import { BillsBar } from "../components/bills/BillsBar.tsx";
 import { BillsTable, type MarkControls } from "../components/bills/BillsTable.tsx";
-import { startOpenMonth } from "../components/bills/calendar-rows.ts";
+import { monthsWithBills, startOpenMonth } from "../components/bills/calendar-rows.ts";
 import { ContractsYear } from "../components/bills/ContractsYear.tsx";
 import { billItems } from "../components/bills/items.ts";
 import { ErrorCard } from "../components/ErrorCard.tsx";
@@ -97,6 +97,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   };
   const items = billItems({ series, typed: upcoming.manual, cancelled, marks, today: meta.today });
   const listed = items.length > 0 || calendar.months.some((m) => m.rows.length > 0);
+  const { drawn, empty } = monthsWithBills(calendar);
   const barShown = (ahead.data?.ahead.beforePayday.bills.length ?? 0) > 0;
   // "Lisää lasku" is in the card of the bills before payday; with no such card it is in the head of the card under it
   const add = (
@@ -150,7 +151,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                     {!barShown && add}
                   </div>
                   <MonthColumns
-                    months={calendar.months.map((m) => ({ month: m.month, complete: true, paid: [m.paidRegularCents, m.paidLessOftenCents], parts: [m.regularCents, m.lessOftenCents], totalCents: m.wholeBillsCents }))}
+                    months={drawn.map((m) => ({ month: m.month, complete: true, paid: [m.paidRegularCents, m.paidLessOftenCents], parts: [m.regularCents, m.lessOftenCents], totalCents: m.wholeBillsCents }))}
                     series={[
                       { key: "regular", label: t("bills.series_regular") },
                       { key: "rare", label: t("bills.series_rare") },
@@ -168,6 +169,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                     onSelect={(month) => month !== pick.selected && pick.select(month)}
                     label={t("bills.chart_label")}
                   />
+                  {empty.length > 0 && <p className="small muted">{empty.length === 1 ? t("bills.months_empty_one", { month: monthLong(empty[0]!) }) : t("bills.months_empty_many", { from: empty[0]!.slice(0, 4) === empty[empty.length - 1]!.slice(0, 4) ? monthLong(empty[0]!).replace(/\s\d{4}$/, "") : monthLong(empty[0]!), to: monthLong(empty[empty.length - 1]!) })}</p>}
                 </section>
                 <div className="span-12">
                   {/* the pick replaces the whole table, so its month is said once, when it changes */}
