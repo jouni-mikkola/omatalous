@@ -43,6 +43,10 @@ const CASES: Record<string, { bad: string[]; ok: string[] }> = {
     bad: ["Jäämä", "jäämä kuussa"],
     ok: ["Ylijäämä", "Käteen jäi 120 €"],
   },
+  "Jäljellä nyt": {
+    bad: ["Jäljellä nyt", "Velkaa jäljellä nyt 120 000 €"],
+    ok: ["Velkaa jäljellä", "Jäljellä nytkin", "Kuukausia jäljellä"],
+  },
   "Tileillä as a figure name": {
     bad: ["Tileillä", "Tileillä yhteensä", "Tileillä ${money(total)}"],
     ok: ["Tilien saldo", "Tilien saldo riittää 3 kuukauden menoihin.", "Tileillä olevat rahat riittävät kolmeksi kuukaudeksi, kun menot pysyvät samana.", "Rahaa tileillä"],

@@ -176,6 +176,9 @@ export function loansRoute(open?: { loan: string; edit?: boolean; account?: stri
   return { page: "balances", params, anchor: LOANS_REPORT_ANCHOR };
 }
 
+/** The list of loans on Varat ja velat: the page scrolled to Lainat, for a link from the same page's head. */
+export const LOANS_LIST_HASH = hashOf({ page: "balances", params: new URLSearchParams(), anchor: LOANS_REPORT_ANCHOR });
+
 /** The address of a loan's row in Varat ja velat, open. */
 export const loanHash = (loan: string): string => hashOf(loansRoute({ loan }));
 
