@@ -2,13 +2,15 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeFetchProblems } from "../src/connectors/fetch-problems.ts";
 import { LINK_STATE_PREFIX } from "../src/connectors/link-state.ts";
-import { usersDueOutsideSyncHour } from "../src/services/catch-up.ts";
+import { accountsDueOutsideSyncHour } from "../src/services/catch-up.ts";
 import { hourlyTick } from "../src/services/schedule.ts";
 import { accountKey } from "../src/db/household-repo.ts";
 import { mockBank } from "./mock-bank.ts";
 import { NOW, setupApp, waitFor } from "./helpers.ts";
 
 afterEach(() => vi.restoreAllMocks());
+
+const usersDueOutsideSyncHour = async (s: Parameters<typeof accountsDueOutsideSyncHour>[0]) => [...(await accountsDueOutsideSyncHour(s)).keys()];
 
 describe("hourlyTick when the fetch throws", () => {
   it("still does the rest of the tick and logs one line", async () => {
@@ -97,6 +99,25 @@ describe("a fetch outside the sync hours", () => {
     await s.db.run("DELETE FROM sync_runs");
     for (const m of [420, 360, 240, 120]) await failedRun(m);
     expect(await usersDueOutsideSyncHour(s)).toEqual([]); // the original and three retries failed: no more until the next sync hour
+  });
+
+  it("fetches again only the failed account, and counts the whole day for it", async () => {
+    const { s, adminId, accounts, failedRun, balanceCalls } = await setup();
+    await failedRun(60);
+    expect(accounts.length).toBeGreaterThan(1);
+    expect((await accountsDueOutsideSyncHour(s)).get(adminId)).toEqual(new Set([accountKey(accounts[0]!)]));
+    const before = balanceCalls();
+    await hourlyTick(s);
+    expect(balanceCalls() - before).toBe(1);
+    // fetches 23.5 h ago are still inside the day: the fourth leaves no room
+    await s.db.run("DELETE FROM sync_runs");
+    await failedRun(60);
+    await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "failed", message: "x" } }, accounts.map((a) => a.id));
+    await s.db.run("DELETE FROM account_fetch");
+    for (const minutes of [1410, 1410, 1410]) await s.finance(adminId).recordFetch(accountKey(accounts[0]!), new Date(NOW.getTime() - minutes * 60_000), "schedule");
+    expect(await usersDueOutsideSyncHour(s)).toEqual([adminId]);
+    await s.finance(adminId).recordFetch(accountKey(accounts[0]!), new Date(NOW.getTime() - 1410 * 60_000), "schedule");
+    expect(await usersDueOutsideSyncHour(s)).toEqual([]);
   });
 
   it("does not try again an account that is not linked, nor beyond the count of unattended fetches", async () => {

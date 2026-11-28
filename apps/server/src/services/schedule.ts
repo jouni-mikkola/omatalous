@@ -16,7 +16,7 @@ import { expireStale } from "./ops.ts";
 import { finishPendingReprocess } from "./recovery.ts";
 import { upgradeAndLog } from "./upgrade.ts";
 import { pruneEvents } from "./security.ts";
-import { usersDueOutsideSyncHour } from "./catch-up.ts";
+import { accountsDueOutsideSyncHour } from "./catch-up.ts";
 import { isSyncHour } from "./instance.ts";
 import { EXTENSIONS } from "../extensions.ts";
 import { recheckModule } from "./modules.ts";
@@ -86,10 +86,13 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
   try {
     if (due && (await s.settings.claim("sync_slot", `${today} ${hour}`))) {
       synced = await syncEveryone(s, "schedule");
+      // a run in which every fetch was refused as already going has done nothing: the hour's slot stays free
+      const ran = Object.values(synced);
+      if (ran.length && ran.every((r) => r.status === "skipped")) await s.settings.delete("sync_slot");
     } else {
       // outside a sync hour: a member whose fetch was missed (the app was down at its hour) or failed for a cause that may pass
-      const members = await usersDueOutsideSyncHour(s);
-      if (members.length) synced = await syncEveryone(s, "schedule", members);
+      const due = await accountsDueOutsideSyncHour(s);
+      if (due.size) synced = await syncEveryone(s, "schedule", due);
     }
   } catch (err) {
     console.error("scheduled fetch failed:", err);

@@ -195,7 +195,10 @@ const scheduler = new Cron("15 * * * *", { protect: true }, () => track(tick()))
 // one tick shortly after the start, so a fetch missed while the app was down is made up for at once
 const startTick = setTimeout(() => void track(tick()), 60_000);
 startTick.unref();
+let ticking = false;
 async function tick(): Promise<void> {
+  if (ticking) return; // the start tick and the hourly one never run at once
+  ticking = true;
   try {
     const { synced, lookup } = await hourlyTick(s);
     for (const [userId, r] of Object.entries(synced ?? {})) {
@@ -204,6 +207,8 @@ async function tick(): Promise<void> {
     logLookup(lookup);
   } catch (err) {
     console.error("hourly tick failed:", err);
+  } finally {
+    ticking = false;
   }
 }
 
