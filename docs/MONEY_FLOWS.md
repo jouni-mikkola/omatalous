@@ -206,7 +206,8 @@ without saying how the difference was paid.
 | Money out to the bank of a connected account, by its plain name | not debt by the name alone | a paper statement or a card bill paid by reference with sums that vary is no instalment: the same sum paid month after month under one reference is (see *Lenders*). The bank's finance company is a lender like any other |
 | MobilePay to a business (name ends or starts with Oy, Ky, ry and the like, or holds a trade word such as a pizzeria) | spending in the business's category | a company form or a trade word in the payee name rules out a person, with the app's name in front of it or without |
 | A card row through a payment service (PayPal, SumUp, Zettle, Klarna, Paytrail, Square, Stripe, Vipps, MobilePay ...) | filed by the shop behind the service: the text after the star or slash, or the word beside the reference in a Trustly row | the service stays as the line "Maksettu palvelun X kautta"; a row with no shop is asked once per service (`payment-services.ts`) |
-| Tori.fi, Vinted, Huuto.net | income ("Myyntitulot") | |
+| Money in from Tori.fi, Vinted, Huuto.net | income ("Myyntitulot") | money out to Huuto.net is spending ("Vaatteet ja ostokset") |
+| A charge of Apple (`APPLE.COM`) | over 200 € spending ("Vaatteet ja ostokset"), a smaller one "Tilaukset ja suoratoisto" | a device costs more than a plan |
 | Cash withdrawal, also a row the bank types as a card payment ("Korttimaksu/Nosto") | spending ("Käteisnostot") | |
 | Refund from the tax office | income ("Veronpalautukset") | not a benefit, and not pay |
 | "Siirto tililtä" or "Siirto omalle tilille" with no other account to pair | transfer, not income and not saving | a savings account named in the text is saving, and a card's "luoton siirto omalle tilille" is credit drawn |

@@ -548,6 +548,19 @@
         "KÄPYLÄ",
         "TÖÖLÖ"
       ]
+    },
+    "DEVICE_STORE_BILLING_WORDS": {
+      "about": "A payment service's billing text that is a subscription when small and a purchase of a device when large.",
+      "alternatives": [
+        "APPLE\\.COM"
+      ]
+    },
+    "SECONDHAND_MARKETPLACE_WORDS": {
+      "about": "An auction or resale site: money in is a sale, money out is a purchase.",
+      "alternatives": [
+        "HUUTO\\.NET",
+        "HUUTONET"
+      ]
     }
   },
   "companyForms": {

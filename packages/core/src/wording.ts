@@ -185,6 +185,15 @@ export function namesBusiness(folded: string): boolean {
 /** Whole words of a list, also next to "+", "'" and ".". `numbered`: a bank glues a document's number on ("MATKALASKU123456"), so only a letter ends the word. */
 export const words = (list: string, numbered = false) => new RegExp(String.raw`(?<![A-Z0-9])(?:${list})(?![A-Z${numbered ? "" : "0-9"}])`);
 
+const DEVICE_STORE_BILLING = words(alternation("DEVICE_STORE_BILLING_WORDS"));
+const SECONDHAND_MARKETPLACE = words(alternation("SECONDHAND_MARKETPLACE_WORDS"));
+/** Both lists as one alternation: the words of the rule that reads such a row as shopping. */
+export const PAYMENT_SERVICE_PURCHASE_WORDS = `${alternation("DEVICE_STORE_BILLING_WORDS")}|${alternation("SECONDHAND_MARKETPLACE_WORDS")}`;
+const DEVICE_PURCHASE_MIN_CENTS = 20000; // above 200 EUR an Apple charge is a device, not a plan
+/** Money out at a payment service or a resale site that is a purchase: a charge of Apple above the bound is a device; any sum at a resale site. */
+export const isPurchaseAtPaymentService = (text: string, amountCents: number): boolean =>
+  amountCents < 0 && (SECONDHAND_MARKETPLACE.test(text) || (DEVICE_STORE_BILLING.test(text) && -amountCents > DEVICE_PURCHASE_MIN_CENTS));
+
 /** The case endings Finnish puts after the name of a service or an institution: "Revolutista", "Wiselle", "Bunqiin", "Revolutin", "Revolutia". */
 const CASE_ENDINGS = "ISTA|ISSA|ILLA|ILTA|ILLE|IIN|STA|SSA|LLA|LTA|LLE|KSI|IN|IA|N|A";
 
