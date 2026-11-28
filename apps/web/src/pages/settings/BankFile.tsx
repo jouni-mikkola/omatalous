@@ -10,7 +10,7 @@ import { date, money } from "../../format.ts";
 import type { Meta } from "../../types.ts";
 import { t, tn } from "../../text.ts";
 
-type Problem = "table" | "camt" | "currency" | "accounts" | "balance" | "entry" | "mismatch" | "empty" | "many" | "save";
+type Problem = "table" | "camt" | "currency" | "accounts" | "balance" | "entry" | "mismatch" | "empty" | "date" | "save";
 
 /** The layouts the household settled on stay in this browser, under the header of the bank's file: the header names no row. */
 const STORE = "omatalous.bank-csv-layout:";
@@ -122,7 +122,7 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
   };
 
   const refused = camt && "refused" in camt ? camt.refused : null;
-  const camtProblem: Record<BankCamtError["error"], Problem> = { not_camt: "camt", no_rows: "empty", too_many_rows: "many", currency: "currency", accounts: "accounts", no_balance: "balance", unreadable: "entry", mismatch: "mismatch" };
+  const camtProblem: Record<BankCamtError["error"], Problem> = { not_camt: "camt", no_rows: "empty", currency: "currency", accounts: "accounts", no_balance: "balance", unreadable: "entry", mismatch: "mismatch" };
   const error: Record<Problem, string> = {
     table: t("bank_file.err_table"),
     camt: t("bank_file.err_camt"),
@@ -132,10 +132,10 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
     entry: t("bank_file.err_camt_entry"),
     mismatch: refused?.error === "mismatch" ? t("bank_file.err_camt_mismatch", { closing: money(refused.closing), opening: money(refused.opening), expected: money(refused.expected), difference: money(refused.difference) }) : "",
     empty: t("card_file.err_empty"),
-    many: t("card_file.err_many", { max: 1000 }),
+    date: read && "error" in read && read.error === "no_date" ? t("bank_file.err_date", { first: read.first }) : "",
     save: t("card_file.err_save"),
   };
-  const shown = problem ?? (refused ? camtProblem[refused.error] : null) ?? (read && "error" in read ? (read.error === "too_many_rows" ? "many" : "empty") : null);
+  const shown = problem ?? (refused ? camtProblem[refused.error] : null) ?? (read && "error" in read ? (read.error === "no_date" ? "date" : "empty") : null);
 
   const column = (label: string, key: "date" | "text" | "amount" | "debit" | "credit" | "message", optional = false) => (
     <label>

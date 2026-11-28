@@ -41,7 +41,7 @@ describe("Varat ja velat: the debt-free head", () => {
 
   it("asks for the missing balances in place of the day, linking while one is still asked", () => {
     const lacking = { ...held, holdings: { ...held.holdings, unsavedLoans: { count: 2, rows: [{ debtId: "a" }] } } };
-    expect(head(lacking, { plan: null, loans: [] })).toBe("Lisää 2 saldoa, niin näet päivän jolloin olet velaton");
+    expect(head(lacking, { plan: null, loans: [] })).toBe("Lisää velkojen määrät, niin näet päivän jolloin olet velaton");
   });
 
   it("tells the plan's debt-free month, and nothing without a plan", () => {
@@ -90,8 +90,9 @@ describe("Varat ja velat: the debt-free head", () => {
 });
 
 describe("Varat ja velat: the tiles", () => {
-  const held = { accounts: [], accountsCents: 120_000, debtCents: 0, netCents: 120_000 };
-  const owing = { accounts: [], accountsCents: 120_000, debtCents: 30_000, netCents: 90_000 };
+  const typeCents = { checking: 120_000, savings: null, other: null };
+  const held = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 0, netCents: 120_000 };
+  const owing = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 30_000, netCents: 90_000 };
   const markup = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}) =>
     renderToStaticMarkup(createElement(BalancesTiles as never, { ctx: { data: { balances: { accounts: [{}], holdings, ...more } }, meta: { today: "2026-11-11", accounts: [], sharedAccounts: [] } } } as never));
   // the tags become spaces so a tile reads label, figure
@@ -102,13 +103,20 @@ describe("Varat ja velat: the tiles", () => {
     expect(say(owing)).toBe("Tilien saldo 1 200 € Velat yhteensä 300 € Varat velkojen jälkeen 900 €");
   });
 
-  it("names the debts as the known ones and no net figure while the balance of a debt is missing, and leaves the ask to the head", () => {
+  it("shows the savings accounts' sum beside the total when other accounts make the total more, and never as a second total", () => {
+    const split = { ...owing, accounts: [{ type: "checking" }, { type: "savings" }], typeCents: { checking: 70_000, savings: 50_000, other: null } };
+    expect(say(split)).toBe("Tilien saldo 1 200 € Säästössä 500 € Velat yhteensä 300 € Varat velkojen jälkeen 900 €");
+    expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
+  });
+
+  it("names the debts as the known ones with no net figure while the amount of a debt is missing, counts the debts that lack it and leaves the link to the ask above the tiles", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
-    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, tiedossa 300 €");
+    expect(say(open)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € Velkoja ilman määrää 1");
+    // the ask above the tiles (DebtFree) is the one link, so the count is plain
     expect(markup(open)).not.toContain("href=");
-    // a debt answered "En tiedä" is asked no more, and a lender's few payments never were
+    // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
-    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, tiedossa 300 €");
+    expect(say(asked)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € Velkoja ilman määrää 2");
     // no known debt at all: the accounts alone, and the line
     expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 €");
     // a total that cannot be known is said, never left out

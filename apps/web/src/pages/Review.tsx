@@ -14,7 +14,7 @@ import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
-import { eyebrow, figureOf, isPerson, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
+import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
 import { ChoiceButton } from "./review-buttons.tsx";
 import { Choices } from "./ReviewChoices.tsx";
 import "../styles/review.css";
@@ -167,7 +167,7 @@ function ItemCard({ item, position, of, meta, heading, busy, waiting, problem, o
       <progress className="review-progress" value={position} max={of} aria-hidden="true" />
       <span className="review-kind">{eyebrow(item)}</span>
       <div className="review-who">
-        <MarkCell name={name} person={isPerson(item) || undefined} size="l">
+        <MarkCell name={name} person={personOf(item)} size="l">
           <span className="review-name">{name}</span>
         </MarkCell>
       </div>

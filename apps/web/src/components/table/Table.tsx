@@ -22,6 +22,7 @@ import { saveCsv, tableCsv } from "./csv.ts";
 import { type Section, useShown } from "./model.ts";
 import { sortMessage, sortPhrase, sortRows } from "./sort.ts";
 import { useOpenRow } from "./use-drill.ts";
+import { withViewTransition } from "../../view-transition.ts";
 import { useMarkup } from "./use-markup.ts";
 import { Toolbar } from "./LazyToolbar.ts";
 import { useOwnView } from "./use-view.ts";
@@ -76,7 +77,13 @@ export function Table<R>({
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : openOwn;
-  const setOpen = (k: string | null) => (controlled ? onOpen?.(k) : setOpenOwn(k));
+  /** The row of `rowKey` carries the name of the view transition while it opens or closes. */
+  const rowOf = (rowKey: string | null) =>
+    [...(wrap.current?.querySelectorAll<HTMLElement>("[data-drill]") ?? [])].find((b) => b.dataset.drill === rowKey)?.closest("tr") ?? null;
+  const setOpen = (k: string | null) => {
+    const row = rowOf(k ?? open ?? null);
+    return controlled ? withViewTransition(() => onOpen?.(k), { from: row }) : setOpenOwn(k, row);
+  };
   const textKeys = columns.filter((c) => c.kind === "text").map((c) => c.key);
   const [viewOwn, setViewOwn] = useOwnView(caption, columns.map((c) => c.key));
   const view = viewProp ?? viewOwn;

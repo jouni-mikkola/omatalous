@@ -223,7 +223,8 @@ is never changed.
    (*People*), the rules of purpose (pay, benefits, loans, card bills, savings, fees, taxes), the bank's own code of the
    row, a person by the bank's word or by a payment with no reference, lenders by the shape of their name and the bank's
    own rows (*Lenders*), and last shops and the generic rules. The card's merchant code and the trade register come
-   after the rules (ARCHITECTURE.md, *Structure*). A rule of yours with a category of spending reads money
+   after the rules (ARCHITECTURE.md, *Structure*), except that a card's code of a trade of spending also overrides the
+   purpose words of pension, investments, savings and OTTO or ATM cash. A rule of yours with a category of spending reads money
    going out only: money coming in from the same payee is read by the other rules, and is income when none of them knows it.
    A refund that the other rules file under a category of spending stays in the category of your rule. A rule of debt reads
    money in as borrowing.
@@ -424,7 +425,7 @@ The merchant name groups rows: rules, marks, the trade register's answers and ev
 A name that is not a shop's, a person's name or the name of a way to pay, is never sent to the trade register.
 
 The names are worked out again at the first start after an update that changes the cleaning, for every member
-(`followingNames` in `services/upgrade.ts`). A rule, a mark, a loan's series and an answer *Ei ole velan maksu*
+(`followingNames` in `services/upgrade.ts`). A rule, a mark, a loan's series and an answer *Ei ole laina*
 follow an old name when every row of it gets one new name that no other old name gets. When old names merge,
 a rule on one of them would reach the rows of the others, so it is not renamed. Its category is written on the rows of
 its old name as the household's own choice and the rule is deleted. Rows set by hand and rows stored as transfers are
@@ -603,7 +604,7 @@ asked or under 95 % is classified. A question has one of five kinds:
 - `payee_out`: a payee whose spending is in Muut menot by the default (a payment service such as Trustly is asked per
   service). A category for it moves every row of the payee out of the unknown; *Ohita* keeps its money among the unknown and ends the question.
 - `payee_in`: a payee whose money the default left in Muut tulot; a category, or *Ohita*, as above.
-- `loan`: a monthly payment that looks like a loan the app cannot place. A kind saves it as a loan (Raportit > Varat ja velat > Lainat). *Ei ole velan maksu* ends the question.
+- `loan`: a monthly payment that looks like a loan the app cannot place. A kind saves it as a loan (Raportit > Varat ja velat > Lainat). *Ei ole laina* ends the question.
 - `plan`: an instalment plan of a payment service whose end the household has not said; it is answered with the payments left, the last month or *En tiedä*.
 - `payer`: only when the inputs carry payer roles. A payer that is steady (about the same sum in three months or more) or
   reaches `ASK_LIMIT`, with no role yet; it takes the place of the payee questions about the same money. A role
@@ -637,14 +638,14 @@ accounts*).
   for every card that has a number.
   With two cards or more the last row is *Luottokortit yhteensä*, `cardsCents`: the cards' known use added together.
 - **Lainat.** Every debt of `householdDebts` that is no connected card's: a saved loan, a loan account, and a saved loan
-  linked to its account once. *Lainaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
+  linked to its account once. *Velkaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
   known shows a dash and is left out of the debt total. *Kuukausierä* is the next payment spread over a month, and only a
   loan that has one shows it. The last row is *Lainat yhteensä*, `loansCents`: the loans' known balances added together.
   Debts with no balance stand under the totals as rows of their own (`unsavedLoans.rows`): a lender paid every month whose
   loan nobody saved, a lender paid only a few times, and a card whose bills are paid and whose account is not connected
-  (`unconnectedCards`). Each shows its monthly payment, when it has one (a lender's few payments have none), and *saldo puuttuu*. Their balance is never added and never read as 0, so while
-  such a row is there the loans' total is named *Lainat yhteensä, tiedossa* and the debt total *Velat yhteensä, tiedossa*,
-  and the first page's accounts less the debts says how many debts it leaves out. A card saved as a loan, marked *Ei ole velan maksu*, or
+  (`unconnectedCards`). Each shows its monthly payment, when it has one (a lender's few payments have none), and the link *Lisää velan määrä*. Their amount is never added and never read as 0, so while
+  such a row is there the debt total is named *Tiedossa olevat velat* and carries the count *Velkoja ilman määrää*,
+  and the first page's accounts less the debts says how many debts it leaves out. A card saved as a loan, marked *Ei ole laina*, or
   from the issuer of a connected card account joins no row, and a card loan saved with no link takes one series.
 - **The sums of the groups and of the debts.** A group's sum comes from core (`accountsCents`, `cardsCents`, `loansCents`:
   each null when no figure is known, never 0), and the page adds nothing up. When a card has something used and there are
