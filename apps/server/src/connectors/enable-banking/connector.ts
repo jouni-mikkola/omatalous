@@ -142,18 +142,24 @@ async function open({ s, repo, userHeaders }: ConnectorContext): Promise<Puller>
 /** The words for an account a restricted application may not read, after the account's name. */
 const NOT_LINKED_MESSAGE = "tiliä ei ole lisätty Enable Bankingissa. Ylläpitäjän pitää lisätä se kohdassa API applications > Omatalous > Link accounts.";
 
+/** The words for a bank that asks the person to act, after the account's name. */
+const ACTION_REQUIRED_MESSAGE = "pankki pyytää sinua kirjautumaan pankkiin ja vahvistamaan tilin käytön. Valitse Asetukset > Pankit ja tilit > Yhdistä uudelleen.";
+
 function classify(err: unknown): SyncProblem | null {
   if (!(err instanceof EnableBankingError)) {
     // no answer at all (no network, the timeout, an answer over the cap): the bank is the cause, and later helps
-    return err instanceof UpstreamError ? { kind: "upstream", message: "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: false } : null;
+    return err instanceof UpstreamError ? { kind: "upstream", message: "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: false, transient: true } : null;
   }
   if (err.notLinked) return { kind: "not_linked", message: NOT_LINKED_MESSAGE };
   if (err.appRejected) {
     return { kind: "app_rejected", message: "Enable Banking hylkäsi avaimen. Ylläpitäjä voi tarkistaa sen kohdassa Asetukset > Pankit ja tilit > Testaa yhteys." };
   }
   if (err.consentExpired) return { kind: "consent_expired" };
+  if (err.actionRequired) return { kind: "action_required", message: ACTION_REQUIRED_MESSAGE };
   // the bank's response text and its status are not for the user's screen
-  return { kind: "upstream", message: err.rateLimited ? "pankki rajoitti hakuja, yritä hetken päästä uudelleen" : "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: err.rateLimited };
+  if (err.rateLimited) return { kind: "upstream", message: "pankki rajoitti hakuja, yritä hetken päästä uudelleen", rateLimited: true };
+  if (err.transient) return { kind: "upstream", message: "pankin palvelussa on häiriö, yritä myöhemmin uudelleen", rateLimited: false, transient: true };
+  return { kind: "upstream", message: "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: false };
 }
 
 export const enableBanking: Connector = {
