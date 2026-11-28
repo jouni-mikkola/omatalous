@@ -79,6 +79,6 @@ export const section: ReportSection = {
   reports: ["spendingMonths"],
   // the categories have a level only with enough complete months, and a month to set against it
   visible: (ctx) => ctx.data.spendingMonths?.changes.some((c) => c !== null) ?? false,
-  open: true,
+  open: false,
   Component: MonthChange,
 };
