@@ -16,10 +16,11 @@ describe("failures of Enable Banking", () => {
     }
   });
   it("tells a bank that asks the person, a fault that may pass and an unknown fault apart", () => {
-    const classify = (error: string) => enableBanking.sync?.classify?.(new EnableBankingError(400, JSON.stringify({ error }), "/accounts"));
+    const classify = (error: string, status = 400) => enableBanking.sync?.classify?.(new EnableBankingError(status, JSON.stringify({ error }), "/accounts"));
     expect(classify("ASPSP_PSU_ACTION_REQUIRED")).toMatchObject({ kind: "action_required", message: expect.stringContaining("kirjautumaan pankkiin") });
     expect(classify("ASPSP_TIMEOUT")).toMatchObject({ kind: "upstream", transient: true, message: expect.stringContaining("häiriö") });
-    expect(classify("ASPSP_ERROR")).toMatchObject({ transient: true });
+    expect(classify("ASPSP_ERROR", 500)).toMatchObject({ transient: true });
+    expect(classify("ASPSP_ERROR")).not.toHaveProperty("transient");
     expect(classify("ASPSP_RATE_LIMIT_EXCEEDED")).toMatchObject({ rateLimited: true });
     expect(classify("OTHER")).toEqual({ kind: "upstream", message: "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: false });
   });

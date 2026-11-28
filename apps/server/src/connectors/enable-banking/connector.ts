@@ -143,7 +143,7 @@ async function open({ s, repo, userHeaders }: ConnectorContext): Promise<Puller>
 const NOT_LINKED_MESSAGE = "tiliä ei ole lisätty Enable Bankingissa. Ylläpitäjän pitää lisätä se kohdassa API applications > Omatalous > Link accounts.";
 
 /** The words for a bank that asks the person to act, after the account's name. */
-const ACTION_REQUIRED_MESSAGE = "pankki pyytää sinua kirjautumaan pankkiin ja vahvistamaan tilin käytön. Valitse Asetukset > Pankit ja tilit > Yhdistä uudelleen";
+const ACTION_REQUIRED_MESSAGE = "pankki pyytää sinua kirjautumaan pankkiin ja vahvistamaan tilin käytön. Valitse Asetukset > Pankit ja tilit > Yhdistä uudelleen.";
 
 function classify(err: unknown): SyncProblem | null {
   if (!(err instanceof EnableBankingError)) {
@@ -158,7 +158,7 @@ function classify(err: unknown): SyncProblem | null {
   if (err.actionRequired) return { kind: "action_required", message: ACTION_REQUIRED_MESSAGE };
   // the bank's response text and its status are not for the user's screen
   if (err.rateLimited) return { kind: "upstream", message: "pankki rajoitti hakuja, yritä hetken päästä uudelleen", rateLimited: true };
-  if (err.transient) return { kind: "upstream", message: "pankin palvelussa on häiriö, yritämme uudelleen", rateLimited: false, transient: true };
+  if (err.transient) return { kind: "upstream", message: "pankin palvelussa on häiriö, yritä myöhemmin uudelleen", rateLimited: false, transient: true };
   return { kind: "upstream", message: "pankki ei vastannut oikein, yritä myöhemmin uudelleen", rateLimited: false };
 }
 

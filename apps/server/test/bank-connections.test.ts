@@ -149,9 +149,9 @@ describe("per-account errors", () => {
     await connect(admin, bank);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     bank.answers["GET /accounts/u-card/balances"] = { status: 500, body: { code: 500, error: "ASPSP_ERROR", message: "Error interacting with ASPSP" } };
-    expect((await admin.call("POST", "/api/sync")).body.messages).toEqual(["Nordea Gold: pankin palvelussa on häiriö, yritämme uudelleen."]);
+    expect((await admin.call("POST", "/api/sync")).body.messages).toEqual(["Nordea Gold: pankin palvelussa on häiriö, yritä myöhemmin uudelleen."]);
     const card = (await meta(admin)).accounts.find((a: { name: string }) => a.name === "Nordea Gold");
-    expect(card.problem).toEqual({ kind: "failed", message: "pankin palvelussa on häiriö, yritämme uudelleen.", transient: true });
+    expect(card.problem).toEqual({ kind: "failed", message: "pankin palvelussa on häiriö, yritä myöhemmin uudelleen.", transient: true });
     errors.mockRestore();
   });
 });
