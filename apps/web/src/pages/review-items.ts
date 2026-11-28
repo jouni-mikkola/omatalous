@@ -325,8 +325,17 @@ export function nameOf(item: ReviewItem): string {
 }
 
 /** A person's money gets the plain disc of a person, not a brand's tint: a payer the app would offer "Omaa rahaa", a shared account's payer. */
-export function isPerson(item: ReviewItem): boolean {
+function isPerson(item: ReviewItem): boolean {
   return (item.kind === "payer" && !item.wallet && item.options.includes("own_money")) || item.kind === "split";
+}
+
+/**
+ * What the item's mark takes as `person`: true for a person's money, undefined for a payee, whose name core reads, and
+ * false for a loan, card or account, whose name is a bank's or the household's own and never a person's.
+ */
+export function personOf(item: ReviewItem): boolean | undefined {
+  if (isPerson(item)) return true;
+  return item.kind === "payee_out" || item.kind === "payee_in" || item.kind === "subscription" || item.kind === "money_back" || item.kind === "payer" ? undefined : false;
 }
 
 /** The question itself, the page's heading for the item. */
