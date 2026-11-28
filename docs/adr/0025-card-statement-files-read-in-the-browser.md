@@ -59,6 +59,12 @@ go to the install.
   (connector `bankfile`, `POST /api/bank-file`). The columns are matched by the household and remembered in the browser
   under the file's header, so the install never sees the header. A camt.053 statement follows too (BA-59): the same route, with the closing balance checked against the rows in the browser, so a file that does not add up never reaches the install.
 
+## Note, 2026-11-28: PDF is refused
+
+The decision above names a PDF read through pdf.js. The page does not read a PDF: `StatementFile.tsx` refuses it with a
+sentence that asks for the statement as a CSV or text file, which holds the same rows. Only a text file (CSV, text or
+XML) is read. The rest of the decision stands.
+
 ## When to think again
 
 - When a real bank's statement does not read: add its layout, with a made-up statement.
