@@ -411,9 +411,9 @@ describe("GET /api/merchants/siblings", () => {
     await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "shopping" });
     expect(await siblings(admin, kamppi)).toEqual([]);
 
-    // a mixed merchant, a person's name and an unknown category have none
+    // a mixed merchant, a person's name have none, an unknown category is refused
     expect(await siblings(admin, amazon)).toEqual([]);
     expect(await siblings(admin, "Maija Nieminen")).toEqual([]);
-    expect(await siblings(admin, kamppi, "nope")).toEqual([]);
+    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=nope`)).status).toBe(400);
   });
 });
