@@ -3,7 +3,7 @@
  * keeps its own answer route (rules, payer roles, marks, loans, account answers); this only gathers and orders, so an
  * answer given here changes what the old card's answer changed.
  */
-import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type GuessCandidate, type HouseholdMember, householdWords, isCancelled, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, needsPerson, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
+import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type GuessCandidate, type HouseholdMember, householdWords, isCancelled, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
 import type { User } from "../db/rows.ts";
 import { type ExtensionQuestion, extensionQuestions } from "../extensions.ts";
 import { connectionView } from "./accounts.ts";
@@ -12,7 +12,8 @@ import { visibleTo } from "./visible-accounts.ts";
 import { RequestReads } from "./request-reads.ts";
 import type { Services } from "./context.ts";
 import { memoOn } from "./context-memo.ts";
-import { connectionsOnce, viewerFreshness } from "./freshness.ts";
+import { connectionsOnce } from "./freshness.ts";
+import { type FetchItem, fetchItems } from "./review-fetch.ts";
 import { industryMap } from "./enrich.ts";
 import { settledTrace } from "./money-trace.ts";
 import { reconcileOf } from "./reconcile.ts";
@@ -151,18 +152,6 @@ interface ConsentItem extends Base {
   institution: string;
   daysLeft: number | null;
   accounts: string[];
-}
-
-/**
- * An account whose bank data is old enough that the person must connect again (core `needsPerson`): the oldest such
- * account that no consent item of the viewer speaks for. It goes when the account is up to date. No money rides on it.
- */
-interface FetchItem extends Base {
-  kind: "fetch";
-  accountName: string;
-  /** When the account was last fetched (ISO time). */
-  at: string;
-  ageMs: number;
 }
 
 /**
@@ -382,13 +371,6 @@ const consents: Source = async (s, userId, { ctx, reads }) => {
   });
 };
 
-// old bank data that needs the person, from the same freshness `meta.freshness` tells, so the page and the header agree
-const fetches: Source = async (s, userId, { reads }) => {
-  const freshness = await viewerFreshness(s, userId, reads);
-  const person = freshness && needsPerson(freshness);
-  return person ? [{ kind: "fetch", id: `fetch:${person.id}`, cents: 0, accountName: person.name, at: person.lastSyncedAt, ageMs: person.ageMs }] : [];
-};
-
 // the bills that did not come (core `missedOn`, which Laskut marks too), asked for as long as Laskut names them. An
 // answer takes the item away: Lopetettu (`cancelled` on the series) for good, Tulee vielä (`in_use` on core
 // `billDueSubject`) for the one due day it names, so a later charge that does not come is asked again once one has
@@ -473,7 +455,7 @@ const loanQuestions: Source = async (s, userId, own) => {
 };
 
 // the unexplained money in from another member: a payer the front's source asked already is kept once (`reviewQueue`)
-const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, fetches, bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
+const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, fetchItems, bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
 
 /** Old bank data first, then Täydennä lainat, as every debt figure waits on it; the small questions after all others; then the most money first. The page caps a sitting. */
 const first = (item: ReviewItem): number => (item.kind === "fetch" ? 2 : item.kind === "loan_terms_list" ? 1 : 0);
