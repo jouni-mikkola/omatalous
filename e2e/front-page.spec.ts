@@ -46,7 +46,7 @@ for (const width of [390, 1440] as const) {
     expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, in whole euros").toBe(whole(leftOnPayday.leftCents));
     const [, paydayMonth, paydayDay] = leftOnPayday.payday.date.split("-").map(Number);
     // the verdict is the heading of the figure's section: it names the payday while the money is enough, the missing sum when it is not
-    const verdict = leftOnPayday.leftCents < 0 ? /^Puuttuu .+ ennen palkkapäivää$/ : `Riittää palkkapäivään ${paydayDay}.${paydayMonth}.`;
+    const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Puuttuu .+ ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\.$`) : `Riittää palkkapäivään ${paydayDay}.${paydayMonth}.`;
     await expect(page.getByRole("heading", { name: verdict, level: 2 })).toHaveCount(1);
     await expect(page.getByRole("region", { name: verdict })).toHaveCount(1);
     if (leftOnPayday.days === 0) expect(plain(await page.locator("[data-tile=left] .home-row-note").innerText())).toBe("Palkkapäivä tänään");

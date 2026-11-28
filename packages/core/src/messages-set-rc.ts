@@ -42,7 +42,6 @@ export const FI_SET_RC = {
   "set.rc.ask_for_a_refund": "Pyydän hyvityksen",
   "set.rc.the_charge_is_right": "Veloitus on oikein",
   "set.rc.why": "Miksi ehdotamme tätä: {why}.",
-  "set.rc.lt_no_balance": "Ilman määrää {count}",
   "set.rc.lt_due_day": "eräpäivä {day}.",
   "set.rc.lt_kind": "Laji",
   "set.rc.lt_left_now": "Velkaa jäljellä (€)",

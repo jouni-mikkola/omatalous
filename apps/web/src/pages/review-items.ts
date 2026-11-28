@@ -1,6 +1,6 @@
 /**
  * Tarkistettavat without React: the items GET /api/review sends, what each one asks in the page's words, and the sitting
- * (at most `SITTING` items, then "Kävit tämän erän kysymykset läpi"). The page draws what these return.
+ * (at most `SITTING` items, then "Tältä kerralta riittää"). The page draws what these return.
  */
 import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type UnresolvedReason } from "@banking/core";
 import { KIND_LABEL } from "../components/loans/labels.ts";
