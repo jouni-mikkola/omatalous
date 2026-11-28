@@ -83,8 +83,8 @@ export function startOpenMonth(calendar: Calendar, items: readonly Item[]): stri
   return unpaid || !next ? running.month : next.month;
 }
 
-/** What a folded group of a month holds: its paid rows, or its rows still to come that a card pays. */
-type FoldKind = "paid" | "card";
+/** What a folded group of a month holds: its paid rows, its rows still to come that a card pays, or its closing figures of the pays and what is left after the bills. */
+type FoldKind = "paid" | "card" | "after";
 
 /** The key of the group of a month's rows of one fold. */
 const foldGroupKey = (month: string, kind: FoldKind) => `${month}:${kind}`;
@@ -149,12 +149,15 @@ export function calendarGroups(calendar: Calendar, items: readonly Item[], typed
       rows.push({ key: `${m.month}:${n}`, kind: "row", bill, item, typed: own });
     });
     rows.push(...totalRows(calendar, m));
-    const folds = (
+    const folds: (readonly [FoldKind, CalRow[]])[] = (
       [
         ["card", rows.filter((r) => r.kind === "row" && r.bill.onCard === true && r.bill.state !== "paid" && !r.missed)],
         ["paid", rows.filter((r) => r.kind === "row" && r.bill.state === "paid")],
       ] as const
     ).filter(([, folded]) => folded.length >= FOLDED_ROWS);
+    // the pays and what is left are one press away even when there is one row of them
+    const closing = rows.filter((r) => r.kind === "total" && (r.total === "income" || r.total === "after"));
+    if (closing.length > 0) folds.push(["after", closing]);
     const inFolds = new Set<CalRow>(folds.flatMap(([, folded]) => folded));
     return [
       { key: m.month, month: m, rows: rows.filter((r) => !inFolds.has(r)), ended: 0 },

@@ -16,7 +16,7 @@ afterEach(cleanup);
 function totalsOf(open: CalMonth): string[] {
   const items = billItems({ series: [], typed: [], cancelled: new Set(), marks: marksBySubject([]), today: "2026-10-11" });
   const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
-  const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", onRemoved: () => {} }));
+  const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", initiallyOpen: ["2026-10:after"], onRemoved: () => {} }));
   return [...container.querySelectorAll("tr.bill-total")].map((tr) => `${tr.querySelector(".bill-total-name")!.firstChild!.textContent} ${tr.querySelector("td.bill-total-sum")!.textContent}`);
 }
 
@@ -59,7 +59,7 @@ describe("Laskut: the totals that end the open month", () => {
     const items = billItems({ series: [], typed: [], cancelled: new Set(), marks: marksBySubject([]), today: "2026-10-11" });
     const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
     const open = month("2026-10", [bill({ date: "2026-10-20", payee: "Sähköyhtiö" })], { knownCents: 6420, billsCents: 6420, paidCents: 6420, paidCount: 1, savingPaidCents: 20_000, savingCents: 15_000 });
-    const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", onRemoved: () => {} }));
+    const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", initiallyOpen: ["2026-10:after"], onRemoved: () => {} }));
     const classes = [...container.querySelectorAll("tr.bill-total td.bill-total-sum")].map((td) => `${td.parentElement!.querySelector(".bill-total-name")!.firstChild!.textContent}: ${td.classList.contains("bill-total-estimate") ? "estimate" : "plain"}`);
     expect(classes).toEqual(["Maksettu: plain", "Säästöön: plain", "Maksamatta: estimate", "Säästöön: estimate", "Laskujen jälkeen: estimate"]);
   });
@@ -68,7 +68,7 @@ describe("Laskut: the totals that end the open month", () => {
     const items = billItems({ series: [], typed: [], cancelled: new Set(), marks: marksBySubject([]), today: "2026-10-11" });
     const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
     const open = month("2026-10", [bill({ date: "2026-10-20", payee: "Sähköyhtiö" })], { knownCents: 6420, billsCents: 6420, savingCents: 15_000 });
-    const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", onRemoved: () => {} }));
+    const { container } = render(createElement(BillsTable, { calendar: calendar([open, month("2026-11", [bill()])]), items, controls, label: (id: string) => id, scope: "own", initiallyOpen: ["2026-10:after"], onRemoved: () => {} }));
     const rows = [...container.querySelectorAll("tr.bill-total")];
     expect(rows).toHaveLength(3);
     for (const tr of rows) {
