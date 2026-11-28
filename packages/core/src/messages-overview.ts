@@ -14,6 +14,7 @@ export const FI_OVERVIEW = {
   "home.first_fetch": "Ensimmäinen haku on kesken",
   "home.first_fetch_text": "Pankki on yhdistetty. Luvut tarkentuvat, kun olemme hakeneet tapahtumat. Sivu päivittyy itsestään.",
   "home.fetching_rows": "Haetaan tapahtumia…",
+  "home.fetch_background": "Haku jatkuu taustalla, joten voit sulkea tämän sivun.",
   "home.fetched_so_far": "{count} haettu",
   "ui.save": "Tallenna",
   "home.no_own_accounts": "Ei omia tilejä",

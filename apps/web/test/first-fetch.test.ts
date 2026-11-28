@@ -69,6 +69,9 @@ describe("the front page after a bank is linked", () => {
     const waiting = { connections: [conn("a")], accounts: [acc("a")] };
     const running = renderToStaticMarkup(createElement(FirstFetch, { meta: { ...waiting, lastSync: run("running", 1234) } }));
     expect(running.replace(/\s/g, " ")).toContain("Haetaan tapahtumia… 1 234 haettu");
+    expect(running).toContain("voit sulkea tämän sivun");
+    const empty = renderToStaticMarkup(createElement(EmptyStart, { onDemo: async () => {}, meta: { ...waiting, lastSync: run("running", 1234), bank: { source: "app" }, householdHasAccounts: false } as never }));
+    expect(empty.replace(/\s/g, " ")).toContain("Haetaan tapahtumia… 1 234 haettu");
     for (const lastSync of [run("failed", 12), null]) expect(renderToStaticMarkup(createElement(FirstFetch, { meta: { ...waiting, lastSync } }))).not.toContain("Haetaan tapahtumia");
     // every account has its answer: the card is gone, whatever the run says
     expect(renderToStaticMarkup(createElement(FirstFetch, { meta: { connections: [conn("a")], accounts: [acc("a", "2026-10-08T09:30:00.000Z")], lastSync: run("running", 5) } }))).toBe("");

@@ -7,6 +7,7 @@ import { Button } from "./ui/Button.tsx";
 import { Notice } from "./ui/Notice.tsx";
 import { SessionContext } from "../shell-context.ts";
 import { firstFetchFailed, useLookAgain, waitsForFirstFetch } from "../first-fetch.ts";
+import { FirstFetchStatus } from "./home/FirstFetch.tsx";
 import { Empty } from "./ui/Empty.tsx";
 /** `service` is the administrator's set-up of the bank service, `connect` the connection of a bank, `fetch` the first fetch. */
 export interface FirstRunStep {
@@ -113,6 +114,7 @@ export function EmptyStart({ onDemo, meta, onReload, guide = false }: { onDemo: 
       <p>
         {failed ? t("start.fetch_failed") : ownWay ? t("start.no_app") : needsService ? t("start.no_service") : linked ? t("start.linked") : t("start.unlinked")}
       </p>
+      {linked && !failed && meta && waitsForFirstFetch(meta.connections, meta.accounts) && <FirstFetchStatus lastSync={meta.lastSync} />}
       {steps.length > 0 && (
         <ol className="empty-steps" aria-label={t("start.setup")}>
           {steps.map((st, i) => (

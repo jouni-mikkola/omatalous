@@ -1,6 +1,6 @@
 import { firstFetchFailed, rowsSoFar, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
 import { count } from "../../format.ts";
-import type { Meta } from "../../types.ts";
+import type { Meta, SyncRun } from "../../types.ts";
 import { settingsHash } from "../../routes.ts";
 import { Button } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
@@ -19,6 +19,21 @@ export function fetchLines(meta: FetchMeta): { id: string; bank: string; text: s
       const left = own.filter((a) => !a.lastSyncedAt && !a.problem).length;
       return left > 0 ? [{ id: c.id, bank: c.institution, text: tn(left, "home.waiting_one", "home.waiting_many") }] : [];
     });
+}
+
+/** What every page that waits for the first fetch adds: the rows so far while the fetch runs, and that it goes on without the page. */
+export function FirstFetchStatus({ lastSync }: { lastSync: Pick<SyncRun, "status" | "fetched"> | null | undefined }) {
+  const rows = rowsSoFar(lastSync);
+  return (
+    <>
+      {rows !== null && (
+        <p className="first-fetch-rows">
+          {t("home.fetching_rows")} {t("home.fetched_so_far", { count: count(rows) })}
+        </p>
+      )}
+      <p>{t("home.fetch_background")}</p>
+    </>
+  );
 }
 
 /**
@@ -42,15 +57,10 @@ export function FirstFetch({ meta, onReload }: { meta: FetchMeta; onReload?: () 
     );
   }
   if (!waiting) return null;
-  const rows = rowsSoFar(meta.lastSync);
   return (
     <Card className="first-fetch" title={t("home.first_fetch")} role="status">
       <p>{t("home.first_fetch_text")}</p>
-      {rows !== null && (
-        <p className="first-fetch-rows">
-          {t("home.fetching_rows")} {t("home.fetched_so_far", { count: count(rows) })}
-        </p>
-      )}
+      <FirstFetchStatus lastSync={meta.lastSync} />
       <ul className="first-fetch-list">
         {fetchLines(meta).map((l) => (
           <li key={l.id}>
