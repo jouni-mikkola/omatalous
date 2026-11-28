@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import { AboutApp } from "../src/pages/settings/AboutApp.tsx";
 
 describe("Asetukset > Turvallisuus: the software information", () => {
-  const out = () => renderToStaticMarkup(createElement(AboutApp, { version: "1.2.3" }));
+  const out = () => renderToStaticMarkup(createElement(AboutApp));
 
   it("has the attribution the licence keeps, the licence, the source and the guides, opened like the source link", () => {
-    expect(out()).toMatch(/<span>Omatalous,\s*Jouni Mikkola<\/span>/);
+    expect(out()).toMatch(/<span[^>]*>Omatalous,\s*<a [^>]*>Jouni Mikkola<\/a><\/span>/);
     expect(out()).toContain("AGPL-3.0");
-    expect(out()).toContain("1.2.3");
+    // the author once, inside the attribution; the version is on Palvelin ja ylläpito
+    expect(out().match(/Jouni Mikkola/g)).toHaveLength(1);
     expect(out()).toMatch(/<a [^>]*href="https:\/\/github\.com\/jouni-mikkola\/omatalous"[^>]*rel="noopener noreferrer"[^>]*>Lähdekoodi<\/a>/);
     expect(out()).toMatch(
       /<a [^>]*href="https:\/\/github\.com\/jouni-mikkola\/omatalous\/blob\/main\/docs\/TROUBLESHOOTING\.md"[^>]*rel="noopener noreferrer"[^>]*>Ohjeet<\/a>/,

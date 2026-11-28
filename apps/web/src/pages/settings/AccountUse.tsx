@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { api } from "../../api.ts";
-import { accountNumber } from "../../format.ts";
+import { accountNumberShort } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { partAnchor } from "../../part.ts";
 import type { Account, AccountQuestion, Meta } from "../../types.ts";
@@ -201,7 +201,7 @@ export function LinkQuestion({ meta, onChange, onSaved }: { meta: Meta; onChange
           <li key={a.id}>
             <div className="acc-pick-name">
               <strong>{a.name}</strong>
-              <div className="acc-pick-line">{[accountNumber(a), a.holder].filter(Boolean).join(" · ")}</div>
+              <div className="acc-pick-line">{[accountNumberShort(a), a.holder].filter(Boolean).join(" · ")}</div>
             </div>
             <ChoiceSelect value={chosen[a.id] ?? choiceOf(a.use!)} account={a} meta={meta} onPick={(choice) => setChosen({ ...chosen, [a.id]: choice })} />
           </li>

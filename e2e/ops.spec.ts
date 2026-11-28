@@ -113,9 +113,8 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
 
   // one status line on top; the servicing actions are one list and an action nobody has run has no line, and the page stays short at 1440 px
-  const line = page.locator(".server-status-line");
-  await expect(line).not.toContainText("Versio");
-  await expect(line).toContainText("Levy");
+  // the doctor of this fixture has no disk item, so no status line is drawn
+  await expect(page.locator(".server-status-line")).toHaveCount(0);
   await expect(page.locator(".ops-tools li")).toHaveCount(5);
   await expect(page.getByText("Ei ajettu vielä.")).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
