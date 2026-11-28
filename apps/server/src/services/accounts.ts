@@ -3,7 +3,7 @@
  * flows can change, a bump of the user's data version when only the account list did, and both members' versions for
  * a share.
  */
-import { type AccountType, daysBetween } from "@banking/core";
+import { type AccountType, daysBetween, normalizeIban } from "@banking/core";
 import { type FetchProblem, readFetchProblems } from "../connectors/fetch-problems.ts";
 import { readRefusedRows } from "../connectors/refused-rows.ts";
 import type { RefusedRows } from "../connectors/types.ts";
@@ -128,21 +128,24 @@ async function shareParties(s: Services, ownerId: string, accountId: string, vie
   return { account, owner, viewer };
 }
 
+/** A bank account without a product name is named by its IBAN, which stays out of the log. */
+const eventName = (name: string) => (normalizeIban(name) ? "tili" : name);
+
 /** The owner's and the viewer's analyses change, nobody else's, and only when a share was added. */
 export async function shareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {
   const { account, owner, viewer } = await shareParties(s, ownerId, accountId, viewerId);
-  const had = (await s.household.sharesOf(ownerId)).some((x) => x.accountId === accountId && x.userId === viewerId);
-  if (!(await s.household.share(ownerId, accountId, viewerId))) throw new UserError("Tiliä ei voi jakaa.");
-  if (had) return;
+  const added = await s.household.addShare(ownerId, accountId, viewerId);
+  if (!added && !(await s.household.share(ownerId, accountId, viewerId))) throw new UserError("Tiliä ei voi jakaa.");
+  if (!added) return;
   await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
-  await recordEvent(s, { kind: "account_shared", userId: ownerId, ...req, detail: `${owner.displayName} antoi tilin ${account.name} jäsenen ${viewer.displayName} luettavaksi, vain luku` });
+  await recordEvent(s, { kind: "account_shared", userId: ownerId, ...req, detail: `${owner.displayName} antoi tilin ${eventName(account.name)} jäsenen ${viewer.displayName} luettavaksi, vain luku` });
 }
 
 export async function unshareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {
   const { account, owner, viewer } = await shareParties(s, ownerId, accountId, viewerId);
   if (!(await s.household.unshare(ownerId, accountId, viewerId))) return;
   await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
-  await recordEvent(s, { kind: "account_unshared", userId: ownerId, ...req, detail: `${owner.displayName} otti tilin ${account.name} pois jäseneltä ${viewer.displayName}` });
+  await recordEvent(s, { kind: "account_unshared", userId: ownerId, ...req, detail: `${owner.displayName} otti tilin ${eventName(account.name)} pois jäseneltä ${viewer.displayName}` });
 }
 
 /** The demo rows go; transfers and series that leaned on them are worked out again. */

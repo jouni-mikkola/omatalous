@@ -284,15 +284,23 @@ describe("sharing an account", () => {
     expect((await admin.call("DELETE", path)).status).toBe(200);
     expect(await versions()).toBe(unshared);
     expect((await shareEvents(admin.call)).map((e) => e.kind).sort()).toEqual(["account_shared", "account_unshared"]);
+
+    // an account named by its IBAN keeps the number out of the event
+    const ibanNamed = "FI1212345600078541";
+    await s.finance(adminId).upsertAccount({ id: "named-by-iban", connectionId: null, provider: "csv", externalId: "y", identity: "y", name: ibanNamed, iban: ibanNamed, currency: "EUR", type: "checking" });
+    await admin.call("PUT", `/api/accounts/named-by-iban/shares/${eero.id}`);
+    expect((await shareEvents(admin.call)).some((e) => e.detail?.includes(ibanNamed))).toBe(false);
   });
 
   it("says why a share is refused", async () => {
-    const { admin, adminId, member, checkingId } = await importBoth();
+    const { admin, s, adminId, member, checkingId } = await importBoth();
     const eero = await member("eero");
     const refused = async (accountId: string, userId: string) => (await admin.call("PUT", `/api/accounts/${accountId}/shares/${userId}`)).body.error as string;
     expect(await refused(checkingId, adminId)).toBe("Tiliä ei voi jakaa itselle.");
     expect(await refused("no-such-account", eero.id)).toBe("Tiliä ei löydy.");
     expect(await refused(checkingId, "no-such-member")).toBe("Jäsentä ei löydy.");
+    await s.finance(eero.id).upsertAccount({ id: "eero-1", connectionId: null, provider: "csv", externalId: "x", identity: "x", name: "Eeron tili", iban: null, currency: "EUR", type: "checking" });
+    expect(await refused("eero-1", adminId)).toBe("Tiliä ei löydy.");
     expect(await shareEvents(admin.call)).toEqual([]);
   });
 
