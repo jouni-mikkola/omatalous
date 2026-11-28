@@ -11,7 +11,7 @@ export function AboutApp() {
       <div className="card-head">
         <h2>{t("set.sv.software")}</h2>
         <div className="form-row flush">
-          <span>
+          <span className="form-row flush">
             {ABOUT.appName},{" "}
             <Button variant="link" href={ABOUT.authorUrl} {...outside}>
               {ABOUT.authorName}
