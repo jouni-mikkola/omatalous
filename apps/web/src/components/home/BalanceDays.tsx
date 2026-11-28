@@ -1,9 +1,21 @@
 // Decision: on which day before the payday the money is tightest, and which bill takes it there
+import type { Trial } from "@banking/core";
 import { BalanceSteps, type KnownLowPoint, type PastPeriods, stepName } from "../../charts/forms/BalanceSteps.tsx";
 import { dateRange, dayMonth } from "../../format.ts";
 import { t } from "../../text.ts";
 import { ChartWithTable } from "../table/selection.tsx";
 import { type Column, Table } from "../table/Table.tsx";
+import { TrialLevers } from "./TrialLevers.tsx";
+import type { Levers, TrialChoice } from "./trial.ts";
+
+/** The levers of the trial and what the household has chosen: while `trial` is a walk the picture draws it and the table of the real walk is left out. */
+interface TrialProps {
+  levers: Levers;
+  choice: TrialChoice;
+  onChoice: (choice: TrialChoice) => void;
+  trial: Trial | null;
+  said: string;
+}
 
 interface DayRow {
   key: string;
@@ -34,8 +46,9 @@ function rowsOf(low: KnownLowPoint): DayRow[] {
  * also each of several payments of one day, is the one before it plus its sum. It stands under the sum left on the payday on a wide screen and under the month's
  * figures on a phone (home.css). The household's past pay periods lie behind the line (`past`). Only while the lowest balance is known and the walk has a day to go.
  */
-export function BalanceDays({ low, payday, past }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null }) {
-  const rows = rowsOf(low);
+export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; tryOut?: TrialProps | null }) {
+  const trial = tryOut?.trial ?? null;
+  const rows = trial ? [] : rowsOf(low);
   const columns: Column<DayRow>[] = [
     { key: "day", label: t("home.days_col_day"), kind: "text", rowHead: true, cell: (r) => dayMonth(r.date) },
     { key: "payee", label: t("home.col_payee"), kind: "text", cell: (r) => r.name },
@@ -48,7 +61,12 @@ export function BalanceDays({ low, payday, past }: { low: KnownLowPoint; payday:
       <ChartWithTable
         title={t("home.days_table")}
         rows={rows.length}
-        chart={<BalanceSteps low={low} payday={payday} past={past} />}
+        chart={
+          <>
+            <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} trial={trial !== null} />
+            {tryOut && <TrialLevers {...tryOut} />}
+          </>
+        }
         table={rows.length > 0 ? <Table<DayRow> caption={t("home.days_title")} rows={rows} rowKey={(r) => r.key} columns={columns} toolbar={false} search={false} csv={false} /> : undefined}
       />
     </section>

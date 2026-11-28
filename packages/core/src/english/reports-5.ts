@@ -180,7 +180,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mc_next": "{month} ›",
   "rpt.sec_buffer": "Buffer",
   "rpt.sec_cashflow": "Income and spending by month",
-  "rpt.sec_categorygoals": "Category goals",
   "rpt.sec_dataquality": "Data quality",
   "rpt.sec_drift": "Rising spending",
   "rpt.sec_fixedvariable": "Fixed and variable",

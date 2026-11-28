@@ -6,7 +6,7 @@
  */
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { messageIn } from "../messages.ts";
-import { finnishList, formatEur, formatFiDate } from "./format.ts";
+import { formatEur } from "./format.ts";
 import { dayNumber } from "../dates.ts";
 import { cardIssuerName, cardIssuerOfAccountText, cardName, fold } from "../merchant.ts";
 import { paysPurchasesBeforeRows } from "../transfers.ts";
@@ -35,8 +35,6 @@ export interface MissingCardPurchases {
    * (`unmatched`).
    */
   reason: "not_connected" | "before_history" | "unmatched";
-  /** The day the connected card's rows begin; null for not_connected. */
-  since: IsoDate | null;
 }
 
 /** Words that name no issuer: what a card account or a bank is called in general, and the legal forms. */
@@ -104,7 +102,7 @@ export function missingCardPurchases(ctx: AnalysisContext, range: DateRange, bal
       had.cents += t.spend;
       had.count++;
       if (t.bookingDate > had.lastDate) had.lastDate = t.bookingDate;
-    } else bills.set(key, { issuer, label: issuer, cents: t.spend, count: 1, lastDate: t.bookingDate, reason, since });
+    } else bills.set(key, { issuer, label: issuer, cents: t.spend, count: 1, lastDate: t.bookingDate, reason });
   }
   const rows = [...bills.values()].sort((a, b) => b.cents - a.cents || a.issuer.localeCompare(b.issuer, "fi") || a.reason.localeCompare(b.reason));
   // an issuer with two rows has one for the bank's history, which a connected card owns: that row names the card
@@ -123,7 +121,7 @@ export interface MissingCards {
 
 /**
  * The one figure of missing card purchases (docs/MONEY_FLOWS.md, *Card bills*): the bills of `missingCardPurchases`
- * over a range, every reason, and their sum. The data quality signal, the first page's reliability line, the questions and the known share read it, each
+ * over a range, every reason, and their sum. The data quality signal, the questions and the known share read it, each
  * over its own range, and `missingCardsTitle` is its one title.
  */
 export function missingCards(ctx: AnalysisContext, range: DateRange, balances: readonly Pick<BalanceInput, "id" | "cardMask">[] = []): MissingCards {
@@ -133,21 +131,6 @@ export function missingCards(ctx: AnalysisContext, range: DateRange, balances: r
 
 /** The one title of the figure: "Kortin ostot puuttuvat: korttilaskuja 1 440 €". */
 export const missingCardsTitle = (cents: number, lang: Language = DEFAULT_LANGUAGE): string => messageIn(lang, "rep.q_bills_title", { amount: formatEur(cents, false, lang) });
-
-/**
- * What the missing purchases are, in the words of a sentence that goes on after "mutta": since when a connected card has
- * rows, which issuer is not connected, and that some bills pair with no purchase. Null for no bill.
- */
-export function cardGapCause(bills: readonly MissingCardPurchases[], lang: Language = DEFAULT_LANGUAGE): string | null {
-  const began = bills.filter((b) => b.reason === "before_history" && b.since).map((b) => b.since!).sort()[0];
-  const unconnected = [...new Set(bills.filter((b) => b.reason === "not_connected").map((b) => b.issuer))];
-  const cause = [
-    ...(began ? [messageIn(lang, "rep.gap_began", { date: formatFiDate(began, lang) })] : []),
-    ...(unconnected.length ? [messageIn(lang, "rep.gap_unconnected", { names: finnishList(unconnected, lang) })] : []),
-    ...(bills.some((b) => b.reason === "unmatched") ? [messageIn(lang, "rep.gap_unmatched")] : []),
-  ];
-  return cause.length ? finnishList(cause, lang) : null;
-}
 
 /** The last four digits a bank's card number ends in ("•••• 1234", "5225********1144"), or null where it gives fewer. */
 const lastFour = (mask: string | null | undefined): string | null => {

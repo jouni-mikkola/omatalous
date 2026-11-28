@@ -183,7 +183,6 @@ export const FI_REPORTS_5 = {
   "rpt.mc_next": "{month} ›",
   "rpt.sec_buffer": "Puskuri",
   "rpt.sec_cashflow": "Tulot ja menot kuukausittain",
-  "rpt.sec_categorygoals": "Kategoriatavoitteet",
   "rpt.sec_dataquality": "Tietojen laatu",
   "rpt.sec_drift": "Nousseet menot",
   "rpt.sec_fixedvariable": "Kiinteät ja muuttuvat",

@@ -23,31 +23,6 @@
   "principalCents": 0,
   "unsplitCents": 28900
  },
- "previousTotals": {
-  "incomeCents": 0,
-  "consumptionCents": 195077,
-  "debtCents": 28900,
-  "expenseCents": 223977,
-  "savedCents": 15000,
-  "borrowedCents": 0,
-  "netCents": -223977,
-  "leftCents": -238977,
-  "savingsRate": null
- },
- "previousMonthTotals": {
-  "month": "2026-09",
-  "totals": {
-   "incomeCents": 395000,
-   "consumptionCents": 360083,
-   "debtCents": 28900,
-   "expenseCents": 388983,
-   "savedCents": 45000,
-   "borrowedCents": 0,
-   "netCents": 6017,
-   "leftCents": -38983,
-   "savingsRate": 0.11392405063291139
-  }
- },
  "bridge": {
   "totals": {
    "incomeCents": 395000,
@@ -986,7 +961,6 @@
    "markSubject": "series:out:demo-5fdaaadecf9ef83ca8f355d3:Apple#1299"
   }
  ],
- "dataNotice": null,
  "home": {
   "runway": {
    "verdict": "enough",
@@ -996,10 +970,8 @@
     "cardDebtCents": 0,
     "freeCents": 388246
    },
-   "allowancePerDayCents": 27732,
    "days": 14,
    "everydayPerDayCents": 5089,
-   "takenOffPerDayCents": 5089,
    "payday": {
     "date": "2026-10-23",
     "name": "Acme"
@@ -1949,17 +1921,11 @@
    },
    "months": 6
   },
-  "paceGap": null,
   "direction": {
    "usualCents": 340316,
    "months": 6,
    "bufferMonths": 3.520980500476028,
-   "bufferNetCents": 1198246,
-   "bufferSpendCents": 340316,
    "bufferGap": null
-  },
-  "reliability": {
-   "cardGap": null
   }
  },
  "holdings": {
@@ -2043,14 +2009,12 @@
      "source": "owner"
     },
     "costClass": null,
-    "costRank": null,
     "reconcile": "unknown"
    }
   ],
   "cardsCents": 285586,
   "loans": [],
   "loansCents": null,
-  "loansEndDate": null,
   "debtCents": 285586,
   "unsavedLoans": {
    "count": 1,
