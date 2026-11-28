@@ -9,7 +9,7 @@ import { COUNTRY_CODES, dropCardEnvelope, isCurrencyCode } from "./card-text.ts"
 import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { companyForms, hasPayeeForm, isPersonShaped, MOBILEPAY_SHOP_PREFIX } from "./wording.ts";
 import { withoutSwedishTwin } from "./wording-lenders.ts";
-import { alternatives } from "./wordlists.ts";
+import { properSpelling, withoutDomainPrefix } from "./merchant-display.ts";
 
 /** A folded service name as a pattern: a space is one or more spaces. */
 const spelled = (name: string) => name.replace(/ /g, String.raw`\s+`);
@@ -457,26 +457,6 @@ export function isCardEnvelopeOnly(counterparty: string | null, description: str
 }
 
 /**
- * Finnish words by the way a bank writes them without Ä and Ö ("JYVAESKYLAE"), as [that spelling, the proper one]. Only
- * words of the list ASCII_FINNISH_WORDS are here: a rule on the letters (every AE and OE) would change "NOEL", "JOE" and
- * "AERO", which are written so.
- */
-const ASCII_SPELLED = new Map(alternatives("ASCII_FINNISH_WORDS").map((word) => [word.replace(/Ä/g, "AE").replace(/Ö/g, "OE"), word] as const));
-
-/**
- * A domain in front of a name that repeats the domain's own name ("HELP.UBER.COM UBER EATS") is no part of the name. The
- * domain goes only when the text after it begins with one of its labels, so "WWW.SHOP.FI KAMPPI" and a name that is a
- * domain alone ("BOOKING.COM") stay.
- */
-function withoutDomainPrefix(text: string): string {
-  const m = /^((?:[A-Z0-9-]+\.){2,})[A-Z]{2,}\s+(\S.*)$/.exec(text);
-  if (!m) return text;
-  const labels = m[1]!.split(".").filter((label) => label.length >= 3);
-  const rest = m[2]!;
-  return labels.some((label) => rest === label || rest.startsWith(`${label} `)) ? rest : text;
-}
-
-/**
  * Returns a display name that is also the grouping key for a merchant.
  * `counterparty` (creditor/debtor name) is preferred over the free-text
  * description because banks fill it with the cleanest value.
@@ -505,7 +485,7 @@ export function normalizeMerchant(counterparty: string | null, description: stri
     // The chains of the car trade are listed with their form ("LAAKKONEN OY"): that form stays too.
     while (all.length > 1 && COMPANY_FORMS.has(fold(all[all.length - 1]!)) && !formTellsApart(all)) all.pop();
     // the bank's Swedish word beside the Finnish one it repeats ("LAINAT LÅN") is no part of the name, as in a loan's name
-    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4).map((w) => ASCII_SPELLED.get(w) ?? w);
+    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4).map(properSpelling);
     // whole words up to 40 characters
     while (words.length > 1 && words.join(" ").length > 40) words.pop();
     if (words.length) return titleCase(words.join(" ")).slice(0, 40);
