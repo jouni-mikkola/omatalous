@@ -146,7 +146,7 @@ export function LoanTermsChoices({ item, meta, busy, onAnswer, onHold, onReload 
   return (
     <div className="review-debts">
       <p className="review-debt-totals" aria-live="polite">
-        {/* each debt is its own question, so the figures are of the list as it was read: they say nothing once this debt is answered */}
+        {/* the figures are of the list as it was read: they say nothing once every debt of it is answered */}
         {!done && (
           <>
             <span>

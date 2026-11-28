@@ -415,7 +415,7 @@ describe("loans the rows propose, asked together", () => {
     await ingestTransactions(repo, "chk", lender("ESIMERKKIRAHOITUS OY"), "csv");
     await reprocess(repo, t.s.settings);
     const [single] = await lists();
-    expect(single!.id).toMatch(/^loan-terms:proposal:/);
+    expect(single!.id).toBe("loan-terms:all");
     expect(single!.debts).toHaveLength(1);
     await ingestTransactions(repo, "chk", lender("TOINEN RAHOITUS OY"), "csv");
     await reprocess(repo, t.s.settings);
@@ -499,6 +499,17 @@ describe("Täydennä lainat", () => {
     expect(lists[0]).toMatchObject({ id: "loan-terms:all", cents: 12 * (90_000 + 20_000) });
     expect((lists[0]!.debts as { loanId: string }[]).map((d) => d.loanId)).toEqual([large, small, bare]);
     expect((await items(t.admin))[0]!.kind).toBe("loan_terms_list");
+  });
+
+  it("keeps its id when one of two debts is gone", async () => {
+    const t = await setupApp();
+    const PLAN = { kind: "instalment", balanceCents: 600_000, balanceDate: "2026-10-01", rateBp: 0, repayment: "fixed_instalment", intervalMonths: 1 };
+    const a = await save(t.admin, { ...PLAN, name: "Eka", paymentCents: 20_000 });
+    await save(t.admin, { ...PLAN, name: "Toka", paymentCents: 90_000 });
+    const ids = async () => (await items(t.admin)).filter((i) => i.kind === "loan_terms_list").map((i) => i.id);
+    expect(await ids()).toEqual(["loan-terms:all"]);
+    await t.admin.call("DELETE", `/api/loans/${a}`);
+    expect(await ids()).toEqual(["loan-terms:all"]);
   });
 
   it("tells what the household owes as the first page does, and how many debts have no balance", async () => {

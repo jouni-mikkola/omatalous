@@ -117,8 +117,8 @@ describe("Varat ja velat: the tiles", () => {
     // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
     expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Tiedossa olevat velat 300 €");
-    // no known debt at all: the accounts alone, and the line
-    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 €");
+    // no known amount at all: the total is still said as unknown, with no known sum under it
+    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa");
     // a total that cannot be known is said, never left out
     expect(say({ ...held, debtCents: null, netCents: null })).toBe("Tilien saldo 1 200 € Velat yhteensä Ei tiedossa");
   });

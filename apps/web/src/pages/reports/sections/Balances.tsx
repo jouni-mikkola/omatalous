@@ -62,7 +62,7 @@ export function BalancesTiles({ ctx }: SectionProps) {
     // the total of debts is told only when every balance is known; while some are missing the known sum is a part under the unknown total, and the link to the missing amounts is the ask under the tiles
     ...(owes && lacking === 0 ? [{ label: t("holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
     // an unknown total is said, so the row never looks debt-free
-    ...((owes && lacking > 0) || h.debtCents === null
+    ...(lacking > 0 || h.debtCents === null
       ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown"), ...(owes ? { note: `${t("holdings.debts_known")} ${answerMoney(h.debtCents!)}` } : {}) }]
       : []),
     ...(owes && lacking === 0 && h.netCents !== null && netLabel ? [{ label: netLabel, figure: answerMoney(h.netCents) }] : []),

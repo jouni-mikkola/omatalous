@@ -323,7 +323,8 @@ export const loanTermsListItems = async (_s: Services, _userId: string, view: Ow
   const grouped = listed.map((_, i) => i).filter(together);
   const one = grouped.length > 1 ? new Set(grouped) : new Set<number>();
   const rest = listed.map((_, i) => i).filter((i) => !one.has(i));
-  const singles = rest.length > 1 ? [item(rest.map((i) => debts[i]!), "all", rest.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))] : rest.map((i) => item([debts[i]!], listed[i]!.id, listed[i]!.yearCents ?? 0));
+  // the id stays "all" at any size, so answering one of two debts does not make a new question of the other
+  const singles = rest.length > 0 ? [item(rest.map((i) => debts[i]!), "all", rest.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))] : [];
   return one.size === 0 ? singles : [...singles, item(grouped.map((i) => debts[i]!), "balances", grouped.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))];
 };
 
