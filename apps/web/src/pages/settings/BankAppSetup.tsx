@@ -96,6 +96,26 @@ export function BankAppSetup({
       .catch((err: Error) => checked.current === signature && setCheck({ signature, busy: false, result: { verified: false, message: err.message } }));
   }, [signature, appId, mode, keyFile]);
 
+  // first-run wizard only: one guide step is open at a time, the first one not yet done unless the reader picked another
+  const [signedIn, setSignedIn] = useState(false);
+  const [picked, setPicked] = useState<GuideStepId | null>(null);
+  const stepDone: Record<GuideStepId, boolean> = {
+    signin: signedIn || keyReady || app.source !== null,
+    key: keyReady || app.source !== null,
+    register: downloaded || app.source !== null,
+    activate: banksSeen,
+    id: !!check.result?.verified || (app.source !== null && !app.inactiveMessage && message?.ok !== false),
+  };
+  const stepIds = GUIDE_STEPS.filter((id) => mode === "generate" || id !== "key");
+  const firstOpen = stepIds.find((id) => !stepDone[id]) ?? stepIds[stepIds.length - 1]!;
+  useEffect(() => setPicked(null), [firstOpen]);
+  const openStep = picked ?? firstOpen;
+  const guideStep = (id: GuideStepId, lead: ReactNode, body: ReactNode) => (
+    <GuideStep calm={!!calm} title={t(STEP_TITLE[id])} done={stepDone[id]} open={openStep === id} onOpen={() => setPicked(id)} lead={lead}>
+      {body}
+    </GuideStep>
+  );
+
   const needsSave = autoSaveWanted(app.source !== null, busy !== null, signature, check);
   useEffect(() => {
     if (!needsSave || autoSaved.current === signature) return;
@@ -228,14 +248,16 @@ export function BankAppSetup({
 
       {configured && <BankRedirectTest redirectUrl={app.redirectUrl} />}
 
-      <ul className="checklist" aria-label={t("set.app.steps_of_the_enable_banking")}>
-        <Step done={keyReady || configured}>{mode === "generate" ? t("set.app.key_made") : t("set.app.key_file_chosen")}</Step>
-        {mode === "generate" && <Step done={downloaded || configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
-        <Step done={!!check.result?.verified || (configured && !app.inactiveMessage && message?.ok !== false)}>
-          {check.busy ? t("set.app.testing_the_application_id") : t("set.app.application_id_works")}
-        </Step>
-        <Step done={banksSeen}>{t("set.app.accounts_added_in_enable_banking")}</Step>
-      </ul>
+      {calm && (
+        <ul className="checklist" aria-label={t("set.app.steps_of_the_enable_banking")}>
+          <Step done={keyReady || configured}>{mode === "generate" ? t("set.app.key_made") : t("set.app.key_file_chosen")}</Step>
+          {mode === "generate" && <Step done={downloaded || configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
+          <Step done={!!check.result?.verified || (configured && !app.inactiveMessage && message?.ok !== false)}>
+            {check.busy ? t("set.app.testing_the_application_id") : t("set.app.application_id_works")}
+          </Step>
+          <Step done={banksSeen}>{t("set.app.accounts_added_in_enable_banking")}</Step>
+        </ul>
+      )}
       {configured && !showSetup && !banksSeen && (
         <div className="small muted">
           {rich("set.app.press_activate")}{" "}
@@ -255,17 +277,19 @@ export function BankAppSetup({
       {showSetup && !guideFolded && (
         <>
           <ol className="setup-steps">
-            <li>
-              {t("set.app.sign_in_to_enable_banking")}
+            {guideStep(
+              "signin",
+              t("set.app.sign_in_to_enable_banking"),
               <div className="form-row">
-                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer">
+                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer" onClick={() => setSignedIn(true)}>
                   {t("set.app.open_sign_in")}
                 </Button>
-              </div>
-            </li>
-            {mode === "generate" && (
-              <li>
-                {t("set.app.make_a_key_the_certificate")}
+              </div>,
+            )}
+            {mode === "generate" &&
+              guideStep(
+                "key",
+                t("set.app.make_a_key_the_certificate"),
                 <div className="form-row">
                   {app.pendingSince ? (
                     <>
@@ -287,11 +311,12 @@ export function BankAppSetup({
                       {busy === "key" ? t("set.app.making") : t("set.app.make_key")}
                     </Button>
                   )}
-                </div>
-              </li>
-            )}
-            <li>
-              {rich("set.app.open_applications")}
+                </div>,
+              )}
+            {guideStep(
+              "register",
+              rich("set.app.open_applications"),
+              <>
               <div className="form-row">
                 <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
                   {t("set.app.open_enable_banking")}
@@ -310,43 +335,56 @@ export function BankAppSetup({
                     <span className="eb-label">Private key</span>: {rich("set.app.choose_inside")}
                   </li>
                 )}
-                <li>
-                  <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
-                </li>
-                <li>
-                  <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
-                  {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
-                </li>
-                <li>
-                  <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
-                </li>
+                {calm && (
+                  <>
+                    <li>
+                      <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
+                    </li>
+                    <li>
+                      <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
+                      {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
+                    </li>
+                    <li>
+                      <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
+                    </li>
+                  </>
+                )}
                 <li>
                   <span className="eb-label">Email for data protection matters</span>: {t("set.app.your_email")}
                 </li>
-                <li>
-                  <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
-                </li>
-                <li>
-                  <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
-                </li>
+                {calm && (
+                  <>
+                    <li>
+                      <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
+                    </li>
+                    <li>
+                      <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
+                    </li>
+                  </>
+                )}
               </ul>
               <div className="form-row">
                 <CopyAll fields={registration} />
               </div>
+              {!calm && app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
               <div className="small muted">{rich("set.app.press_register")}</div>
-            </li>
-            <li>
-              {rich("set.app.activate_steps")}
+              </>,
+            )}
+            {guideStep(
+              "activate",
+              rich("set.app.activate_steps"),
               <div className="form-row">
                 <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
                   {t("set.app.open_control_panel")}
                 </Button>
-              </div>
-            </li>
-            <li>
-              {configured
+              </div>,
+            )}
+            {guideStep(
+              "id",
+              configured
                 ? t(mode === "upload" ? "set.app.save_id_and_key" : "set.app.save_id")
-                : t(mode === "upload" ? "set.app.paste_id_and_key" : "set.app.paste_id")}
+                : t(mode === "upload" ? "set.app.paste_id_and_key" : "set.app.paste_id"),
+              <>
               <form className="form-row" onSubmit={activate} noValidate>
                 <input
                   ref={idInput}
@@ -388,7 +426,8 @@ export function BankAppSetup({
               </form>
               {check.result && <Notice tone={check.result.verified ? "good" : "warning"}>{check.result.message}</Notice>}
               {mode === "upload" && <div className="small muted">{t("set.app.delete_the_pem_file_from")}</div>}
-            </li>
+              </>,
+            )}
           </ol>
           <details className="small" open={mode === "upload" || undefined}>
             <summary className="muted">{t("set.app.other_options")}</summary>
@@ -450,6 +489,39 @@ export function BankAppSetup({
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+const GUIDE_STEPS = ["signin", "key", "register", "activate", "id"] as const;
+type GuideStepId = (typeof GUIDE_STEPS)[number];
+const STEP_TITLE = { signin: "set.app.step_signin", key: "set.app.step_key", register: "set.app.step_register", activate: "set.app.step_activate", id: "set.app.step_id" } as const;
+
+/**
+ * One step of the registration guide. On Asetukset (`calm`) every step shows its text and actions. In the first-run
+ * wizard a step is a title with a tick, and only the open one shows its text and actions.
+ */
+function GuideStep({ calm, title, done, open, onOpen, lead, children }: { calm: boolean; title: string; done: boolean; open: boolean; onOpen: () => void; lead: ReactNode; children: ReactNode }) {
+  if (calm) {
+    return (
+      <li>
+        {lead}
+        {children}
+      </li>
+    );
+  }
+  return (
+    <li className={`guide-step${done ? " done" : ""}`} aria-current={open ? "step" : undefined}>
+      <div className="guide-title">
+        {open ? <strong>{title}</strong> : <Button variant="link" onClick={onOpen}>{title}</Button>}
+        <span className="sr-only"> {t(done ? "start.done" : "set.app.step_open")}</span>
+      </div>
+      {open && (
+        <>
+          {lead}
+          {children}
+        </>
+      )}
+    </li>
   );
 }
 

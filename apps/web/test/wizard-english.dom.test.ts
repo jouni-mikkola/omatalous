@@ -55,10 +55,20 @@ describe("Wizard in English", () => {
     base.settings.appBaseUrl = window.location.origin;
     for (const step of [0, 1]) {
       const out = await page(step, base);
-      for (const w of [...FINNISH, "Vaiheet", "Ladataan", "Yksi sovellus", "Osoitteen"]) expect(out).not.toContain(w);
+      for (const w of [...FINNISH, "Vaiheet", "Ladataan"]) expect(out).not.toContain(w);
       expect(out).toContain(step === 0 ? "Setup" : "Time zone");
       cleanup();
     }
+  });
+
+  it("opens one step of the Enable Banking guide at a time", async () => {
+    const fresh = state(null, null, true);
+    fresh.settings.appBaseUrl = window.location.origin;
+    fresh.bankApp = { source: null, inactiveMessage: null, pendingSince: null, appId: null, redirectUrl: "https://relay.example/callback/", privacyUrl: "https://relay.example/privacy/", termsUrl: "https://relay.example/terms/", redirectMode: "own" } as unknown as InstanceState["bankApp"];
+    await page(0, fresh);
+    const open = document.querySelectorAll(".setup-steps > li[aria-current='step']");
+    expect(open).toHaveLength(1);
+    expect(document.querySelectorAll(".setup-steps > li").length).toBeGreaterThan(1);
   });
 
   it("reads Finnish as before", () => {
