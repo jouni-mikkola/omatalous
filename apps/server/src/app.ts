@@ -57,7 +57,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> & { services: Services } 
     if (err instanceof HttpUserError) return c.json(errorBody(sentenceFor(err, languageOf(c)), err.info), err.status);
     if (err instanceof UserError) return c.json(errorBody(sentenceFor(err, languageOf(c)), err.info), 400);
     if (err instanceof UpstreamError) {
-      console.error(err.message);
+      logFault("upstream:", err);
       return c.json({ error: err.userMessage }, 502);
     }
     logFault("unhandled:", err, true);

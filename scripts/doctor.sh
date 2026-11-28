@@ -97,8 +97,8 @@ if [[ -f .env ]]; then
   ok "$(t ".env found (port $BIND:$PORT, address ${URL:-?})" ".env löytyy (portti $BIND:$PORT, osoite ${URL:-?})")"
   case $BIND in
     127.0.0.1|::1|\[::1\]|localhost) ;;
-    *) if [[ $(env_val TRUST_PROXY) == true ]]; then
-      warn "$(t "TRUST_PROXY is on while the app port listens on $BIND, so a visitor can send the headers the login limits trust." "TRUST_PROXY on päällä, vaikka sovelluksen portti kuuntelee osoitteessa $BIND, joten kävijä voi lähettää otsakkeet, joihin kirjautumisrajat luottavat.")" "$(t "Set BIND_ADDRESS=127.0.0.1 or TRUST_PROXY=false in .env, then restart. See docs/SECURITY.md." "Aseta .env:ssä BIND_ADDRESS=127.0.0.1 tai TRUST_PROXY=false ja käynnistä uudelleen. Katso docs/SECURITY.md.")"
+    *) if [[ $(env_val TRUST_PROXY) == @(true|1) ]]; then
+      warn "$(t "TRUST_PROXY is on while the app port listens on $BIND." "TRUST_PROXY on päällä, ja portti kuuntelee osoitteessa $BIND.")" "$(t "A visitor can then send the headers the login limits trust. Set BIND_ADDRESS=127.0.0.1 or TRUST_PROXY=false in .env, then restart. See docs/SECURITY.md." "Silloin kävijä voi lähettää otsakkeet, joihin kirjautumisrajat luottavat. Aseta .env:ssä BIND_ADDRESS=127.0.0.1 tai TRUST_PROXY=false ja käynnistä uudelleen. Katso docs/SECURITY.md.")"
     fi ;;
   esac
   mode=$(stat -c %a .env 2>/dev/null || echo "")
