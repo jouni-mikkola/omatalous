@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { accountNumber, formatIban } from "../src/format.ts";
+import { accountNumber, accountNumberShort, formatIban } from "../src/format.ts";
 import { Accounts } from "../src/pages/settings/Accounts.tsx";
 import { BankConnections } from "../src/pages/settings/BankConnections.tsx";
 import { fetchedText } from "../src/pages/settings/connection-text.ts";
@@ -35,6 +35,14 @@ describe("accountNumber", () => {
     expect(accountNumber({ iban: "FI7412345600000801", cardMask: null })).toBe("FI74 1234 5600 0008 01");
     expect(accountNumber({ iban: null, cardMask: "•••• 1144" })).toBe("•••• 1144");
     expect(accountNumber({ iban: null })).toBe("");
+  });
+});
+
+describe("accountNumberShort", () => {
+  it("cuts an IBAN to its last four digits and leaves a card's mask whole", () => {
+    expect(accountNumberShort({ iban: "FI74 1234 5600 0008 01" })).toBe("•••• 0801");
+    expect(accountNumberShort({ iban: null, cardMask: "•••• 1144" })).toBe("•••• 1144");
+    expect(accountNumberShort({ iban: null })).toBe("");
   });
 });
 

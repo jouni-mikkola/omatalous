@@ -19,7 +19,7 @@ import { CONNECT_ERRORS, connectedMessage, connectionStateText, fetchedText, ren
 import { BankPicker, lastUsedBank } from "../../components/BankPicker.tsx";
 import { WARN_DAYS, type RoundView } from "@banking/core";
 import { CONTROL_PANEL, reminderDay, renewalReminder, unlinkedAccounts, unlinkedStep, unlinkedTitle, validityText } from "../../consent-notices.ts";
-import { accountNumber, date } from "../../format.ts";
+import { accountNumber, accountNumberShort, date } from "../../format.ts";
 import type { Connection, Meta } from "../../types.ts";
 import { LinkQuestion } from "./AccountUse.tsx";
 import { RenewalRound } from "./RenewalRound.tsx";
@@ -293,7 +293,7 @@ export function BankConnections({
                   <div className="conn-accounts">
                     {b.consents.map((c) => {
                       const own = accountsOf(c.id);
-                      const lines = own.map((a) => [a.name, accountNumber(a)].filter(Boolean).join(" · "));
+                      const lines = own.map((a) => [a.name, accountNumberShort(a)].filter(Boolean).join(" · "));
                       // the bank's Päivitetty is its newest fetch: a consent none of whose accounts has come says why here
                       const unfetched = c.state === "active" && own.length > 0 && own.every((a) => !a.lastSyncedAt) && b.consents.length > 1;
                       return (
@@ -354,7 +354,7 @@ export function BankConnections({
                     </Button>
                   )}
                   {activeOf(b).length > 0 && (
-                    <Button variant="link" disabled={busy !== null} aria-busy={busy === `del-${b.key}` || undefined} aria-label={t("set.conn.remove_of", { bank: c.institution })} onClick={() => setRemoving(b)}>
+                    <Button variant="link" danger className="row-action-apart" disabled={busy !== null} aria-busy={busy === `del-${b.key}` || undefined} aria-label={t("set.conn.remove_of", { bank: c.institution })} onClick={() => setRemoving(b)}>
                       {t("set.conn.remove")}
                     </Button>
                   )}

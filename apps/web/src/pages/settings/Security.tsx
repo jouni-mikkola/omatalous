@@ -208,7 +208,7 @@ export function Sessions({ admin = false, onLoaded }: { admin?: boolean; onLoade
                 </>
               ) : (
                 <>
-                  {r.session!.device}
+                  {r.session!.device}{" "}
                   {r.session!.current && <span className="badge">{t("set.sec.this_device")}</span>}
                 </>
               ),

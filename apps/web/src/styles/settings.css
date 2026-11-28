@@ -94,6 +94,7 @@
 .bank-app-status code { overflow-wrap: anywhere; }
 
 /* the buttons at the end of a row */
+.row-action-apart { margin-inline-start: 16px; }
 .row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 /* the password form of Salasana has the measures of the settings forms: the height of a field, a key as wide as its text, no wider than a field needs */
 #salasana .auth-form { margin-top: 0; max-width: 20rem; }
