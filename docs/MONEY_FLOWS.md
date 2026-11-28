@@ -100,7 +100,7 @@ within `LOAN_ROW_DAYS` of a due date and the tolerance of the payment the plan e
 repays); otherwise the row stays unsplit. The bill of a card that is not connected is never split, and the bill of a
 connected card is a transfer and not debt service. A lender row with no terms is split once the loan's terms are entered
 (Tarkistettavat asks for them for the loans it has found). A row of the category `interest` is interest as a whole, and a
-card bill and a collection row are never split. An unknown part is never counted as 0. *Tulos* stays cash and no total moves (ADR 0028).
+collection row is never split. An unknown part is never counted as 0. *Tulos* stays cash and no total moves (ADR 0028).
 The dashboard answer carries the three sums (`split`) and the cash flow report data carries them too, and no page
 shows them.
 
