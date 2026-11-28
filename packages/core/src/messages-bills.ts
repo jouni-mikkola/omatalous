@@ -38,6 +38,8 @@ export const FI_BILLS = {
   "bills.remove_named": "Poista lasku {name}",
   "bills.frequency": "Tiheys",
   "bills.per_year": "Vuodessa",
+  "bills.year_title": "Kiinteät menot",
+  "bills.year_month": "Kuussa",
   "bills.last": "Viimeksi",
   "bills.remove_typed": "Poista käsin lisätty",
   "bills.merchant_wide": "Koskee kaikkia kauppiaan tilauksia.",

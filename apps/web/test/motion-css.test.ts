@@ -55,7 +55,7 @@ describe("motion.css", () => {
     }
   });
 
-  it("keeps every duration and delay under 0.4 s and moves only opacity", () => {
+  it("keeps every duration and delay under 0.4 s and declares only opacity keyframes (the figure panel's morph is the browser's view transition, named in the header)", () => {
     const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
     const ms = (v: string, u: string) => (u === "ms" ? Number(v) : Number(v) * 1000);
     const times: number[] = [];

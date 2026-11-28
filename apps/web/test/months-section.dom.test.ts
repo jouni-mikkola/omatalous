@@ -16,7 +16,7 @@ const monthsOf = (n: number) =>
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
   });
 
-const MONTHS = monthsOf(12).map((month, i) => ({ month, incomeCents: 400000 + i * 100, spendCents: 300000 + i * 100, complete: i > 0 && i < 11, againstUsual: i > 0 && i < 11 ? { cents: 300000 + i * 100 - 214900, side: "more" as const } : null }));
+const MONTHS = monthsOf(12).map((month, i) => ({ month, incomeCents: 400000 + i * 100, spendCents: 300000 + i * 100, complete: i > 0 && i < 11 }));
 // what the server adds up over the ten complete months of MONTHS: the page prints these and sums nothing
 const completeTotals = { months: 10, incomeCents: 4005000, averageIncomeCents: 400500, spendCents: 3005500, netCents: 999500, averageNetCents: 99950 };
 const overview = (more: Record<string, unknown> = {}) => ({ months: MONTHS, usualSpendCents: 214900, usualMonths: 10, completeTotals, ...more });
@@ -116,15 +116,7 @@ describe("Tulot ja menot", () => {
     expect(readout).toContain("lokakuu 2026");
     expect(readout).toContain("Tulot 4 010 €");
     expect(readout).toContain("Menot 3 010 €");
-    expect(readout).toContain("menot 861 € yli tavallisen");
-  });
-
-  it("gives the comparison in the month's link and the live readout, and none for a month that is not whole", async () => {
-    const container = await show({ overview: overview() });
-    const links = [...container.querySelectorAll("svg a")];
-    expect(flat(links[10]!.getAttribute("aria-label"))).toContain("menot 861 € yli tavallisen");
-    expect(flat(links[11]!.getAttribute("aria-label"))).not.toContain("tavallisen");
-    expect(flat(links[0]!.getAttribute("aria-label"))).not.toContain("tavallisen");
+    expect(readout).not.toContain("tavallisen");
   });
 
   it("leaves the sentence to the page's lead: the section draws only the bars", async () => {
@@ -140,7 +132,7 @@ describe("Tulot ja menot", () => {
   });
 
   it("draws the months of the chosen period and asks for nothing of its own", async () => {
-    const year = Array.from({ length: 12 }, (_, i) => ({ month: `2025-${String(i + 1).padStart(2, "0")}`, incomeCents: 400000, spendCents: 350000, fromSavingsCents: 0, complete: true, againstUsual: null }));
+    const year = Array.from({ length: 12 }, (_, i) => ({ month: `2025-${String(i + 1).padStart(2, "0")}`, incomeCents: 400000, spendCents: 350000, fromSavingsCents: 0, complete: true }));
     const container = await show({ overview: overview({ months: year, completeTotals: { ...completeTotals, months: 12 } }) });
     const links = [...container.querySelectorAll("svg a")];
     expect(links.map((a) => a.getAttribute("href"))).toEqual(year.map((m) => `#/transactions?from=${m.month}-01&to=${m.month}-${m.month === "2025-02" ? "28" : ["04", "06", "09", "11"].includes(m.month.slice(5)) ? "30" : "31"}`));

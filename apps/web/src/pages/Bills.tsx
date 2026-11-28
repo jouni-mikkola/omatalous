@@ -5,7 +5,8 @@
  * then the twelve months in one low picture (MonthColumns: the bills that come every month and the rest) with a line that
  * names the dearest month (`dearest` of the calendar) when some month has a bill the picture counts, and under it one table for the month picked on the picture (the
  * running month, or the next, until one is picked): the bills, the pays and the regular saving of the month
- * and what is left after the bills (BillsTable). A bill the history cannot
+ * and what is left after the bills (BillsTable), and under that each contract with its cost a month and a year (ContractsYear,
+ * the `fixedCosts` report). A bill the history cannot
  * know yet is added by hand behind "Lisää lasku", a secondary action of the head, and is a row of the table. Every figure
  * comes from core's bill calendar and `upcoming` report (`billCalendar`, `isSubscription`, `isContract`, `isSavingsPlan`);
  * the page adds up nothing. A subscription marked as cancelled is out of every total. A mark is on one series
@@ -20,6 +21,7 @@ import { BillForm } from "../components/bills/BillForm.tsx";
 import { BillsBar } from "../components/bills/BillsBar.tsx";
 import { BillsTable, type MarkControls } from "../components/bills/BillsTable.tsx";
 import { startOpenMonth } from "../components/bills/calendar-rows.ts";
+import { ContractsYear } from "../components/bills/ContractsYear.tsx";
 import { billItems } from "../components/bills/items.ts";
 import { ErrorCard } from "../components/ErrorCard.tsx";
 import { ChartWithTable } from "../components/table/selection.tsx";
@@ -177,6 +179,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
           <h2>{t("bills.first_title")}</h2>
         </div>
       )}
+      <ContractsYear fixed={fixedCosts} />
     </div>
   );
 }

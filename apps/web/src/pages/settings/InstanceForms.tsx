@@ -138,6 +138,7 @@ export function GeneralForm({
             </option>
           ))}
         </select>
+        <span className="field-help">{t("set.iform.fetch_limit")}</span>
       </label>
 
       <label className="check">
