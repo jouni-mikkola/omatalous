@@ -229,7 +229,7 @@ describe("the review queue", () => {
     await reprocess(repo, t.s.settings);
     const items = await queue(t.admin);
     const small = items.filter((i) => i.small);
-    expect(small.map((i) => [i.kind, i.merchant])).toEqual([["subscription", "Pieni Palvelu"]]);
+    expect(small.map((i) => [i.kind, i.merchant])).toEqual([["payee_out", "Pieni Palvelu"]]);
     expect(items.at(-2)).toBe(small[0]);
     expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length - 1 });
   });
@@ -344,7 +344,7 @@ describe("what is wrong, in the same queue", () => {
     // today's questions stay: the queue is still ordered by the money, and the tab's count is of all of it
     const all = await queue(t.admin);
     expect(all.map((i) => i.cents)).toEqual([...all.map((i) => i.cents)].sort((a, b) => b - a));
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.length });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.filter((i) => !i.small).length });
   });
 
   it("each goes when its cause does: a category for the row, Lopetettu for the bill, a new consent, a balance that adds up", async () => {

@@ -230,9 +230,6 @@ const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.k
 /** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
 export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => items.filter((i) => hasCard(i) && !sitting.answered.includes(i.id));
 
-/** How many of the open items the header's mark counts: the small ones wait without being counted, and the failed fetch is the shell's own. */
-export const markedCount = (items: readonly ReviewItem[], sitting: Sitting) => openItems(items, sitting).filter((i) => !i.small && i.kind !== "fetch").length;
-
 /**
  * Where the sitting stands. An answered item is gone from the queue as soon as the page knows it, also before the queue
  * is read again; a skipped one waits for the next sitting. The count is of the items still open, skipped ones too.

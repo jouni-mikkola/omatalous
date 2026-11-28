@@ -14,7 +14,7 @@ import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
-import { eyebrow, figureOf, leftText, linkedFirst, markedCount, nameOf, NEW_SITTING, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
+import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
 import { ChoiceButton } from "./review-buttons.tsx";
 import { Choices } from "./ReviewChoices.tsx";
 import "../styles/review.css";
@@ -44,7 +44,7 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   const read = queue.data ? linkedFirst(withFetch(queue.data.items, meta.lastSync), first) : null;
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
   // the shell's count adds the failed fetch itself, so what is published is the server's kind of count: without the small questions
-  const asked = items ? markedCount(items, sitting) : undefined;
+  const asked = items ? openItems(items, sitting).filter((i) => !i.small && i.kind !== "fetch").length : undefined;
   useEffect(() => {
     if (asked !== undefined) publishReviewCount(asked);
   }, [asked]);

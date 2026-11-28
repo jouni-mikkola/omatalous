@@ -34,8 +34,6 @@ type PayerAsked = Extract<Asked, { kind: "payer" }>;
 interface Base {
   id: string;
   cents: number;
-  /** Set when money rides on the item but under `SMALL_QUESTION_CENTS`: the header's mark leaves it out. */
-  small?: true;
   rows?: ItemRow[];
   /** How many rows the item shows in all (a payee's refunds among them); `rows` holds the newest `ROWS` of them. */
   rowCount?: number;
@@ -196,7 +194,8 @@ interface TemporaryPasswordItem extends Base {
   name: string;
 }
 
-type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem;
+/** `small`: money rides on the item but under `SMALL_QUESTION_CENTS`, so the header's mark leaves it out. */
+type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
 
 export interface Review {
   items: ReviewItem[];
