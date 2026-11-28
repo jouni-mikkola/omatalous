@@ -1,3 +1,3 @@
 section: Look
 - The tab Tiedot of Asetukset is named Vienti ja tuonti.
-- Verovuoden rivit are back in Raportit > Tulot ja menot. An old address of the card on Asetukset opens it there.
+- Verovuoden rivit are in Raportit > Tulot ja menot, and the year follows the Raportit period.

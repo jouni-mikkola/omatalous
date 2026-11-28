@@ -1,6 +1,10 @@
 // Decision: which rows of one calendar year the household checks against the pre-filled tax return, and whether a refund or a residual tax is on the accounts
 import { formatFiRange, messageIn, taxYearCsv, type TaxRow } from "@banking/core";
 import "../../../styles/sheets.css";
+import { query } from "../../../api.ts";
+import { Empty } from "../../../components/ui/Empty.tsx";
+import { Notice } from "../../../components/ui/Notice.tsx";
+import { useApi } from "../../../hooks.ts";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { SheetActions } from "../../../components/SheetActions.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
@@ -95,5 +99,19 @@ export const section: ReportSection = {
   reports: ["taxYear"],
   // a year with nothing to check against the tax return has no card
   visible: ({ data }) => hasTaxRows(data.taxYear),
-  Component: ({ ctx }: SectionProps) => <TaxYearSheet r={ctx.data.taxYear} label={ctx.label} />,
+  Component: TaxYear,
 };
+
+/** A tax return is per person, so under the household scope the sheet asks for the member's own accounts by itself. */
+function TaxYear({ ctx }: SectionProps) {
+  const path = ctx.scope === "own" ? null : `/api/reports${query({ ...ctx.range, scope: "own", reports: "taxYear" })}`;
+  const { data, error } = useApi<Pick<ReportsData, "taxYear">>(path);
+  if (ctx.scope === "own") return <TaxYearSheet r={ctx.data.taxYear} label={ctx.label} />;
+  if (!data)
+    return (
+      <ReportPanel id={TAX_YEAR_ID} title={t("tax.title")}>
+        {error ? <Notice tone="error">{error}</Notice> : <Empty>{t("rpt.loading")}</Empty>}
+      </ReportPanel>
+    );
+  return <TaxYearSheet r={data.taxYear} label={ctx.label} />;
+}

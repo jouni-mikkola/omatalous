@@ -114,6 +114,11 @@ describe("tax-year sheet", () => {
     expect(past.interest).toEqual({ cents: null, rows: [] });
   });
 
+  it("takes the year the period ends in when the period crosses two years", () => {
+    const crossing = buildReports({ ctx, range: { from: "2025-11-01", to: "2026-10-31" }, balances }).taxYear;
+    expect(crossing.range).toEqual({ from: "2026-01-01", to: today });
+  });
+
   it("is quiet without rows", () => {
     const none = buildReports({ ctx: createContext([], [checking], today), range, balances: [] }).taxYear;
     expect(none).toMatchObject({ income: { totalCents: 0, types: [] }, interest: { cents: 0 }, household: { cents: 0 }, loanPayments: [] });
