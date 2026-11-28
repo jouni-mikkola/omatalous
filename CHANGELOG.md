@@ -3,6 +3,26 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.9
+
+- The app shows how old the bank data is, and a failed bank fetch names its cause.
+- A missed bank fetch is made up, and a failed one is tried again.
+- A corrected merchant category is offered to the other rows of that merchant.
+- Review has an En tiedä answer that skips the question.
+
+Look
+
+- The tab Tiedot of Asetukset is Vienti ja tuonti; the tax year rows are back in Raportit.
+- Page changes, opening rows and figure panels fade in, except under reduced motion.
+
+Reliability
+
+- A wrong or expired setup code says to run ./scripts/install.sh for a new link.
+
+Maintenance
+
+- An admin sees a notice when a new release is available.
+
 ## 1.8.8
 
 - Yhteenveto tells the day the money runs out, with each bill as a dot on the line to payday.
