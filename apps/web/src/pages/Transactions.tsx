@@ -160,7 +160,9 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   rememberRef.current = remember;
   const [saving, setSaving] = useState<{ id: string; category: string } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [changed, setChanged] = useState<{ id: string; count: number; merchant: string; category: string; rule: boolean; undo: CategoryUndo } | null>(null);
+  // `siblings`: the namesakes of the merchant that may take the category too; `applied` once they have
+  const [changed, setChanged] = useState<{ id: string; count: number; merchant: string; category: string; categoryId: string; rule: boolean; undo: CategoryUndo; siblings?: { merchant: string; outCents: number }[]; applied?: boolean } | null>(null);
+  const [applyingSiblings, setApplyingSiblings] = useState(false);
   // the answer to "Kumoa": the line that says the change is back, in the place of the one that offered it
   const [undone, setUndone] = useState(false);
   const [undoing, setUndoing] = useState(false);
@@ -293,8 +295,15 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
           count: typeof r?.changed === "number" ? r.changed : 1,
           merchant,
           category: meta.categories.find((c) => c.id === category)?.label ?? category,
+          categoryId: category,
           rule: createRule,
         });
+        if (createRule) {
+          // an extra offer: when it cannot be read the change stands without it
+          api<{ items: { merchant: string; outCents: number }[] }>(`/api/merchants/siblings${query({ merchant, category })}`)
+            .then(({ items }) => setChanged((c) => (c && c.id === id && items.length ? { ...c, siblings: items } : c)))
+            .catch(() => {});
+        }
         setEdits((n) => n + 1);
         reload();
       } catch (err) {
@@ -304,11 +313,28 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     },
     [reload, meta.categories],
   );
+  const applySiblings = async () => {
+    if (!changed?.siblings || changed.applied || applyingSiblings) return;
+    setApplyingSiblings(true);
+    setSaveError(null);
+    try {
+      for (const s of changed.siblings) await api("/api/merchants/category", { method: "PUT", body: { merchant: s.merchant, category: changed.categoryId } });
+      setChanged({ ...changed, applied: true });
+      setEdits((n) => n + 1);
+      reload();
+    } catch (err) {
+      setSaveError((err as Error).message);
+    } finally {
+      setApplyingSiblings(false);
+    }
+  };
   const undoChange = async () => {
     if (!changed || undoing) return;
     setUndoing(true);
     setSaveError(null);
     try {
+      // the namesakes had no rule and no hand-set row when they were offered, so deleting their rules gives them back
+      if (changed.applied) for (const s of changed.siblings ?? []) await api("/api/merchants/rule", { method: "DELETE", body: { merchant: s.merchant } });
       await api(`/api/transactions/${encodeURIComponent(changed.id)}/undo-category`, { method: "POST", body: changed.undo });
       setChanged(null);
       setUndone(true);
@@ -433,6 +459,16 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
                 {changed.rule && changed.merchant
                   ? tn(changed.count, "tx.moved_rule_one", "tx.moved_rule_many", { merchant: changed.merchant, category: changed.category })
                   : t("tx.moved", { category: changed.category })}
+                {changed.siblings && !changed.applied && (
+                  <>
+                    {" "}
+                    {tn(changed.siblings.length, "tx.siblings_one", "tx.siblings_many", { sum: money(changed.siblings.reduce((n, s) => n + s.outCents, 0)), names: changed.siblings.map((s) => s.merchant).join(", ") })}{" "}
+                    <Button variant="link" busy={applyingSiblings} onClick={() => void applySiblings()}>
+                      {t("tx.siblings_apply")}
+                    </Button>
+                  </>
+                )}
+                {changed.siblings && changed.applied && ` ${t("tx.siblings_done", { names: changed.siblings.map((s) => s.merchant).join(", ") })}`}
                 {phone && (
                   <IconButton label={t("ui.close")} onClick={() => setChanged(null)}>
                     ×

@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
 import { parseIsoDate, strictObject } from "../platform/validate.ts";
-import { clearMerchantRule, setMerchantCategory } from "../services/rules.ts";
+import { clearMerchantRule, setMerchantCategory, siblingMerchants } from "../services/rules.ts";
 import { parseScope, rowsInView } from "../services/analysis.ts";
 import { body, queryInt } from "./shared.ts";
 
@@ -103,6 +103,14 @@ export function merchantRoutes(s: Services) {
     const merchant = parseMerchantName(input.merchant);
     if (typeof input.category !== "string" || !isKnownCategory(input.category)) throw UserError.of("rule.unknown_category");
     return c.json({ changed: await setMerchantCategory(s, c.get("user").id, merchant, input.category) });
+  });
+
+  /** After a correction of a merchant: the namesakes (same first word) that may take the same category. Read only. */
+  app.get("/merchants/siblings", async (c) => {
+    const merchant = parseMerchantName(c.req.query("merchant"));
+    const category = c.req.query("category");
+    if (!category || !isKnownCategory(category)) throw UserError.of("rule.unknown_category");
+    return c.json({ items: await siblingMerchants(s, c.get("user").id, merchant, category) });
   });
 
   /** Back to automatic. The merchant's rule goes and the other rules and the register decide again. */

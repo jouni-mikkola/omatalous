@@ -152,6 +152,7 @@ export class FinanceRepo {
   merchantHistory(merchant: string, accountIds?: readonly string[], own?: OwnRows) { return this.merchants.merchantHistory(merchant, accountIds, own); }
   uncategorisedMerchants(limit?: number, own?: OwnRows) { return this.merchants.uncategorisedMerchants(limit, own); }
   merchantSummaries(f: MerchantFilter) { return this.merchants.merchantSummaries(f); }
+  merchantsStartingWith(word: string, category: string) { return this.merchants.merchantsStartingWith(word, category); }
   hasMerchant(merchant: string) { return this.merchants.hasMerchant(merchant); }
   industryCodes(sharedOwners?: readonly string[]) { return this.merchants.industryCodes(sharedOwners); }
   industryDetails(merchants: readonly string[], sharedOwners?: readonly string[]) { return this.merchants.industryDetails(merchants, sharedOwners); }

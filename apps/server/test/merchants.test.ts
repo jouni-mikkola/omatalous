@@ -385,3 +385,37 @@ describe("DELETE /api/merchants/rule", () => {
     expect((await admin.call("DELETE", "/api/merchants/rule")).status).toBe(400);
   });
 });
+
+describe("GET /api/merchants/siblings", () => {
+  const siblings = async (c: Client, merchant: string, category = "shopping") => ((await c.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(merchant)}&category=${category}`)).body.items as { merchant: string }[]).map((i) => i.merchant).sort();
+
+  it("offers own namesakes only, and none set by hand, ruled, mixed or shaped like a person", async () => {
+    const { admin, member, s } = await setupApp();
+    const row = (name: string, day: string) => `2026/09/${day};-10,00;${CHECKING};;;${name};;EUR`;
+    await seedCsv(s, admin, {
+      content: file(row("ZZQUX MARKET KAMPPI", "01"), row("ZZQUX MARKET ITIS", "02"), row("ZZQUX MARKET OULU", "03"), row("ZZQUX MARKET TURKU", "04"), row("AMAZON ZZQUX A", "05"), row("AMAZON ZZQUX B", "06")),
+      accountName: "Käyttötili",
+    });
+    const eero = await member("eero");
+    await seedCsv(s, eero, { content: file(row("ZZQUX MARKET LAHTI", "05")), accountName: "Eeron tili" });
+    const all = (await list(admin)).map((i) => i.merchant);
+    const find = (word: string) => all.find((m) => m.toLowerCase().includes(word))!;
+    const [kamppi, itis, oulu, turku, amazon] = ["market kamppi", "market itis", "market oulu", "market turku", "amazon"].map(find) as [string, string, string, string, string];
+    expect([kamppi, itis, oulu, turku, amazon].every(Boolean)).toBe(true);
+
+    // a namesake with a rule and one with a row set by hand are left alone, and Eero's namesake is not Aino's to offer
+    expect((await admin.call("PUT", "/api/merchants/category", { merchant: oulu, category: "restaurants" })).status).toBe(200);
+    const turkuRow = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { id: string; merchant: string }[]).find((t) => t.merchant === turku)!;
+    await admin.call("PATCH", `/api/transactions/${turkuRow.id}`, { category: "restaurants" });
+    expect(await siblings(admin, kamppi)).toEqual([itis]);
+
+    // a namesake already in the category is not offered again
+    await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "shopping" });
+    expect(await siblings(admin, kamppi)).toEqual([]);
+
+    // a mixed merchant, a person's name and an unknown category have none
+    expect(await siblings(admin, amazon)).toEqual([]);
+    expect(await siblings(admin, "Maija Nieminen")).toEqual([]);
+    expect(await siblings(admin, kamppi, "nope")).toEqual([]);
+  });
+});
