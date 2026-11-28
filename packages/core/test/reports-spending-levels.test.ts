@@ -39,7 +39,7 @@ describe("reports: the two usual figures of Menot kategorioittain", () => {
   ]);
   const s = buildReports({ ctx: createContext(rows, [checking, savings], today), range: { from: "2026-04-01", to: today }, balances: [] }, ["spendingMonths"]).spendingMonths;
 
-  it("the categories' levels added up are not the usual month (Menot) when a debt is paid from savings", () => {
+  it("the usual month (Menot) leaves out a debt paid from savings, which the categories' levels hold", () => {
     const levels = s.categories.reduce((sum, c) => sum + (c.typicalCents ?? 0), 0);
     expect(levels).toBe(GROCERIES + INSTALMENT);
     expect(s.typicalFlowCents).toBe(GROCERIES);

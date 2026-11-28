@@ -131,7 +131,7 @@ the category totals, Velanhoito, spending by month and year over year, the tax-y
 instalment interest, and it is a row of Laskut and the loan views. The spending total of the identity is therefore
 less than the sum of the categories by exactly these rows. Where a spending report's total stands beside the first
 page's Menot, it names them as *Säästöistä maksettu* (a row under the tiles of *Menot kategorioittain* from `fromSavingsCents` of
-`spendingMonthsReport`, `fromSavingsCents` of the first page's categories) and shows the row only when the sum is a hundredth of the spending or more. The tile of the whole period there is named *Kaikki menot* (note *koko jakso*), since it keeps the debt paid from savings and the partial months, and so is not the *Menot* of *Tulot ja menot*. Raportit has these two bases and no third: the complete months (the tiles of *Tulot ja menot*, whose Tulot is the income report's months and the income side of *Rahan lähteet ja käyttö*) and the whole period (*Kaikki menot*). `packages/core/test/reports-bases.test.ts` holds that they reconcile.
+`spendingMonthsReport`, `fromSavingsCents` of the first page's categories) and shows the row only when the sum is a hundredth of the spending or more. The tile of the whole period there is named *Kaikki menot* (its part *josta velanhoitoa* is `debtPaidCents` of the categories report), and the figure of the complete months on *Tulot ja menot* is named *Menot (ilman velkaa ja korttilaskuja)*: one name per figure, and a line under the tiles of *Menot kategorioittain* links to *Tulot ja menot*. Since it keeps the debt paid from savings and the partial months, and so is not the *Menot* of *Tulot ja menot*. Raportit has these two bases and no third: the complete months (the tiles of *Tulot ja menot*, whose Tulot is the income report's months and the income side of *Rahan lähteet ja käyttö*) and the whole period (*Kaikki menot*). `packages/core/test/reports-bases.test.ts` holds that they reconcile.
 
 Credit drawn (*Luotonnostot*) is money on the account that is not income. It is in *Tulos* and in no income figure,
 savings rate or margin (`netCents`).
@@ -154,7 +154,7 @@ takaisin* and what stayed on the accounts. Every band is read from the same flow
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
 The picture shows the two sides as two columns of equal height. Its sentence says how much of the spending the credit
 cover paid over the months, and the same sum per month (`creditPerMonthCents`, rounded to the cent); with no credit
-cover it has no sentence. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
+cover it has no sentence. The section is shown only when credit or savings were drawn, or something was saved or credit paid back in those months (the savings, credit, saved and repaid bands); otherwise it has no decision to serve. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
 
 A sentence on the covers names them with sums the figures show, and a credit line gives the credit drawn with the debt
 service of the period under the tile's own word ("Luottoa nostettiin 20 000 €, velanhoitoon meni 1 200 €."). How much

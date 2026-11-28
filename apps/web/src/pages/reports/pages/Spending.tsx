@@ -31,6 +31,7 @@ function SpendingLead({ ctx }: SectionProps) {
     <>
       <Tiles items={items} />
       {facts.length > 0 && <KeyValue items={facts} />}
+      <p><a href="#/reports?q=tulot">{t("rpt.tile_spend_link")}</a></p>
     </>
   );
 }

@@ -18,14 +18,14 @@ describe("Raportit > Menot kategorioittain: the tiles the page opens with", () =
 
   it("have a tile for each of the debt paid and the credit drawn, the draw a link to its rows, and a row for fees of a hundredth of the spending or more", () => {
     const all = lead(flow(120_000, 50_000, 6_550));
-    expect(all).toContain("josta velkaa");
+    expect(all).toContain("josta velanhoitoa");
     expect(all).toContain("Uutta luottoa");
     expect(all).toContain("Pankkikulut ja muistutusmaksut");
     expect(all).toContain('href="#/transactions?category=credit_draw&amp;from=2026-08-01&amp;to=2026-08-31"');
     const feesOnly = lead(flow(0, 0, 6_550));
     expect(feesOnly).toContain("Pankkikulut ja muistutusmaksut");
     expect(lead(flow(0, 0, 4_550))).not.toContain("Pankkikulut ja muistutusmaksut");
-    expect(feesOnly).not.toContain("josta velkaa");
+    expect(feesOnly).not.toContain("josta velanhoitoa");
     expect(feesOnly).not.toContain("Uutta luottoa");
   });
 

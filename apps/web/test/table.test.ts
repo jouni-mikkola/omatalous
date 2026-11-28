@@ -46,7 +46,6 @@ describe("a sparkline", () => {
   });
 });
 
-
 describe("a delta chip", () => {
   it("takes its tone from the meaning, never the sign alone", () => {
     expect(deltaTone(500, "spend")).toBe("bad");
