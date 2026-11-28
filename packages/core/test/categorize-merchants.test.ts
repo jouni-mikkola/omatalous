@@ -250,6 +250,8 @@ describe("a card's merchant code against name words of money moving", () => {
     ["AVANZA", undefined, "investments"],
     ["OSAKESAASTOTILI", undefined, "investments"],
     ["ATM KAMPPI", "6011", "cash"],
+    ["ELAKEVAKUUTUS", "6300", "pension"],
+    ["KATEISNOSTO TESTIKAUPPA", "5411", "cash"],
   ])("%s with code %s → %s", (merchant, mcc, category) => {
     expect(cat(merchant, mcc)).toBe(category);
   });

@@ -600,4 +600,10 @@ describe("the bank's own transaction codes, on rows whose wording decides nothin
     expect(final.map((t) => t.categorySource)).toEqual(["default", "match"]);
     expect(totals).toMatchObject({ incomeCents: 0, consumptionCents: 0 });
   });
+
+  it("a card code of a restaurant wins over a broker-like name, so the row is consumption, not saving", () => {
+    const { final, totals } = run([row("chk", "2026-09-05", -25, "TITAN SPORTS BAR", null, { mcc: "5813" })], [checking]);
+    expect(final[0]!.category).toBe("restaurants");
+    expect(totals).toMatchObject({ consumptionCents: 2500, savedCents: 0 });
+  });
 });

@@ -223,7 +223,8 @@ is never changed.
    (*People*), the rules of purpose (pay, benefits, loans, card bills, savings, fees, taxes), the bank's own code of the
    row, a person by the bank's word or by a payment with no reference, lenders by the shape of their name and the bank's
    own rows (*Lenders*), and last shops and the generic rules. The card's merchant code and the trade register come
-   after the rules (ARCHITECTURE.md, *Structure*). A rule of yours with a category of spending reads money
+   after the rules (ARCHITECTURE.md, *Structure*), except that a card's code of a trade of spending also overrides the
+   purpose words of pension, investments, savings and OTTO or ATM cash. A rule of yours with a category of spending reads money
    going out only: money coming in from the same payee is read by the other rules, and is income when none of them knows it.
    A refund that the other rules file under a category of spending stays in the category of your rule. A rule of debt reads
    money in as borrowing.

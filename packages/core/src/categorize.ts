@@ -144,7 +144,8 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
       String.raw`PALVELUMAKSU|PALVELUPAKETTI|PAIVITTAISPALVELU[A-Z]*|KUUKAUSIMAKSU NORDEA|TILINHOITOMAKSU|KORTTIMAKSU|KORTIN VUOSIMAKSU|KORTTIVUOSIMAKSU|PANKKIMAKSU|SERVICE FEE|VALUUTANVAIHTO[A-Z]*|VALUUTTAMUUNNOS[A-Z]*|ULKOMAANMAKSU|NOSTOMAKSU|MUISTUTUSMAKSU|${SWEDISH_BANK_FEE_WORDS}`,
     ),
   },
-  { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|OTTO|ATM|AUTOMAATTI|CASH WITHDRAWAL`), when: noSpendingCode },
+  { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|CASH WITHDRAWAL`) },
+  { category: "cash", direction: "out", re: w(String.raw`OTTO|ATM|AUTOMAATTI`), when: noSpendingCode },
   {
     category: "taxes",
     direction: "out",
