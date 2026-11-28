@@ -27,7 +27,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.next": "Next",
   "bills.on_card": "On card",
   "bills.amount": "Amount",
-  "bills.title": "Bills, contracts and subscriptions",
+  "bills.title": "Bills and subscriptions",
   "bills.details": "Details: {name}",
   "bills.remove_ask": "Remove the bill {name}?",
   "bills.remove": "Remove bill",
@@ -160,7 +160,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "start.setup": "Setup",
   "start.done": "(done)",
   // Holdings and parts
-  "bills.first_title": "Bills, contracts and subscriptions",
+  "bills.first_title": "Bills and subscriptions",
   "part.joint_traced": "Joint account, your share",
   "part.joint_untold": "Joint account, split not told",
   "part.untold": "split not told",

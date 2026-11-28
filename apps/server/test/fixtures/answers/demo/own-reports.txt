@@ -3301,11 +3301,11 @@
    },
    {
     "id": "not_earned",
-    "label": "Maksut henkilöiltä ja hyvitykset"
+    "label": "Maksut yksityishenkilöiltä ja hyvitykset"
    },
    {
     "id": "unknown",
-    "label": "Tunnistamattomat tulot"
+    "label": "Tulot ilman kategoriaa"
    }
   ],
   "projection": [
@@ -3625,7 +3625,7 @@
     },
     {
      "type": "persons",
-     "label": "Maksut henkilöiltä",
+     "label": "Maksut yksityishenkilöiltä",
      "group": "not_earned",
      "earned": false,
      "totalCents": 7584

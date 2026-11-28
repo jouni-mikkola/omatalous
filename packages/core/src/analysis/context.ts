@@ -80,7 +80,7 @@ export interface AnalysisContext {
   txs: readonly AnalysisTx[];
   /** Money in that takes a payment back (`moneyIn`): the returning row's id to the payment whose category it lowers. */
   returns: ReadonlyMap<string, string>;
-  /** The rows of money from a person that settled payments to the same person (`netPersons`): they moved to Maksut henkilöille, and the split guess still reads them as money from a person. */
+  /** The rows of money from a person that settled payments to the same person (`netPersons`): they moved to Maksut yksityishenkilöille, and the split guess still reads them as money from a person. */
   netted: ReadonlySet<string>;
   /** The accounts many unrelated senders pay from (`pooledIbans`): their rows are told apart by name. The one set every payer key of the context reads. */
   pooled: ReadonlySet<string>;

@@ -407,7 +407,7 @@
     "lines": [
      {
       "id": "p2p",
-      "heading": "Maksut henkilöille",
+      "heading": "Maksut yksityishenkilöille",
       "monthlyCents": 1117,
       "yearCents": 13408,
       "changePct": null

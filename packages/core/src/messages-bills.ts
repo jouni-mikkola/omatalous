@@ -29,7 +29,7 @@ export const FI_BILLS = {
   "bills.next": "Seuraava",
   "bills.on_card": "Kortilla",
   "bills.amount": "Summa",
-  "bills.title": "Laskut, sopimukset ja tilaukset",
+  "bills.title": "Laskut ja tilaukset",
   "bills.details": "Tiedot: {name}",
   "bills.remove_ask": "Poista lasku {name}?",
   "bills.remove": "Poista lasku",
@@ -162,7 +162,7 @@ export const FI_BILLS = {
   "start.setup": "Käyttöönotto",
   "start.done": "(tehty)",
   // Holdings and parts
-  "bills.first_title": "Laskut, sopimukset ja tilaukset",
+  "bills.first_title": "Laskut ja tilaukset",
   "part.joint_traced": "Yhteinen tili, osuutesi",
   "part.joint_untold": "Yhteinen tili, jako kertomatta",
   "part.untold": "jako kertomatta",

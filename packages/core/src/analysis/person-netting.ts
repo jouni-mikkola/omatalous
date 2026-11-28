@@ -2,11 +2,11 @@
  * Money between people nets inside a month. Decision: whether what came in from a person is income or the other half
  * of what the household sent to that same person.
  *
- * Money from a person that no rule, pair or answer placed (Maksut henkilöiltä, income that is not earned) settles what
- * the household sent to the same person (Maksut henkilöille, one payer key, `identifiedPayerKeyOf`; an account that many
+ * Money from a person that no rule, pair or answer placed (Maksut yksityishenkilöiltä, income that is not earned) settles what
+ * the household sent to the same person (Maksut yksityishenkilöille, one payer key, `identifiedPayerKeyOf`; an account that many
  * unrelated senders pay from is told apart by name, `pooledIbans`, the one set of the context) in the same month. The row
- * takes what is left of those payments, oldest first, and lowers Maksut henkilöille by that much, as a row with its
- * minus. Only the rest of the row stays income, as Maksut henkilöiltä, which is no earned income. Income less spending
+ * takes what is left of those payments, oldest first, and lowers Maksut yksityishenkilöille by that much, as a row with its
+ * minus. Only the rest of the row stays income, as Maksut yksityishenkilöiltä, which is no earned income. Income less spending
  * stays what it was, since the cents leave the income and the spending together, and Tulos is the same with and
  * without the netting. Payments to other people are not touched, and a row that names nobody (unnamed wallet money) nets
  * with nothing, since its key is the key of every such row.
@@ -19,9 +19,9 @@
 import { identifiedPayerKeyOf, steadyPayers } from "../payer-role.ts";
 import type { AnalysisTx } from "./context.ts";
 
-/** Maksut henkilöille: money in on it is from a person. */
+/** Maksut yksityishenkilöille: money in on it is from a person. */
 const TO_PERSONS = "p2p";
-/** Maksut henkilöiltä. */
+/** Maksut yksityishenkilöiltä. */
 const FROM_PERSONS = "p2p_in";
 
 type Row = Pick<AnalysisTx, "id" | "counterparty" | "counterpartyIban" | "bookingDate" | "day" | "amountCents" | "category" | "categorySource" | "spend" | "refunded" | "isTransfer" | "flows">;

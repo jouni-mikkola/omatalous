@@ -45,7 +45,7 @@ export const EN_SET_CONNECTIONS: Record<keyof typeof FI_SET_CONNECTIONS, string>
   "set.conn.remove_keeps": "Accounts and transactions already fetched stay.",
   "set.conn.remove_confirm": "Remove the bank connection",
   "set.conn.name_ending": "{name} •••• {digits}",
-  "set.conn.none": "No bank connections.",
+  "set.conn.none": "No bank connections",
   "set.conn.paste_the_address_of_the": "Paste the address of the bank's last page",
   "set.conn.paste_the_address_from_the": "Paste the address from the browser's address bar",
   "set.conn.the_address_the_bank_returned": "The address the bank returned",
