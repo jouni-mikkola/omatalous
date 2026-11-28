@@ -35,10 +35,10 @@ Money and reports
 
 Fetching and importing
 
-- A failed first fetch shows as a failure with the sync's message.
+- A first fetch that fails no longer looks like a fetch still running.
 - Pages that wait for the first fetch show the row count and a note that it runs in the background.
 - The sync hours form states the bank's daily fetch limit.
-- A bank CSV file with title lines above the header or two-digit years is read; a bad file names its cause.
+- A bank CSV file with title lines above the header or two-digit years is read.
 - A statement file shows the lines it could not read.
 - A bank file is saved with a default account name.
 
@@ -64,7 +64,7 @@ Maintenance
 - An admin sees a notice when a new release is available.
 - Sharing and unsharing an account are recorded as security events.
 - The doctor warns when proxy trust is on and the app port is not local.
-- Faults are logged without the raw error object.
+- Logs no longer include raw error details.
 
 For developers
 
