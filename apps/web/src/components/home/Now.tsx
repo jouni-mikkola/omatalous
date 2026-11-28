@@ -59,10 +59,9 @@ function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; low
         {trial ? (
           <>
             {figure}
-            <span className="home-row-note">{t("home.tile_runway", { date })}</span>
           </>
         ) : (
-          <FigurePanel label={t("home.tile_runway", { date })} figure={figure}>
+          <FigurePanel label={verdictText(leftCents, date)} figure={figure}>
             <RunwayParts runway={runway} date={date} />
           </FigurePanel>
         )}
@@ -92,7 +91,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
             {parts.bills.count > 0 && (
               <>
                 {" "}
-                <span className="home-row-note">{t("home.row_count", { count: plural(parts.bills.count, t("bills.u_bill"), t("bills.u_bills")) })}</span>
+                <span className="home-row-note">{plural(parts.bills.count, t("bills.u_bill"), t("bills.u_bills"))}</span>
               </>
             )}
           </dt>
@@ -101,7 +100,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
         {parts.cardBills.count > 0 && (
           <div data-row="cards">
             <dt>
-              {t("home.row_cards")} <span className="home-row-note">{t("home.row_count", { count: plural(parts.cardBills.count, t("bills.u_bill"), t("bills.u_bills")) })}</span>
+              {t("home.row_cards")} <span className="home-row-note">{plural(parts.cardBills.count, t("bills.u_bill"), t("bills.u_bills"))}</span>
             </dt>
             <dd className="num">{rowMoney(parts.cardBills.cents)}</dd>
           </div>
@@ -113,10 +112,6 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
             {range && <span className="home-row-note">{t("home.row_range", { range })}</span>}
           </dt>
           <dd className="num">{rowMoney(parts.spending.cents)}</dd>
-        </div>
-        <div data-row="left">
-          <dt>{t("home.tile_runway", { date })}</dt>
-          <dd className="num">{Math.abs(runway.leftCents) < 50 ? rowMoney(runway.leftCents) : answerMoney(runway.leftCents)}</dd>
         </div>
       </dl>
       {parts.laterCards.count > 0 && <p className="home-later-cards">{t("home.later_cards", { sum: answerMoney(parts.laterCards.cents), date })}</p>}

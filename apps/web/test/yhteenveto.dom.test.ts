@@ -82,15 +82,15 @@ describe("Yhteenveto's sum left to the payday", () => {
       // 5 000 on the accounts less 1 500 of bills, 320,50 of card bills and 389,50 of expected spending is 2 790 left
       const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } };
       const { figure, rows, container } = ledgerOf(runway({ leftCents: 279000, parts }));
-      expect(rows).toEqual([["balance", "5 000,00 €"], ["bills", "−1 500,00 €"], ["cards", "−320,50 €"], ["spending", "−389,50 €"], ["left", "2 790 €"]]);
-      expect(rows.slice(0, 4).reduce((sum, [, shown]) => sum + centsOf(shown!), 0)).toBe(279000);
+      expect(rows).toEqual([["balance", "5 000,00 €"], ["bills", "−1 500,00 €"], ["cards", "−320,50 €"], ["spending", "−389,50 €"]]);
+      expect(rows.reduce((sum, [, shown]) => sum + centsOf(shown!), 0)).toBe(279000);
       expect(figure).toBe("2 790 €");
       expect(container.querySelector("details")).toBeNull();
       // a card row has none without a card bill; the bills row tells how many
       expect(flat(container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Muut laskut ennen palkkapäivää 3 laskua");
       expect(flat(container.querySelector("[data-row=cards] dt")?.textContent)).toBe("Korttilaskut ennen palkkapäivää 2 laskua");
       const plain = ledgerOf(runway());
-      expect(plain.rows.map((r) => r[0])).toEqual(["balance", "bills", "spending", "left"]);
+      expect(plain.rows.map((r) => r[0])).toEqual(["balance", "bills", "spending"]);
       expect(flat(plain.container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Laskut ennen palkkapäivää 1 lasku");
       // no bills is no count: "0 laskua" would stand alone on its line
       const none = { ...parts, bills: { cents: 0, count: 0 } };
@@ -106,7 +106,7 @@ describe("Yhteenveto's sum left to the payday", () => {
       const parts = { ...runway().parts, laterCards: { cents: 239800, count: 1 } };
       const { container, rows } = ledgerOf(runway({ parts }));
       expect(flat(container.querySelector(".home-later-cards")?.textContent)).toBe("Korttivelka 2 398 €, jonka maksat palkasta 25.11.");
-      expect(rows.map((r) => r[0])).toEqual(["balance", "bills", "spending", "left"]);
+      expect(rows.map((r) => r[0])).toEqual(["balance", "bills", "spending"]);
       expect(ledgerOf(runway()).container.querySelector(".home-later-cards")).toBeNull();
     });
 
