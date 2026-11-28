@@ -45,6 +45,7 @@ export const FI_OVERVIEW = {
   "home.ends_on_spending": "Rahat loppuvat {date}.",
   "home.ends_on_card": "Rahat loppuvat {date}, kun maksat korttivelan ({payee}).",
   "home.row_balance": "Käyttötileillä nyt",
+  "home.row_saving": "Säästöön",
   "home.row_cards": "Korttilaskut ennen palkkapäivää",
   "home.row_spending": "Arvioitu kulutus {days} päivältä",
   "home.row_range": "tavallisesti {range}",

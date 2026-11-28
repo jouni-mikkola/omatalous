@@ -28,14 +28,14 @@
  * its payday point is this figure.
  *
  * `parts` is the figure told line by line, each sum negative when it leaves the accounts: the balance, the bills before
- * the payday, the card bills before the payday (the card rows and the debts taken off at once) and the expected spending
+ * the payday (a regular saving is told apart, as in Laskut), the card bills before the payday (the card rows and the debts taken off at once) and the expected spending
  * added up are `leftCents`, to the cent.
  *
  * The payday is the pay the window waits for (`cashAhead`). Without one the answer says why and does not guess.
  */
 import { addDays, daysBetween, monthOf } from "../dates.ts";
 import type { IsoDate } from "../types.ts";
-import type { AheadBasis } from "./ahead.ts";
+import { type AheadBasis, isSavingPayment } from "./ahead.ts";
 import type { AnalysisContext } from "./context.ts";
 import { type EverydayGap, expectedEveryday } from "./expected.ts";
 
@@ -75,12 +75,14 @@ export type Runway =
       parts: RunwayParts;
     };
 
-/** `leftCents` in its parts: `balanceCents + bills.cents + cardBills.cents + spending.cents` is `leftCents`. */
+/** `leftCents` in its parts: `balanceCents + bills.cents + saving.cents + cardBills.cents + spending.cents` is `leftCents`. */
 interface RunwayParts {
   /** What the counted accounts hold today. */
   balanceCents: number;
   /** The bills, typed bills and own transfers of the window: their sum (negative) and how many rows. */
   bills: { cents: number; count: number };
+  /** The regular saving of the window, taken out of `bills` (the test of `billsBeforePayday`): its sum (negative) and how many rows. */
+  saving: { cents: number; count: number };
   /** The card bills of the window and the debt of the cards taken off at once: their sum (negative) and how many rows and cards. */
   cardBills: { cents: number; count: number };
   /** The expected spending taken off (`everydayCents` and `billedCents`, negative), and what it is with the base months that spent the most and the least: `lowCents <= cents <= highCents`. */
@@ -121,9 +123,12 @@ export function runwayOf(ctx: AnalysisContext, { ahead, direct, settling, planne
   const { freeCents, cardDebts, laterCardDebts, cardDebtCents } = ahead.balance;
   const cardRows = ahead.rows.filter((r) => r.source === "card");
   const planCents = plans.reduce((n, p) => n + p.cents, 0);
+  const savingRows = ahead.rows.filter(isSavingPayment);
+  const savingCents = savingRows.reduce((n, r) => n + r.cents, 0);
   const parts: RunwayParts = {
     balanceCents: ahead.balance.startCents,
-    bills: { cents: -(ahead.totals.leavingCents - ahead.totals.cardCents + planCents), count: plans.length + ahead.rows.filter((r) => r.source === "recurring" || r.source === "expected" || r.source === "transfer").length },
+    bills: { cents: -(ahead.totals.leavingCents - ahead.totals.cardCents + planCents) - savingCents, count: plans.length + ahead.rows.filter((r) => r.source === "recurring" || r.source === "expected" || r.source === "transfer").length - savingRows.length },
+    saving: { cents: savingCents, count: savingRows.length },
     cardBills: { cents: -(ahead.totals.cardCents + cardDebtCents), count: cardRows.length + cardDebts.length },
     spending: { cents: -spent.cents, lowCents: -spent.highCents, highCents: -spent.lowCents },
     laterCards: { cents: laterCardDebts.reduce((n, d) => n + d.cents, 0), count: laterCardDebts.length },

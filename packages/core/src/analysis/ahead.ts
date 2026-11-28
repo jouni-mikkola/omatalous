@@ -8,6 +8,7 @@
  * (`poolOf`), the same that Tulos speaks for: a charge is a row when one of them pays it. The window ends the day before the nearest payday of
  * the pays to wait for; without one it is the next 30 days.
  */
+import { getCategory } from "../categories.ts";
 import { cancelledSubjects, type ExpectedCharge, expectedCharges } from "../commitments.ts";
 import { addDays, daysBetween, monthOf } from "../dates.ts";
 import { accountDigits } from "../day-bins.ts";
@@ -28,6 +29,9 @@ import { INCOME_TYPES, type IncomeType, incomeTypes, payDayOf } from "./income.t
 import { cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
 import { type Pay, type PayEstimate, payEstimate, payEvidence } from "./pay-estimate.ts";
 import { AHEAD_DAYS } from "../thresholds.ts";
+
+/** A payment row of a regular saving (category kind `savings`): it leaves the accounts but is no bill. The one test of Laskut and of the parts of Jää palkkapäivänä. */
+export const isSavingPayment = (r: AheadRow): r is AheadRow & { cents: number } => (r.source === "recurring" || r.source === "expected" || r.source === "card") && r.cents !== null && r.cents < 0 && getCategory(r.category ?? "").kind === "savings";
 
 export interface AheadRow {
   date: IsoDate;

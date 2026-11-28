@@ -1,7 +1,6 @@
 // Decision: can the money on the accounts pay the bills that fall due before payday, and which bill breaks first, so the household moves money or a due date.
-import { getCategory } from "../categories.ts";
 import type { IsoDate } from "../types.ts";
-import type { AheadData, AheadRow } from "./ahead.ts";
+import { type AheadData, type AheadRow, isSavingPayment } from "./ahead.ts";
 import { paydayOf } from "./runway.ts";
 
 /** "covered": the money pays the bill whole. "split": it pays a part. "short": it pays none of it. */
@@ -40,9 +39,8 @@ export interface BillsBeforePayday {
 }
 
 const isPayment = (r: AheadRow): r is AheadRow & { cents: number } => (r.source === "recurring" || r.source === "expected" || r.source === "card") && r.cents !== null && r.cents < 0;
-const isSaving = (r: AheadRow) => getCategory(r.category ?? "").kind === "savings";
 /** What leaves the counted accounts as a bill: not the pays, not a regular saving and not a regular transfer to an account the balance leaves out. */
-const isBill = (r: AheadRow): r is AheadRow & { cents: number } => isPayment(r) && !isSaving(r);
+const isBill = (r: AheadRow): r is AheadRow & { cents: number } => isPayment(r) && !isSavingPayment(r);
 
 /**
  * The bills due before payday laid against the money of the counted accounts, in due order: each takes what is left of
@@ -68,7 +66,7 @@ export function billsBeforePayday(ahead: Pick<AheadData, "reason" | "payday" | "
     return { date: r.date, name: r.name, cents, coveredCents, missingCents: cents - coveredCents, state };
   });
   const billsCents = bills.reduce((sum, b) => sum + b.cents, 0);
-  const savingCents = ahead.rows.filter((r) => isPayment(r) && isSaving(r)).reduce((sum, r) => sum - (r.cents ?? 0), 0);
+  const savingCents = ahead.rows.filter(isSavingPayment).reduce((sum, r) => sum - (r.cents ?? 0), 0);
   const known = moneyCents !== null;
   const coveredCents = known ? bills.reduce((sum, b) => sum + b.coveredCents, 0) : null;
   return {
