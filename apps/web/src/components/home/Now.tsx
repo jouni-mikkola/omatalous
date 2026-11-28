@@ -59,7 +59,15 @@ function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; low
         {trial ? (
           figure
         ) : (
-          <FigurePanel label={verdictText(leftCents, date)} figure={figure}>
+          <FigurePanel
+            label={verdictText(leftCents, date)}
+            figure={
+              <>
+                {figure}
+                <span className="home-fig-cue">{t("home.see_parts")}</span>
+              </>
+            }
+          >
             <RunwayParts runway={runway} date={date} />
           </FigurePanel>
         )}
