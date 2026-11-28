@@ -65,7 +65,7 @@ describe("how much of the spending is known (knownSpending)", () => {
   it("asks one question for a person written both ways, and none for one small payment out", () => {
     const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownOut(30, "Kaveri Kolmas")];
     const { items } = questionsOf(rows);
-    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", cents: 11000, count: 2 }]);
+    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", names: expect.arrayContaining(["Liisa Esimerkki", "Esimerkki Liisa"]), cents: 11000, count: 2 }]);
   });
 
   it("names the refund among the rows of the payee's question, so the rows add up to its sum", () => {

@@ -39,6 +39,8 @@ const isQuietPayment = (g: Group): boolean => g.count === 1 && g.cents < QUIET_P
 interface PayeeQuestion {
   kind: "payee_out" | "payee_in";
   merchant: string;
+  /** Every spelling the question covers, `merchant` among them: an answer is written for each. */
+  names: string[];
   /** The window's sum for the payee, positive. */
   cents: number;
   count: number;
@@ -129,7 +131,8 @@ interface Group {
 /** The key a payee is grouped by: a person written "First Last" or "Last First" is one payee. Any other payee is its own name. */
 function payeeKey(merchant: string): string {
   const words = [...nameOf(merchant)];
-  return words.length >= 2 && isPersonName(merchant) ? `name:${words.sort().join(" ")}` : merchant;
+  // letters, spaces and hyphens only, so numbered branches of a shop never join
+  return words.length >= 2 && /^[\p{L}\s-]+$/u.test(merchant) && isPersonName(merchant) ? `name:${words.sort().join(" ")}` : merchant;
 }
 
 /** The name a group is asked under: the one with the most money, the first alphabetically on a tie. */
@@ -269,7 +272,7 @@ export function buildQuestions(ctx: AnalysisContext, range: DateRange, inputs: U
     for (const g of groups.values()) {
       const merchant = groupName(g);
       const named = [...g.names.keys()];
-      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
+      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, names: named, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
     }
   }
   for (const p of proposals) {
