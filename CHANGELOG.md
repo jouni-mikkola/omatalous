@@ -3,6 +3,12 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.10
+
+Money and reports
+
+- Undoing a correction also removes the namesakes moved before a failure.
+
 ## 1.8.9
 
 - The app shows how old the bank data is, and a failed bank fetch names its cause.
