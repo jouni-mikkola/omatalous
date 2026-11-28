@@ -193,6 +193,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_source_accounts": "Tileiltä tai korteilta",
   "rpt.mf_interest": "Korot ja luottokulut",
   "rpt.mf_principal": "Lyhennykset",
+  "rpt.mf_unsplit": "Velanhoito, erittelemättä",
   "rpt.mf_saved": "Säästöön siirretty",
   "rpt.mf_repaid": "Luottoa maksettu takaisin",
   "rpt.mf_hero": "Jaksolla {span} ({months}) luottoa nostettiin {credit}. Se on {perMonth} kuussa.",

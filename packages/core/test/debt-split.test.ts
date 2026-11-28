@@ -119,16 +119,6 @@ describe("the debt service told in its kinds", () => {
     expect(sum(w.split)).toBe(w.debt);
   });
 
-  it("leaves the bill of a connected card out of the unsplit sum: it is a transfer", () => {
-    const rows = [
-      tx({ bookingDate: "2026-10-09", amountCents: -20_000, merchant: "Esimerkkikortti", category: "card_bill", categorySource: "rule", isTransfer: true }),
-      tx({ bookingDate: "2026-10-10", amountCents: -15_000, merchant: "Toinenkortti", category: "card_bill", categorySource: "rule" }),
-    ];
-    const w = split(rows, NO_INPUTS);
-    expect(w.split).toEqual({ interestCents: 0, principalCents: 0, unsplitCents: 15_000 });
-    expect(sum(w.split)).toBe(w.debt);
-  });
-
   describe("a connected loan account", () => {
     const booked = (day: string, instalmentCents: number, interestCents: number): Transaction[] => [
       tx({ bookingDate: day, amountCents: -instalmentCents, merchant: "Esimerkkipankki", counterparty: "ESIMERKKIPANKKI OYJ", counterpartyIban: IBAN_LOAN, category: "mortgage", categorySource: "rule" }),

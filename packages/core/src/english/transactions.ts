@@ -131,7 +131,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "category.cash": "Cash withdrawals",
   "category.p2p": "Payments to individuals",
   "category.card_bill": "Credit card bill",
-  "spending.card_bill_unitemised": "Debt service, not split",
+  "spending.card_bill_unitemised": "Card bills without a breakdown",
   "category.other": "Other spending",
   "category.hold": "Hold",
   "category.mortgage": "Mortgage",

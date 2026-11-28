@@ -30,8 +30,8 @@ const household = (): Transaction[] =>
 
 describe("the name of the row of card bills without a breakdown", () => {
   it("has a Finnish and an English name and leaves other categories alone", () => {
-    expect(spendingLabel({ id: "card_bill", label: "Luottokortin lasku" })).toBe("Velanhoito, erittelemättä");
-    expect(spendingLabel({ id: "card_bill", label: "Luottokortin lasku" }, "en")).toBe("Debt service, not split");
+    expect(spendingLabel({ id: "card_bill", label: "Luottokortin lasku" })).toBe("Korttilaskut ilman erittelyä");
+    expect(spendingLabel({ id: "card_bill", label: "Luottokortin lasku" }, "en")).toBe("Card bills without a breakdown");
     expect(spendingLabel({ id: "groceries", label: "Ruokakauppa" })).toBe("Ruokakauppa");
   });
 
