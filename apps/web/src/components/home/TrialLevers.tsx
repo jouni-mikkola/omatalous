@@ -1,6 +1,6 @@
 // Decision: which bill to ask more time for, or how much less to spend a day, so that the money lasts to the payday
 import { addDays, type Trial } from "@banking/core";
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { answerMoney, dayMonth } from "../../format.ts";
 import { t } from "../../text.ts";
 import { Button } from "../ui/Button.tsx";
@@ -18,16 +18,27 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
   const id = useId();
   const group = useRef<HTMLDivElement>(null);
   const euros = choice.dailyEuros ?? levers.usualEuros;
+  const focusEarlier = useRef(false);
+  // a move to the payday edge disables the button that had focus, so focus goes to Aiemmin once it is drawn
+  useEffect(() => {
+    if (!focusEarlier.current) return;
+    focusEarlier.current = false;
+    group.current?.querySelector<HTMLElement>(".home-trial-move button")?.focus();
+  });
   const reset = () => {
     onChoice(NO_TRIAL);
-    group.current?.querySelector<HTMLElement>("input, button")?.focus();
+    group.current?.querySelector<HTMLElement>("select, input")?.focus();
   };
   const bill = shownBill(levers, choice);
-  if (!bill && levers.usualEuros === 0) return null;
+  if (levers.bills.length === 0 && levers.usualEuros === 0) return null;
   const day = bill ? tryDay(bill, choice) : null;
   const after = afterPayday(levers.payday);
   const lastDay = addDays(levers.payday, -1);
-  const moveTo = (to: string) => bill && onChoice({ ...choice, bill: bill.step, to });
+  const moveTo = (to: string) => {
+    if (!bill) return;
+    focusEarlier.current = to === after;
+    onChoice({ ...choice, bill: bill.step, to });
+  };
   return (
     <div className="home-trial" role="group" aria-labelledby={`${id}-g`} ref={group}>
       <span id={`${id}-g`} className="field-label">
@@ -58,9 +69,7 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
           <Button disabled={day === after} onClick={() => moveTo(day === lastDay ? after : addDays(day, 1))}>
             {t("home.trial_later")}
           </Button>
-          <Button disabled={day === after} onClick={() => moveTo(after)}>
-            {t("home.trial_after")}
-          </Button>
+          {day !== after && <Button onClick={() => moveTo(after)}>{t("home.trial_after")}</Button>}
         </div>
       )}
       {levers.usualEuros > 0 && (

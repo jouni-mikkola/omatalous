@@ -72,7 +72,7 @@ export function stepName(s: Step): string {
  * so a past line outside it is cut at the frame. While the walk is the household's trial (`trial`) the picture's name and
  * its lowest sum say so.
  * With `pick` a payment the trial can move (`marks`: for each step of `low`, the step of the real walk it stands for, or
- * null) is a button over its dot, 44 px wide, and the one picked (`picked`) has a ring.
+ * null) is a button over its dot, up to 44 px wide (less where dots lie close; the list under the picture then picks), and the one picked (`picked`) has a ring.
  */
 export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; trial?: boolean; pick?: { marks: readonly (number | null)[]; picked: number | null; onPick: (step: number) => void } }) {
   const clipId = useId().replace(/:/g, "");

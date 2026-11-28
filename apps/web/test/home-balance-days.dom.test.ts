@@ -166,11 +166,14 @@ describe("BalanceDays", () => {
     expect(named.querySelector(".bs-picked")).not.toBeNull();
     fireEvent.click([...named.querySelectorAll(".home-trial-move .btn")].find((b) => flat(b.textContent) === "Palkkapäivän jälkeen")!);
     expect(onChoice).toHaveBeenCalledWith({ bill: 0, to: "2026-12-15", dailyEuros: null });
+    fireEvent.click([...named.querySelectorAll(".home-trial-move .btn")].find((b) => flat(b.textContent) === "Myöhemmin")!);
+    expect(onChoice).toHaveBeenLastCalledWith({ bill: 0, to: "2026-12-15", dailyEuros: null });
     cleanup();
     const moved = { ...walk, line: walk.line.filter((p) => p.date !== "2026-12-13" || p.cents !== 30_000), steps: [walk.steps[1]!] };
     const trial = { ...moved, leftOnPaydayCents: 225_000, ends: null };
     const on = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: { ...tryOut, choice: { bill: 0, to: "2026-12-15", dailyEuros: null }, trial } })).container;
     expect(flat(on.querySelector(".home-trial-move output")?.textContent)).toBe("Palkkapäivän jälkeen");
+    expect(on.querySelectorAll(".home-trial-move .btn")).toHaveLength(2);
     expect(flat(on.querySelector(".home-trial > .btn")?.textContent)).toBe("Palauta");
     expect(on.querySelector(".chart-fold")).toBeNull();
     expect(on.querySelectorAll(".bs-bill")).toHaveLength(0);
