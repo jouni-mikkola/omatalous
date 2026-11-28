@@ -1,5 +1,5 @@
 // Decision: how much of the money in the accounts is free to spend until the payday
-import { type MoneyEnds, moneyEnds } from "@banking/core";
+import { type MoneyEnds, moneyEnds, type Trial } from "@banking/core";
 import type { ReactNode } from "react";
 import { answerMoney, dayMonth, plural, rowMoney } from "../../format.ts";
 import { rangeText } from "../../format-range.ts";
@@ -23,6 +23,11 @@ export function paydayOf(data: Data): string | null {
   return runway?.known ? runway.payday.date : left.known ? left.payday.date : null;
 }
 
+/** The verdict of the card for a sum left on the payday: enough, or the sum that is missing. */
+export function verdictText(leftCents: number, date: string): string {
+  return leftCents < 0 ? t("home.verdict_short", { sum: -leftCents < 50 ? rowMoney(-leftCents) : answerMoney(-leftCents) }) : t("home.verdict_enough", { date });
+}
+
 /** Why there is no sum left to the payday, in a line's words. */
 function leftUnknown(left: Extract<Data["nyt"]["left"], { known: false }>): string {
   if (left.reason === "late") return t("home.tile_late");
@@ -36,20 +41,30 @@ function leftUnknown(left: Extract<Data["nyt"]["left"], { known: false }>): stri
  * which opens its parts as rows, and while the money runs out before the payday the day it does and the payment that takes it there (core's `moneyEnds`).
  * Each row is a field of `runway.parts`, to the cent and with its sign, as every row that adds up to a shown sum is; the big figure is the same sum in whole euros, as the verdict says it; the card adds nothing up. The spending row is an estimate
  * and names its usual range. The card debt whose bill falls on the payday or later takes nothing off the sum
- * and is one quiet line under the rows.
+ * and is one quiet line under the rows. While the household tries a change (`trial`, the walk of core's `trialWalk`) the card shows the sum
+ * and the day the money runs out of that walk, marked as a trial, and its parts stay shut, since they are the real ones.
  */
-function AnswerCard({ runway, lowLine, ends }: { runway: KnownRunway; lowLine: ReactNode; ends: MoneyEnds | null }) {
-  const short = runway.leftCents < 0;
+function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; lowLine: ReactNode; ends: MoneyEnds | null; trial: Trial | null }) {
+  const leftCents = trial ? trial.leftOnPaydayCents : runway.leftCents;
+  const short = leftCents < 0;
   const date = dayMonth(runway.payday.date);
+  const figure = <Figure text={Math.abs(leftCents) < 50 ? rowMoney(leftCents) : answerMoney(leftCents)} size="l" />;
   return (
     <section className={`card home-now home-card${short ? " home-short" : ""}`} aria-labelledby="home-now-h">
       <h2 id="home-now-h" className="home-verdict">
-        {short ? t("home.verdict_short", { sum: -runway.leftCents < 50 ? rowMoney(-runway.leftCents) : answerMoney(-runway.leftCents) }) : t("home.verdict_enough", { date })}
+        {verdictText(leftCents, date)}
       </h2>
       <div data-tile="left" className="home-left-figure">
-        <FigurePanel label={t("home.tile_runway", { date })} figure={<Figure text={Math.abs(runway.leftCents) < 50 ? rowMoney(runway.leftCents) : answerMoney(runway.leftCents)} size="l" />}>
-          <RunwayParts runway={runway} date={date} />
-        </FigurePanel>
+        {trial ? (
+          <>
+            {figure}
+            <span className="home-row-note">{t("home.trial_chip")}</span>
+          </>
+        ) : (
+          <FigurePanel label={t("home.tile_runway", { date })} figure={figure}>
+            <RunwayParts runway={runway} date={date} />
+          </FigurePanel>
+        )}
         {runway.days === 0 && <span className="home-row-note">{t("home.tile_left_today")}</span>}
       </div>
       {ends && <p className="home-ends">{ends.payee === null ? t("home.ends_on_spending", { date: dayMonth(ends.date) }) : t("home.ends_on_payment", { date: dayMonth(ends.date), payee: ends.payee })}</p>}
@@ -115,7 +130,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
  * alone, with its sum a day; it leads to Laskut, whose list holds the bills it takes off. Under either stands the lowest balance of
  * the days to the payday (`home.lowPoint`) while that figure is not known: the walk ends on the payday and never rises before it, so a known lowest balance is the figure above and has no line, and a reason the figure's own line gives is not told twice. Nothing is added up here.
  */
-export function Now({ data }: { data: Data }) {
+export function Now({ data, trial = null }: { data: Data; trial?: Trial | null }) {
   const { left } = data.nyt;
   const { lowPoint } = data.home;
   const runway = data.home.runway?.leftOnPayday;
@@ -123,7 +138,7 @@ export function Now({ data }: { data: Data }) {
   const ownReason = runway?.known || left.known ? null : left.reason;
   const lowHidden = lowPoint?.known ? runway?.known === true : lowPoint?.reason === ownReason;
   const lowLine = <LowPoint lowPoint={lowHidden ? null : lowPoint} />;
-  if (runway?.known) return <AnswerCard runway={runway} lowLine={lowLine} ends={lowPoint?.known ? moneyEnds(lowPoint, runway.payday.date) : null} />;
+  if (runway?.known) return <AnswerCard runway={runway} lowLine={lowLine} ends={trial ? trial.ends : lowPoint?.known ? moneyEnds(lowPoint, runway.payday.date) : null} trial={trial} />;
   // a sum a day below zero says nothing the sum does not: the line tells what is missing
   const line = !left.known ? leftUnknown(left) : left.leftCents < 0 ? t("home.tile_left_short", { sum: answerMoney(-left.leftCents) }) : left.days === 0 ? t("home.tile_left_today") : t("home.tile_left_line", { sum: answerMoney(left.perDayCents), date: dayMonth(left.payday.date) });
   const leftCents = left.known ? left.leftCents : null;

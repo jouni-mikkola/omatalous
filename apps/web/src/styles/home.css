@@ -38,6 +38,14 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-days { min-inline-size: 0; }
 .home-days > h2 { margin-block-end: var(--sp-4); }
 
+/* the trial under the picture: a bill moved past the payday, a daily spending */
+.home-trial { display: grid; gap: var(--sp-8); margin-block-start: var(--sp-8); }
+.home-trial-move { display: flex; align-items: center; gap: var(--sp-8); min-block-size: var(--tap-min); }
+.home-trial-daily { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; align-items: center; gap: var(--sp-12); }
+.home-trial-daily input[type="range"] { min-block-size: var(--tap-min); margin: 0; accent-color: var(--accent); }
+.home-trial-daily output { min-inline-size: 6ch; text-align: end; font-weight: var(--w-strong); }
+.home-trial .btn-link { justify-self: start; }
+
 /* the lowest balance of the next days, one line under the sum left to the payday */
 .home-low { margin: var(--sp-8) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); }
 .home-low-sum[data-short] { color: var(--bad); }
@@ -58,6 +66,8 @@ a.home-left:hover .fig-l { text-decoration: underline; }
   .home-days > h2 { margin-block-end: 0; }
   .home-days .readout-line { margin-block-end: var(--sp-4); }
   .home-days .chart-fold { margin-top: var(--sp-8); }
+  .home-trial-daily { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-trial-daily input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
 }
 
 /* the first fetch of a new bank */

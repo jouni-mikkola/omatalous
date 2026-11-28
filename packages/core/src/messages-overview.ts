@@ -70,6 +70,12 @@ export const FI_OVERVIEW = {
   "home.days_estimate": "{payee}, arvio",
   "home.days_spent": "Arvioitu kulutus {range}",
   "home.days_cards": "Korttiostot, arvio",
+  "home.trial_chip": "Kokeilu",
+  "home.trial_group": "Kokeile",
+  "home.trial_move": "Siirrä lasku {payee}, {sum}, palkkapäivän jälkeen",
+  "home.trial_daily": "Kulutus päivässä",
+  "home.trial_daily_value": "{sum} päivässä",
+  "home.trial_reset": "Palauta",
   "home.buffer_history": "Liian lyhyt historia",
   // Shared components
   "ui.close": "Sulje",

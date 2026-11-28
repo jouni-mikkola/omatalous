@@ -67,6 +67,12 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.days_estimate": "{payee}, estimate",
   "home.days_spent": "Expected spending {range}",
   "home.days_cards": "Card purchases, estimate",
+  "home.trial_chip": "Trial",
+  "home.trial_group": "Try",
+  "home.trial_move": "Move the bill {payee}, {sum}, past payday",
+  "home.trial_daily": "Spending a day",
+  "home.trial_daily_value": "{sum} a day",
+  "home.trial_reset": "Reset",
   "home.buffer_history": "History too short",
   // Shared components
   "ui.close": "Close",
