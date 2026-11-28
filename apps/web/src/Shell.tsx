@@ -7,11 +7,11 @@
 import { Link, Outlet, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { type ComponentProps, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api } from "./api.ts";
-import { CONTROL_PANEL, consentNoticeText, consentNotices } from "./consent-notices.ts";
+import { CONTROL_PANEL, consentNoticeText, consentNotices, consentTone } from "./consent-notices.ts";
 import { dateTime, count, initialsOf } from "./format.ts";
 import { MetaContext, navigate, useApi } from "./hooks.ts";
 import { markAllCurrent, holdFiguresFor, forgetFigures, useFiguresFrom } from "./offline.ts";
-import { failureText, footText, holdsPage } from "./open-sync.ts";
+import { footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
 import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS } from "./nav.ts";
 import { addOnLoadFailed, extensionPages } from "./extensions.ts";
 import { ErrorCard } from "./components/ErrorCard.tsx";
@@ -83,9 +83,7 @@ export function Shell() {
   const known = pages.some((e) => e.id === requested);
   const page = known ? requested : "overview";
   // the open questions: only their count, in the header of every page and read again when a page opens, since any page can answer one (a rule, a mark, a loan); the queue is Tarkistettavat's own
-  const { count: asked, known: askedKnown, reload: reloadReview } = useReviewCount();
-  // a failed fetch is an item of the queue the server does not count: the mark adds it, as the page does
-  const open = asked + (meta.data?.lastSync?.status === "failed" ? 1 : 0);
+  const { count: open, known: askedKnown, reload: reloadReview } = useReviewCount();
   // a notice of the server that is news (a state that needs the admin, an event not seen) is a dot on the user menu and a line of Turvallisuus
   const news = useNoticeNews();
   const shownPage = useRef(page);
@@ -126,13 +124,25 @@ export function Shell() {
     else showArrived();
   });
   const now = new Date();
-  const failure = failureText(openSync, now);
   // the time of the figures when the server cannot be reached and the page shows what the device kept (offline.ts)
   const figuresFrom = useFiguresFrom();
   const fetchAgain = () => {
     markAllCurrent();
     showArrived();
     reloadReview();
+  };
+  // Hae nyt of the notice about old data: the fetch of Asetukset, then the page reads its answers again
+  const [fetching, setFetching] = useState(false);
+  const fetchNow = async () => {
+    setFetching(true);
+    try {
+      await api("/api/sync", { method: "POST" });
+      fetchAgain();
+    } catch (e) {
+      setMenuError((e as Error).message);
+    } finally {
+      setFetching(false);
+    }
   };
 
   // the tab title tells which page is open (history, screen readers, many tabs)
@@ -217,6 +227,10 @@ export function Shell() {
 
   const m = meta.data;
   const foot = footText(openSync, now);
+  const consents = consentNotices(m.connections, m.accounts);
+  // one notice for old data (it leaves out an account a consent notice speaks for); the stamp of Yhteenveto goes while a notice tells the same time
+  const oldNotice = freshnessNotice(m.freshness, openSync, now);
+  const stamp = page === "overview" && oldNotice?.kind !== "late" ? stampText(m.freshness, now) : null;
   // first-run setup for the admin: address, schedule and the shared bank app
   if (wizardDue({ role: user.role, meta: m, closed: wizardClosed })) {
     return (
@@ -240,7 +254,6 @@ export function Shell() {
   const period = periodFor(page, params.get("period"), m.opening);
   const range = periodRange(period, m.today, m.opening);
   const presets = !known ? [] : shellPeriodsOf(page, m.today, reportQuestion ?? params.get("q"));
-  const consents = consentNotices(m.connections, m.accounts);
   // whoever can open the Enable Banking application: an admin for the shared one, the user for their own
   const canLinkAccounts = user.role === "admin" || m.bank.source === "user";
 
@@ -390,7 +403,18 @@ export function Shell() {
         )}
         {meta.error && <Notice tone="warning">{t("shell.offline_old")}</Notice>}
         {addOnLoadFailed() && <Notice tone="warning">{t("shell.addon_failed")}</Notice>}
-        {failure && <Notice tone="warning">{failure}</Notice>}
+        {oldNotice && (
+          <Notice tone="warning">
+            {oldNotice.text}{" "}
+            {oldNotice.kind === "action" ? (
+              <a href={CONNECT_BANK_HASH}>{t("shell.reconnect")}</a>
+            ) : oldNotice.limited ? null : (
+              <Button variant="link" disabled={fetching} onClick={() => void fetchNow()}>
+                {fetching ? t("set.conn.fetching") : t("set.conn.fetch_now")}
+              </Button>
+            )}
+          </Notice>
+        )}
         {menuError && <Notice tone="warning">{menuError}</Notice>}
         <StaleAnswer />
         {loadedBuild && m.version.build !== loadedBuild && (
@@ -410,7 +434,7 @@ export function Shell() {
           </Notice>
         )}
         {consents.map((n) => (
-          <Notice key={n.id} tone="warning">
+          <Notice key={n.id} tone={consentTone(n)}>
             {consentNoticeText(n)}{" "}
             {n.kind === "left_out" && canLinkAccounts && (
               <>
@@ -422,6 +446,10 @@ export function Shell() {
             <a href={CONNECT_BANK_HASH}>{t("shell.reconnect")}</a>
           </Notice>
         ))}
+
+        {stamp && (
+          <p className="sync-stamp">{stamp}</p>
+        )}
 
         <main id="main" tabIndex={-1}>
         {namesItself(page) ? (

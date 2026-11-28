@@ -108,7 +108,7 @@ test("the bank's limit: the foot has both times and the page asks once", async (
   const page = await context.newPage();
   const asked = await mockOpen(page, [limited]);
   await page.goto("/#/overview");
-  await expect(page.locator(".sheet-foot")).toContainText(/Päivitetty \d{1,2}\.\d{1,2}\. klo 6\.02\. Pankki sallii seuraavan haun \d{1,2}\.\d{1,2}\. klo 18\.00/);
+  await expect(page.locator(".sheet-foot")).toContainText(/Pankki sallii seuraavan haun \d{1,2}\.\d{1,2}\. klo 18\.00/);
   await expect(page.locator(".notice", { hasText: "ei saatu haettua" })).toHaveCount(0);
   await page.waitForLoadState("networkidle");
   expect(asked.n).toBe(1);
@@ -122,8 +122,32 @@ test("a failed fetch is the one thing that rises to the top: a Notice, and the f
   await page.goto("/#/overview");
   const notice = page.locator('.notice[data-tone="warning"]', { hasText: "Emme saaneet tapahtumia pankista." });
   await expect(notice).toBeVisible({ timeout: 15_000 });
-  await expect(notice).toContainText(/Edellinen haku \d{1,2}\.\d{1,2}\. klo 6\.02\./);
   await expect(page.locator(".sheet-foot")).not.toContainText("Päivitetty");
+  await context.close();
+});
+
+test("old data is one notice with the account and its age, and a consent notice of its own connection speaks for it", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE });
+  const page = await context.newPage();
+  await mockOpen(page, [fresh(0)]);
+  let covered = false;
+  await page.route("**/api/meta", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const lastSyncedAt = new Date(Date.now() - 8 * 86_400_000).toISOString();
+    const account = { id: "mock-account", name: "Käyttötili", shared: false, covered, state: "action", lastSyncedAt, ageMs: 8 * 86_400_000 };
+    await route.fulfill({ response, json: { ...body, freshness: { state: "action", ageMs: account.ageMs, gapMs: 12 * 3600_000, oldest: account, accounts: [account] } } });
+  });
+  await page.goto("/#/overview");
+  const old = page.locator(".notice", { hasText: "vanhoja" });
+  await expect(old).toHaveCount(1, { timeout: 15_000 });
+  await expect(old).toContainText("Tilin Käyttötili tiedot ovat 8 päivää vanhoja.");
+  await expect(old.getByRole("link", { name: "Yhdistä uudelleen" })).toBeVisible();
+  await expect(page.locator(".sync-stamp")).toContainText("Päivitetty");
+  covered = true;
+  await page.reload();
+  await expect(page.locator(".sync-stamp")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".notice", { hasText: "vanhoja" })).toHaveCount(0);
   await context.close();
 });
 

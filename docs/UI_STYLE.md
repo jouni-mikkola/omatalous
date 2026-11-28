@@ -95,8 +95,11 @@ every other rule of this file, and a text that fails one is removed, not reworde
   tiedoston itse*. When a figure cannot be made, its place is empty or holds one short status with a link to what mends
   it. A wait and a failure are still said, as Tone and Sentences below tell.
 - A date the page already shows is not said again, and no line tells when the page was updated (*Päivitetty tänään*,
-  *Tänään 12.11.*). The time of a bank fetch is in Asetukset > Pankit ja tilit. A page says it only when the rows are
-  older than the reader expects: a fetch failed, was held back or left an account out.
+  *Tänään 12.11.*). The one exception is Yhteenveto, whose quiet line under the header tells when the oldest bank
+  account was fetched (*Päivitetty 13.10. klo 14.20*). It is not drawn on another page, and not while a notice already
+  tells that time. The time of each fetch is in Asetukset > Pankit ja tilit. Old data is one notice at most: *Pankkitiedot
+  ovat vanhoja* with Hae nyt, or the account and its age (*Tilin Käyttö tiedot ovat 8 päivää vanhoja*) with Yhdistä
+  uudelleen. A consent notice of the same connection speaks for its accounts, so the second notice is not drawn.
 - A status is at most three words: *Voimassa 9.4.2027 asti*, *Ei käytössä*, *Täsmää*.
 - An empty part is one line of at most five words (*Ei lainoja*), or it is not drawn. No *juuri nyt*. A line that names
   what the reader has not done yet and offers the act may keep *vielä*.
@@ -166,7 +169,7 @@ A category change says the rule it made.
 - The user menu has Asetukset, the other language (a button named in that language) and Kirjaudu ulos. The password is in Asetukset > Turvallisuus. A module's pages are tabs after the five, at every width. The button shows the name; on a phone it shows the initials (first letter of the first and last word), and its accessible name stays the whole name.
 - The app has five tabs: Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit (`docs/design/README.md`). On a phone the tab bar has the same five, with *Varat* for Varat ja velat. Tarkistettavat is a link at the right of the header, on a phone in the top row.
 - Every report is under Raportit. Asetukset is in the user menu, and the old `#/more` opens Yhteenveto.
-- The foot of the page is the app, its version and its links, in the muted colour. It wraps on a phone. It has no date, and a fetch that went well leaves no line in it. While a fetch runs it says so. When the bank holds the next fetch back or an account was left out, it says that with the time of the last fetch (`Päivitetty 23.10. klo 6.02. Pankki sallii seuraavan haun 23.10. klo 18.00`), in the secondary text colour. Only a failed fetch is above the page, in a `Notice`.
+- The foot of the page is the app, its version and its links, in the muted colour. It wraps on a phone. It has no date, and a fetch that went well leaves no line in it. While a fetch runs it says so. When the bank holds the next fetch back it says until when (`Pankki sallii seuraavan haun 23.10. klo 18.00`), in the secondary text colour. Old data and a failed fetch are above the page, in a `Notice`.
 
 ### Headings
 

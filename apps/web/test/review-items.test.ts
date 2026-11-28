@@ -1,7 +1,7 @@
 /** Tarkistettavat's sitting and words: at most 25 items, the guess first, a split asked with no guess (owner rule L5). */
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView, withFetch } from "../src/pages/review-items.ts";
+import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView } from "../src/pages/review-items.ts";
 
 const payee = (n: number): ReviewItem => ({ kind: "payee_out", id: `payee_out:Kauppa ${n}`, cents: 100_000 - n, merchant: `Kauppa ${n}`, count: 3, lastDate: "2026-09-20", picks: [] });
 const queue = (n: number) => Array.from({ length: n }, (_, i) => payee(i));
@@ -277,15 +277,10 @@ describe("a link to one item", () => {
 
 });
 
-describe("a failed fetch", () => {
-  const run = (status: string) => ({ id: 7, status, startedAt: "2026-09-20T05:00:00Z", finishedAt: null, message: "Pankki ei vastannut" }) as unknown as Parameters<typeof withFetch>[1];
-  it("is the first item of the queue, with the run's message", () => {
-    const items = withFetch(queue(2), run("failed"));
-    expect(items).toHaveLength(3);
-    expect(items[0]).toMatchObject({ kind: "fetch", id: "fetch:7", at: "2026-09-20T05:00:00Z", message: "Pankki ei vastannut" });
-  });
-  it("leaves the queue as it is when the last run did not fail", () => {
-    expect(withFetch(queue(2), run("ok"))).toHaveLength(2);
-    expect(withFetch(queue(2), null)).toHaveLength(2);
+describe("old bank data", () => {
+  const item: ReviewItem = { kind: "fetch", id: "fetch:a1", cents: 0, accountName: "Käyttötili", at: "2026-09-20T05:00:00Z", ageMs: 3 * 86_400_000 };
+  it("is asked with the account and its age", () => {
+    expect(questionOf(item)).toBe("Pankkitiedot ovat vanhoja.");
+    expect(figureOf(item).line).toContain("Tilin Käyttötili tiedot ovat 3 päivää vanhoja.");
   });
 });
