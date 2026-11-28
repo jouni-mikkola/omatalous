@@ -8,7 +8,7 @@ function readBankCsv(text: string, layout?: BankCsvLayout) {
   const use = table && (layout && layout.delimiter === table.delimiter && isBankCsvLayout(layout, table.header.length) ? layout : guessBankCsvLayout(table));
   if (!table || !use) return { ok: false as const, error: "unknown_layout" as const };
   const read = readBankCsvRows(table, use);
-  return "error" in read ? { ok: false as const, error: read.error } : { ok: true as const, layout: use, ...read };
+  return "error" in read ? { ok: false as const, ...read } : { ok: true as const, layout: use, ...read };
 }
 
 // Made-up exports of two banks with different columns. The names and sums are invented.
@@ -122,7 +122,8 @@ describe("readBankCsv", () => {
   it("refuses a file whose columns it cannot match, an empty one and a header alone", () => {
     expect(readBankCsv("a;b;c\n1;2;3")).toEqual({ ok: false, error: "unknown_layout" });
     expect(readBankCsv("Date,Description,Amount")).toEqual({ ok: false, error: "unknown_layout" });
-    expect(readBankCsv("Date,Description,Amount\nnot a day,x,1.00")).toEqual({ ok: false, error: "no_rows" });
+    expect(readBankCsv("Date,Description,Amount\nnot a day,x,1.00")).toEqual({ ok: false, error: "no_date", first: "not a day" });
+    expect(readBankCsv("Date,Description,Amount\n03.09.2026,x,abc")).toEqual({ ok: false, error: "no_rows" });
   });
 
   it("guesses a name column, not the IBAN column, for a Nordea header", () => {
@@ -150,6 +151,27 @@ describe("readBankCsv", () => {
 
   it("keys a layout by the header, whatever its case and spacing", () => {
     expect(bankCsvKey(["Date ", "Description"])).toBe(bankCsvKey(["date", " description"]));
+  });
+});
+
+describe("a file with lines above the header", () => {
+  it("finds the header below a title and account lines, and reads the rows under it", () => {
+    const r = readBankCsv(["Tilitapahtumat", "Tilin nimi: Käyttötili", "", BANK_A].join("\r\n"));
+    expect(r).toMatchObject({ ok: true, periodFrom: "2026-09-03", periodTo: "2026-09-07", unread: [] });
+    expect((r as { rows: unknown[] }).rows).toHaveLength(3);
+  });
+
+  it("keeps the first line as the header when no line within the first ten guesses a layout", () => {
+    expect(parseBankCsv("a;b;c\n1;2;3")?.header).toEqual(["a", "b", "c"]);
+    const deep = [...Array.from({ length: 10 }, (_, i) => `title ${i}`), BANK_A].join("\n");
+    expect(parseBankCsv(deep)).toBeNull();
+  });
+});
+
+describe("a two-digit year", () => {
+  it("reads dd.mm.yy as 20yy", () => {
+    const r = readBankCsv(["Kirjauspäivä;Määrä;Saaja/Maksaja", "03.09.26;-23,40;PRISMA", "7.9.26;-1,00;KIOSKI"].join("\n"));
+    expect(r).toMatchObject({ ok: true, periodFrom: "2026-09-03", periodTo: "2026-09-07", unread: [] });
   });
 });
 

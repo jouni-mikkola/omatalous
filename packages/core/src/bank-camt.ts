@@ -32,7 +32,7 @@ export interface BankCamtRead {
 }
 
 export type BankCamtError =
-  | { error: "not_camt" | "no_rows" | "too_many_rows" | "currency" | "accounts" | "no_balance" | "unreadable" }
+  | { error: "not_camt" | "no_rows" | "currency" | "accounts" | "no_balance" | "unreadable" }
   /** `difference` is the closing balance the file reports minus the one the opening balance and the rows give. */
   | { error: "mismatch"; opening: number; closing: number; expected: number; difference: number };
 
