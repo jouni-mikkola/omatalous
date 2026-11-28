@@ -12,7 +12,7 @@ export const FI_OVERVIEW = {
   "home.waiting_one": "{count} tili odottaa hakua",
   "home.waiting_many": "{count} tiliä odottaa hakua",
   "home.first_fetch": "Ensimmäinen haku on kesken",
-  "home.first_fetch_text": "Pankki on yhdistetty. Luvut tarkentuvat, kun olemme hakeneet tapahtumat. Sivu päivittyy itsestään.",
+  "home.first_fetch_text": "Pankki on yhdistetty. Luvut tarkentuvat, kun olemme hakeneet tapahtumat.",
   "home.fetching_rows": "Haetaan tapahtumia…",
   "home.fetch_background": "Haku jatkuu taustalla, joten voit sulkea tämän sivun.",
   "home.fetched_so_far": "{count} haettu",

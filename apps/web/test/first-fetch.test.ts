@@ -36,7 +36,7 @@ describe("a first fetch that fails", () => {
     const empty = renderToStaticMarkup(createElement(EmptyStart, { onDemo: async () => {}, meta: { ...meta, bank: { source: "app" }, householdHasAccounts: false } as never }));
     expect(empty).toContain("Pankkisovellus ei kelpaa.");
     expect(empty).toContain("Avaa Pankit ja tilit");
-    expect(empty).not.toContain("Haemme tapahtumia");
+    expect(empty).not.toContain("Sivut täyttyvät");
     expect(empty).not.toContain("empty-steps");
     expect(renderToStaticMarkup(createElement(EmptyStart, { guide: true, onDemo: async () => {}, meta: { ...meta, bank: { source: "app" }, householdHasAccounts: false } as never }))).toContain("empty-steps");
     expect(firstRunSteps({ ...meta, bank: { source: "app" } } as never, true, true).find((s) => s.id === "fetch")?.done).toBe(false);
