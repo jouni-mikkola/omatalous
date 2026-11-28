@@ -10,8 +10,8 @@ import { startServer } from "./server.mjs";
 // the 20th), so the next month opens with all of its bills to come.
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
 const FETCH = { "X-Requested-With": "fetch" };
-// The open month ends in the rows of its figures, and a low twelve-month chart stands above it.
-const MAX_HEIGHT = 2250;
+// The open month ends in the rows of its figures, a low twelve-month chart stands above it and the table of the contracts under it.
+const MAX_HEIGHT = 2750;
 const month = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit" }).format(new Date());
 const DAYS = [
   { day: 2, open: "running" },
@@ -54,7 +54,7 @@ for (const { day, open } of DAYS) {
       const page = await context.newPage();
       const seen = watch(page);
       await page.goto("/#/bills");
-      await expect(page.getByRole("heading", { name: "Laskut, sopimukset ja tilaukset" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Laskut ja tilaukset" })).toBeVisible();
       await page.waitForLoadState("networkidle");
       // a table wider than its card scrolls sideways inside the card and clips the last column
       const clipped = await page.evaluate(() => Array.from(document.querySelectorAll(".rt-wrap")).filter((w) => w.scrollWidth > w.clientWidth + 1).length);

@@ -14,7 +14,7 @@ import "./fixed-clock.ts";
 afterEach(cleanup);
 
 const MONTHS = [
-  { month: "2026-08", complete: true, parts: [300000, 20000], totalCents: 320000, against: { cents: 20000, side: "more" as const } },
+  { month: "2026-08", complete: true, parts: [300000, 20000], totalCents: 320000 },
   { month: "2026-09", complete: false, parts: [150000, 0], totalCents: 150000 },
   { month: "2026-10", complete: true, parts: [310000, 0], totalCents: 310000 },
 ];
@@ -54,13 +54,13 @@ describe("Raportit: the months chart", () => {
     expect(plain(container.querySelector("text.usual-label")!.textContent)).toBe("keskimäärin 3 000 €");
   });
 
-  it("names the last whole month in the readout while nothing is picked, and sets it against the average", () => {
+  it("names the last whole month in the readout while nothing is picked, and puts no comparison sentence beside it", () => {
     const { container } = show();
     const readout = plain(container.querySelector(".readout-line")!.textContent);
     // September is not whole and October is running, so August is the month named
     expect(readout).toContain("elokuu 2026");
     expect(readout).toContain("Yhteensä 3 200 €");
-    expect(readout).toContain("tulot 200 € yli keskiarvon");
+    expect(readout).not.toContain("keskiarvon");
   });
 
   it("names the resting month in the readout while nothing is pointed at, and the last whole one when it is not a month of the chart", () => {
@@ -75,23 +75,10 @@ describe("Raportit: the months chart", () => {
     expect(named(null)).toContain("elokuu 2026");
   });
 
-  it("puts the comparison in the live readout of a picked month, and says none for a month the report gives none for", () => {
-    const { container } = show();
-    const layer = container.querySelector("[role='group']")!;
-    fireEvent.focus(layer);
-    // from no pick the first arrow lands on the newest month (running October), the next on September
-    fireEvent.keyDown(layer, { key: "ArrowLeft" });
-    expect(container.querySelector("[aria-live]")!.textContent).not.toContain("keskiarvon");
-    fireEvent.keyDown(layer, { key: "ArrowLeft" });
-    fireEvent.keyDown(layer, { key: "ArrowLeft" });
-    expect(plain(container.querySelector("[aria-live]")!.textContent)).toContain("tulot 200 € yli keskiarvon");
-  });
-
   it("draws no usual line or label with no usual level", () => {
-    const { container } = show({ series: [SERIES[0]!], months: MONTHS.map((m) => ({ ...m, parts: [m.parts[0]!], totalCents: m.parts[0]!, against: null })), usual: null });
+    const { container } = show({ series: [SERIES[0]!], months: MONTHS.map((m) => ({ ...m, parts: [m.parts[0]!], totalCents: m.parts[0]! })), usual: null });
     expect(container.querySelector("line.ms-usual")).toBeNull();
     expect(container.querySelector("text.usual-label")).toBeNull();
-    expect(plain(container.querySelector(".readout-line")!.textContent)).not.toContain("keskiarvon");
   });
 
   it("labels the running month with kesken under its name", () => {

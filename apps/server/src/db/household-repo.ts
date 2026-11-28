@@ -5,7 +5,7 @@
  * from that: a use never lets anybody see an account.
  */
 import { normalizeIban } from "@banking/core";
-import { accountBank, type Row, type StoredAccount, type StoredTransaction, str, TX_COLUMNS_LIGHT, toAccount, toTransaction } from "./rows.ts";
+import { accountBank, type Connection, type Row, type StoredAccount, type StoredTransaction, str, TX_COLUMNS_LIGHT, toAccount, toConnection, toTransaction } from "./rows.ts";
 import type { Db, SqlValue, Statement } from "./types.ts";
 
 export interface AccountShare {
@@ -127,6 +127,22 @@ export class HouseholdRepo {
       [userId, userId],
     );
     return rows.map((r) => ({ ...toAccount(r), ownerName: String(r.owner_name) }));
+  }
+
+  /**
+   * The consents, by id, of accounts shared with the viewer: the freshness of a shared account reads whether its consent
+   * still stands. A connection none of whose accounts is shared with the viewer is not returned.
+   */
+  async connectionsOf(viewerId: string, ids: readonly string[]): Promise<Connection[]> {
+    if (!ids.length) return [];
+    const marks = ids.map(() => "?").join(",");
+    const rows = await this.db.all<Row>(
+      `SELECT DISTINCT c.id, c.user_id, c.provider, c.institution, c.country, c.status, c.valid_until, c.created_at, c.last_synced_at
+       FROM connections c JOIN accounts a ON a.connection_id = c.id JOIN account_shares s ON s.account_id = a.id
+       WHERE s.user_id = ? AND c.id IN (${marks})`,
+      [viewerId, ...ids],
+    );
+    return rows.map(toConnection);
   }
 
   async transactionsOfAccounts(accountIds: readonly string[]): Promise<StoredTransaction[]> {

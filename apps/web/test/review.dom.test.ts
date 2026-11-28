@@ -94,7 +94,7 @@ describe("Tarkistettavat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Päivitä lainan kuukausierä" }));
     expect(((await screen.findByLabelText(/^Kuukausierä/, {}, T)) as HTMLInputElement).value).toMatch(/^950/);
     expect((screen.getByLabelText(/^Koron tarkistuspäivä/) as HTMLInputElement).value).toBe("2026-11-05");
-    expect(screen.queryByLabelText(/^Lainaa jäljellä/)).toBeNull();
+    expect(screen.queryByLabelText(/^Velkaa jäljellä/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tallenna" }));
     await waitFor(() => expect(seen.some((s) => s.method === "PUT" && s.path === "/api/loans/loan-7")).toBe(true), T);
     expect(seen.find((s) => s.method === "PUT")!.body).toMatchObject({ paymentCents: 95_000, rateReviewDate: "2026-11-05" });

@@ -15,7 +15,7 @@
  *   first, whatever the 120 days: a lease gives back more than one rent.
  * - A row whose category the user set by hand is a refund in that category, whatever the payee and the days: the
  *   user's word. It takes back the payee's payments of that category when they hold it, and no payment otherwise.
- * - Money from a person (a row on Maksut henkilöille) is no refund here. Two pairs the categorisation made stay
+ * - Money from a person (a row on Maksut yksityishenkilöille) is no refund here. Two pairs the categorisation made stay
  *   (`pairedReturns`): a payment that came back whole from the person it was sent to, and friends' shares of a bill.
  *   The rest nets against the payments to persons of its month, after this (`netPersons`).
  * - Anything else is income, of the type `incomeTypeOf` gives it: money from a person, or a compensation or refund.
@@ -27,7 +27,7 @@ import type { IsoDate } from "../types.ts";
 import { isNamed, pairedReturns, REFUND_WINDOW_DAYS } from "../returns.ts";
 import type { AnalysisTx } from "./context.ts";
 
-/** Maksut henkilöille: money in on it is from a person. */
+/** Maksut yksityishenkilöille: money in on it is from a person. */
 const TO_PERSONS = "p2p";
 
 type Row = Pick<AnalysisTx, "id" | "accountId" | "bookingDate" | "day" | "amountCents" | "merchant" | "counterparty" | "counterpartyIban" | "description" | "category" | "categorySource" | "spend" | "isTransfer" | "status">;

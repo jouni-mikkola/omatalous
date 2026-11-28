@@ -157,7 +157,7 @@ const MAX_DISPLAY_NAME = 80;
 export async function createFirstAdmin(s: Services, input: { code: string; username: string; displayName: string; password: string }): Promise<User> {
   if (!(await needsSetup(s))) throw UserError.of("auth.setup_done");
   const check = await checkSetupCode(s, input.code);
-  // both sentences name the command, not install.sh: a re-run of install.sh shows no code when it comes from SETUP_CODE
+  // only a generated code expires; the wrong-code message also covers a SETUP_CODE, for which install.sh prints no link
   if (check === "expired") throw UserError.of("auth.setup_code_expired");
   if (check === "wrong") throw UserError.of("auth.setup_code_wrong");
   const username = input.username.trim();

@@ -101,22 +101,22 @@ test("each kind is asked in its own words and answered through its own route, th
   // the debts first: the list of loans, with a row for a loan the app cannot place, its guess first and marked
   await expect(card(page).locator(".review-kind")).toHaveText("Velat");
   await expect(card(page).locator(".review-name")).toHaveText("Esimerkkirahoitus");
-  await expect(question(page)).toContainText("Kerro lainan saldo");
+  await expect(question(page)).toContainText("Kerro, paljonko lainaa on jäljellä");
   const row = card(page).locator("li.review-debt");
   expect(plain((await row.locator(".review-debt-name").textContent()) ?? "")).toBe("Esimerkkirahoitus · Autolaina · 250,00 €/kk");
   // one field and three answers, and no kind to pick
   await expect(row.getByRole("group", { name: "Laji" })).toHaveCount(0);
-  await expect(row.getByLabel("Jäljellä nyt (€)")).toBeVisible();
+  await expect(row.getByLabel("Velkaa jäljellä (€)")).toBeVisible();
   await expect(row.getByLabel(/Korko|Viitekorko|Marginaali|Maksuerä|Kuukausierä|Alkuperäinen/)).toHaveCount(0);
   await expect(row.getByRole("button", { name: "Tallenna", exact: true })).toBeVisible();
   await expect(row.getByRole("button", { name: "En tiedä", exact: true })).toBeVisible();
-  const notLoan = row.getByRole("button", { name: "Ei ole velan maksu", exact: true });
+  const notLoan = row.getByRole("button", { name: "Ei ole laina", exact: true });
   await expect(notLoan).toBeVisible();
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "tr1-loan-1280.png"), fullPage: true });
   await notLoan.click();
   await expect.poll(() => stub.posted.at(-1)).toEqual({ path: "/api/marks", method: "PUT", body: { subject: `loan-proposal:${LOAN_KEY}`, mark: "dismissed" } });
   // the row closes into its answer, and Seuraava moves on once no row is left
-  await expect(row.locator(".review-debt-result")).toHaveText("Ei ole velan maksu");
+  await expect(row.locator(".review-debt-result")).toHaveText("Ei ole laina");
   await card(page).getByRole("button", { name: "Seuraava" }).click();
   await expect(card(page).locator(".review-name")).toHaveText("Esimerkki Kauppa Oy");
   await expect(question(page)).toBeFocused();
@@ -217,7 +217,7 @@ test("on a phone the card whose bills are paid and which is not connected offers
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "tr1-card-bill-390.png"), fullPage: true });
   await enter.click();
-  await expect(card(page).getByLabel(/^(Lainaa j|J)äljellä/)).toBeVisible();
+  await expect(card(page).getByLabel(/^Velkaa jäljellä/)).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(seen.problems).toEqual([]);
   await context.close();
@@ -240,7 +240,7 @@ test("on a phone three items are answered with large buttons, and nothing scroll
   await expect.poll(() => stub.posted.at(-1)?.body).toEqual({ key: payer.key, role: "sales" });
   await card(page).getByRole("button", { name: "Muu kategoria…" }).click();
   await page.getByRole("dialog", { name: "Valitse kategoria" }).getByLabel("Hae kategoriaa").fill("henkil");
-  await page.getByRole("dialog", { name: "Valitse kategoria" }).getByRole("button", { name: "Maksut henkilöiltä" }).click();
+  await page.getByRole("dialog", { name: "Valitse kategoria" }).getByRole("button", { name: "Maksut yksityishenkilöiltä" }).click();
   await expect.poll(() => stub.posted.at(-1)?.body).toEqual({ field: "merchant_exact", pattern: "Esimerkki Täti", category: "p2p_in" });
   await expect(page.getByRole("heading", { name: "Ei kysyttävää" })).toBeVisible();
   await expect(headerCount(page)).toHaveCount(0);
@@ -302,7 +302,7 @@ test("an instalment plan is asked how many payments are left: a count, a month o
 
 test("at 390 the loan's one field and three answers are a thumb high and fit, and a first run with no bank opens the first-run page", async ({ browser }) => {
   const { context, page, seen, stub } = await open(browser, 390, [loan]);
-  for (const target of [card(page).getByLabel("Jäljellä nyt (€)"), card(page).getByRole("button", { name: "Tallenna", exact: true }), card(page).getByRole("button", { name: "En tiedä", exact: true }), card(page).getByRole("button", { name: "Ei ole velan maksu", exact: true })]) {
+  for (const target of [card(page).getByLabel("Velkaa jäljellä (€)"), card(page).getByRole("button", { name: "Tallenna", exact: true }), card(page).getByRole("button", { name: "En tiedä", exact: true }), card(page).getByRole("button", { name: "Ei ole laina", exact: true })]) {
     expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   expect(await overflow(page)).toBeLessThanOrEqual(0);

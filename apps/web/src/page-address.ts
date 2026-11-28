@@ -8,7 +8,7 @@ import { createContext, useContext } from "react";
 export interface PageAddress {
   readonly search: Readonly<Record<string, string | undefined>>;
   /** Lays `patch` over the parameters; an undefined value removes its parameter. Replaces the entry in the history: a press of a sort head is no step Back should undo. */
-  change(patch: Record<string, string | undefined>): void;
+  change(patch: Record<string, string | undefined>, options?: { viewTransition?: boolean }): void;
 }
 
 export const PageAddressContext = createContext<PageAddress | null>(null);
