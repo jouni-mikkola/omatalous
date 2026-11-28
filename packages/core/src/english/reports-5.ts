@@ -135,7 +135,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.strip_net": "Difference",
   "rpt.strip_income": "Income",
   "rpt.strip_average": "{sum}/mo",
-  "rpt.strip_spent": "Spending (without debt and card bills)",
+  "rpt.strip_spent": "Spending, complete months",
   "rpt.tile_spend": "All spending",
   "rpt.fp_cash_title": "Spending, complete months",
   "rpt.fp_total": "Total",

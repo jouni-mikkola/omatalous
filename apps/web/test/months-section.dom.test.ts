@@ -171,7 +171,7 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
     // the ten complete months of MONTHS
     const container = lead({ overview: overview() });
     expect(container.querySelector("p")).toBeNull();
-    expect(stripItems()).toEqual(["Erotus +9 995 € +1 000 €/kk", "Tulot 40 050 € 4 005 €/kk", "Menot (ilman velkaa ja korttilaskuja) 30 055 €"]);
+    expect(stripItems()).toEqual(["Erotus +9 995 € +1 000 €/kk", "Tulot 40 050 € 4 005 €/kk", "Menot, päättyneet kuukaudet 30 055 €"]);
     expect([...container.querySelectorAll(".strip-figure")].map((f) => f.className)).toEqual(["strip-figure good", "strip-figure", "strip-figure"]);
   });
 
@@ -211,7 +211,7 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
 
   it("leaves the usual month out of the spending tile when there is none", () => {
     lead({ overview: overview({ usualSpendCents: null, usualMonths: 0, completeTotals: { months: 1, incomeCents: 400100, averageIncomeCents: 400100, spendCents: 300100, netCents: 100000, averageNetCents: 100000 } }) });
-    expect(stripItems()).toEqual(["Erotus +1 000 € +1 000 €/kk", "Tulot 4 001 € 4 001 €/kk", "Menot (ilman velkaa ja korttilaskuja) 3 001 €"]);
+    expect(stripItems()).toEqual(["Erotus +1 000 € +1 000 €/kk", "Tulot 4 001 € 4 001 €/kk", "Menot, päättyneet kuukaudet 3 001 €"]);
   });
 
   it("is nothing when no month is complete", () => {

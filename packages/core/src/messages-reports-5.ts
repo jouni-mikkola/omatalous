@@ -138,7 +138,7 @@ export const FI_REPORTS_5 = {
   "rpt.strip_net": "Erotus",
   "rpt.strip_income": "Tulot",
   "rpt.strip_average": "{sum}/kk",
-  "rpt.strip_spent": "Menot (ilman velkaa ja korttilaskuja)",
+  "rpt.strip_spent": "Menot, päättyneet kuukaudet",
   "rpt.tile_spend": "Kaikki menot",
   "rpt.fp_cash_title": "Menot, päättyneet kuukaudet",
   "rpt.fp_total": "Yhteensä",
