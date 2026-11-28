@@ -6,6 +6,8 @@
 export const FI_SET_RC = {
   "set.rc.suggestion": "Ehdotus",
   "set.rc.in_use": "Käytössä",
+  "set.rc.price_is_right": "Hinta on oikein",
+  "set.rc.i_cancelled": "Lopetin tilauksen",
   "set.rc.ended": "Lopetettu",
   "set.rc.still_coming": "Tulee vielä",
   "set.rc.connect_the_bank_again": "Yhdistä pankki uudelleen",

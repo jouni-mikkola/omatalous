@@ -33,7 +33,7 @@ with it. A new word for a thing already named here is not added: the term below 
 | All accounts of the household | *Koko talous* | *Kaikki tilit* |
 | The user's own name for an account | *Tilin nimi* (also the label of the field) | *Oma nimi* |
 | A link to a balance that is missing | *Lisää saldo*, *Lisää saldot* | *Tallenna saldo* as a link |
-| The debt left on one loan, and the link to a debt whose amount is missing | *Velkaa jäljellä*, *Lisää velan määrä*, *Velkoja ilman määrää*; a loan has no *saldo*, the word is for accounts and cards | *Jäljellä nyt*, *saldo puuttuu* for a loan |
+| The debt left on one loan, and the link to a debt whose amount is missing | *Velkaa jäljellä*, *Lisää velan määrä*, *Velat yhteensä, n saldoa puuttuu*; a loan has no *saldo*, the word is for accounts and cards, and for the count of the debt total | *Jäljellä nyt*, and *saldo puuttuu* on the line of one loan (it is fine only in the debt total's count) |
 | What a month usually costs | *tavallinen* ("Tavallinen 2 825 € (viime 6 kuukauden keskiarvo)"), for income *tavalliset tulot* (the mean earned income, in Tulot's month table; *säännölliset tulot* is the median of the regular series and stands in Tulot alone). The text names what it rests on. In Saldot and Velat the word is *yleensä* ("Yleensä 2 825 €") | *odotettu*, *odotetut tulot*, *normaali*, *keskitaso* |
 | The range a figure usually moves in | *tavallisesti 2 700–3 260 €* | *vaihteluväli*, *prosenttipiste*, *5.–95. prosenttipiste* |
 | What a figure is: happened, expected, usual (ADR 0030) | the words *Nyt* (with the date), *Arvio* (with the date it is for) and *Tavallinen* in that order, as plain words | *Ennuste*, *Odotettu*, *Toteutunut* as the name of a kind |
@@ -162,7 +162,7 @@ A category change says the rule it made.
 ### The frame of a page
 
 - The header has the pages, Tarkistettavat and the user menu.
-- Tarkistettavat shows the count of open questions. The page shows the same number.
+- Tarkistettavat shows the count of open questions, leaving out the small ones: those with under 100 € a year at stake (a payee, payer, split or subscription only). The page numbers the same questions, and a line *Pienet kysymykset (n)* leads into the small ones, which come last.
 - The user menu has Asetukset, the other language (a button named in that language) and Kirjaudu ulos. The password is in Asetukset > Turvallisuus. A module's pages are tabs after the five, at every width. The button shows the name; on a phone it shows the initials (first letter of the first and last word), and its accessible name stays the whole name.
 - The app has five tabs: Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit (`docs/design/README.md`). On a phone the tab bar has the same five, with *Varat* for Varat ja velat. Tarkistettavat is a link at the right of the header, on a phone in the top row.
 - Every report is under Raportit. Asetukset is in the user menu, and the old `#/more` opens Yhteenveto.

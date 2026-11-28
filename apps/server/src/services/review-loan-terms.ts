@@ -120,7 +120,7 @@ interface LoanTermsDebt {
 
 export interface LoanTermsListItem {
   kind: "loan_terms_list";
-  /** `loan-terms:<debt id>`: one question a debt. */
+  /** `loan-terms:<debt id>` for a lone debt, `loan-terms:all` for the list of two or more, `loan-terms:balances` for the balances form. */
   id: `loan-terms:${string}`;
   cents: number;
   debts: LoanTermsDebt[];
@@ -303,7 +303,8 @@ function oneRowPerCard(saved: readonly Listed[], unconnected: readonly Listed[])
 /**
  * Täydennä lainat, or nothing when no debt lacks a fact. Only the member's own loans and accounts are read: an account
  * another member shared is left out of the debts before they are worked out, so another member's loan or card is never
- * listed. One item a debt, each weighing its own year of payments, so the largest are asked first.
+ * listed. The debts that are asked one by one are one list item, weighing the sum of their years of payments, with the
+ * largest first; a lone debt keeps its own id.
  */
 export const loanTermsListItems = async (_s: Services, _userId: string, view: OwnView): Promise<LoanTermsListItem[]> => {
   const rows = oneRowPerCard(savedDebts(view), unconnectedDebts(view));
@@ -315,13 +316,15 @@ export const loanTermsListItems = async (_s: Services, _userId: string, view: Ow
   const noBalance = debtsWithoutBalance(view.ctx, view.balances, view.inputs, proposalsOf(view.ctx, view));
   // forms filled from rows share the connected loan accounts: with two of them waiting, neither takes one by itself
   const fromRows = debts.filter((d) => d.source === "proposal" || d.source === "ended" || d.source === "card_bill" || (d.source === "card_gap" && d.accountId === null)).length;
-  // one question a debt, the largest payments first; each carries the totals the answers move
+  // each item carries the totals the answers move
   const item = (list: LoanTermsDebt[], id: string, cents: number): LoanTermsListItem => ({ kind: "loan_terms_list", id: `loan-terms:${id}`, cents, debts: list, debtsCents: all.totalKnown ? all.total.cents : null, noBalance, fromRows });
   // loans the rows show, whose one question is the balance, are asked in one form when there are two or more
   const together = (i: number) => debts[i]!.source === "proposal" && debts[i]!.kindUnknown !== true;
   const grouped = listed.map((_, i) => i).filter(together);
   const one = grouped.length > 1 ? new Set(grouped) : new Set<number>();
-  const singles = listed.flatMap((row, i) => (one.has(i) ? [] : [item([debts[i]!], row.id, row.yearCents ?? 0)]));
+  const rest = listed.map((_, i) => i).filter((i) => !one.has(i));
+  // the id stays "all" at any size, so answering one of two debts does not make a new question of the other
+  const singles = rest.length > 0 ? [item(rest.map((i) => debts[i]!), "all", rest.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))] : [];
   return one.size === 0 ? singles : [...singles, item(grouped.map((i) => debts[i]!), "balances", grouped.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))];
 };
 
