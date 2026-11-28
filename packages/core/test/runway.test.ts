@@ -160,6 +160,17 @@ describe("Jää palkkapäivänä", () => {
     expect(noBill.parts.cardBills.cents).toBe(-OWED);
   });
 
+  it("tells a regular saving apart from the bills and leaves the figure as it is", () => {
+    const SAVED = 20_000;
+    const savings = Array.from({ length: 8 }, (_, i) => tx({ accountId: "own", bookingDate: `${fromMonthIndex(monthIndex("2026-03") + i)}-03`, amountCents: -SAVED, merchant: "Sijoitus", category: "savings" }));
+    const without = known(run(onDebit).runway);
+    const r = known(run([...onDebit, ...savings]).runway);
+    expect(r.parts.saving).toEqual({ cents: -SAVED, count: 1 });
+    expect(r.parts.bills).toEqual({ cents: -RENT, count: 1 });
+    expect(r.parts.balanceCents + r.parts.bills.cents + r.parts.saving.cents + r.parts.cardBills.cents + r.parts.spending.cents).toBe(r.leftCents);
+    expect(without.parts.saving).toEqual({ cents: 0, count: 0 });
+  });
+
   it("takes the everyday spending of the account itself off the days to the payday, with a range from the months", () => {
     // 10 euros more a day in a month than in the one before: the base months differ
     const varies = [...pays("2026-03", "2026-10"), ...rents("2026-03"), ...shopping("own", "2026-03-01", (d) => DAILY + 1000 * (monthIndex(d.slice(0, 7)) % 3))];

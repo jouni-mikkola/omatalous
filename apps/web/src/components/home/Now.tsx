@@ -95,6 +95,12 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
           </dt>
           <dd className="num">{rowMoney(parts.bills.cents)}</dd>
         </div>
+        {parts.saving.count > 0 && (
+          <div data-row="saving">
+            <dt>{t("home.row_saving")}</dt>
+            <dd className="num">{rowMoney(parts.saving.cents)}</dd>
+          </div>
+        )}
         {parts.cardBills.count > 0 && (
           <div data-row="cards">
             <dt>
