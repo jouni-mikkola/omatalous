@@ -28,8 +28,7 @@ on:
       - docs/**
       - relay/**
       - LICENSE
-  # every pull request runs, a change of documents alone too: main requires ci-ok to merge
-  pull_request:
+  pull_request: # every one runs, documents alone too: main requires ci-ok to merge
   workflow_dispatch:
 
 permissions:
