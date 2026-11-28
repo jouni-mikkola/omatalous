@@ -29,7 +29,7 @@ describe("the foot of the page", () => {
 });
 
 const HOUR = 3600_000;
-const account = (name: string, ageMs: number, state: "current" | "late" | "action", covered = false) => ({ id: name, name, shared: false, covered, state, lastSyncedAt: new Date(NOW.getTime() - ageMs).toISOString(), ageMs });
+const account = (name: string, ageMs: number, state: "current" | "late" | "action", covered = false, bankAsks = false) => ({ id: name, name, shared: false, covered, bankAsks, state, lastSyncedAt: new Date(NOW.getTime() - ageMs).toISOString(), ageMs });
 const freshness = (...accounts: ReturnType<typeof account>[]): BankFreshness => {
   const sorted = [...accounts].sort((x, y) => y.ageMs - x.ageMs);
   const state = sorted.some((a) => a.state === "action") ? "action" : sorted.some((a) => a.state === "late") ? "late" : "current";
@@ -53,6 +53,11 @@ describe("the stamp and the one notice about old data", () => {
   it("action names the account and its age", () => {
     const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 8 * 24 * HOUR, "action"));
     expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toMatchObject({ kind: "action", text: "Tilin Käyttö tiedot ovat 8 päivää vanhoja." });
+  });
+
+  it("action names the way out when the bank itself asks the person", () => {
+    const f = freshness(account("Käyttö", 3 * 24 * HOUR, "action", false, true));
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)?.text).toContain("Yhdistä uudelleen");
   });
 
   it("an account a consent notice speaks for gives no action notice, but another bank's old account still does", () => {

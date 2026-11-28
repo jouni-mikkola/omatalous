@@ -58,7 +58,7 @@ describe("a fetch outside the sync hours", () => {
       await t.s.db.run("INSERT INTO sync_runs (user_id, trigger, started_at, finished_at, status, fetched, inserted) VALUES (?, 'schedule', ?, ?, 'failed', 0, 0)", [t.adminId, at, at]);
     };
     const accounts = await t.s.finance(t.adminId).listAccounts();
-    await writeFetchProblems(t.s, t.adminId, { [accounts[0]!.id]: { kind: "failed", message: "x" } }, accounts.map((a) => a.id));
+    await writeFetchProblems(t.s, t.adminId, { [accounts[0]!.id]: { kind: "failed", message: "x", transient: true } }, accounts.map((a) => a.id));
     return { ...t, bank, balanceCalls, failedRun, accounts };
   }
 
@@ -112,7 +112,7 @@ describe("a fetch outside the sync hours", () => {
     // fetches 23.5 h ago are still inside the day: the fourth leaves no room
     await s.db.run("DELETE FROM sync_runs");
     await failedRun(60);
-    await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "failed", message: "x" } }, accounts.map((a) => a.id));
+    await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "failed", message: "x", transient: true } }, accounts.map((a) => a.id));
     await s.db.run("DELETE FROM account_fetch");
     for (const minutes of [1410, 1410, 1410]) await s.finance(adminId).recordFetch(accountKey(accounts[0]!), new Date(NOW.getTime() - minutes * 60_000), "schedule");
     expect(await usersDueOutsideSyncHour(s)).toEqual([adminId]);
@@ -125,7 +125,11 @@ describe("a fetch outside the sync hours", () => {
     await failedRun(90);
     await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "not_linked", message: "x" } }, accounts.map((a) => a.id));
     expect(await usersDueOutsideSyncHour(s)).toEqual([]);
+    await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "action_required", message: "x" } }, accounts.map((a) => a.id));
+    expect(await usersDueOutsideSyncHour(s)).toEqual([]);
     await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "failed", message: "x" } }, accounts.map((a) => a.id));
+    expect(await usersDueOutsideSyncHour(s)).toEqual([]);
+    await writeFetchProblems(s, adminId, { [accounts[0]!.id]: { kind: "failed", message: "x", transient: true } }, accounts.map((a) => a.id));
     expect(await usersDueOutsideSyncHour(s)).toEqual([adminId]);
     for (let i = 0; i < 4; i++) await s.finance(adminId).recordFetch(accountKey(accounts[0]!), NOW, "schedule");
     expect(await usersDueOutsideSyncHour(s)).toEqual([]);

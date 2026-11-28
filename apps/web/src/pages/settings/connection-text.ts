@@ -52,6 +52,7 @@ export function fetchedText(conn: Pick<Connection, "id" | "state" | "lastSyncedA
   if (last) return dateTime(last);
   if (conn.state !== "active" || !own.length) return dateTime(conn.lastSyncedAt);
   if (own.some((a) => a.problem?.kind === "not_linked")) return t("set.conn.not_added_in_the_control");
+  if (own.some((a) => a.problem?.kind === "action_required")) return t("set.conn.confirm_at_the_bank");
   if (own.some((a) => a.problem?.kind === "failed")) return t("set.conn.fetch_failed");
   return t("set.conn.waiting_for_the_first_fetch");
 }
