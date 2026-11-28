@@ -153,9 +153,9 @@ function rateCell(l: LoanRow) {
   );
 }
 
-/** An empty balance says so and, where the household can add it, links to where: the question for an unsaved debt still asked, the loan's own form for a saved one. */
+/** An empty balance says so and links a saved loan the viewer can change to its own form. An unsaved debt has no link here: the head of the page or of this section links to its question once. */
 function MissingBalance({ e }: { e: Entry }) {
-  const href = e.unsaved ? (e.unsaved.asked ? null : LOAN_TERMS_HASH) : e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null;
+  const href = e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null;
   const text = t("rpt.ln_balance_missing");
   return <Unknown>{href ? <a href={href}>{text}</a> : text}</Unknown>;
 }

@@ -368,12 +368,14 @@ describe("Raportit: Lainat", () => {
     expect(words(out)).toContain("Ei tiedossa");
   });
 
-  it("a card the page shows under Luottokortit is not listed again, and an empty balance links to where it is added", () => {
+  it("a card the page shows under Luottokortit is not listed again, and a saved loan with no balance links to its form", () => {
     const shown = { ...balanceData, holdings: { ...balanceData.holdings, cards: [{ id: "c1" }] } };
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }];
     const out = html(loans, context(report([card(), row({ id: "b", name: "Autolaina" })], { unsaved }), "own", shown));
     expect(namesOf(out)).toEqual(["Autolaina", "Esimerkkirahoitus"]);
-    expect(out).toContain('<a href="#/review?item=loan-terms">Saldo puuttuu</a>');
+    expect(words(out)).toContain("Saldo puuttuu");
+    expect(out).not.toContain('<a href="#/review?item=loan-terms">Saldo puuttuu</a>');
+    expect(html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])))).toContain(`<a href="${loanHash("home")}">Saldo puuttuu</a>`);
     expect(namesOf(html(loans, context(report([card()]))))).toEqual(["Esimerkkikortti Gold"]);
   });
 

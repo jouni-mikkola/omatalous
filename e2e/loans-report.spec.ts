@@ -156,8 +156,8 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   // the chevron that opens a row's drill is the first character of its line
   const rowLine = async (i: number) => plain(await rows.nth(i).innerText()).replace(/^› /, "");
   expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % [\d ]+ €$/);
-  // the card owes and has no rate: a dash in each figure it lacks, never a zero
-  expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € – –$/);
+  // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
+  expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
   const unsaved = await rowLine(2);
   expect(unsaved).not.toContain("saldo puuttuu");
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
