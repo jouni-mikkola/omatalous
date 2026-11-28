@@ -23,12 +23,8 @@ on:
       - docs/**
       - relay/**
       - LICENSE
+  # every pull request runs, a change of documents alone too: main requires full-ok to merge
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - docs/**
-      - relay/**
-      - LICENSE
   workflow_dispatch:
 
 permissions:
