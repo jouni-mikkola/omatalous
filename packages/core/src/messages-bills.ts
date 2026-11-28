@@ -111,7 +111,7 @@ export const FI_BILLS = {
   "bills.paid_fold": "Maksetut laskut, {count}",
   "bills.card_fold": "Kortilla, {count}",
   "bills.month_estimate": "arvio",
-  "bills.after_fold": "Mitä jää laskujen jälkeen",
+  "bills.after_fold": "Loput laskujen jälkeen",
   "bills.months_title": "Laskut kuukausittain",
   "bills.table_month": "Taulukossa {month}",
   "bills.chart_label": "Laskut kuukausittain, 12 kuukautta",

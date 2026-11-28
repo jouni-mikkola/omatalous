@@ -109,7 +109,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.paid_fold": "Paid bills, {count}",
   "bills.card_fold": "On card, {count}",
   "bills.month_estimate": "estimate",
-  "bills.after_fold": "What is left after the bills",
+  "bills.after_fold": "The rest after the bills",
   "bills.months_title": "Bills by month",
   "bills.table_month": "The table shows {month}",
   "bills.chart_label": "Bills by month, 12 months",

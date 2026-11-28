@@ -468,7 +468,7 @@ test("an expected bill is added at the head of Tulossa, shows in its one table, 
   await form.getByRole("button", { name: "Lisää lasku" }).click();
 
   await expect(page.getByRole("dialog", { name: "Lisää lasku" })).toHaveCount(0);
-  await expect(coming.getByText("Lasku E2E-ajoneuvovero lisätty.")).toBeVisible();
+  await expect(page.getByText("Lasku E2E-ajoneuvovero lisätty.")).toBeVisible();
   // the table shows one month: the bill's month is picked on the picture of the months when it is another one
   const FI_MONTHS = ["Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu", "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu", "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"];
   const dueName = `${FI_MONTHS[Number(due.slice(5, 7)) - 1]} ${due.slice(0, 4)}`;

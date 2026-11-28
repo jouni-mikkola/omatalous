@@ -209,7 +209,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
   it("keeps the pays and what is left after the bills under a toggle, closed until pressed", () => {
     const cal = calendar([month("2026-10", [bill()], { knownCents: 1000, billsCents: 1000, incomeCents: 10000, afterCents: 9000 })]);
     const out = cardOf([], [], cal, null, false);
-    expect(out).toContain("Mitä jää laskujen jälkeen");
+    expect(out).toContain("Loput laskujen jälkeen");
     expect(out).toMatch(/aria-expanded="false"/);
     expect(out).toMatch(/bill-total-name[^>]*>Maksamatta/);
     expect(out).not.toMatch(/bill-total-name[^>]*>Tulot/);
