@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { makeMember, overflow, removeMember, watch } from "./helpers.ts";
 
 // The page of a household with no account: the centred card the end of Tarkistettavat also is. A heading, one sentence
-// on what happens next, the steps in their order with the next one named, and the two buttons in one row. Made for a
+// on what happens next, on a first-run page the steps in their order with the next one named, and the two buttons in one row. Made for a
 // member of their own, who has not linked a bank and has not loaded the example data.
 for (const width of [1440, 390]) {
   test(`at ${width} px the empty start is a heading, a sentence, and the way on`, async ({ browser }) => {
@@ -22,7 +22,6 @@ for (const width of [1440, 390]) {
       // a member whose install has no bank app is told the administrator sets it up, and is offered the statement file, not the bank list
       await expect(start.locator("p")).toContainText("Ylläpitäjä asettaa pankkiyhteyden");
       await expect(start.locator("p")).toContainText("tiliotteesta");
-      await expect(start.locator("p")).toContainText("pyytää toista jäsentä jakamaan tilinsä");
       await expect(start.getByText("Enable Banking")).toHaveCount(0);
       await expect(start.getByRole("list", { name: "Käyttöönotto" })).toHaveCount(0);
       // the administrator's accounts are in the household: no example data on offer
@@ -96,8 +95,8 @@ test("with no data in the household the example data is offered", async ({ brows
   }
 });
 
-// The administrator's bank service is not set up: no bank connection is offered, the way on is its set-up, and the checklist
-// names that step first and never the supplier.
+// The administrator's bank service is not set up: no bank connection is offered, the way on is its set-up, and the
+// button is named once and never the supplier.
 test("before the bank service is set up the administrator is offered its set-up, not a connection", async ({ browser }) => {
   const context = await browser.newContext({ storageState: join(process.env.E2E_DIR ?? ".", "admin-state.json"), viewport: { width: 390, height: 844 } });
   try {
@@ -111,7 +110,8 @@ test("before the bank service is set up the administrator is offered its set-up,
     const start = page.locator(".empty-start");
     await expect(start.getByRole("button")).toHaveText(["Ota pankkipalvelu käyttöön", "Tuo tiliote", "Lataa esimerkkitiedot"]);
     await expect(start.getByRole("button", { name: "Yhdistä pankki" })).toHaveCount(0);
-    await expect(start.locator("li[aria-current=step]")).toHaveText("Pankkipalvelun käyttöönotto");
+    await expect(start.locator("li")).toHaveCount(0);
+    await expect(page.getByText("Ota pankkipalvelu käyttöön")).toHaveCount(1);
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     await start.getByRole("button", { name: "Ota pankkipalvelu käyttöön" }).click();
     await expect(page).toHaveURL(/#\/settings\/banks/);
