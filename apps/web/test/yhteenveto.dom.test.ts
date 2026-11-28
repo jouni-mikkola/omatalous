@@ -97,6 +97,14 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(flat(ledgerOf(runway({ parts: none })).container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Muut laskut ennen palkkapäivää");
     });
 
+    it("tells a regular saving before the payday as its own row that still adds up to the figure", () => {
+      const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: -20000, count: 1 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } };
+      const { rows, container } = ledgerOf(runway({ leftCents: 259000, parts }));
+      expect(rows.map((r) => r[0])).toEqual(["balance", "bills", "saving", "cards", "spending"]);
+      expect(flat(container.querySelector("[data-row=saving] dt")?.textContent)).toBe("Säästöön ennen palkkapäivää");
+      expect(rows.reduce((sum, [, shown]) => sum + centsOf(shown!), 0)).toBe(259000);
+    });
+
     it("names the range in the spending row", () => {
       const { container } = ledgerOf(runway());
       expect(flat(container.querySelector("[data-row=spending] dt")?.textContent)).toBe("Arvioitu kulutus 14 päivältä tavallisesti 300–450 €");

@@ -42,7 +42,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.ends_on_spending": "The money runs out on {date}.",
   "home.ends_on_card": "The money runs out on {date}, when you pay the card debt ({payee}).",
   "home.row_balance": "On the checking accounts now",
-  "home.row_saving": "Saving",
+  "home.row_saving": "To savings before payday",
   "home.row_cards": "Card bills before payday",
   "home.row_spending": "Estimated spending for {days} days",
   "home.row_range": "range {range}",
