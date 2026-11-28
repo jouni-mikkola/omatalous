@@ -32,8 +32,7 @@ describe("a page asks the server for the reports of its own sections", () => {
     expect(REPORT_PAGES.map((p) => p.id)).toEqual([...QUESTIONS]);
     const pageOf = (id: string) => REPORT_PAGES.find((p) => p.sections.some((s) => s.id === id))?.id;
     expect(pageOf("vuodet")).toBe("menot");
-    // Verovuoden rivit are an export on Asetukset > Tiedot
-    expect(pageOf("verovuosi")).toBeUndefined();
+    expect(pageOf("verovuosi")).toBe("tulot");
     expect(pageOf("lainat")).toBeUndefined();
     expect(pageOf("tulot-ja-menot")).toBe("tulot");
   });

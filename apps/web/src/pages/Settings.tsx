@@ -7,7 +7,7 @@ import "../styles/settings.css";
 
 /**
  * Asetukset is five targets, each a route of its own (`#/settings/<id>`, routes.ts `SETTINGS_TARGETS`): Pankit ja tilit,
- * Turvallisuus, Tiedot and, for an admin, Jäsenet and Palvelin ja ylläpito. While an add-on module is loaded,
+ * Turvallisuus, Vienti ja tuonti and, for an admin, Jäsenet and Palvelin ja ylläpito. While an add-on module is loaded,
  * Lisäosa comes after them (`ADD_ON_TARGET`). This is the frame: the links to the
  * targets that the signed-in role is offered, and the outlet where the router puts the open one. An address from before
  * the targets (`?section=`, a bare `#/settings`, an anchor such as `#salasana`) is rewritten to its target in `redirectRoute`.

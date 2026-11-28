@@ -7,7 +7,7 @@ export const FI_SET_TABS = {
   "set.tab.banks": "Pankit ja tilit",
   "set.tab.members": "Jäsenet",
   "set.tab.security": "Turvallisuus",
-  "set.tab.data": "Tiedot",
+  "set.tab.data": "Vienti ja tuonti",
   "set.tab.server": "Palvelin ja ylläpito",
   "set.tab.addon": "Lisäosa",
   "set.tab.nav": "Asetukset",

@@ -1,6 +1,6 @@
 # Data export file
 
-Asetukset > Tiedot > "Vie kaikki tiedot" (every signed-in user, `POST /api/data/export`) downloads one JSON file with
+Asetukset > Vienti ja tuonti > "Vie kaikki tiedot" (every signed-in user, `POST /api/data/export`) downloads one JSON file with
 your own data and what is shared with you. The import reads the same file, so this page is the contract between them.
 The code is `apps/server/src/db/data-export-stores.ts` (the stores) and `data-export.ts`.
 
@@ -513,7 +513,7 @@ Table `contract_terms`, one object per row.
 
 ## Import
 
-Asetukset > Tiedot > "Tuo tiedot" reads the file back into the signed-in user's own data (`apps/server/src/services/data-import.ts`,
+Asetukset > Vienti ja tuonti > "Tuo tiedot" reads the file back into the signed-in user's own data (`apps/server/src/services/data-import.ts`,
 the checks of each store in `data-import-stores.ts`, the routes in `apps/server/src/routes/data.ts`). A member and an
 administrator alike import into their own data only. The import is a dry run first: nothing is written until the commit.
 
