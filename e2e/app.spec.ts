@@ -64,16 +64,21 @@ test("first run: the setup form creates the administrator, the wizard can be ski
   await expect(page.getByLabel("Vaiheet", { exact: true }).getByRole("listitem")).toHaveCount(2);
   // one guide step is open at a time: the first is, and making the key opens the next
   const steps = page.locator(".setup-steps > li");
-  await expect(steps.locator("xpath=self::*[@aria-current='step']")).toHaveCount(1);
+  await expect(page.locator(".setup-steps > li[aria-current='step']")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Avaa kirjautuminen" })).toHaveAttribute("href", "https://enablebanking.com/sign-in/");
   await expect(page.getByRole("link", { name: "Avaa Enable Banking" })).toHaveCount(0);
   await page.getByRole("button", { name: "Avain ja varmenne" }).click();
   await page.getByRole("button", { name: "Luo avain" }).click();
   await expect(steps.filter({ hasText: "Avain ja varmenne" })).toHaveClass(/done/);
   // the registration step lists the fixed fields of Enable Banking's form; the values to copy are behind one button
-  const fields = page.locator(".setup-steps li li");
+  const fields = page.locator(".setup-steps > li > ul > li");
   await expect(fields.locator(".eb-label")).toHaveText(["Environment", "Private key", "Email for data protection matters"]);
-  await expect(page.locator(".setup-steps code.copyable")).toHaveCount(0);
+  await page.getByText("Arvot yksitellen").click();
+  const values = page.locator(".setup-steps code.copyable");
+  await expect(values).toHaveCount(5);
+  await expect(values.nth(1)).toHaveText(/github\.io\/omatalous\/callback\/$/);
+  await expect(values.nth(3)).toHaveText(/github\.io\/omatalous\/privacy\/$/);
+  await expect(values.nth(4)).toHaveText(/github\.io\/omatalous\/terms\/$/);
   await expect(page.getByRole("link", { name: "Avaa Enable Banking" })).toHaveAttribute("href", "https://enablebanking.com/cp/applications");
   // the .pem option is behind "Muut vaihtoehdot"; the copy button works on plain http too
   await expect(page.getByRole("button", { name: "Minulla on .pem-tiedosto" })).toBeHidden();

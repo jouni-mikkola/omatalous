@@ -99,12 +99,14 @@ export function BankAppSetup({
 
   // first-run wizard only: one guide step is open at a time, the first one not yet done unless the reader picked another
   const [signedIn, setSignedIn] = useState(false);
+  const [registerOpened, setRegisterOpened] = useState(false);
+  const [panelOpened, setPanelOpened] = useState(false);
   const [picked, setPicked] = useState<GuideStepId | null>(null);
   const stepDone: Record<GuideStepId, boolean> = {
     signin: signedIn || keyReady || app.source !== null,
     key: keyReady || app.source !== null,
-    register: app.source !== null, // nothing in the app shows that the form was filled in before the Application ID is saved
-    activate: banksSeen,
+    register: registerOpened || app.source !== null, // nothing in the app shows that the form was filled in before the Application ID is saved
+    activate: panelOpened || banksSeen,
     id: !!check.result?.verified || (app.source !== null && !app.inactiveMessage && message?.ok !== false),
   };
   const stepIds = GUIDE_STEPS.filter((id) => mode === "generate" || id !== "key");
@@ -319,7 +321,7 @@ export function BankAppSetup({
               rich("set.app.open_applications"),
               <>
               <div className="form-row">
-                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
+                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => setRegisterOpened(true)}>
                   {t("set.app.open_enable_banking")}
                 </Button>
               </div>
@@ -330,6 +332,14 @@ export function BankAppSetup({
                 {mode === "generate" ? (
                   <li>
                     <span className="eb-label">Private key</span>: {rich("set.app.choose_outside")}
+                    {!calm && app.pendingSince && (
+                      <>
+                        {" "}
+                        <Button href={CERTIFICATE_URL} download onClick={() => setDownloaded(true)}>
+                          {t("set.app.download_certificate_crt")}
+                        </Button>
+                      </>
+                    )}
                   </li>
                 ) : (
                   <li>
@@ -367,7 +377,29 @@ export function BankAppSetup({
               <div className="form-row">
                 <CopyAll fields={registration} />
               </div>
-              {!calm && app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
+              {!calm && (
+                <details className="small">
+                  <summary className="muted">{t("set.app.values_one_by_one")}</summary>
+                  <ul>
+                    <li>
+                      <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
+                    </li>
+                    <li>
+                      <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
+                      {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
+                    </li>
+                    <li>
+                      <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
+                    </li>
+                    <li>
+                      <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
+                    </li>
+                    <li>
+                      <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
+                    </li>
+                  </ul>
+                </details>
+              )}
               <div className="small muted">{rich("set.app.press_register")}</div>
               </>,
             )}
@@ -375,7 +407,7 @@ export function BankAppSetup({
               "activate",
               rich("set.app.activate_steps"),
               <div className="form-row">
-                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
+                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => setPanelOpened(true)}>
                   {t("set.app.open_control_panel")}
                 </Button>
               </div>,

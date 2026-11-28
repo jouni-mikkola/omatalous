@@ -1,5 +1,5 @@
 /** The steps of the Enable Banking registration guide, and the checklist lines of Asetukset. */
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "../../components/ui/Button.tsx";
 import { t } from "../../text.ts";
 
@@ -21,9 +21,32 @@ export function GuideStep({ calm, title, done, open, onOpen, lead, children }: {
     );
   }
   return (
+    <WizardStep title={title} done={done} open={open} onOpen={onOpen} lead={lead}>
+      {children}
+    </WizardStep>
+  );
+}
+
+function WizardStep({ title, done, open, onOpen, lead, children }: { title: string; done: boolean; open: boolean; onOpen: () => void; lead: ReactNode; children: ReactNode }) {
+  const heading = useRef<HTMLElement>(null);
+  const mounted = useRef(false);
+  // a step that opens after the first render takes the focus, so it is not lost with the button that was pressed
+  useEffect(() => {
+    if (mounted.current && open) heading.current?.focus();
+    mounted.current = true;
+  }, [open]);
+  return (
     <li className={`guide-step${done ? " done" : ""}`} aria-current={open ? "step" : undefined}>
       <div className="guide-title">
-        {open ? <strong>{title}</strong> : <Button variant="link" onClick={onOpen}>{title}</Button>}
+        {open ? (
+          <strong ref={heading} tabIndex={-1}>
+            {title}
+          </strong>
+        ) : (
+          <Button variant="link" aria-expanded={false} onClick={onOpen}>
+            {title}
+          </Button>
+        )}
         <span className="sr-only"> {t(done ? "start.done" : "set.app.step_open")}</span>
       </div>
       {open && (

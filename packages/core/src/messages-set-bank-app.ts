@@ -28,6 +28,7 @@ export const FI_SET_BANK_APP = {
   "set.app.step_register": "Sovelluksen lisäys",
   "set.app.step_activate": "Pankkitilien yhdistäminen",
   "set.app.step_id": "Sovelluksen tunnus",
+  "set.app.values_one_by_one": "Arvot yksitellen",
   "set.app.open_control_panel": "Avaa Control Panel",
   "set.app.sign_in_to_enable_banking": "Kirjaudu Enable Bankingiin sähköpostilinkillä.",
   "set.app.open_sign_in": "Avaa kirjautuminen",
