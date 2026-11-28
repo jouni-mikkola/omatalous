@@ -9,7 +9,7 @@ import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { expectedLevel } from "../analysis/expected.ts";
 import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
-import { MIN_COMPARE_MONTHS, SPENDING_CHANGE_STEPS, SPENDING_PAYEES } from "../thresholds.ts";
+import { SPENDING_PAYEES } from "../thresholds.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
@@ -44,29 +44,6 @@ interface SpendingCategory {
    * in the sum and not in its list. 0 without statements.
    */
   statementCents: number;
-}
-
-/** A step of the waterfall from the usual month to a month: a category's gap to its level, between the running sums `fromCents` and `toCents`. */
-interface SpendingChangeStep {
-  /** The category's id and name; null for the step of the categories with no level (`withoutLevel`) and for the one last step that holds the gaps of all the others, which is there only when they do not cancel out. */
-  category: string | null;
-  label: string | null;
-  /** The step is what the categories with no level (in practice those of a card connected late, which have too few months for a level) spent in the month: it has no gap, the whole sum is the step. Absent on every other step. */
-  withoutLevel?: true;
-  /** The gap in cents: above zero is more than the category's level. */
-  cents: number;
-  fromCents: number;
-  toCents: number;
-}
-
-/**
- * A month set against the usual month, category by category: `startCents` (the levels of the categories that have one,
- * which are the dashed levels of the category rows added up) plus the steps is `endCents`, the month's spending, to the cent.
- */
-interface SpendingChange {
-  startCents: number;
-  steps: SpendingChangeStep[];
-  endCents: number;
 }
 
 export interface SpendingMonthsReport {
@@ -108,14 +85,6 @@ export interface SpendingMonthsReport {
   cardGap: boolean;
   /** Index in `months` of the newest complete month; null without one. */
   last: number | null;
-  /**
-   * Per month, the waterfall from the usual month: the categories whose gap is the largest (`SPENDING_CHANGE_STEPS`, a
-   * euro or more each), the rises first, then what the categories with no level spent in the month as one step
-   * (`withoutLevel`, there when it is not zero), and the rest of the gaps as one last step. The start is the levels added
-   * up, so it is the sum of the categories' monthly averages. Null in a month that is not one of the months the levels
-   * read: the `categoryMonths` while the card's categories have a level, else every complete month; and null when no category has a level.
-   */
-  changes: (SpendingChange | null)[];
   /** Every category with a row in the months shown, largest first. In every month their values add up to the month's total. */
   categories: SpendingCategory[];
 }
@@ -196,9 +165,6 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       };
     })
     .sort((a, b) => b.totalCents - a.totalCents || a.category.localeCompare(b.category));
-  // the months the card's categories have a level in, or every complete month when they have none: they are then in the last step
-  const changeAt = categoryAt.length >= MIN_COMPARE_MONTHS ? categoryAt : completeAt;
-  const changes = indexes.map((_, i) => (known[i] && changeAt.includes(i) ? changeOf(i, categories, totals[i]!) : null));
   const typicalFlowCents = expectedLevel(completeAt.map((i) => totals[i]! - fromSavings[i]! - largeFlowTotals[i]!));
   return {
     months,
@@ -216,47 +182,6 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     categoryMonths: categoryAt.length,
     cardGap: categoryAt.length < completeAt.length,
     last,
-    changes,
     categories,
   };
-}
-
-/**
- * The waterfall of month `i`. It starts from the levels of the categories that have one, so the start is the sum of the
- * column the page names it after. What the categories with no level spent in the month is its own step, so the steps
- * still end at the month's spending; null when no category has a level.
- */
-function changeOf(i: number, categories: readonly { category: string; label: string; values: (number | null)[]; typicalCents: number | null }[], endCents: number): SpendingChange | null {
-  const gaps: { category: string; label: string; cents: number }[] = [];
-  let levelsCents = 0;
-  let withoutLevelCents = 0;
-  for (const c of categories) {
-    if (c.typicalCents === null) {
-      withoutLevelCents += c.values[i] ?? 0;
-      continue;
-    }
-    levelsCents += c.typicalCents;
-    gaps.push({ category: c.category, label: c.label, cents: (c.values[i] ?? 0) - c.typicalCents });
-  }
-  const startCents = levelsCents;
-  if (gaps.length === 0) return null;
-  // a gap that rounds to no euro is no step; the largest are named, a rise stands before a fall
-  const named = gaps
-    .filter((g) => Math.round(Math.abs(g.cents) / 100) !== 0)
-    .sort((a, b) => Math.abs(b.cents) - Math.abs(a.cents) || a.category.localeCompare(b.category))
-    .slice(0, SPENDING_CHANGE_STEPS)
-    .sort((a, b) => b.cents - a.cents || a.category.localeCompare(b.category));
-  const steps: SpendingChangeStep[] = [];
-  let running = startCents;
-  for (const g of named) {
-    steps.push({ category: g.category, label: g.label, cents: g.cents, fromCents: running, toCents: running + g.cents });
-    running += g.cents;
-  }
-  if (withoutLevelCents !== 0) {
-    steps.push({ category: null, label: null, withoutLevel: true, cents: withoutLevelCents, fromCents: running, toCents: running + withoutLevelCents });
-    running += withoutLevelCents;
-  }
-  // the gaps of the others are one last step, left out when they cancel out
-  if (endCents !== running) steps.push({ category: null, label: null, cents: endCents - running, fromCents: running, toCents: endCents });
-  return { startCents, steps, endCents };
 }

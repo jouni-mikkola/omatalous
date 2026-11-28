@@ -9,7 +9,7 @@ import type { ReportContext } from "../src/pages/reports/types.ts";
 const context = (data: Record<string, unknown>, accounts: unknown[] = []): ReportContext => ({ data, meta: { today: "2026-10-11", accounts }, range: { from: "2026-08-01", to: "2026-08-31" }, exportHref: () => "/export.csv" }) as unknown as ReportContext;
 
 /** The sections that stay (docs/design/README.md, section 2). */
-const SECTION_IDS = ["kategoriat", "lainat", "mika-muuttui", "osittain", "rahan-kulku", "saldot", "tulot-ja-menot", "verovuosi", "vuodet", "yhteiset-menot"];
+const SECTION_IDS = ["kategoriat", "lainat", "osittain", "rahan-kulku", "saldot", "tulot-ja-menot", "verovuosi", "vuodet", "yhteiset-menot"];
 const plain = (out: string) => out.replace(/[\u00a0\u202f]/g, " ");
 
 describe("Raportit > Menot kategorioittain: the tiles the page opens with", () => {
@@ -18,14 +18,14 @@ describe("Raportit > Menot kategorioittain: the tiles the page opens with", () =
 
   it("have a tile for each of the debt paid and the credit drawn, the draw a link to its rows, and a row for fees of a hundredth of the spending or more", () => {
     const all = lead(flow(120_000, 50_000, 6_550));
-    expect(all).toContain("josta velkaa");
+    expect(all).toContain("josta velanhoitoa");
     expect(all).toContain("Uutta luottoa");
     expect(all).toContain("Pankkikulut ja muistutusmaksut");
     expect(all).toContain('href="#/transactions?category=credit_draw&amp;from=2026-08-01&amp;to=2026-08-31"');
     const feesOnly = lead(flow(0, 0, 6_550));
     expect(feesOnly).toContain("Pankkikulut ja muistutusmaksut");
     expect(lead(flow(0, 0, 4_550))).not.toContain("Pankkikulut ja muistutusmaksut");
-    expect(feesOnly).not.toContain("josta velkaa");
+    expect(feesOnly).not.toContain("josta velanhoitoa");
     expect(feesOnly).not.toContain("Uutta luottoa");
   });
 
@@ -74,6 +74,14 @@ describe("the page of a section", () => {
     const ctx = (split?: "unknown") => ({ meta: { user: { id: "u1" }, accounts: [{ use: { users: [{ userId: "u1", weight: 1 }, { userId: "u2", weight: 1 }], split } }] } }) as unknown as ReportContext;
     expect(section.visible?.(ctx("unknown"))).toBe(false);
     expect(section.visible?.(ctx())).toBe(true);
+  });
+
+  it("Rahan lähteet ja käyttö shows only when credit or savings moved", () => {
+    const section = REPORT_SECTIONS.find((s) => s.id === "rahan-kulku")!;
+    const ctx = (sources: { id: string; cents: number }[], uses: { id: string; cents: number }[] = []) => context({ moneyFlow: { totalCents: 300_000, sources, uses } });
+    expect(section.visible?.(ctx([{ id: "earned", cents: 300_000 }, { id: "credit", cents: 0 }], [{ id: "stayed", cents: 100_000 }]))).toBe(false);
+    expect(section.visible?.(ctx([{ id: "credit", cents: 1_000 }]))).toBe(true);
+    expect(section.visible?.(ctx([], [{ id: "saved", cents: 50_000 }]))).toBe(true);
   });
 
   it("a page renders only its own sections", () => {

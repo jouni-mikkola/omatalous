@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { query } from "../api.ts";
 import { BalanceDays } from "../components/home/BalanceDays.tsx";
 import { Now, paydayOf } from "../components/home/Now.tsx";
@@ -22,17 +22,31 @@ type Data = DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
  */
 function Front({ data }: { data: Data }) {
   const [choice, setChoice] = useState(NO_TRIAL);
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
   const { lowPoint, pastPeriods, runway } = data.home;
   const payday = paydayOf(data);
   const low = lowPoint?.known && lowPoint.line.length > 1 ? lowPoint : null;
   const levers = low && runway?.leftOnPayday.known ? leversOf(low, payday) : null;
   const trial = low ? trialOf(low, payday, choice, levers) : null;
+  const toggle = () => {
+    setOpen(!open);
+    setChoice(NO_TRIAL);
+  };
   // told when the verdict turns between enough and short, not at every step of the slider, which has its own value text
   const said = trial ? t(trial.leftOnPaydayCents < 0 ? "home.trial_short" : "home.trial_enough") : "";
   return (
     <>
       <Now data={data} trial={trial} />
-      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers ? { levers, choice, onChoice: setChoice, trial, said } : null} />}
+      {levers && (
+        <div className="home-try">
+          <Button aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+            {t("home.trial_open")}
+          </Button>
+          {!open && <p className="home-detail">{t("home.trial_effect")}</p>}
+        </div>
+      )}
+      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers && open ? { levers, choice, onChoice: setChoice, trial, said, panelId } : null} />}
     </>
   );
 }

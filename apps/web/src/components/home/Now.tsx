@@ -65,7 +65,7 @@ function AnswerCard({ runway, lowLine, ends, trial }: { runway: KnownRunway; low
         )}
         {runway.days === 0 && <span className="home-row-note">{t("home.tile_left_today")}</span>}
       </div>
-      {ends && <p className="home-ends">{ends.payee === null ? t("home.ends_on_spending", { date: dayMonth(ends.date) }) : t("home.ends_on_payment", { date: dayMonth(ends.date), payee: ends.payee })}</p>}
+      {ends && <p className="home-ends">{ends.payee === null ? t("home.ends_on_spending", { date: dayMonth(ends.date) }) : t(ends.cardDebt ? "home.ends_on_card" : "home.ends_on_payment", { date: dayMonth(ends.date), payee: ends.payee })}</p>}
       {lowLine}
     </section>
   );

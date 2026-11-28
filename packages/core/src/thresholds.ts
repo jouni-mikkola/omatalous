@@ -20,7 +20,6 @@ export const THRESHOLDS = {
   usualMonths: threshold(6, "months", "A judgement (ADR 0005): six months follow a change in the household's living within half a year, and the median of six stays put while two months are odd. It is the one period of every usual level, income included (ADR 0020)."),
   minCompareMonths: threshold(3, "months", "A judgement: under three values the median is one value or the mean of two, so no month is odd against it."),
   spendingPayees: threshold(8, "count", "A judgement: eight payees of a category fit on a screen under its months; the rest are one sum."),
-  spendingChangeSteps: threshold(5, "count", "A judgement: five categories explain a month in a picture that fits a phone; the rest of the gaps are one step."),
   moneyFlowCategoryBands: threshold(6, "count", "A judgement: six consumption categories keep a band of their own in the picture of sources and uses; the rest are one band, so the picture fits a screen."),
   leadPayees: threshold(3, "count", "A judgement: three payees fit on a line of the lead of Tapahtumat, also on a phone; the rest are in the list under it."),
   gateShare: threshold(0.02, "share", "A judgement: a cause under 2 % of its base a month is noise beside the base."),
@@ -31,6 +30,7 @@ export const THRESHOLDS = {
   steadySpread: threshold(0.03, "share", "A judgement: a median change under 3 % from one month to the next reads as steady income."),
   yearMonths: threshold(12, "months", "A year: the last-twelve-months column of the spending table reads at most this many whole months, and the rare bills and the bill calendar count the twelve calendar months from this one."),
   aheadDays: threshold(30, "days", "A month: the bills of Laskut and the window of Yhteenveto look this far when no payday sets the end."),
+  trialDailyFloorCents: threshold(500, "cents", "A judgement: under 5 € a day the accounts pay almost none of the everyday spending themselves (a card pays it), so a slider that starts there would try a level nobody lives at."),
   lowPointDays: threshold(60, "days", "Two months: the lowest balance looks past the next payday to the one after it, since a payday that is a week away says little of the bills that fall in the weeks after it."),
   maxPaydayDays: threshold(45, "days", "A judgement: a payday over a month and a half away is not waited for, since a monthly pay missed by a few weeks would stretch the window over the next one."),
   minPayGapDays: threshold(15, "days", "Half a month: a monthly pay is expected at least this long after the last one. A nearer day is the last pay, which came a little off its day."),
@@ -90,7 +90,6 @@ export const THRESHOLDS = {
 export const USUAL_MONTHS = THRESHOLDS.usualMonths.value;
 export const MIN_COMPARE_MONTHS = THRESHOLDS.minCompareMonths.value;
 export const SPENDING_PAYEES = THRESHOLDS.spendingPayees.value;
-export const SPENDING_CHANGE_STEPS = THRESHOLDS.spendingChangeSteps.value;
 export const MONEY_FLOW_CATEGORY_BANDS = THRESHOLDS.moneyFlowCategoryBands.value;
 export const LEAD_PAYEES = THRESHOLDS.leadPayees.value;
 export const SAME_UNDER_CENTS = THRESHOLDS.sameUnderCents.value;
@@ -108,6 +107,7 @@ export const RANGE_LOW = THRESHOLDS.rangeLow.value;
 export const RANGE_HIGH = THRESHOLDS.rangeHigh.value;
 export const AHEAD_DAYS = THRESHOLDS.aheadDays.value;
 export const LOW_POINT_DAYS = THRESHOLDS.lowPointDays.value;
+export const TRIAL_DAILY_FLOOR_CENTS = THRESHOLDS.trialDailyFloorCents.value;
 export const MAX_PAYDAY_DAYS = THRESHOLDS.maxPaydayDays.value;
 export const MIN_PAY_GAP_DAYS = THRESHOLDS.minPayGapDays.value;
 export const MAJOR_PAY_SHARE = THRESHOLDS.majorPayShare.value;

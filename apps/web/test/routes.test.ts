@@ -227,7 +227,7 @@ describe("the addresses of the loans in Varat ja velat", () => {
 
 describe("the targets of Asetukset", () => {
   it("are five for an admin and three for a member, without the admin's", () => {
-    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Tiedot", "Palvelin ja ylläpito"]);
+    expect(settingsTargets("admin").map((t) => t.label)).toEqual(["Pankit ja tilit", "Jäsenet", "Turvallisuus", "Vienti ja tuonti", "Palvelin ja ylläpito"]);
     expect(settingsTargets("member").map((t) => t.id)).toEqual(["banks", "security", "data"]);
   });
 

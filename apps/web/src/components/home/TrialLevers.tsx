@@ -14,7 +14,7 @@ import { afterPayday, type Levers, NO_TRIAL, shownBill, type TrialChoice, tryDay
  * is what a screen reader hears at each step; the status tells only when the verdict turns between enough and short, since
  * the figure it changes stands in another place on the page.
  */
-export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers: Levers; choice: TrialChoice; onChoice: (choice: TrialChoice) => void; trial: Trial | null; said: string }) {
+export function TrialLevers({ levers, choice, onChoice, trial, said, panelId }: { levers: Levers; choice: TrialChoice; onChoice: (choice: TrialChoice) => void; trial: Trial | null; said: string; panelId: string }) {
   const id = useId();
   const group = useRef<HTMLDivElement>(null);
   const euros = choice.dailyEuros ?? levers.usualEuros;
@@ -40,7 +40,7 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
     onChoice({ ...choice, bill: bill.step, to });
   };
   return (
-    <div className="home-trial" role="group" aria-labelledby={`${id}-g`} ref={group}>
+    <div id={panelId} className="home-trial" role="group" aria-labelledby={`${id}-g`} ref={group}>
       <span id={`${id}-g`} className="field-label">
         {t("home.trial_group")}
       </span>

@@ -47,7 +47,7 @@ test("the answers a member gave are listed with the rules: change one, restore t
   // the last one restored, the card is gone and the rules stay
   await card.getByRole("button", { name: "Palauta ehdotus: Esimerkki Ville" }).click();
   await expect(page.getByRole("heading", { name: "Maksajat", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Säännöt" })).toBeVisible();
+  await expect(page.getByText("Sääntö vie tapahtumat valittuun")).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(1);
   expect(seen.problems).toEqual([]);
   await context.close();

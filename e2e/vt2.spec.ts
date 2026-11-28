@@ -40,7 +40,7 @@ test("a day's row says the server's whole-day sums, also for a day the page cuts
   const first = page.locator("table.tx-table tr.rt-group").first();
   const sum = answer.daySums.find((d) => d.date === answer.items[0]!.bookingDate)!;
   await expect(first.locator(".rt-group-count")).toHaveCount(0);
-  if (sum.outCents > 0) expect(cents((await first.locator(".rt-sub").first().innerText()).trim())).toBe(-sum.outCents);
+  if (sum.outCents > 0) expect(cents((await first.locator(".rt-sub").first().innerText()).replace(/^[^\d−+-]+/, "").trim())).toBe(-sum.outCents);
   expect(seen.problems).toEqual([]);
   await context.close();
 });
@@ -55,7 +55,6 @@ test("a row opens on its payee's twelve months and closes again", async ({ brows
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const drill = page.locator("tr.rt-detail");
   await expect(drill.getByText("12 kuukautta", { exact: true })).toBeVisible();
-  await expect(drill.getByText("Ostoskerta keskimäärin")).toBeVisible();
   await expect(drill.locator(".tx-drill-bars li")).toHaveCount(12);
   await expect(drill.locator(".tx-drill-bars li.peak")).toHaveCount(1);
   await drill.getByRole("button", { name: "Muuta: K-Supermarket" }).click();

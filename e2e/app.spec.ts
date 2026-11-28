@@ -237,7 +237,7 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   // the rules address opens the Säännöt tab: the rules in sight, the merchant table not on the page
   await page.goto("/#/reports");
   await page.goto("/#/rules");
-  const rules = page.getByRole("heading", { name: "Säännöt" });
+  const rules = page.getByText("Sääntö vie tapahtumat valittuun");
   await expect(rules).toBeInViewport();
   await expect(page.locator("table.merchant-table")).toHaveCount(0);
   expect(await page.getByRole("group", { name: "Tapahtumien näkymät" }).getByRole("button").allInnerTexts()).toEqual(["Lista", "Kauppiaat", "Säännöt"]);
@@ -441,7 +441,7 @@ test("the Laskut page at 1440 px is at most 2350 px tall and does not scroll sid
   await context.close();
 });
 
-test("an expected bill is added at the head of Tulossa, shows in its one table, is still there after a reload and can be removed", async ({ browser }) => {
+test("an expected bill is added from Laskut, shows in its one table, is still there after a reload and can be removed", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -525,9 +525,9 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   // what the page holds: the year's figure and the one table of the months, and no old tile or list
   await page.goto("/#/bills");
   for (const heading of ["Laskut kuukausittain", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
-  // the head holds no cards and no link to a report; under it the months in one picture
+  // the table holds no cards and no link to a report; above it the months in one picture
   await expect(page.locator("#laskut-taulukko .card-datum")).toHaveCount(0);
-  await expect(page.getByRole("img", { name: "Laskut kuukausittain, 12 kuukautta" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Laskut kuukausittain" })).toBeVisible();
   await expect(page.locator("#laskut-taulukko").getByRole("link", { name: "Kiinteät menot", exact: true })).toHaveCount(0);
   for (const gone of ["Seuraavaksi erääntyy", "Tilaukset", "Sopimukset ja laskut", "Harvoin tulevat laskut", "Tulevat laskut", "Hinnanmuutokset"]) await expect(page.getByRole("heading", { name: gone, exact: true })).toHaveCount(0);
   // the old address of Raportit > Kiinteät menot opens Laskut

@@ -11,6 +11,9 @@ import { t } from "../../../text.ts";
 
 type Band = ReportsData["moneyFlow"]["sources"][number];
 
+/** The bands that move credit or savings: drawn from, put aside or paid back. */
+const CREDIT_OR_SAVINGS = new Set(["savings", "credit", "saved", "repaid"]);
+
 /** One side of the picture as a list: the bands and their equal total. */
 function Side({ caption, bands, totalCents }: { caption: string; bands: Band[]; totalCents: number }) {
   const columns: Column<Band>[] = [
@@ -65,8 +68,8 @@ export const section: ReportSection = {
   order: 15,
   page: "reports",
   reports: ["moneyFlow"],
-  // a period with no money moving has no picture
-  visible: (ctx) => (ctx.data.moneyFlow?.totalCents ?? 0) > 0,
+  // a household that drew on neither credit nor savings and paid back or put aside none has no decision here: the months of Tulot ja menot already say what came in and went out
+  visible: (ctx) => [...(ctx.data.moneyFlow?.sources ?? []), ...(ctx.data.moneyFlow?.uses ?? [])].some((b) => CREDIT_OR_SAVINGS.has(b.id) && b.cents > 0),
   open: true,
   Component: MoneyFlowSection,
 };

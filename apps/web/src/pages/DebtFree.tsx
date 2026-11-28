@@ -10,7 +10,7 @@ import type { SectionProps } from "./reports/types.ts";
 import "../styles/report-debts.css";
 
 /**
- * The head of Varat ja velat. While a debt lacks its balance the day cannot be told, so the head is the ask for the
+ * The ask of Varat ja velat, under its tiles. While a debt lacks its balance the day cannot be told, so the head is the ask for the
  * balances (a link to Tarkistettavat while one of them is still asked there, else to Lainat). Otherwise it is the plan's debt-free
  * month and one lane per debt, the plan's own order (dearest first) and dates (`loans.plan`): nothing is worked out
  * here. Nothing shows while the plan is not known or no debt owes.
