@@ -133,7 +133,7 @@ export const FI_TRANSACTIONS = {
   "category.cash": "Käteisnostot",
   "category.p2p": "Maksut yksityishenkilöille",
   "category.card_bill": "Luottokortin lasku",
-  "spending.card_bill_unitemised": "Korttilaskut ilman erittelyä",
+  "spending.card_bill_unitemised": "Velanhoito, erittelemättä",
   "category.other": "Muut menot",
   "category.hold": "Varaus",
   "category.mortgage": "Asuntolaina",

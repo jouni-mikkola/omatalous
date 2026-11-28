@@ -97,7 +97,7 @@ the tolerance; the interest and the fee are the document's cents and the rest re
 connected loan account booked on the day of the payment (not when the payer's account has a row of interest of its own
 that day); the plan of a saved loan whose payment series holds the row,
 within `LOAN_ROW_DAYS` of a due date and the tolerance of the payment the plan expects (the known fee is a cost, the rest
-repays); otherwise the row stays unsplit. A row of the category `interest` is interest as a whole, and a card bill and a
+repays); otherwise the row stays unsplit. The bill of a card that is not connected is such a row, and it has the name of the sum in every list (*Velanhoito, erittelemättä*); the bill of a connected card is a transfer and never in it. In the picture of money in and out the band links to Tarkistettavat, where the questions that split it are asked. A row of the category `interest` is interest as a whole, and a card bill and a
 collection row are never split. An unknown part is never counted as 0. *Tulos* stays cash and no total moves (ADR 0028).
 The dashboard answer carries the three sums (`split`) and the cash flow report data carries them too, and no page
 shows them.

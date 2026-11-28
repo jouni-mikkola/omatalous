@@ -190,7 +190,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_source_accounts": "From accounts or cards",
   "rpt.mf_interest": "Interest and credit costs",
   "rpt.mf_principal": "Repayments",
-  "rpt.mf_unsplit": "Debt service, not split",
   "rpt.mf_saved": "Moved to savings",
   "rpt.mf_repaid": "Credit paid back",
   "rpt.mf_hero": "Over {span} ({months}), {credit} of credit was drawn. That is {perMonth} a month.",

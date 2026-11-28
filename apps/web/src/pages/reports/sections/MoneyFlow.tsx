@@ -30,6 +30,13 @@ function rowsFilter(band: Band): string | null {
   return null;
 }
 
+/** The sum no evidence splits has no rows of its own to open; the questions of Tarkistettavat are what split it. */
+function bandHref(band: Band, from: string, to: string): string | null {
+  if (band.id === "unsplit") return "#/review";
+  const filter = rowsFilter(band);
+  return filter ? `#/transactions?${filter}&from=${from}&to=${to}` : null;
+}
+
 function MoneyFlowSection({ ctx }: SectionProps) {
   const r = ctx.data.moneyFlow;
   const [pickedMonth, pick] = useState<string | null>(null);
@@ -41,10 +48,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   // the cover is added only when the credit drawn paid for less than it came to
   const coverText = shown.creditCoverCents === 0 ? t("rpt.mf_hero_cover_none") : t("rpt.mf_hero_cover", { cover: answerMoney(shown.creditCoverCents) });
   const hero = shown.creditCoverCents < shown.creditCents ? `${heroBase} ${coverText}` : heroBase;
-  const href = (band: Band) => {
-    const filter = rowsFilter(band);
-    return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
-  };
+  const href = (band: Band) => bandHref(band, shown.from, shown.to);
   return (
     <ReportPanel id={section.id} title={section.title}>
       {shown.creditCents > 0 && <p className="mf-hero">{hero}</p>}

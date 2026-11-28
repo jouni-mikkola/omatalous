@@ -64,8 +64,8 @@ export interface MoneyFlowReport {
  * period took and what stayed. Every figure is read from the same flows as Tulos (`totalsOf`), so the two sides are
  * equal to the cent and neither is made to match the other. A refund larger than the spending it comes off is carried
  * down the bands, and what is still below zero stands on the other side (refunds as a source). The picture is cash: a
- * card that is not connected has its bill in the debt band "Velanhoito, erittelemättä", and Rahankäyttö lists the same
- * purchases by category from the statement rows.
+ * card that is not connected has its bill in the debt band "Velanhoito, erittelemättä" (named as the spending lists name it,
+ * `spendingLabel`), and Rahankäyttö lists the same purchases by category from the statement rows.
  */
 export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: UserInputs, lang: Language = DEFAULT_LANGUAGE): MoneyFlowReport {
   const { months, rows } = completeMonthRowsOf(ctx, range, lang);
@@ -113,7 +113,7 @@ function bandsOf(rows: ReturnType<typeof completeMonthRowsOf>["rows"], split: { 
     { id: "other_spending", label: messageIn(lang, "rpt.mf_other_spending"), kind: "spending", cents: rest },
     { id: "interest", label: messageIn(lang, "rpt.mf_interest"), kind: "debt", cents: split.interestCents },
     { id: "principal", label: messageIn(lang, "rpt.mf_principal"), kind: "debt", cents: split.principalCents },
-    { id: "unsplit", label: messageIn(lang, "rpt.mf_unsplit"), kind: "debt", cents: totals.debtCents - split.interestCents - split.principalCents },
+    { id: "unsplit", label: messageIn(lang, "spending.card_bill_unitemised"), kind: "debt", cents: totals.debtCents - split.interestCents - split.principalCents },
     { id: "saved", label: messageIn(lang, "rpt.mf_saved"), kind: "kept", cents: Math.max(0, totals.savedCents) },
     { id: "repaid", label: messageIn(lang, "rpt.mf_repaid"), kind: "debt", cents: cover.creditRepaidCents },
     { id: "stayed", label: messageIn(lang, "rpt.mf_stayed"), kind: "kept", cents: Math.max(0, totals.leftCents) },
