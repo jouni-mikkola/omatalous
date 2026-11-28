@@ -140,10 +140,10 @@ type Entry = { id: string; loan: LoanRow; unsaved?: undefined } | { id: string; 
 
 const Unknown = ({ children = DASH }: { children?: ReactNode }) => <span className="loan-unknown">{children}</span>;
 
-/** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost says nothing. */
+/** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost is said to be unknown, never shown as 0 %. */
 function rateCell(l: LoanRow) {
   const rateMilli = l.cost?.rateMilli ?? null;
-  if (rateMilli === null) return <Unknown />;
+  if (rateMilli === null) return <Unknown>{t("bills.after_unknown")}</Unknown>;
   const word = dearWord(l.cost?.costClass ?? null);
   return (
     <>
@@ -151,6 +151,13 @@ function rateCell(l: LoanRow) {
       {word && <strong className="loan-class">{word}</strong>}
     </>
   );
+}
+
+/** An empty balance says so and links a saved loan the viewer can change to its own form. An unsaved debt has no link here: the head of the page or of this section links to its question once. */
+function MissingBalance({ e }: { e: Entry }) {
+  const href = e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null;
+  const text = t("rpt.ln_balance_missing");
+  return <Unknown>{href ? <a href={href}>{text}</a> : text}</Unknown>;
 }
 
 /** The columns of the debts. `rates` and `costs`: some debt has that figure; a column that would hold only dashes is left out. */
@@ -175,9 +182,9 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     label: t("rpt.ln_col_balance"),
     kind: "money",
     main: true,
-    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <Unknown />),
+    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <MissingBalance e={e} />),
   },
-  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown />) } satisfies Column<Entry>] : []),
+  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("bills.after_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
 ];
 
@@ -313,8 +320,8 @@ function Loans({ ctx }: SectionProps) {
   const ownUnknown = r.loans.find((l) => changesLoan(l) && l.cost?.unknown != null);
   const fillHref = listAsks ? LOAN_TERMS_HASH : ownUnknown ? loanHash(ownUnknown.id) : null;
   // a column is shown when a debt has its figure: one of dashes alone says nothing
-  const rates = r.loans.some((l) => (l.cost?.rateMilli ?? null) !== null);
-  const costs = r.cost12.cents !== null || r.loans.some((l) => l.cost?.next12 != null);
+  const rates = entries.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
+  const costs = r.cost12.cents !== null || entries.some((e) => e.loan?.cost?.next12 != null);
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
   const asking = r.unsaved.filter((u) => !u.asked).length;
   const addBalances = asking > 0 && !headAsks(b);

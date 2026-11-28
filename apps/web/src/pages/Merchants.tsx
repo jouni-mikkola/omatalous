@@ -14,6 +14,7 @@ import "../styles/categories.css";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { Empty } from "../components/ui/Empty.tsx";
+import { periodLabel } from "./transactions/DateRange.tsx";
 interface MerchantItem {
   merchant: string;
   category: string;
@@ -195,6 +196,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
             {tn(changed, "mer.changed_one", "mer.changed_many")}
           </Notice>
         )}
+        <p className="small muted">{t("mer.period", { range: periodLabel({ from, to }, meta.today) })}</p>
         {/* the server sends the merchants largest money out first and an edit keeps the rows where they are: a ranking, so `ranked`.
             A row that shows only money in (`unranked`) is not in that ranking and carries no number. */}
         <Table

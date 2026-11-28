@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { setLanguage } from "../src/format.ts";
-import { type DaySum, type ListedRow, ownerLink, rowFacts, TxTable } from "../src/pages/TransactionRows.tsx";
+import { type DaySum, type ListedRow, ownerLink, pageOffsets, rowFacts, TxTable } from "../src/pages/TransactionRows.tsx";
 
 const row = (over: Partial<ListedRow> = {}): ListedRow =>
   ({ id: "t1", accountId: "a/1", bookingDate: "2026-10-05", merchant: "ESIMERKKI OY", amountCents: 80_000, own: false, status: "booked", category: "other", ...over }) as ListedRow;
@@ -81,7 +81,7 @@ describe("an opened row", () => {
   });
 
   it("says a reservation is not booked yet", () => {
-    expect(facts(row({ status: "pending" })).Tila).toBe("Ei vielä kirjattu");
+    expect(facts(row({ status: "pending" })).Tila).toBe("Varaus");
     expect(Object.keys(facts(row()))).not.toContain("Tila");
   });
 
@@ -164,6 +164,7 @@ describe("the part of a joint account's row", () => {
     const lists = [renderToStaticMarkup(createElement(TxTable, { items, today: "2026-10-05", daySums, rowProps, scope: "own", open: null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }))];
     for (const html of lists) {
       expect(figures(html, "rt-sub")).toEqual([-16_773]);
+      expect(html).toContain(">Menot ");
       expect(html).not.toContain("rt-group-count");
       expect(figures(html, "tx-amount").reduce((a, b) => a + b, 0)).toBe(-16_773);
     }
@@ -183,10 +184,10 @@ describe("the category of a row", () => {
   const withCategories = (t: ListedRow, open: boolean) =>
     renderToStaticMarkup(createElement(TxTable, { items: [t], today: "2026-10-05", daySums: new Map(), rowProps: (r: ListedRow) => ({ t: r, ...props, categories }), scope: "own", open: open ? t.id : null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }));
 
-  it("is the colour edge of the closed row, with its name for readers and no column", () => {
+  it("is the colour edge of the closed row with its name in words under the payee, and no column", () => {
     const html = withCategories(row({ own: true, category: "groceries" }), false);
     expect(html).toContain('data-slot="2"');
-    expect(html).toContain('<span class="tx-chip-label">Ruokakauppa</span>');
+    expect(html).toContain('<span class="tx-category"><span class="tx-chip-label">Ruokakauppa</span>');
     expect(html).not.toContain("Kategoria</th>");
     expect(html).not.toContain('class="tx-chip"');
   });
@@ -226,5 +227,13 @@ describe("a mark that no row of the whole list has", () => {
     expect(html).not.toContain("ESIMERKKI OY");
     expect(html).not.toContain("TOINEN OY");
     expect(html).toContain("Ei osumia");
+  });
+});
+
+describe("pageOffsets", () => {
+  it("asks only for the pages after the ones already fetched, up to the cap and the total", () => {
+    expect(pageOffsets(100, 350, 5000)).toEqual([100, 200, 300]);
+    expect(pageOffsets(300, 1000, 500)).toEqual([300, 400]);
+    expect(pageOffsets(500, 500, 1000)).toEqual([]);
   });
 });

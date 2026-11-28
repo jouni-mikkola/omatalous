@@ -60,11 +60,7 @@ export function Rules({ meta }: { meta: Meta }) {
   return (
     <div className="stack">
       <div className="card" id={RULES_ANCHOR}>
-        <div className="card-head tb">
-          <div className="card-name">
-            <h2>{t("rule.heading")}</h2>
-          </div>
-        </div>
+        <p className="small muted">{t("rule.what")}</p>
         {/* each field has its name above it, as the other forms of the household: a loose "kategoriaan" between two fields
             stood alone on a line on a phone */}
         <form className="form-row form-fields rule-form" onSubmit={add}>
