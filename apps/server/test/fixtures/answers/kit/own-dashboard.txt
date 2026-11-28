@@ -23,31 +23,6 @@
   "principalCents": 0,
   "unsplitCents": 61240
  },
- "previousTotals": {
-  "incomeCents": 0,
-  "consumptionCents": 192981,
-  "debtCents": 61240,
-  "expenseCents": 254221,
-  "savedCents": 0,
-  "borrowedCents": 0,
-  "netCents": -254221,
-  "leftCents": -254221,
-  "savingsRate": null
- },
- "previousMonthTotals": {
-  "month": "2026-09",
-  "totals": {
-   "incomeCents": 352000,
-   "consumptionCents": 231827,
-   "debtCents": 61240,
-   "expenseCents": 293067,
-   "savedCents": 30000,
-   "borrowedCents": 0,
-   "netCents": 58933,
-   "leftCents": 28933,
-   "savingsRate": 0.08522727272727272
-  }
- },
  "bridge": {
   "totals": {
    "incomeCents": 352000,
@@ -838,7 +813,6 @@
    "markSubject": "series:out:card:Spotify#1199"
   }
  ],
- "dataNotice": null,
  "home": {
   "runway": {
    "verdict": "enough",
@@ -848,10 +822,8 @@
     "cardDebtCents": 0,
     "freeCents": 234720
    },
-   "allowancePerDayCents": 29340,
    "days": 8,
    "everydayPerDayCents": 3982,
-   "takenOffPerDayCents": 3982,
    "payday": {
     "date": "2026-10-23",
     "name": "Acme"
@@ -1446,17 +1418,11 @@
    },
    "months": 6
   },
-  "paceGap": null,
   "direction": {
    "usualCents": 337160,
    "months": 6,
    "bufferMonths": 5.603105350575395,
-   "bufferNetCents": 1889143,
-   "bufferSpendCents": 337160,
    "bufferGap": null
-  },
-  "reliability": {
-   "cardGap": null
   }
  },
  "holdings": {
@@ -1540,14 +1506,12 @@
      "source": "owner"
     },
     "costClass": null,
-    "costRank": null,
     "reconcile": "unknown"
    }
   ],
   "cardsCents": 63077,
   "loans": [],
   "loansCents": null,
-  "loansEndDate": null,
   "debtCents": 63077,
   "unsavedLoans": {
    "count": 1,

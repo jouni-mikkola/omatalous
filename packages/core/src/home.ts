@@ -13,9 +13,7 @@ import { billCalendar } from "./reports/bill-calendar.ts";
 import { type BufferGap, bufferReport } from "./reports/buffer.ts";
 import type { BalanceInput, IsoDate, UserInputs } from "./types.ts";
 import type { AheadBasis } from "./analysis/ahead.ts";
-import { cardGapCause } from "./analysis/card-bills.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
-import { knownSpending } from "./analysis/data-quality.ts";
 import type { MonthPace } from "./analysis/forecast.ts";
 import { expectedFor } from "./analysis/expected.ts";
 import { balanceWalk } from "./analysis/balance-walk.ts";
@@ -33,14 +31,10 @@ interface HomeRunway {
   verdict: Verdict;
   /** The counted accounts today, what leaves them before the payday, what the cards owe beyond their bills and what is left (Käytettävissä). null without a balance, and without a balance of a card in view. */
   sum: { balanceCents: number; paymentsCents: number; cardDebtCents: number; freeCents: number } | null;
-  /** `Käytettävissä päivässä`: the free sum over the days up to the payday. null without a payday to count to, under one day, or with nothing free. */
-  allowancePerDayCents: number | null;
-  /** The days it is spread over: from today to the day before the payday. null with `allowancePerDayCents`. */
+  /** The days from today to the day before the payday. null without a payday to count to, under one day, or with nothing free. */
   days: number | null;
   /** The expected everyday spending of a day over every account (`expectedEverydayPerDay`). 0 when it cannot be said. */
   everydayPerDayCents: number;
-  /** The everyday spending of a day: the usual month's everyday spending (the rows outside every bill series) over its days, on every account, a card's purchases among them (`everydayPerDayCents`). It is not what leaves the counted accounts before the payday: a card's purchases leave them with a later bill. 0 when the payday cannot be said. */
-  takenOffPerDayCents: number;
   /** The pay the days run to, and who pays it. null without a regular pay to wait for. */
   payday: { date: IsoDate; name: string } | null;
   /** What is left on the payday, with its range; the reason when it cannot be said. */
@@ -69,9 +63,6 @@ interface HomePace {
   months: number;
 }
 
-/** Why the pace cannot be set against an expected month: under three complete months, or a linked card's purchases are missing from them. */
-type PaceGap = "history" | "cards";
-
 interface HomeDirection {
   /**
    * What the running month usually costs, all its days: the expected spending (`expectedSpending`, ADR 0021) that
@@ -83,16 +74,8 @@ interface HomeDirection {
   months: number;
   /** Cash on checking and savings accounts in months of expected spending; negative when the card debt and the bills due exceed the cash. null without a balance or an expected level. */
   bufferMonths: number | null;
-  /** The two figures `bufferMonths` is the quotient of: net cash and the expected month's spending (Odotettu), which is not the average above. Both null with `bufferMonths`. */
-  bufferNetCents: number | null;
-  bufferSpendCents: number | null;
   /** Why `bufferMonths` is null: no balance of a savings or checking account, too short a history for an expected month, or an expected month with no spending. null with a figure. */
   bufferGap: BufferGap | null;
-}
-
-interface HomeReliability {
-  /** Card purchases the data lacks: the bills' sum over the last twelve complete months and the cause in words. null when none are missing. */
-  cardGap: { cents: number; cause: string } | null;
 }
 
 interface PastPeriod {
@@ -123,11 +106,9 @@ export interface Home {
    * does not include today.
    */
   pastPeriods: PastPeriods | null;
-  /** null when the month has no expected figure; `paceGap` says why. */
+  /** null when the month has no expected figure. */
   pace: HomePace | null;
-  paceGap: PaceGap | null;
   direction: HomeDirection;
-  reliability: HomeReliability;
 }
 
 /** The answer: what is left after the payments, per day and on the payday. */
@@ -143,10 +124,8 @@ function homeRunway(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" | "dir
   return {
     verdict,
     sum,
-    allowancePerDayCents: spread ? Math.round(sum.freeCents / days) : null,
     days: spread ? days : null,
     everydayPerDayCents: ahead.everydayPerDayCents,
-    takenOffPerDayCents: left.known ? ahead.everydayPerDayCents : 0,
     payday,
     leftOnPayday: left,
   };
@@ -215,20 +194,12 @@ function homePace(pace: MonthPace): HomePace | null {
 /** The month's usual spending and the buffer the accounts hold against it. */
 function homeDirection(ctx: AnalysisContext, balances: readonly BalanceInput[], inputs: UserInputs): HomeDirection {
   const buffer = bufferReport(ctx, balances, inputs);
-  const basis = buffer.bufferMonths === null ? { bufferNetCents: null, bufferSpendCents: null, bufferGap: buffer.bufferGap } : { bufferNetCents: buffer.netCents, bufferSpendCents: buffer.expectedSpendCents, bufferGap: null };
   return {
     usualCents: buffer.expectedSpendCents,
     months: expectedFor(ctx, monthOf(ctx.today))?.months.length ?? 0,
     bufferMonths: buffer.bufferMonths,
-    ...basis,
+    bufferGap: buffer.bufferMonths === null ? buffer.bufferGap : null,
   };
-}
-
-/** What the page tells of how far its figures can be trusted. */
-function homeReliability(ctx: AnalysisContext): HomeReliability {
-  const { cards } = knownSpending(ctx);
-  const cause = cardGapCause(cards.bills);
-  return { cardGap: cause ? { cents: cards.cents, cause } : null };
 }
 
 /** What `buildHome` reads from the dashboard's own parts, so nothing is worked out twice. */
@@ -255,8 +226,6 @@ export function buildHome(ctx: AnalysisContext, { basis, pace, balances, inputs 
     lowPoint: basis && calendar ? lowPoint(ctx, basis, balances, inputs, lowPointDays(basis.ahead), calendar) : null,
     pastPeriods: basis ? homePastPeriods(ctx, basis, balances) : null,
     pace: homePaced,
-    paceGap: pace.expected ? null : pace.cardGap ? "cards" : "history",
     direction: homeDirection(ctx, balances, inputs),
-    reliability: homeReliability(ctx),
   };
 }

@@ -121,7 +121,4 @@ export const FI_REPORTS_1 = {
   "rep.rows_many": "{count} riviä",
   "rep.days_one": "1 päivä",
   "rep.days_many": "{count} päivää",
-  "rep.gap_began": "kortin ostot alkavat vasta {date}",
-  "rep.gap_unconnected": "{names} ei ole yhdistetty",
-  "rep.gap_unmatched": "osa korttilaskuista ei vastaa kortin ostoja",
 } as const;

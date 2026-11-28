@@ -171,7 +171,7 @@ describe("the drill of a loan", () => {
 
 /** The plan of a household with two dear debts: one ends in March 2029, the other earlier. */
 const PLAN: NonNullable<LoansReport["plan"]> = {
-  debtFreeDate: "2029-03-01", baseDebtFreeDate: "2030-01-01", savedCents: 41_000, bufferCents: 0, bufferFullDate: null, snowballExtraCents: 0,
+  debtFreeDate: "2029-03-01", baseDebtFreeDate: "2030-01-01", savedCents: 41_000, snowballExtraCents: 0,
   debts: [{ id: "card", order: 1, endDate: "2027-06-01", baseEndDate: "2027-06-01" }, { id: "credit", order: 2, endDate: "2029-03-01", baseEndDate: "2030-01-01" }],
 };
 const BASIS: NonNullable<LoansReport["consolidation"]> = { debtIds: ["card", "credit"], owedCents: 100_000, nowCents: 50_000 };

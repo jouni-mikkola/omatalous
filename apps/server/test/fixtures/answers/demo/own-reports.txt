@@ -709,14 +709,12 @@
       ],
       "source": "owner"
      },
-     "costClass": null,
-     "costRank": null
+     "costClass": null
     }
    ],
    "cardsCents": 285586,
    "loans": [],
    "loansCents": null,
-   "loansEndDate": null,
    "debtCents": 285586,
    "unsavedLoans": {
     "count": 1,
@@ -3604,9 +3602,6 @@
     "monthlyCents": 5697
    }
   ],
-  "loansMonthlyCents": 0,
-  "chargesMonthlyCents": 110697,
-  "totalMonthlyCents": 110697,
   "partial": false,
   "atPart": false,
   "ask": false

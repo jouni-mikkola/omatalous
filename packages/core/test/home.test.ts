@@ -47,7 +47,6 @@ describe("home.runway", () => {
     expect(sum!.balanceCents - sum!.paymentsCents - sum!.cardDebtCents).toBe(sum!.freeCents);
     const days = daysBetween(TODAY, PAYDAY);
     expect(runway!.days).toBe(days);
-    expect(runway!.allowancePerDayCents).toBe(Math.round(sum!.freeCents / days));
     expect(runway!.everydayPerDayCents).toBeGreaterThan(0);
   });
 
@@ -55,10 +54,10 @@ describe("home.runway", () => {
     const { runway } = homeOf(rows);
     const left = runway!.leftOnPayday;
     if (!left.known) throw new Error("no runway");
-    expect(runway!.takenOffPerDayCents).toBeGreaterThan(0);
+    expect(runway!.everydayPerDayCents).toBeGreaterThan(0);
     expect(left.freeCents - left.everydayCents - left.billedCents).toBe(left.leftCents);
     // rounded to a whole cent a day, so the days off by half a cent each at most
-    expect(Math.abs(left.freeCents - runway!.days! * runway!.takenOffPerDayCents - left.leftCents)).toBeLessThanOrEqual(runway!.days! / 2);
+    expect(Math.abs(left.freeCents - runway!.days! * runway!.everydayPerDayCents - left.leftCents)).toBeLessThanOrEqual(runway!.days! / 2);
   });
 
   it("states the usual month's everyday spending over its days for the demo household, whose purchases go on a card", () => {
@@ -72,16 +71,14 @@ describe("home.runway", () => {
     // tens of euros a day, not the euro a day that leaves the checking account itself
     expect(perDay).toBeGreaterThan(3000);
     expect(runway!.leftOnPayday.known).toBe(true);
-    expect(runway!.takenOffPerDayCents).toBe(perDay);
     expect(runway!.everydayPerDayCents).toBe(perDay);
-    expect(formatEur(runway!.takenOffPerDayCents, false, "fi").replace(/\s/g, " ")).toBe("50 €");
+    expect(formatEur(runway!.everydayPerDayCents, false, "fi").replace(/\s/g, " ")).toBe("50 €");
   });
 
-  it("says short when the payments are more than the balance, and gives no allowance", () => {
+  it("says short when the payments are more than the balance", () => {
     const { runway } = homeOf(rows, 10_000);
     expect(runway!.sum!.freeCents).toBeLessThan(0);
     expect(runway!.verdict).toBe("short");
-    expect(runway!.allowancePerDayCents).toBeNull();
   });
 
   it("says enough when the lower end of the payday's range stays above zero", () => {
@@ -130,14 +127,13 @@ describe("home.pace", () => {
     expect(pace!.position).toBe("within");
   });
 
-  it("says why there is no expected month when the history is too short", () => {
+  it("has no expected month when the history is too short", () => {
     const home = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]);
     expect(home.pace).toBeNull();
-    expect(home.paceGap).toBe("history");
   });
 });
 
-describe("home.direction and home.reliability", () => {
+describe("home.direction", () => {
   it("tells the usual month and the months it is read from", () => {
     const { direction } = homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]);
     expect(direction.usualCents).not.toBeNull();
@@ -160,34 +156,29 @@ describe("home.direction and home.reliability", () => {
     expect(homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]).direction.usualCents).toBe(direction.usualCents);
   });
 
-  it("shows one usual month on the demo household: the row, the buffer's divisor and Kuukausi's expected month", () => {
+  it("shows one usual month on the demo household: the row and Kuukausi's expected month", () => {
     const h = demoHousehold("2026-11-11");
     const ctx = contextOf(h);
     const dash = buildDashboard(ctx, { from: "2026-11-01", to: "2026-11-30" }, h.balances, h.inputs);
     const { direction } = dash.home;
     expect(direction.usualCents).not.toBeNull();
     expect(direction.usualCents).toBe(expectedSpending(ctx, "2026-11"));
-    expect(direction.bufferSpendCents).toBe(direction.usualCents);
     if (dash.pace.expected) expect(dash.pace.expected.curve.at(-1)).toBe(direction.usualCents);
     expect(direction.months).toBe(expectedFor(ctx, "2026-11")!.months.length);
   });
 
-  it("gives the two sums of the buffer and no reason while it has a figure", () => {
+  it("gives no reason for the buffer while it has a figure", () => {
     const { direction } = homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]);
     expect(direction.bufferMonths).not.toBeNull();
     expect(direction.bufferGap).toBeNull();
-    expect(direction.bufferNetCents! / direction.bufferSpendCents!).toBe(direction.bufferMonths);
   });
 
-  it("keeps a deficit in the buffer: the net is the real one, below zero, and the months are its quotient", () => {
+  it("keeps a deficit in the buffer: the months are below zero", () => {
     const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
     const plus = homeOf(rows, 200_000).direction;
     const minus = homeOf(rows, -500_000).direction;
-    // the same bills and spending, and a balance 700 000 cents lower, so the net is exactly that much lower
-    expect(minus.bufferNetCents! - plus.bufferNetCents!).toBe(-700_000);
-    expect(minus.bufferNetCents!).toBeLessThan(0);
-    expect(minus.bufferSpendCents).toBe(plus.bufferSpendCents);
-    expect(minus.bufferMonths).toBe(minus.bufferNetCents! / minus.bufferSpendCents!);
+    // the same bills and spending, and a balance 700 000 cents lower
+    expect(minus.bufferMonths!).toBeLessThan(plus.bufferMonths!);
     expect(minus.bufferMonths!).toBeLessThan(0);
     expect(minus.bufferGap).toBeNull();
   });
@@ -196,7 +187,6 @@ describe("home.direction and home.reliability", () => {
     const { direction } = homeOf(pays());
     expect(direction.usualCents).toBe(0);
     expect(direction.bufferMonths).toBeNull();
-    expect([direction.bufferNetCents, direction.bufferSpendCents]).toEqual([null, null]);
     expect(direction.bufferGap).toBe("no-spending");
   });
 
@@ -204,11 +194,9 @@ describe("home.direction and home.reliability", () => {
     const full = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
     const noBalance = buildDashboard(createContext(full, [own], TODAY), RANGE, [], NO_INPUTS).home.direction;
     expect(noBalance.bufferMonths).toBeNull();
-    expect([noBalance.bufferNetCents, noBalance.bufferSpendCents]).toEqual([null, null]);
     expect(noBalance.bufferGap).toBe("no-balance");
     const short = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]).direction;
     expect(short.bufferMonths).toBeNull();
-    expect([short.bufferNetCents, short.bufferSpendCents]).toEqual([null, null]);
     expect(short.bufferGap).toBe("history");
   });
 
@@ -216,9 +204,5 @@ describe("home.direction and home.reliability", () => {
     const { direction } = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]);
     expect(direction.usualCents).toBeNull();
     expect(direction.bufferGap).toBe("history");
-  });
-
-  it("has no missing card purchases in a household with no card", () => {
-    expect(homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]).reliability.cardGap).toBeNull();
   });
 });

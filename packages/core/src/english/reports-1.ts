@@ -118,7 +118,4 @@ export const EN_REPORTS_1: Record<keyof typeof FI_REPORTS_1, string> = {
   "rep.rows_many": "{count} rows",
   "rep.days_one": "1 day",
   "rep.days_many": "{count} days",
-  "rep.gap_began": "card purchases only start on {date}",
-  "rep.gap_unconnected": "Not connected: {names}",
-  "rep.gap_unmatched": "some card bills match no card purchases",
 };

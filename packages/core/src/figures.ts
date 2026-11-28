@@ -187,15 +187,6 @@ export const FIGURES = {
     additive: false,
     pages: ["Yhteenveto"],
   },
-  allowance: {
-    name: "Käytettävissä päivässä",
-    definition: "Käytettävissä spread over the days from today to the day before the next payday, today included: what each of those days may cost for the payments to stay covered. Nothing without a payday to count to or with nothing free. Arkimenot päivässä is what the days are expected to cost, this is what they may.",
-    source: { file: "home.ts", fn: "homeRunway", field: "allowancePerDayCents" },
-    unit: "cents",
-    scope: "own",
-    additive: false,
-    pages: ["Yhteenveto"],
-  },
   paceGap: {
     name: "Ero odotettuun",
     definition: "What the month has cost so far less what it is expected to have cost on the same day (Odotettu), both as the first page's Menot count spending: a debt paid from a savings account is in neither. Above zero the month is dearer. Its three largest categories and the rest add up to it to the cent.",
