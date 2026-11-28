@@ -18,10 +18,18 @@ export interface Filters {
   chip: string;
   category: string;
   kind: string;
+  /** "1" lists the money moved between the reader's own accounts too; unset, those rows are left out. */
+  transfers: string;
   accountId: string;
   merchant: string;
   from: string;
   to: string;
+}
+
+/** Own transfers are left out of the list unless the reader asked for them or the filter names them (a transfer category, a search, a merchant). */
+export function hidesTransfers(filters: Pick<Filters, "transfers" | "category" | "q" | "merchant">, categories: readonly Pick<Category, "id" | "kind">[]): boolean {
+  if (filters.transfers || filters.q.trim() || filters.merchant) return false;
+  return categories.find((c) => c.id === filters.category)?.kind !== "transfer";
 }
 
 /** A filter chip: unset ("+ name") it opens its list, set (`value` not null) it names its value and has an x. */

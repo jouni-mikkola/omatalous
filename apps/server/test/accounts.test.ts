@@ -55,6 +55,17 @@ describe("old CSV accounts: own transfers", () => {
     const july = (await admin.call("GET", "/api/dashboard?from=2026-07-01&to=2026-07-31")).body.totals;
     expect(july).toMatchObject({ incomeCents: 0, savedCents: -80000 });
   });
+
+  it("hideTransfers leaves own transfers out of the rows and keeps the sums", async () => {
+    const { admin } = await importBoth();
+    const all = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30&limit=50")).body;
+    const hidden = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30&limit=50&hideTransfers=1")).body;
+    expect(all.items.filter((t: Tx) => t.isTransfer)).toHaveLength(2);
+    expect(hidden.items.some((t: Tx) => t.isTransfer)).toBe(false);
+    expect(hidden.total).toBe(all.total - 2);
+    expect([hidden.hidden, all.hidden]).toEqual([2, 0]);
+    expect([hidden.inCents, hidden.outCents, hidden.savedCents]).toEqual([all.inCents, all.outCents, all.savedCents]);
+  });
 });
 
 describe("old CSV accounts: names", () => {

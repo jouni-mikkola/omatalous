@@ -209,6 +209,7 @@ function FilterPanel({ filters, categories, accounts, severalAccounts, looks, ma
   }
   const limits: Option[] = [
     { key: "income", node: <span className="tx-acctlist-name">{t("fchip.income_only")}</span>, selected: filters.kind === "income", pick: choose({ kind: filters.kind ? "" : "income" }) },
+    { key: "transfers", node: <span className="tx-acctlist-name">{t("fchip.transfers")}</span>, selected: !!filters.transfers, pick: choose({ transfers: filters.transfers ? "" : "1" }) },
     ...marks.map((m) => ({ key: m.key, node: <span className="tx-acctlist-name">{m.label}</span>, selected: filters.chip === m.key, pick: choose({ chip: filters.chip === m.key ? "" : m.key }) })),
   ];
   return (
@@ -266,7 +267,7 @@ export function TxBar({ today, clear, onSearch, ...panel }: PanelProps & { today
   const period: Period = { from: filters.from, to: filters.to };
   const picked = categories.find((c) => c.id === filters.category);
   const mark = marks.find((m) => m.key === filters.chip);
-  const limited = !!(filters.category || filters.accountId || filters.kind || filters.chip || filters.merchant);
+  const limited = !!(filters.category || filters.accountId || filters.kind || filters.transfers || filters.chip || filters.merchant);
   return (
     <div id={BAR_ID} className="tx-bar" role="group" aria-label={t("fchip.filters")}>
       <div className="tx-bar-main">
@@ -286,6 +287,7 @@ export function TxBar({ today, clear, onSearch, ...panel }: PanelProps & { today
           {filters.category && <LimitChip name={t("fchip.category")} value={picked?.label ?? filters.category} icon={picked && <CategoryIcon category={picked} />} onClear={() => set({ category: "" })} />}
           {filters.accountId && <LimitChip name={t("fchip.account")} value={looks.get(filters.accountId)?.name ?? filters.accountId} onClear={() => set({ accountId: "" })} />}
           {filters.kind && <LimitChip name={t("fchip.income_only")} onClear={() => set({ kind: "" })} />}
+          {filters.transfers && <LimitChip name={t("fchip.transfers_on")} onClear={() => set({ transfers: "" })} />}
           {filters.chip && <LimitChip name={mark?.label ?? filters.chip} onClear={() => set({ chip: "" })} />}
           {filters.merchant && <LimitChip name={t("fchip.merchant")} value={filters.merchant} onClear={() => set({ merchant: "" })} />}
           <button type="button" className="tx-fclear" onClick={clear}>

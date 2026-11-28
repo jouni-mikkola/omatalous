@@ -12,7 +12,7 @@ import { Rules } from "./Rules.tsx";
 import { type DaySum, type ListedRow, PAGE_ROWS, pageOf, pageOffsets, rowChips, RowsSkeleton, TxTable, usePhone } from "./TransactionRows.tsx";
 import { listPeriodOf, periodOf, periodParams } from "./transactions/DateRange.tsx";
 import { accountLooks } from "./transactions/Marks.tsx";
-import type { Filters } from "./transactions/FilterChips.tsx";
+import { type Filters, hidesTransfers } from "./transactions/FilterChips.tsx";
 import { StripSkeleton, type Totals, TotalsStrip } from "./transactions/TotalsStrip.tsx";
 import { FilterShortcut, TxBar } from "./transactions/TxBar.tsx";
 import "../styles/transactions.css";
@@ -24,8 +24,8 @@ import { IconButton } from "../components/ui/IconButton.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
-import { Empty } from "../components/ui/Empty.tsx";
-import { CONNECT_BANK_HASH, hashOf, withParams } from "../routes.ts";
+import { EmptyList } from "./transactions/EmptyList.tsx";
+import { hashOf, withParams } from "../routes.ts";
 interface MerchantHistory {
   merchant: string;
   count: number;
@@ -123,6 +123,8 @@ export function Transactions({ meta, params, scope }: { meta: Meta; params: URLS
 }
 
 interface ListAnswer extends Totals {
+  /** Rows the filter names that the list leaves out as transfers. */
+  hidden?: number;
   items: ListedRow[];
   daySums?: DaySum[];
 }
@@ -134,6 +136,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     chip: rowChips().some((c) => c.key === params.get("chip")) ? params.get("chip")! : "",
     category: params.get("category") ?? "",
     kind: params.get("kind") === "income" ? "income" : "",
+    transfers: params.get("transfers") === "1" ? "1" : "",
     // a shared account stays in the address after switching back to the own view
     accountId: accounts.some((a) => a.id === params.get("accountId")) ? params.get("accountId")! : "",
     merchant: params.get("merchant") ?? "",
@@ -165,7 +168,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const [edits, setEdits] = useState(0);
   const [opened, setOpened] = useState<string | null>(null);
   // the chip narrows the rows the table has; the server does not know it
-  const serverFilters = { ...filters, chip: undefined };
+  const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: hidesTransfers(filters, meta.categories) ? "1" : undefined };
   const listPath = (offset: number) => `/api/transactions${query({ ...serverFilters, scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS));
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's
@@ -452,22 +455,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
             {data && ready && items.length > 0 && <TxTable items={items} whole={data.total <= items.length} allRows={allRows} today={meta.today} daySums={daySums} rowProps={rowProps} scope={scope} open={opened} onOpen={setOpened} view={view} onView={onView} />}
             {/* before the first answer the page is loading, not empty: grey rows stand where the list will */}
             {(!data || (!ready && data.items.length > 0)) && !error && <RowsSkeleton />}
-            {data && !data.items.length && (
-              <Empty>
-                {!nothingAsked ? (
-                  <>
-                    {t("tx.no_match")}{" "}
-                    <Button variant="link" onClick={() => open({ from: "", to: "" })}>
-                      {t("tx.clear")}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    {t("tx.none_a")} <a href={CONNECT_BANK_HASH}>{t("start.connect")}</a>, {t("tx.none_b")}
-                  </>
-                )}
-              </Empty>
-            )}
+            {data && !data.items.length && <EmptyList hidden={data.hidden ?? 0} asked={!nothingAsked} onShowTransfers={() => set({ transfers: "1" })} onClear={() => open({ from: "", to: "" })} />}
           </div>
           {data && ready && whole && data.total > items.length && (
             <p className="small muted tx-cut">
