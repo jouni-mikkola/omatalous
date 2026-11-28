@@ -73,6 +73,7 @@ describe("the review queue", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ count: (await queue(t.admin)).length });
     expect(res.body.count).toBeGreaterThan(0);
+    expect((await queue(t.admin)).filter((i) => i.small)).toEqual([]);
     const maija = await t.member("maija", "Maija");
     expect((await maija.call("GET", "/api/review/count")).body).toEqual({ count: 0 });
   });
@@ -221,6 +222,18 @@ describe("the review queue", () => {
     expect(marks).toContainEqual(expect.objectContaining({ subject: sub!.subject, mark: "in_use" }));
   });
 
+  it("a question with little money at stake is small: still asked, last, and left out of the count", async () => {
+    const t = await household();
+    const repo = t.s.finance(t.adminId);
+    await ingestTransactions(repo, "chk", MONTHS.map((m) => raw(`${m}-12`, -2.99, "PIENI PALVELU", "KORTTIOSTO")), "csv");
+    await reprocess(repo, t.s.settings);
+    const items = await queue(t.admin);
+    const small = items.filter((i) => i.small);
+    expect(small.map((i) => [i.kind, i.merchant])).toEqual([["payee_out", "Pieni Palvelu"]]);
+    expect(items.at(-1)).toBe(small[0]);
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length - 1 });
+  });
+
   it("a price rise and a new regular charge are each one item, none twice, and the answer takes it away", async () => {
     const t = await setupApp();
     const repo = t.s.finance(t.adminId);
@@ -322,6 +335,8 @@ describe("what is wrong, in the same queue", () => {
     const { t, yearCents } = await troubled();
     const items = await wrong(t.admin);
     expect(items.map((i) => i.kind).sort()).toEqual(["balance", "bill", "consent", "row"]);
+    // the bill's 64,20 € and the balance's 10 € are under the small limit, but their cents is not a yearly figure: none is small
+    expect(items.some((i) => i.small)).toBe(false);
     const of = (kind: string) => items.find((i) => i.kind === kind)!;
     expect(of("balance")).toMatchObject({ id: "balance:chk", cents: 1000, accountId: "chk", accountName: "Käyttötili", fromDay: "2026-10-01", toDay: "2026-10-07", bankCents: -4750, rowsCents: -3750 });
     expect(of("consent")).toMatchObject({ id: "consent:sess-1", cents: yearCents, connection: "sess-1", institution: "Esimerkkipankki", daysLeft: 6, accounts: ["Käyttötili"] });
@@ -331,7 +346,7 @@ describe("what is wrong, in the same queue", () => {
     // today's questions stay: the queue is still ordered by the money, and the tab's count is of all of it
     const all = await queue(t.admin);
     expect(all.map((i) => i.cents)).toEqual([...all.map((i) => i.cents)].sort((a, b) => b - a));
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.length });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.filter((i) => !i.small).length });
   });
 
   it("each goes when its cause does: a category for the row, Lopetettu for the bill, a new consent, a balance that adds up", async () => {

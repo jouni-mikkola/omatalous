@@ -14,6 +14,8 @@ export interface Base {
   id: string;
   /** The money at stake over a year, positive: the queue's order. */
   cents: number;
+  /** Money rides on it but little: it comes last and the header's mark leaves it out (the server's `SMALL_QUESTION_CENTS`). */
+  small?: true;
   /** The item's own rows, newest first, as the server picked them: the page shows them as they are. */
   rows?: ItemRow[];
   /** How many rows the item counts; `rows` holds the newest of them. */
@@ -213,7 +215,7 @@ export interface Sitting {
 export const NEW_SITTING: Sitting = { answered: [], skipped: [] };
 
 export type SittingView =
-  | { state: "item"; item: ReviewItem; position: number; of: number }
+  | { state: "item"; item: ReviewItem; position: number; of: number; smallLeft: number }
   | { state: "enough"; left: number }
   | { state: "skipped"; left: number }
   | { state: "empty" };
@@ -225,7 +227,7 @@ export type SittingView =
 const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
-/** The items still open: the queue without what this sitting has answered. The one number its heading and the header's mark show. */
+/** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
 export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => items.filter((i) => hasCard(i) && !sitting.answered.includes(i.id));
 
 /**
@@ -239,8 +241,8 @@ export function sittingView(items: readonly ReviewItem[], sitting: Sitting): Sit
   if (seen >= SITTING) return { state: "enough", left: open.length };
   const ahead = open.filter((i) => !sitting.skipped.includes(i.id));
   if (ahead.length === 0) return { state: "skipped", left: open.length };
-  // of the whole queue as the sitting met it, the number the heading and the header's mark started from: a sitting's 25 is where it rests, no second total
-  return { state: "item", item: ahead[0]!, position: seen + 1, of: sitting.answered.length + open.length };
+  // of the large questions as the sitting met them, the number the header's mark started from; the small ones are counted apart (`smallLeft`)
+  return { state: "item", item: ahead[0]!, position: seen + 1, of: sitting.answered.length + open.filter((i) => !i.small).length, smallLeft: open.filter((i) => i.small).length };
 }
 
 /** The small line over the item: what kind of thing it is. */
@@ -359,6 +361,7 @@ export function questionOf(item: ReviewItem): string {
       return t("set.ri.whose_money_was_this");
     case "subscription":
       // a charge that began lately has not run long enough to ask whether it is "still" used
+      if (item.reason === "price" && item.price) return t("set.ri.is_the_price_right");
       return item.reason === "new" && item.since ? t("set.ri.is_the_subscription_in_use") : t("set.ri.is_the_subscription_still_in");
     case "loan_drift":
       return t("set.ri.loan_drift_question");

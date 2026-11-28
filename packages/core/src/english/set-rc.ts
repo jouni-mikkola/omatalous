@@ -4,6 +4,8 @@ import type { FI_SET_RC } from "../messages-set-rc.ts";
 export const EN_SET_RC: Record<keyof typeof FI_SET_RC, string> = {
   "set.rc.suggestion": "Suggestion",
   "set.rc.in_use": "In use",
+  "set.rc.price_is_right": "The price is right",
+  "set.rc.i_cancelled": "I cancelled the subscription",
   "set.rc.ended": "Ended",
   "set.rc.still_coming": "Still coming",
   "set.rc.connect_the_bank_again": "Connect the bank again",

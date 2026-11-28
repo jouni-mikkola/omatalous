@@ -48,6 +48,14 @@ interface ItemRow {
   text: string;
 }
 
+/**
+ * A question with money at stake over a year below this waits among the small ones: the page still asks it, after every
+ * other question, and neither the header's mark nor the page's count says it. Only the kinds whose `cents` is a yearly
+ * figure can be small; a consent, a balance, a bill, a row or a password never is, and an item with no money in it (cents 0) is not.
+ */
+const SMALL_QUESTION_CENTS = 10_000;
+const CAN_BE_SMALL: ReadonlySet<string> = new Set(["payee_out", "payee_in", "payer", "split", "subscription", "extension"]);
+
 /** The rows an item sends at most: the card shows three and opens the rest. */
 const ROWS = 24;
 
@@ -188,7 +196,8 @@ interface TemporaryPasswordItem extends Base {
   name: string;
 }
 
-type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem;
+/** `small`: money rides on the item but under `SMALL_QUESTION_CENTS`, so it comes after the others and the header's mark and the page's count leave it out. */
+type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
 
 export interface Review {
   items: ReviewItem[];
@@ -447,8 +456,9 @@ const loanQuestions: Source = async (s, userId, own) => {
 // the unexplained money in from another member: a payer the front's source asked already is kept once (`reviewQueue`)
 const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
 
-/** Täydennä lainat first, as every debt figure waits on it; then the whole queue, the most money first. The page caps a sitting. */
+/** Täydennä lainat first, as every debt figure waits on it; the small questions after all others; then the most money first. The page caps a sitting. */
 const first = (item: ReviewItem): number => (item.kind === "loan_terms_list" ? 1 : 0);
+const last = (item: ReviewItem): number => (item.small ? 1 : 0);
 
 /** The whole queue in its order; the page caps a sitting. */
 export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
@@ -461,19 +471,19 @@ export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
     .flat()
     .filter((item) => !seen.has(item.id) && !!seen.add(item.id))
     .map(({ rowIds, whole, ...item }): ReviewItem => {
-      if (!rowIds) return item;
+      const small = CAN_BE_SMALL.has(item.kind) && item.cents > 0 && item.cents < SMALL_QUESTION_CENTS;
+      if (!rowIds) return small ? { ...item, small: true } : item;
       const rows = rowIds.flatMap((id) => byId.get(id) ?? []).sort((a, b) => (a.bookingDate < b.bookingDate ? 1 : a.bookingDate > b.bookingDate ? -1 : 0));
-      return { ...item, rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: t.merchant, text: t.description || t.counterparty || "" })) };
+      return { ...item, ...(small && { small: true as const }), rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: t.merchant, text: t.description || t.counterparty || "" })) };
     })
-    .sort((a, b) => first(b) - first(a) || b.cents - a.cents || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    .sort((a, b) => last(a) - last(b) || first(b) - first(a) || b.cents - a.cents || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { items };
 }
 
 /**
- * How many items are open, which is what the tab's mark and the page's title both say: the whole queue, each kind
- * a source sends having its card on the page (apps/web review-items.ts `KINDS`), so the mark falls to zero when the
- * page is empty.
+ * How many items the tab's mark and the page's title say: the queue without its small questions, each kind a source
+ * sends having its card on the page (apps/web review-items.ts `KINDS`), so the mark falls to zero when no large question is open.
  */
 export async function reviewCount(s: Services, viewer: User): Promise<{ count: number }> {
-  return { count: (await reviewQueue(s, viewer)).items.length };
+  return { count: (await reviewQueue(s, viewer)).items.filter((i) => !i.small).length };
 }
