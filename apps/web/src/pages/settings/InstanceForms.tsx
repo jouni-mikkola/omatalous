@@ -140,7 +140,6 @@ export function GeneralForm({
         </select>
         <span className="field-help">{t("set.iform.fetch_limit")}</span>
       </label>
-      {form.syncHours.length === 0 && <Notice tone="warning">{t("set.iform.no_fetch_hours")}</Notice>}
 
       <label className="check">
         <input type="checkbox" checked={form.industryLookup} onChange={(e) => setForm({ ...form, industryLookup: e.target.checked })} />
