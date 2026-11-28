@@ -71,7 +71,6 @@ export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint;
       <h2 id="home-days-h">{t("home.days_title")}</h2>
       <ChartWithTable
         title={t("home.days_table")}
-        rows={rows.length}
         chart={
           <>
             <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} trial={trial !== null} pick={pick} />

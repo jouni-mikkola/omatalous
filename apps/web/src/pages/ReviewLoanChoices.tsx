@@ -152,7 +152,6 @@ export function LoanTermsChoices({ item, meta, busy, onAnswer, onHold, onReload 
             <span>
               {t(item.noBalance > 0 ? "holdings.debts_known" : "holdings.debts_total")} {item.debtsCents === null ? "–" : money(item.debtsCents)}
             </span>
-            <span>{t("set.rc.lt_no_balance", { count: item.noBalance })}</span>
           </>
         )}
       </p>
