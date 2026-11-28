@@ -69,7 +69,7 @@ export const FI_TABLES = {
   "row.why_user": "Valitsit itse",
   "row.why_own_rule": "Oma sääntö: {words}",
   "row.why_rule": "Sovelluksen sääntö",
-  "row.why_mcc": "Kortin kauppiasluokka",
+  "row.why_mcc": "Kortin kauppiaskoodi",
   "row.why_merchant": "Tunnettu kauppias",
   "row.why_industry": "Kaupparekisteri: {company}",
   "row.why_industry_plain": "Kaupparekisteri",

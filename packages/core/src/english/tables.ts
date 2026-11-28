@@ -67,7 +67,7 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.why_user": "You chose it",
   "row.why_own_rule": "Your rule: {words}",
   "row.why_rule": "A rule of the app",
-  "row.why_mcc": "The card's merchant class",
+  "row.why_mcc": "The card's merchant code",
   "row.why_merchant": "Known merchant",
   "row.why_industry": "Trade register: {company}",
   "row.why_industry_plain": "Trade register",
