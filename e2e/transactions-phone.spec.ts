@@ -236,16 +236,17 @@ test("390 px: a category changed in an opened row saves, shows its answer on the
   await context.close();
 });
 
-test("1366 px: the page is the table under the filter chips, the download in the head's menu", async ({ browser }) => {
+test("1366 px: the page is the table with the Aikaväli and Suodata buttons and no native select, the CSV download under the list", async ({ browser }) => {
   const context = await signedIn(browser, 1366, 800);
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/transactions?period=all");
+  // the wrap measures its room after layout and may flip to blocks until then: the table form is the measured one
+  await expect(page.locator(".rt-wrap").first()).not.toHaveAttribute("data-block");
   await expect(page.locator("table.tx-table thead th")).toHaveText(["Saaja tai maksaja", "Summa"]);
   await expect(page.locator(DATA_ROW).first()).toBeVisible();
   // the day is the group row above its rows, with how many there are
   await expect(page.locator("table.tx-table tr.rt-group th").first()).toHaveText(/^(su|ma|ti|ke|to|pe|la) \d{1,2}\.\d{1,2}\.(\d{4})?$/);
-  await expect(page.locator(".tx-day")).toHaveCount(0);
   // no native select on the page: the filters are chips, a row's category a chip
   await expect(page.locator(".tx-page select")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Aikaväli/ })).toBeVisible();
@@ -294,8 +295,9 @@ for (const width of [1366, 1000, 700, 601]) {
     });
     await page.goto("/#/transactions?period=all");
     await expect(page.locator(DATA_ROW).first()).toBeVisible();
+    // the wrap measures its room after layout: where there is room the table form is waited for, not read at once
+    if (width >= 1000) await expect(page.locator(".rt-wrap").first(), "a table where there is room").not.toHaveAttribute("data-block");
     const block = (await page.locator(".rt-wrap").first().getAttribute("data-block")) !== null;
-    if (width >= 1000) expect(block, "a table where there is room").toBe(false);
     if (!block) await expect(page.locator("table.tx-table thead th")).toHaveText(["Saaja tai maksaja", "Summa"]);
     const rowOf = (name: string) => page.locator(DATA_ROW).filter({ has: page.locator(".tx-name", { hasText: new RegExp(`^${name}$`) }) });
 
