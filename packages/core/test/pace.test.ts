@@ -221,23 +221,3 @@ describe("pace: the usual month and the rest of this one", () => {
     expect(paceOf(rows, "2026-10", today).payDays).toEqual([1]);
   });
 });
-
-describe("dashboard: the whole month before", () => {
-  // September: pay 3 000 € on the 1st, 100 € on the 5th, 500 € on the 25th; October: 40 € on the 3rd; today the 18th
-  const rows = [pay("2026-08-31"), pay("2026-09-01"), buy("2026-09-05", 10_000), buy("2026-09-25", 50_000), buy("2026-10-03", 4_000)];
-  const today = "2026-10-18";
-
-  it("on the 18th holds every day of September, where previousTotals is cut to the 18th", () => {
-    const d = buildDashboard(createContext(rows, [checking], today), { from: "2026-10-01", to: "2026-10-31" });
-    expect(d.previousTotals.expenseCents).toBe(10_000);
-    expect(d.previousMonthTotals!.month).toBe("2026-09");
-    expect(d.previousMonthTotals!.totals.expenseCents).toBe(60_000);
-    expect(d.previousMonthTotals!.totals.leftCents).toBe(300_000 - 60_000);
-  });
-
-  it("is the month before the range's own month when the range has ended, and null when that month has no rows", () => {
-    const ctx = createContext(rows, [checking], today);
-    expect(buildDashboard(ctx, { from: "2026-09-01", to: "2026-09-30" }).previousMonthTotals!.month).toBe("2026-08");
-    expect(buildDashboard(ctx, { from: "2026-08-01", to: "2026-08-31" }).previousMonthTotals).toBeNull();
-  });
-});

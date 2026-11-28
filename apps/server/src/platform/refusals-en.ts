@@ -119,7 +119,7 @@ const LINES: readonly (readonly [string, string])[] = [
   ["Logoa ei löydy.", "The logo was not found."],
   ["Liitä koko osoite selaimen osoiteriviltä.", "Paste the whole address from the browser's address bar."],
   ["Osoite on vajaa. Liitä koko osoite.", "The address is incomplete. Paste the whole address."],
-  // loans, bills, goals
+  // loans, bills
   ["Tuntematon laji.", "Unknown kind."],
   ["Viimeisen erän osien pitää olla yhteensä vähintään 0,01 € ja enintään {1}.", "The parts of the last payment must add up to at least 0.01 € and at most {1}."],
   ["Viimeisen erän päivä voi olla enintään {1} vuotta sitten, eikä se voi olla tulevaisuudessa.", "The date of the last payment can be at most {1} years ago and cannot be in the future."],
@@ -141,8 +141,6 @@ const LINES: readonly (readonly [string, string])[] = [
   ["Koron muutokselle pitää antaa myös korko ennen muutosta.", "Give the rate before the change too for a rate change."],
   ["Kuukausierä on pienempi kuin koron muutoksen jälkeinen lyhennysvälin korko, joten laina ei lyhenisi muutoksen jälkeen. Tarkista luvut tai jätä kuukausierä tyhjäksi, jos maksat vain korkoa.", "The monthly payment is smaller than the interest of the repayment interval after the rate change, so the loan would not shrink after it. Check the figures, or leave the monthly payment empty if you pay only interest."],
   ["Lainoja voi olla enintään {1}. Poista ensin turhat.", "There can be at most {1} loans. Delete the unneeded ones first."],
-  ["Tavoitteen pitää olla vähintään 1 € ja enintään 1 000 000 € kuussa.", "The goal must be at least €1 and at most €1,000,000 a month."],
-  ["Aseta tavoite vain ruoalle, ravintoloille ja liikenteelle.", "A goal can be set only for food, restaurants and transport."],
   ["Anna laskulle nimi, 1–{1} merkkiä.", "Give the bill a name of 1–{1} characters."],
   ["Summan pitää olla vähintään 0,01 € ja enintään 1 000 000 €.", "The amount must be at least €0.01 and at most €1,000,000."],
   ["Eräpäivä voi olla enintään {1} päivää sitten ja {2} päivän päässä.", "The due date can be at most {1} days ago and {2} days ahead."],

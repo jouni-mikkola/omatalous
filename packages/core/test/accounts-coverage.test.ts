@@ -250,6 +250,7 @@ describe("the period against the one before", () => {
     // b has rows in May and none in June: it is left out, it carries none of June's spending, so the comparison is told on a
     const june = dashboard(rows, "2026-06-01", "2026-06-30");
     expect(june).toMatchObject({ comparable: true, leftOutAccounts: true });
-    expect(june.previousTotals.expenseCents).toBe(dashboard(spend("a", "2024-01-01"), "2026-06-01", "2026-06-30").previousTotals.expenseCents);
+    const previousSpend = (d: typeof june) => d.categories.reduce((sum, c) => sum + c.previousCents, 0);
+    expect(previousSpend(june)).toBe(previousSpend(dashboard(spend("a", "2024-01-01"), "2026-06-01", "2026-06-30")));
   });
 });

@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
-import { addDays, addMonths, monthEnd, monthIndex, monthOf, monthRange } from "../dates.ts";
+import { addDays, monthEnd, monthIndex, monthOf, monthRange } from "../dates.ts";
 import { cancelledSubjects } from "../commitments.ts";
 import { flagLoanPayment } from "../loan-payment.ts";
 import { buildHoldings, type Holdings } from "../holdings.ts";
@@ -7,7 +7,6 @@ import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
 import { type DebtSplit, debtSplit } from "./debt-split.ts";
 import { type CategoryTotal, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
-import { dataQualityReport, type QualitySignal } from "./data-quality.ts";
 import { type AheadData, aheadBasis } from "./ahead.ts";
 import { type Alert, buildAlerts } from "./alerts.ts";
 import { type Bridge, buildBridge } from "./bridge.ts";
@@ -37,7 +36,7 @@ export interface DashboardData {
   range: { from: IsoDate; to: IsoDate; previousFrom: IsoDate };
   /**
    * False when the history does not reach back over the previous period on enough of the accounts (those left out may
-   * carry at most a tenth of the period's spending): deltas and swings are hidden. Otherwise `previousTotals` and the
+   * carry at most a tenth of the period's spending): deltas and swings are hidden. Otherwise the
    * categories' `previousCents` are the sums of the accounts both periods have. In the running month the previous month is
    * read on a matched basis (`matchPrevious`): each monthly fixed series counts as many payments as this month has, and
    * `pace.previous.toToday` reads the same basis. `totals` never changes.
@@ -50,13 +49,6 @@ export interface DashboardData {
   totals: PeriodTotals;
   /** `totals.debtCents` in interest, repayments and what no evidence splits (ADR 0028): their sum is `totals.debtCents`. The cash figures do not change. */
   split: DebtSplit;
-  previousTotals: PeriodTotals;
-  /**
-   * The whole calendar month before the month the range ends in (today's month when the range runs past today), every
-   * day of it: "Tulos viime kuussa". `previousTotals` of a running month is cut to today's day and tells only part of
-   * it. Summed as `totals` is (`spendTotals`). null when that month has no rows.
-   */
-  previousMonthTotals: { month: string; totals: PeriodTotals } | null;
   /** The split of income the overview shows: the period's complete months, or the latest complete month while it has none. */
   bridge: Bridge;
   categories: DashboardCategory[];
@@ -80,21 +72,12 @@ export interface DashboardData {
   home: Home;
   /** Cost traps and mistakes. */
   alerts: Alert[];
-  /** The first warning from the data quality report but the card bills, which `home.reliability` says over the twelve complete months, so a user who never opens Reports still sees it. */
-  dataNotice: QualitySignal | null;
   /** What the household has and owes today: the accounts, the cards with their limit and the loans. The same answer as `BalanceReport.holdings`. */
   holdings: Holdings;
   /** The tiles' figures no other field gives: the month's income against the usual, and the month's change of `holdings.netCents`. */
   overview: Overview;
   /** How much of the last 365 days' money is classified, and the payees and loan payments that would mend it most. */
   questions: Questions;
-}
-
-/** The totals of every day of the calendar month before `month`; null when it has no rows. */
-function previousMonthOf(ctx: AnalysisContext, month: string): DashboardData["previousMonthTotals"] {
-  const before = addMonths(month, -1);
-  const days = toDayRange({ from: `${before}-01`, to: monthEnd(before) });
-  return spendRows(ctx, days).length ? { month: before, totals: spendTotals(ctx, days) } : null;
 }
 
 /** The totals of the complete months the range covers from their first day; null without one. */
@@ -167,12 +150,10 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   // as many payments of it as this month has, in the two same-day lines alike. This month's own totals never change.
   const { matched, previousRows: previousMatched } = matchedPrevious(ctx, range, inputs, rows, previousRows, previousTo);
   const matchedBefore = onShared(previousMatched);
-  const previousTotals = totalsOf(matchedBefore.map((t) => t.flows));
   const comparedNow = new Map<string, number>();
   for (const t of onShared(rows)) if (t.spend) comparedNow.set(t.category, (comparedNow.get(t.category) ?? 0) + t.spend);
   const categories = categoryTotals(rows, matchedBefore).map((c) => ({ ...c, comparedCents: comparedNow.get(c.category) ?? 0 }));
   const alerts = buildAlerts(ctx, range, inputs, lang);
-  const quality = dataQualityReport(ctx, range, balances);
   const settled = running ? settledTotals(ctx, range) : null;
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
@@ -184,8 +165,6 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     running,
     totals,
     split: debtSplit(ctx, range, inputs),
-    previousTotals,
-    previousMonthTotals: previousMonthOf(ctx, monthOf(running ? ctx.today : range.to)),
     bridge: buildBridge(ctx, range, running, totals, settled),
     categories,
     themes: themesReport(ctx),
@@ -194,7 +173,6 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     nyt: basis && nytAnswer(ctx, basis),
     top: topCategories(categories, comparable, lang),
     alerts,
-    dataNotice: quality.signals.find((x) => x.tone === "warning" && x.id !== "card_bills") ?? null,
     home: buildHome(ctx, { basis, pace, balances, inputs }),
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview: buildOverview(ctx, lang),

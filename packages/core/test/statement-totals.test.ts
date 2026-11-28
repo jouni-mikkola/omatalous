@@ -46,7 +46,6 @@ describe("the spending total is the sum of its categories", () => {
     // net and saved follow the same days: the salary is cash, the saved transfer is February's
     expect(feb.totals).toMatchObject({ incomeCents: 300_000, savedCents: 20000, netCents: 300_000 - 39150 });
     expect(mar.totals).toMatchObject({ incomeCents: 300_000, savedCents: 0, netCents: 300_000 - 12850 });
-    expect(feb.previousTotals.expenseCents).toBe(0);
   });
 
   it("no euro is counted twice or lost over the months, and a bill without rows counts whole in its own month", () => {

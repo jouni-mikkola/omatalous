@@ -115,7 +115,6 @@ describe("buildDashboard", () => {
     ];
     const d = buildDashboard(createContext(txs, [checking], "2026-10-09"), { from: "2026-09-01", to: "2026-09-30" });
     expect(d.totals).toMatchObject({ incomeCents: 300000, expenseCents: 80000, netCents: 220000 });
-    expect(d.previousTotals.expenseCents).toBe(40000);
     expect(d.categories[0]).toMatchObject({ category: "groceries", cents: 60000, previousCents: 40000 });
     expect(d.pace.currentTotal).toBe(80000);
     // the history starts on 10.8., so August is not a full previous period
@@ -180,14 +179,13 @@ describe("dashboard, next level", () => {
     const d = buildDashboard(ctx, { from: "2026-10-01", to: "2026-10-31" });
     expect(d.running).toBe(true);
     expect(d.range).toMatchObject({ previousFrom: "2026-09-01" });
-    expect(d.previousTotals.incomeCents).toBe(0);
     expect(d.categories.find((c) => c.category === "groceries")!.previousCents).toBe(
       ctx.txs.filter((t) => t.category === "groceries" && t.bookingDate >= "2026-09-01" && t.bookingDate <= "2026-09-09").reduce((s, t) => s + t.spend, 0),
     );
     // the overview sends to = today; that runs too, with the same cut
     const toToday = buildDashboard(ctx, { from: "2026-10-01", to: today });
     expect(toToday.running).toBe(true);
-    expect(toToday.previousTotals).toEqual(d.previousTotals);
+    expect(toToday.categories.map((c) => c.previousCents)).toEqual(d.categories.map((c) => c.previousCents));
   });
 
   it("a complete month is compared with the whole previous month and is not running", () => {
@@ -199,7 +197,7 @@ describe("dashboard, next level", () => {
     expect(buildDashboard(ctx, { from: "2026-11-01", to: "2026-11-30" }).running).toBe(false);
   });
 
-  it("a running January is compared with the same days of December, in the income, the result and the spending alike", () => {
+  it("a running January is compared with the same days of December", () => {
     const jan15 = "2026-01-15";
     // a salary on the 5th and groceries on the 10th every month from 2024-10; January 2025 and December 2025 differ
     const months = Array.from({ length: 16 }, (_, i) => addMonths("2024-10", i));
@@ -213,7 +211,6 @@ describe("dashboard, next level", () => {
     const d = buildDashboard(ctx, { from: "2026-01-01", to: "2026-01-31" });
     expect(d.running).toBe(true);
     expect(d.range).toMatchObject({ previousFrom: "2025-12-01" });
-    expect(d.previousTotals.incomeCents).toBe(280000);
     expect(d.pace.previous).toMatchObject({ month: "2025-12", day: 15, toToday: 9000 });
   });
 
