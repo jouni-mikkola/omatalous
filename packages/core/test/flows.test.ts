@@ -628,6 +628,10 @@ describe("payments to the lender of a saved loan", () => {
     expect(categories([saved])).toEqual(["loans", "loans", "groceries"]);
   });
 
+  it("are a student loan when the saved loan is one", () => {
+    expect(categories([{ ...saved, kind: "student" }])).toEqual(["student_loan", "student_loan", "groceries"]);
+  });
+
   it("are no loan before a loan names the lender", () => {
     expect(categories([])).toEqual(["other", "other", "groceries"]);
   });

@@ -39,7 +39,16 @@ export function cardSeriesKeys(loans: readonly Loan[]): string[] {
 
 /** The payees of the saved loans' lenders, as a row's `merchant` reads, in a fixed order so two lists compare. A card's issuer is left out: it is paid for other things too. */
 export function lenderMerchants(loans: readonly Loan[]): string[] {
-  const payees = loans.flatMap((loan) => (loan.kind !== "card" && loan.lender?.trim() ? [normalizeMerchant(loan.lender, null)] : []));
+  return lenderPayees(loans, (loan) => loan.kind !== "card");
+}
+
+/** The payees of the lenders of the saved student loans, which `applyDeclaredLenders` reads as `student_loan`. */
+export function studentLenderMerchants(loans: readonly Loan[]): string[] {
+  return lenderPayees(loans, (loan) => loan.kind === "student");
+}
+
+function lenderPayees(loans: readonly Loan[], wanted: (loan: Loan) => boolean): string[] {
+  const payees = loans.flatMap((loan) => (wanted(loan) && loan.lender?.trim() ? [normalizeMerchant(loan.lender, null)] : []));
   return [...new Set(payees)].sort();
 }
 
@@ -126,7 +135,7 @@ function steadyBesideChanging(rows: readonly Transaction[]): Set<string> {
 }
 
 /**
- * Reads a payment to the lender of a saved loan as `loans` when the rules found no category for it: a lender's name that
+ * Reads a payment to the lender of a saved loan as `loans` (`student_loan` for a student loan) when the rules found no category for it: a lender's name that
  * holds no loan word ("Testilaina Oy" is one, "Esimerkkirahoitus" is not) is otherwise a shop. A row with a category of
  * its own, and every row the household or the run settled, stays. Changes `next` in place; no such loan, no change.
  */
@@ -134,8 +143,11 @@ export function applyDeclaredLenders(next: readonly Transaction[], locked: Reado
   if (!loans?.length) return;
   const lenders = new Set(lenderMerchants(loans));
   if (!lenders.size) return;
+  // A payee that also lends a loan of another kind stays `loans`.
+  const others = new Set(lenderPayees(loans, (loan) => loan.kind !== "card" && loan.kind !== "student"));
+  const students = new Set(studentLenderMerchants(loans).filter((payee) => !others.has(payee)));
   for (const t of next) {
-    if (t.amountCents < 0 && !t.isTransfer && t.category === "other" && lenders.has(t.merchant) && !locked.has(t.id) && !SETTLED.has(t.categorySource)) Object.assign(t, { category: "loans", categorySource: "rule" });
+    if (t.amountCents < 0 && !t.isTransfer && t.category === "other" && lenders.has(t.merchant) && !locked.has(t.id) && !SETTLED.has(t.categorySource)) Object.assign(t, { category: students.has(t.merchant) ? "student_loan" : "loans", categorySource: "rule" });
   }
 }
 

@@ -6,7 +6,7 @@
  * within a lifetime of today, and no plan can make the balance grow. So a balance on any day is a whole number of
  * cents between zero and the stated balance.
  */
-import { addMonthsToDate, cardSeriesKeys, DEBT_ACCOUNT_TYPES, dueDates, euriborRateBp, type Fixings, hasReferenceRate, isRevolving, lenderMerchants, LOAN_KINDS, LOAN_REFERENCES, LOAN_REPAYMENTS, type Loan, loanPeriodInterest, MAX_LOAN_INTERVAL_MONTHS, mortgageSeriesKeys, type PaymentParts } from "@banking/core";
+import { addMonthsToDate, cardSeriesKeys, DEBT_ACCOUNT_TYPES, dueDates, euriborRateBp, type Fixings, hasReferenceRate, isRevolving, lenderMerchants, LOAN_KINDS, LOAN_REFERENCES, LOAN_REPAYMENTS, type Loan, loanPeriodInterest, MAX_LOAN_INTERVAL_MONTHS, mortgageSeriesKeys, type PaymentParts, studentLenderMerchants } from "@banking/core";
 import { Hono } from "hono";
 import { NotFound, UserError } from "../platform/errors.ts";
 import { randomToken } from "../platform/ids.ts";
@@ -261,7 +261,7 @@ export function loanRoutes(s: Services) {
   const mortgageSeries = async (userId: string) => {
     const loans = await s.finance(userId).listLoans();
     const declared = [mortgageSeriesKeys(loans), cardSeriesKeys(loans), lenderMerchants(loans)];
-    return declared.some((keys) => keys.length) ? JSON.stringify([...declared, loans.flatMap((loan) => loan.seriesKey ?? []).sort()]) : "";
+    return declared.some((keys) => keys.length) ? JSON.stringify([...declared, studentLenderMerchants(loans), loans.flatMap((loan) => loan.seriesKey ?? []).sort()]) : "";
   };
   /** The loan as it is answered: with the payment parts it holds, which a save keeps or adds to. */
   const withParts = async (repo: ReturnType<Services["finance"]>, loan: Loan): Promise<Loan> => {
