@@ -1,36 +1,18 @@
 /**
- * Asetukset > Pankit ja tilit, under the accounts: who sees what in one view.
- * Decision: the owner checks which member sees which of their accounts without opening each account, and a member
- * sees which accounts are another member's, read-only.
+ * Asetukset > Pankit ja tilit, under the accounts: the accounts other members have shared with the viewer.
+ * Decision: a member sees which accounts are another member's and read-only, so they know whose figures they may not change.
  */
 import type { Meta } from "../../types.ts";
-import { AccountShares } from "./AccountShares.tsx";
+import { Table, type Column } from "../../components/table/Table.tsx";
 import { t } from "../../text.ts";
 
-export function ShareOverview({ meta, onChange }: { meta: Meta; onChange: () => void }) {
-  const hasOthers = meta.members.some((m) => m.id !== meta.user.id);
-  // the fixtures of older tests carry no list of shared accounts
-  const shared = meta.sharedAccounts ?? [];
-  const own = hasOthers ? meta.accounts : [];
-  if (!own.length && !shared.length) return null;
-  return (
-    <section className="share-overview">
-      <h3>{t("set.ash.who_sees_what")}</h3>
-      {own.map((a) => (
-        <div key={a.id}>
-          <div className="sub">{a.name}</div>
-          <AccountShares accountId={a.id} meta={meta} onChange={onChange} />
-        </div>
-      ))}
-      {shared.length > 0 && (
-        <ul className="share-readonly">
-          {shared.map((a) => (
-            <li key={a.id}>
-              {a.name}: {t("set.ash.read_only_owner", { name: a.ownerName })}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
+type Shared = Meta["sharedAccounts"][number];
+
+export function ShareOverview({ meta }: { meta: Meta }) {
+  if (!meta.sharedAccounts.length) return null;
+  const columns: Column<Shared>[] = [
+    { key: "account", label: t("set.acc.account"), kind: "text", cell: (a) => a.name },
+    { key: "owner", label: t("set.ash.owner"), kind: "text", cell: (a) => a.ownerName },
+  ];
+  return <Table<Shared> caption={t("set.ash.shared_read_only")} rows={meta.sharedAccounts} rowKey={(a) => a.id} columns={columns} />;
 }

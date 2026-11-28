@@ -3,7 +3,7 @@ import type { FI_SET_ASH } from "../messages-set-ash.ts";
 
 export const EN_SET_ASH: Record<keyof typeof FI_SET_ASH, string> = {
   "set.ash.sharing_the_account": "Sharing the account",
-  "set.ash.who_sees_what": "Who sees what",
-  "set.ash.read_only_owner": "shared with you, read-only (owner {name})",
+  "set.ash.shared_read_only": "Shared with you, read-only",
+  "set.ash.owner": "Owner",
   "set.ash.visible_to": "Visible to {name}",
 };

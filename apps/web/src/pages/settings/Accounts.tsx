@@ -237,7 +237,7 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
           )}
         />
       )}
-      <ShareOverview meta={meta} onChange={onChange} />
+      <ShareOverview meta={meta} />
       {removing && (
         <ConfirmDialog title={t("set.acc.remove_the_account_name", { name: removing.name })} confirmLabel={t("set.acc.remove_account")} onConfirm={() => void remove(removing)} onCancel={() => setRemoving(null)}>
           <p>{t("set.acc.the_account_s_transactions_are")}</p>

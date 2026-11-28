@@ -10,7 +10,7 @@ import type { Account, Meta } from "../src/types.ts";
 import { stubApi } from "./dom-kit.ts";
 
 const csv = { id: "a1", userId: "u1", name: "Tili", bankName: "Tili", customName: null, holder: null, cardMask: null, creditLimitCents: null, iban: null, currency: "EUR", type: "checking", provider: "csv", connectionId: null, balanceCents: null, balanceAt: null, lastSyncedAt: null, problem: null } as unknown as Account;
-const meta = { user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], bank: { configured: true, banks: [], redirectMode: "own", source: "user" }, connections: [], accounts: [csv], renewal: { due: [], round: null } } as unknown as Meta;
+const meta = { user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], sharedAccounts: [], bank: { configured: true, banks: [], redirectMode: "own", source: "user" }, connections: [], accounts: [csv], renewal: { due: [], round: null } } as unknown as Meta;
 
 /** The two boxes of the form of the account: the name and the balance. */
 function openForm() {

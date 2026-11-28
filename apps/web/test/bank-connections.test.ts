@@ -287,7 +287,7 @@ describe("Tilit: the form of an account", () => {
   const markup = (accounts: Account[]) =>
     renderToStaticMarkup(
       createElement(Accounts, {
-        meta: { today: TODAY, user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], bank: { configured: true, banks: BANKS, redirectMode: "own", source: "user" }, connections: [conn("a", "active", 93)], accounts, renewal: { due: [], round: null } } as unknown as Meta,
+        meta: { today: TODAY, user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], sharedAccounts: [], bank: { configured: true, banks: BANKS, redirectMode: "own", source: "user" }, connections: [conn("a", "active", 93)], accounts, renewal: { due: [], round: null } } as unknown as Meta,
         onChange: () => {},
       }),
     );
