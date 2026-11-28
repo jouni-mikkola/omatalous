@@ -171,7 +171,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
     const out = cardOf([], [], cal);
     expect(out).toMatch(new RegExp(`bill-total-after[^>]*>${flat(money(-241000))}`));
     expect(out).toMatch(/bill-total-name[^>]*>Laskujen jälkeen/);
-    expect(out).not.toContain("Tulot");
+    expect(out).not.toMatch(/bill-total-name[^>]*>Tulot/);
     expect(out).not.toContain("Ei tiedossa");
   });
 

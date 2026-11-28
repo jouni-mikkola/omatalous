@@ -40,7 +40,7 @@ export interface BillsBeforePayday {
 }
 
 const isPayment = (r: AheadRow): r is AheadRow & { cents: number } => (r.source === "recurring" || r.source === "expected" || r.source === "card") && r.cents !== null && r.cents < 0;
-const isSaving = (r: AheadRow) => getCategory(r.category).kind === "savings";
+const isSaving = (r: AheadRow) => getCategory(r.category ?? "").kind === "savings";
 /** What leaves the counted accounts as a bill: not the pays, not a regular saving and not a regular transfer to an account the balance leaves out. */
 const isBill = (r: AheadRow): r is AheadRow & { cents: number } => isPayment(r) && !isSaving(r);
 
@@ -68,7 +68,7 @@ export function billsBeforePayday(ahead: Pick<AheadData, "reason" | "payday" | "
     return { date: r.date, name: r.name, cents, coveredCents, missingCents: cents - coveredCents, state };
   });
   const billsCents = bills.reduce((sum, b) => sum + b.cents, 0);
-  const savingCents = ahead.rows.filter((r) => isPayment(r) && isSaving(r)).reduce((sum, r) => sum - r.cents, 0);
+  const savingCents = ahead.rows.filter((r) => isPayment(r) && isSaving(r)).reduce((sum, r) => sum - (r.cents ?? 0), 0);
   const known = moneyCents !== null;
   const coveredCents = known ? bills.reduce((sum, b) => sum + b.coveredCents, 0) : null;
   return {
