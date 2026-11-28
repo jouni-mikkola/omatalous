@@ -1,5 +1,5 @@
-import { firstFetchFailed, rowsSoFar, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
-import { count } from "../../format.ts";
+import { FirstFetchStatus } from "../FirstFetchStatus.tsx";
+import { firstFetchFailed, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
 import type { Meta } from "../../types.ts";
 import { settingsHash } from "../../routes.ts";
 import { Button } from "../ui/Button.tsx";
@@ -42,15 +42,10 @@ export function FirstFetch({ meta, onReload }: { meta: FetchMeta; onReload?: () 
     );
   }
   if (!waiting) return null;
-  const rows = rowsSoFar(meta.lastSync);
   return (
     <Card className="first-fetch" title={t("home.first_fetch")} role="status">
       <p>{t("home.first_fetch_text")}</p>
-      {rows !== null && (
-        <p className="first-fetch-rows">
-          {t("home.fetching_rows")} {t("home.fetched_so_far", { count: count(rows) })}
-        </p>
-      )}
+      <FirstFetchStatus lastSync={meta.lastSync} />
       <ul className="first-fetch-list">
         {fetchLines(meta).map((l) => (
           <li key={l.id}>
