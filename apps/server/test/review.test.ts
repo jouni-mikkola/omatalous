@@ -73,6 +73,7 @@ describe("the review queue", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ count: (await queue(t.admin)).length });
     expect(res.body.count).toBeGreaterThan(0);
+    expect((await queue(t.admin)).filter((i) => i.small)).toEqual([]);
     const maija = await t.member("maija", "Maija");
     expect((await maija.call("GET", "/api/review/count")).body).toEqual({ count: 0 });
   });
@@ -219,6 +220,18 @@ describe("the review queue", () => {
     expect(await queue(t.admin)).toHaveLength(before - 1);
     const marks = (await t.admin.call("GET", "/api/recurring")).body.marks as { subject: string; mark: string }[];
     expect(marks).toContainEqual(expect.objectContaining({ subject: sub!.subject, mark: "in_use" }));
+  });
+
+  it("a question with little money at stake is small: still asked, last, and left out of the count", async () => {
+    const t = await household();
+    const repo = t.s.finance(t.adminId);
+    await ingestTransactions(repo, "chk", MONTHS.map((m) => raw(`${m}-12`, -2.99, "PIENI PALVELU", "KORTTIOSTO")), "csv");
+    await reprocess(repo, t.s.settings);
+    const items = await queue(t.admin);
+    const small = items.filter((i) => i.small);
+    expect(small.map((i) => [i.kind, i.merchant])).toEqual([["subscription", "Pieni Palvelu"]]);
+    expect(items.at(-2)).toBe(small[0]);
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length - 1 });
   });
 
   it("a price rise and a new regular charge are each one item, none twice, and the answer takes it away", async () => {

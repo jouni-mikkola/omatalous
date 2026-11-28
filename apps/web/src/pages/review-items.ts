@@ -14,6 +14,8 @@ export interface Base {
   id: string;
   /** The money at stake over a year, positive: the queue's order. */
   cents: number;
+  /** Money rides on it but little: it comes last and the header's mark leaves it out (the server's `SMALL_QUESTION_CENTS`). */
+  small?: true;
   /** The item's own rows, newest first, as the server picked them: the page shows them as they are. */
   rows?: ItemRow[];
   /** How many rows the item counts; `rows` holds the newest of them. */
@@ -225,8 +227,11 @@ export type SittingView =
 const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
-/** The items still open: the queue without what this sitting has answered. The one number its heading and the header's mark show. */
+/** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
 export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => items.filter((i) => hasCard(i) && !sitting.answered.includes(i.id));
+
+/** How many of the open items the header's mark counts: the small ones wait without being counted, and the failed fetch is the shell's own. */
+export const markedCount = (items: readonly ReviewItem[], sitting: Sitting) => openItems(items, sitting).filter((i) => !i.small && i.kind !== "fetch").length;
 
 /**
  * Where the sitting stands. An answered item is gone from the queue as soon as the page knows it, also before the queue
@@ -359,6 +364,7 @@ export function questionOf(item: ReviewItem): string {
       return t("set.ri.whose_money_was_this");
     case "subscription":
       // a charge that began lately has not run long enough to ask whether it is "still" used
+      if (item.reason === "price" && item.price) return t("set.ri.is_the_price_right");
       return item.reason === "new" && item.since ? t("set.ri.is_the_subscription_in_use") : t("set.ri.is_the_subscription_still_in");
     case "loan_drift":
       return t("set.ri.loan_drift_question");

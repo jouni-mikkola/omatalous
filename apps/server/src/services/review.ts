@@ -34,6 +34,8 @@ type PayerAsked = Extract<Asked, { kind: "payer" }>;
 interface Base {
   id: string;
   cents: number;
+  /** Set when money rides on the item but under `SMALL_QUESTION_CENTS`: the header's mark leaves it out. */
+  small?: true;
   rows?: ItemRow[];
   /** How many rows the item shows in all (a payee's refunds among them); `rows` holds the newest `ROWS` of them. */
   rowCount?: number;
@@ -47,6 +49,12 @@ interface ItemRow {
   name: string;
   text: string;
 }
+
+/**
+ * A question with money at stake over a year below this waits among the small ones: the page still asks it, last, but
+ * the header's mark does not count it. An item with no money in it (cents 0: a consent, a password) is never small.
+ */
+const SMALL_QUESTION_CENTS = 10_000;
 
 /** The rows an item sends at most: the card shows three and opens the rest. */
 const ROWS = 24;
@@ -461,19 +469,19 @@ export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
     .flat()
     .filter((item) => !seen.has(item.id) && !!seen.add(item.id))
     .map(({ rowIds, whole, ...item }): ReviewItem => {
-      if (!rowIds) return item;
+      const small = item.cents > 0 && item.cents < SMALL_QUESTION_CENTS;
+      if (!rowIds) return small ? { ...item, small: true } : item;
       const rows = rowIds.flatMap((id) => byId.get(id) ?? []).sort((a, b) => (a.bookingDate < b.bookingDate ? 1 : a.bookingDate > b.bookingDate ? -1 : 0));
-      return { ...item, rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: t.merchant, text: t.description || t.counterparty || "" })) };
+      return { ...item, ...(small && { small: true as const }), rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: t.merchant, text: t.description || t.counterparty || "" })) };
     })
     .sort((a, b) => first(b) - first(a) || b.cents - a.cents || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { items };
 }
 
 /**
- * How many items are open, which is what the tab's mark and the page's title both say: the whole queue, each kind
- * a source sends having its card on the page (apps/web review-items.ts `KINDS`), so the mark falls to zero when the
- * page is empty.
+ * How many items the tab's mark and the page's title say: the queue without its small questions, each kind a source
+ * sends having its card on the page (apps/web review-items.ts `KINDS`), so the mark falls to zero when no large question is open.
  */
 export async function reviewCount(s: Services, viewer: User): Promise<{ count: number }> {
-  return { count: (await reviewQueue(s, viewer)).items.length };
+  return { count: (await reviewQueue(s, viewer)).items.filter((i) => !i.small).length };
 }

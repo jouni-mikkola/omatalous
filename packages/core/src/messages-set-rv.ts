@@ -14,5 +14,6 @@ export const FI_SET_RV = {
   "set.rv.newest_of": "{shown} uusinta {total} tapahtumasta",
   "set.rv.hide_rows": "Piilota tapahtumat: {name}",
   "set.rv.show_rows": "Näytä tapahtumat: {name}",
+  "set.rv.small_questions": "Pienet kysymykset",
   "set.rv.place": "Kysymys {position} / {of}",
 } as const;

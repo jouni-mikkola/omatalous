@@ -14,7 +14,7 @@ import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
-import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
+import { eyebrow, figureOf, leftText, linkedFirst, markedCount, nameOf, NEW_SITTING, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
 import { ChoiceButton } from "./review-buttons.tsx";
 import { Choices } from "./ReviewChoices.tsx";
 import "../styles/review.css";
@@ -43,9 +43,8 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   // a failed fetch is an item of the queue, first in it: made here from the last run the server tells
   const read = queue.data ? linkedFirst(withFetch(queue.data.items, meta.lastSync), first) : null;
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
-  const left = items ? openItems(items, sitting).length : undefined;
-  // the shell's count adds the failed fetch itself, so what is published is the server's kind of count
-  const asked = left === undefined ? undefined : left - (items?.some((i) => i.kind === "fetch") ? 1 : 0);
+  // the shell's count adds the failed fetch itself, so what is published is the server's kind of count: without the small questions
+  const asked = items ? markedCount(items, sitting) : undefined;
   useEffect(() => {
     if (asked !== undefined) publishReviewCount(asked);
   }, [asked]);
@@ -165,7 +164,7 @@ function ItemCard({ item, position, of, meta, heading, busy, waiting, problem, o
     <section className="card review-item" aria-labelledby="review-q" aria-busy={waiting || undefined}>
       {/* the place is said once, in the heading; the line only shows it */}
       <progress className="review-progress" value={position} max={of} aria-hidden="true" />
-      <span className="review-kind">{eyebrow(item)}</span>
+      <span className="review-kind">{item.small ? `${t("set.rv.small_questions")}: ${eyebrow(item)}` : eyebrow(item)}</span>
       <div className="review-who">
         <MarkCell name={name} person={personOf(item)} size="l">
           <span className="review-name">{name}</span>

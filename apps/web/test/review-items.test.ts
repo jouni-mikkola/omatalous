@@ -1,7 +1,7 @@
 /** Tarkistettavat's sitting and words: at most 25 items, the guess first, a split asked with no guess (owner rule L5). */
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView, withFetch } from "../src/pages/review-items.ts";
+import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, markedCount, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView, withFetch } from "../src/pages/review-items.ts";
 
 const payee = (n: number): ReviewItem => ({ kind: "payee_out", id: `payee_out:Kauppa ${n}`, cents: 100_000 - n, merchant: `Kauppa ${n}`, count: 3, lastDate: "2026-09-20", picks: [] });
 const queue = (n: number) => Array.from({ length: n }, (_, i) => payee(i));
@@ -104,7 +104,10 @@ describe("the choices", () => {
     const fresh: ReviewItem = { ...base, cents: 23_880, monthlyCents: 1990, reason: "new", since: "2026-08-01" };
     expect(eyebrow(fresh)).toBe("Uusi toistuva veloitus");
     // a charge that began two months ago is asked whether it is in use; "vielä" stays for one that has run longer
-    expect([questionOf(fresh), questionOf(rise)]).toEqual(["Onko tilaus käytössä?", "Onko tilaus vielä käytössä?"]);
+    // a price rise asks of the price, not of the subscription
+    expect([questionOf(fresh), questionOf(rise), questionOf({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })]).toEqual(["Onko tilaus käytössä?", "Onko uusi hinta oikein?", "Onko tilaus vielä käytössä?"]);
+    // the header's mark leaves a small question out
+    expect(markedCount([rise, { ...fresh, id: "t", small: true }], NEW_SITTING)).toBe(1);
     expect(figureOf(fresh).line.replace(/\s/g, " ")).toBe("238,80 € vuodessa, ensimmäinen veloitus 1.8.");
     expect(eyebrow({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })).toBe("Tilaus");
   });
