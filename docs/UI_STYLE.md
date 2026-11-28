@@ -165,7 +165,7 @@ A category change says the rule it made.
 ### The frame of a page
 
 - The header has the pages, Tarkistettavat and the user menu.
-- Tarkistettavat shows the count of open questions, leaving out the small ones: those with under 100 € a year at stake (a payee, payer, split or subscription only). The page numbers the same questions, and a line *Pienet kysymykset (n)* leads into the small ones, which come last.
+- Tarkistettavat shows the count of open questions, leaving out the small ones: those with under 100 € a year at stake (a payee, payer, split or subscription only). The page numbers the same questions, and a question skipped with *Ohita* or *En tiedä* stays in the count, and a line *Pienet kysymykset (n)* leads into the small ones, which come last.
 - The user menu has Asetukset, the other language (a button named in that language) and Kirjaudu ulos. The password is in Asetukset > Turvallisuus. A module's pages are tabs after the five, at every width. The button shows the name; on a phone it shows the initials (first letter of the first and last word), and its accessible name stays the whole name.
 - The app has five tabs: Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit (`docs/design/README.md`). On a phone the tab bar has the same five, with *Varat* for Varat ja velat. Tarkistettavat is a link at the right of the header, on a phone in the top row.
 - Every report is under Raportit. Asetukset is in the user menu, and the old `#/more` opens Yhteenveto.
