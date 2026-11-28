@@ -5,7 +5,7 @@
  * from that: a use never lets anybody see an account.
  */
 import { normalizeIban } from "@banking/core";
-import { accountBank, type Row, type StoredAccount, type StoredTransaction, str, TX_COLUMNS_LIGHT, toAccount, toTransaction } from "./rows.ts";
+import { accountBank, type Connection, type Row, type StoredAccount, type StoredTransaction, str, TX_COLUMNS_LIGHT, toAccount, toConnection, toTransaction } from "./rows.ts";
 import type { Db, SqlValue, Statement } from "./types.ts";
 
 export interface AccountShare {
@@ -127,6 +127,13 @@ export class HouseholdRepo {
       [userId, userId],
     );
     return rows.map((r) => ({ ...toAccount(r), ownerName: String(r.owner_name) }));
+  }
+
+  /** The consents of shared accounts, by id: the freshness of a shared account reads whether its consent still stands. */
+  async connectionsOf(ids: readonly string[]): Promise<Connection[]> {
+    if (!ids.length) return [];
+    const marks = ids.map(() => "?").join(",");
+    return (await this.db.all<Row>(`SELECT * FROM connections WHERE id IN (${marks})`, [...ids])).map(toConnection);
   }
 
   async transactionsOfAccounts(accountIds: readonly string[]): Promise<StoredTransaction[]> {
