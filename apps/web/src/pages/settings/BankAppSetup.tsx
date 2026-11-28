@@ -177,6 +177,7 @@ export function BankAppSetup({
       fileInput.current?.focus();
       return;
     }
+    pressed.current = true;
     void save(false);
   };
 
@@ -309,7 +310,7 @@ export function BankAppSetup({
                       </Button>
                     </>
                   ) : (
-                    <Button variant={calm ? undefined : "primary"} disabled={busy !== null} aria-busy={busy === "key" || undefined} onClick={() => void makeKey()}>
+                    <Button variant={calm ? undefined : "primary"} disabled={busy !== null} aria-busy={busy === "key" || undefined} onClick={() => { pressed.current = true; void makeKey(); }}>
                       {busy === "key" ? t("set.app.making") : t("set.app.make_key")}
                     </Button>
                   )}
