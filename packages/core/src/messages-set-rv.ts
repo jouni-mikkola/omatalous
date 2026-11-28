@@ -4,8 +4,8 @@
  * Same shape as the tables of `messages.ts`: the Finnish table gives the codes and the English one must have the same codes and holes.
  */
 export const FI_SET_RV = {
-  "set.rv.this_batch_of_questions_is": "Kävit tämän erän läpi",
-  "set.rv.the_rest_are_waiting": "Ohitit loput",
+  "set.rv.this_batch_of_questions_is": "Tältä kerralta riittää",
+  "set.rv.the_rest_are_waiting": "Loput odottavat",
   "set.rv.nothing_to_ask": "Ei kysyttävää",
   "set.rv.go_to_summary": "Yhteenvetoon",
   "set.rv.latest_transactions_name": "Viimeisimmät tapahtumat: {name}",
