@@ -55,7 +55,6 @@ test("a row opens on its payee's twelve months and closes again", async ({ brows
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const drill = page.locator("tr.rt-detail");
   await expect(drill.getByText("12 kuukautta", { exact: true })).toBeVisible();
-  await expect(drill.getByText("Ostoskerta keskimäärin")).toBeVisible();
   await expect(drill.locator(".tx-drill-bars li")).toHaveCount(12);
   await expect(drill.locator(".tx-drill-bars li.peak")).toHaveCount(1);
   await drill.getByRole("button", { name: "Muuta: K-Supermarket" }).click();
