@@ -398,7 +398,7 @@ describe("GET /api/merchants/siblings", () => {
     });
     const eero = await member("eero");
     await seedCsv(s, eero, { content: file(row("ZZQUX MARKET LAHTI", "05")), accountName: "Eeron tili" });
-    const all = (await list(admin)).map((i) => i.merchant);
+    const all = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { merchant: string }[]).map((t) => t.merchant);
     const find = (word: string) => all.find((m) => m.toLowerCase().includes(word))!;
     const [kamppi, itis, oulu, turku, amazon] = ["market kamppi", "market itis", "market oulu", "market turku", "amazon"].map(find) as [string, string, string, string, string];
     expect([kamppi, itis, oulu, turku, amazon].every(Boolean)).toBe(true);
