@@ -15,20 +15,18 @@ const lead = (Lead: (props: { ctx: ReportContext }) => unknown, data: Record<str
 
 describe("Menot kategorioittain: the tiles", () => {
   const categories = (more: Record<string, unknown>) => ({ categories: { totalCents: 250_000, debtPaidCents: 0, creditDrawnCents: 0, ...more } });
-  const link = "Päättyneiden kuukausien Menot ilman velkaa ja korttilaskuja: Tulot ja menot";
   const say = (more: Record<string, unknown>) => lead(spending.Lead!, categories(more));
-  const withLink = (text: string) => `${text} ${link}`;
 
   it("shows the spending, adding the debt paid and the credit drawn when there are any", () => {
-    expect(say({})).toBe(withLink("Kaikki menot 2 500 €"));
-    expect(say({ debtPaidCents: 80_000 })).toBe(withLink("Kaikki menot 2 500 € josta velanhoitoa 800 €"));
-    expect(say({ creditDrawnCents: 50_000 })).toBe(withLink("Kaikki menot 2 500 € Uutta luottoa 500 €"));
-    expect(say({ debtPaidCents: 80_000, creditDrawnCents: 50_000 })).toBe(withLink("Kaikki menot 2 500 € josta velanhoitoa 800 € Uutta luottoa 500 €"));
+    expect(say({})).toBe("Kaikki menot 2 500 €");
+    expect(say({ debtPaidCents: 80_000 })).toBe("Kaikki menot 2 500 € josta velanhoitoa 800 €");
+    expect(say({ creditDrawnCents: 50_000 })).toBe("Kaikki menot 2 500 € Uutta luottoa 500 €");
+    expect(say({ debtPaidCents: 80_000, creditDrawnCents: 50_000 })).toBe("Kaikki menot 2 500 € josta velanhoitoa 800 € Uutta luottoa 500 €");
   });
 
   it("puts the fees and the debt paid from savings in rows, and only when each is a hundredth of the spending or more", () => {
-    expect(say({ feesCents: 7_00 })).toBe(withLink("Kaikki menot 2 500 €"));
-    expect(say({ feesCents: 30_000 })).toBe(withLink("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 300 €"));
+    expect(say({ feesCents: 7_00 })).toBe("Kaikki menot 2 500 €");
+    expect(say({ feesCents: 30_000 })).toBe("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 300 €");
   });
 
   it("shows nothing when nothing was spent", () => {

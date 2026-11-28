@@ -151,7 +151,6 @@ export const FI_REPORTS_5 = {
   "rpt.fp_why_text_plain": "Tulot ja menot laskee {complete} päättyneen kuukauden luvut. Menot kategorioittain laskee koko {months} kuukauden jakson.",
   "rpt.tile_spend_debt": "josta velanhoitoa",
   "rpt.tile_spend_credit": "Uutta luottoa",
-  "rpt.tile_spend_link": "Päättyneiden kuukausien Menot ilman velkaa ja korttilaskuja: Tulot ja menot",
   "rpt.leaks": "Pankkikulut ja muistutusmaksut",
   "rpt.bl_aria": "Tilien ja korttien saldo päivittäin",
   "rpt.bl_readout": "Saldo päivältä",

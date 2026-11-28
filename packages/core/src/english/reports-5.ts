@@ -148,7 +148,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.fp_why_text_plain": "Income and spending counts the complete months ({complete} months). Spending by category counts the whole period ({months} months).",
   "rpt.tile_spend_debt": "of which debt service",
   "rpt.tile_spend_credit": "New credit",
-  "rpt.tile_spend_link": "Spending of the complete months without debt and card bills: Income and spending",
   "rpt.leaks": "Bank fees and late fees",
   "rpt.bl_aria": "Balance of accounts and cards by day",
   "rpt.bl_readout": "Balance by day",
