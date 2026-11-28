@@ -178,6 +178,8 @@ interface FetchItem extends Base {
   /** When the account was last fetched. */
   at: string;
   ageMs: number;
+  /** The bank itself asks the person to act at the bank. */
+  bankAsks: boolean;
 }
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
@@ -226,7 +228,7 @@ export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => ite
 
 /**
  * Where the sitting stands. An answered item is gone from the queue as soon as the page knows it, also before the queue
- * is read again; a skipped one waits for the next sitting. The count is of the items still open, skipped ones too.
+ * is read again; a skipped one (Ohita, or En tiedä where a question has it) waits for the next sitting. The count is of the items still open, skipped ones too, so it does not dip when a question is skipped.
  */
 export function sittingView(items: readonly ReviewItem[], sitting: Sitting): SittingView {
   const open = openItems(items, sitting);
@@ -432,7 +434,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
     case "fetch":
       // no sum: the account and its age, and when it was last fetched
-      return { text: "", line: [t("sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
+      return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
     case "row":
       return { text: money(item.cents), line: date(item.date) };
   }

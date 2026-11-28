@@ -44,7 +44,7 @@ export function StatementFile({ meta, onChange }: { meta: Meta; onChange: () => 
     if (file.size > MAX_FILE_BYTES) return setProblem("big");
     setReading(true);
     try {
-      // a PDF is not read (design D8): the bank gives the same statement as text
+      // a PDF is refused (ADR 0025, note of 28.11.2026): the bank gives the same statement as text
       if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) return setProblem("pdf");
       const text = decode(await file.arrayBuffer());
       const kind = kindOf(text);

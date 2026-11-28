@@ -9,7 +9,8 @@ import { FigureRow } from "../holdings/FigureRow.tsx";
 import { Holdings } from "../holdings/Holdings.tsx";
 import { Button } from "../../../components/ui/Button.tsx";
 import { navigate } from "../../../hooks.ts";
-import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
+import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, rowMoney, signedMoney } from "../../../format.ts";
+import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { partText } from "../../../part.ts";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import "../../../styles/statement.css";
@@ -65,7 +66,27 @@ export function BalancesTiles({ ctx }: SectionProps) {
     ...(lacking > 0 || h.debtCents === null
       ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown"), ...(owes ? { note: `${t("holdings.debts_known")} ${answerMoney(h.debtCents!)}` } : {}) }]
       : []),
-    ...(owes && lacking === 0 && h.netCents !== null && netLabel ? [{ label: netLabel, figure: answerMoney(h.netCents) }] : []),
+    ...(owes && lacking === 0 && h.netCents !== null && netLabel
+      ? [
+          {
+            label: netLabel,
+            figure: answerMoney(h.netCents),
+            panel: {
+              label: netLabel,
+              // to the cent, so the rows meet the net figure they make up
+              content: (
+                <KeyValue
+                  items={[
+                    [t("holdings.accounts_total"), rowMoney(h.accountsCents!)],
+                    [t("holdings.debts_total"), rowMoney(-h.debtCents!)],
+                    [netLabel, rowMoney(h.netCents), "total"],
+                  ]}
+                />
+              ),
+            },
+          },
+        ]
+      : []),
   ];
   return <Tiles items={items} />;
 }

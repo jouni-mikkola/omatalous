@@ -27,7 +27,7 @@ const status = async (admin: Admin, id: string) => ((await admin.call("GET", "/a
 
 describe("classify", () => {
   it("an UpstreamError that is no EnableBankingError is the bank not answering, not rate limited", () => {
-    expect(enableBanking.sync!.classify(new UpstreamError("Enable Banking fetch failed ECONNREFUSED", "x"))).toEqual({ kind: "upstream", message: WORDS, rateLimited: false });
+    expect(enableBanking.sync!.classify(new UpstreamError("Enable Banking fetch failed ECONNREFUSED", "x"))).toEqual({ kind: "upstream", message: WORDS, rateLimited: false, transient: true });
     expect(enableBanking.sync!.classify(new Error("other"))).toBeNull();
     expect(enableBanking.sync!.classify(new EnableBankingError(429, "", "/x"))).toMatchObject({ kind: "upstream", rateLimited: true });
   });
