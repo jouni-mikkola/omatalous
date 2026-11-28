@@ -45,8 +45,8 @@ export function Balances({ meta, scope, anchor, params }: { meta: Meta; scope: S
         <header className="q-head">
           <h2 className="q-title">{t("rpt.page_balances")}</h2>
         </header>
-        <DebtFree ctx={ctx} />
         <BalancesTiles ctx={ctx} />
+        <DebtFree ctx={ctx} />
         {visibleSections(ctx, "balances").map((s) => (
           <s.Component key={s.id} ctx={ctx} />
         ))}
