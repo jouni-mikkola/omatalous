@@ -125,6 +125,8 @@ export const FI_OVERVIEW = {
   "sync.late": "Pankkitiedot ovat vanhoja: tilin {name} tiedot haettiin viimeksi {stamp}.",
   "sync.action": "Tilin {name} tiedot ovat {age} vanhoja.",
   "sync.stale": "Pankkitiedot ovat vanhoja.",
+  "sync.age_under_hour": "alle tunnin",
+  "sync.age_hour": "tunnin",
   "sync.age_hours": "{count} tuntia",
   "sync.age_days": "{count} päivää",
   // Notices of the server

@@ -73,6 +73,8 @@ describe("the stamp and the one notice about old data", () => {
   });
 
   it("the age is in hours up to two days and then in days", () => {
+    expect(ageText(HOUR / 2)).toBe("alle tunnin");
+    expect(ageText(HOUR + 5)).toBe("tunnin");
     expect(ageText(14 * HOUR + 5)).toBe("14 tuntia");
     expect(ageText(47 * HOUR)).toBe("47 tuntia");
     expect(ageText(72 * HOUR)).toBe("3 päivää");

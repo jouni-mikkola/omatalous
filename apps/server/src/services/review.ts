@@ -12,7 +12,7 @@ import { visibleTo } from "./visible-accounts.ts";
 import { RequestReads } from "./request-reads.ts";
 import type { Services } from "./context.ts";
 import { memoOn } from "./context-memo.ts";
-import { viewerFreshness } from "./freshness.ts";
+import { connectionsOnce, viewerFreshness } from "./freshness.ts";
 import { industryMap } from "./enrich.ts";
 import { settledTrace } from "./money-trace.ts";
 import { reconcileOf } from "./reconcile.ts";
@@ -368,9 +368,8 @@ const cardBalances: Source = async (s, _userId, { ctx, balances }) => {
 };
 
 // every consent that is due, whether or not its bank can be started by id: the round of Asetukset renews those that can
-const consents: Source = async (s, userId, { ctx }) => {
-  const repo = s.finance(userId);
-  const [accounts, connections] = await Promise.all([repo.listAccounts(), repo.listConnections()]);
+const consents: Source = async (s, userId, { ctx, reads }) => {
+  const [{ own: accounts }, connections] = await Promise.all([visibleTo(s, userId, reads), connectionsOnce(s, userId, reads)]);
   const today = s.today();
   const views = connections.map((c) => connectionView(c, today, s.instance.current.timezone, accounts, connections));
   const from = addDays(today, -365);
@@ -384,8 +383,8 @@ const consents: Source = async (s, userId, { ctx }) => {
 };
 
 // old bank data that needs the person, from the same freshness `meta.freshness` tells, so the page and the header agree
-const fetches: Source = async (s, userId) => {
-  const freshness = await viewerFreshness(s, userId);
+const fetches: Source = async (s, userId, { reads }) => {
+  const freshness = await viewerFreshness(s, userId, reads);
   const person = freshness && needsPerson(freshness);
   return person ? [{ kind: "fetch", id: `fetch:${person.id}`, cents: 0, accountName: person.name, at: person.lastSyncedAt, ageMs: person.ageMs }] : [];
 };

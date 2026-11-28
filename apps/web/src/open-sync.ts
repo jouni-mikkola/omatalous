@@ -24,9 +24,11 @@ const stamp = (iso: string, now: Date): string => dateTime(iso, localDay(now.toI
 
 const HOUR_MS = 3600_000;
 
-/** "14 tuntia" up to two days, then whole days. Old data is at least many hours old, so the plural always fits. */
+/** "alle tunnin" and "tunnin" for the first hour (an account whose fetch was refused is old at any age), "14 tuntia" up to two days, then whole days. */
 export function ageText(ageMs: number): string {
   const hours = Math.floor(ageMs / HOUR_MS);
+  if (hours < 1) return t("sync.age_under_hour");
+  if (hours === 1) return t("sync.age_hour");
   return hours < 48 ? t("sync.age_hours", { count: hours }) : t("sync.age_days", { count: Math.floor(hours / 24) });
 }
 

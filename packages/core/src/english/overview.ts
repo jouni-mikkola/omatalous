@@ -122,6 +122,8 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "sync.late": "The bank figures are old: the data of {name} was last fetched {stamp}.",
   "sync.action": "The data of account {name} is {age} old.",
   "sync.stale": "The bank figures are old.",
+  "sync.age_under_hour": "under an hour",
+  "sync.age_hour": "1 hour",
   "sync.age_hours": "{count} hours",
   "sync.age_days": "{count} days",
   // Notices of the server

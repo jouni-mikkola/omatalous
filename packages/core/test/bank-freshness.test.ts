@@ -55,6 +55,8 @@ describe("bank freshness", () => {
     expect(f.accounts.map((a) => [a.id, a.covered])).toEqual([["ending", true], ["shared", false], ["plain", false]]);
     expect(needsPerson(f)?.id).toBe("shared");
     expect(needsPerson(bankFreshness([account("ending", 100, { daysLeft: 10 })], [6, 18], NOW)!)).toBeNull();
+    // a consent that was replaced and left the account behind asks nothing itself, so the fetch item stays
+    expect(needsPerson(bankFreshness([account("left", 100, { consentEnded: true, leftOut: true })], [6, 18], NOW)!)?.id).toBe("left");
   });
 
   it("includes a shared account, and has nothing to say without an account", () => {

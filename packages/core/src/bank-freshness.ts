@@ -37,6 +37,8 @@ export interface FreshnessAccount {
   shared: boolean;
   /** The consent no longer lets the app fetch (lapsed, broken, or removed and replaced by a newer consent that left the account behind). An account on a consent the user removed is not given. */
   consentEnded: boolean;
+  /** The consent was removed and a newer one left this account behind. It counts as ended, but no consent item asks for it. */
+  leftOut?: boolean;
   /** Days to the end of a consent still active, else null. */
   daysLeft: number | null;
   /** The last fetch's problem of the account: not linked needs the person, any other waits. */
@@ -47,7 +49,7 @@ export interface AccountFreshness {
   id: string;
   name: string;
   shared: boolean;
-  /** A consent notice or queue item of the viewer already speaks for the account: its consent ended or ends soon, and the viewer holds it. */
+  /** A consent banner or queue item of the viewer already speaks for the account: its consent lapsed, broke or ends soon, and the viewer holds it. An account a replaced consent left out is not covered: only its own fetch item asks for it. */
   covered: boolean;
   state: FreshnessState;
   lastSyncedAt: string;
@@ -80,7 +82,7 @@ export function bankFreshness(accounts: readonly FreshnessAccount[], syncHours: 
   const judged = accounts
     .map((a): AccountFreshness => {
       const ageMs = Math.max(0, nowMs - Date.parse(a.lastSyncedAt));
-      return { id: a.id, name: a.name, shared: a.shared, covered: !a.shared && (a.consentEnded || (a.daysLeft !== null && a.daysLeft <= WARN_DAYS)), state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
+      return { id: a.id, name: a.name, shared: a.shared, covered: !a.shared && ((a.consentEnded && !a.leftOut) || (a.daysLeft !== null && a.daysLeft <= WARN_DAYS)), state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
     })
     .filter((a) => Number.isFinite(a.ageMs))
     .sort((x, y) => y.ageMs - x.ageMs);
