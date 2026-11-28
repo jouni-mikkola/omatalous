@@ -6,6 +6,7 @@ import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { SlopeChart, type SlopeItem } from "../../../charts/SlopeChart.tsx";
 import { Table } from "../../../components/table/Table.tsx";
 import { Tiles } from "../../../components/Tiles.tsx";
+import { FigureRow } from "../holdings/FigureRow.tsx";
 import { Empty } from "../../../components/ui/Empty.tsx";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { language, money, monthTick, signedMoney } from "../../../format.ts";
@@ -85,6 +86,15 @@ function YearOverYear({ ctx }: SectionProps) {
             label: t("rpt.yoy_tile"),
             figure: signedMoney(r.ytdChangeCents),
             note: t("rpt.yoy_tile_before", { amount: money(r.previousYtdCents, false) }),
+            panel: {
+              label: t("rpt.yoy_tile"),
+              content: (
+                <dl className="st-rows">
+                  <FigureRow label={String(r.year)}>{money(r.ytdCents, false)}</FigureRow>
+                  <FigureRow label={String(r.year - 1)}>{money(-r.previousYtdCents, false)}</FigureRow>
+                </dl>
+              ),
+            },
           },
         ]}
       />

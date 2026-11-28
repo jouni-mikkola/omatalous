@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
 import { FigurePanel } from "../src/components/FigurePanel.tsx";
 import { cashflowSpendPanel, categorySpendPanel } from "../src/pages/reports/MenotPanels.tsx";
+import { BalancesTiles } from "../src/pages/reports/sections/Balances.tsx";
 import type { ReportContext } from "../src/pages/reports/types.ts";
 
 afterEach(cleanup);
@@ -93,5 +94,17 @@ describe("Menot panel of Tulot ja menot", () => {
     expect(text).toContain("Säästöistä maksettu");
     expect(text).toContain("200,00 €");
     expect(text).toContain("säästöistä maksetun");
+  });
+});
+
+describe("Net figure of Varat ja velat", () => {
+  it("opens the accounts and the debts that make up the net figure", () => {
+    const holdings = { accountsCents: 500_000, debtCents: 200_000, netCents: 300_000, typeCents: { savings: null }, accounts: [] };
+    const ctx = { data: { balances: { accounts: [{}], bufferMonths: null, holdings } }, meta: { accounts: [] } } as unknown as ReportContext;
+    render(createElement(BalancesTiles as never, { ctx }));
+    fireEvent.click(screen.getAllByRole("button").find((b) => flat(b.textContent).includes("3 000"))!);
+    const text = flat(screen.getByRole("dialog").textContent);
+    expect(text).toContain("5 000,00 €");
+    expect(text).toContain("2 000,00 €");
   });
 });

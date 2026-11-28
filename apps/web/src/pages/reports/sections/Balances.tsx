@@ -65,7 +65,23 @@ export function BalancesTiles({ ctx }: SectionProps) {
     ...(lacking > 0 || h.debtCents === null
       ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown"), ...(owes ? { note: `${t("holdings.debts_known")} ${answerMoney(h.debtCents!)}` } : {}) }]
       : []),
-    ...(owes && lacking === 0 && h.netCents !== null && netLabel ? [{ label: netLabel, figure: answerMoney(h.netCents) }] : []),
+    ...(owes && lacking === 0 && h.netCents !== null && netLabel
+      ? [
+          {
+            label: netLabel,
+            figure: answerMoney(h.netCents),
+            panel: {
+              label: netLabel,
+              content: (
+                <dl className="st-rows">
+                  <FigureRow label={t("holdings.accounts_total")}>{money(h.accountsCents!, false)}</FigureRow>
+                  <FigureRow label={t("holdings.debts_total")}>{money(-h.debtCents!, false)}</FigureRow>
+                </dl>
+              ),
+            },
+          },
+        ]
+      : []),
   ];
   return <Tiles items={items} />;
 }
