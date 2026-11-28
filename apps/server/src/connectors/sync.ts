@@ -49,12 +49,13 @@ const USER_STARTED = new Set(["manual", "connect", "open"]);
  * unattended fetches at 4 a day per account, so schedule 1–4 runs a day;
  * an unattended run leaves out an account that has had its share (bank-limit.ts).
  */
-export function syncUser(s: Services, userId: string, trigger: string, userHeaders?: UserHeaders): Promise<SyncSummary> {
+export function syncUser(s: Services, userId: string, trigger: string, userHeaders?: UserHeaders, only?: ReadonlySet<string>): Promise<SyncSummary> {
   // a stop signal waits for a fetch in progress (entry/shutdown.ts)
-  return track(fetchForUser(s, userId, trigger, userHeaders));
+  return track(fetchForUser(s, userId, trigger, userHeaders, only));
 }
 
-async function fetchForUser(s: Services, userId: string, trigger: string, userHeaders?: UserHeaders): Promise<SyncSummary> {
+/** `only` names (by account key) the accounts to fetch, and makes the count of the day strict: the fetch of a retry. */
+async function fetchForUser(s: Services, userId: string, trigger: string, userHeaders?: UserHeaders, only?: ReadonlySet<string>): Promise<SyncSummary> {
   const lockKey = `sync_lock:${userId}`;
   const repo = s.finance(userId);
   const lock = await takeSyncLock(s.settings, lockKey);
@@ -77,7 +78,7 @@ async function fetchForUser(s: Services, userId: string, trigger: string, userHe
     const active = (await repo.listConnections()).filter((c) => c.status === "active");
     for (const connector of CONNECTORS) {
       const connections = active.filter((c) => c.provider === connector.id);
-      if (connector.sync && connections.length) await pullConnector(s, repo, connector, connections, summary, tally, trigger, userHeaders);
+      if (connector.sync && connections.length) await pullConnector(s, repo, connector, connections, summary, tally, trigger, userHeaders, only);
     }
     if (tally.rateLimited) await markRateLimited(s, userId);
     if (tally.problemsChanged || tally.refusedChanged) {
@@ -144,14 +145,14 @@ function setProblem(tally: Tally, accountId: string, problem: FetchProblem | nul
  * Every account of the connector's active connections, one after another. A failing account does not stop the
  * others; only a consent that ended stops the rest of its own accounts.
  */
-async function pullConnector(s: Services, repo: FinanceRepo, connector: Connector, connections: Connection[], summary: SyncSummary, tally: Tally, trigger: string, userHeaders?: UserHeaders): Promise<void> {
+async function pullConnector(s: Services, repo: FinanceRepo, connector: Connector, connections: Connection[], summary: SyncSummary, tally: Tally, trigger: string, userHeaders?: UserHeaders, only?: ReadonlySet<string>): Promise<void> {
   const sync = connector.sync!;
   const today = s.today();
   const { timezone } = s.instance.current;
   await keepRecord("fetch notes", () => s.household.pruneFetchNotes(new Date(s.now().getTime() - FETCH_NOTES_KEEP_DAYS * 86_400_000).toISOString()));
   const puller = await sync.open({ s, repo, userHeaders });
-  const accounts = await repo.listAccounts();
-  const { notedFor, attendedIds, atLimit } = await noteAccounts(s, puller, accounts, trigger, userHeaders);
+  const accounts = (await repo.listAccounts()).filter((a) => !only || only.has(accountKey(a)));
+  const { notedFor, attendedIds, atLimit } = await noteAccounts(s, puller, accounts, trigger, userHeaders, only !== undefined);
   const pull: Pull = { s, repo, connector, puller, summary, tally, trigger, today, timezone, notedFor, attendedIds };
 
   for (const conn of connections) {
@@ -169,6 +170,7 @@ async function pullConnector(s: Services, repo: FinanceRepo, connector: Connecto
     const attemptsBefore = tally.attempts;
     const failuresBefore = tally.failures;
     const own = accounts.filter((a) => a.connectionId === conn.id && a.externalId);
+    if (only && !own.length) continue; // none of its accounts is in this run: nothing of it is fetched or stamped
     for (const account of own) {
       if (atLimit.has(accountKey(account))) {
         skipped++;
@@ -194,7 +196,7 @@ async function pullConnector(s: Services, repo: FinanceRepo, connector: Connecto
  * other accounts go on. A fetch the user started that could not give the headers of an account's bank looks unattended
  * to it: noted as such and counted.
  */
-async function noteAccounts(s: Services, puller: Puller, accounts: readonly StoredAccount[], trigger: string, userHeaders?: UserHeaders): Promise<{ notedFor: Map<string, string>; attendedIds: Set<string>; atLimit: Set<string> }> {
+async function noteAccounts(s: Services, puller: Puller, accounts: readonly StoredAccount[], trigger: string, userHeaders: UserHeaders | undefined, strict: boolean): Promise<{ notedFor: Map<string, string>; attendedIds: Set<string>; atLimit: Set<string> }> {
   const notedFor = new Map<string, string>();
   const attendedIds = new Set<string>();
   const byTrigger = new Map<string, string[]>();
@@ -206,7 +208,7 @@ async function noteAccounts(s: Services, puller: Puller, accounts: readonly Stor
     byTrigger.set(noted, [...(byTrigger.get(noted) ?? []), accountKey(a)]);
   }
   const atLimit = new Set<string>();
-  for (const [noted, keys] of byTrigger) for (const key of await accountsAtLimit(s, keys, noted)) atLimit.add(key);
+  for (const [noted, keys] of byTrigger) for (const key of await accountsAtLimit(s, keys, noted, strict)) atLimit.add(key);
   return { notedFor, attendedIds, atLimit };
 }
 
@@ -342,14 +344,15 @@ async function readDetails(repo: FinanceRepo, puller: Puller, account: StoredAcc
   }
 }
 
-/** Scheduler entry point: every user with an active consent, one after another. */
-export async function syncEveryone(s: Services, trigger: string): Promise<Record<string, SyncSummary>> {
+/** Scheduler entry point: every user with an active consent, or only the accounts named in `only` (account keys per user), one after another. */
+export async function syncEveryone(s: Services, trigger: string, only?: ReadonlyMap<string, ReadonlySet<string>>): Promise<Record<string, SyncSummary>> {
   await s.instance.load();
   const results: Record<string, SyncSummary> = {};
   for (const userId of await s.users.usersWithActiveConnections()) {
+    if (only && !only.has(userId)) continue;
     // one member's fault (a database error before the fetch even starts) does not stop the others
     try {
-      results[userId] = await syncUser(s, userId, trigger);
+      results[userId] = await syncUser(s, userId, trigger, undefined, only?.get(userId));
     } catch (err) {
       logFault(`sync ${userId.slice(0, 8)}:`, err);
       results[userId] = { status: "failed", fetched: 0, inserted: 0, messages: ["Haku epäonnistui. Pyydä ylläpitäjää katsomaan palvelimen lokia."] };
