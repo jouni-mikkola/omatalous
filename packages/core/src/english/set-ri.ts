@@ -56,6 +56,7 @@ export const EN_SET_RI: Record<keyof typeof FI_SET_RI, string> = {
   "set.ri.what_is_this_income": "What is this income?",
   "set.ri.what_are_these_payments": "What are these payments?",
   "set.ri.whose_money_was_this": "Whose money was this?",
+  "set.ri.is_the_price_right": "Is the new price right?",
   "set.ri.is_the_subscription_still_in": "Is the subscription still in use?",
   "set.ri.is_the_subscription_in_use": "Is the subscription in use?",
   "set.ri.do_you_have_a_home": "Do you have a home loan?",

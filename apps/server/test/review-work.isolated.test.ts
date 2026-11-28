@@ -45,7 +45,7 @@ type T = Awaited<ReturnType<typeof household>>;
 const frontPage = async (t: T) => {
   const [count, queue, dashboard] = await Promise.all([t.admin.call("GET", "/api/review/count"), t.admin.call("GET", "/api/review"), t.admin.call("GET", "/api/dashboard?scope=own")]);
   for (const r of [count, queue, dashboard]) expect(r.status).toBe(200);
-  return { count: count.body.count as number, items: queue.body.items as { id: string; kind: string; debts?: { id: string; source: string; key: string | null }[] }[] };
+  return { count: count.body.count as number, items: queue.body.items as { id: string; kind: string; small?: true; debts?: { id: string; source: string; key: string | null }[] }[] };
 };
 
 beforeEach(() => {
@@ -58,7 +58,7 @@ describe("the work behind the review queue", () => {
     const t = await household();
     const first = await frontPage(t);
     expect(first.items.map((i) => i.kind)).toContain("loan_terms_list");
-    expect(first.count).toBe(first.items.length);
+    expect(first.count).toBe(first.items.filter((i) => !i.small).length);
     expect(calls).toEqual({ loanProposals: 1, buildQuestions: 1 });
     // the next page asks for the count again: nothing is worked out again, and the answer is the same
     expect((await t.admin.call("GET", "/api/review/count")).body.count).toBe(first.count);
@@ -72,7 +72,7 @@ describe("the work behind the review queue", () => {
     expect((await t.admin.call("PUT", "/api/marks", notLoanMark({ key: loan.key! }))).status).toBe(200);
     const answered = await frontPage(t);
     expect(answered.items.flatMap((i) => i.debts ?? []).map((d) => d.id)).not.toContain(loan.id);
-    expect(answered.count).toBe(answered.items.length);
+    expect(answered.count).toBe(answered.items.filter((i) => !i.small).length);
     expect(calls).toEqual({ loanProposals: 2, buildQuestions: 2 });
 
     const nextDay = vi.spyOn(t.s, "today").mockReturnValue("2026-10-10");
@@ -88,7 +88,7 @@ describe("the work behind the review queue", () => {
     await ingestTransactions(repo, "chk", [raw("2026-10-08", -61.2, "TOINEN KAUPPA XYZ", "KORTTIOSTO")], "csv");
     await reprocess(repo, t.s.settings);
     const after = await frontPage(t);
-    expect(after.count).toBe(after.items.length);
+    expect(after.count).toBe(after.items.filter((i) => !i.small).length);
     expect(after.items.map((i) => i.id)).toContain(NEW_PAYEE);
     expect(answered.items.map((i) => i.id)).not.toContain(NEW_PAYEE);
     expect(calls.loanProposals).toBe(before + 1);

@@ -38,7 +38,7 @@ const debtOf = (over: Partial<LoanTermsDebt>): LoanTermsDebt => ({
   savedCards: [],
   ...over,
 });
-// the server sends a question a debt; the rows of these tests may hold several, as the page still draws a list
+// the server sends the debts asked one by one as one list; the rows of these tests may hold several, as the page draws a list
 const fromRowsOf = (debts: LoanTermsDebt[]) => debts.filter((d) => d.source === "proposal" || d.source === "ended" || d.source === "card_bill" || (d.source === "card_gap" && d.accountId === null)).length;
 const listOf = (debts: LoanTermsDebt[], debtsCents: number | null = null, noBalance = 0) => ({ kind: "loan_terms_list", id: `loan-terms:${debts[0]?.id ?? "none"}`, cents: 0, debts, debtsCents, noBalance, fromRows: fromRowsOf(debts) }) as unknown as ReviewItem;
 const show = (items: ReviewItem[], meta = metaOf(), reload = () => {}) => render(createElement(Review, { meta, queue: { data: { items }, error: null, reload } }));
@@ -57,7 +57,7 @@ describe("Täydennä lainat", () => {
       debtOf({ id: "loan-8", source: "loan", name: "Autolaina", loanId: "loan-8", kind: "car", owedCents: 1_200_000, gaps: ["payment"] }),
     ];
     show([listOf(debts, null, 1)]);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kerro, paljonko lainaa on jäljellä");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Täydennä lainat");
     const names = [...document.querySelectorAll(".review-debt-name")].map((h) => plain(h.textContent));
     // a loan the rows show reads payee, the kind guessed and the monthly payment
     expect(names).toEqual([plain("Esimerkkipankki · Asuntolaina · 861,41 €/kk"), plain("Autolaina · Jäljellä 12 000,00 €")]);

@@ -52,7 +52,7 @@ describe("the question of a card that is not connected", () => {
     const rows = (await t.admin.call("GET", "/api/dashboard")).body.holdings.unsavedLoans.rows as { debtId: string; card: boolean }[];
     expect(rows).toEqual([expect.objectContaining({ debtId: card!.id, card: true })]);
     const items = (await t.admin.call("GET", "/api/review")).body.items as Item[];
-    expect(items.map((i) => i.id)).toContain(`loan-terms:${card!.id}`);
+    expect(items.map((i) => i.id)).toContain("loan-terms:all");
   });
 
   it("goes with a card saved as a loan linked to its bills, and with Ei ole velan maksu", async () => {

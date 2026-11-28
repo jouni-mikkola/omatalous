@@ -54,10 +54,12 @@ describe("the review count and the queue read once", () => {
   it("the count is the length of the queue in every state, and the queue is the same on a second read", async () => {
     const t = await household();
     const items = async (id: string) => (await reviewQueue(t.s, t.userOf(id))).items;
+    // the count leaves the small questions out
+    const marked = (list: { small?: true }[]) => list.filter((i) => !i.small).length;
     const first = await items(t.adminId);
     expect(first.map((i) => i.kind)).toContain("loan_terms_list");
     const debts = (items: typeof first) => items.flatMap((i) => (i.kind === "loan_terms_list" ? i.debts : []));
-    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(first.length);
+    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(marked(first));
     expect(await items(t.adminId)).toEqual(first);
     // the loan questions are the proposals of the loans route, which reads its own view and its own inputs
     const proposals = (await t.admin.call("GET", "/api/loans/proposals")).body.proposals as { key: string }[];
@@ -68,7 +70,7 @@ describe("the review count and the queue read once", () => {
     expect((await t.admin.call("PUT", "/api/marks", notLoanMark({ key: loan.key! }))).status).toBe(200);
     const answered = await items(t.adminId);
     expect(debts(answered).map((d) => d.id)).not.toContain(loan.id);
-    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(answered.length);
+    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(marked(answered));
 
     // a new payee is asked about
     const repo = t.s.finance(t.adminId);
@@ -77,11 +79,11 @@ describe("the review count and the queue read once", () => {
     const grown = await items(t.adminId);
     expect(grown.map((i) => i.id)).toContain("payee_out:Toinen Kauppa Xyz");
     expect(answered.map((i) => i.id)).not.toContain("payee_out:Toinen Kauppa Xyz");
-    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(grown.length);
+    expect((await reviewCount(t.s, t.userOf(t.adminId))).count).toBe(marked(grown));
 
     // the other member is asked about their own rows only, and the count says the same
     const maija = await items(t.maijaId);
-    expect((await reviewCount(t.s, t.userOf(t.maijaId))).count).toBe(maija.length);
+    expect((await reviewCount(t.s, t.userOf(t.maijaId))).count).toBe(marked(maija));
     expect(maija.map((i) => i.id)).not.toContain(loan.id);
   });
 

@@ -104,7 +104,8 @@ describe("the choices", () => {
     const fresh: ReviewItem = { ...base, cents: 23_880, monthlyCents: 1990, reason: "new", since: "2026-08-01" };
     expect(eyebrow(fresh)).toBe("Uusi toistuva veloitus");
     // a charge that began two months ago is asked whether it is in use; "vielä" stays for one that has run longer
-    expect([questionOf(fresh), questionOf(rise)]).toEqual(["Onko tilaus käytössä?", "Onko tilaus vielä käytössä?"]);
+    // a price rise asks of the price, not of the subscription
+    expect([questionOf(fresh), questionOf(rise), questionOf({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })]).toEqual(["Onko tilaus käytössä?", "Onko uusi hinta oikein?", "Onko tilaus vielä käytössä?"]);
     expect(figureOf(fresh).line.replace(/\s/g, " ")).toBe("238,80 € vuodessa, ensimmäinen veloitus 1.8.");
     expect(eyebrow({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })).toBe("Tilaus");
   });
@@ -171,7 +172,7 @@ describe("the debts that lack a balance, a rate or a payment", () => {
   const debt = (source: string, gaps: string[] = []) => ({ id: `${source}:a`, source, name: "Esimerkkirahoitus", gaps });
   const listOf = (...debts: ReturnType<typeof debt>[]) => ({ kind: "loan_terms_list", id: `loan-terms:${debts[0]?.id ?? "none"}`, cents: 1_200_000, debts, debtsCents: null, noBalance: 1, fromRows: 1 }) as unknown as ReviewItem;
   const list = listOf();
-  it("are one item a debt, with the loans' eyebrow and name", () => {
+  it("are an item with the loans' eyebrow, named by the debt when it is alone", () => {
     expect([eyebrow(list), nameOf(list)]).toEqual(["Velat", "Lainat ja kortit"]);
     expect(personOf(list)).toBe(false);
     expect(nameOf(listOf(debt("loan")))).toBe("Esimerkkirahoitus");
@@ -189,6 +190,10 @@ describe("the debts that lack a balance, a rate or a payment", () => {
   });
   it("keep the old heading when the item holds no debt", () => {
     expect(questionOf(list)).toBe("Täydennä lainat");
+  });
+  it("are one list of several debts, named the loans and cards and asking to complete them", () => {
+    const several = listOf(debt("loan", ["payment"]), debt("card", ["rate"]));
+    expect([nameOf(several), questionOf(several)]).toEqual(["Lainat ja kortit", "Täydennä lainat"]);
   });
   it("show no figure of their own: the list shows the totals the server counts after each save", () => {
     expect(figureOf(list)).toMatchObject({ text: "", line: "" });
@@ -265,6 +270,11 @@ describe("a link to one item", () => {
     expect(linkedFirst(items, "loan-terms").map((i) => i.id)).toEqual(["loan-terms:a", payee(0).id, "loan-terms:b"]);
     expect(linkedFirst(items, "loan-terms:b").map((i) => i.id)).toEqual(["loan-terms:b", payee(0).id, "loan-terms:a"]);
   });
+  it("opens the one list of several debts for the id of any debt in it", () => {
+    const all = { kind: "loan_terms_list", id: "loan-terms:all", cents: 0, debts: [{ id: "x" }, { id: "y" }], debtsCents: null, noBalance: 2, fromRows: 0 } as unknown as ReviewItem;
+    expect(linkedFirst([payee(0), all], "loan-terms:y").map((i) => i.id)).toEqual(["loan-terms:all", payee(0).id]);
+  });
+
 });
 
 describe("a failed fetch", () => {

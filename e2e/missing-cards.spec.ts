@@ -71,12 +71,8 @@ test("390 px: the missing card is the question of one debt with its sum and four
   const heading = card.getByRole("heading", { level: 2 });
   await expect(heading).toContainText("Kysymys 1 /");
   const row = card.locator("li.review-debt", { has: page.locator(".review-debt-name", { hasText: CARD_NAME }) });
-  // the link opens the first debt's question; each debt is asked on its own, so the card's comes after the ones that are passed
-  for (let n = 2; n <= 12 && (await row.count()) === 0; n++) {
-    await card.getByRole("button", { name: "Ohita" }).click();
-    await expect(heading).toContainText(`Kysymys ${n} /`);
-  }
-  await expect(heading).toContainText("Kerro kortin velka");
+  // the debts asked one by one are one list, so the card's row is there at once
+  await expect(row).toBeVisible();
   await expect(row.locator(".review-debt-name")).toContainText("456,78");
   const connect = row.getByRole("link", { name: /^Yhdistä/ });
   await expect(connect).toBeVisible();
