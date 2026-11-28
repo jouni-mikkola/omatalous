@@ -17,7 +17,7 @@ describe("a first fetch that fails", () => {
     expect(firstFetchFailed([conn("a")], [], ended("ok"))).toBe(false);
     expect(firstFetchFailed([conn("a")], [], { status: "failed", finishedAt: null })).toBe(false);
     expect(firstFetchFailed([conn("a")], [acc("a")], ended("failed"))).toBe(false);
-    expect(firstFetchFailed([conn("a", "Nordea", "expired")], [], ended("failed"))).toBe(false);
+    expect(firstFetchFailed([conn("a", "Nordea", "lapsed")], [], ended("failed"))).toBe(false);
     expect(firstFetchFailed([conn("a")], [], null)).toBe(false);
   });
 
