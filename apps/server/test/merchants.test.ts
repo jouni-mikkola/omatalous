@@ -393,7 +393,7 @@ describe("GET /api/merchants/siblings", () => {
     const { admin, member, s } = await setupApp();
     const row = (name: string, day: string) => `2026/09/${day};-10,00;${CHECKING};;;${name};;EUR`;
     await seedCsv(s, admin, {
-      content: file(row("ZZQUX BAKERY ONE", "01"), row("ZZQUX BAKERY TWO", "02"), row("ZZQUX BAKERY THREE", "03"), row("ZZQUX BAKERY FOUR", "04"), row("AMAZON PRIME", "05"), row("AMAZON MKTPLACE ZZ", "06")),
+      content: file(row("ZZQUX BAKERY ONE", "01"), row("ZZQUX BAKERY TWO", "02"), row("ZZQUX BAKERY THREE", "03"), row("ZZQUX BAKERY FOUR", "04"), row("AMAZON PRIME", "05"), row("AMAZON MKTPLACE ZZ", "06"), `2026/09/07;-50,00;${CHECKING};FI49 5000 9420 0287 31;MAIJA NIEMINEN;;;EUR`, `2026/09/08;-50,00;${CHECKING};FI21 1234 5600 0007 85;MAIJA VIRTANEN;;;EUR`),
       accountName: "Käyttötili",
     });
     const eero = await member("eero");

@@ -2,7 +2,7 @@
  * Category rules and the categories set by hand. Each write here also decides how much to reprocess: a merchant's own
  * rule redoes that merchant's rows, anything broader redoes everything (both bump the user's data version).
  */
-import { type CategoryRule, compileRules, fold, isKnownCategory, isLookupName, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
+import { type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
 import type { FinanceRepo, MerchantRule } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
@@ -211,17 +211,20 @@ export interface SiblingMerchant {
 
 /**
  * Other merchants of the user that share the corrected merchant's first word ("K-Market Itis" for "K-Market Kamppi"),
- * to offer the same category to. Own rows only. Left out: a merchant of the mixed list, a name shaped like a person's
- * (a person's name never joins a business, nor does a business join a person's), a merchant with a row set by hand,
- * one with a rule already, one already in the category, and the placeholder for unnamed rows. The count is limited
- * by the room left under the cap of rules.
+ * to offer the same category to. Own rows only. Nothing is offered for a merchant of the mixed list or one that was paid
+ * to a payee account or as a payment to a person, and such a namesake is left out too: a person's name never joins a
+ * business, nor does a business join a person's. Also left out: a merchant with a row set by hand, one with a rule
+ * already, one already in the category, and the placeholder for unnamed rows. The count is limited by the room left
+ * under the cap of rules.
  */
 export async function siblingMerchants(s: Services, userId: string, merchant: string, category: string): Promise<SiblingMerchant[]> {
-  if (!isKnownCategory(category) || isUnknownMerchant(merchant) || !isLookupName(merchant)) return [];
+  if (!isKnownCategory(category) || isUnknownMerchant(merchant)) return [];
   const word = merchant.trim().split(/\s+/)[0]!;
   if (word.replace(/[^\p{L}]/gu, "").length < 3 || MIXED_MERCHANT_WORDS.has(fold(word))) return [];
   const repo = s.finance(userId);
   const room = MAX_RULES - (await repo.ruleCount()) - 1;
-  const found = (await repo.merchantsStartingWith(word, category)).filter((m) => m.merchant !== merchant && fold(m.merchant.split(/\s+/)[0]!) === fold(word) && !isUnknownMerchant(m.merchant) && isLookupName(m.merchant) && !m.handSet && !m.hasRule && !m.inCategory);
+  const named = (await repo.merchantsStartingWith(word, category)).filter((m) => fold(m.merchant.split(/\s+/)[0]!) === fold(word));
+  if (named.find((m) => m.merchant === merchant)?.paysPerson !== false) return [];
+  const found = named.filter((m) => m.merchant !== merchant && !isUnknownMerchant(m.merchant) && !m.paysPerson && !m.handSet && !m.hasRule && !m.inCategory);
   return found.slice(0, Math.max(0, Math.min(MAX_SIBLINGS, room))).map(({ merchant: name, count, outCents }) => ({ merchant: name, count, outCents }));
 }
