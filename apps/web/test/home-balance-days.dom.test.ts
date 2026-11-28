@@ -145,4 +145,23 @@ describe("BalanceDays", () => {
       ["14.12.", "Palkka, arvio", "2 000,00 €", "2 250,00 €"],
     ]);
   });
+
+  it("offers the trial under the picture: the bill and the daily spending as levers, Palauta only while a trial is drawn, and the table of the real walk gone with it", () => {
+    const onChoice = vi.fn();
+    const levers = { bill: { step: 0, payee: "Vuokra", cents: 60_000 }, usualEuros: 60 };
+    const tryOut = { levers, choice: { moved: false, dailyEuros: null }, onChoice, trial: null, said: "" };
+    const c = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut })).container;
+    expect(flat(c.querySelector(".home-trial-move")?.textContent)).toBe("Siirrä lasku Vuokra, 600 €, palkkapäivän jälkeen");
+    expect(flat(c.querySelector(".home-trial-daily .home-trial-value")?.textContent)).toBe("60 € päivässä");
+    expect(c.querySelector(".home-trial .btn")).toBeNull();
+    fireEvent.click(c.querySelector('.home-trial-move input[type="checkbox"]')!);
+    expect(onChoice).toHaveBeenCalledWith({ moved: true, dailyEuros: null });
+    cleanup();
+    const moved = { ...walk, line: walk.line.filter((p) => p.date !== "2026-12-13" || p.cents !== 30_000), steps: [walk.steps[1]!] };
+    const trial = { ...moved, leftOnPaydayCents: 225_000, ends: null };
+    const on = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: { ...tryOut, choice: { moved: true, dailyEuros: null }, trial } })).container;
+    expect(flat(on.querySelector(".home-trial .btn")?.textContent)).toBe("Palauta");
+    expect(on.querySelector(".chart-fold")).toBeNull();
+    expect(on.querySelectorAll(".bs-bill")).toHaveLength(0);
+  });
 });

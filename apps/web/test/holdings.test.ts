@@ -15,12 +15,12 @@ const account = (id: string, name: string, balanceCents: number | null, mask: st
   id, name, type: "checking", bank: null, ownerName: null, balanceCents, balanceAt: balanceCents === null ? null : "2026-10-12", foreign: null, mask,
 });
 const card = (over: Partial<Answer["cards"][number]> = {}): Answer["cards"][number] => ({
-  id: "k1", name: "Esimerkkikortti", bank: null, ownerName: null, mask: null, limitCents: 300_000, usedCents: 0, freeCents: 300_000, overCents: 0, balanceAt: "2026-10-12", costClass: null, costRank: null, ...over,
+  id: "k1", name: "Esimerkkikortti", bank: null, ownerName: null, mask: null, limitCents: 300_000, usedCents: 0, freeCents: 300_000, overCents: 0, balanceAt: "2026-10-12", costClass: null, ...over,
 });
 const loan = (over: Partial<Answer["loans"][number]> = {}): Answer["loans"][number] => ({
-  id: "l1", name: "Kodin laina", lender: "Esimerkkirahoitus Oy", kind: "mortgage", ownerName: null, leftCents: 12_000_000, monthlyPaymentCents: 100_000, endDate: "2041-03-15", source: "typed", maybeTwice: false, paidOff: false, costClass: null, costRank: null, ...over,
+  id: "l1", name: "Kodin laina", lender: "Esimerkkirahoitus Oy", kind: "mortgage", ownerName: null, leftCents: 12_000_000, monthlyPaymentCents: 100_000, endDate: "2041-03-15", source: "typed", maybeTwice: false, paidOff: false, costClass: null, ...over,
 });
-const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, loansEndDate: null, debtCents: 0, ...over });
+const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, debtCents: 0, ...over });
 const html = (h: Answer) => renderToStaticMarkup(createElement(Holdings, { holdings: h, meta }));
 // the euro sign and the spaces of a figure come from Intl: compare the digits
 const text = (markup: string) => markup.replace(/<\/span><span class="fig-(?:dec|unit)">/g, "").replace(/<[^>]+>/g, " ").replace(/[\s ]+/g, " ");
@@ -178,10 +178,10 @@ describe("Holdings", () => {
 
     it("tells only a dear loan's class, in a word among the lines under its name, in the order the answer gives, and says nothing of a cheaper class or an unknown cost", () => {
       const rows = [
-        loan({ id: "l1", name: "Ensimmäinen", costClass: "very_dear", costRank: 1 }),
-        loan({ id: "l2", name: "Toinen", lender: null, costClass: "dear", costRank: 2 }),
-        loan({ id: "l3", name: "Kolmas", lender: null, costClass: "cheap", costRank: 3 }),
-        loan({ id: "l4", name: "Neljäs", lender: null, costClass: "free", costRank: 4 }),
+        loan({ id: "l1", name: "Ensimmäinen", costClass: "very_dear" }),
+        loan({ id: "l2", name: "Toinen", lender: null, costClass: "dear" }),
+        loan({ id: "l3", name: "Kolmas", lender: null, costClass: "cheap" }),
+        loan({ id: "l4", name: "Neljäs", lender: null, costClass: "free" }),
         loan({ id: "l5", name: "Viides", lender: null }),
       ];
       const markup = html(answer({ loans: rows, loansCents: 60_000_000, debtCents: 60_000_000 }));
@@ -201,7 +201,7 @@ describe("Holdings", () => {
     });
 
     it("has no total row and no last payment under the loans", () => {
-      const out = text(html(answer({ loans: [loan(), loan({ id: "l2", leftCents: null })], loansCents: 12_000_000, loansEndDate: "2041-03-15", debtCents: 12_000_000 })));
+      const out = text(html(answer({ loans: [loan(), loan({ id: "l2", leftCents: null })], loansCents: 12_000_000, debtCents: 12_000_000 })));
       expect(out).toContain("Lainaa jäljellä – Kuukausierä 1 000,00 €");
       expect(out).not.toContain("yhteensä");
       expect(out).not.toContain("Viimeinen maksu");

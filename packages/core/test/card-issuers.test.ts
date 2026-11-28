@@ -119,11 +119,11 @@ describe("the card bills that count as spending, by issuer", () => {
 
   it("groups the bills by issuer, with sum, count, last payment and the reason; a bill up to a billing month after the card's first row is the bank's history too", () => {
     expect(missingCardPurchases(ctx, range)).toEqual([
-      { issuer: "Bank Norwegian", label: "Bank Norwegian", cents: 68000, count: 5, lastDate: "2026-09-15", reason: "before_history", since: "2026-09-01" },
-      { issuer: "Morrow Bank", label: "Morrow Bank", cents: 60000, count: 3, lastDate: "2026-09-05", reason: "not_connected", since: null },
-      { issuer: "SEB Kort", label: "SEB Kort", cents: 40000, count: 2, lastDate: "2026-08-12", reason: "not_connected", since: null },
-      { issuer: "Resurs Bank", label: "Resurs Bank", cents: 9000, count: 1, lastDate: "2026-07-02", reason: "not_connected", since: null },
-      { issuer: "Entercard", label: "Entercard", cents: 6000, count: 1, lastDate: "2026-07-15", reason: "not_connected", since: null },
+      { issuer: "Bank Norwegian", label: "Bank Norwegian", cents: 68000, count: 5, lastDate: "2026-09-15", reason: "before_history" },
+      { issuer: "Morrow Bank", label: "Morrow Bank", cents: 60000, count: 3, lastDate: "2026-09-05", reason: "not_connected" },
+      { issuer: "SEB Kort", label: "SEB Kort", cents: 40000, count: 2, lastDate: "2026-08-12", reason: "not_connected" },
+      { issuer: "Resurs Bank", label: "Resurs Bank", cents: 9000, count: 1, lastDate: "2026-07-02", reason: "not_connected" },
+      { issuer: "Entercard", label: "Entercard", cents: 6000, count: 1, lastDate: "2026-07-15", reason: "not_connected" },
     ]);
   });
 
@@ -141,7 +141,7 @@ describe("the card bills that count as spending, by issuer", () => {
 
   it("a card of another issuer does not connect the bills of this one, and no bills leave no signal", () => {
     const other = createContext(rows, [checking, cardOf("card-nb", "OP")], today);
-    expect(missingCardPurchases(other, range).filter((m) => m.issuer === "Bank Norwegian")).toMatchObject([{ reason: "not_connected", since: null, cents: 68000 }]);
+    expect(missingCardPurchases(other, range).filter((m) => m.issuer === "Bank Norwegian")).toMatchObject([{ reason: "not_connected", cents: 68000 }]);
     expect(dataQualityReport(createContext([], [checking], today), range).signals.some((s) => s.id === "card_bills")).toBe(false);
   });
 

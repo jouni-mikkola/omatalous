@@ -11,12 +11,12 @@ import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { fixedShareOn } from "../src/analysis/fixed-share.ts";
 import { createContext, spendTotals } from "../src/analysis/context.ts";
 import { toDayRange } from "../src/analysis/period.ts";
-import { paydayOf, runwayOf } from "../src/analysis/runway.ts";
+import { runwayOf } from "../src/analysis/runway.ts";
 import { expectedEverydayPerDay, expectedIncome, expectedSpending } from "../src/analysis/expected.ts";
 import { completeMonthsBefore, earnedIncome } from "../src/analysis/usual.ts";
 import { type CostKind, costKindOf } from "../src/cost-kinds.ts";
 import { debtCost } from "../src/debt-cost.ts";
-import { addMonths, daysBetween, monthEnd, monthOf } from "../src/dates.ts";
+import { addMonths, monthEnd, monthOf } from "../src/dates.ts";
 import { FIGURES } from "../src/figures.ts";
 import { lowPoint, plansBeforePayday } from "../src/low-point.ts";
 import { MIN_COMPARE_MONTHS, USUAL_MONTHS } from "../src/thresholds.ts";
@@ -148,15 +148,6 @@ const ANSWERS: Record<FigureKey, Answers> = {
     const ahead = buildDashboard(ctx, running(h), h.balances, h.inputs).ahead;
     return { dashboard: ahead?.everydayPerDayCents ?? null, expected: expectedEverydayPerDay(ctx, monthOf(h.today)), cashAhead: cashAhead(ctx, h.balances, h.inputs).everydayPerDayCents };
   },
-  allowance: (h) => {
-    const ctx = contextOf(h);
-    const basis = aheadBasis(ctx, h.balances, h.inputs);
-    const payday = paydayOf(basis.ahead);
-    const free = basis.ahead.balance?.freeCents ?? 0;
-    // the free sum over the days to the payday, today included
-    const days = payday ? daysBetween(basis.ahead.from, payday.date) : 0;
-    return { dashboard: buildDashboard(ctx, running(h), h.balances, h.inputs).home.runway?.allowancePerDayCents ?? null, byHand: days > 0 && free > 0 ? Math.round(free / days) : null };
-  },
   paceGap: (h) => {
     const ctx = contextOf(h);
     const dash = buildDashboard(ctx, running(h), h.balances, h.inputs);
@@ -247,9 +238,7 @@ const ANSWERS: Record<FigureKey, Answers> = {
   buffer: (h) => {
     const ctx = contextOf(h);
     const direction = buildDashboard(ctx, running(h), h.balances, h.inputs).home.direction;
-    // the Yhteenveto row shows the two sums the months divide, so the sum beside the months is the divisor
-    const quotient = direction.bufferNetCents === null || !direction.bufferSpendCents ? null : direction.bufferNetCents / direction.bufferSpendCents;
-    return { report: bufferReport(ctx, h.balances, h.inputs).bufferMonths, home: direction.bufferMonths, quotient };
+    return { report: bufferReport(ctx, h.balances, h.inputs).bufferMonths, home: direction.bufferMonths };
   },
   balanceChange: (h) => {
     const ctx = contextOf(h);

@@ -77,10 +77,6 @@ interface HousingLoan {
   referenceBp: number | null;
   /** The day the bank sets the rate again, as typed. A fixed rate has none. */
   reviewDate: IsoDate | null;
-  /** The day is today or has passed: the rate has been set since, and no later day is worked out. */
-  reviewPassed: boolean;
-  /** Another member typed the loan in (`Loan.typedBy`): it is the typist's to change, so the viewer cannot add a term to it. False for the viewer's own loan and with no saved loan. */
-  typedByOther: boolean;
   /** The viewer's part of the row where it is below the whole, as a row of `Holdings` has it: the row's cents are then that part. Left out where the row is all the viewer's. */
   part?: Part;
 }
@@ -103,13 +99,7 @@ export interface Housing {
   loans: HousingLoan[];
   /** The largest first. */
   charges: HousingCharge[];
-  /** The months of the loans' rows, added once. Null when a loan tells no payment: a sum without it would pass for the whole. */
-  loansMonthlyCents: number | null;
-  /** The months of the charges' rows. */
-  chargesMonthlyCents: number;
-  /** The two sums above together, null where the loans' is. */
-  totalMonthlyCents: number | null;
-  /** A loan tells no payment, so the loans' sum and the total are null. */
+  /** A loan tells no payment. */
   partial: boolean;
   /** A row holds the viewer's part of a payment from a joint account. */
   atPart: boolean;
@@ -123,14 +113,14 @@ function rowsOf(ctx: AnalysisContext, s: RecurringSeries, from: IsoDate): Analys
   return inDays(standingOf(ctx), { fromDay: dayNumber(from), toDay: dayNumber(s.lastDate) }).filter((t) => ids.has(t.id));
 }
 
-function loanTerms(loan: Loan, today: IsoDate): Pick<HousingLoan, "rateBp" | "reference" | "marginBp" | "referenceBp" | "reviewDate" | "reviewPassed"> {
+function loanTerms(loan: Loan, today: IsoDate): Pick<HousingLoan, "rateBp" | "reference" | "marginBp" | "referenceBp" | "reviewDate"> {
   const { reference, marginBp } = loan;
   // the rate in force today: after the day of a step in a typed rate it is the step's
   const rateBp = typedRateBpOn(loan, today);
   const referenceBp = hasReferenceRate(loan) && rateBp !== null && marginBp !== null && rateBp >= marginBp ? rateBp - marginBp : null;
   // a day saved before the form hid the field of a fixed rate says nothing of a rate that is not set again
   const reviewDate = reference === "fixed" ? null : (loan.rateReviewDate ?? null);
-  return { rateBp, reference, marginBp, referenceBp, reviewDate, reviewPassed: reviewDate !== null && reviewDate <= today };
+  return { rateBp, reference, marginBp, referenceBp, reviewDate };
 }
 
 /** The block Asuminen on the context's today, or null when it has no row and nothing to ask. */
@@ -199,13 +189,11 @@ export function buildHousing(ctx: AnalysisContext, balances: readonly BalanceInp
         // the plan's days are the bank's only when they are counted from a typed last due date
         next: endOf(debt) !== null ? next : { ...next, date: payingFor(row.id, debt)?.nextDate ?? null },
         ...loanTerms(debt, today),
-        typedByOther: debt.typedBy !== undefined,
         ...atPartOf(row.part ?? cutBy.get(row.id)),
       };
     }),
     ...unsaved.map((s) => ({
-      id: null, name: null, lender: s.merchant, seriesId: s.id, monthlyCents: s.monthlyCents, next: null, rateBp: null, reference: null, marginBp: null, referenceBp: null, reviewDate: null, reviewPassed: false,
-      typedByOther: false,
+      id: null, name: null, lender: s.merchant, seriesId: s.id, monthlyCents: s.monthlyCents, next: null, rateBp: null, reference: null, marginBp: null, referenceBp: null, reviewDate: null,
       ...atPartOf(partOfSeries(s)),
     })),
   ];
@@ -244,14 +232,9 @@ export function buildHousing(ctx: AnalysisContext, balances: readonly BalanceInp
   if (!loans.length && !charges.length && !ask) return null;
 
   const partial = loans.some((loan) => loan.monthlyCents === null);
-  const loansMonthlyCents = partial ? null : loans.reduce((sum, row) => sum + row.monthlyCents!, 0);
-  const chargesMonthlyCents = charges.reduce((sum, row) => sum + row.monthlyCents, 0);
   return {
     loans,
     charges,
-    loansMonthlyCents,
-    chargesMonthlyCents,
-    totalMonthlyCents: loansMonthlyCents === null ? null : loansMonthlyCents + chargesMonthlyCents,
     partial,
     atPart: [...loans, ...charges].some((row) => row.part !== undefined),
     ask,

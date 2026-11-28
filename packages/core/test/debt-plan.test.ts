@@ -80,8 +80,6 @@ describe("payoffPlan", () => {
       debtFreeDate: "2028-08-15",
       baseDebtFreeDate: "2029-01-15",
       savedCents: 2_300,
-      bufferCents: 0,
-      bufferFullDate: null,
       debts: [
         { id: "dear", order: 1, endDate: "2028-01-15", baseEndDate: "2028-01-15" },
         { id: "cheap", order: 2, endDate: "2028-08-15", baseEndDate: "2029-01-15" },
@@ -103,8 +101,6 @@ describe("payoffPlan", () => {
     const full = payoffPlan([one], START, 50_000, FULL)!;
     // 1 000 € in the accounts against 3 000 € of a usual month: 2 000 €, four months of 500 €
     const short = payoffPlan([one], START, 50_000, { netCents: 100_000, spendCents: 300_000 })!;
-    expect(full).toMatchObject({ bufferCents: 0, bufferFullDate: null });
-    expect(short).toMatchObject({ bufferCents: 200_000, bufferFullDate: "2026-04-15" });
     expect(short.debtFreeDate > full.debtFreeDate).toBe(true);
     expect(short.savedCents).toBeLessThan(full.savedCents);
   });

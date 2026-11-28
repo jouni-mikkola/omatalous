@@ -1,6 +1,6 @@
 /**
  * Kortin ostot puuttuvat is one figure (`missingCards` in analysis/card-bills.ts) with one title (`missingCardsTitle`):
- * the data quality signal, the first page's reliability line and the questions read it, each over its own range, and
+ * the data quality signal and the questions read it, each over its own range, and
  * no second count of the same words is left in the answers. Names and sums are made up.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -46,7 +46,7 @@ describe("missing card purchases", () => {
   });
 
   for (const [what, ctxOf] of [["a card that is not connected", unconnected], ["a card connected later", later]] as const) {
-    it(`is the one sum of the signal, the first page and the questions, for ${what}`, () => {
+    it(`is the one sum of the signal and the questions, for ${what}`, () => {
       const ctx = ctxOf();
       const range = { from: "2026-04-01", to: "2026-09-30" };
       const cards = missingCards(ctx, range);
@@ -56,10 +56,9 @@ describe("missing card purchases", () => {
       const signal = dataQualityReport(ctx, range).signals.find((s) => s.id === "card_bills")!;
       expect(signal).toMatchObject({ cents: cards.cents, title: missingCardsTitle(cards.cents), cardPurchases: cards.bills });
 
-      // the first page and the questions read the twelve complete months of the known share
+      // the questions read the twelve complete months of the known share
       const year = missingCards(ctx, knownSpending(ctx).window);
       const dashboard = buildDashboard(ctx, { from: "2026-10-01", to: today });
-      expect(dashboard.home.reliability.cardGap?.cents).toBe(year.cents);
       expect(dashboard.questions.cardBills).toEqual(year.bills);
       expect(dashboard).not.toHaveProperty("connectNotice");
     });
@@ -89,8 +88,8 @@ describe("a bill near the first row of a connected card", () => {
 
   it("pays purchases in no row up to 31 days after the first row, and pairs with none of them from day 32", () => {
     expect(missingCardPurchases(ctx, range)).toMatchObject([
-      { issuer: "Morrow Bank", reason: "before_history", cents: 36_000, count: 3, lastDate: "2026-10-02", since: first },
-      { issuer: "Morrow Bank", reason: "unmatched", cents: 14_000, count: 1, lastDate: "2026-10-03", since: first },
+      { issuer: "Morrow Bank", reason: "before_history", cents: 36_000, count: 3, lastDate: "2026-10-02" },
+      { issuer: "Morrow Bank", reason: "unmatched", cents: 14_000, count: 1, lastDate: "2026-10-03" },
     ]);
   });
 
