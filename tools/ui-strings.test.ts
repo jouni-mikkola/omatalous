@@ -158,7 +158,7 @@ describe("pnpm strings on this repository", () => {
     "Maksettu yhteensä", // pages/Transactions.tsx
     "Tapahtumien näkymät",
     "Näytä jakso",
-    "Ei kauppiaita näillä rajauksilla.", // pages/Merchants.tsx
+    "Ei kauppiaita näillä rajauksilla", // pages/Merchants.tsx
     "Kauppias (tarkka)", // pages/Rules.tsx
     "Kirjoita sana tai kauppiaan nimi.", // core categorize
     "Edellisen jakson tiedot eivät kata samoja tilejä.", // core reports

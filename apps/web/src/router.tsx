@@ -24,6 +24,7 @@ import { ExtensionPage } from "./ExtensionPage.tsx";
 import { NotFound } from "./NotFound.tsx";
 import { Shell } from "./Shell.tsx";
 import { t } from "./text.ts";
+import { clearMoving, transitionsOn } from "./view-transition.ts";
 
 import type { User } from "./types.ts";
 
@@ -150,6 +151,12 @@ export const router = createRouter({
   // the router needs the user from the first address on; App.tsx gives it when someone is signed in
   context: undefined as unknown as RouterContext,
   defaultPreload: "intent",
+  // a change of page fades from the old one to the new; a change of the search alone (a sort, an open row) does not, and a refetch is no navigation
+  // only where the browser knows transition types: elsewhere the router would fade every navigation
+  defaultViewTransition:
+    typeof CSS !== "undefined" && CSS.supports("selector(:active-view-transition-type(a))") && transitionsOn()
+      ? { types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged ? ["page"] : false) }
+      : false,
   // a chunk that is not there yet shows the page's own placeholder at once, and a fast one does not flash it
   defaultPendingMs: 0,
   defaultPendingMinMs: 0,
@@ -161,6 +168,9 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFound,
   scrollRestoration: false,
 });
+
+// the name a row carried into a navigation goes when the transition ends, so no two elements hold it
+router.subscribe("onResolved", clearMoving);
 
 declare module "@tanstack/react-router" {
   interface Register {

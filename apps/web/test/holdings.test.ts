@@ -153,8 +153,8 @@ describe("Holdings", () => {
   describe("Lainat", () => {
     it("shows each loan with what is left and the instalment, and leaves the instalment out when the answer has none", () => {
       const markup = html(answer({ loans: [loan(), loan({ id: "l2", name: "Autolaina", lender: null, leftCents: 800_000, monthlyPaymentCents: null })], loansCents: 12_800_000, debtCents: 12_800_000 }));
-      expect(text(markup)).toContain("Kodin laina Esimerkkirahoitus Oy Lainaa jäljellä 120 000,00 € Kuukausierä 1 000,00 €");
-      expect(text(markup)).toContain("Autolaina Lainaa jäljellä 8 000,00 €");
+      expect(text(markup)).toContain("Kodin laina Esimerkkirahoitus Oy Velkaa jäljellä 120 000,00 € Kuukausierä 1 000,00 €");
+      expect(text(markup)).toContain("Autolaina Velkaa jäljellä 8 000,00 €");
       expect(text(markup.slice(markup.indexOf("Autolaina")))).not.toContain("Kuukausierä");
     });
 
@@ -168,7 +168,7 @@ describe("Holdings", () => {
     it("a loan another member typed in says who under the lender and the part, and the viewer's own says nothing", () => {
       const theirs = loan({ id: "l2", name: "Autolaina", part: { from: 3, to: 5, of: 5 }, typedBy: "Aino" });
       const markup = html(answer({ loans: [loan(), theirs], debtCents: 16_800_000 }));
-      expect(text(markup)).toContain("Autolaina Esimerkkirahoitus Oy osuutesi 40 % Lisännyt Aino Lainaa jäljellä");
+      expect(text(markup)).toContain("Autolaina Esimerkkirahoitus Oy osuutesi 40 % Lisännyt Aino Velkaa jäljellä");
       expect(markup).toContain('<span class="st-sub">Lisännyt Aino</span>');
       expect(text(markup.slice(0, markup.indexOf("Autolaina")))).not.toContain("Lisännyt");
       // the row is told and nothing on it changes the loan: the name leads to the report, whose figures open their calculations, so the block has no button
@@ -185,24 +185,24 @@ describe("Holdings", () => {
         loan({ id: "l5", name: "Viides", lender: null }),
       ];
       const markup = html(answer({ loans: rows, loansCents: 60_000_000, debtCents: 60_000_000 }));
-      expect(text(markup)).toContain("Ensimmäinen Esimerkkirahoitus Oy Erittäin kallis Lainaa jäljellä");
-      expect(text(markup)).toContain("Toinen Kallis Lainaa jäljellä");
-      expect(text(markup)).toContain("Kolmas Lainaa jäljellä");
-      expect(text(markup)).toContain("Neljäs Lainaa jäljellä");
-      expect(text(markup)).toContain("Viides Lainaa jäljellä");
+      expect(text(markup)).toContain("Ensimmäinen Esimerkkirahoitus Oy Erittäin kallis Velkaa jäljellä");
+      expect(text(markup)).toContain("Toinen Kallis Velkaa jäljellä");
+      expect(text(markup)).toContain("Kolmas Velkaa jäljellä");
+      expect(text(markup)).toContain("Neljäs Velkaa jäljellä");
+      expect(text(markup)).toContain("Viides Velkaa jäljellä");
       expect(text(markup).match(/kallis/gi)).toHaveLength(2);
       expect(text(markup)).not.toMatch(/edullinen|maksuton/i);
     });
 
     it("shows a dash for a loan that has no figure, and carries the note of a debt that may be there twice", () => {
       const markup = html(answer({ loans: [loan({ leftCents: null, maybeTwice: true })], debtCents: 0 }));
-      expect(text(markup)).toContain("Lainaa jäljellä –");
+      expect(text(markup)).toContain("Velkaa jäljellä –");
       expect(markup).toContain('<p class="st-note">');
     });
 
     it("has no total row and no last payment under the loans", () => {
       const out = text(html(answer({ loans: [loan(), loan({ id: "l2", leftCents: null })], loansCents: 12_000_000, debtCents: 12_000_000 })));
-      expect(out).toContain("Lainaa jäljellä – Kuukausierä 1 000,00 €");
+      expect(out).toContain("Velkaa jäljellä – Kuukausierä 1 000,00 €");
       expect(out).not.toContain("yhteensä");
       expect(out).not.toContain("Viimeinen maksu");
     });
@@ -437,7 +437,7 @@ describe("Holdings", () => {
       expect(headings(markup, "h2")).toEqual([]);
       expect(markup).toContain('aria-label="Varat ja velat"');
       expect(headings(markup, "h3")).toEqual(["Tilit", "Luottokortit"]);
-      expect(text(markup)).not.toMatch(/Lainaa jäljellä/);
+      expect(text(markup)).not.toMatch(/Velkaa jäljellä/);
       // the same answer without the flag keeps the loans
       expect(headings(html(h), "h3")).toEqual(["Tilit", "Lainat", "Luottokortit"]);
     });

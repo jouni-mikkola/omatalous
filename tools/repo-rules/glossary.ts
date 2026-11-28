@@ -30,6 +30,8 @@ export const REMOVED: readonly Removed[] = [
   // the group of a row is a kategoria everywhere; the verb luokitella (luokittele, luokiteltu, luokitus) stays
   { name: "Luokka", re: /luok(k\p{L}*|a\p{L}*|i(?!tel|ttel|tu)\p{L}*)/iu, fix: 'write "kategoria" ("Kaikki kategoriat", "Menot kategorioittain")' },
   { name: "Jäämä", re: /(?<!\p{L})jäämä\p{L}*/iu, fix: 'write what is left: "Käteen jäi", "jäljellä"' },
+  // the debt left on one loan is "Velkaa jäljellä" (docs/UI_STYLE.md, Glossary)
+  { name: "Jäljellä nyt", re: /(?<!\p{L})jäljellä\s+nyt(?!\p{L})/iu, fix: 'write "Velkaa jäljellä"' },
   // the reports speak plainly to the reader: no statistics words (docs/UI_STYLE.md, Reports)
   { name: "Todennäköisin", re: /(?<!\p{L})todennäköi(sin|nen\s+väli|sesti\s+se\s+on)(?!\p{L})/iu, fix: 'write "Arvio" and "Se voi olla X–Y €"' },
   { name: "Luvun osat", re: /(?<!\p{L})luvun\s+osat(?!\p{L})/iu, fix: 'write "Mistä luku koostuu"' },
@@ -57,6 +59,10 @@ export const REMOVED: readonly Removed[] = [
   { name: "Question word heading", re: /^\s*(Mikä|Mitä)(?!\p{L})[^.!?:]{0,40}$/u, fix: 'a heading is a short noun: "Ero tavalliseen kuukauteen", not "Mikä muuttui"', pending: ASKS },
   // a count of days or things is written out (docs/UI_STYLE.md, Numbers); a chart axis unit is code, not a message
   { name: "Abbreviated count", re: /(?<![\p{L}./])(pv|kpl)(?![\p{L}/])/iu, fix: 'write "päivää" or "päivältä", or the noun with plural() ("3 laskua")' },
+  // the categories of money to and from private persons, to savings and without a place (docs/UI_STYLE.md, Glossary)
+  { name: "Maksut henkilöille", re: /(?<!\p{L})maksut\s+henkilö(ille|iltä)(?!\p{L})/iu, fix: 'write "Maksut yksityishenkilöille" or "Maksut yksityishenkilöiltä"' },
+  { name: "Tilisäästöt", re: /(?<!\p{L})tilisäästö\p{L}*/iu, fix: 'write "Siirto säästöön"' },
+  { name: "Tunnistamattomat tulot", re: /(?<!\p{L})tunnistamattom\p{L}*\s+tulo\p{L}*/iu, fix: 'write "Tulot ilman kategoriaa"' },
   { name: "Question heading", re: /^\s*(Mihin|Miten|Mistä|Mitkä|Milloin|Kuinka|Paljonko|Kestääkö|Kasvavatko|Kasvoiko|Riittävätkö|Pysyykö|Mitä|Missä|Minä|Mikä|Kenen|Tuleeko|Tuottivatko|Nousivatko)(?!\p{L})[^.!?]{0,80}\?$/u, fix: 'a heading is a short noun: "Rahankäyttö", "Kuukauden tilanne", not "Mihin raha menee?"', pending: ASKS },
 ];
 

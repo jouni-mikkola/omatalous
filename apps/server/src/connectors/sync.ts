@@ -7,7 +7,7 @@ import { addDays } from "@banking/core";
 import type { FinanceRepo } from "../db/finance-repo.ts";
 import { accountKey } from "../db/household-repo.ts";
 import type { Connection, StoredAccount } from "../db/rows.ts";
-import { UserError } from "../platform/errors.ts";
+import { logFault, UserError } from "../platform/errors.ts";
 import { track } from "../platform/inflight.ts";
 import type { Services } from "../services/context.ts";
 import { consentEnd } from "../services/accounts.ts";
@@ -94,7 +94,7 @@ async function fetchForUser(s: Services, userId: string, trigger: string, userHe
     summary.status = tally.failures === 0 ? "ok" : tally.failures < tally.attempts ? "partial" : "failed";
   } catch (err) {
     summary.status = "failed";
-    if (!(err instanceof UserError)) console.error(`sync ${userId}:`, err);
+    if (!(err instanceof UserError)) logFault(`sync ${userId.slice(0, 8)}:`, err);
     summary.messages.push(err instanceof UserError ? err.message : "Haku epäonnistui. Pyydä ylläpitäjää katsomaan palvelimen lokia.");
   } finally {
     try { // the lock goes even when the record cannot be written: the renewal must not outlive the run
@@ -295,7 +295,7 @@ async function pullFailed(pull: Pull, conn: Connection, account: StoredAccount, 
   }
   if (problem?.kind === "upstream" && problem.rateLimited) tally.rateLimited = true;
   // the details go to the log; the source's response text is not for the user's screen
-  console.error(`sync ${account.id}:`, err);
+  logFault(`sync ${account.id}:`, err);
   const message = `${problem ? problem.message : "haku epäonnistui"}.`;
   setProblem(tally, account.id, { kind: "failed", message });
   say(summary, `${account.name}: ${message}`);
@@ -314,7 +314,7 @@ async function cardSign(s: Services, account: StoredAccount): Promise<1 | -1> {
   try {
     return (await reconcileOf(s, account.userId, [account])).get(account.id)?.sign ?? 1;
   } catch (err) {
-    console.error(`card sign ${account.id}:`, err);
+    logFault(`card sign ${account.id}:`, err);
     return 1;
   }
 }
@@ -351,7 +351,7 @@ export async function syncEveryone(s: Services, trigger: string): Promise<Record
     try {
       results[userId] = await syncUser(s, userId, trigger);
     } catch (err) {
-      console.error(`sync ${userId}:`, err);
+      logFault(`sync ${userId.slice(0, 8)}:`, err);
       results[userId] = { status: "failed", fetched: 0, inserted: 0, messages: ["Haku epäonnistui. Pyydä ylläpitäjää katsomaan palvelimen lokia."] };
     }
   }

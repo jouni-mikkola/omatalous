@@ -43,6 +43,10 @@ const CASES: Record<string, { bad: string[]; ok: string[] }> = {
     bad: ["Jäämä", "jäämä kuussa"],
     ok: ["Ylijäämä", "Käteen jäi 120 €"],
   },
+  "Jäljellä nyt": {
+    bad: ["Jäljellä nyt", "Velkaa jäljellä nyt 120 000 €"],
+    ok: ["Velkaa jäljellä", "Jäljellä nytkin", "Kuukausia jäljellä"],
+  },
   "Tileillä as a figure name": {
     bad: ["Tileillä", "Tileillä yhteensä", "Tileillä ${money(total)}"],
     ok: ["Tilien saldo", "Tilien saldo riittää 3 kuukauden menoihin.", "Tileillä olevat rahat riittävät kolmeksi kuukaudeksi, kun menot pysyvät samana.", "Rahaa tileillä"],
@@ -82,6 +86,18 @@ const CASES: Record<string, { bad: string[]; ok: string[] }> = {
   "Abbreviated count": {
     bad: ["Arvioitu kulutus 12 pv", "Laskut, 3 kpl", "{days} pv:"],
     ok: ["Arvioitu kulutus 12 päivältä", "3 laskua", "21 000 €", "Alin saldo päivässä", "tod.pv/360", "kplä"],
+  },
+  "Maksut henkilöille": {
+    bad: ["Maksut henkilöille", "Maksut henkilöiltä", "maksut henkilöiltä"],
+    ok: ["Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä", "Maksut tililtä"],
+  },
+  Tilisäästöt: {
+    bad: ["Tilisäästöt", "Tilisäästöt yhteensä"],
+    ok: ["Siirto säästöön", "Säästötili", "Säästöt"],
+  },
+  "Tunnistamattomat tulot": {
+    bad: ["Tunnistamattomat tulot", "Tunnistamattomat tulot 450 €"],
+    ok: ["Tulot ilman kategoriaa", "Tunnistamaton maksu", "Tulot"],
   },
   "Question heading": {
     bad: ["Mihin raha menee?", "Miten tämä kuukausi menee?", "Kestääkö puskuri?", "Paljonko jää säästöön?"],

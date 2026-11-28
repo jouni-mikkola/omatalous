@@ -80,7 +80,7 @@ const isPurchase = (t: AnalysisTx) =>
 /** Questions about the purchases of the last `days` days: an old court booking is not worth asking about. */
 export function splitCandidates(ctx: Pick<AnalysisContext, "today" | "txs" | "returns" | "netted" | "pooled">, days = 90): SplitCandidates {
   const today = dayNumber(ctx.today);
-  // a row that settled payments to its payer moved to Maksut henkilöille but is still money from a person, so the steady and busy payers stay what they were
+  // a row that settled payments to its payer moved to Maksut yksityishenkilöille but is still money from a person, so the steady and busy payers stay what they were
   const incoming = ctx.txs.filter((t) => isFromPerson(t) || ctx.netted.has(t.id));
   const busy = busyPayersOf(incoming, today, ctx.pooled);
   const busyKeys = new Set(busy.map((b) => b.key));

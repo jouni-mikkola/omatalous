@@ -262,7 +262,8 @@ export function Shell() {
   const address: PageAddress = {
     search,
     // the page stays where the reader is: the router puts every navigation at the top unless it is told not to
-    change: (patch) => void navigateTo({ to: ".", search: (prev: Record<string, string | undefined>) => ({ ...prev, ...patch }), hash: true, replace: true, resetScroll: false }),
+    change: (patch, options) =>
+      void navigateTo({ to: ".", search: (prev: Record<string, string | undefined>) => ({ ...prev, ...patch }), hash: true, replace: true, resetScroll: false, viewTransition: options?.viewTransition }),
   };
 
   // only a confirmed logout ends the session: the cookie is HttpOnly, so a failed request would leave it alive
