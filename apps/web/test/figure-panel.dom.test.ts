@@ -104,7 +104,8 @@ describe("Net figure of Varat ja velat", () => {
     render(createElement(BalancesTiles as never, { ctx }));
     fireEvent.click(screen.getAllByRole("button").find((b) => flat(b.textContent).includes("3 000"))!);
     const text = flat(screen.getByRole("dialog").textContent);
-    expect(text).toMatch(/Tilien saldo5 000/);
-    expect(text).toMatch(/Velat yhteensä[-−]2 000/);
+    expect(text).toContain("Tilien saldo5 000,00 €");
+    expect(text).toMatch(/Velat yhteensä[-−]2 000,00 €/);
+    expect(text).toContain("3 000,00 €");
   });
 });

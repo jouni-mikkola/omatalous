@@ -9,7 +9,8 @@ import { FigureRow } from "../holdings/FigureRow.tsx";
 import { Holdings } from "../holdings/Holdings.tsx";
 import { Button } from "../../../components/ui/Button.tsx";
 import { navigate } from "../../../hooks.ts";
-import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
+import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, rowMoney, signedMoney } from "../../../format.ts";
+import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { partText } from "../../../part.ts";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import "../../../styles/statement.css";
@@ -72,11 +73,15 @@ export function BalancesTiles({ ctx }: SectionProps) {
             figure: answerMoney(h.netCents),
             panel: {
               label: netLabel,
+              // to the cent, so the rows meet the net figure they make up
               content: (
-                <dl className="st-rows">
-                  <FigureRow label={t("holdings.accounts_total")}>{money(h.accountsCents!, false)}</FigureRow>
-                  <FigureRow label={t("holdings.debts_total")}>{money(-h.debtCents!, false)}</FigureRow>
-                </dl>
+                <KeyValue
+                  items={[
+                    [t("holdings.accounts_total"), rowMoney(h.accountsCents!)],
+                    [t("holdings.debts_total"), rowMoney(-h.debtCents!)],
+                    [netLabel, rowMoney(h.netCents), "total"],
+                  ]}
+                />
               ),
             },
           },

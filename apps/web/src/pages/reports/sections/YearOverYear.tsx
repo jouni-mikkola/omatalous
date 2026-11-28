@@ -6,10 +6,10 @@ import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { SlopeChart, type SlopeItem } from "../../../charts/SlopeChart.tsx";
 import { Table } from "../../../components/table/Table.tsx";
 import { Tiles } from "../../../components/Tiles.tsx";
-import { FigureRow } from "../holdings/FigureRow.tsx";
+import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { Empty } from "../../../components/ui/Empty.tsx";
 import { Notice } from "../../../components/ui/Notice.tsx";
-import { language, money, monthTick, signedMoney } from "../../../format.ts";
+import { language, money, monthTick, rowMoney, signedMoney } from "../../../format.ts";
 import { useApi } from "../../../hooks.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
@@ -88,11 +88,15 @@ function YearOverYear({ ctx }: SectionProps) {
             note: t("rpt.yoy_tile_before", { amount: money(r.previousYtdCents, false) }),
             panel: {
               label: t("rpt.yoy_tile"),
+              // to the cent, so the rows meet the change they make up
               content: (
-                <dl className="st-rows">
-                  <FigureRow label={String(r.year)}>{money(r.ytdCents, false)}</FigureRow>
-                  <FigureRow label={String(r.year - 1)}>{money(-r.previousYtdCents, false)}</FigureRow>
-                </dl>
+                <KeyValue
+                  items={[
+                    [String(r.year), rowMoney(r.ytdCents)],
+                    [String(r.year - 1), rowMoney(-r.previousYtdCents)],
+                    [t("rpt.yoy_tile"), rowMoney(r.ytdChangeCents), "total"],
+                  ]}
+                />
               ),
             },
           },
