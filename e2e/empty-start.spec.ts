@@ -68,7 +68,7 @@ test("with a bank linked and nothing fetched the empty start says the fetch is u
     const page = await context.newPage();
     await page.goto("/#/overview");
     const start = page.locator(".empty-start");
-    await expect(start).toContainText("Haemme tapahtumia");
+    await expect(start).toContainText("Sivut täyttyvät");
     await expect(start.locator("li[aria-current=step]")).toHaveText("Ensimmäinen haku tehty");
   } finally {
     await context.close();
