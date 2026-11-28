@@ -49,7 +49,7 @@ export function SiblingsLine({ siblings, categoryId, onApplied, onError }: { sib
       {" "}
       {tn(siblings.items.length, "tx.siblings_one", "tx.siblings_many", { sum: money(siblings.totalCents), names })}{" "}
       <Button variant="link" busy={busy} onClick={() => void apply()}>
-        {t("tx.siblings_apply")}
+        {tn(siblings.items.length, "tx.siblings_apply_one", "tx.siblings_apply_many")}
       </Button>
     </>
   );

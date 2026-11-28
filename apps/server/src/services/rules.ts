@@ -225,6 +225,9 @@ export async function siblingMerchants(s: Services, userId: string, merchant: st
   const room = MAX_RULES - (await repo.ruleCount()) - 1;
   const named = (await repo.merchantsStartingWith(word, category)).filter((m) => fold(m.merchant.split(/\s+/)[0]!) === fold(word));
   if (named.find((m) => m.merchant === merchant)?.paysPerson !== false) return [];
-  const found = named.filter((m) => m.merchant !== merchant && !isUnknownMerchant(m.merchant) && !m.paysPerson && !m.handSet && !m.hasRule && !m.inCategory);
+  // a bare first word is a name of its own the normaliser keeps apart ("Uber" from "Uber Eats", "Sokos" from "Sokos Hotels")
+  const bare = (name: string) => !/\s/.test(name.trim());
+  if (bare(merchant)) return [];
+  const found = named.filter((m) => m.merchant !== merchant && !bare(m.merchant) && !isUnknownMerchant(m.merchant) && !m.paysPerson && !m.handSet && !m.hasRule && !m.inCategory);
   return found.slice(0, Math.max(0, Math.min(MAX_SIBLINGS, room))).map(({ merchant: name, count, outCents }) => ({ merchant: name, count, outCents }));
 }
