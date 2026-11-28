@@ -42,7 +42,7 @@ const walk: KnownLowPoint = {
     { date: "2026-12-14", payee: "Palkka", cents: 200_000, estimate: true, afterCents: 225_000, rowAfterCents: 225_000 },
   ],
   startCents: 120_000,
-  cardDebtCents: 20_000,
+  cardDebtCents: 0,
   spending: [
     { date: "2026-12-13", since: "2026-12-10", until: "2026-12-12", kind: "everyday", cents: -30_000, afterCents: 90_000 },
     { date: "2026-12-14", since: "2026-12-13", until: "2026-12-13", kind: "everyday", cents: -2_000, afterCents: 28_000 },
@@ -100,6 +100,12 @@ describe("BalanceDays", () => {
     }
   });
 
+  it("names a card's debt taken off today as the card's bill, a row of its own", () => {
+    const debt = { date: "2026-12-10", payee: "Testikortti", cents: -20_000, estimate: false, cardDebt: true as const, afterCents: 100_000, rowAfterCents: 100_000 };
+    const c = render(createElement(BalanceDays, { low: { ...walk, startCents: 120_000, cardDebtCents: 20_000, steps: [debt, ...walk.steps] }, payday: "2026-12-14", past: null })).container;
+    expect(cells(c.querySelector("tbody tr")!)).toEqual(["10.12.", "Kortin lasku, Testikortti", "−200,00 €", "1 000,00 €"]);
+  });
+
   it("draws each payment as a dot with its name and sum and the payday as a rule only inside the days", () => {
     const c = view();
     expect(c.querySelectorAll(".kit-event-rule")).toHaveLength(1);
@@ -138,7 +144,6 @@ describe("BalanceDays", () => {
     expect(flat(c.querySelector(".chart-fold-title")?.textContent)).toBe("Maksut taulukkona");
     expect(c.querySelector(".chart-fold-count")).toBeNull();
     expect([...c.querySelectorAll("tbody tr")].map(cells)).toEqual([
-      ["10.12.", "Korttivelka laskujen lisäksi", "−200,00 €", "1 200,00 €"],
       ["10.12.", "Arvioitu kulutus 10.–12.12.", "−300,00 €", "900,00 €"],
       ["13.12.", "Vuokra", "−600,00 €", "300,00 €"],
       ["13.12.", "Arvioitu kulutus 13.12.", "−20,00 €", "280,00 €"],

@@ -590,9 +590,12 @@ describe("lowPoint's spending between the steps", () => {
 
   it("names the card's purchases that no bill holds as a row of their own, and the card debt of today", () => {
     const rows = [...pays(), ...rents(), ...cardShopping(), ...statements()].filter((t) => t.bookingDate <= TODAY);
-    const { walked } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
+    const { walked, basis } = walk(rows, balBoth(200_000), undefined, NO_INPUTS, [own, card]);
     if (!walked.known) throw new Error("no figure");
     expect(walked.spending.length).toBeGreaterThan(0);
+    // the line starts from the accounts' balance alone: the card debt of today is a row of its own, none lost and none twice
+    expect(walked.startCents).toBe(basis.ahead.balance!.startCents);
+    expect(walked.steps.filter((s) => s.cardDebt).reduce((sum, s) => sum - s.cents, 0)).toBe(walked.cardDebtCents);
     expectRowsAddUp(walked);
   });
 });

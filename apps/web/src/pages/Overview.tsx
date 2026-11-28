@@ -22,17 +22,30 @@ type Data = DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
  */
 function Front({ data }: { data: Data }) {
   const [choice, setChoice] = useState(NO_TRIAL);
+  const [open, setOpen] = useState(false);
   const { lowPoint, pastPeriods, runway } = data.home;
   const payday = paydayOf(data);
   const low = lowPoint?.known && lowPoint.line.length > 1 ? lowPoint : null;
   const levers = low && runway?.leftOnPayday.known ? leversOf(low, payday) : null;
   const trial = low ? trialOf(low, payday, choice, levers) : null;
+  const toggle = () => {
+    setOpen(!open);
+    setChoice(NO_TRIAL);
+  };
   // told when the verdict turns between enough and short, not at every step of the slider, which has its own value text
   const said = trial ? t(trial.leftOnPaydayCents < 0 ? "home.trial_short" : "home.trial_enough") : "";
   return (
     <>
       <Now data={data} trial={trial} />
-      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers ? { levers, choice, onChoice: setChoice, trial, said } : null} />}
+      {levers && (
+        <div className="home-try">
+          <Button aria-expanded={open} onClick={toggle}>
+            {t(open ? "home.trial_close" : "home.trial_open")}
+          </Button>
+          {!open && <p className="home-detail">{t("home.trial_effect")}</p>}
+        </div>
+      )}
+      {low && <BalanceDays low={low} payday={payday} past={pastPeriods} tryOut={levers && open ? { levers, choice, onChoice: setChoice, trial, said } : null} />}
     </>
   );
 }
