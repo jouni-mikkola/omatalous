@@ -7,7 +7,7 @@ import { Button } from "./ui/Button.tsx";
 import { Notice } from "./ui/Notice.tsx";
 import { SessionContext } from "../shell-context.ts";
 import { firstFetchFailed, useLookAgain, waitsForFirstFetch } from "../first-fetch.ts";
-import { FirstFetchStatus } from "./home/FirstFetch.tsx";
+import { FirstFetchStatus } from "./FirstFetchStatus.tsx";
 import { Empty } from "./ui/Empty.tsx";
 /** `service` is the administrator's set-up of the bank service, `connect` the connection of a bank, `fetch` the first fetch. */
 export interface FirstRunStep {
