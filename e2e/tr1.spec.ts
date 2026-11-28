@@ -217,7 +217,7 @@ test("on a phone the card whose bills are paid and which is not connected offers
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "tr1-card-bill-390.png"), fullPage: true });
   await enter.click();
-  await expect(card(page).getByLabel(/^(Lainaa j|J)äljellä/)).toBeVisible();
+  await expect(card(page).getByLabel(/^Velkaa jäljellä/)).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(seen.problems).toEqual([]);
   await context.close();
