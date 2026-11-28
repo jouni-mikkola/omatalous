@@ -364,6 +364,18 @@ describe("Raportit: Lainat", () => {
     const cost = (rateMilli: number, costClass: "cheap" | "dear") => ({ rateMilli, costClass, next12: { cents: 1000, interestCents: 1000, feeCents: 0 }, leftCents: 1000, feePerPaymentCents: 0, unknown: null });
     const out = html(loans, context(report([card(), row({ id: "low", name: "Matala", rateBp: 325, cost: cost(3_300, "cheap") }), row({ id: "high", name: "Korkea", rateBp: 900, cost: cost(9_400, "dear") })])));
     expect(namesOf(out)).toEqual(["Korkea", "Matala", "Esimerkkikortti Gold"]);
+    // a rate core cannot tell is said, not shown as 0 %
+    expect(words(out)).toContain("Ei tiedossa");
+  });
+
+  it("a connected card keeps its row, and a saved loan with no balance links to its form", () => {
+    const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }];
+    const out = html(loans, context(report([card(), row({ id: "b", name: "Autolaina" })], { unsaved })));
+    expect(namesOf(out).sort()).toEqual(["Autolaina", "Esimerkkikortti Gold", "Esimerkkirahoitus"]);
+    expect(words(out)).toContain("Saldo puuttuu");
+    expect(out).not.toContain('<a href="#/review?item=loan-terms">Saldo puuttuu</a>');
+    expect(html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])))).toContain(`<a href="${loanHash("home")}">Saldo puuttuu</a>`);
+    expect(namesOf(html(loans, context(report([card()]))))).toEqual(["Esimerkkikortti Gold"]);
   });
 
   it("a connected card has its used credit and, when the account has a limit, the limit; none of a loan's terms and no link", () => {
