@@ -116,15 +116,7 @@ describe("Tulot ja menot", () => {
     expect(readout).toContain("lokakuu 2026");
     expect(readout).toContain("Tulot 4 010 €");
     expect(readout).toContain("Menot 3 010 €");
-    expect(readout).toContain("menot 861 € yli tavallisen");
-  });
-
-  it("gives the comparison in the month's link and the live readout, and none for a month that is not whole", async () => {
-    const container = await show({ overview: overview() });
-    const links = [...container.querySelectorAll("svg a")];
-    expect(flat(links[10]!.getAttribute("aria-label"))).toContain("menot 861 € yli tavallisen");
-    expect(flat(links[11]!.getAttribute("aria-label"))).not.toContain("tavallisen");
-    expect(flat(links[0]!.getAttribute("aria-label"))).not.toContain("tavallisen");
+    expect(readout).not.toContain("tavallisen");
   });
 
   it("leaves the sentence to the page's lead: the section draws only the bars", async () => {
