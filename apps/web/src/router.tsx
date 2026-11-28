@@ -24,6 +24,7 @@ import { ExtensionPage } from "./ExtensionPage.tsx";
 import { NotFound } from "./NotFound.tsx";
 import { Shell } from "./Shell.tsx";
 import { t } from "./text.ts";
+import { transitionsOn } from "./view-transition.ts";
 
 import type { User } from "./types.ts";
 
@@ -150,6 +151,8 @@ export const router = createRouter({
   // the router needs the user from the first address on; App.tsx gives it when someone is signed in
   context: undefined as unknown as RouterContext,
   defaultPreload: "intent",
+  // a change of page fades from the old one to the new; a change of the search alone (a sort, an open row) does not, and a refetch is no navigation
+  defaultViewTransition: { types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged && transitionsOn() ? ["page"] : false) },
   // a chunk that is not there yet shows the page's own placeholder at once, and a fast one does not flash it
   defaultPendingMs: 0,
   defaultPendingMinMs: 0,

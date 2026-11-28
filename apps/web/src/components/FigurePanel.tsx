@@ -1,6 +1,7 @@
 // Decision: which figure to plan with, by reading what it is made of
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { t } from "../text.ts";
+import { withViewTransition } from "../view-transition.ts";
 import "../styles/figure-panel.css";
 
 /**
@@ -15,6 +16,9 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
+  /** The panel grows from its figure and goes back into it; the name is on whichever of the two is there. */
+  const move = (next: boolean) =>
+    withViewTransition(() => setOpen(next), next ? { from: button.current, to: () => panel.current } : { from: panel.current, to: () => button.current });
   useEffect(() => {
     if (!open) return;
     const down = (e: PointerEvent) => {
@@ -23,7 +27,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
-      setOpen(false);
+      move(false);
       button.current?.focus();
     };
     document.addEventListener("pointerdown", down);
@@ -43,7 +47,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
         if (open && e.relatedTarget instanceof Node && !wrap.current?.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <button ref={button} type="button" className="fig-open" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+      <button ref={button} type="button" className="fig-open" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => move(!open)}>
         {figure}
       </button>
       {open && (
@@ -51,7 +55,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
           className="fig-backdrop"
           aria-hidden="true"
           onClick={() => {
-            setOpen(false);
+            move(false);
             button.current?.focus();
           }}
         />
@@ -64,7 +68,7 @@ export function FigurePanel({ figure, label, children }: { figure: ReactNode; la
             type="button"
             className="fig-pop-close"
             onClick={() => {
-              setOpen(false);
+              move(false);
               button.current?.focus();
             }}
           >
