@@ -189,9 +189,11 @@ const DEVICE_STORE_BILLING = words(alternation("DEVICE_STORE_BILLING_WORDS"));
 const SECONDHAND_MARKETPLACE = words(alternation("SECONDHAND_MARKETPLACE_WORDS"));
 /** Both lists as one alternation: the words of the rule that reads such a row as shopping. */
 export const PAYMENT_SERVICE_PURCHASE_WORDS = `${alternation("DEVICE_STORE_BILLING_WORDS")}|${alternation("SECONDHAND_MARKETPLACE_WORDS")}`;
-/** Money out at a payment service or a resale site that is a purchase: a charge of Apple above 200 EUR is a device, not a plan; any sum at a resale site. */
+/** Above this an Apple charge is a device, not a plan (200 EUR). */
+const DEVICE_PURCHASE_MIN_CENTS = 20000;
+/** Money out at a payment service or a resale site that is a purchase: a charge of Apple above the bound is a device; any sum at a resale site. */
 export const isPurchaseAtPaymentService = (text: string, amountCents: number): boolean =>
-  amountCents < 0 && (SECONDHAND_MARKETPLACE.test(text) || (DEVICE_STORE_BILLING.test(text) && -amountCents > 20000));
+  amountCents < 0 && (SECONDHAND_MARKETPLACE.test(text) || (DEVICE_STORE_BILLING.test(text) && -amountCents > DEVICE_PURCHASE_MIN_CENTS));
 
 /** The case endings Finnish puts after the name of a service or an institution: "Revolutista", "Wiselle", "Bunqiin", "Revolutin", "Revolutia". */
 const CASE_ENDINGS = "ISTA|ISSA|ILLA|ILTA|ILLE|IIN|STA|SSA|LLA|LTA|LLE|KSI|IN|IA|N|A";
