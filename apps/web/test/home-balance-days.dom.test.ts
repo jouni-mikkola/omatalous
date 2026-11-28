@@ -6,7 +6,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { KnownLowPoint, PastPeriods } from "../src/charts/forms/BalanceSteps.tsx";
+import { balanceScale, type KnownLowPoint, type PastPeriods } from "../src/charts/forms/BalanceSteps.tsx";
 import { BalanceDays } from "../src/components/home/BalanceDays.tsx";
 
 // a range of this year has no year, so the clock stands in the year of the dates of the tests
@@ -183,5 +183,22 @@ describe("BalanceDays", () => {
     expect(flat(on.querySelector(".home-trial > .btn")?.textContent)).toBe("Palauta");
     expect(on.querySelector(".chart-fold")).toBeNull();
     expect(on.querySelectorAll(".bs-bill")).toHaveLength(0);
+  });
+});
+
+describe("balanceScale", () => {
+  it("starts under the lowest balance and not at zero, and keeps zero when the walk goes below it", () => {
+    const high = balanceScale([800_000, 760_000, 900_000], [100, 0], 4);
+    expect(high.domain[0]).toBeGreaterThan(0);
+    expect(high.domain[0]).toBeLessThan(760_000);
+    const short = balanceScale([20_000, -5_000], [100, 0], 4);
+    expect(short.domain[0]).toBeLessThan(-5_000);
+    expect(short.domain[1]).toBeGreaterThanOrEqual(20_000);
+    const flat = balanceScale([800_000, 800_000], [100, 0], 4);
+    expect(flat.domain[0]).toBeLessThan(800_000);
+    expect(flat.domain[1]).toBeGreaterThan(800_000);
+    expect(new Set(flat.ticks.map((x) => Math.round(x / 100))).size).toBe(flat.ticks.length);
+    const below = balanceScale([-20_000, -50_000], [100, 0], 4);
+    expect(below.domain[1]).toBeGreaterThanOrEqual(0);
   });
 });
