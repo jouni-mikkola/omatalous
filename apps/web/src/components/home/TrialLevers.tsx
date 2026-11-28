@@ -34,7 +34,7 @@ export function TrialLevers({ levers, choice, onChoice, trial, said }: { levers:
         {t("home.trial_group")}
       </span>
       {levers.bills.length > 0 && (
-        <div className="home-trial-move">
+        <div className="home-trial-pick">
           <select
             value={bill?.step ?? ""}
             aria-label={t("home.trial_pick")}
