@@ -58,7 +58,8 @@ for (const width of [390, 1440] as const) {
     expect(await rowCents("bills"), "the bills before the payday").toBe(parts.bills.cents);
     expect(await rowCents("spending"), "the expected spending").toBe(parts.spending.cents);
     if (parts.cardBills.count > 0) expect(await rowCents("cards"), "the card bills before the payday").toBe(parts.cardBills.cents);
-    expect(parts.balanceCents + parts.bills.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
+    if (parts.saving.count > 0) expect(await rowCents("saving"), "the regular saving before the payday").toBe(parts.saving.cents);
+    expect(parts.balanceCents + parts.bills.cents + parts.saving.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
     // the lowest balance of the days to the payday under it, only while it is unknown: a known one is the figure above. It is no link
     const { lowPoint } = home;
     const low = page.locator(".home-now .home-low");
