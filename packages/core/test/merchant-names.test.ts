@@ -247,6 +247,20 @@ describe("a bank's Swedish word beside the Finnish one", () => {
   });
 });
 
+describe("display names of raw bank text", () => {
+  it.each([
+    // Ä and Ö written AE and OE, only in a listed Finnish word
+    ["Kahvila Ilo Jyvaeskylae", "Kahvila Ilo Jyväskylä"],
+    ["Kahvila Joe Aero", "Kahvila Joe Aero"],
+    // a domain that the name repeats
+    ["Help.Uber.Com Uber Eats", "Uber Eats"],
+    ["Pay.Testikauppa.Com Testikauppa Ilo", "Testikauppa Ilo"],
+    // a domain the name does not repeat, and a domain alone, stay
+    ["Www.Testikauppa.Fi Kamppi Ilo", "Www.Testikauppa.Fi Kamppi Ilo"],
+    ["Testikauppa.Com", "Testikauppa.Com"],
+  ])("%s → %s", (raw, expected) => expect(name(raw)).toBe(expected));
+});
+
 describe("the trade register", () => {
   const card: Account = { id: "card", name: "Luottokortti", iban: null, currency: "EUR", type: "credit_card" };
   const candidates = (text: string) =>

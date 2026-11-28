@@ -521,6 +521,33 @@
         "GMBH",
         "BV"
       ]
+    },
+    "ASCII_FINNISH_WORDS": {
+      "about": "Finnish towns and districts written with Ä and Ö. A bank text that spells such a word with AE and OE (JYVAESKYLAE) is shown in the proper spelling. No other word is changed: AE and OE are real letters in names like NOEL, JOE or AERO.",
+      "alternatives": [
+        "JYVÄSKYLÄ",
+        "HÄMEENLINNA",
+        "SEINÄJOKI",
+        "HYVINKÄÄ",
+        "NURMIJÄRVI",
+        "JÄRVENPÄÄ",
+        "YLÖJÄRVI",
+        "LEMPÄÄLÄ",
+        "MYYRMÄKI",
+        "KANNELMÄKI",
+        "MELLUNMÄKI",
+        "RIIHIMÄKI",
+        "LEPPÄVAARA",
+        "ITÄKESKUS",
+        "PITÄJÄNMÄKI",
+        "LÄNSIMÄKI",
+        "KALAJÄRVI",
+        "KOKEMÄKI",
+        "MÄNTSÄLÄ",
+        "ÄÄNEKOSKI",
+        "KÄPYLÄ",
+        "TÖÖLÖ"
+      ]
     }
   },
   "companyForms": {
