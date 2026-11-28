@@ -16,6 +16,8 @@ import type { UserHeaders } from "./types.ts";
 /** The trigger of an open that carried the member's headers; any other trigger is a fetch without them. */
 const WITH_HEADERS = "open";
 const WITHOUT_HEADERS = "open-bare";
+/** A failed or partial run is tried again by an open once it is this old, inside what the bank allows. */
+const RETRY_DELAY_MS = 30 * 60_000;
 
 interface OpenAnswer {
   state: "none" | "fresh" | "partial" | "running" | "limited" | "failed";
@@ -58,17 +60,21 @@ export async function openSync(s: Services, userId: string, userHeaders: UserHea
 
   // a fetch may work longer than the lock lives, so a run is running while its lock is held and renewed, not by its age
   if (runs.some((r) => r.status === "running") && (await syncLockHeld(s.settings, `sync_lock:${userId}`))) return answer("running");
-  // how old the newest fetch may be before an open starts another: the longest gap between sync hours (core bank-freshness.ts)
+  // how old the newest fetch and each account may be before an open starts another: the longest gap between sync hours (core bank-freshness.ts)
   const fresh = longestSyncGapMs(s.instance.current.syncHours);
   const age = newest ? now - Date.parse(newest.finishedAt!) : Infinity;
-  const recent = newest && age < fresh ? newest : null;
-  if (recent && recent.status !== "failed") return answer(recent.status === "partial" ? "partial" : "fresh", { lastAt: recent.finishedAt, inserted: recent.inserted });
+  // a run that left accounts out at the bank limit says ok and fetched nothing, so the accounts' own times count too (written with s.now())
+  const live = new Set((await repo.listConnections()).filter((c) => c.status === "active").map((c) => c.id));
+  const own = (await repo.listAccounts()).filter((a) => a.externalId && a.connectionId !== null && live.has(a.connectionId));
+  const accountsOld = own.some((a) => a.lastSyncedAt !== null && s.now().getTime() - Date.parse(a.lastSyncedAt) >= fresh);
+  if (newest && newest.status === "ok" && age < fresh && !accountsOld) return answer("fresh", { lastAt: newest.finishedAt, inserted: newest.inserted });
+  if (newest?.status === "partial" && age < RETRY_DELAY_MS) return answer("partial", { lastAt: newest.finishedAt, inserted: newest.inserted });
   if (await rateLimitedUntil(s, userId)) return limited();
-  if (recent) return answer("failed");
+  // a run that just ended is not repeated at once, whatever it left behind
+  if (newest && age < RETRY_DELAY_MS) return newest.status === "failed" ? answer("failed") : answer("fresh", { lastAt: newest.finishedAt, inserted: newest.inserted });
 
   if (!userHeaders) {
-    const live = new Set((await repo.listConnections()).filter((c) => c.status === "active").map((c) => c.id));
-    const keys = (await repo.listAccounts()).filter((a) => a.externalId && a.connectionId !== null && live.has(a.connectionId)).map(accountKey);
+    const keys = own.map(accountKey);
     if (keys.length && (await accountsAtLimit(s, keys, WITHOUT_HEADERS)).size === new Set(keys).size) return limited();
   }
 
