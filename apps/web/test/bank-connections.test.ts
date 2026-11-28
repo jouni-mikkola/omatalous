@@ -105,7 +105,7 @@ const count = (out: string, text: string) => out.split(text).length - 1;
 describe("Pankkiyhteydet with no connection", () => {
   it("says so in the one empty line of the app, and does not say again what the button says", () => {
     const out = html([]);
-    expect(out).toContain('<div class="empty">Ei pankkiyhteyksiä.</div>');
+    expect(out).toContain('<div class="empty">Ei pankkiyhteyksiä</div>');
     expect(out).not.toContain("niin haemme");
   });
 });

@@ -108,6 +108,19 @@ t_address_that_responds_is_not_gone() {
   check "json: an address that does not respond and is missing still warns" grep -q 'Koneella ei ole enää osoitetta 192.0.2.10' "$W/doctor.json"
 }
 
+t_proxy_trust_with_a_reachable_port() {
+  new_host; with_cron; fix_permissions
+  printf 'INSTANCE_NAME=banking-app\nBIND_ADDRESS=192.0.2.10\nTRUST_PROXY=true\n' >"$CL/.env"
+  doctor_json
+  check "json: a proxy trust on a non-local port warns" grep -q 'TRUST_PROXY on päällä' "$W/doctor.json"
+  printf 'INSTANCE_NAME=banking-app\nBIND_ADDRESS=127.0.0.1\nTRUST_PROXY=true\n' >"$CL/.env"
+  doctor_json
+  check "json: a proxy trust on a local port does not" bash -c "! grep -q 'TRUST_PROXY on päällä' '$W/doctor.json'"
+  printf 'INSTANCE_NAME=banking-app\nBIND_ADDRESS=192.0.2.10\nTRUST_PROXY=false\n' >"$CL/.env"
+  doctor_json
+  check "json: a non-local port without proxy trust does not" bash -c "! grep -q 'TRUST_PROXY on päällä' '$W/doctor.json'"
+}
+
 t_disk_size_decimal() {
   new_host; with_cron; fix_permissions
   # 5 767 168 kB free is 5.5 GB

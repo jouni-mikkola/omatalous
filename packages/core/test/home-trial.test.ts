@@ -3,7 +3,7 @@ import { aheadBasis } from "../src/analysis/ahead.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { paydayOf } from "../src/analysis/runway.ts";
 import { addDays, daysBetween, dateIn, fromMonthIndex, monthIndex, weekdayOf } from "../src/dates.ts";
-import { breakingStep, trialWalk, usualDailyCents } from "../src/home-trial.ts";
+import { breakingStep, movableSteps, trialWalk, usualDailyCents } from "../src/home-trial.ts";
 import { lowPoint, plansBeforePayday } from "../src/low-point.ts";
 import { runwayOf } from "../src/analysis/runway.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
@@ -126,6 +126,13 @@ describe("trialWalk", () => {
     const { walk } = walkOf([...pays(), ...rents()], 500_000);
     expect(breakingStep(walk, PAYDAY)).toBeNull();
     expect(usualDailyCents(walk)).toBe(0);
+  });
+
+  it("lists the payments before the payday as the ones to move, the breaking one among them and no pay", () => {
+    const { walk } = walkOf([...pays(), ...rents()], 50_000);
+    const movable = movableSteps(walk, PAYDAY);
+    expect(movable.map((i) => walk.steps[i]!.payee)).toEqual(["Sato Oyj"]);
+    expect(movable).toContain(breakingStep(walk, PAYDAY));
   });
 
   it("ignores a move of a pay", () => {

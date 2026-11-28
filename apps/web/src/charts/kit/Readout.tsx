@@ -1,7 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { useSelect } from "../../components/table/selection.tsx";
 import { crisp } from "../draw.ts";
-import { answerMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import { nearestIndex, stepIndex } from "./readout.ts";
 import { useSpan } from "./span.ts";
@@ -133,10 +132,9 @@ export function ReadoutLayer({
 
 /**
  * The line above a monthly chart that names the month and each series with its colour and sum, in place of a legend: the
- * month the pointer or the keys are on, else the last whole month. `compare` is the one sentence that sets the month
- * against the usual level; `note` says the month is not whole.
+ * month the pointer or the keys are on, else the last whole month. `note` says the month is not whole.
  */
-export function ReadoutLine({ title, parts, note, compare }: { title: string; parts: readonly { name: string; value: string; swatch: ReactNode }[]; note?: string; compare?: string }) {
+export function ReadoutLine({ title, parts, note }: { title: string; parts: readonly { name: string; value: string; swatch: ReactNode }[]; note?: string }) {
   return (
     <div className="readout-line" aria-hidden="true">
       <strong className="readout-title">{title}</strong>
@@ -147,21 +145,8 @@ export function ReadoutLine({ title, parts, note, compare }: { title: string; pa
         </span>
       ))}
       {note && <span className="readout-note">{note}</span>}
-      {compare && <span className="readout-compare">{compare}</span>}
     </div>
   );
-}
-
-/** A month's gap to its level, as core gives it (`againstUsual` of core): the web only words it. */
-export interface Against {
-  cents: number;
-  side: "more" | "less";
-}
-
-/** "menot 2 920 € alle tavallisen": a month's gap to the level the dashed line stands at, or `undefined` when core gives none. `average` names the level an average (income) instead of the usual one. */
-export function usualComparison(what: "spend" | "income", against: Against | null | undefined, average: boolean): string | undefined {
-  if (!against) return undefined;
-  return t(`chart.vs_${average ? "average" : "usual"}_${against.side}`, { what: t(`chart.what_${what}`), sum: answerMoney(against.cents) });
 }
 
 /** Room a monthly chart adds above its plot, over the room for a clipped sum, for the name of its dashed level. */

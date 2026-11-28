@@ -83,7 +83,7 @@ export const FI_REPORTS_4 = {
   "rpt.se_untold": "Et ole kertonut jakoa",
   "rpt.se_no_shares": "Menot, joille ei ole osuuksia",
   "rpt.se_late": "Korjaus aiempaan kuukauteen: {month}",
-  "rpt.se_late_older": "Korjaukset yli {months} kk:n takaa",
+  "rpt.se_late_older": "Korjaukset yli {months} kuukauden takaa",
   "rpt.loading": "Ladataan…",
   "rpt.se_none": "Ei yhteisiä menoja tältä kuukaudelta.",
   "rpt.dr_rose": "nousivat",

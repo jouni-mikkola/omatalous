@@ -10,7 +10,7 @@ const BASELINE = "tools/repo-rules/message-keys-baseline.txt";
  */
 const BUILT_PREFIXES = [
   "figure.", "bills.form.barcode_", "bills.total_", "holdings.checking", "holdings.savings", "holdings.other", "inc.new_", "inc.tax_", "rep.bucket_", "theme.", "carline.", "income.type_",
-  "income.group_", "rpt.ln_ref_", "pw.level_", "chart.what_", "chart.vs_", "tx.unit_", "category.", "cgroup.", "ckind.",
+  "income.group_", "rpt.ln_ref_", "pw.level_", "tx.unit_", "category.", "cgroup.", "ckind.",
 ];
 
 const KEY_LINE = /^\s*"([a-z0-9_]+\.[A-Za-z0-9_.-]+)":/;

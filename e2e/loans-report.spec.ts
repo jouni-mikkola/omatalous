@@ -150,7 +150,7 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   await expect(page.locator("main")).not.toContainText("Nettovarallisuus");
 
   // the head of the table, then the debts dearest first: the mortgage, the card with no rate, and the loan nobody saved last
-  expect(await texts(page, "#lainat table.rt thead th")).toEqual(expect.arrayContaining(["Velka", "Saldo", "Todellinen korko", "Korot ja kulut 12 kk"]));
+  expect(await texts(page, "#lainat table.rt thead th")).toEqual(expect.arrayContaining(["Velka", "Velkaa jäljellä", "Todellinen korko", "Korot ja kulut 12 kk"]));
   const rows = section.locator(ROWS);
   await expect(rows).toHaveCount(3);
   // the chevron that opens a row's drill is the first character of its line
@@ -162,8 +162,8 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   expect(unsaved).not.toContain("saldo puuttuu");
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
-  // the page has one link to the list of what is missing
-  await expect(page.locator("main").getByRole("link", { name: /Lisää \d+ saldoa?/ })).toHaveAttribute("href", /item=loan-terms/);
+  // the links to what is missing (in the tiles, the debt line and the head of Lainat) all go to the same list
+  await expect(page.locator("main").getByRole("link", { name: /Lisää (velan määrä|velkojen määrät)/ })).toHaveAttribute("href", /item=loan-terms/);
 
   // the mortgage's drill: the payment split into its interest and amortisation, and what a point of the reference rate does
   const cost = cents(plain(await rows.nth(0).locator("td").last().innerText()));

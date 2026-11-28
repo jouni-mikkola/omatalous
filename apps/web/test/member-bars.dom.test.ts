@@ -198,7 +198,7 @@ describe("Yhteiset menot: the bars in the settlement block", () => {
     });
     const { container } = render(createElement(section.Component, { ctx: context }));
     await screen.findByRole("group", { name: "Yhteiset menot: Yhteistili" });
-    const folded = [...container.querySelectorAll("details")].find((d) => plain(d.querySelector("summary")!.textContent) === "Korjaukset yli 12 kk:n takaa")!;
+    const folded = [...container.querySelectorAll("details")].find((d) => plain(d.querySelector("summary")!.textContent) === "Korjaukset yli 12 kuukauden takaa")!;
     expect(plain(folded.textContent)).toContain("syyskuu 2025");
     expect(plain(folded.textContent)).not.toContain("toukokuu 2026");
     expect(plain(folded.textContent)).not.toContain("lokakuu 2025");

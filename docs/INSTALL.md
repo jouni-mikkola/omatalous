@@ -52,7 +52,7 @@ Open the *Set up* link on a device in your home network. The part after `#` is t
 whole link. The first user you create is the admin.
 
 The link works for 24 hours. After that the page says *Asennuskoodi on vanhentunut.* Run
-`docker compose exec banking node dist/node.js setup-code` in the install folder for a new code.
+`./scripts/install.sh` in the install folder for a new link.
 
 To look around first, press *Lataa esimerkkitiedot* on the empty first page. *Poista esimerkkitiedot* in *Asetukset*
 removes the example data.

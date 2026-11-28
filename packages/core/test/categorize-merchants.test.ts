@@ -236,3 +236,23 @@ describe("payee words of an authority, an association and a burger bar", () => {
     expect(out(merchant, -28)).toBe(category);
   });
 });
+
+describe("a card's merchant code against name words of money moving", () => {
+  const cat = (merchant: string, mcc: string | undefined, cents = -2500) => categorize(tx(merchant, cents, { mcc }), rules).category;
+
+  it.each([
+    ["TITAN SPORTS BAR", "5813", "restaurants"],
+    ["OTTO GMBH", "5311", "shopping"],
+    ["OTTO GMBH", undefined, "cash"],
+    ["TITAN SPORTS BAR", "5999", "investments"],
+    ["NORDNET", "6211", "investments"],
+    ["NORDNET", undefined, "investments"],
+    ["AVANZA", undefined, "investments"],
+    ["OSAKESAASTOTILI", undefined, "investments"],
+    ["ATM KAMPPI", "6011", "cash"],
+    ["ELAKEVAKUUTUS", "6300", "pension"],
+    ["KATEISNOSTO TESTIKAUPPA", "5411", "cash"],
+  ])("%s with code %s → %s", (merchant, mcc, category) => {
+    expect(cat(merchant, mcc)).toBe(category);
+  });
+});

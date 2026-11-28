@@ -15,6 +15,17 @@ export function waitsForFirstFetch(connections: readonly Pick<Connection, "id" |
 }
 
 /**
+ * True when the last fetch has ended with an error, started after an active consent was made, and none of that consent's
+ * accounts (there may be none) has ever been fetched: nothing is on its way, so the pages show the reason and stop looking
+ * again. A consent whose accounts have data is not the one that failed, whatever else made a run partial.
+ */
+export function firstFetchFailed(connections: readonly Pick<Connection, "id" | "state" | "createdAt">[], accounts: readonly Pick<Account, "connectionId" | "lastSyncedAt">[], lastSync: Pick<SyncRun, "status" | "startedAt" | "finishedAt"> | null | undefined): boolean {
+  if (!lastSync?.finishedAt || (lastSync.status !== "failed" && lastSync.status !== "partial")) return false;
+  const started = Date.parse(lastSync.startedAt);
+  return connections.some((c) => c.state === "active" && started >= Date.parse(c.createdAt) && accounts.every((a) => a.connectionId !== c.id || !a.lastSyncedAt));
+}
+
+/**
  * The rows the running fetch has brought so far, or null when no fetch runs. The server writes the count to the run while
  * it works (once for each account), so each look at the meta reads a later one.
  */

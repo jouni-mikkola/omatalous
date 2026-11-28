@@ -247,6 +247,24 @@ describe("a bank's Swedish word beside the Finnish one", () => {
   });
 });
 
+describe("display names of raw bank text", () => {
+  it.each<[string, string, string?]>([
+    // Ä and Ö written AE and OE, only in a listed Finnish word
+    ["Kahvila Ilo Jyvaeskylae", "Kahvila Ilo"],
+    ["Kahvila Ilo Jyvaeskylae Oy", "Kahvila Ilo Jyväskylä Oy"],
+    ["Kahvila Joe Aero", "Kahvila Joe Aero"],
+    // a domain that the name repeats
+    ["Help.Uber.Com Uber Eats", "Uber Eats", "food_delivery"],
+    ["Pay.Testikauppa.Com Testikauppa Ilo", "Testikauppa Ilo"],
+    // a domain the name does not repeat, and a domain alone, stay
+    ["Www.Testikauppa.Fi Kamppi Ilo", "Www.Testikauppa.Fi Kamppi Ilo"],
+    ["Testikauppa.Com", "Testikauppa.Com"],
+  ])("%s → %s", (raw, expected, category) => {
+    expect(name(raw)).toBe(expected);
+    if (category) expect(categorize({ merchant: name(raw), counterparty: null, description: raw, mcc: null, amountCents: -2890 }, compileRules([])).category).toBe(category);
+  });
+});
+
 describe("the trade register", () => {
   const card: Account = { id: "card", name: "Luottokortti", iban: null, currency: "EUR", type: "credit_card" };
   const candidates = (text: string) =>

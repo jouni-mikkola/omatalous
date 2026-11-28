@@ -5,7 +5,7 @@ import { overflow, watch } from "./helpers.ts";
 
 // A loan proposal in Tarkistettavat: the demo household pays a car financing instalment every month, and the list of
 // debts asks about it in a row of its own, with one field, what is left now. It is saved as a loan, with the balance typed in; removing the loan in
-// Varat ja velat asks again, and then it is answered "En tiedä" (which keeps it away while the payment is the same) and "Ei ole velan maksu". The rows are the demo data of a household member made here and removed at the end, so the demo household of the other
+// Varat ja velat asks again, and then it is answered "En tiedä" (which keeps it away while the payment is the same) and "Ei ole laina". The rows are the demo data of a household member made here and removed at the end, so the demo household of the other
 // specs stays as it was. Every payee and sum here is made up.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const FETCH = { "X-Requested-With": "fetch" };
@@ -26,7 +26,7 @@ async function administrator(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-test("a payment that looks like a loan is asked in Tarkistettavat: saved as a loan with the balance typed in, and after the loan is removed answered Ei ole velan maksu", async ({ browser }) => {
+test("a payment that looks like a loan is asked in Tarkistettavat: saved as a loan with the balance typed in, and after the loan is removed answered Ei ole laina", async ({ browser }) => {
   const admin = await administrator(browser);
   const created = await admin.request.post("/api/users", { headers: FETCH, data: { username: "ehdotus", displayName: "Ehdotus" } });
   expect(created.ok(), await created.text()).toBe(true);
@@ -56,7 +56,7 @@ test("a payment that looks like a loan is asked in Tarkistettavat: saved as a lo
         await item.getByRole("button", { name: "Ohita" }).click();
         await expect(heading).toContainText(`Kysymys ${n} /`);
       }
-      await expect(heading).toContainText("Kerro lainan saldo");
+      await expect(heading).toContainText("Kerro, paljonko lainaa on jäljellä");
       await expect(row).toBeVisible();
     };
     type Debt = { source: string; name: string };
@@ -76,11 +76,11 @@ test("a payment that looks like a loan is asked in Tarkistettavat: saved as a lo
     const form = row.locator(".review-field");
     await expect(row.locator(".loan-field")).toHaveCount(1);
     await expect(row.locator(".review-note, .field-help")).toHaveCount(0);
-    const balance = form.getByLabel("Jäljellä nyt (€)");
+    const balance = form.getByLabel("Velkaa jäljellä (€)");
     await expect(balance).toHaveValue("");
     for (const label of ["Korko (%)", "Viitekorko", "Marginaali (%)", "Miten erä muuttuu", "Lainan määrä (€)", "Lainanantaja"]) await expect(row.getByLabel(label, { exact: true })).toHaveCount(0);
     await expect(row.getByRole("button", { name: "En tiedä", exact: true })).toBeVisible();
-    await expect(row.getByRole("button", { name: "Ei ole velan maksu", exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: "Ei ole laina", exact: true })).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(1);
 
     // the balance is the household's to type: without it nothing is saved
@@ -97,7 +97,7 @@ test("a payment that looks like a loan is asked in Tarkistettavat: saved as a lo
     await form.getByRole("button", { name: "Tallenna", exact: true }).click();
     await expect(answered.locator(".review-debt-result")).toHaveText(/^Jäljellä 6\s400,50\s€/);
     await expect(row).toHaveCount(0);
-    await expect(item.getByRole("heading", { level: 2 })).toContainText("Kerro lainan saldo");
+    await expect(item.getByRole("heading", { level: 2 })).toContainText("Kerro, paljonko lainaa on jäljellä");
     const { loans } = await (await context.request.get("/api/loans")).json();
     expect(loans).toHaveLength(1);
     expect(loans[0]).toMatchObject({ kind: "car", lender: COMPANY, balanceCents: 640_050, rateBp: null, paymentCents: 28_900, intervalMonths: 1, repayment: "fixed_instalment" });
@@ -136,10 +136,10 @@ test("a payment that looks like a loan is asked in Tarkistettavat: saved as a lo
     expect((await context.request.put("/api/marks", { headers: FETCH, data: { subject: unknown[0]!.subject, mark: null } })).ok()).toBe(true);
     expect(await queued()).toHaveLength(1);
 
-    // Ei ole velan maksu: the row closes at once, and the mark is stored under the subject of its own
+    // Ei ole laina: the row closes at once, and the mark is stored under the subject of its own
     await reach();
-    await row.getByRole("button", { name: "Ei ole velan maksu" }).click();
-    await expect(answered.locator(".review-debt-result")).toHaveText("Ei ole velan maksu");
+    await row.getByRole("button", { name: "Ei ole laina" }).click();
+    await expect(answered.locator(".review-debt-result")).toHaveText("Ei ole laina");
     const { marks } = await (await context.request.get("/api/recurring")).json();
     expect(marks.map((m: { subject: string; mark: string }) => [m.subject.replace(/^(loan-proposal:out:)[^:]+:/, "$1<account>:"), m.mark])).toContainEqual(["loan-proposal:out:<account>:Nordea Rahoitus Suomi Oy#28900", "dismissed"]);
     expect(await queued()).toEqual([]);

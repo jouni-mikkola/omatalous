@@ -9,6 +9,7 @@ import { COUNTRY_CODES, dropCardEnvelope, isCurrencyCode } from "./card-text.ts"
 import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { companyForms, hasPayeeForm, isPersonShaped, MOBILEPAY_SHOP_PREFIX } from "./wording.ts";
 import { withoutSwedishTwin } from "./wording-lenders.ts";
+import { properSpelling, withoutDomainPrefix } from "./merchant-display.ts";
 
 /** A folded service name as a pattern: a space is one or more spaces. */
 const spelled = (name: string) => name.replace(/ /g, String.raw`\s+`);
@@ -374,9 +375,13 @@ export function cleanDescription(raw: string): string {
   // fold() keeps string length, so the folded match index applies to `s`.
   for (let i = 0; i < 3; i++) {
     const m = TRAILING_PLACE.exec(fold(s));
-    if (!m || m.index === 0) break;
-    const rest = s.slice(0, m.index).trim();
-    if (isSurnameAfterName(m[0].trim(), rest)) break;
+    // a town a bank writes with AE and OE ("JYVAESKYLAE") goes like the one with Ä and Ö
+    const at = m ? m.index : s.lastIndexOf(" ");
+    const word = m ? m[0].trim() : s.slice(at + 1);
+    if (!m && !(at > 0 && PLACE_SET.has(cityKey(word)))) break;
+    if (m && m.index === 0) break;
+    const rest = s.slice(0, at).trim();
+    if (isSurnameAfterName(word, rest)) break;
     s = rest;
   }
   return s;
@@ -464,7 +469,7 @@ export function normalizeMerchant(counterparty: string | null, description: stri
   [counterparty, description] = [counterparty && capBankText(counterparty), description && capBankText(description)];
   for (const candidate of [counterparty, description]) {
     if (!candidate?.trim()) continue;
-    const cleaned = cardEnvelope(cleanDescription(candidate)).text;
+    const cleaned = withoutDomainPrefix(cardEnvelope(cleanDescription(candidate)).text);
     if (!cleaned) continue;
     const folded = fold(cleaned);
     for (const [pattern, name] of SERVICE_ONLY) {
@@ -484,7 +489,7 @@ export function normalizeMerchant(counterparty: string | null, description: stri
     // The chains of the car trade are listed with their form ("LAAKKONEN OY"): that form stays too.
     while (all.length > 1 && COMPANY_FORMS.has(fold(all[all.length - 1]!)) && !formTellsApart(all)) all.pop();
     // the bank's Swedish word beside the Finnish one it repeats ("LAINAT LÅN") is no part of the name, as in a loan's name
-    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4);
+    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4).map(properSpelling);
     // whole words up to 40 characters
     while (words.length > 1 && words.join(" ").length > 40) words.pop();
     if (words.length) return titleCase(words.join(" ")).slice(0, 40);

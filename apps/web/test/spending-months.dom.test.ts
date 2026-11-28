@@ -46,7 +46,6 @@ const report = (typical: boolean): Report => {
     typicalCents: 44800,
     typicalFlowCents: 44800,
     largeFlowCompleteCents: 0,
-    againstUsual: MONTHS.map(() => null),
     typicalMonths: 5,
     categoryMonths: typical ? 3 : 1,
     cardGap: true,
