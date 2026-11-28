@@ -65,9 +65,9 @@ describe("Menot kategorioittain: a category's average beside a card connected la
     show(report(true));
     expect(plain(document.body.textContent)).not.toContain("kortin ostot");
     const table = screen.getByRole("table", { name: "Kategoriat" });
-    expect(within(table).getAllByRole("columnheader").map((h) => plain(h.textContent))).toEqual(["Kategoria", "Kehitys", "Yhteensä", "Ero keskiarvoon, syyskuu 2026"]);
-    // 400 € over July to September is not added up with the totals' 448 € over May to September
-    expect(plain(table.querySelector("tfoot")!.textContent)).not.toContain("448");
+    expect(within(table).getAllByRole("columnheader").map((h) => plain(h.textContent))).toEqual(["Kategoria", "Kehitys", "Yhteensä", "Ero tavalliseen kuukauteen, syyskuu 2026"]);
+    // 400 € over July to September is not added up with the totals' 448 € over May to September, and the table has no total row
+    expect(table.querySelector("tfoot")).toBeNull();
     expect(screen.getAllByRole("table", { hidden: true })).toHaveLength(1);
     expect(document.querySelector("g.ms-month")).toBeNull();
   });
@@ -80,10 +80,10 @@ describe("Menot kategorioittain: a category's average beside a card connected la
     expect(within(table).getAllByRole("columnheader").map((h) => plain(h.textContent))).toEqual(["Kategoria", "Yhteensä"]);
   });
 
-  it("without a card gap says nothing of cards and the footer holds the total only", () => {
+  it("without a card gap says nothing of cards and the table has no total row", () => {
     show({ ...report(true), cardGap: false, categoryMonths: 5, typicalCents: 40000 });
     expect(plain(document.body.textContent)).not.toContain("kortin ostot");
-    expect(plain(screen.getByRole("table", { name: "Kategoriat" }).querySelector("tfoot")!.textContent)).not.toContain("400 €");
+    expect(screen.getByRole("table", { name: "Kategoriat" }).querySelector("tfoot")).toBeNull();
   });
 });
 
@@ -102,6 +102,12 @@ describe("Menot kategorioittain: the line of a category's months", () => {
 
   it("draws none for a category with no level", () => {
     show(report(false));
+    expect(document.querySelector("svg.rt-spark")).toBeNull();
+  });
+
+  it("draws none for a category whose months are all the same", () => {
+    const base = report(true);
+    show({ ...base, categories: base.categories.map((c) => ({ ...c, values: c.values.map(() => 40000) })) });
     expect(document.querySelector("svg.rt-spark")).toBeNull();
   });
 });
