@@ -85,12 +85,16 @@ describe("an opened row", () => {
     expect(Object.keys(facts(row()))).not.toContain("Tila");
   });
 
-  it("does not explain the category of the row", () => {
-    const names = (over: Partial<ListedRow>) => Object.keys(facts(row({ amountCents: -1_000, ...over })));
-    expect(names({ categorySource: "user", category: "groceries" })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "rule", category: "restaurants", ownRule: { field: "merchant", pattern: "Kahvila" } })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "default", category: "other" })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "rule", category: "card_bill", amountCents: -60_000 })).not.toContain("Miksi tämä kategoria");
+  it("says why the row has its category", () => {
+    const why = (over: Partial<ListedRow>) => facts(row({ amountCents: -1_000, own: true, ...over }))["Miksi tämä kategoria"];
+    expect(why({ categorySource: "user" })).toBe("Valitsit itse");
+    expect(why({ categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Oma sääntö: Kahvila");
+    expect(why({ categorySource: "rule" })).toBe("Sovelluksen sääntö");
+    expect(why({ categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: "1234567-8", label: null } })).toBe("Kaupparekisteri: Esimerkki Oy");
+    for (const source of ["mcc", "merchant", "default", "transfer", "match", "payer"] as const) expect(why({ categorySource: source })).toBeTruthy();
+    // a shared row names the source only
+    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Sovelluksen sääntö");
+    expect(why({ own: false, categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: null } })).toBe("Kaupparekisteri");
   });
 });
 

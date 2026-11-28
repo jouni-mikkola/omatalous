@@ -163,7 +163,33 @@ function Who({ t, explained, categories, pending }: { t: ListedRow } & Pick<Stat
   );
 }
 
-/** What the bank sent of a row, each field by its name and whole. */
+/** The way a row got its category, by its source. A shared row names only the source: the viewer's rules and register entries are the owner's. */
+function whyCategory(t: ListedRow): string {
+  switch (t.categorySource) {
+    case "user":
+      return msg("row.why_user");
+    case "rule":
+      return t.own && t.ownRule ? msg("row.why_own_rule", { words: t.ownRule.pattern }) : msg("row.why_rule");
+    case "mcc":
+      return msg("row.why_mcc");
+    case "merchant":
+      return msg("row.why_merchant");
+    case "industry": {
+      const company = t.own ? t.industry?.companyName || t.industry?.businessId : null;
+      return company ? msg("row.why_industry", { company }) : msg("row.why_industry_plain");
+    }
+    case "default":
+      return msg("row.why_default");
+    case "transfer":
+      return msg("row.why_transfer");
+    case "match":
+      return msg("row.why_match");
+    case "payer":
+      return msg("row.why_payer");
+  }
+}
+
+/** What the bank sent of a row, each field by its name and whole, then why the row has its category. */
 export function rowFacts(t: ListedRow, account: string): Fact[] {
   // a field the bank left out or empty is not listed
   const text = (name: string, s: string | null | undefined): Fact | null => (s?.trim() ? [name, s.trim()] : null);
@@ -177,6 +203,7 @@ export function rowFacts(t: ListedRow, account: string): Fact[] {
     [msg("row.booked"), date(t.bookingDate)],
     t.valueDate && t.valueDate !== t.bookingDate ? [msg("row.value_date"), date(t.valueDate)] : null,
     t.status === "pending" ? [msg("row.status"), msg("row.pending_fact")] : null,
+    [msg("row.why"), whyCategory(t)],
   ];
   return facts.filter((f): f is Fact => !!f);
 }
