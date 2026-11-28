@@ -34,7 +34,7 @@ const account = (name: string, connectionId: string | null, iban: string | null 
   ({ id: name, userId: "u1", name, bankName: name, customName: null, holder: null, connectionId, iban, cardMask: null, creditLimitCents: null, currency: "EUR", type: "checking", provider: "enablebanking", balanceCents: null, balanceAt: null, lastSyncedAt: "2026-10-11T06:00:00Z", problem: null }) as unknown as Account;
 
 const meta = (connections: Connection[], accounts: Account[]) =>
-  ({ today: "2026-10-12", user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], bank: { configured: true, banks: BANKS, redirectMode: "own", source: "user" }, connections, accounts, renewal: { due: [], round: null } }) as unknown as Meta;
+  ({ today: "2026-10-12", user: { id: "u1", role: "member" }, members: [{ id: "u1", displayName: "Matti" }], shares: [], sharedAccounts: [], bank: { configured: true, banks: BANKS, redirectMode: "own", source: "user" }, connections, accounts, renewal: { due: [], round: null } }) as unknown as Meta;
 
 const openBanks = (connections: Connection[], accounts: Account[]) => {
   const seen = stubApi(Object.fromEntries(connections.map((c) => [`DELETE /api/connections/${c.id}`, {}])));

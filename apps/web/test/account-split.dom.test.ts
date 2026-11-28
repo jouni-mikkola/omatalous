@@ -22,7 +22,7 @@ const joint = {
   use: { users: [{ userId: AINO, label: "Aino", weight: 1 }, { userId: EERO, label: "Eero", weight: 1 }], source: "said" },
 } as unknown as Account;
 const meta = {
-  user: { id: AINO, role: "member", displayName: "Aino" }, members: [{ id: AINO, displayName: "Aino" }, { id: EERO, displayName: "Eero" }], shares: [], today: TODAY,
+  user: { id: AINO, role: "member", displayName: "Aino" }, members: [{ id: AINO, displayName: "Aino" }, { id: EERO, displayName: "Eero" }], shares: [], sharedAccounts: [], today: TODAY,
   bank: { configured: true, banks: [], redirectMode: "own", source: "user" }, connections: [], accounts: [joint], renewal: { due: [], round: null },
 } as unknown as Meta;
 const users = [{ owner: `u:${AINO}`, name: "Aino" }, { owner: `u:${EERO}`, name: "Eero" }];

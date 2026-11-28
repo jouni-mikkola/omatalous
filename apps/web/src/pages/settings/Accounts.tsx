@@ -22,6 +22,7 @@ import { Notice } from "../../components/ui/Notice.tsx";
 import { Empty } from "../../components/ui/Empty.tsx";
 import { SETTINGS_ANCHOR, settingsCardHash } from "../../routes.ts";
 import { AccountShares } from "./AccountShares.tsx";
+import { ShareOverview } from "./ShareOverview.tsx";
 import { css } from "../../css.ts";
 import { t } from "../../text.ts";
 // a bank-linked account comes back at the next link, so only an earlier CSV import, a card statement or a demo one can be removed
@@ -236,6 +237,7 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
           )}
         />
       )}
+      <ShareOverview meta={meta} />
       {removing && (
         <ConfirmDialog title={t("set.acc.remove_the_account_name", { name: removing.name })} confirmLabel={t("set.acc.remove_account")} onConfirm={() => void remove(removing)} onCancel={() => setRemoving(null)}>
           <p>{t("set.acc.the_account_s_transactions_are")}</p>
