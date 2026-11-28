@@ -16,6 +16,8 @@ export interface FetchItem {
   /** When the account was last fetched (ISO time). */
   at: string;
   ageMs: number;
+  /** The bank itself asks the person to act at the bank. */
+  bankAsks: boolean;
   /** The queue's own fields of every item. */
   rows?: { id: string; date: string; cents: number; name: string; text: string }[];
   rowCount?: number;
@@ -24,5 +26,5 @@ export interface FetchItem {
 export const fetchItems = async (s: Services, userId: string, own: OwnView): Promise<FetchItem[]> => {
   const freshness = await viewerFreshness(s, userId, own.reads);
   const person = freshness && needsPerson(freshness);
-  return person ? [{ kind: "fetch", id: `fetch:${person.id}`, cents: 0, accountName: person.name, at: person.lastSyncedAt, ageMs: person.ageMs }] : [];
+  return person ? [{ kind: "fetch", id: `fetch:${person.id}`, cents: 0, accountName: person.name, at: person.lastSyncedAt, ageMs: person.ageMs, bankAsks: person.bankAsks }] : [];
 };

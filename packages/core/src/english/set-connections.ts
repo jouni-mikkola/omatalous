@@ -19,6 +19,7 @@ export const EN_SET_CONNECTIONS: Record<keyof typeof FI_SET_CONNECTIONS, string>
   "set.conn.the_bank_connection_ended": "The bank connection ended.",
   "set.conn.not_added_in_the_control": "Not added in the Control Panel",
   "set.conn.fetch_failed": "Fetch failed",
+  "set.conn.confirm_at_the_bank": "Confirm at the bank",
   "set.conn.waiting_for_the_first_fetch": "Waiting for the first fetch",
   "set.conn.the_bank_gave_no_accounts": "The bank gave no accounts. Add the accounts in Enable Banking (Link accounts) and try again.",
   "set.conn.bank_connections": "Bank connections",

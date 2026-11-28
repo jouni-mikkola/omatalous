@@ -61,7 +61,7 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
   try {
     await finishLeftovers(s);
   } catch (err) {
-    console.error("finishing leftover work failed:", err);
+    console.error("finishing leftover work failed:", (err as Error).name);
   }
   try {
     // the add-on code's check, at most once a day and only with a code (modules.ts)
@@ -95,14 +95,14 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
       if (due.size) synced = await syncEveryone(s, "schedule", due);
     }
   } catch (err) {
-    console.error("scheduled fetch failed:", err);
+    console.error("scheduled fetch failed:", (err as Error).name);
   }
 
   let lookup: LookupResult | null = null;
   try {
     lookup = await drainLookups(s, { maxBatches: MAX_LOOKUP_BATCHES });
   } catch (err) {
-    console.error("industry lookup failed:", err);
+    console.error("industry lookup failed:", (err as Error).name);
   }
 
   // the published euribor fixings, once a day after they are out (reference-rates.ts)

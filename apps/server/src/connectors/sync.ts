@@ -295,11 +295,17 @@ async function pullFailed(pull: Pull, conn: Connection, account: StoredAccount, 
     say(summary, `${account.name}: ${problem.message}`);
     return false;
   }
+  if (problem?.kind === "action_required") {
+    // a known state with its own fix at the bank: no retry helps, so no fault for the log
+    setProblem(tally, account.id, { kind: "action_required", message: problem.message });
+    say(summary, `${account.name}: ${problem.message}`);
+    return false;
+  }
   if (problem?.kind === "upstream" && problem.rateLimited) tally.rateLimited = true;
   // the details go to the log; the source's response text is not for the user's screen
   logFault(`sync ${account.id}:`, err);
   const message = `${problem ? problem.message : "haku epäonnistui"}.`;
-  setProblem(tally, account.id, { kind: "failed", message });
+  setProblem(tally, account.id, { kind: "failed", message, ...(problem?.kind === "upstream" && problem.transient ? { transient: true } : {}) });
   say(summary, `${account.name}: ${message}`);
   return false;
 }

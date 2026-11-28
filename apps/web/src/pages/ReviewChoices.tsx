@@ -25,7 +25,7 @@ import { useModal } from "../components/useModal.ts";
 /** The same user mark on several subjects, written in one request. */
 const marksOn = (subjects: string[], value: string) => () => api("/api/marks", { method: "PUT", body: { subjects, mark: value } });
 
-export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item: ReviewItem; meta: Meta; busy: boolean; onAnswer: (send: () => Promise<unknown>) => void; onHold: () => void; onReload: () => void }) {
+export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }: { item: ReviewItem; meta: Meta; busy: boolean; onAnswer: (send: () => Promise<unknown>) => void; onHold: () => void; onReload: () => void; onSkip: () => void }) {
   // the name is the text the button shows, the badge included, so a voice command that reads it finds the button
   const named = (c: { label: string; guess: boolean }) => (c.guess ? `${c.label} ${t("set.rc.suggestion")}` : c.label);
   switch (item.kind) {
@@ -57,14 +57,14 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
       );
     }
     case "subscription":
-      // a price rise asks of the price: Käytössä and Lopetettu settle it as they settle the subscription, and En tiedä stores nothing: the question comes again in the next sitting
+      // a price rise asks of the price: Käytössä and Lopetettu settle it as they settle the subscription, and En tiedä stores nothing and skips the question, which comes again in the next sitting and stays in the count
       if (item.reason === "price" && item.price) {
         return (
           <Buttons
             choices={[plain(t("set.rc.price_is_right"), "in_use"), plain(t("set.rc.i_cancelled"), "cancelled"), plain(t("set.rc.i_don_t_know"), "unknown")]}
             busy={busy}
             label={named}
-            onPick={(value) => onAnswer(value === "unknown" ? () => Promise.resolve() : mark(item.subject, value))}
+            onPick={(value) => value === "unknown" ? onSkip() : onAnswer(mark(item.subject, value))}
           />
         );
       }

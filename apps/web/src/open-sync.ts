@@ -64,7 +64,7 @@ export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSyn
   const limited = answer?.state === "limited";
   if (!freshness) return answer?.state === "failed" ? { kind: "late", text: t("sync.failed"), limited } : null;
   const person = needsPerson(freshness);
-  if (person) return { kind: "action", text: t("sync.action", { name: person.name, age: ageText(person.ageMs) }), limited };
+  if (person) return { kind: "action", text: t(person.bankAsks ? "sync.action_bank" : "sync.action", { name: person.name, age: ageText(person.ageMs) }), limited };
   const late = freshness.accounts.find((a) => a.state === "late");
   return late ? { kind: "late", text: t("sync.late", { name: late.name, stamp: stamp(late.lastSyncedAt, now) }), limited } : null;
 }

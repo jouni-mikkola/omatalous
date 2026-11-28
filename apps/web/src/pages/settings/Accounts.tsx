@@ -257,7 +257,7 @@ function FetchProblem({ account, connection, canFix }: { account: Account; conne
   if (!leftOut && !problem) return null;
   const text = leftOut
     ? leftOutText(account.name)
-    : problem!.kind === "not_linked"
+    : problem!.kind === "not_linked" || problem!.kind === "action_required"
       ? problem!.message.charAt(0).toUpperCase() + problem!.message.slice(1)
       : t("set.acc.the_latest_fetch_failed_message", { message: problem!.message });
   return (
