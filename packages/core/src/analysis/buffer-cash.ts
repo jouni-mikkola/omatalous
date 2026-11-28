@@ -1,5 +1,6 @@
 import { monthOf } from "../dates.ts";
 import { type BalanceInput, type UserInputs } from "../types.ts";
+import { cardsUsedOn } from "../household-debts.ts";
 import { cashAhead } from "./ahead.ts";
 import type { AnalysisContext } from "./context.ts";
 import { expectedSpending } from "./expected.ts";
@@ -29,7 +30,8 @@ export function bufferCash(ctx: AnalysisContext, balances: readonly BalanceInput
   const spendExpected = expectedSpending(ctx, monthOf(ctx.today));
   const counted = balances.filter((a) => (a.type === "savings" || a.type === "checking") && a.balanceCents !== null);
   const cashCents = counted.length ? counted.reduce((s, a) => s + a.balanceCents!, 0) : null;
-  const cardDebtCents = balances.filter((a) => a.type === "credit_card" && a.balanceCents !== null && a.balanceCents < 0).reduce((s, a) => s - a.balanceCents!, 0);
+  // a card owes what the other pages read (a saved card loan linked to it, else the bank's balance); a card with no balance owes 0 here
+  const cardDebtCents = [...cardsUsedOn(balances, inputs, ctx.today).values()].reduce<number>((s, used) => s + (used ?? 0), 0);
   const { totals } = cashAhead(ctx, balances, inputs);
   const dueBeforePaydayCents = totals.dueCents - totals.cardCents;
   const netCents = cashCents === null ? null : cashCents - cardDebtCents - dueBeforePaydayCents;

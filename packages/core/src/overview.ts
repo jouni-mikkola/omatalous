@@ -3,7 +3,7 @@
  * the last twelve months of income and spending, and this month's categories against their usual month. Every other part reads a figure of `nyt`, `home`, `ahead` or `holdings` as it is.
  */
 import { addMonths, monthEnd, monthIndex, monthOf } from "./dates.ts";
-import { type AgainstUsual, againstUsual, earnedIncome, monthIncome } from "./analysis/usual.ts";
+import { earnedIncome, monthIncome } from "./analysis/usual.ts";
 import { type AnalysisContext, inDays } from "./analysis/context.ts";
 import { coverOf, totalsOf } from "./analysis/flows.ts";
 import { type DateRange, toDayRange } from "./analysis/period.ts";
@@ -31,7 +31,6 @@ interface OverviewMonth {
   /** Ended, and the accounts were in the data from its 1st (`isCompleteMonth`). The running month never is. */
   complete: boolean;
   /** `spendCents` against `usualSpendCents`, both on the base of the bars; null in a month that is not complete or within the euro of the level. */
-  againstUsual: AgainstUsual | null;
 }
 
 interface OverviewCategory {
@@ -130,7 +129,7 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const known = knownMonths(ctx, spending.months);
   const cover = coverOf(totalsOf(completeMonthRows(ctx, spending).rows.map((x) => x.flows)));
-  const months: OverviewMonth[] = spending.months.map((m, i) => ({ month: m, incomeCents: known[i] ? monthIncome(ctx, m) : null, spendCents: spent[i] ?? null, fromSavingsCents: spending.fromSavings[i] ?? null, complete: spending.complete[i]!, againstUsual: spending.complete[i] ? againstUsual(spent[i] ?? null, spending.typicalFlowCents) : null }));
+  const months: OverviewMonth[] = spending.months.map((m, i) => ({ month: m, incomeCents: known[i] ? monthIncome(ctx, m) : null, spendCents: spent[i] ?? null, fromSavingsCents: spending.fromSavings[i] ?? null, complete: spending.complete[i]! }));
   return {
     months,
     usualSpendCents: spending.typicalFlowCents,

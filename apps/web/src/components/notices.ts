@@ -28,8 +28,8 @@ export interface NoticeRow {
   news: boolean;
 }
 
-/** Notices about the disk and the host helper: their text sends the admin to Asetukset > Ylläpito (the server's db-health.ts). */
-const MAINTENANCE = new Set(["disk_low", "helper_silent"]);
+/** Notices about the disk, the host helper and a new release: their text sends the admin to Asetukset > Ylläpito (the server's db-health.ts). */
+const MAINTENANCE = new Set(["disk_low", "helper_silent", "update_available"]);
 
 /** The sentence of a notice in the member's language; a notice with no code, or one this build does not know, keeps the server's text. */
 function noticeText(n: SecurityNotice): string {

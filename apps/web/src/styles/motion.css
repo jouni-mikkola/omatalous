@@ -1,14 +1,19 @@
 /* Motion: a mark stands at its true place and length from the first frame; a length fades in. Every time is a --t-* token
    and none is longer than --t-draw, but the skeleton's pulse (--t-pulse). The last block turns all of it off.
-   Nothing rises, slides or scales: a popover, a tooltip and a slide-in fade. What moves is named here, each with the
+   Nothing rises, slides or scales but the one movement named last: a popover, a tooltip and a slide-in fade. What moves is named here, each with the
    change it shows, and the --t-* tokens are zero under prefers-reduced-motion:
    - a pressed button sinks 1 px (base.css, .btn:active): the press registered
    - a chevron or arrow turns a quarter or half turn (optimise.css, table.css): a row or section opened or closed
    - a chart line is wiped in from the left (charts.css, .draw): the line's data first shows
    - a skeleton pulses in opacity while it loads (reports.css, --t-pulse): data is still coming; it loops only until it arrives
-   - the heat calendar fades its days in from left to right (charts.css, calendar-heat.css): the month's data first shows */
+   - the heat calendar fades its days in from left to right (charts.css, calendar-heat.css): the month's data first shows
+   - a figure's panel grows from its button's box to its own and shrinks back (view-transition.ts, the browser's own view transition, not this file): it shows what the panel is made of */
 
 @layer utilities {
+/* a view transition (a page change, a row or a figure that opens: view-transition.ts) lasts one --t-open; the script runs none under reduced motion */
+[data-moving] { view-transition-name: moving; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--t-open); animation-timing-function: var(--ease-out); }
+
 @keyframes enter { from { opacity: 0; } }
 @keyframes settle { from { opacity: 0.35; } }
 
@@ -29,5 +34,6 @@ dialog.confirm { transition: opacity var(--t-open) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .stack > *, .page-grid > *, .fig { animation: none; }
   dialog.confirm { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
 }

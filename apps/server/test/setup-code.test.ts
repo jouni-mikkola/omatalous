@@ -9,9 +9,9 @@ const START = new Date("2026-10-12T08:00:00Z");
 const HOUR = 3_600_000;
 const ENV = { PASSWORD_MEMORY_KIB: "8", PASSWORD_PASSES: "1", APP_SECRET: "test-secret-that-is-long-enough-0123456789", APP_BASE_URL: "http://localhost:8080", INDUSTRY_LOOKUP: "false" };
 // both sentences send the reader to the same command
-const NEW_CODE = "Uuden saa komennolla docker compose exec banking node dist/node.js setup-code";
+const NEW_CODE = "Aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.";
 const EXPIRED = `Asennuskoodi on vanhentunut. ${NEW_CODE}`;
-const WRONG = `Väärä asennuskoodi. ${NEW_CODE}`;
+const WRONG = `Väärä asennuskoodi. Jos koodi on tiedostossa .env (SETUP_CODE), kirjoita se sellaisenaan. Muuten ${NEW_CODE.replace("Aja", "aja")}`;
 const OK = { status: 200, error: null };
 /** What the server does at start (entry/node.ts). */
 const START_OF_SERVER = { renewExpired: true };
