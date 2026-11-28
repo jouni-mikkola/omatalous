@@ -20,7 +20,6 @@ export const THRESHOLDS = {
   usualMonths: threshold(6, "months", "A judgement (ADR 0005): six months follow a change in the household's living within half a year, and the median of six stays put while two months are odd. It is the one period of every usual level, income included (ADR 0020)."),
   minCompareMonths: threshold(3, "months", "A judgement: under three values the median is one value or the mean of two, so no month is odd against it."),
   spendingPayees: threshold(8, "count", "A judgement: eight payees of a category fit on a screen under its months; the rest are one sum."),
-  spendingChangeSteps: threshold(5, "count", "A judgement: five categories explain a month in a picture that fits a phone; the rest of the gaps are one step."),
   moneyFlowCategoryBands: threshold(6, "count", "A judgement: six consumption categories keep a band of their own in the picture of sources and uses; the rest are one band, so the picture fits a screen."),
   leadPayees: threshold(3, "count", "A judgement: three payees fit on a line of the lead of Tapahtumat, also on a phone; the rest are in the list under it."),
   gateShare: threshold(0.02, "share", "A judgement: a cause under 2 % of its base a month is noise beside the base."),
@@ -90,7 +89,6 @@ export const THRESHOLDS = {
 export const USUAL_MONTHS = THRESHOLDS.usualMonths.value;
 export const MIN_COMPARE_MONTHS = THRESHOLDS.minCompareMonths.value;
 export const SPENDING_PAYEES = THRESHOLDS.spendingPayees.value;
-export const SPENDING_CHANGE_STEPS = THRESHOLDS.spendingChangeSteps.value;
 export const MONEY_FLOW_CATEGORY_BANDS = THRESHOLDS.moneyFlowCategoryBands.value;
 export const LEAD_PAYEES = THRESHOLDS.leadPayees.value;
 export const SAME_UNDER_CENTS = THRESHOLDS.sameUnderCents.value;
