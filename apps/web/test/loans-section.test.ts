@@ -87,7 +87,7 @@ describe("Raportit: Lainat", () => {
   it("lists each debt with its balance, its core rate, the class word of a dear one and its cost of 12 months", () => {
     const cost = (rateMilli: number, costClass: "cheap" | "dear" | "very_dear", cents: number) => ({ rateMilli, costClass, next12: { cents, interestCents: cents, feeCents: 0 }, leftCents: cents, feePerPaymentCents: 0, unknown: null });
     const out = words(html(loans, context(report([row({ id: "a", name: "Kallis laina", balance: { cents: 500_000, unknown: null }, cost: cost(9_400, "dear", 40_000) }), row({ id: "b", name: "Halpa laina", cost: cost(3_300, "cheap", 380_000) }), row({ id: "c", name: "Kortti", cost: cost(31_000, "very_dear", 90_000) })]))));
-    expect(out).toContain("Velka Saldo Todellinen korko Korot ja kulut 12 kk");
+    expect(out).toContain("Velka Velkaa jäljellä Todellinen korko Korot ja kulut 12 kk");
     expect(out).toMatch(/Kallis laina .*5 000 € 9,40 % Kallis 400 €/);
     expect(out).toContain("3,30 % 3 800 €");
     expect(out).toContain("Erittäin kallis");
@@ -106,8 +106,8 @@ describe("Raportit: Lainat", () => {
     // the debt lacking its terms is an unsaved one Tarkistettavat still asks of
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }];
     const out = html(loans, context(report([row({ cost: null })], { cost12: { cents: null, interestCents: null, feeCents: null }, unsaved })));
-    expect(out).toContain('<a class="btn-link" href="#/review?item=loan-terms">Lisää 1 saldo</a>');
-    expect(out.split("Lisää 1 saldo").length - 1).toBe(1);
+    expect(out).toContain('<a class="btn-link" href="#/review?item=loan-terms">Lisää velan määrä</a>');
+    expect(out.split("Lisää velan määrä").length - 1).toBe(1);
     expect(words(out)).not.toContain("Velat yhteensä");
     expect(out).not.toContain("Korot ja kulut 12 kk");
     expect(out).not.toContain("3 800");
@@ -215,6 +215,13 @@ describe("Raportit: Lainat", () => {
     expect(words(html(balances, context(report([row()]), "own", { ...balanceData, change: { ...balanceData.change, cents: 99 } })))).not.toContain("jälkeen");
   });
 
+  it("asks the amount of a card nobody saved as a debt's, never as a loan's balance", () => {
+    const unsaved = [{ debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true }];
+    const out = html(loans, context(report([row()], { unsaved })));
+    expect(out).toContain(">Lisää velan määrä</a>");
+    expect(words(out)).not.toContain("Lisää 1 saldo");
+  });
+
   it("lists a loan and a card nobody saved with the monthly payment and no balance, and shows the section with no saved loan", () => {
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }, { debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true }];
     const data = report([], { unsaved, payments: { monthlyCents: 0, counted: 0, unknown: 0, bullets: 0 } });
@@ -290,7 +297,7 @@ describe("Raportit: Lainat", () => {
   it("Täydennä lainat opens the drill of the saved loan the viewer can change when its rate is what the cost waits for, and Tarkistettavat otherwise", () => {
     const noRate = { rateBp: null, reference: null, interest: { cents: null, unknown: "rate" }, cost: { rateMilli: null, costClass: null, next12: null, leftCents: null, feePerPaymentCents: null, unknown: "rate" } } as const;
     const unknownCost = { cost12: { cents: null, interestCents: null, feeCents: null } };
-    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää \d+ saldoa?)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
+    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää velan määrä|Lisää velkojen määrät)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
     // a rate-only saved loan of the viewer: its own drill
     expect(link(html(loans, context(report([row(noRate)], unknownCost))))).toEqual([loanHash("home")]);
     // an unsaved debt is a cause too: the list of debts asks for all of it
@@ -304,7 +311,7 @@ describe("Raportit: Lainat", () => {
   it("Täydennä lainat opens the drill of a rate-only own loan when every unsaved debt is one Tarkistettavat no longer asks of", () => {
     const noRate = { rateBp: null, reference: null, interest: { cents: null, unknown: "rate" }, cost: { rateMilli: null, costClass: null, next12: null, leftCents: null, feePerPaymentCents: null, unknown: "rate" } } as const;
     const unknownCost = { cost12: { cents: null, interestCents: null, feeCents: null } };
-    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää \d+ saldoa?)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
+    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää velan määrä|Lisää velkojen määrät)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
     const asked = [
       { debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false, asked: true as const },
       { debtId: "card_bill:b", name: "Esimerkkikortti", monthlyCents: 20_000, card: true, asked: true as const },
@@ -318,7 +325,7 @@ describe("Raportit: Lainat", () => {
   it("Täydennä lainat has no link when nothing in Tarkistettavat or in an own loan's form is left to answer", () => {
     const noRate = { rateBp: null, reference: null, interest: { cents: null, unknown: "rate" }, cost: { rateMilli: null, costClass: null, next12: null, leftCents: null, feePerPaymentCents: null, unknown: "rate" } } as const;
     const unknownCost = { cost12: { cents: null, interestCents: null, feeCents: null } };
-    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää \d+ saldoa?)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
+    const link = (out: string) => [...out.matchAll(/<a class="btn-link" href="([^"]*)">(?:Täydennä lainat|Lisää velan määrä|Lisää velkojen määrät)<\/a>/g)].map((m) => m[1]!.replaceAll("&amp;", "&"));
     const asked = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false, asked: true as const }];
     // (a) every unsaved debt asked of already and no own loan with an unknown cost: no link, and no column of dashes
     const a = html(loans, context(report([row()], { ...unknownCost, unsaved: asked })));

@@ -383,7 +383,7 @@ function CardRow({ debt, meta, answer, busy, onSend, onSaved }: RowProps) {
 /** The form of a loan filled from a debt's rows and linked to its series. */
 export function rowsForm(debt: LoanTermsDebt, kind: LoanKind, meta: Meta, answer: LoansAnswer, ownsAccount: boolean): LoanForm {
   const proposed = formOfProposal({ key: debt.key ?? "", payee: debt.name, paymentCents: debt.latestCents ?? 0, kind }, meta.today, ownsAccount ? meta.accounts : [], answer.loans, debt.terms);
-  // "Jäljellä nyt" is the balance of today; only a connected loan account gives it on the day the bank told it
+  // "Velkaa jäljellä" is the balance of today; only a connected loan account gives it on the day the bank told it
   const values = { ...proposed.values, balanceDate: proposed.accountId === "" ? meta.today : proposed.values.balanceDate };
   // a lender's few payments tell no monthly payment, and it is never saved as 0
   return { ...proposed, values: debt.latestCents === null ? { ...values, paymentCents: "" } : values };
@@ -392,7 +392,7 @@ export function rowsForm(debt: LoanTermsDebt, kind: LoanKind, meta: Meta, answer
 /**
  * A loan the rows show and nobody saved, with the kind the rows guess (changed at the loan's own form). Its one question
  * is what it owes now; the form saves it linked to its series, with what the rows tell of its terms. En tiedä puts the
- * loan away until its monthly payment changes, and Ei ole velan maksu keeps the series from being asked again. A credit
+ * loan away until its monthly payment changes, and Ei ole laina keeps the series from being asked again. A credit
  * whose kind the rows do not tell picks the kind first, or the household tells it as a card or credit saved already with
  * no link.
  */
