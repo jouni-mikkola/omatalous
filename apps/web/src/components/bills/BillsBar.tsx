@@ -8,6 +8,7 @@
  * A bill too narrow to carry its words is in the list of the table below.
  */
 import type { BillsBeforePayday } from "@banking/core";
+import type { ReactNode } from "react";
 import { css } from "../../css.ts";
 import { date, answerMoney } from "../../format.ts";
 import { t, tn } from "../../text.ts";
@@ -20,16 +21,19 @@ const BALANCES_HASH = "#/settings/banks";
 /** The share of the bills a sum is, as a percentage, for a width. */
 const share = (cents: number, whole: number): string => `${(100 * cents) / whole}%`;
 
-export function BillsBar({ before, today }: { before: BillsBeforePayday; today: string }) {
+export function BillsBar({ before, today, action = null }: { before: BillsBeforePayday; today: string; action?: ReactNode }) {
   const { bills, billsCents, moneyCents, coveredCents, missingCents, leftOverCount, payday } = before;
   if (bills.length === 0) return null;
   const say = payday ? tn(bills.length, "bills.bar_before_one", "bills.bar_before_many", { date: date(payday, today) }) : tn(bills.length, "bills.bar_days_one", "bills.bar_days_many");
   const known = moneyCents !== null && coveredCents !== null && missingCents !== null && leftOverCount !== null;
   return (
     <section className="card span-12 bills-bar" aria-labelledby="bills-bar-say">
-      <p id="bills-bar-say" className="bills-bar-say">
-        {say}
-      </p>
+      <div className="bills-head">
+        <p id="bills-bar-say" className="bills-bar-say">
+          {say}
+        </p>
+        {action}
+      </div>
       <p className="bills-bar-hero">
         <FigurePanel label={t("bills.bar_panel")} figure={<span className="bills-bar-sum">{answerMoney(billsCents)}</span>}>
           <KeyValue
@@ -38,7 +42,6 @@ export function BillsBar({ before, today }: { before: BillsBeforePayday; today: 
               ...(known ? [[t("bills.bar_money"), answerMoney(moneyCents)] as const, [t("bills.bar_missing"), answerMoney(missingCents)] as const] : []),
             ]}
           />
-          <p className="fig-pop-text">{t("bills.bar_note")}</p>
         </FigurePanel>
         {known && <span className={leftOverCount > 0 ? "bills-bar-over" : "bills-bar-fine"}>{leftOverCount > 0 ? ` · ${tn(leftOverCount, "bills.bar_over_one", "bills.bar_over_many")}` : ` · ${t("bills.bar_enough")}`}</span>}
       </p>

@@ -84,6 +84,8 @@ function SpendingMonths({ ctx }: SectionProps) {
             cell: (c) => {
               const values = c.values.slice(from, r.last! + 1);
               if (values.filter((v) => v !== null).length < MIN_SPARK_MONTHS) return null;
+              // a line that never moves says what its figure says
+              if (new Set(values.filter((v) => v !== null)).size < 2) return null;
               const level = c.typicalCents;
               return (
                 <SparkCell
@@ -99,7 +101,7 @@ function SpendingMonths({ ctx }: SectionProps) {
       : []),
     { key: "total", label: t("rpt.total"), kind: "money", main: true, sort: true, precision: "euros", cents: (c) => c.totalCents, bar: { tone: "spending", value: (c) => c.totalCents, max: Math.max(1, ...r.categories.map((c) => c.totalCents)) } },
     ...(usual && last
-      ? ([{ key: "last", label: t("rpt.sm_last", { month: monthLong(last) }), kind: "money", phone: "hide", sort: (c) => c.lastDiffCents, cell: (c) => (c.lastDiffCents === null || Math.round(c.lastDiffCents / 100) === 0 ? "" : signedMoney(Math.round(c.lastDiffCents / 100) * 100)), csv: (c) => (c.lastDiffCents === null ? null : c.lastDiffCents / 100) }] satisfies Column<Row>[])
+      ? ([{ key: "last", label: t("rpt.sm_last", { month: monthLong(last) }), kind: "money", phone: "hide", sort: (c) => c.lastDiffCents, cell: (c) => (c.lastDiffCents === null || Math.round(c.lastDiffCents / 100) === 0 ? "–" : signedMoney(Math.round(c.lastDiffCents / 100) * 100)), csv: (c) => (c.lastDiffCents === null ? null : c.lastDiffCents / 100) }] satisfies Column<Row>[])
       : []),
   ];
   return (
@@ -112,7 +114,6 @@ function SpendingMonths({ ctx }: SectionProps) {
         columns={columns}
         drill={(c) => <Detail row={c} r={r} ctx={ctx} />}
         drillLabel={(c) => c.label}
-        total={{ label: t("rpt.total"), cells: { total: eur(r.totalCents) } }}
         search={false}
       />
     </ReportPanel>
