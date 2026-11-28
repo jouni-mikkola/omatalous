@@ -4,7 +4,7 @@ import { MoneyFlow, MoneyFlowMonths } from "../../../charts/forms/MoneyFlow.tsx"
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
-import { answerMoney, dateRange, money, monthLongIn } from "../../../format.ts";
+import { answerMoney, dateRange, money, monthLongIn, plural } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -34,7 +34,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   const shown = month ?? { ...r, from: r.months[0]?.from ?? ctx.range.from, to: r.months.at(-1)?.to ?? ctx.range.to, creditCents: r.sources.find((b) => b.id === "credit")?.cents ?? 0 };
   const hero = month
     ? t("rpt.mf_hero_month", { month: monthLongIn(month.month).replace(/^./, (c) => c.toUpperCase()), credit: answerMoney(month.creditCents) })
-    : t("rpt.mf_hero", { span: dateRange(shown.from, shown.to), months: r.monthCount, credit: answerMoney(shown.creditCents), perMonth: answerMoney(r.creditPerMonthCents) });
+    : t("rpt.mf_hero", { span: dateRange(shown.from, shown.to), months: plural(r.monthCount, t("rpt.mf_ended_month"), t("rpt.mf_ended_months")), credit: answerMoney(shown.creditCents), perMonth: answerMoney(r.creditPerMonthCents) });
   const href = (band: Band) => {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;

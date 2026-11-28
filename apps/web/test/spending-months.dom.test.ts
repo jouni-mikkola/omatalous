@@ -65,7 +65,7 @@ describe("Menot kategorioittain: a category's average beside a card connected la
     show(report(true));
     expect(plain(document.body.textContent)).not.toContain("kortin ostot");
     const table = screen.getByRole("table", { name: "Kategoriat" });
-    expect(within(table).getAllByRole("columnheader").map((h) => plain(h.textContent))).toEqual(["Kategoria", "Kehitys", "Yhteensä", "Ero tavalliseen kuukauteen, syyskuu 2026"]);
+    expect(within(table).getAllByRole("columnheader").map((h) => plain(h.textContent))).toEqual(["Kategoria", "Kehitys", "Yhteensä", "Ero kategorian tavalliseen, syyskuu 2026"]);
     // 400 € over July to September is not added up with the totals' 448 € over May to September, and the table has no total row
     expect(table.querySelector("tfoot")).toBeNull();
     expect(screen.getAllByRole("table", { hidden: true })).toHaveLength(1);
