@@ -27,6 +27,6 @@ export const FI_BANK_FILE = {
   "bank_file.err_camt_accounts": "Tiedostossa on usean tilin tiliotteita. Lue yhden tilin tiedosto kerrallaan.",
   "bank_file.err_camt_balance": "Tiedostossa ei ole avaavaa ja päättävää saldoa, joten emme voi tarkistaa rivejä.",
   "bank_file.err_camt_mismatch": "Emme ottaneet tiedostoa: päättävä saldo {closing} ei täsmää riveihin. Avaava saldo {opening} ja rivit antavat {expected}, erotus on {difference}.",
-  "bank_file.default_name": "Nimi, esim. Käyttötili",
+  "bank_file.default_name": "Tiedoston tili",
   "bank_file.err_camt_entry": "Tiedostossa on kirjattu tapahtuma, jonka päivä, summa tai teksti puuttuu. Emme ota tiedostoa, koska rivejä jäisi pois.",
 } as const;

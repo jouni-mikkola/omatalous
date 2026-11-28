@@ -95,7 +95,7 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
       for (const part of splitRowsByDay(rows)) {
         const one = await api<{ inserted: number; fetched: number; skipped?: number; accountId?: string }>("/api/bank-file", {
           method: "POST",
-          body: { accountId, name: accountId ? null : name, last4: null, rows: part },
+          body: { accountId, name: accountId ? null : name.trim() || t("bank_file.default_name"), last4: null, rows: part },
         });
         r.inserted += one.inserted;
         r.fetched += one.fetched;
@@ -220,7 +220,7 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
                   <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("bank_file.default_name")} />
                 </label>
               )}
-              <Button variant="primary" onClick={() => void save()} busy={saving} disabled={!account && !name.trim()}>
+              <Button variant="primary" onClick={() => void save()} busy={saving}>
                 {t("card_file.save")}
               </Button>
             </div>

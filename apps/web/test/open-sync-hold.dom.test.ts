@@ -2,6 +2,7 @@
 import { render } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { t } from "../src/text.ts";
 import { holdsPage } from "../src/open-sync.ts";
 import { BankRows } from "../src/pages/settings/BankFile.tsx";
 import { CardRows } from "../src/pages/settings/CardFile.tsx";
@@ -14,6 +15,14 @@ describe("holdsPage", () => {
     expect(holdsPage(document)).toBe(true);
     view.unmount();
     expect(holdsPage(document)).toBe(false);
+  });
+
+  it("leaves the save button enabled while a new account has no name", () => {
+    const meta = { accounts: [] } as unknown as Parameters<typeof BankRows>[0]["meta"];
+    const view = render(createElement(BankRows, { text: "Päivä;Summa;Saaja\n03.09.2026;-5,00;Kauppa\n", meta, onChange: () => {} }));
+    const save = view.getByRole("button", { name: t("card_file.save") });
+    expect((save as HTMLButtonElement).disabled).toBe(false);
+    view.unmount();
   });
 
   it("is true while a picked card file is shown", () => {
