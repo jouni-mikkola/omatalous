@@ -35,7 +35,7 @@ const MONTH_DAYS = 30.4;
  */
 export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport; onSpan?: (from: string, to: string) => void; onRelease?: () => void; taken?: boolean }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
-  const [at, setAt] = useReadout();
+  const [picked, setAt] = useReadout();
   const width = measured || UNMEASURED;
   // the days before an account was known and after the last known one are no part of the axis
   const lead = Math.max(0, r.daily.cents.findIndex((v) => v !== null));
@@ -53,6 +53,8 @@ export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport;
   const x = points(days.length, f.innerW);
   const keep = decimate(days, f.innerW);
   const last = days.length - 1;
+  // a span reloads the days under a readout that stays focused: an index past the new days is no day
+  const at = picked !== null && picked < days.length ? picked : null;
   // a month's name stands at its 1st; the months that begin inside the axis are the ones with a tick
   const starts = monthRange(iso(0).slice(0, 7), iso(last).slice(0, 7))
     .map((m) => ({ month: m, i: dayNumber(`${m}-01`) - from }))
