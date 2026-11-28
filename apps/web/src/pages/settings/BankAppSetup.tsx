@@ -9,7 +9,8 @@ import { dateTime } from "../../format.ts";
 import type { InstanceState } from "../../types.ts";
 import { useBankSeen } from "./bank-seen.ts";
 import { BankRedirectTest } from "./BankRedirectTest.tsx";
-import { CopyAll, Copyable } from "./CopyValue.tsx";
+import { CopyAll } from "./CopyValue.tsx";
+import { APP_NAME, appDescription, RegistrationValues } from "./RegistrationValues.tsx";
 import "../../styles/settings.css";
 import { Button } from "../../components/ui/Button.tsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
@@ -21,9 +22,6 @@ const MAX_KEY_BYTES = 16 * 1024;
 /** Enable Banking's Control Panel (its application list) and the page where an account is made. */
 const EB_PANEL = "https://enablebanking.com/cp/applications";
 const EB_SIGN_IN = "https://enablebanking.com/sign-in/";
-/** The values the registration form asks for that do not depend on the install. */
-const APP_NAME = "Omatalous";
-const appDescription = () => t("set.app.description");
 
 const CERTIFICATE_URL = "/api/admin/bank-app/certificate";
 
@@ -346,33 +344,11 @@ export function BankAppSetup({
                     <span className="eb-label">Private key</span>: {rich("set.app.choose_inside")}
                   </li>
                 )}
-                {calm && (
-                  <>
-                    <li>
-                      <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
-                    </li>
-                    <li>
-                      <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
-                      {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
-                    </li>
-                    <li>
-                      <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
-                    </li>
-                  </>
-                )}
+                {calm && <RegistrationValues app={app} fields={["name", "redirect", "description"]} />}
                 <li>
                   <span className="eb-label">Email for data protection matters</span>: {t("set.app.your_email")}
                 </li>
-                {calm && (
-                  <>
-                    <li>
-                      <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
-                    </li>
-                    <li>
-                      <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
-                    </li>
-                  </>
-                )}
+                {calm && <RegistrationValues app={app} fields={["privacy", "terms"]} />}
               </ul>
               <div className="form-row">
                 <CopyAll fields={registration} />
@@ -381,22 +357,7 @@ export function BankAppSetup({
                 <details className="small">
                   <summary className="muted">{t("set.app.values_one_by_one")}</summary>
                   <ul>
-                    <li>
-                      <span className="eb-label">Application name</span>: <Copyable value={APP_NAME} />
-                    </li>
-                    <li>
-                      <span className="eb-label">Allowed redirect URLs</span>: <Copyable value={app.redirectUrl} />
-                      {app.redirectMode === "own" && <div className="small muted">{t("set.app.trust_certificate")}</div>}
-                    </li>
-                    <li>
-                      <span className="eb-label">Application description</span>: <Copyable value={appDescription()} />
-                    </li>
-                    <li>
-                      <span className="eb-label">Privacy URL</span>: <Copyable value={app.privacyUrl} />
-                    </li>
-                    <li>
-                      <span className="eb-label">Terms URL</span>: <Copyable value={app.termsUrl} />
-                    </li>
+                    <RegistrationValues app={app} fields={["name", "redirect", "description", "privacy", "terms"]} />
                   </ul>
                 </details>
               )}
