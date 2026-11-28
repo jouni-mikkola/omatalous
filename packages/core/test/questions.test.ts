@@ -111,8 +111,8 @@ describe("what would mend it most", () => {
       unknownOut(10, "Gamma Oy", { bookingDate: "2026-09-02" }),
       unknownOut(90, "Delta Oy"),
     ];
-    const items = questionsOf(rows).items as { rowIds?: string[] }[];
-    expect(items.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([
+    const items = questionsOf(rows).items as { rowIds?: string[]; names?: string[] }[];
+    expect(items.map(({ rowIds: _ids, names: _names, ...rest }) => rest)).toEqual([
       { kind: "payee_out", merchant: "Delta Oy", cents: 9000, count: 1, lastDate: "2026-09-21" },
       { kind: "payee_in", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-22" },
       { kind: "payee_out", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-21" },
