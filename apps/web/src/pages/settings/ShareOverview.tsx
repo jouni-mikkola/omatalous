@@ -9,8 +9,10 @@ import { t } from "../../text.ts";
 
 export function ShareOverview({ meta, onChange }: { meta: Meta; onChange: () => void }) {
   const hasOthers = meta.members.some((m) => m.id !== meta.user.id);
+  // the fixtures of older tests carry no list of shared accounts
+  const shared = meta.sharedAccounts ?? [];
   const own = hasOthers ? meta.accounts : [];
-  if (!own.length && !meta.sharedAccounts.length) return null;
+  if (!own.length && !shared.length) return null;
   return (
     <section className="share-overview">
       <h3>{t("set.ash.who_sees_what")}</h3>
@@ -20,9 +22,9 @@ export function ShareOverview({ meta, onChange }: { meta: Meta; onChange: () => 
           <AccountShares accountId={a.id} meta={meta} onChange={onChange} />
         </div>
       ))}
-      {meta.sharedAccounts.length > 0 && (
+      {shared.length > 0 && (
         <ul className="share-readonly">
-          {meta.sharedAccounts.map((a) => (
+          {shared.map((a) => (
             <li key={a.id}>
               {a.name}: {t("set.ash.read_only_owner", { name: a.ownerName })}
             </li>
