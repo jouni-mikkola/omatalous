@@ -36,7 +36,7 @@ const FI = {
   "auth.password_unchanged": "Uusi salasana ei voi olla sama kuin vanha.",
   "auth.setup_done": "Sovellus on jo otettu käyttöön.",
   "auth.setup_code_expired": "Asennuskoodi on vanhentunut. Aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.",
-  "auth.setup_code_wrong": "Väärä asennuskoodi. Aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.",
+  "auth.setup_code_wrong": "Väärä asennuskoodi. Jos koodi on tiedostossa .env (SETUP_CODE), kirjoita se sellaisenaan. Muuten aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.",
   "auth.username_shape": "Käyttäjätunnuksessa pitää olla 3–32 merkkiä (a–z, 0–9, . _ -).",
   "auth.username_taken": "Käyttäjätunnus on jo käytössä.",
   "auth.token_bad": "Palvelutunnus ei kelpaa.",

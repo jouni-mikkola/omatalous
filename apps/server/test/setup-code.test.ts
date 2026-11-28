@@ -11,7 +11,7 @@ const ENV = { PASSWORD_MEMORY_KIB: "8", PASSWORD_PASSES: "1", APP_SECRET: "test-
 // both sentences send the reader to the same command
 const NEW_CODE = "Aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.";
 const EXPIRED = `Asennuskoodi on vanhentunut. ${NEW_CODE}`;
-const WRONG = `Väärä asennuskoodi. ${NEW_CODE}`;
+const WRONG = `Väärä asennuskoodi. Jos koodi on tiedostossa .env (SETUP_CODE), kirjoita se sellaisenaan. Muuten ${NEW_CODE.replace("Aja", "aja")}`;
 const OK = { status: 200, error: null };
 /** What the server does at start (entry/node.ts). */
 const START_OF_SERVER = { renewExpired: true };
