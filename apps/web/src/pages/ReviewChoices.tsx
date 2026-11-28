@@ -32,7 +32,7 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
     case "payee_out":
     case "payee_in":
       return (
-        <CategoryChoices item={item} income={item.kind === "payee_in"} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(() => api("/api/rules", { method: "POST", body: { field: "merchant_exact", pattern: item.merchant, category } }))} />
+        <CategoryChoices item={item} income={item.kind === "payee_in"} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(() => Promise.all((item.names ?? [item.merchant]).map((pattern) => api("/api/rules", { method: "POST", body: { field: "merchant_exact", pattern, category } }))))} />
       );
     case "payer":
       return <Buttons choices={payerChoices(item)} busy={busy} label={named} onPick={(role) => onAnswer(() => payerCalls.say(item.key, role))} />;
@@ -84,11 +84,11 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload }: { item
         </div>
       );
     case "fetch":
-      // the fetch is tried again where the connections are (Hae nyt is there); the item goes when a fetch succeeds
+      // the bank is connected again where the connections are; the item goes when the accounts are up to date
       return (
         <div className="review-choices">
           <Button className="review-choice" href={settingsHash("banks")}>
-            {t("set.conn.fetch_now")}
+            {t("shell.reconnect")}
           </Button>
         </div>
       );

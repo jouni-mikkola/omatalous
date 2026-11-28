@@ -39,6 +39,8 @@ const isQuietPayment = (g: Group): boolean => g.count === 1 && g.cents < QUIET_P
 interface PayeeQuestion {
   kind: "payee_out" | "payee_in";
   merchant: string;
+  /** Every spelling the question covers, `merchant` among them: an answer is written for each. */
+  names: string[];
   /** The window's sum for the payee, positive. */
   cents: number;
   count: number;
@@ -122,16 +124,30 @@ interface Group {
   count: number;
   lastDate: IsoDate;
   rowIds: string[];
+  /** The names the rows carry, with the money of each: one person's name written both ways is one group, asked under the largest. */
+  names: Map<string, number>;
 }
+
+/** The key a payee is grouped by: a person written "First Last" or "Last First" is one payee. Any other payee is its own name. */
+function payeeKey(merchant: string): string {
+  const words = [...nameOf(merchant)];
+  // letters, spaces and hyphens only, so numbered branches of a shop never join
+  return words.length >= 2 && /^[\p{L}\s-]+$/u.test(merchant) && isPersonName(merchant) ? `name:${words.sort().join(" ")}` : merchant;
+}
+
+/** The name a group is asked under: the one with the most money, the first alphabetically on a tie. */
+const groupName = (g: Group): string => [...g.names].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1))[0]![0];
 
 function add(groups: Map<string, Group>, t: AnalysisTx, cents: number): void {
   if (cents === 0 || isUnknownMerchant(t.merchant)) return;
-  const g = groups.get(t.merchant) ?? { cents: 0, count: 0, lastDate: t.bookingDate, rowIds: [] };
+  const key = payeeKey(t.merchant);
+  const g: Group = groups.get(key) ?? { cents: 0, count: 0, lastDate: t.bookingDate, rowIds: [], names: new Map() };
+  g.names.set(t.merchant, (g.names.get(t.merchant) ?? 0) + cents);
   g.cents += cents;
   g.count += 1;
   g.rowIds.push(t.id);
   if (t.bookingDate > g.lastDate) g.lastDate = t.bookingDate;
-  groups.set(t.merchant, g);
+  groups.set(key, g);
 }
 
 const askedName = (q: FrontQuestion) => (q.kind === "loan" || q.kind === "plan" ? q.payee : q.merchant);
@@ -253,7 +269,11 @@ export function buildQuestions(ctx: AnalysisContext, range: DateRange, inputs: U
   const asked = inputs.payers ? payerQuestions(ctx, rows, inputs.payers, dismissed) : { items: [], covered: new Set<string>() };
   const items: FrontQuestion[] = [...asked.items];
   for (const [kind, groups] of [["payee_out", out], ["payee_in", inn]] as const) {
-    for (const [merchant, g] of groups) if (g.cents > 0 && !dismissed.has(merchant) && !(kind === "payee_in" && asked.covered.has(merchant)) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
+    for (const g of groups.values()) {
+      const merchant = groupName(g);
+      const named = [...g.names.keys()];
+      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, names: named, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
+    }
   }
   for (const p of proposals) {
     const asked = { key: p.key, payee: p.payee, paymentCents: p.paymentCents, cents: proposalWeight(p) };

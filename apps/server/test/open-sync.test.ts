@@ -464,6 +464,23 @@ describe("inside what the bank allows", () => {
     expect((await admin.call("GET", "/api/meta")).body.freshness).toBeNull();
   });
 
+  it("asks in the review queue about an account too old to be trusted, unless its own consent speaks for it", async () => {
+    const { admin, member, s } = await setup();
+    const kinds = async (who: typeof admin) => ((await who.call("GET", "/api/review")).body.items as { kind: string }[]).map((i) => i.kind);
+    const accounts = (await admin.call("GET", "/api/meta")).body.accounts as { id: string }[];
+    expect(await kinds(admin)).not.toContain("fetch");
+    const old = new Date(s.now().getTime() - 40 * 3600_000).toISOString();
+    await s.db.run("UPDATE accounts SET last_synced_at = ? WHERE id = ?", [old, accounts[0]!.id]);
+    expect(await kinds(admin)).toContain("fetch");
+    // the viewer of a shared account cannot connect it again, but is told the data is old
+    const eero = await member("eero");
+    await admin.call("PUT", `/api/accounts/${accounts[0]!.id}/shares/${eero.id}`);
+    expect(await kinds(eero)).toContain("fetch");
+    // a consent of the viewer that ended speaks for its accounts
+    await s.db.run("UPDATE connections SET valid_until = '2020-01-01T00:00:00Z' WHERE id = (SELECT connection_id FROM accounts WHERE id = ?)", [accounts[0]!.id]);
+    expect(await kinds(admin)).not.toContain("fetch");
+  });
+
   it("counts a bare HTTP 429 as the rate limit, and other errors not", () => {
     expect(new EnableBankingError(429, "{}", "/x").rateLimited).toBe(true);
     expect(new EnableBankingError(500, '{"error":"ASPSP_RATE_LIMIT_EXCEEDED"}', "/x").rateLimited).toBe(true);

@@ -54,6 +54,14 @@ export function consentNotices(connections: readonly Connection[], accounts: rea
   return [...notices, ...expiring];
 }
 
+/** Days left at which a consent that is ending stops being a calm reminder. */
+const STRONG_DAYS = 3;
+
+/** A consent that ends in more than three days is a calm note; one that ends sooner, has ended or leaves an account out is a warning. */
+export function consentTone(n: Pick<ConsentNotice, "kind" | "daysLeft">): "info" | "warning" {
+  return n.kind === "expiring" && (n.daysLeft ?? 0) > STRONG_DAYS ? "info" : "warning";
+}
+
 /** The connection stays active through its last day, so 0 means today. */
 export function expiresIn(daysLeft: number): string {
   return daysLeft <= 0 ? t("conn.today") : daysLeft === 1 ? t("conn.tomorrow") : t("conn.in_days", { days: daysLeft });

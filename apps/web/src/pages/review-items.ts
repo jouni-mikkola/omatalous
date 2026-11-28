@@ -6,7 +6,7 @@ import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type Unresolve
 import { KIND_LABEL } from "../components/loans/labels.ts";
 import { PAYER_ROLE_LABEL, WALLET_ROLE_LABEL } from "../components/questions.ts";
 import { date, dateTime, money } from "../format.ts";
-import type { SyncRun } from "../types.ts";
+import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
 
@@ -34,6 +34,7 @@ interface ItemRow {
 interface PayeeItem extends Base {
   kind: "payee_out" | "payee_in";
   merchant: string;
+  names?: string[]; // every spelling the question covers
   count: number;
   lastDate: string;
   service?: string;
@@ -170,23 +171,16 @@ interface TemporaryPasswordItem extends Base {
   name: string;
 }
 
-/** The last fetch from the bank failed. The page makes it from the run `/api/meta` tells; it goes when a fetch succeeds. */
+/** An account's bank data is old enough that the person must connect again; it goes when the account is up to date. */
 interface FetchItem extends Base {
   kind: "fetch";
-  /** When the run ended (or started, when it never ended). */
+  accountName: string;
+  /** When the account was last fetched. */
   at: string;
-  /** What the run ran into, in the server's words. */
-  message: string | null;
+  ageMs: number;
 }
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
-
-/**
- * A failed fetch is a queue item (design, section 4): the last run that failed stays first in the queue until a later
- * run succeeds, whatever page was open when it failed. No answer here removes it; Ohita passes it for this sitting.
- * The queue the page shows: a failed fetch first, then what the server asks.
- */
-export const withFetch = (items: readonly ReviewItem[], run: SyncRun | null | undefined): ReviewItem[] => run?.status === "failed" ? [{ kind: "fetch", id: `fetch:${run.id}`, cents: 0, at: run.finishedAt ?? run.startedAt, message: run.message }, ...items] : [...items];
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
@@ -380,7 +374,7 @@ export function questionOf(item: ReviewItem): string {
     case "bill":
       return t("set.ri.is_the_bill_still_coming");
     case "fetch":
-      return t("sync.failed");
+      return t("sync.stale");
     case "row":
       return item.side === "in" ? t("set.ri.what_is_this_income") : t("set.ri.which_category_does_this_payment");
   }
@@ -437,8 +431,8 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
     case "bill":
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
     case "fetch":
-      // no sum: what failed, in the server's words when it has them, and when
-      return { text: "", line: [item.message, dateTime(item.at)].filter(Boolean).join(" · ") };
+      // no sum: the account and its age, and when it was last fetched
+      return { text: "", line: [t("sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
     case "row":
       return { text: money(item.cents), line: date(item.date) };
   }

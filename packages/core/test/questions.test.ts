@@ -62,6 +62,12 @@ describe("how much of the spending is known (knownSpending)", () => {
     expect(part).toMatchObject({ share: 1 - 6000 / 86000, items: [{ kind: "payee_out", merchant: "Kioski Oy", cents: 6000, count: 1 }] });
   });
 
+  it("asks one question for a person written both ways, and none for one small payment out", () => {
+    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownOut(30, "Kaveri Kolmas")];
+    const { items } = questionsOf(rows);
+    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", names: expect.arrayContaining(["Liisa Esimerkki", "Esimerkki Liisa"]), cents: 11000, count: 2 }]);
+  });
+
   it("names the refund among the rows of the payee's question, so the rows add up to its sum", () => {
     const rows = [...base(), unknownOut(150, "Kioski Oy", { bookingDate: "2026-08-08" }), unknownOut(150, "Kioski Oy", { bookingDate: "2026-09-08" }), tx({ bookingDate: "2026-08-18", amountCents: eur(50), merchant: "Kioski Oy" })];
     const [q] = questionsOf(rows).items as { cents: number; count: number; rowIds?: string[] }[];
@@ -105,8 +111,8 @@ describe("what would mend it most", () => {
       unknownOut(10, "Gamma Oy", { bookingDate: "2026-09-02" }),
       unknownOut(90, "Delta Oy"),
     ];
-    const items = questionsOf(rows).items as { rowIds?: string[] }[];
-    expect(items.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([
+    const items = questionsOf(rows).items as { rowIds?: string[]; names?: string[] }[];
+    expect(items.map(({ rowIds: _ids, names: _names, ...rest }) => rest)).toEqual([
       { kind: "payee_out", merchant: "Delta Oy", cents: 9000, count: 1, lastDate: "2026-09-21" },
       { kind: "payee_in", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-22" },
       { kind: "payee_out", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-21" },
