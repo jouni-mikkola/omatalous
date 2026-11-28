@@ -129,7 +129,7 @@ test("the question after a link, the parts of the joint account, the bank's answ
   // the same share is a check box in the account's edit form (the card Tilien jakaminen is gone): clearing it takes the share back
   await expect(page.getByRole("heading", { name: "Tilien jakaminen", exact: true })).toHaveCount(0);
   await tilit.getByRole("button", { name: "Muokkaa tiliä Yhteistili" }).click();
-  const shared = tilit.getByRole("group", { name: "Tilin jakaminen" }).getByRole("checkbox", { name: new RegExp(other.displayName) });
+  const shared = tilit.locator(".account-form").getByRole("group", { name: "Tilin jakaminen" }).getByRole("checkbox", { name: new RegExp(other.displayName) });
   await expect(shared).toBeChecked();
   await shared.uncheck();
   await expect.poll(async () => ((await (await context.request.get("/api/meta")).json()).shares as unknown[]).length).toBe(0);
