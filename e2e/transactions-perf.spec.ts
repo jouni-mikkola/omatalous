@@ -32,7 +32,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     const year = `from=${yearBack(today)}&to=${today}`;
     // the page's code, the route's chunk and the server's answer are fetched once before, so the time is the page's own: the answer's
     // parsing and the drawing of the rows under the slower processor
-    const answer = await (await page.request.get(`/api/transactions?${year}&limit=${MAX_LIST_ROWS}`)).json();
+    const answer = await (await page.request.get(`/api/transactions?${year}&hideTransfers=1&limit=${MAX_LIST_ROWS}`)).json();
     await page.goto(`/#/transactions?${year}`);
     await expect(page.locator(DATA_ROW).first()).toBeVisible();
     const cdp = await context.newCDPSession(page);

@@ -54,7 +54,7 @@ function openFilter() {
 describe("Suodata by keyboard", () => {
   it("lists the income limit and the marks, then the accounts", () => {
     const { limits, accounts } = openFilter();
-    expect(limits.getAllByRole("option")).toHaveLength(3);
+    expect(limits.getAllByRole("option")).toHaveLength(4);
     expect(accounts.getAllByRole("option")).toHaveLength(2);
   });
 
@@ -66,9 +66,9 @@ describe("Suodata by keyboard", () => {
     press("ArrowDown");
     expect(document.activeElement).toBe(options[1]);
     press("End");
-    expect(document.activeElement).toBe(options[2]);
+    expect(document.activeElement).toBe(options[3]);
     press("ArrowUp");
-    expect(document.activeElement).toBe(options[1]);
+    expect(document.activeElement).toBe(options[2]);
     press("Home");
     expect(document.activeElement).toBe(options[0]);
   });
