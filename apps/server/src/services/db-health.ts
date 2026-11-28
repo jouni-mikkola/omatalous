@@ -1,12 +1,12 @@
 /**
- * What an admin is told while it can still be mended: a disk that fills and a host helper that stopped. Each is one
+ * What an admin is told while it can still be mended: a disk that fills, a host helper that stopped and a release not yet installed. Each is one
  * notice, worked out when the notice list is read (services/security.ts); nothing here has a table, and nothing
  * watches row counts or the database's size, which every normal import changes.
  */
 import { MB, type Statfs } from "../db/backup-keep.ts";
 import type { Services } from "./context.ts";
 import { diskState, RESERVE_WRITE_ABOVE } from "./disk.ts";
-import { HELPER_SEEN_KEY, helperStatus } from "./ops-validate.ts";
+import { HELPER_SEEN_KEY, helperStatus, normaliseState, offeredRelease, STATE_KEY } from "./ops-validate.ts";
 import type { Notice } from "./security.ts";
 
 const WHERE = "Asetukset > Palvelin ja ylläpito";
@@ -18,7 +18,7 @@ export interface HealthProbes {
 
 // ── the notices ──────────────────────────────────────────
 
-type Kind = "disk_low" | "helper_silent";
+type Kind = "disk_low" | "helper_silent" | "update_available";
 
 interface Condition {
   kind: Kind;
@@ -37,7 +37,20 @@ async function conditions(s: Services, probes: HealthProbes = {}): Promise<Condi
   if (helperSeen && helperStatus(helperSeen, s.now()).reason === "stale") {
     out.push({ kind: "helper_silent", text: `Ylläpitoapurista ei ole kuulunut vuorokauteen. Käynnistä se palvelimella uudelleen: ohje on kohdassa ${WHERE}.` });
   }
+  // the release the helper's last check found: it goes when the install runs that version (or the helper says it is current)
+  const offered = offeredRelease(await storedState(s), s.build.version);
+  if (offered) out.push({ kind: "update_available", text: `Uusi versio ${offered} on saatavilla. Päivitä kohdassa ${WHERE}.` });
   return out;
+}
+
+async function storedState(s: Services) {
+  const raw = await s.settings.get(STATE_KEY);
+  if (!raw) return {};
+  try {
+    return normaliseState(JSON.parse(raw));
+  } catch {
+    return {};
+  }
 }
 
 /**
