@@ -1,0 +1,4 @@
+- Admins see a notice when a new release is available.
+- The app shows how old the bank data is, and a failed bank fetch names its cause.
+- A missed bank fetch is made up, and a failed one is tried again.
+- The tab Vienti ja tuonti in Asetukset holds import and export.
