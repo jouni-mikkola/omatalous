@@ -129,7 +129,7 @@ describe("a fetch when a member opens the app", () => {
     expect((await s.finance(eero.id).listSyncRuns(20)).length).toBe(eeroRuns);
   });
 
-  it("retries a failed fetch only once the limit of the sync hours has passed", async () => {
+  it("retries a failed fetch once half an hour has passed", async () => {
     const { admin, adminId, open, age, clear, addRun, balanceCalls } = await setup();
     await age(adminId);
     await addRun(adminId, "manual", 5, "failed");
@@ -140,12 +140,21 @@ describe("a fetch when a member opens the app", () => {
     expect(balanceCalls()).toBe(before);
 
     await clear(adminId); // the failure is old now
-    await addRun(adminId, "manual", 40, "failed"); // past the old half hour, inside the limit
-    expect((await open(admin)).body.state).toBe("failed");
-
-    await clear(adminId);
-    await addRun(adminId, "manual", 30 * 60, "failed");
+    await addRun(adminId, "manual", 40, "failed"); // past the half hour
     expect((await open(admin)).body.state).toBe("running");
+  });
+
+  it("does not take a run that left every account out for fresh accounts", async () => {
+    const { admin, adminId, s, open, idle, addRun, clear, balanceCalls } = await setup();
+    await clear(adminId);
+    await addRun(adminId, "schedule", 60); // ok an hour ago, yet nothing was fetched
+    const before = balanceCalls();
+    expect((await open(admin)).body.state).toBe("fresh");
+    expect(balanceCalls()).toBe(before);
+    const old = new Date(s.now().getTime() - 20 * 3600_000).toISOString();
+    await s.db.run("UPDATE accounts SET last_synced_at = ? WHERE user_id = ?", [old, adminId]);
+    expect((await open(admin)).body.state).toBe("running");
+    await idle(admin);
   });
 
   it("answers partial, not fresh, when the newest fetch got only some of the accounts", async () => {
