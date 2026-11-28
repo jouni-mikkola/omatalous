@@ -57,7 +57,7 @@ describe("Täydennä lainat", () => {
       debtOf({ id: "loan-8", source: "loan", name: "Autolaina", loanId: "loan-8", kind: "car", owedCents: 1_200_000, gaps: ["payment"] }),
     ];
     show([listOf(debts, null, 1)]);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kerro, paljonko lainaa on jäljellä");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Täydennä lainat");
     const names = [...document.querySelectorAll(".review-debt-name")].map((h) => plain(h.textContent));
     // a loan the rows show reads payee, the kind guessed and the monthly payment
     expect(names).toEqual([plain("Esimerkkipankki · Asuntolaina · 861,41 €/kk"), plain("Autolaina · Jäljellä 12 000,00 €")]);
