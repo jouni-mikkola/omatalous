@@ -185,7 +185,7 @@ describe("a row's theme and line", () => {
 
   it("money to a person is never Ruoka, whatever its message says", () => {
     expect(places([paid("2026-10-09", 40, "Matti Meikalainen", "p2p", "RUOKAKAUPPA JA RAVINTOLA"), paid("2026-10-09", 40, "Esimerkkikauppa Oy", "groceries", "RUOKAKAUPPA")])).toEqual([
-      "Raha-asiat / Maksut henkilöille",
+      "Raha-asiat / Maksut yksityishenkilöille",
       "Ruoka / Ruokakauppa",
     ]);
   });

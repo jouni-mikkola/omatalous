@@ -3,28 +3,15 @@
  * instance settings), a fetch of their own connections starts in the background, inside what the bank allows. The
  * answer is at once and never waits for the bank, and the app shows what it has stored before any fetch ends.
  */
+import { longestSyncGapMs } from "@banking/core";
 import { hourIn } from "../platform/config.ts";
+import { logFault } from "../platform/errors.ts";
 import type { Services } from "../services/context.ts";
 import { accountKey } from "../db/household-repo.ts";
 import { accountsAtLimit, rateLimitedUntil } from "./bank-limit.ts";
 import { syncLockHeld } from "./sync-lock.ts";
 import { syncUser } from "./sync.ts";
 import type { UserHeaders } from "./types.ts";
-
-const HOUR_MS = 3600_000;
-const DAY_HOURS = 24;
-
-/**
- * How old the newest fetch may be before an open starts another: the longest gap between two sync hours, round the
- * clock. While the schedule runs the rows are never older, so an open fetches only when a scheduled fetch was missed.
- * With no sync hours the schedule is off and the gap is a day.
- */
-function freshMs(syncHours: readonly number[]): number {
-  const hours = [...new Set(syncHours)].sort((a, b) => a - b);
-  if (hours.length < 2) return DAY_HOURS * HOUR_MS;
-  const gaps = hours.map((h, i) => hours[(i + 1) % hours.length]! - h + (i === hours.length - 1 ? DAY_HOURS : 0));
-  return Math.max(...gaps) * HOUR_MS;
-}
 
 /** The trigger of an open that carried the member's headers; any other trigger is a fetch without them. */
 const WITH_HEADERS = "open";
@@ -71,7 +58,8 @@ export async function openSync(s: Services, userId: string, userHeaders: UserHea
 
   // a fetch may work longer than the lock lives, so a run is running while its lock is held and renewed, not by its age
   if (runs.some((r) => r.status === "running") && (await syncLockHeld(s.settings, `sync_lock:${userId}`))) return answer("running");
-  const fresh = freshMs(s.instance.current.syncHours);
+  // how old the newest fetch may be before an open starts another: the longest gap between sync hours (core bank-freshness.ts)
+  const fresh = longestSyncGapMs(s.instance.current.syncHours);
   const age = newest ? now - Date.parse(newest.finishedAt!) : Infinity;
   const recent = newest && age < fresh ? newest : null;
   if (recent && recent.status !== "failed") return answer(recent.status === "partial" ? "partial" : "fresh", { lastAt: recent.finishedAt, inserted: recent.inserted });
@@ -84,6 +72,6 @@ export async function openSync(s: Services, userId: string, userHeaders: UserHea
     if (keys.length && (await accountsAtLimit(s, keys, WITHOUT_HEADERS)).size === new Set(keys).size) return limited();
   }
 
-  syncUser(s, userId, userHeaders ? WITH_HEADERS : WITHOUT_HEADERS, userHeaders ?? undefined).catch((err) => console.error("fetch at open failed:", err));
+  syncUser(s, userId, userHeaders ? WITH_HEADERS : WITHOUT_HEADERS, userHeaders ?? undefined).catch((err) => logFault("fetch at open failed:", err));
   return answer("running");
 }

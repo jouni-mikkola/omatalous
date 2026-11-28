@@ -89,7 +89,7 @@ describe("the month of the owner's case, in made-up figures", () => {
     expect(october.curve.at(-1)).toBe(117_300);
   });
 
-  it("the month before is 403,00, not 147,00 below zero: money from a person is not set against Maksut henkilöille", () => {
+  it("the month before is 403,00, not 147,00 below zero: money from a person is not set against Maksut yksityishenkilöille", () => {
     const september = monthOn(ctx, SEPTEMBER);
     expect(september.spent).toBe(40_300);
     expect(september.rows).toEqual({ groceries: 35_300, p2p: 5_000 });
@@ -278,7 +278,7 @@ describe("money in on a category the user set by hand", () => {
     expect([typeOf(ctx, byHand), typeOf(ctx, second)]).toEqual([undefined, "refunds"]);
   });
 
-  it("is the user's word on Maksut henkilöille too, where a rule's row from a person is income", () => {
+  it("is the user's word on Maksut yksityishenkilöille too, where a rule's row from a person is income", () => {
     const sent = paid("2026-10-04", 50, MATTI, "p2p");
     const of = (extra: Partial<Transaction>) => monthOn(contextOf([sent, got("2026-10-08", 20, MAIJA, "p2p", extra)]));
     expect(of(BY_HAND)).toMatchObject({ spent: 3_000, income: 0, rows: { p2p: 3_000 } });
@@ -292,7 +292,7 @@ const from = (bookingDate: string, euros: number, name: string, extra: Partial<T
 const refundedOf = (ctx: AnalysisContext, t: Transaction) => ctx.txs.find((x) => x.id === t.id)!.refunded;
 
 describe("money from a person", () => {
-  it("lowers Maksut henkilöille when the month sent as much to the same person, and Tulos stays what it was", () => {
+  it("lowers Maksut yksityishenkilöille when the month sent as much to the same person, and Tulos stays what it was", () => {
     const back = from("2026-10-11", 30, MATTI);
     const sent = to("2026-10-04", 50, MATTI);
     const netted = contextOf([sent, back]);
@@ -311,7 +311,7 @@ describe("money from a person", () => {
     expect(monthOn(ctx)).toMatchObject({ spent: 5_000, income: 3_000, rows: { p2p: 5_000 } });
   });
 
-  it("keeps only the rest as income, as Maksut henkilöiltä, where the month sent less than came in", () => {
+  it("keeps only the rest as income, as Maksut yksityishenkilöiltä, where the month sent less than came in", () => {
     const back = from("2026-10-11", 80, MATTI);
     const sent = to("2026-10-04", 50, MATTI);
     const ctx = contextOf([sent, back]);
@@ -345,7 +345,7 @@ describe("money from a person", () => {
     expect(by([...rows].reverse())).toEqual(by(rows));
   });
 
-  it("stays income where the user put it on Maksut henkilöiltä by hand, or answered for its payer", () => {
+  it("stays income where the user put it on Maksut yksityishenkilöiltä by hand, or answered for its payer", () => {
     const sent = to("2026-10-04", 50, MATTI);
     for (const categorySource of ["user", "payer"] as const) {
       const ctx = contextOf([sent, from("2026-10-11", 30, MATTI, { categorySource })]);
@@ -434,7 +434,7 @@ describe("money from a person", () => {
     });
   });
 
-  it("nets nothing for a row already on Maksut henkilöille: it is not money from a person to settle anything", () => {
+  it("nets nothing for a row already on Maksut yksityishenkilöille: it is not money from a person to settle anything", () => {
     const back = got("2026-10-11", 30, MATTI, "p2p", { counterparty: MATTI });
     const ctx = contextOf([to("2026-10-04", 50, MATTI), back]);
     expect(ctx.netted.size).toBe(0);

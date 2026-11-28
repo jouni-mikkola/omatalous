@@ -51,7 +51,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "memberships", label: "Jäsenmaksut", kind: "expense", group: "Vakuutukset ja verot" },
   { id: "fees", label: "Pankkikulut", kind: "expense", group: "Raha-asiat" },
   { id: "cash", label: "Käteisnostot", kind: "expense", group: "Raha-asiat" },
-  { id: "p2p", label: "Maksut henkilöille", kind: "expense", group: "Raha-asiat" },
+  { id: "p2p", label: "Maksut yksityishenkilöille", kind: "expense", group: "Raha-asiat" },
   { id: "card_bill", label: "Luottokortin lasku", kind: "debt", group: "Velanhoito" },
   { id: "other", label: "Muut menot", kind: "expense", group: "Muut" },
   { id: "hold", label: "Varaus", kind: "expense", group: "Muut" },
@@ -62,7 +62,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "interest", label: "Korot ja luottokulut", kind: "debt", group: "Velanhoito" },
   { id: "collection", label: "Perintä", kind: "debt", group: "Velanhoito" },
   // ── savings & investments ──
-  { id: "savings", label: "Tilisäästöt", kind: "savings", group: "Säästöt ja sijoitukset" },
+  { id: "savings", label: "Siirto säästöön", kind: "savings", group: "Säästöt ja sijoitukset" },
   { id: "investments", label: "Sijoitukset", kind: "savings", group: "Säästöt ja sijoitukset" },
   { id: "pension", label: "Eläkesäästö", kind: "savings", group: "Säästöt ja sijoitukset" },
   // ── income ──
@@ -72,7 +72,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "investment_income", label: "Osingot ja korot", kind: "income", group: "Tulot" },
   { id: "sales", label: "Myyntitulot", kind: "income", group: "Tulot" },
   { id: "reimbursements", label: "Hyvitykset", kind: "income", group: "Tulot" },
-  { id: "p2p_in", label: "Maksut henkilöiltä", kind: "income", group: "Tulot" },
+  { id: "p2p_in", label: "Maksut yksityishenkilöiltä", kind: "income", group: "Tulot" },
   { id: "income", label: "Muut tulot", kind: "income", group: "Tulot" },
   // ── neutral ──
   { id: "transfer", label: "Omat siirrot", kind: "transfer", group: "Siirrot" },

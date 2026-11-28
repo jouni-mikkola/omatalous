@@ -19,7 +19,7 @@
  * the publish step check a release before anything is written.
  *
  * A release with new migrations also needs contracts/X.Y.Z/ and the frozen database apps/server/test/fixtures/db/
- * X.Y.Z.sql (docs/RELEASING.md step 2). Where one is missing it is written before the version is bumped: the folder
+ * X.Y.Z.sql (docs/RELEASING.md, Cutting a release, step 5). Where one is missing it is written before the version is bumped: the folder
  * from `tools/release/fixture.mjs X.Y.Z --facts` (README.md), a copy of the previous folder's ops-*.json files and
  * `UPDATE_CONTRACT=X.Y.Z pnpm test apps/server/test/contracts.test.ts` (schema.sql), then the fixture with
  * `tools/release/fixture.mjs X.Y.Z`. All or nothing: a step that fails removes what the run wrote. It stops, and

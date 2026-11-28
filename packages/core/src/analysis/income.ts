@@ -75,10 +75,10 @@ export const INCOME_TYPES: Record<IncomeType, IncomeTypeDef> = {
   investment: { label: "Osingot ja korot", group: "other", regular: false, earned: true },
   sales: { label: "Myyntitulot", group: "other", regular: false, earned: true },
   other_income: { label: "Muut tulot", group: "other", regular: false, earned: true },
-  persons: { label: "Maksut henkilöiltä", group: "not_earned", regular: false, earned: false },
+  persons: { label: "Maksut yksityishenkilöiltä", group: "not_earned", regular: false, earned: false },
   refunds: { label: "Hyvitykset", group: "not_earned", regular: false, earned: false },
   // money in that nothing has told yet: no salary until the user says so, as Muut menot is no spending they chose
-  unknown: { label: "Tunnistamattomat tulot", group: "unknown", regular: false, earned: false },
+  unknown: { label: "Tulot ilman kategoriaa", group: "unknown", regular: false, earned: false },
 };
 
 export const INCOME_TYPE_ORDER = Object.keys(INCOME_TYPES) as IncomeType[];
@@ -91,8 +91,8 @@ export const INCOME_GROUPS: readonly { id: IncomeGroup; label: string }[] = [
   { id: "pension", label: "Työeläke" },
   { id: "tax_refund", label: "Veronpalautus" },
   { id: "other", label: "Muut tulot" },
-  { id: "not_earned", label: "Maksut henkilöiltä ja hyvitykset" },
-  { id: "unknown", label: "Tunnistamattomat tulot" },
+  { id: "not_earned", label: "Maksut yksityishenkilöiltä ja hyvitykset" },
+  { id: "unknown", label: "Tulot ilman kategoriaa" },
 ];
 
 /** Whole-word alternation on folded text, as in categorize.ts. */
@@ -149,7 +149,7 @@ function benefitType(text: string, t: IncomeRow): IncomeType {
 /**
  * The type one row says by itself, from its category and words. Salary rows get their final type from the pattern of
  * their payer (`incomeTypes`): an extra payment in a month, or one far above the usual, is holiday pay or other pay.
- * Money in on a spending category that was no refund (`moneyIn`) is income too: from a person on Maksut henkilöille,
+ * Money in on a spending category that was no refund (`moneyIn`) is income too: from a person on Maksut yksityishenkilöille,
  * a compensation or refund on any other. `role` is the payer role that applies to the row (`payerRoleOf`): the row is
  * read as the category the role gives it, which is what the run stores (`applyPayerRoles`), so a stored row and a row
  * with its role read the same.

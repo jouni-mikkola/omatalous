@@ -51,7 +51,7 @@ interface BankCsvRead {
   unread: string[];
 }
 
-type BankCsvError = "unknown_layout" | "no_rows" | "too_many_rows";
+type BankCsvError = { error: "no_rows" } | { error: "no_date"; first: string };
 
 /** Splits quoted CSV text into cells. A quote doubled inside quotes is a quote; a quoted cell may hold a line break. */
 function split(text: string, delimiter: Delimiter): string[][] {
@@ -101,15 +101,39 @@ function findDelimiter(first: string): Delimiter {
   return best;
 }
 
-/** The header row and the rows under it. The first line that holds anything is the header. */
+/** How many non-empty lines from the top are tried as the header: banks put a title or account lines above it. */
+const HEADER_SEARCH_LINES = 10;
+
+/**
+ * The header row and the rows under it. The header is the first of the first lines whose words guess a layout; a file where
+ * none does keeps its first non-empty line as the header, and the household matches the columns.
+ */
 export function parseBankCsv(text: string): BankCsvTable | null {
   const clean = text.replace(/^\uFEFF/, "");
-  const firstLine = clean.split(/\r?\n/).find((l) => l.trim());
-  if (!firstLine) return null;
-  const delimiter = findDelimiter(firstLine);
-  const [header, ...body] = split(clean, delimiter);
-  if (!header || header.length < 2 || !body.length) return null;
-  return { delimiter, header, body };
+  const lines = clean.split(/\r?\n/);
+  const candidates = lines.flatMap((l, i) => (l.trim() ? [i] : [])).slice(0, HEADER_SEARCH_LINES);
+  const tableFrom = (at: number): BankCsvTable | null => {
+    const delimiter = findDelimiter(lines[at]!);
+    const header = split(lines[at]!, delimiter)[0];
+    if (!header || header.length < 2) return null;
+    const body = split(lines.slice(at).join("\n"), delimiter).slice(1);
+    return body.length ? { delimiter, header, body } : null;
+  };
+  // a line with a cell that reads as a date is a data row, never the header: the rows above it would vanish
+  const guessed = candidates.find((at) => {
+    const delimiter = findDelimiter(lines[at]!);
+    const header = split(lines[at]!, delimiter)[0] ?? [];
+    return header.length >= 2 && !header.some((c) => day(c)) && guessBankCsvLayout({ delimiter, header });
+  });
+  if (guessed !== undefined) {
+    const table = tableFrom(guessed);
+    if (table) return table;
+  }
+  for (const at of candidates) {
+    const table = tableFrom(at);
+    if (table) return table;
+  }
+  return null;
 }
 
 const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -176,12 +200,12 @@ export function isBankCsvLayout(layout: BankCsvLayout, columns: number): boolean
   return DELIMITERS.includes(layout.delimiter) && ok(layout.date) && ok(layout.text) && ok(layout.amount) && ok(layout.debit) && ok(layout.credit) && ok(layout.textIn ?? null) && ok(layout.message ?? null) && (layout.more ?? []).every((n) => ok(n)) && single !== split;
 }
 
-/** "03.09.2026", "3/9/2026" (day first), "2026-09-03" or "2026/09/03", with a time after it allowed. */
+/** "03.09.2026", "3/9/2026" (day first), "03.09.26" (the year is 20yy), "2026-09-03" or "2026/09/03", with a time after it allowed. */
 function day(text: string): IsoDate | null {
   const s = text.trim();
   const iso = /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T ].*)?$/.exec(s);
-  const fi = /^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s.*)?$/.exec(s);
-  const [y, m, d] = iso ? [iso[1]!, iso[2]!, iso[3]!] : fi ? [fi[3]!, fi[2]!, fi[1]!] : [];
+  const fi = /^(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?:\s.*)?$/.exec(s);
+  const [y, m, d] = iso ? [iso[1]!, iso[2]!, iso[3]!] : fi ? [fi[3]!.length === 2 ? `20${fi[3]}` : fi[3]!, fi[2]!, fi[1]!] : [];
   if (!y || !m || !d) return null;
   const out = `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
   return isRealDay(out) ? out : null;
@@ -255,7 +279,7 @@ function rowMessage(cells: readonly string[], layout: BankCsvLayout, text: strin
 }
 
 /** The rows of a table under a layout. A line that does not read is told in `unread`, never dropped. */
-export function readBankCsvRows(table: Pick<BankCsvTable, "delimiter" | "body">, layout: BankCsvLayout): BankCsvRead | { error: BankCsvError } {
+export function readBankCsvRows(table: Pick<BankCsvTable, "delimiter" | "body">, layout: BankCsvLayout): BankCsvRead | BankCsvError {
   const rows: BankCsvRow[] = [];
   const unread: string[] = [];
   for (const cells of table.body) {
@@ -266,7 +290,13 @@ export function readBankCsvRows(table: Pick<BankCsvTable, "delimiter" | "body">,
     if (d && cents && text && Math.abs(cents) <= CARD_FILE_MAX_CENTS) rows.push({ day: d, cents, text, ...(message ? { message } : {}) });
     else unread.push(cells.join(table.delimiter));
   }
-  if (!rows.length) return { error: "no_rows" };
+  if (!rows.length) {
+    // the usual cause of a file with no rows is a date column no line of which reads: name its first cell
+    const cells = table.body.map((c) => c[layout.date] ?? "");
+    const first = cells.find((c) => c.trim())?.slice(0, 30);
+    if (first && !cells.some((c) => day(c))) return { error: "no_date", first };
+    return { error: "no_rows" };
+  }
   const days = rows.map((r) => r.day).sort();
   return { periodFrom: days[0]!, periodTo: days[days.length - 1]!, rows, unread };
 }

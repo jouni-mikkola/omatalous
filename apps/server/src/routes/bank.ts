@@ -10,14 +10,14 @@ import type { UserHeaders } from "../connectors/types.ts";
 import { syncUser } from "../connectors/sync.ts";
 import { clientIp } from "../auth/middleware.ts";
 import { closeRound, startRound } from "../services/consent-round.ts";
-import { UserError } from "../platform/errors.ts";
+import { logFault, UserError } from "../platform/errors.ts";
 import { strictObject } from "../platform/validate.ts";
 import type { AppEnv, Services } from "../services/context.ts";
 import { body, requestInfo } from "./shared.ts";
 
 /** Work that finishes after the response: the Node process keeps it running, a failure is only logged. */
 function inBackground(task: Promise<unknown>): void {
-  task.catch((err) => console.error("background task failed:", err));
+  task.catch((err) => logFault("background task failed:", err));
 }
 
 /**
@@ -55,7 +55,7 @@ export function bankCallbackRoute(s: Services) {
       // a reason of the link itself (LINK_FAILURES); setup: bank keys missing or unreadable, an admin has to look; failed: anything else
       if (err instanceof LinkFailure) return back(`error=${err.reason}`);
       if (err instanceof UserError) return back("error=setup");
-      console.error("bank callback failed:", err);
+      logFault("bank callback failed:", err);
       return back("error=failed");
     }
   });

@@ -146,21 +146,35 @@ describe("BalanceDays", () => {
     ]);
   });
 
-  it("offers the trial under the picture: the bill and the daily spending as levers, Palauta only while a trial is drawn, and the table of the real walk gone with it", () => {
+  it("offers the trial under the picture: a bill picked on the picture with its days, the daily spending, Palauta only while a trial is drawn, and the table of the real walk gone with it", () => {
     const onChoice = vi.fn();
-    const levers = { bill: { step: 0, payee: "Vuokra", cents: 60_000 }, usualEuros: 60 };
-    const tryOut = { levers, choice: { moved: false, dailyEuros: null }, onChoice, trial: null, said: "" };
+    const levers = { payday: "2026-12-14", bills: [{ step: 0, payee: "Vuokra", cents: 60_000, date: "2026-12-13" }], breaking: null, usualEuros: 60 };
+    const none = { bill: null, to: null, dailyEuros: null };
+    const tryOut = { levers, choice: none, onChoice, trial: null, said: "" };
     const c = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut })).container;
-    expect(flat(c.querySelector(".home-trial-move")?.textContent)).toBe("Siirrä lasku Vuokra, 600 €, palkkapäivän jälkeen");
+    // no bill is named until one is picked on the picture, as none breaks the line
+    expect(c.querySelector(".home-trial-move")).toBeNull();
     expect(flat(c.querySelector(".home-trial-daily .home-trial-value")?.textContent)).toBe("60 € päivässä");
     expect(c.querySelector(".home-trial .btn")).toBeNull();
-    fireEvent.click(c.querySelector('.home-trial-move input[type="checkbox"]')!);
-    expect(onChoice).toHaveBeenCalledWith({ moved: true, dailyEuros: null });
+    fireEvent.click(c.querySelector(".bs-pick")!);
+    expect(onChoice).toHaveBeenCalledWith({ bill: 0, to: null, dailyEuros: null });
+    cleanup();
+    const picked = { ...tryOut, choice: { ...none, bill: 0 } };
+    const named = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: picked })).container;
+    expect(flat(named.querySelector(".home-trial-move")?.getAttribute("aria-label"))).toBe("Lasku Vuokra, 600 €");
+    expect(flat(named.querySelector(".home-trial-move output")?.textContent)).toBe("13.12.");
+    expect(named.querySelector(".bs-picked")).not.toBeNull();
+    fireEvent.click([...named.querySelectorAll(".home-trial-move .btn")].find((b) => flat(b.textContent) === "Palkkapäivän jälkeen")!);
+    expect(onChoice).toHaveBeenCalledWith({ bill: 0, to: "2026-12-15", dailyEuros: null });
+    fireEvent.click([...named.querySelectorAll(".home-trial-move .btn")].find((b) => flat(b.textContent) === "Myöhemmin")!);
+    expect(onChoice).toHaveBeenLastCalledWith({ bill: 0, to: "2026-12-15", dailyEuros: null });
     cleanup();
     const moved = { ...walk, line: walk.line.filter((p) => p.date !== "2026-12-13" || p.cents !== 30_000), steps: [walk.steps[1]!] };
     const trial = { ...moved, leftOnPaydayCents: 225_000, ends: null };
-    const on = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: { ...tryOut, choice: { moved: true, dailyEuros: null }, trial } })).container;
-    expect(flat(on.querySelector(".home-trial .btn")?.textContent)).toBe("Palauta");
+    const on = render(createElement(BalanceDays, { low: walk, payday: "2026-12-14", past: null, tryOut: { ...tryOut, choice: { bill: 0, to: "2026-12-15", dailyEuros: null }, trial } })).container;
+    expect(flat(on.querySelector(".home-trial-move output")?.textContent)).toBe("Palkkapäivän jälkeen");
+    expect(on.querySelectorAll(".home-trial-move .btn")).toHaveLength(2);
+    expect(flat(on.querySelector(".home-trial > .btn")?.textContent)).toBe("Palauta");
     expect(on.querySelector(".chart-fold")).toBeNull();
     expect(on.querySelectorAll(".bs-bill")).toHaveLength(0);
   });

@@ -5,14 +5,14 @@ import { useSelect } from "../components/table/selection.tsx";
 import { answerMoney, money, monthLabel, monthLong } from "../format.ts";
 import { useWidth } from "../hooks.ts";
 import { hashOf } from "../routes.ts";
-import { spentLabel, t, tn } from "../text.ts";
+import { spentLabel, t } from "../text.ts";
 import type { DashboardData } from "../types.ts";
 import { CategoryTick, ValueAxis } from "./Axes.tsx";
 import { crisp, LABEL_Y } from "./draw.ts";
 import { CAP_OVERSHOOT, capSum, capY, CapBreak, CapSum } from "./kit/cap.tsx";
 import { monthNamePlaces, printedMonths } from "./kit/label.ts";
 import { axisRoom, frame, monthPlot } from "./kit/layout.ts";
-import { ReadoutLine, UsualLabel, USUAL_STRIP, usualComparison } from "./kit/Readout.tsx";
+import { ReadoutLine, UsualLabel, USUAL_STRIP } from "./kit/Readout.tsx";
 import { lastWhole, readoutText } from "./kit/readout.ts";
 import { band, linear } from "./kit/scale.ts";
 import { indexAtX, useSpan } from "./kit/span.ts";
@@ -40,14 +40,12 @@ const NARROW = 600;
 const monthRowsHref = (month: string, today: string) =>
   hashOf({ page: "transactions", params: new URLSearchParams({ from: `${month}-01`, to: monthEnd(month) < today ? monthEnd(month) : today }) });
 
-/** What a month says in its readout and its link's name: the two sums, that the month is not whole, and how its spending stands against the usual. */
+/** What a month says in its readout and its link's name: the two sums, and that the month is not whole. */
 function monthRows(m: Month, running: boolean): { name: string; value: string }[] {
-  const compare = usualComparison("spend", m.againstUsual, false);
   return [
     { name: t("home.months_income"), value: m.incomeCents === null ? "–" : money(m.incomeCents, false) },
     { name: spentLabel(Boolean(m.fromSavingsCents)), value: m.spendCents === null ? "–" : money(m.spendCents, false) },
     ...(running ? [{ name: t("home.months_running"), value: "" }] : !m.complete && m.spendCents !== null ? [{ name: t("home.months_partial"), value: "" }] : []),
-    ...(compare ? [{ name: compare, value: "" }] : []),
   ];
 }
 
@@ -139,7 +137,7 @@ export function MonthBars({ overview, today, incomePartial }: { overview: Pick<O
   return (
     <div className="chart month-bars" ref={ref}>
       {spanBand ? (
-        <ReadoutLine title={`${title(months[spanBand[0]]!)} – ${title(months[spanBand[1]]!)}`} parts={[]} note={tn(spanBand[1] - spanBand[0] + 1, "chart.span_months_one", "chart.span_months_many")} />
+        <ReadoutLine title={`${title(months[spanBand[0]]!)} – ${title(months[spanBand[1]]!)}`} parts={[]} />
       ) : months[shown] ? (
         <ReadoutLine
           title={title(months[shown])}
@@ -148,7 +146,6 @@ export function MonthBars({ overview, today, incomePartial }: { overview: Pick<O
             { name: spentLabel(Boolean(months[shown].fromSavingsCents)), value: months[shown].spendCents === null ? "–" : answerMoney(months[shown].spendCents), swatch: <span className="mb-key-spend" /> },
           ]}
           note={running(shown) ? t("home.months_running") : !months[shown].complete && months[shown].spendCents !== null ? t("home.months_partial") : undefined}
-          compare={usualComparison("spend", months[shown].againstUsual, false)}
         />
       ) : (
         <div className="readout-line" />

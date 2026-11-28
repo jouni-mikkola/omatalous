@@ -7,7 +7,7 @@ import { type DateRange, toDayRange } from "../analysis/period.ts";
 import { fromMonthIndex } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { expectedLevel } from "../analysis/expected.ts";
-import { type AgainstUsual, againstUsual, cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
+import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
 import { MIN_COMPARE_MONTHS, SPENDING_CHANGE_STEPS, SPENDING_PAYEES } from "../thresholds.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, whereKnown } from "./shared.ts";
@@ -97,11 +97,6 @@ export interface SpendingMonthsReport {
   typicalFlowCents: number | null;
   /** The large purchases (`largePurchases`) in the spending of the flows of the complete months, which `typicalFlowCents` leaves out: those months' `totals` less `fromSavings` less this, over their number, is the usual month. */
   largeFlowCompleteCents: number;
-  /**
-   * Per month, how far its Menot (`totals` less `fromSavings`, the base of `typicalFlowCents`) stand from
-   * `typicalFlowCents`; null in a month that is not complete, without a level, or within the euro of it.
-   */
-  againstUsual: (AgainstUsual | null)[];
   /** How many months `typicalCents` is the level of. */
   typicalMonths: number;
   /**
@@ -217,7 +212,6 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     typicalCents,
     typicalFlowCents,
     largeFlowCompleteCents: completeAt.reduce((s, i) => s + largeFlowTotals[i]!, 0),
-    againstUsual: indexes.map((_, i) => (complete[i] && known[i] ? againstUsual(totals[i]! - fromSavings[i]!, typicalFlowCents) : null)),
     typicalMonths: completeAt.length,
     categoryMonths: categoryAt.length,
     cardGap: categoryAt.length < completeAt.length,

@@ -46,6 +46,8 @@ export default defineConfig({
     baseURL: own.base,
     locale: "fi-FI",
     timezoneId: "Europe/Helsinki",
+    // a page change or an opening row is a view transition otherwise, and a picture or a wait would meet it half way
+    reducedMotion: "reduce",
     screenshot: "only-on-failure",
     // a failed test leaves its trace (test-results/e2e/<test>/trace.zip) and a retry of it too, a passing one leaves nothing
     trace: "retain-on-failure",

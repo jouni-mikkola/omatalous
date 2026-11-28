@@ -1,5 +1,5 @@
 /** Shapes of the server's JSON responses. Domain types come from @banking/core. */
-import type { Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
+import type { BankFreshness, Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
 
 export type { AccountType, Category, CategoryRule, ReportsData };
 /** What `GET /api/dashboard` sends, with the verdicts and the joint pools the server adds. */
@@ -152,6 +152,8 @@ export interface Meta {
   /** The consents to renew now and the round begun over them, else null (core `consent-round.ts`). */
   renewal: { due: RoundConsent[]; round: RoundView | null };
   lastSync: SyncRun | null;
+  /** How old the bank figures are, by the oldest connected account (core `bank-freshness.ts`); null when no account has been fetched. */
+  freshness: BankFreshness | null;
   /** The version of the data this user sees. The cache of answers (hooks.ts `useApi`) is dropped when it moves. */
   dataVersion: string;
   bank: {

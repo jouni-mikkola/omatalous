@@ -16,7 +16,7 @@ export const showsHead = (balances: Balances): boolean => balances.accounts.leng
 
 /**
  * The line under that row links to Tarkistettavat: a debt lacks its balance and is still asked there (one answered
- * "En tiedä" is not). Lainat then leaves its own link to the same list out, so the page has one.
+ * "En tiedä" is not). Lainat then leaves its own link to the same list out.
  */
 export const headAsks = (balances: Balances): boolean =>
   showsHead(balances) && lackingDebts(balances.holdings) > 0 && (balances.holdings.unsavedLoans?.rows.some((u) => !u.asked) ?? false);

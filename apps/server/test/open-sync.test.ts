@@ -436,6 +436,25 @@ describe("inside what the bank allows", () => {
     errors.mockRestore();
   });
 
+  it("tells in meta how old the figures are by the oldest account, not by the last run, and shows a shared account to its viewer", async () => {
+    const { admin, adminId, member, s, addRun } = await setup();
+    expect((await admin.call("GET", "/api/meta")).body.freshness).toMatchObject({ state: "current" });
+    const accounts = (await admin.call("GET", "/api/meta")).body.accounts as { id: string }[];
+    // a good run that fetched nothing does not make the old account new
+    const old = new Date(s.now().getTime() - 20 * 3600_000).toISOString();
+    await s.db.run("UPDATE accounts SET last_synced_at = ? WHERE id = ?", [old, accounts[0]!.id]);
+    await addRun(adminId, "schedule", 1);
+    const { freshness } = (await admin.call("GET", "/api/meta")).body;
+    expect(freshness).toMatchObject({ state: "late", oldest: { id: accounts[0]!.id, lastSyncedAt: old } });
+    const eero = await member("eero");
+    expect((await eero.call("GET", "/api/meta")).body.freshness).toBeNull();
+    await admin.call("PUT", `/api/accounts/${accounts[0]!.id}/shares/${eero.id}`);
+    expect((await eero.call("GET", "/api/meta")).body.freshness).toMatchObject({ state: "late", oldest: { id: accounts[0]!.id, shared: true } });
+    // a bank the user removed on purpose is no longer judged
+    await s.db.run("UPDATE connections SET status = 'revoked' WHERE user_id = ?", [adminId]);
+    expect((await admin.call("GET", "/api/meta")).body.freshness).toBeNull();
+  });
+
   it("counts a bare HTTP 429 as the rate limit, and other errors not", () => {
     expect(new EnableBankingError(429, "{}", "/x").rateLimited).toBe(true);
     expect(new EnableBankingError(500, '{"error":"ASPSP_RATE_LIMIT_EXCEEDED"}', "/x").rateLimited).toBe(true);
