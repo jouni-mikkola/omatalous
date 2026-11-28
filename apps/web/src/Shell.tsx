@@ -11,7 +11,7 @@ import { CONTROL_PANEL, consentNoticeText, consentNotices, consentTone } from ".
 import { dateTime, count, initialsOf } from "./format.ts";
 import { MetaContext, navigate, useApi } from "./hooks.ts";
 import { markAllCurrent, holdFiguresFor, forgetFigures, useFiguresFrom } from "./offline.ts";
-import { fetchItemNeeded, footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
+import { footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
 import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS } from "./nav.ts";
 import { addOnLoadFailed, extensionPages } from "./extensions.ts";
 import { ErrorCard } from "./components/ErrorCard.tsx";
@@ -83,9 +83,7 @@ export function Shell() {
   const known = pages.some((e) => e.id === requested);
   const page = known ? requested : "overview";
   // the open questions: only their count, in the header of every page and read again when a page opens, since any page can answer one (a rule, a mark, a loan); the queue is Tarkistettavat's own
-  const { count: asked, known: askedKnown, reload: reloadReview } = useReviewCount();
-  // old bank data that needs the person is an item of the queue the server does not count: the mark adds it, as the page does (a due consent has its own item)
-  const open = asked + (fetchItemNeeded(meta.data?.freshness, !!meta.data && consentNotices(meta.data.connections, meta.data.accounts).length > 0) ? 1 : 0);
+  const { count: open, known: askedKnown, reload: reloadReview } = useReviewCount();
   // a notice of the server that is news (a state that needs the admin, an event not seen) is a dot on the user menu and a line of Turvallisuus
   const news = useNoticeNews();
   const shownPage = useRef(page);
@@ -228,12 +226,11 @@ export function Shell() {
   }
 
   const m = meta.data;
-  const stamp = stampText(m.freshness, now);
   const foot = footText(openSync, now);
   const consents = consentNotices(m.connections, m.accounts);
-  // one notice for old data; a consent notice already speaks for an account whose consent ended or ends
-  const old = freshnessNotice(m.freshness, openSync, now);
-  const oldNotice = old && !(old.kind === "action" && consents.length > 0) ? old : null;
+  // one notice for old data (it leaves out an account a consent notice speaks for); the stamp of Yhteenveto goes while a notice tells the same time
+  const oldNotice = freshnessNotice(m.freshness, openSync, now);
+  const stamp = page === "overview" && oldNotice?.kind !== "late" ? stampText(m.freshness, now) : null;
   // first-run setup for the admin: address, schedule and the shared bank app
   if (wizardDue({ role: user.role, meta: m, closed: wizardClosed })) {
     return (

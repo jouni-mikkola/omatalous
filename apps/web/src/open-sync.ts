@@ -1,6 +1,6 @@
-import type { BankFreshness } from "@banking/core";
+import { type BankFreshness, needsPerson } from "@banking/core";
 import { dateTime, localDay } from "./format.ts";
-import { t, tn } from "./text.ts";
+import { t } from "./text.ts";
 
 /** What `POST /api/sync/open` answers: whether rows were fetched when the app was opened, and when. */
 export type OpenSync = {
@@ -24,42 +24,33 @@ const stamp = (iso: string, now: Date): string => dateTime(iso, localDay(now.toI
 
 const HOUR_MS = 3600_000;
 
-/** "14 tuntia" up to two days, then whole days. */
+/** "14 tuntia" up to two days, then whole days. Old data is at least many hours old, so the plural always fits. */
 export function ageText(ageMs: number): string {
   const hours = Math.floor(ageMs / HOUR_MS);
-  if (hours < 48) return tn(hours, "sync.age_hours_one", "sync.age_hours_many");
-  const days = Math.floor(hours / 24);
-  return tn(days, "sync.age_days_one", "sync.age_days_many");
+  return hours < 48 ? t("sync.age_hours", { count: hours }) : t("sync.age_days", { count: Math.floor(hours / 24) });
 }
 
-/** The account that needs the person first: the oldest one in the state `action`, else the oldest. */
-export const worstAccount = (f: BankFreshness) => f.accounts.find((a) => a.state === "action") ?? f.oldest;
-
-/** Whether old data is a queue item and a count of the header: the state is `action` and no due consent speaks for it. */
-export const fetchItemNeeded = (freshness: BankFreshness | null | undefined, consentDue: boolean): freshness is BankFreshness => freshness?.state === "action" && !consentDue;
-
-/** The quiet line every page carries: when the oldest account was last fetched. Null before any account was fetched. */
+/** The quiet line of Yhteenveto: when the oldest account was last fetched. Null before any account was fetched. */
 export function stampText(freshness: BankFreshness | null, now: Date): string | null {
   return freshness ? t("sync.updated", { stamp: stamp(freshness.oldest.lastSyncedAt, now) }) : null;
 }
 
 /**
- * The foot of the page while a fetch runs or the bank holds the next one back, else null. The limit carries the time of
- * the last fetch, as the figures are then older than the reader expects.
+ * The foot of the page while a fetch runs or the bank holds the next one back, else null.
  */
 export function footText(answer: OpenSync | null, now: Date): string | null {
   if (!answer) return null;
-  const { state, lastAt, nextAt } = answer;
+  const { state, nextAt } = answer;
   if (state === "running") return t("sync.running");
   if (state !== "limited") return null;
-  const limit = nextAt ? t("sync.next", { stamp: stamp(nextAt, now) }) : t("sync.no_next");
-  return lastAt ? t("sync.limited", { updated: t("sync.updated", { stamp: stamp(lastAt, now) }), limit }) : limit;
+  return nextAt ? t("sync.next", { stamp: stamp(nextAt, now) }) : t("sync.no_next");
 }
 
 /**
  * The one notice about how old the figures are: none while they are current. `late` waits for a fetch and offers Hae nyt
  * unless the bank holds the next one back (`limited`; the foot says until when); `action` needs the person to connect
- * again and names the oldest account that needs it. A fetch that failed before any account was ever fetched is late.
+ * again and names the oldest account that needs it and that no consent notice speaks for (`needsPerson`). A fetch that
+ * failed before any account was ever fetched is late.
  */
 export interface FreshnessNotice {
   kind: "late" | "action";
@@ -70,12 +61,10 @@ export interface FreshnessNotice {
 export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSync | null, now: Date): FreshnessNotice | null {
   const limited = answer?.state === "limited";
   if (!freshness) return answer?.state === "failed" ? { kind: "late", text: t("sync.failed"), limited } : null;
-  if (freshness.state === "action") {
-    const worst = worstAccount(freshness);
-    return { kind: "action", text: t("sync.action", { name: worst.name, age: ageText(worst.ageMs) }), limited };
-  }
-  if (freshness.state === "late") return { kind: "late", text: t("sync.late", { name: freshness.oldest.name, stamp: stamp(freshness.oldest.lastSyncedAt, now) }), limited };
-  return null;
+  const person = needsPerson(freshness);
+  if (person) return { kind: "action", text: t("sync.action", { name: person.name, age: ageText(person.ageMs) }), limited };
+  const late = freshness.accounts.find((a) => a.state === "late");
+  return late ? { kind: "late", text: t("sync.late", { name: late.name, stamp: stamp(late.lastSyncedAt, now) }), limited } : null;
 }
 
 /** The page asks when it was never asked, or the last question is a minute old. */

@@ -14,7 +14,7 @@ import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
-import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView, withFetch } from "./review-items.ts";
+import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView } from "./review-items.ts";
 import { ChoiceButton } from "./review-buttons.tsx";
 import { Choices } from "./ReviewChoices.tsx";
 import "../styles/review.css";
@@ -40,11 +40,9 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   // an item that shows what its answer saved stays until Seuraava, though the queue read again after the save lacks it
   const [held, setHeld] = useState<ReviewItem | null>(null);
   // the header's mark and the page's heading say the number the queue below does, an answer included
-  // old bank data that needs the person is an item of the queue, first in it: made here from the freshness the server tells
-  const read = queue.data ? linkedFirst(withFetch(queue.data.items, meta.freshness), first) : null;
+  const read = queue.data ? linkedFirst(queue.data.items, first) : null;
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
-  // the shell's count adds the old-data item itself, so what is published is the server's kind of count: without the small questions
-  const asked = items ? openItems(items, sitting).filter((i) => !i.small && i.kind !== "fetch").length : undefined;
+  const asked = items ? openItems(items, sitting).filter((i) => !i.small).length : undefined;
   useEffect(() => {
     if (asked !== undefined) publishReviewCount(asked);
   }, [asked]);

@@ -14,20 +14,10 @@ describe("the foot of the page", () => {
     expect(footText(answer({ state: "fresh", lastAt: at(12, 18, 2), inserted: 4 }), NOW)).toBeNull();
   });
 
-  it("running and limited say their sentence, the limit with the time of the last fetch", () => {
+  it("running and limited say their sentence, the limit without a time of the last fetch", () => {
     expect(footText(answer({ state: "running" }), NOW)).toBe("Haetaan tapahtumia pankista…");
-    expect(footText(answer({ state: "limited", lastAt: at(13, 6, 2), nextAt: at(13, 18, 0) }), NOW)).toBe(
-      "Päivitetty 13.10. klo 6.02. Pankki sallii seuraavan haun 13.10. klo 18.00",
-    );
-  });
-
-  it("a limit without a last time drops that sentence", () => {
-    expect(footText(answer({ state: "limited", nextAt: at(13, 18, 0) }), NOW)).toBe("Pankki sallii seuraavan haun 13.10. klo 18.00");
-  });
-
-  it("a time of another day has its date and a time of another year its year", () => {
-    expect(footText(answer({ state: "limited", lastAt: at(12, 18, 2) }), NOW)).toBe("Päivitetty 12.10. klo 18.02. Pankki ei salli uutta hakua vielä");
-    expect(footText(answer({ state: "limited", lastAt: "2025-12-30T18:02:00+02:00" }), NOW)).toBe("Päivitetty 30.12.2025 klo 18.02. Pankki ei salli uutta hakua vielä");
+    expect(footText(answer({ state: "limited", lastAt: at(13, 6, 2), nextAt: at(13, 18, 0) }), NOW)).toBe("Pankki sallii seuraavan haun 13.10. klo 18.00");
+    expect(footText(answer({ state: "limited", lastAt: at(12, 18, 2) }), NOW)).toBe("Pankki ei salli uutta hakua vielä");
   });
 
   it("a half fetch, a failed fetch, no bank connection and no answer leave the foot empty", () => {
@@ -39,7 +29,7 @@ describe("the foot of the page", () => {
 });
 
 const HOUR = 3600_000;
-const account = (name: string, ageMs: number, state: "current" | "late" | "action") => ({ id: name, name, shared: false, state, lastSyncedAt: new Date(NOW.getTime() - ageMs).toISOString(), ageMs });
+const account = (name: string, ageMs: number, state: "current" | "late" | "action", covered = false) => ({ id: name, name, shared: false, covered, state, lastSyncedAt: new Date(NOW.getTime() - ageMs).toISOString(), ageMs });
 const freshness = (...accounts: ReturnType<typeof account>[]): BankFreshness => {
   const sorted = [...accounts].sort((x, y) => y.ageMs - x.ageMs);
   const state = sorted.some((a) => a.state === "action") ? "action" : sorted.some((a) => a.state === "late") ? "late" : "current";
@@ -56,13 +46,19 @@ describe("the stamp and the one notice about old data", () => {
 
   it("late says when the oldest account was fetched, and Hae nyt is left to the page unless the bank's limit holds", () => {
     const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 15 * HOUR, "late"));
-    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toEqual({ kind: "late", text: "Pankkitiedot ovat vanhat: tilin Käyttö tiedot haettiin viimeksi 13.10. klo 5.00.", limited: false });
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toEqual({ kind: "late", text: "Pankkitiedot ovat vanhoja: tilin Käyttö tiedot haettiin viimeksi 13.10. klo 5.00.", limited: false });
     expect(freshnessNotice(f, answer({ state: "limited" }), NOW)?.limited).toBe(true);
   });
 
   it("action names the account and its age", () => {
     const f = freshness(account("Tili", 2 * HOUR, "current"), account("Käyttö", 8 * 24 * HOUR, "action"));
-    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toMatchObject({ kind: "action", text: "Käyttö: tiedot ovat 8 päivää vanhat." });
+    expect(freshnessNotice(f, answer({ state: "fresh" }), NOW)).toMatchObject({ kind: "action", text: "Tilin Käyttö tiedot ovat 8 päivää vanhoja." });
+  });
+
+  it("an account a consent notice speaks for gives no action notice, but another bank's old account still does", () => {
+    const covered = account("A", 9 * 24 * HOUR, "action", true);
+    expect(freshnessNotice(freshness(covered), answer({ state: "fresh" }), NOW)).toBeNull();
+    expect(freshnessNotice(freshness(covered, account("B", 8 * 24 * HOUR, "action")), answer({ state: "fresh" }), NOW)).toMatchObject({ kind: "action", text: expect.stringContaining("Tilin B") });
   });
 
   it("an ok or partial run does not clear an account that is still old", () => {

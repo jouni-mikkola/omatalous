@@ -2,11 +2,11 @@
  * Tarkistettavat without React: the items GET /api/review sends, what each one asks in the page's words, and the sitting
  * (at most `SITTING` items, then "Tältä kerralta riittää"). The page draws what these return.
  */
-import { addMonths, type BankFreshness, fold, type LoanKind, monthOf, type PayerRole, type UnresolvedReason } from "@banking/core";
+import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type UnresolvedReason } from "@banking/core";
 import { KIND_LABEL } from "../components/loans/labels.ts";
 import { PAYER_ROLE_LABEL, WALLET_ROLE_LABEL } from "../components/questions.ts";
 import { date, dateTime, money } from "../format.ts";
-import { ageText, fetchItemNeeded, worstAccount } from "../open-sync.ts";
+import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
 
@@ -170,23 +170,16 @@ interface TemporaryPasswordItem extends Base {
   name: string;
 }
 
-/** An account's bank data is old enough that the person must connect again. The page makes it from the freshness `/api/meta` tells; it goes when a fetch brings the account up to date. */
+/** An account's bank data is old enough that the person must connect again; it goes when the account is up to date. */
 interface FetchItem extends Base {
   kind: "fetch";
+  accountName: string;
   /** When the account was last fetched. */
   at: string;
-  /** The account and its age. */
-  message: string | null;
+  ageMs: number;
 }
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
-
-/** Old bank data is a queue item while the state is `action` (`fetchItemNeeded`), first until the accounts are up to date again; Ohita passes it for this sitting. */
-export function withFetch(items: readonly ReviewItem[], freshness: BankFreshness | null | undefined): ReviewItem[] {
-  if (!fetchItemNeeded(freshness, items.some((i) => i.kind === "consent"))) return [...items];
-  const worst = worstAccount(freshness);
-  return [{ kind: "fetch", id: `fetch:${worst.id}`, cents: 0, at: worst.lastSyncedAt, message: t("sync.action", { name: worst.name, age: ageText(worst.ageMs) }) }, ...items];
-}
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
@@ -437,8 +430,8 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
     case "bill":
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
     case "fetch":
-      // no sum: what failed, in the server's words when it has them, and when
-      return { text: "", line: [item.message, dateTime(item.at)].filter(Boolean).join(" · ") };
+      // no sum: the account and its age, and when it was last fetched
+      return { text: "", line: [t("sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
     case "row":
       return { text: money(item.cents), line: date(item.date) };
   }

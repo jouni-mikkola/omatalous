@@ -6,8 +6,17 @@
 import { type BankFreshness, bankFreshness, type FreshnessAccount } from "@banking/core";
 import type { FetchProblem } from "../connectors/fetch-problems.ts";
 import type { Connection, StoredAccount } from "../db/rows.ts";
-import { connectionView } from "./accounts.ts";
+import { accountsView, connectionView } from "./accounts.ts";
+import { sharedInView } from "./analysis.ts";
 import type { Services } from "./context.ts";
+
+/** The viewer's freshness as the review queue reads it, from the viewer's own accounts, connections and shared accounts. */
+export async function viewerFreshness(s: Services, viewerId: string): Promise<BankFreshness | null> {
+  const repo = s.finance(viewerId);
+  const accounts = await repo.listAccounts();
+  const [connections, shared, views] = await Promise.all([repo.listConnections(), sharedInView(s, viewerId, accounts), accountsView(s, viewerId, accounts)]);
+  return freshnessOf(s, viewerId, views, shared, connections);
+}
 
 /** `own` come from `accountsView`, which carries each account's problem. */
 export async function freshnessOf(s: Services, viewerId: string, own: readonly (StoredAccount & { problem: FetchProblem | null })[], shared: readonly StoredAccount[], connections: readonly Connection[]): Promise<BankFreshness | null> {

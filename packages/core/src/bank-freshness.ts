@@ -47,6 +47,8 @@ export interface AccountFreshness {
   id: string;
   name: string;
   shared: boolean;
+  /** A consent notice or queue item of the viewer already speaks for the account: its consent ended or ends soon, and the viewer holds it. */
+  covered: boolean;
   state: FreshnessState;
   lastSyncedAt: string;
   ageMs: number;
@@ -78,7 +80,7 @@ export function bankFreshness(accounts: readonly FreshnessAccount[], syncHours: 
   const judged = accounts
     .map((a): AccountFreshness => {
       const ageMs = Math.max(0, nowMs - Date.parse(a.lastSyncedAt));
-      return { id: a.id, name: a.name, shared: a.shared, state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
+      return { id: a.id, name: a.name, shared: a.shared, covered: !a.shared && (a.consentEnded || (a.daysLeft !== null && a.daysLeft <= WARN_DAYS)), state: stateOf(a, ageMs, gapMs), lastSyncedAt: a.lastSyncedAt, ageMs };
     })
     .filter((a) => Number.isFinite(a.ageMs))
     .sort((x, y) => y.ageMs - x.ageMs);
@@ -87,3 +89,6 @@ export function bankFreshness(accounts: readonly FreshnessAccount[], syncHours: 
   const state = judged.reduce<FreshnessState>((worst, a) => (RANK[a.state] > RANK[worst] ? a.state : worst), "current");
   return { state, ageMs: oldest.ageMs, gapMs, oldest, accounts: judged };
 }
+
+/** The oldest account that needs the person and that no consent of theirs speaks for, else null. Accounts are oldest first. */
+export const needsPerson = (f: BankFreshness): AccountFreshness | null => f.accounts.find((a) => a.state === "action" && !a.covered) ?? null;
