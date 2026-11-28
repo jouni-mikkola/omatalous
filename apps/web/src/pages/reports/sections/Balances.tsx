@@ -6,7 +6,9 @@ import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { Holdings } from "../holdings/Holdings.tsx";
-import { answerMoney, date, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
+import { Button } from "../../../components/ui/Button.tsx";
+import { navigate } from "../../../hooks.ts";
+import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, signedMoney } from "../../../format.ts";
 import { partText } from "../../../part.ts";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import "../../../styles/statement.css";
@@ -133,15 +135,28 @@ function Balances({ ctx }: SectionProps) {
             id="saldot-kaavio"
             question={t("rpt.bal_q_trend")}
             answer={
-              moved && (
+              (moved || ctx.spanned) && (
                 <>
-                  <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span> {t("rpt.bal_since", { date: date(moved.from) })}
+                  {ctx.spanned && `${dateRange(ctx.range.from, ctx.range.to, ctx.meta.today)} `}
+                  {moved && (
+                    <>
+                      <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span> {t("rpt.bal_since", { date: date(moved.from) })}
+                    </>
+                  )}
+                  {ctx.spanned && (
+                    <>
+                      {" "}
+                      <Button variant="link" onClick={() => navigate("balances")}>
+                        {t("rpt.bl_span_back")}
+                      </Button>
+                    </>
+                  )}
                 </>
               )
             }
             table={tableView}
           >
-            <BalanceLine r={r} />
+            <BalanceLine r={r} onSpan={(from, to) => (from < to ? navigate("balances", { from, to }) : undefined)} onRelease={() => navigate("balances")} taken={ctx.spanned} />
           </QuestionChart>
           {/* the page is named Varat ja velat and its net figure is the row above the page; Lainat (shown with a saved or an unsaved loan) lists the loans */}
           <Holdings holdings={r.holdings} meta={ctx.meta} title={null} net={false} loansListed={listsLoans(ctx.data.loans)} />

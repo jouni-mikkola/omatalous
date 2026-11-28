@@ -9,6 +9,8 @@ export const EN_REPORTS_4: Record<keyof typeof FI_REPORTS_4, string> = {
   "rpt.u_category": "category",
   "rpt.u_categories": "categories",
   "rpt.bal_since": "since {date}",
+  "rpt.bl_span_keys": "Shift with the arrow keys picks the days, Enter shows them, Esc returns to the period before.",
+  "rpt.bl_span_back": "Back to the period before",
   "rpt.bal_total_est": "Balance at month end (estimate)",
   "rpt.bal_month_change": "Change from previous month",
   "rpt.bal_by_month": "Balances by month",

@@ -23,6 +23,8 @@
 .chart .hit { fill: transparent; cursor: default; outline: none; }
 .chart .hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; }
 .chart .hit-pick { cursor: pointer; }
+/* a horizontal drag picks days and a vertical one scrolls the page */
+.chart .hit-span { touch-action: pan-y pinch-zoom; }
 /* the mark picked for the table under the chart keeps a rule after the pointer has left */
 .chart .sel-line { stroke: var(--accent); stroke-width: 2; shape-rendering: crispEdges; }
 .chart .sel-band { fill: var(--accent); fill-opacity: 0.14; }

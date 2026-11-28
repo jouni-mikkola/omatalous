@@ -4,6 +4,7 @@ import { crisp } from "../draw.ts";
 import { answerMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import { nearestIndex, stepIndex } from "./readout.ts";
+import { useSpan } from "./span.ts";
 import "../../styles/charts.css";
 
 /** The datum a chart reads out, and the setter its layer and its own parts (a legend, a table row) share. */
@@ -33,6 +34,7 @@ export function ReadoutLayer({
   focusAt,
   keys,
   onSelect,
+  span,
 }: {
   xs: readonly number[];
   innerW: number;
@@ -48,6 +50,8 @@ export function ReadoutLayer({
   keys?: readonly string[];
   /** Where a pick goes; by default the pick of the surrounding `ChartWithTable`. */
   onSelect?: (key: string) => void;
+  /** A chart whose data are in order also picks a span of them (ADR 0023): by drag, or Shift with the arrows and Enter. `onSpan` gets the first and last index, `onRelease` is Escape, `taken` that a span is held outside the chart, `keys` the spoken help of the keys. A press on one datum is no span, it stays a pick. */
+  span?: { onSpan: (lo: number, hi: number) => void; onRelease?: () => void; taken?: boolean; keys: string };
 }) {
   const scope = useSelect();
   const send = keys && (onSelect ?? (scope ? (key: string) => scope.select(key) : undefined));
@@ -58,11 +62,20 @@ export function ReadoutLayer({
     return ((e.clientX - box.left) / Math.max(box.width, 1)) * (innerW + 12) - 6;
   };
   const fromPointer = (e: PointerEvent<SVGRectElement>) => onAt(nearestIndex(xs, pointerPx(e)));
+  const drag = useSpan({
+    n: xs.length,
+    indexOf: (e) => Math.max(0, nearestIndex(xs, pointerPx(e as unknown as MouseEvent<SVGRectElement>))),
+    onSpan: (lo, hi) => span?.onSpan(lo, hi),
+    onRelease: span?.onRelease,
+    taken: span?.taken,
+    tap: false,
+  });
   const pick = (i: number | null) => {
     const key = i === null ? undefined : keys?.[i];
     if (key !== undefined) send?.(key);
   };
   const onKey = (e: KeyboardEvent<SVGRectElement>) => {
+    if (span && drag.keys(e, at ?? xs.length - 1, onAt)) return;
     if (send && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       pick(at);
@@ -79,15 +92,17 @@ export function ReadoutLayer({
     onAt(next);
   };
   const cx = at !== null && xs[at] !== undefined ? crisp(xs[at]!) : null;
+  const inSpan = drag.bounds && xs[drag.bounds[0]] !== undefined && xs[drag.bounds[1]] !== undefined ? { from: xs[drag.bounds[0]]!, to: xs[drag.bounds[1]]! } : null;
   // one datum is a rule; a key that several data share (the days of a month, the months of a tile) is a band over them
   const from = picked && picked.first >= 0 ? xs[picked.first] : undefined;
   const to = picked && picked.last >= 0 ? xs[picked.last] : undefined;
   return (
     <>
       {from !== undefined && to !== undefined && (to > from ? <rect className="sel-band" x={from} y={0} width={to - from} height={innerH} pointerEvents="none" /> : <line className="sel-line" x1={crisp(from)} x2={crisp(from)} y1={0} y2={innerH} pointerEvents="none" />)}
+      {inSpan && <rect className="sel-band" x={inSpan.from} y={0} width={Math.max(1, inSpan.to - inSpan.from)} height={innerH} pointerEvents="none" />}
       {crosshair && cx !== null && <line className="axis-line" x1={cx} x2={cx} y1={0} y2={innerH} pointerEvents="none" />}
       <rect
-        className={send ? "hit hit-pick" : "hit"}
+        className={`${send ? "hit hit-pick" : "hit"}${span ? " hit-span" : ""}`}
         x={-6}
         y={0}
         width={innerW + 12}
@@ -95,9 +110,18 @@ export function ReadoutLayer({
         tabIndex={0}
         role="group"
         aria-label={send ? t("chart.pick_hint", { label }) : label}
-        onClick={send ? (e) => pick(nearestIndex(xs, pointerPx(e))) : undefined}
-        onPointerDown={fromPointer}
-        onPointerMove={fromPointer}
+        aria-description={span?.keys}
+        onClick={send ? (e) => (drag.dragged.current ? undefined : pick(nearestIndex(xs, pointerPx(e)))) : undefined}
+        onPointerDown={(e) => {
+          fromPointer(e);
+          if (span) drag.handlers.onPointerDown(e);
+        }}
+        onPointerMove={(e) => {
+          fromPointer(e);
+          if (span) drag.handlers.onPointerMove(e);
+        }}
+        onPointerUp={span ? drag.handlers.onPointerUp : undefined}
+        onPointerCancel={span ? drag.handlers.onPointerCancel : undefined}
         onPointerLeave={(e) => e.pointerType === "mouse" && onAt(null)}
         onFocus={() => onAt(at ?? focusAt ?? xs.length - 1)}
         onBlur={() => onAt(null)}
