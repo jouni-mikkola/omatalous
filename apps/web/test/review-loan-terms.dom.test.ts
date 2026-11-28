@@ -38,7 +38,7 @@ const debtOf = (over: Partial<LoanTermsDebt>): LoanTermsDebt => ({
   savedCards: [],
   ...over,
 });
-// the server sends a question a debt; the rows of these tests may hold several, as the page still draws a list
+// the server sends the debts asked one by one as one list; the rows of these tests may hold several, as the page draws a list
 const fromRowsOf = (debts: LoanTermsDebt[]) => debts.filter((d) => d.source === "proposal" || d.source === "ended" || d.source === "card_bill" || (d.source === "card_gap" && d.accountId === null)).length;
 const listOf = (debts: LoanTermsDebt[], debtsCents: number | null = null, noBalance = 0) => ({ kind: "loan_terms_list", id: `loan-terms:${debts[0]?.id ?? "none"}`, cents: 0, debts, debtsCents, noBalance, fromRows: fromRowsOf(debts) }) as unknown as ReviewItem;
 const show = (items: ReviewItem[], meta = metaOf(), reload = () => {}) => render(createElement(Review, { meta, queue: { data: { items }, error: null, reload } }));

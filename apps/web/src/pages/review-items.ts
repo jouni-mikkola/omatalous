@@ -188,12 +188,12 @@ export const withFetch = (items: readonly ReviewItem[], run: SyncRun | null | un
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
-  // `loan-terms` names the question of the balances form if there is one, else the first debt's: each debt has its own, `loan-terms:<debt>`, which the balances form holds when it takes the debt
+  // `loan-terms` names the question of the balances form if there is one, else the first list: a debt's own id, `loan-terms:<debt>`, names the item that holds the debt
   const linked =
     id === null
       ? undefined
       : (items.find((i) => i.id === id) ??
-        (id === "loan-terms" ? (items.find(isBalancesItem) ?? items.find((i) => i.kind === "loan_terms_list")) : items.find((i) => i.kind === "loan_terms_list" && isBalancesItem(i) && i.debts.some((d) => `loan-terms:${d.id}` === id))));
+        (id === "loan-terms" ? (items.find(isBalancesItem) ?? items.find((i) => i.kind === "loan_terms_list")) : items.find((i) => i.kind === "loan_terms_list" && i.debts.some((d) => `loan-terms:${d.id}` === id))));
   return linked ? [linked, ...items.filter((i) => i !== linked)] : [...items];
 }
 
@@ -296,8 +296,8 @@ export function nameOf(item: ReviewItem): string {
     case "payer":
       return item.wallet ? "MobilePay" : item.merchant;
     case "loan_terms_list":
-      // a question is one debt's, so the card names it; a list with no debt keeps the old name
-      return (isBalancesItem(item) ? undefined : item.debts[0]?.name) ?? t("set.ri.loans_and_cards");
+      // a lone debt names its card; the list of several, the balances form and a list with no debt are "Lainat ja kortit"
+      return (item.debts.length === 1 && !isBalancesItem(item) ? item.debts[0]?.name : undefined) ?? t("set.ri.loans_and_cards");
     case "loan_drift":
       return item.name;
     case "split":
@@ -349,8 +349,8 @@ export function questionOf(item: ReviewItem): string {
     case "payer":
       return t("set.ri.what_are_these_payments");
     case "loan_terms_list":
-      // one debt a question, and the question says what the answer gives
-      return loanGain(item.debts[0]);
+      // a lone debt, or the debts of the balances form, say what the answer gives; the list of several asks to complete the loans
+      return loanGain(item.debts.length === 1 || isBalancesItem(item) ? item.debts[0] : undefined);
     case "extension":
       return item.question;
     case "temporary_password":

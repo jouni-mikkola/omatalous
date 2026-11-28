@@ -194,6 +194,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "holdings.title": "Assets and debts",
   "holdings.debts_total": "Debts total",
   "holdings.debts_known": "Known debts",
-  "holdings.debts_without_amount": "Debts without an amount",
+  "holdings.debts_lacking_one": "Debts total, {count} balance missing",
+  "holdings.debts_lacking_many": "Debts total, {count} balances missing",
   "holdings.savings_total": "In savings",
 };

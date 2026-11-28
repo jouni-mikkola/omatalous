@@ -487,7 +487,7 @@ describe("a loan the rows guess to be the home loan", () => {
 describe("Täydennä lainat", () => {
   const items = async (c: Caller) => (await c.call("GET", "/api/review")).body.items as Item[];
 
-  it("is one item a debt, first in the queue, the largest year of payments first and the ones of no known payment last", async () => {
+  it("is one item with every debt, first in the queue, the largest year of payments first and the ones of no known payment last", async () => {
     const t = await setupApp();
     const bare = await save(t.admin, { ...BASE, name: "Ei maksua" });
     // plans at 0 % whose fee nothing tells keep asking with their payments known
@@ -495,13 +495,10 @@ describe("Täydennä lainat", () => {
     const small = await save(t.admin, { ...PLAN, name: "Pieni", paymentCents: 20_000 });
     const large = await save(t.admin, { ...PLAN, name: "Suuri", paymentCents: 90_000 });
     const lists = (await items(t.admin)).filter((i) => i.kind === "loan_terms_list");
-    expect(lists[0]).toMatchObject({ id: expect.stringMatching(/^loan-terms:/), cents: 12 * 90_000 });
-    // each item asks about one debt
-    expect(lists.map((i) => (i.debts as unknown[]).length)).toEqual([1, 1, 1]);
-    expect(lists.flatMap((i) => i.debts as { loanId: string }[]).map((d) => d.loanId)).toEqual([large, small, bare]);
-    expect(lists.map((i) => i.id)).toEqual(lists.map((i) => `loan-terms:${(i.debts as { id: string }[])[0]!.id}`));
-    expect(new Set(lists.map((i) => i.id)).size).toBe(3);
-    expect((await items(t.admin)).slice(0, 3).map((i) => i.kind)).toEqual(["loan_terms_list", "loan_terms_list", "loan_terms_list"]);
+    expect(lists).toHaveLength(1);
+    expect(lists[0]).toMatchObject({ id: "loan-terms:all", cents: 12 * (90_000 + 20_000) });
+    expect((lists[0]!.debts as { loanId: string }[]).map((d) => d.loanId)).toEqual([large, small, bare]);
+    expect((await items(t.admin))[0]!.kind).toBe("loan_terms_list");
   });
 
   it("tells what the household owes as the first page does, and how many debts have no balance", async () => {
