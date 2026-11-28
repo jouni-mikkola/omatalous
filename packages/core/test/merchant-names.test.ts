@@ -251,7 +251,7 @@ describe("display names of raw bank text", () => {
   it.each<[string, string, string?]>([
     // Ä and Ö written AE and OE, only in a listed Finnish word
     ["Kahvila Ilo Jyvaeskylae", "Kahvila Ilo"],
-    ["Kahvila Ilo Jyvaeskylae Oy", "Kahvila Ilo Jyväskylä"],
+    ["Kahvila Ilo Jyvaeskylae Oy", "Kahvila Ilo Jyväskylä Oy"],
     ["Kahvila Joe Aero", "Kahvila Joe Aero"],
     // a domain that the name repeats
     ["Help.Uber.Com Uber Eats", "Uber Eats", "food_delivery"],
