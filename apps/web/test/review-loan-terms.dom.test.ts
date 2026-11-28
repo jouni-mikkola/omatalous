@@ -62,7 +62,7 @@ describe("Täydennä lainat", () => {
     // a loan the rows show reads payee, the kind guessed and the monthly payment
     expect(names).toEqual([plain("Esimerkkipankki · Asuntolaina · 861,41 €/kk"), plain("Autolaina · Jäljellä 12 000,00 €")]);
     // the total is unknown while a debt has no balance: a dash, never a sum the page adds itself
-    expect(totals()).toBe(plain("Tiedossa olevat velat –Ilman määrää 1"));
+    expect(totals()).toBe(plain("Tiedossa olevat velat –"));
   });
 
   it("words the total as the front page does: known only while a debt has no balance", () => {
@@ -70,9 +70,9 @@ describe("Täydennä lainat", () => {
     stubApi({ "GET /api/loans": { loans: [], fixings: {} } });
     const debts = [debtOf({ id: "loan-8", source: "loan", name: "Autolaina", loanId: "loan-8", kind: "car", owedCents: 1_200_000, gaps: ["payment"] })];
     const view = show([listOf(debts, 12_000_000, 1)]);
-    expect(totals()).toBe(plain("Tiedossa olevat velat 120 000,00 €Ilman määrää 1"));
+    expect(totals()).toBe(plain("Tiedossa olevat velat 120 000,00 €"));
     view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [listOf(debts, 12_000_000, 0)] }, error: null, reload: () => {} } }));
-    expect(totals()).toBe(plain("Velat yhteensä 120 000,00 €Ilman määrää 0"));
+    expect(totals()).toBe(plain("Velat yhteensä 120 000,00 €"));
   });
 
   it("asks a saved loan only the fact it lacks, saves the loan's own form, closes the row into its result line and reads the queue again", async () => {
@@ -104,7 +104,7 @@ describe("Täydennä lainat", () => {
     await waitFor(() => expect(document.activeElement).toBe(line), T);
     // the question that was answered stays as it was asked, though the queue read again has the other debt's question only
     view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [listOf(debts.slice(1), 31_000_000, 0)] }, error: null, reload: () => {} } }));
-    expect(totals()).toBe(plain("Velat yhteensä 300 000,00 €Ilman määrää 0"));
+    expect(totals()).toBe(plain("Velat yhteensä 300 000,00 €"));
     expect(screen.getByText(/^Jäljellä [^·]+ · korko 3,5/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Seuraava" })).toBeNull();
   });
