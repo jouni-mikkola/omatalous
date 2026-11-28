@@ -287,7 +287,7 @@ export function TxBar({ today, clear, onSearch, ...panel }: PanelProps & { today
           {filters.category && <LimitChip name={t("fchip.category")} value={picked?.label ?? filters.category} icon={picked && <CategoryIcon category={picked} />} onClear={() => set({ category: "" })} />}
           {filters.accountId && <LimitChip name={t("fchip.account")} value={looks.get(filters.accountId)?.name ?? filters.accountId} onClear={() => set({ accountId: "" })} />}
           {filters.kind && <LimitChip name={t("fchip.income_only")} onClear={() => set({ kind: "" })} />}
-          {filters.transfers && <LimitChip name={t("fchip.transfers")} onClear={() => set({ transfers: "" })} />}
+          {filters.transfers && <LimitChip name={t("fchip.transfers_on")} onClear={() => set({ transfers: "" })} />}
           {filters.chip && <LimitChip name={mark?.label ?? filters.chip} onClear={() => set({ chip: "" })} />}
           {filters.merchant && <LimitChip name={t("fchip.merchant")} value={filters.merchant} onClear={() => set({ merchant: "" })} />}
           <button type="button" className="tx-fclear" onClick={clear}>

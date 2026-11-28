@@ -67,6 +67,8 @@ export const FI_TRANSACTIONS = {
   "tx.series": "Suunta",
   "fchip.income_only": "Vain tulot",
   "fchip.transfers": "Näytä siirrot",
+  "fchip.transfers_on": "Siirrot näkyvissä",
+  "tx.only_transfers": "Rajauksessa on vain siirtoja omien tilien välillä.",
   "fchip.merchant": "Kauppias",
   "tx.type_card": "Kortti",
   "tx.type_checking": "Käyttötili",

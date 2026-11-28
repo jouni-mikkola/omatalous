@@ -57,7 +57,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     offset: q.offset,
     own,
   };
-  const { total, ids, days: counts, items: stored } = await repo.listTransactions(filter, shared.map((a) => a.id));
+  const { total, hidden, ids, days: counts, items: stored } = await repo.listTransactions(filter, shared.map((a) => a.id));
   // the strip's figures, the histogram's bars and each day's sums are the flows of the matching rows, as the front page adds
   // them up: a refund lowers Menot, a loan account's row and a move between own accounts are neutral, what lands on savings
   // is saved, a short payment's fee is spent, and a card bill whose statement is read stands at what its rows leave of it
@@ -105,6 +105,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
   const onPage = new Set(items.map((t) => t.bookingDate));
   return {
     total,
+    hidden,
     inCents: updating ? null : inCents,
     outCents: updating ? null : outCents,
     netCents: updating ? null : inCents - outCents,

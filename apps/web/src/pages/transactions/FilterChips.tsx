@@ -26,6 +26,12 @@ export interface Filters {
   to: string;
 }
 
+/** Own transfers are left out of the list unless the reader asked for them or the filter names them (a transfer category, a search, a merchant). */
+export function hidesTransfers(filters: Pick<Filters, "transfers" | "category" | "q" | "merchant">, categories: readonly Pick<Category, "id" | "kind">[]): boolean {
+  if (filters.transfers || filters.q.trim() || filters.merchant) return false;
+  return categories.find((c) => c.id === filters.category)?.kind !== "transfer";
+}
+
 /** A filter chip: unset ("+ name") it opens its list, set (`value` not null) it names its value and has an x. */
 function Chip({ name, value, icon, onClear, children }: { name: string; value: string | null; icon?: ReactNode; onClear: () => void; children?: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);

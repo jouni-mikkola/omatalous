@@ -63,6 +63,7 @@ describe("old CSV accounts: own transfers", () => {
     expect(all.items.filter((t: Tx) => t.isTransfer)).toHaveLength(2);
     expect(hidden.items.some((t: Tx) => t.isTransfer)).toBe(false);
     expect(hidden.total).toBe(all.total - 2);
+    expect([hidden.hidden, all.hidden]).toEqual([2, 0]);
     expect([hidden.inCents, hidden.outCents, hidden.savedCents]).toEqual([all.inCents, all.outCents, all.savedCents]);
   });
 });

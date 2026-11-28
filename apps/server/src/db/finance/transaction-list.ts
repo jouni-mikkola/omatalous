@@ -119,32 +119,38 @@ export class TransactionListRepo {
     return rows.map(toTransaction);
   }
 
-  async listTransactions(f: TransactionFilter, accountIds?: readonly string[]): Promise<{ total: number; ids: string[]; days: DayCount[]; items: StoredTransaction[] }> {
+  async listTransactions(f: TransactionFilter, accountIds?: readonly string[]): Promise<{ total: number; hidden: number; ids: string[]; days: DayCount[]; items: StoredTransaction[] }> {
     const sides = this.filterSides(f, accountIds);
     // No sum is added up here: `ids` names every matching row, and the service adds up their flows as the front page
     // does (`totalsOf`), so a refund, a loan account's row, a move to savings and a fee count as there. The days say only
     // how many rows each has, so a day the page limit cuts still says it. One read of each side gives all three, so the
-    // filter, a text search above all, runs over the rows once.
+    // filter, a text search above all, runs over the rows once. With hidden transfers that read is of the rows before
+    // the hiding, each with the view's transfer mark, and the hiding is done here.
+    const moved = toldSql(f.own).moved;
     const ids: string[] = [];
     const byDay = new Map<string, DayCount>();
-    for (const side of sides) {
-      const matching = await this.ctx.db.all<{ id: string; d: string }>(`SELECT id, booking_date AS d FROM transactions WHERE ${side.where.join(" AND ")}`, side.params);
+    let total = 0;
+    let hidden = 0;
+    for (const side of this.filterSides({ ...f, hideTransfers: false }, accountIds)) {
+      const matching = f.hideTransfers
+        ? await this.ctx.db.all<{ id: string; d: string; moved: number }>(`SELECT id, booking_date AS d, ${moved.sql} != 0 AS moved FROM transactions WHERE ${side.where.join(" AND ")}`, [...moved.params, ...side.params])
+        : (await this.ctx.db.all<{ id: string; d: string }>(`SELECT id, booking_date AS d FROM transactions WHERE ${side.where.join(" AND ")}`, side.params)).map((r) => ({ ...r, moved: 0 }));
       for (const r of matching) {
+        // the sums add up every row the filter names, hidden transfers too, so showing them changes no figure
         ids.push(r.id);
+        if (r.moved) {
+          hidden += 1;
+          continue;
+        }
+        total += 1;
         const day = byDay.get(r.d) ?? { date: r.d, count: 0 };
         day.count += 1;
         byDay.set(r.d, day);
       }
     }
-    const total = ids.length;
-    // the sums add up every row the filter names, hidden transfers too, so showing them changes no figure
-    if (f.hideTransfers) {
-      ids.length = 0;
-      for (const side of this.filterSides({ ...f, hideTransfers: false }, accountIds)) ids.push(...(await this.ctx.db.all<{ id: string }>(`SELECT id FROM transactions WHERE ${side.where.join(" AND ")}`, side.params)).map((r) => r.id));
-    }
     const items = await this.pageRows(sides, Math.min(Math.max(f.limit ?? 100, 1), MAX_LIST_ROWS), Math.max(f.offset ?? 0, 0));
     const days = [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
-    return { total, ids, days, items };
+    return { total, hidden, ids, days, items };
   }
 
   /**

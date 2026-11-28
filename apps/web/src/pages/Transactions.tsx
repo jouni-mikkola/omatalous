@@ -12,7 +12,7 @@ import { Rules } from "./Rules.tsx";
 import { type DaySum, type ListedRow, PAGE_ROWS, pageOf, pageOffsets, rowChips, RowsSkeleton, TxTable, usePhone } from "./TransactionRows.tsx";
 import { listPeriodOf, periodOf, periodParams } from "./transactions/DateRange.tsx";
 import { accountLooks } from "./transactions/Marks.tsx";
-import type { Filters } from "./transactions/FilterChips.tsx";
+import { type Filters, hidesTransfers } from "./transactions/FilterChips.tsx";
 import { StripSkeleton, type Totals, TotalsStrip } from "./transactions/TotalsStrip.tsx";
 import { FilterShortcut, TxBar } from "./transactions/TxBar.tsx";
 import "../styles/transactions.css";
@@ -123,6 +123,8 @@ export function Transactions({ meta, params, scope }: { meta: Meta; params: URLS
 }
 
 interface ListAnswer extends Totals {
+  /** Rows the filter names that the list leaves out as transfers. */
+  hidden?: number;
   items: ListedRow[];
   daySums?: DaySum[];
 }
@@ -166,7 +168,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const [edits, setEdits] = useState(0);
   const [opened, setOpened] = useState<string | null>(null);
   // the chip narrows the rows the table has; the server does not know it
-  const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: filters.transfers ? undefined : "1" };
+  const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: hidesTransfers(filters, meta.categories) ? "1" : undefined };
   const listPath = (offset: number) => `/api/transactions${query({ ...serverFilters, scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS));
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's
@@ -455,7 +457,14 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
             {(!data || (!ready && data.items.length > 0)) && !error && <RowsSkeleton />}
             {data && !data.items.length && (
               <Empty>
-                {!nothingAsked ? (
+                {data.hidden ? (
+                  <>
+                    {t("tx.only_transfers")}{" "}
+                    <Button variant="link" onClick={() => set({ transfers: "1" })}>
+                      {t("fchip.transfers")}
+                    </Button>
+                  </>
+                ) : !nothingAsked ? (
                   <>
                     {t("tx.no_match")}{" "}
                     <Button variant="link" onClick={() => open({ from: "", to: "" })}>
