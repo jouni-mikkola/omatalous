@@ -232,6 +232,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "mer.and_more": "and {count} more",
   "mer.unknown_hint": "Change the category one transaction at a time",
   "mer.rule_badge": "Rule",
+  "mer.loan_badge": "Loan",
   "mer.heading": "Merchants",
   "mer.search": "Search merchants",
   "mer.changed_one": "Changed {count} transaction.",
