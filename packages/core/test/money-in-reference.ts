@@ -7,7 +7,7 @@ import type { IsoDate } from "../src/types.ts";
 import { isNamed, pairedReturns, REFUND_WINDOW_DAYS } from "../src/returns.ts";
 import type { AnalysisTx } from "../src/analysis/context.ts";
 
-/** Maksut henkilöille: money in on it is from a person. */
+/** Maksut yksityishenkilöille: money in on it is from a person. */
 const TO_PERSONS = "p2p";
 
 type Row = Pick<AnalysisTx, "id" | "accountId" | "bookingDate" | "day" | "amountCents" | "merchant" | "counterparty" | "counterpartyIban" | "description" | "category" | "categorySource" | "spend" | "isTransfer" | "status">;

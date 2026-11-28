@@ -54,7 +54,7 @@ for (const { day, open } of DAYS) {
       const page = await context.newPage();
       const seen = watch(page);
       await page.goto("/#/bills");
-      await expect(page.getByRole("heading", { name: "Laskut, sopimukset ja tilaukset" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Kaikki maksut" })).toBeVisible();
       await page.waitForLoadState("networkidle");
       // a table wider than its card scrolls sideways inside the card and clips the last column
       const clipped = await page.evaluate(() => Array.from(document.querySelectorAll(".rt-wrap")).filter((w) => w.scrollWidth > w.clientWidth + 1).length);

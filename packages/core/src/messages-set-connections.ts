@@ -47,7 +47,7 @@ export const FI_SET_CONNECTIONS = {
   "set.conn.remove_keeps": "Jo haetut tilit ja tapahtumat säilyvät.",
   "set.conn.remove_confirm": "Poista pankkiyhteys",
   "set.conn.name_ending": "{name} •••• {digits}",
-  "set.conn.none": "Ei pankkiyhteyksiä.",
+  "set.conn.none": "Ei pankkiyhteyksiä",
   "set.conn.paste_the_address_of_the": "Liitä pankin viimeisen sivun osoite",
   "set.conn.paste_the_address_from_the": "Liitä osoite selaimen osoiteriviltä",
   "set.conn.the_address_the_bank_returned": "Pankin palauttama osoite",

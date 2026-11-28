@@ -240,7 +240,7 @@ test("on a phone three items are answered with large buttons, and nothing scroll
   await expect.poll(() => stub.posted.at(-1)?.body).toEqual({ key: payer.key, role: "sales" });
   await card(page).getByRole("button", { name: "Muu kategoria…" }).click();
   await page.getByRole("dialog", { name: "Valitse kategoria" }).getByLabel("Hae kategoriaa").fill("henkil");
-  await page.getByRole("dialog", { name: "Valitse kategoria" }).getByRole("button", { name: "Maksut henkilöiltä" }).click();
+  await page.getByRole("dialog", { name: "Valitse kategoria" }).getByRole("button", { name: "Maksut yksityishenkilöiltä" }).click();
   await expect.poll(() => stub.posted.at(-1)?.body).toEqual({ field: "merchant_exact", pattern: "Esimerkki Täti", category: "p2p_in" });
   await expect(page.getByRole("heading", { name: "Ei kysyttävää" })).toBeVisible();
   await expect(headerCount(page)).toHaveCount(0);

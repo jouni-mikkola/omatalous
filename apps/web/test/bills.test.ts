@@ -59,7 +59,7 @@ describe("Laskut: the table and the mark on one subscription", () => {
 
   it("is one table with no link to a report, and each series is an item once", () => {
     const out = cardOf([spotify, storage], [], calendar([month("2026-10", [bill({ date: "2026-10-20", payee: "Spotify", cents: 1099, seriesId: spotify.id })])]));
-    expect(out).toContain("Laskut, sopimukset ja tilaukset");
+    expect(out).toContain("Kaikki maksut");
     expect(out).not.toContain("Kiinteät menot");
     expect(out).toContain("Spotify");
     const items = billItems({ series: [spotify, storage], typed: [], cancelled: cancelledSubjects({ ...NO_INPUTS, marks: [] }), marks: marksBySubject([]), today: TODAY });
@@ -208,8 +208,8 @@ describe("Laskut: the table and the mark on one subscription", () => {
 
   it("keeps the table caption out of sight, so the card's heading is the only one drawn", () => {
     const html = cardOf([], [], calendar([month("2026-10", [bill()])]));
-    expect(html).toMatch(/<caption class="sr-only">Laskut, sopimukset ja tilaukset<\/caption>/);
-    expect(html.match(/<h2>Laskut, sopimukset ja tilaukset<\/h2>/g)).toHaveLength(1);
+    expect(html).toMatch(/<caption class="sr-only">Kaikki maksut<\/caption>/);
+    expect(html.match(/<h2>Kaikki maksut<\/h2>/g)).toHaveLength(1);
   });
 
   it("marks the open month a bill with no day may fall in with the count of the bills whose sum or day is not known, and with nothing when none is", () => {

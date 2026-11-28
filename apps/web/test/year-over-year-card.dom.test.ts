@@ -75,7 +75,7 @@ describe("Vuosivertailu", () => {
 
   it("names a card bill as Kategoriat does", () => {
     const { ctx } = draw(true);
-    expect(ctx.label("card_bill")).toBe("Korttilaskut ilman erittelyä");
+    expect(ctx.label("card_bill")).toBe("Korttilaskut, ei eriteltynä");
     expect(ctx.label("groceries")).toBe("Ruokakauppa");
   });
 });

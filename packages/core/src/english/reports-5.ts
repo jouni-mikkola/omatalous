@@ -193,7 +193,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_stayed": "Stayed on the accounts",
   "rpt.mf_refunds": "Refunds",
   "rpt.mf_source_savings": "Taken from savings",
-  "rpt.mf_source_credit": "From credit",
+  "rpt.mf_source_credit": "Covered by credit",
   "rpt.mf_source_accounts": "From accounts or cards",
   "rpt.mf_interest": "Interest and credit costs",
   "rpt.mf_principal": "Repayments",

@@ -148,14 +148,14 @@ with both never shows less borrowing than there was. Drawn money that paid for n
     income + credit drawn + savings drawn + from the accounts = spending + debt service + saved + credit paid back + Tulos above zero
 
 Sources and uses (`moneyFlowReport`, *Rahan lähteet ja käyttö*) is that equation for the complete months of the range,
-the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut tulot*, *Otettu säästöistä*, *Luotosta*
+the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut tulot*, *Otettu säästöistä*, *Katettu luotolla*
 (the credit cover) and *Tileiltä tai korteilta*. Uses: the largest spending categories and the rest of the spending,
 *Korot ja luottokulut*, *Lyhennykset* and the debt service no evidence splits, *Säästöön siirretty*, *Luottoa maksettu
 takaisin* and what stayed on the accounts. Every band is read from the same flows as *Tulos*, so the two sides are equal
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
 The picture shows the two sides as two columns of equal height. Its sentence says how much of the spending the credit
 cover paid over the months, and the same sum per month (`creditPerMonthCents`, rounded to the cent); with no credit
-cover it has no sentence. *Luotosta* is the credit cover and nothing else, never the gap between income and spending.
+cover it has no sentence. *Katettu luotolla* is the credit cover and nothing else, never the gap between income and spending.
 
 A sentence on the covers names them with sums the figures show, and a credit line gives the credit drawn with the debt
 service of the period under the tile's own word ("Luottoa nostettiin 20 000 €, velanhoitoon meni 1 200 €."). How much
@@ -197,9 +197,9 @@ without saying how the difference was paid.
 | Union or unemployment fund fee | spending ("Jäsenmaksut") | |
 | Rent received from a tenant | income ("Muut tulot") | a sender who pays about the same amount in three or more months is regular income |
 | Refund from a shop | spending goes down in the category of the purchase when the shop was paid in the 120 days before and the refund is not larger than what is left of those payments; otherwise it is income ("Hyvitykset") | a refund cancels a purchase, see *Money that comes back* |
-| MobilePay to or from a person | spending / income ("Maksut henkilöille", "Maksut henkilöiltä") | names like Elisa or Helen are people here, not companies |
-| Transfer to a person's account with no payment reference | spending ("Maksut henkilöille") | a gift or a share, not a sole trader's invoice. Money in is not read this way. See *People* |
-| Money from another holder of your account (a partner), also when the bank calls it an own transfer | income that is not earned ("Maksut henkilöiltä") | it is her money, not your pay and not your saving. When the partner's account is one a member of the household connected (its IBAN is known), it is a transfer instead. See *People* |
+| MobilePay to or from a person | spending / income ("Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä") | names like Elisa or Helen are people here, not companies |
+| Transfer to a person's account with no payment reference | spending ("Maksut yksityishenkilöille") | a gift or a share, not a sole trader's invoice. Money in is not read this way. See *People* |
+| Money from another holder of your account (a partner), also when the bank calls it an own transfer | income that is not earned ("Maksut yksityishenkilöiltä") | it is her money, not your pay and not your saving. When the partner's account is one a member of the household connected (its IBAN is known), it is a transfer instead. See *People* |
 | A limited company with a word of lending in its name that no list knows | paid: debt (finance, credit, loan, bank). Money in: borrowing, for finance, credit or loan only | a bank also pays pay and bonuses. See *Lenders* |
 | Money out to the bank of a connected account, by its plain name | not debt by the name alone | a paper statement or a card bill paid by reference with sums that vary is no instalment: the same sum paid month after month under one reference is (see *Lenders*). The bank's finance company is a lender like any other |
 | MobilePay to a business (name ends or starts with Oy, Ky, ry and the like, or holds a trade word such as a pizzeria) | spending in the business's category | a company form or a trade word in the payee name rules out a person, with the app's name in front of it or without |
@@ -327,7 +327,7 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
   at least: "Meikalainen Matti Juhani" is "Matti Meikalainen". A payee with a company form is a company, also when it
   is named after a holder.
 - **An own transfer, and money from a co-holder.** Money in from another holder of any of your accounts is money from a
-  person (*Maksut henkilöiltä*, income that is not earned), whatever the text says, and also when the bank calls it an
+  person (*Maksut yksityishenkilöiltä*, income that is not earned), whatever the text says, and also when the bank calls it an
   own transfer. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
   from you, or from a sender the row does not name, stays your saving. An own transfer out stays your saving, also to a
   co-holder's account. Where the co-holder's account is one that another member of the household connected, the
@@ -336,10 +336,10 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
   members' rows are categorised again.
 - **A person on a plain transfer.** A payee shaped like a name (no company form, no trade word) with MobilePay words or
   the bank's own words for a payment between people (*MOBIILIMAKSU*, *SIIRTO-MAKSU*), and no card in the row, is a
-  person: *Maksut henkilöille* or *Maksut henkilöiltä*. Rent paid to a person is housing. Money in from a person named
+  person: *Maksut yksityishenkilöille* or *Maksut yksityishenkilöiltä*. Rent paid to a person is housing. Money in from a person named
   with none of those words stays income and counts as earned: pay and rent from a person carry no reference either.
 - **A payment to a person with no reference.** Money out in a credit transfer (the row has the payee's account) with no
-  payment reference and no card, to a payee shaped like a name, is *Maksut henkilöille* without those words too. With a
+  payment reference and no card, to a payee shaped like a name, is *Maksut yksityishenkilöille* without those words too. With a
   reference the payee may be a sole trader, so the row keeps the reading of the rules that follow when its message
   holds a reference, an invoice word or the word of a purchase or a service. The same goes for a steady payee (the
   account pays about the same sum in three or more months, `steadyParties` in `returns.ts`) and for the user's own
@@ -467,7 +467,7 @@ a category you chose are never matched.
 |---|---|---|
 | A shop pays back | same merchant on the same account, the purchase is up to 120 days earlier and at least as large, in full or in part | the purchase's category goes down by the refund |
 | A contract ends with a refund | the payee is a company paid by an equal or varying monthly series of three payments or more (a lease, a loan, a phone, a gym), the refund comes up to 60 days after the series' last payment on the same account, the contract has ended (no payment by the expected day plus one and a half cadences, and 20 days past it) and no payment of the same run followed the refund, and it is no more than the contract cost altogether | the category of the contract's payments goes down by the refund, the latest payment first, whatever the 120 days (`closedContract` in `contract.ts`) |
-| A person pays back | same person on the same account, exactly the amount you sent them, up to 90 days later | *Maksut henkilöille* goes down |
+| A person pays back | same person on the same account, exactly the amount you sent them, up to 90 days later | *Maksut yksityishenkilöille* goes down |
 | Friends send their shares | the bill was paid to a business, and within 10 days one person sends the whole amount, or at least two different people send the same share and the bill divides into 2 to 8 such shares (cent rounding allowed) | the bill's category goes down by the shares |
 | MobilePay money in that names no sender | the household bought something (not a bill, cash or a person) 0 to 7 days before, and two rows at least together come to the purchase less one share (within 1 € for each payer). A row that comes later joins the purchase when it is about the purchase divided by 2 to 10 and the shares stay under the purchase. A lone row matches nothing: one sum that fits a purchase is a coincidence. The nearest purchase in time first, then the larger. Each row is decided from itself and the rows before it, so a later row moves no earlier match | the purchase's category goes down. What no purchase explains stays income and is asked once, as one group (`mobilepay.ts`). Answered as shares of shared purchases, a row is no income: it nets against the nearest such purchase in the 14 days before it, else against *Muut menot* |
 
@@ -492,13 +492,13 @@ more than a shop name or an amount:
   any account of the view and in any category, and the row is not larger than what is left of those payments. It
   lowers the category of those payments, in the month it arrives. A row whose category you set by hand lowers that
   category, whatever the payee and the days. Any other money in on a spending category is income: *Hyvitykset*, or
-  *Maksut henkilöiltä* from a person. A purchase that was paid back leaves the lists of merchants, habits and double
+  *Maksut yksityishenkilöiltä* from a person. A purchase that was paid back leaves the lists of merchants, habits and double
   charges by the amount that came back.
-- Money from a person that nothing placed (*Maksut henkilöiltä*, a rule's row and no answer) settles what you sent the
+- Money from a person that nothing placed (*Maksut yksityishenkilöiltä*, a rule's row and no answer) settles what you sent the
   same person in the same month (`netPersons` in `analysis/person-netting.ts`, after the refunds and the split guess).
-  The row takes what is left of those payments and lowers *Maksut henkilöille* by that much, so the income and the
+  The row takes what is left of those payments and lowers *Maksut yksityishenkilöille* by that much, so the income and the
   spending fall by the same cents and Tulos is what it was. Only the rest stays income that is not earned, so a month
-  that took in more from a person than it sent them shows the surplus as *Maksut henkilöiltä*. Payments to other
+  that took in more from a person than it sent them shows the surplus as *Maksut yksityishenkilöiltä*. Payments to other
   people stay as they were. A row you categorised, a row whose payer you answered for, money from a steady payer and a
   friend's share of a bill that the split question asks about never net, nor does money whose sender is
   only the name of a way to pay (unnamed wallet money, "MobilePay", "Siirto"): it is not one person. The payer question
@@ -1107,7 +1107,7 @@ view holds.
   a bill the member's part of a joint account paid is settled by the bank's whole sum of the row.
 - Money a user pays into a joint account is a transfer: it pays for that user's part of what the account pays. A
   movement between two members' accounts is a transfer in every view, and a movement to or from an account that no
-  member connected is money between people (*Maksut henkilöille*, *Maksut henkilöiltä*). A category set by hand is
+  member connected is money between people (*Maksut yksityishenkilöille*, *Maksut yksityishenkilöiltä*). A category set by hand is
   never changed, and two rows of one member that the member's own categorisation left unpaired are never paired here.
 - A debt follows who uses the account behind it (`householdDebts`). A connected card or loan account has its own part,
   a saved loan linked to one has that account's, and a saved loan with no account has the part of the account its

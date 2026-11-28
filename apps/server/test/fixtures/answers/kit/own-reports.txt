@@ -2557,11 +2557,11 @@
    },
    {
     "id": "not_earned",
-    "label": "Maksut henkilöiltä ja hyvitykset"
+    "label": "Maksut yksityishenkilöiltä ja hyvitykset"
    },
    {
     "id": "unknown",
-    "label": "Tunnistamattomat tulot"
+    "label": "Tulot ilman kategoriaa"
    }
   ],
   "projection": [
