@@ -1,5 +1,5 @@
 /** The steps of the Enable Banking registration guide, and the checklist lines of Asetukset. */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Button } from "../../components/ui/Button.tsx";
 import { t } from "../../text.ts";
 
@@ -11,7 +11,7 @@ export const STEP_TITLE = { signin: "set.app.step_signin", key: "set.app.step_ke
  * One step of the registration guide. On Asetukset (`calm`) every step shows its text and actions. In the first-run
  * wizard a step is a title with a tick, and only the open one shows its text and actions.
  */
-export function GuideStep({ calm, title, done, open, onOpen, lead, children }: { calm: boolean; title: string; done: boolean; open: boolean; onOpen: () => void; lead: ReactNode; children: ReactNode }) {
+export function GuideStep({ calm, title, done, open, onOpen, pressed, lead, children }: { calm: boolean; title: string; done: boolean; open: boolean; onOpen: () => void; pressed: RefObject<boolean>; lead: ReactNode; children: ReactNode }) {
   if (calm) {
     return (
       <li>
@@ -21,20 +21,21 @@ export function GuideStep({ calm, title, done, open, onOpen, lead, children }: {
     );
   }
   return (
-    <WizardStep title={title} done={done} open={open} onOpen={onOpen} lead={lead}>
+    <WizardStep title={title} done={done} open={open} onOpen={onOpen} pressed={pressed} lead={lead}>
       {children}
     </WizardStep>
   );
 }
 
-function WizardStep({ title, done, open, onOpen, lead, children }: { title: string; done: boolean; open: boolean; onOpen: () => void; lead: ReactNode; children: ReactNode }) {
+function WizardStep({ title, done, open, onOpen, pressed, lead, children }: { title: string; done: boolean; open: boolean; onOpen: () => void; pressed: RefObject<boolean>; lead: ReactNode; children: ReactNode }) {
   const heading = useRef<HTMLElement>(null);
-  const mounted = useRef(false);
-  // a step that opens after the first render takes the focus, so it is not lost with the button that was pressed
+  // a step that opens after a press takes the focus, so it is not lost with the button that was pressed
   useEffect(() => {
-    if (mounted.current && open) heading.current?.focus();
-    mounted.current = true;
-  }, [open]);
+    if (open && pressed.current) {
+      heading.current?.focus();
+      pressed.current = false;
+    }
+  }, [open, pressed]);
   return (
     <li className={`guide-step${done ? " done" : ""}`} aria-current={open ? "step" : undefined}>
       <div className="guide-title">

@@ -99,6 +99,7 @@ export function BankAppSetup({
   const [signedIn, setSignedIn] = useState(false);
   const [registerOpened, setRegisterOpened] = useState(false);
   const [panelOpened, setPanelOpened] = useState(false);
+  const pressed = useRef(false); // focus follows only a press of the reader, never a fetch that changes the open step
   const [picked, setPicked] = useState<GuideStepId | null>(null);
   const stepDone: Record<GuideStepId, boolean> = {
     signin: signedIn || keyReady || app.source !== null,
@@ -112,7 +113,7 @@ export function BankAppSetup({
   useEffect(() => setPicked(null), [firstOpen]);
   const openStep = picked ?? firstOpen;
   const guideStep = (id: GuideStepId, lead: ReactNode, body: ReactNode) => (
-    <GuideStep calm={!!calm} title={t(STEP_TITLE[id])} done={stepDone[id]} open={openStep === id} onOpen={() => setPicked(id)} lead={lead}>
+    <GuideStep calm={!!calm} title={t(STEP_TITLE[id])} done={stepDone[id]} open={openStep === id} pressed={pressed} onOpen={() => { pressed.current = true; if (stepIds.indexOf(id) > stepIds.indexOf("register")) setRegisterOpened(true); setPicked(id); }} lead={lead}>
       {body}
     </GuideStep>
   );
@@ -282,7 +283,7 @@ export function BankAppSetup({
               "signin",
               t("set.app.sign_in_to_enable_banking"),
               <div className="form-row">
-                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer" onClick={() => setSignedIn(true)}>
+                <Button variant="link" href={EB_SIGN_IN} target="_blank" rel="noopener noreferrer" onClick={() => { pressed.current = true; setSignedIn(true); }}>
                   {t("set.app.open_sign_in")}
                 </Button>
               </div>,
@@ -295,7 +296,7 @@ export function BankAppSetup({
                   {app.pendingSince ? (
                     <>
                       <span className="badge good">{t("set.app.key_made_on", { date: dateTime(app.pendingSince) })}</span>
-                      <Button href={CERTIFICATE_URL} download onClick={() => setDownloaded(true)}>
+                      <Button href={CERTIFICATE_URL} download onClick={() => { pressed.current = true; setDownloaded(true); }}>
                         {t("set.app.download_certificate_crt")}
                       </Button>
                       <Button
@@ -319,7 +320,7 @@ export function BankAppSetup({
               rich("set.app.open_applications"),
               <>
               <div className="form-row">
-                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => setRegisterOpened(true)}>
+                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer">
                   {t("set.app.open_enable_banking")}
                 </Button>
               </div>
@@ -368,7 +369,7 @@ export function BankAppSetup({
               "activate",
               rich("set.app.activate_steps"),
               <div className="form-row">
-                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => setPanelOpened(true)}>
+                <Button variant="link" href={EB_PANEL} target="_blank" rel="noopener noreferrer" onClick={() => { pressed.current = true; setPanelOpened(true); setRegisterOpened(true); }}>
                   {t("set.app.open_control_panel")}
                 </Button>
               </div>,
