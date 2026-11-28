@@ -12,7 +12,7 @@ import { CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OWN_ACCOUNT_TRANSFER_WORDS, TAX
 import { GAMBLING_NAME, isGamblingMcc, isGamblingOperator } from "./wording-gambling.ts";
 import { dealerCategory, isCarBrandDealer, isCarBrandName, isCarDealerName, isCarTradeName } from "./wording-car.ts";
 import { HOME_LOAN_WORDS, STUDENT_LOAN_WORDS } from "./wording-loan-pages.ts";
-import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, DEVICE_STORE_BILLING_WORDS, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, RESIDUAL_TAX_WORDS, RESURS_WORDS, SECONDHAND_MARKETPLACE_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
+import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isPurchaseAtPaymentService, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, RESIDUAL_TAX_WORDS, RESURS_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
 
 export interface CategorizeInput {
   merchant: string;
@@ -49,9 +49,6 @@ interface BuiltinRule {
   /** A further condition on the folded text or the row, e.g. who was paid. */
   when?: (text: string, input: CategorizeInput) => boolean;
 }
-
-/** A charge at a payment service above this is a device or a purchase, not a subscription (200 EUR is well above any plan). */
-const DEVICE_PURCHASE_CENTS = 20000;
 
 const noSpendingCode = (_text: string, input: CategorizeInput): boolean => !codeNamesSpending(input.mcc);
 
@@ -175,8 +172,7 @@ const MERCHANT_RULES: readonly BuiltinRule[] = [
       String.raw`OPINTOMAKSU|LUKUKAUSIMAKSU|[A-Z]*(?<!URHEILU)OPISTO|AMMATTIKORKEAKOULU|KORKEAKOULU|YLIOPPILASKUNTA|YLIOPPILASTUTKINTO[A-Z]*|AUTOKOULU|TANSSIKOULU|KIELIKOULU|MUSIIKKIKOULU|SOITTOKOULU|BALETTI[A-Z]*|SIRKUSKOULU|TAIDEKOULU|UDEMY|COURSERA|DUOLINGO|LINKEDIN LEARNING|MASTERCLASS|KURSSI[A-Z]*`,
     ),
   },
-  { category: "shopping", direction: "out", re: w(DEVICE_STORE_BILLING_WORDS), when: (_text, input) => -input.amountCents > DEVICE_PURCHASE_CENTS },
-  { category: "shopping", direction: "out", re: w(SECONDHAND_MARKETPLACE_WORDS) },
+  { category: "shopping", direction: "out", re: /[\s\S]/, when: (text, input) => isPurchaseAtPaymentService(text, input.amountCents) },
   {
     category: "subscriptions",
     re: w(

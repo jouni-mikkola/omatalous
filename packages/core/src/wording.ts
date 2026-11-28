@@ -55,8 +55,6 @@ export const isPaymentMethodName = (folded: string) => PAYMENT_METHOD_NAME.test(
 export { SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD } from "./wording-swedish.ts";
 /** Landlords that rent homes, as a regex alternation: the housing rule of categorize.ts and `isRent` read it. */
 export const LANDLORD_WORDS = alternation("LANDLORD_WORDS");
-export const DEVICE_STORE_BILLING_WORDS = alternation("DEVICE_STORE_BILLING_WORDS");
-export const SECONDHAND_MARKETPLACE_WORDS = alternation("SECONDHAND_MARKETPLACE_WORDS");
 const RENT = new RegExp(`(?<![A-Z])(?:VUOKRA[A-Z]*|${LANDLORD_WORDS})(?![A-Z])`);
 const CAR_PLACE_WORDS = alternation("CAR_PLACE_WORDS");
 /** A housing company's vastike, a parking place (`CAR_PLACE_WORDS`, a row of its own in Asuminen) or a storage unit: no home's rent, even when the text says VUOKRA. */
@@ -186,6 +184,12 @@ export function namesBusiness(folded: string): boolean {
 
 /** Whole words of a list, also next to "+", "'" and ".". `numbered`: a bank glues a document's number on ("MATKALASKU123456"), so only a letter ends the word. */
 export const words = (list: string, numbered = false) => new RegExp(String.raw`(?<![A-Z0-9])(?:${list})(?![A-Z${numbered ? "" : "0-9"}])`);
+
+const DEVICE_STORE_BILLING = words(alternation("DEVICE_STORE_BILLING_WORDS"));
+const SECONDHAND_MARKETPLACE = words(alternation("SECONDHAND_MARKETPLACE_WORDS"));
+/** Money out at a payment service or a resale site that is a purchase: a charge of Apple above 200 EUR is a device, not a plan; any sum at a resale site. */
+export const isPurchaseAtPaymentService = (text: string, amountCents: number): boolean =>
+  amountCents < 0 && (SECONDHAND_MARKETPLACE.test(text) || (DEVICE_STORE_BILLING.test(text) && -amountCents > 20000));
 
 /** The case endings Finnish puts after the name of a service or an institution: "Revolutista", "Wiselle", "Bunqiin", "Revolutin", "Revolutia". */
 const CASE_ENDINGS = "ISTA|ISSA|ILLA|ILTA|ILLE|IIN|STA|SSA|LLA|LTA|LLE|KSI|IN|IA|N|A";
