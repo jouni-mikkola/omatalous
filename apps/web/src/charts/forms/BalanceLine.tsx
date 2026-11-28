@@ -29,11 +29,13 @@ const MONTH_DAYS = 30.4;
  * first day the balance is known to the last, and the line holds no estimate: a stretch of unknown days breaks the
  * line, and a day known between two unknown ones is a dot. Pointing at a day or stepping to it reads its balance out,
  * and a click keeps that month's row in the table under the chart. A long range is drawn decimated (four points a pixel
- * column keep every dip). Fewer than two known days draw nothing.
+ * column keep every dip). Fewer than two known days draw nothing. Given `onSpan`, dragging across days or Shift with the
+ * arrow keys and Enter picks a span of days and sends its first and last day on (ADR 0023); `onRelease` is Escape, and
+ * `taken` says the days on show are a span already.
  */
-export function BalanceLine({ r }: { r: BalanceReport }) {
+export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport; onSpan?: (from: string, to: string) => void; onRelease?: () => void; taken?: boolean }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
-  const [at, setAt] = useReadout();
+  const [picked, setAt] = useReadout();
   const width = measured || UNMEASURED;
   // the days before an account was known and after the last known one are no part of the axis
   const lead = Math.max(0, r.daily.cents.findIndex((v) => v !== null));
@@ -51,6 +53,8 @@ export function BalanceLine({ r }: { r: BalanceReport }) {
   const x = points(days.length, f.innerW);
   const keep = decimate(days, f.innerW);
   const last = days.length - 1;
+  // a span reloads the days under a readout that stays focused: an index past the new days is no day
+  const at = picked !== null && picked < days.length ? picked : null;
   // a month's name stands at its 1st; the months that begin inside the axis are the ones with a tick
   const starts = monthRange(iso(0).slice(0, 7), iso(last).slice(0, 7))
     .map((m) => ({ month: m, i: dayNumber(`${m}-01`) - from }))
@@ -106,7 +110,7 @@ export function BalanceLine({ r }: { r: BalanceReport }) {
             )}
             {at !== null && days[at] != null && <circle className="qc-dot" cx={x(at)} cy={y(days[at]!)} r={4} pointerEvents="none" />}
           </g>
-          <ReadoutLayer xs={xs} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} keys={days.map((_, i) => iso(i).slice(0, 7))} label={t("rpt.bl_readout")} />
+          <ReadoutLayer xs={xs} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} keys={days.map((_, i) => iso(i).slice(0, 7))} label={t("rpt.bl_readout")} span={onSpan && { onSpan: (lo, hi) => onSpan(iso(lo), iso(hi)), onRelease, taken, keys: t("rpt.bl_span_keys") }} />
         </g>
       </svg>
       {at !== null && <Tip x={x(at)} left={f.margin.left} width={f.width} title={title(at)} rows={rows(at)} />}

@@ -4,7 +4,10 @@
  * and has no Ä, Å, Ö or Ü.
  */
 import { homeKindOf, isHeatWaterOrWaste } from "./payees.ts";
-import { alternation, COMPANY_FORMS, type FormUse } from "./wordlists.ts";
+import { alternation, alternatives, COMPANY_FORMS, type FormUse } from "./wordlists.ts";
+
+/** Finnish words with Ä or Ö that a bank writes with AE and OE (merchant-display.ts reads them back). */
+export const ASCII_FINNISH_WORDS = alternatives("ASCII_FINNISH_WORDS");
 
 
 /**
