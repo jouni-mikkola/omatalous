@@ -3,6 +3,7 @@
  * the key, the values to type into Enable Banking's registration form, and the Application ID with its test.
  */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { GUIDE_STEPS, GuideStep, type GuideStepId, STEP_TITLE, Step } from "./GuideStep.tsx";
 import { api } from "../../api.ts";
 import { dateTime } from "../../format.ts";
 import type { InstanceState } from "../../types.ts";
@@ -492,48 +493,3 @@ export function BankAppSetup({
   );
 }
 
-const GUIDE_STEPS = ["signin", "key", "register", "activate", "id"] as const;
-type GuideStepId = (typeof GUIDE_STEPS)[number];
-const STEP_TITLE = { signin: "set.app.step_signin", key: "set.app.step_key", register: "set.app.step_register", activate: "set.app.step_activate", id: "set.app.step_id" } as const;
-
-/**
- * One step of the registration guide. On Asetukset (`calm`) every step shows its text and actions. In the first-run
- * wizard a step is a title with a tick, and only the open one shows its text and actions.
- */
-function GuideStep({ calm, title, done, open, onOpen, lead, children }: { calm: boolean; title: string; done: boolean; open: boolean; onOpen: () => void; lead: ReactNode; children: ReactNode }) {
-  if (calm) {
-    return (
-      <li>
-        {lead}
-        {children}
-      </li>
-    );
-  }
-  return (
-    <li className={`guide-step${done ? " done" : ""}`} aria-current={open ? "step" : undefined}>
-      <div className="guide-title">
-        {open ? <strong>{title}</strong> : <Button variant="link" onClick={onOpen}>{title}</Button>}
-        <span className="sr-only"> {t(done ? "start.done" : "set.app.step_open")}</span>
-      </div>
-      {open && (
-        <>
-          {lead}
-          {children}
-        </>
-      )}
-    </li>
-  );
-}
-
-/**
- * One line of the checklist. Each line is worded as done ("Salausavain luotu") and the tick or dash before it has no
- * text, so a screen reader is told in words whether the step is done or still open.
- */
-function Step({ done, children }: { done: boolean; children: ReactNode }) {
-  return (
-    <li className={done ? "done" : undefined}>
-      {children}
-      <span className="sr-only"> {t(done ? "start.done" : "set.app.step_open")}</span>
-    </li>
-  );
-}
