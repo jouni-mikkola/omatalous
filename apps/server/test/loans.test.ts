@@ -465,9 +465,9 @@ describe("loans", () => {
     const version = await s.settings.dataVersionOf([adminId]);
     expect((await requestInputs(s, adminId, [])).inputs.loans).toEqual([]);
 
-    const unlinked = { ...mortgage, seriesKey: null };
+    const unlinked = { ...mortgage, seriesKey: null, lender: null };
     const a = (await admin.call("POST", "/api/loans", unlinked)).body.loan;
-    const b = (await admin.call("POST", "/api/loans", creditLine)).body.loan;
+    const b = (await admin.call("POST", "/api/loans", { ...creditLine, lender: null })).body.loan;
     expect((await requestInputs(s, adminId, [])).inputs.loans).toEqual([a, b]);
 
     const changed = (await admin.call("PUT", `/api/loans/${a.id}`, { ...unlinked, balanceCents: 15_000_000 })).body.loan;
@@ -475,6 +475,9 @@ describe("loans", () => {
     await admin.call("DELETE", `/api/loans/${b.id}`);
     expect((await requestInputs(s, adminId, [])).inputs.loans).toEqual([changed]);
     expect(await s.settings.dataVersionOf([adminId])).toBe(version);
+    // a lender's name moves the categories of its payments
+    await admin.call("PUT", `/api/loans/${a.id}`, { ...unlinked, lender: "Testilaina Oy" });
+    expect(await s.settings.dataVersionOf([adminId])).not.toBe(version);
     // the dashboard and the reports are built from those inputs
     expect((await admin.call("GET", "/api/reports?from=2026-01-01&to=2026-09-30")).status).toBe(200);
   });

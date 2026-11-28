@@ -30,6 +30,8 @@ interface MerchantItem {
 }
 
 const LIMIT = 200;
+/** A payee whose rows are a loan's payments carries the mark, so a lender does not read as a shop. */
+const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["loans", "mortgage", "student_loan"]);
 
 /**
  * The Kauppiaat tab of Tapahtumat: every merchant of a period with the category its rows go to. The filters live in the address (`q`, `category`, `from`, `to`), so a link from another page can open a month.
@@ -130,6 +132,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
         <>
           {/* the rows open for the period the figures add up */}
           <a href={`#/transactions${query({ merchant: m.merchant, from, to })}`}>{m.merchant}</a>
+          {LOAN_CATEGORIES.has(m.category) && <span className="badge">{t("mer.loan_badge")}</span>}
           {/* a bank takes loan instalments and fees: the total is not all in the category shown */}
           {!!m.otherCategories?.length && (
             <div className="sub">
