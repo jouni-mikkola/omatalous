@@ -166,6 +166,12 @@ describe("a file with lines above the header", () => {
     const deep = [...Array.from({ length: 10 }, (_, i) => `title ${i}`), BANK_A].join("\n");
     expect(parseBankCsv(deep)).toBeNull();
   });
+
+  it("takes a header the guess does not know below a title, and never a data row as the header", () => {
+    expect(parseBankCsv("Tilitapahtumat\nAika;Tapahtuma;Euroa\n03.09.2026;Kauppa;-1,00")?.header).toEqual(["Aika", "Tapahtuma", "Euroa"]);
+    const rows = ["Aika;Tapahtuma;Euroa", "03.09.2026;Pvm kauppa;-1,00", "04.09.2026;Kauppa;-2,00"].join("\n");
+    expect(parseBankCsv(rows)?.header).toEqual(["Aika", "Tapahtuma", "Euroa"]);
+  });
 });
 
 describe("a two-digit year", () => {

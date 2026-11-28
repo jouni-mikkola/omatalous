@@ -2,8 +2,8 @@
 import type { FI_BANK_FILE } from "../messages-bank-file.ts";
 
 export const EN_BANK_FILE: Record<keyof typeof FI_BANK_FILE, string> = {
-  "bank_file.err_table": "No header row found: none of the first ten lines of the file has two or more columns and rows below it.",
-  "bank_file.err_date": "The date could not be read. The first one: {first}. Choose the day column again.",
+  "bank_file.err_table": "We found no header row in the first ten lines of the file. Choose the bank's CSV file.",
+  "bank_file.err_date": "We could not read the day, the first one: {first}. Choose the day column again.",
   "bank_file.columns": "Columns",
   "bank_file.remembered": "The columns are remembered for this bank's files.",
   "bank_file.need": "Choose the columns of the day, the text and the amount to see the rows.",

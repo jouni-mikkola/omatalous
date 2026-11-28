@@ -114,14 +114,26 @@ export function parseBankCsv(text: string): BankCsvTable | null {
   const candidates = lines.flatMap((l, i) => (l.trim() ? [i] : [])).slice(0, HEADER_SEARCH_LINES);
   const tableFrom = (at: number): BankCsvTable | null => {
     const delimiter = findDelimiter(lines[at]!);
-    const [header, ...body] = split(lines.slice(at).join("\n"), delimiter);
-    return header && header.length >= 2 && body.length ? { delimiter, header, body } : null;
+    const header = split(lines[at]!, delimiter)[0];
+    if (!header || header.length < 2) return null;
+    const body = split(lines.slice(at).join("\n"), delimiter).slice(1);
+    return body.length ? { delimiter, header, body } : null;
   };
+  // a line with a cell that reads as a date is a data row, never the header: the rows above it would vanish
+  const guessed = candidates.find((at) => {
+    const delimiter = findDelimiter(lines[at]!);
+    const header = split(lines[at]!, delimiter)[0] ?? [];
+    return header.length >= 2 && !header.some((c) => day(c)) && guessBankCsvLayout({ delimiter, header });
+  });
+  if (guessed !== undefined) {
+    const table = tableFrom(guessed);
+    if (table) return table;
+  }
   for (const at of candidates) {
     const table = tableFrom(at);
-    if (table && guessBankCsvLayout(table)) return table;
+    if (table) return table;
   }
-  return candidates.length ? tableFrom(candidates[0]!) : null;
+  return null;
 }
 
 const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, " ").trim();
@@ -281,7 +293,8 @@ export function readBankCsvRows(table: Pick<BankCsvTable, "delimiter" | "body">,
   if (!rows.length) {
     // the usual cause of a file with no rows is a date column no line of which reads: name its first cell
     const cells = table.body.map((c) => c[layout.date] ?? "");
-    if (!cells.some((c) => day(c))) return { error: "no_date", first: cells.find((c) => c.trim())?.slice(0, 30) ?? "" };
+    const first = cells.find((c) => c.trim())?.slice(0, 30);
+    if (first && !cells.some((c) => day(c))) return { error: "no_date", first };
     return { error: "no_rows" };
   }
   const days = rows.map((r) => r.day).sort();

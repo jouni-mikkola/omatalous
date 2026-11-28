@@ -5,8 +5,8 @@
  * Decision: the household is told that the file is read in this browser, that only the rows go to the install and that the columns are matched once.
  */
 export const FI_BANK_FILE = {
-  "bank_file.err_table": "Otsikkoriviä ei löytynyt: tiedoston kymmenen ensimmäisen rivin joukossa ei ole riviä, jolla on vähintään kaksi saraketta ja rivejä sen alla.",
-  "bank_file.err_date": "Päivämäärää ei voitu lukea. Ensimmäinen: {first}. Valitse päivän sarake uudelleen.",
+  "bank_file.err_table": "Emme löytäneet otsikkoriviä tiedoston kymmenestä ensimmäisestä rivistä. Valitse pankin CSV-tiedosto.",
+  "bank_file.err_date": "Emme saaneet luettua päivää, ensimmäinen: {first}. Valitse päivän sarake uudelleen.",
   "bank_file.columns": "Sarakkeet",
   "bank_file.remembered": "Muistamme sarakkeet tämän pankin tiedostoille.",
   "bank_file.need": "Valitse päivän, tekstin ja summan sarakkeet, niin rivit näkyvät.",
