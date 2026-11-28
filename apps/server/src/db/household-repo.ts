@@ -171,12 +171,14 @@ export class HouseholdRepo {
     return shared !== null;
   }
 
-  async unshare(ownerId: string, accountId: string, withUserId: string): Promise<void> {
-    await this.db.run("DELETE FROM account_shares WHERE account_id = ? AND user_id = ? AND account_id IN (SELECT id FROM accounts WHERE user_id = ?)", [
+  /** Whether a share was taken away. */
+  async unshare(ownerId: string, accountId: string, withUserId: string): Promise<boolean> {
+    const done = await this.db.run("DELETE FROM account_shares WHERE account_id = ? AND user_id = ? AND account_id IN (SELECT id FROM accounts WHERE user_id = ?)", [
       accountId,
       withUserId,
       ownerId,
     ]);
+    return done.changes > 0;
   }
 
   /** What the household said of who uses these real accounts. A key with no row was never said, or was taken back. */

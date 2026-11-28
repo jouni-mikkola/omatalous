@@ -13,6 +13,8 @@ import { NotFound, UserError } from "../platform/errors.ts";
 import { parseNameText } from "../platform/validate.ts";
 import type { Services } from "./context.ts";
 import { reprocess } from "./enrich.ts";
+import { recordEvent } from "./security.ts";
+import type { RequestInfo } from "./users.ts";
 import { EXTENSIONS } from "../extensions.ts";
 
 /**
@@ -116,15 +118,31 @@ export async function deleteAccount(s: Services, userId: string, id: string): Pr
   await reprocess(repo, s.settings);
 }
 
-/** The owner's and the viewer's analyses change, nobody else's. */
-export async function shareAccount(s: Services, ownerId: string, accountId: string, viewerId: string): Promise<void> {
-  if (!(await s.household.share(ownerId, accountId, viewerId))) throw new UserError("Tiliä ei voi jakaa.");
-  await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
+/** Who the owner shares with must be another member, and the account one of the owner's own (another member's looks missing). */
+async function shareParties(s: Services, ownerId: string, accountId: string, viewerId: string) {
+  if (ownerId === viewerId) throw new UserError("Tiliä ei voi jakaa itselle.");
+  const account = await s.finance(ownerId).getAccount(accountId);
+  if (!account) throw new NotFound("Tiliä ei löydy.");
+  const [owner, viewer] = await Promise.all([s.users.get(ownerId), s.users.get(viewerId)]);
+  if (!owner || !viewer) throw new NotFound("Jäsentä ei löydy.");
+  return { account, owner, viewer };
 }
 
-export async function unshareAccount(s: Services, ownerId: string, accountId: string, viewerId: string): Promise<void> {
-  await s.household.unshare(ownerId, accountId, viewerId);
+/** The owner's and the viewer's analyses change, nobody else's, and only when a share was added. */
+export async function shareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {
+  const { account, owner, viewer } = await shareParties(s, ownerId, accountId, viewerId);
+  const had = (await s.household.sharesOf(ownerId)).some((x) => x.accountId === accountId && x.userId === viewerId);
+  if (!(await s.household.share(ownerId, accountId, viewerId))) throw new UserError("Tiliä ei voi jakaa.");
+  if (had) return;
   await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
+  await recordEvent(s, { kind: "account_shared", userId: ownerId, ...req, detail: `${owner.displayName} näyttää tilin ${account.name} jäsenelle ${viewer.displayName}, vain luku` });
+}
+
+export async function unshareAccount(s: Services, ownerId: string, accountId: string, viewerId: string, req: RequestInfo): Promise<void> {
+  const { account, owner, viewer } = await shareParties(s, ownerId, accountId, viewerId);
+  if (!(await s.household.unshare(ownerId, accountId, viewerId))) return;
+  await Promise.all([ownerId, viewerId].map((id) => s.settings.bumpUserDataVersion(id)));
+  await recordEvent(s, { kind: "account_unshared", userId: ownerId, ...req, detail: `${owner.displayName} lopetti tilin ${account.name} näyttämisen jäsenelle ${viewer.displayName}` });
 }
 
 /** The demo rows go; transfers and series that leaned on them are worked out again. */

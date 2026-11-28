@@ -23,6 +23,9 @@ export const EVENT_KINDS = [
   "user_created",
   "user_deleted",
   "role_changed",
+  // an account shown to another member, read-only, and taken back (accounts.ts)
+  "account_shared",
+  "account_unshared",
   // the bank keys: a member's own application (credentials.ts) and the household's shared one (app-setup.ts)
   "bank_key_saved",
   "bank_key_removed",
