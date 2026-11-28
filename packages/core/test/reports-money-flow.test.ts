@@ -52,7 +52,7 @@ describe("Tulot ja menot: where the money came from and went", () => {
   it("counts only the complete months, as the tiles do", () => {
     const ctx = createContext(dataset(), [checking], "2026-10-09");
     const running = flowOf(ctx, { from: "2026-10-01", to: "2026-10-09" });
-    expect(running).toEqual({ sources: [], uses: [], totalCents: 0, monthCount: 0, creditPerMonthCents: 0, months: [] });
+    expect(running).toEqual({ sources: [], uses: [], totalCents: 0, monthCount: 0, creditPerMonthCents: 0, creditCoverCents: 0, months: [] });
   });
 
   it("a period that took more than its income is paid for by the credit and savings drawn, and stays equal", () => {
@@ -71,6 +71,7 @@ describe("Tulot ja menot: where the money came from and went", () => {
     expect(source("credit")).toBe(80000);
     expect(f.monthCount).toBe(3);
     expect(f.creditPerMonthCents).toBe(26667);
+    expect(f.creditCoverCents).toBeLessThanOrEqual(80000);
     expect(source("savings")).toBe(50000);
     expect(source("earned")).toBe(totals.incomeCents);
     for (const m of f.months) {

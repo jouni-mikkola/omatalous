@@ -34,8 +34,10 @@ interface MoneyFlowMonth {
   sources: MoneyFlowBand[];
   uses: MoneyFlowBand[];
   totalCents: number;
-  /** The credit source of the month; 0 when there is none. */
+  /** The credit source of the month (the credit drawn); 0 when there is none. */
   creditCents: number;
+  /** How much of the month's spending the credit paid (`coverOf`), at most `creditCents`. */
+  creditCoverCents: number;
 }
 
 export interface MoneyFlowReport {
@@ -49,6 +51,8 @@ export interface MoneyFlowReport {
   monthCount: number;
   /** The credit source over those months, per month and rounded to the cent; 0 when there is none. */
   creditPerMonthCents: number;
+  /** How much of the spending of those months the credit paid (`coverOf`), at most the credit source. */
+  creditCoverCents: number;
   /** The same picture for each complete month, oldest first. */
   months: MoneyFlowMonth[];
 }
@@ -69,7 +73,7 @@ export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: 
   const split = { interestCents: sumOf(splits, (p) => p.interestCents), principalCents: sumOf(splits, (p) => p.principalCents) };
   const whole = bandsOf(rows, split, lang);
   const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), splits[i]!, lang) }));
-  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, monthCount: months.length, creditPerMonthCents: months.length > 0 ? Math.round(whole.creditCents / months.length) : 0, months: perMonth };
+  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, monthCount: months.length, creditPerMonthCents: months.length > 0 ? Math.round(whole.creditCents / months.length) : 0, creditCoverCents: whole.creditCoverCents, months: perMonth };
 }
 
 /** The two equal lists for the rows of some complete months and the interest and principal of the same months. */
@@ -120,5 +124,5 @@ function bandsOf(rows: ReturnType<typeof completeMonthRowsOf>["rows"], split: { 
   const present = (bands: MoneyFlowBand[]) => bands.filter((b) => b.cents > 0);
   const out = { sources: present([...sources, ...returned(uses)]), uses: present([...uses, ...returned(sources)]) };
   const creditCents = out.sources.find((b) => b.id === "credit")?.cents ?? 0;
-  return { ...out, totalCents: sumOf(out.sources, (b) => b.cents), creditCents };
+  return { ...out, totalCents: sumOf(out.sources, (b) => b.cents), creditCents, creditCoverCents: cover.creditCents };
 }
