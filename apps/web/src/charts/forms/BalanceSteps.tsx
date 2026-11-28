@@ -39,6 +39,8 @@ const BILL_CHAR_W = 7.9;
 const BILL_H = 18;
 const BILL_DOT = 5;
 const BREAK_DOT = 8;
+/** The radius of the button over a dot: 44 px across. */
+const BILL_PICK = 22;
 
 interface Box {
   x0: number;
@@ -67,8 +69,10 @@ export function stepName(s: Step): string {
  * before the payday, and under the picture one count says in how many of them the money held out. The scale is the walk's,
  * so a past line outside it is cut at the frame. While the walk is the household's trial (`trial`) the picture's name and
  * its lowest sum say so.
+ * With `pick` a payment the trial can move (`marks`: for each step of `low`, the step of the real walk it stands for, or
+ * null) is a button over its dot, 44 px wide, and the one picked (`picked`) has a ring.
  */
-export function BalanceSteps({ low, payday, past, trial = false }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; trial?: boolean }) {
+export function BalanceSteps({ low, payday, past, trial = false, pick }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; trial?: boolean; pick?: { marks: readonly (number | null)[]; picked: number | null; onPick: (step: number) => void } }) {
   const clipId = useId().replace(/:/g, "");
   const [ref, measured] = useWidth<HTMLDivElement>();
   const [at, setAt] = useReadout();
@@ -108,8 +112,9 @@ export function BalanceSteps({ low, payday, past, trial = false }: { low: KnownL
   const ends = moneyEnds(low, paydayIn ?? last);
   // every payment is a dot where its step ends; its balance is the table's own (`rowAfterCents`)
   const payments = steps.filter((s) => s.cents < 0);
+  const paymentAt = steps.flatMap((s, k) => (s.cents < 0 ? [k] : []));
   const breakIndex = ends === null ? -1 : payments.findIndex((s) => s.date === ends.date && s.payee === ends.payee);
-  const bills = payments.map((s, i) => ({ s, i, px: x.x(s.date), py: y(s.rowAfterCents), breaks: i === breakIndex }));
+  const bills = payments.map((s, i) => ({ s, i, px: x.x(s.date), py: y(s.rowAfterCents), breaks: i === breakIndex, mark: pick?.marks[paymentAt[i]!] ?? null }));
   // a tick a week from today, every other week when a week is narrower than a label; none too close to the last day's label
   const dayW = f.innerW / Math.max(1, x.days - 1);
   const every = 7 * dayW < DAY_LABEL_W ? 14 : 7;
@@ -218,6 +223,31 @@ export function BalanceSteps({ low, payday, past, trial = false }: { low: KnownL
             {atCorner && <circle className="qc-dot" cx={x.x(atCorner.date)} cy={y(atCorner.cents)} r={4} pointerEvents="none" />}
           </g>
           <ReadoutLayer xs={days.map((d) => x.x(d))} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} focusAt={Math.max(0, days.indexOf(low.date))} label={t("home.days_readout")} />
+          {pick &&
+            bills.flatMap((b) =>
+              b.mark === null
+                ? []
+                : [
+                    <circle
+                      key={`pick:${b.i}:${b.s.date}:${b.s.payee}`}
+                      className={b.mark === pick.picked ? "bs-pick bs-picked" : "bs-pick"}
+                      cx={b.px}
+                      cy={b.py}
+                      r={BILL_PICK}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={b.mark === pick.picked}
+                      aria-label={t("home.trial_bill", { payee: b.s.payee, sum: answerMoney(-b.s.cents) })}
+                      onClick={() => pick.onPick(b.mark!)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          pick.onPick(b.mark!);
+                        }
+                      }}
+                    />,
+                  ],
+            )}
         </g>
       </svg>
       <LiveReadout text={at === null ? "" : readoutText(dayMonth(days[at]!), parts(days[at]!))} />

@@ -6,7 +6,7 @@ import { t } from "../../text.ts";
 import { ChartWithTable } from "../table/selection.tsx";
 import { type Column, Table } from "../table/Table.tsx";
 import { TrialLevers } from "./TrialLevers.tsx";
-import type { Levers, TrialChoice } from "./trial.ts";
+import { type Levers, realSteps, shownBill, type TrialChoice } from "./trial.ts";
 
 /** The levers of the trial and what the household has chosen: while `trial` is a walk the picture draws it and the table of the real walk is left out. */
 interface TrialProps {
@@ -48,6 +48,9 @@ function rowsOf(low: KnownLowPoint): DayRow[] {
  */
 export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint; payday: string | null; past: PastPeriods | null; tryOut?: TrialProps | null }) {
   const trial = tryOut?.trial ?? null;
+  const picked = tryOut ? shownBill(tryOut.levers, tryOut.choice) : null;
+  // a pick replaces the move: the bill comes back to its own day until a day is chosen for it
+  const pick = tryOut && { marks: realSteps(low.steps, trial?.steps ?? low.steps, tryOut.choice, tryOut.levers), picked: picked?.step ?? null, onPick: (step: number) => step !== tryOut.choice.bill && tryOut.onChoice({ ...tryOut.choice, bill: step, to: null }) };
   const rows = trial ? [] : rowsOf(low);
   const columns: Column<DayRow>[] = [
     { key: "day", label: t("home.days_col_day"), kind: "text", rowHead: true, cell: (r) => dayMonth(r.date) },
@@ -63,7 +66,7 @@ export function BalanceDays({ low, payday, past, tryOut }: { low: KnownLowPoint;
         rows={rows.length}
         chart={
           <>
-            <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} trial={trial !== null} />
+            <BalanceSteps low={trial ? { ...low, ...trial } : low} payday={payday} past={past} trial={trial !== null} pick={pick} />
             {tryOut && <TrialLevers {...tryOut} />}
           </>
         }
