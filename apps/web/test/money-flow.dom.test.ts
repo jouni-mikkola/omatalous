@@ -47,6 +47,6 @@ describe("Rahan lähteet ja käyttö", () => {
 
   it("says the credit and its share of a month in the hero", () => {
     const hero = t("rpt.mf_hero", { span: "1.1.–31.10.", months: "10 päättynyttä kuukautta", credit: "6 000 €", perMonth: "600 €" });
-    expect(hero).toBe("Jaksolla 1.1.–31.10. (10 päättynyttä kuukautta) menoja katettiin luotolla 6 000 €. Se on 600 € kuussa.");
+    expect(hero).toBe("Jaksolla 1.1.–31.10. (10 päättynyttä kuukautta) luottoa nostettiin 6 000 €. Se on 600 € kuussa.");
   });
 });
