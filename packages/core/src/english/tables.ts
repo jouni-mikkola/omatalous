@@ -80,7 +80,7 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.booked": "Booking date",
   "row.value_date": "Value date",
   "row.status": "Status",
-  "row.pending_fact": "Not booked yet",
+  "row.pending_fact": "Hold",
   // Shared
   "period.m3": "3 mo",
   "period.m6": "6 mo",
