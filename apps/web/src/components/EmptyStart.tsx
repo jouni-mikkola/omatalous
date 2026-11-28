@@ -6,7 +6,7 @@ import type { Meta } from "../types.ts";
 import { Button } from "./ui/Button.tsx";
 import { Notice } from "./ui/Notice.tsx";
 import { SessionContext } from "../shell-context.ts";
-import { useLookAgain, waitsForFirstFetch } from "../first-fetch.ts";
+import { firstFetchFailed, useLookAgain, waitsForFirstFetch } from "../first-fetch.ts";
 import { Empty } from "./ui/Empty.tsx";
 /** `service` is the administrator's set-up of the bank service, `connect` the connection of a bank, `fetch` the first fetch. */
 export interface FirstRunStep {
@@ -61,7 +61,8 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
     }
   };
   const linked = meta ? bankLinked(meta) : false;
-  useLookAgain(!!meta && waitsForFirstFetch(meta.connections, meta.accounts) && onReload !== undefined, () => onReload?.());
+  const failed = !!meta && firstFetchFailed(meta.connections, meta.accounts, meta.lastSync);
+  useLookAgain(!!meta && !failed && waitsForFirstFetch(meta.connections, meta.accounts) && onReload !== undefined, () => onReload?.());
   const member = use(SessionContext)?.user.role === "member";
   // a member with no bank app of the household has two ways on, both named: their own bank or an account another member shares
   const ownWay = member && !!meta && meta.bank.source === null && !linked;
@@ -87,7 +88,12 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
               {t("start.setup_service")}
             </Button>
           )}
-          {noApp || needsService ? (
+          {failed && (
+            <Button variant="primary" onClick={() => { window.location.hash = settingsHash("banks"); }}>
+              {t("start.fetch_failed_open")}
+            </Button>
+          )}
+          {failed ? null : noApp || needsService ? (
             <Button variant={noApp ? "primary" : "secondary"} onClick={() => { window.location.hash = settingsHash("banks", SETTINGS_ANCHOR.statement); }}>
               {t("start.statement")}
             </Button>
@@ -105,7 +111,7 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
       }
     >
       <p>
-        {ownWay ? t("start.no_app") : needsService ? t("start.no_service") : linked ? t("start.linked") : t("start.unlinked")}
+        {failed ? t("start.fetch_failed") : ownWay ? t("start.no_app") : needsService ? t("start.no_service") : linked ? t("start.linked") : t("start.unlinked")}
         {shared && !linked && ` ${t("start.shared_hint")}`}
         {showDemo && !linked && ` ${t("start.demo_hint")}`}
       </p>
@@ -119,6 +125,7 @@ export function EmptyStart({ onDemo, meta, onReload }: { onDemo: () => Promise<v
           ))}
         </ol>
       )}
+      {failed && meta?.lastSync?.message && <Notice tone="error">{meta.lastSync.message}</Notice>}
       {demo.error && (
         <Notice tone="error">
           {demo.error}

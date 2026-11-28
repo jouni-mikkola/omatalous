@@ -147,6 +147,8 @@ export const FI_BILLS = {
   "start.loading": "Ladataan…",
   "start.demo": "Lataa esimerkkitiedot",
   "start.linked": "Pankki on yhdistetty. Haemme tapahtumia, ja sivut täyttyvät, kun haku on valmis.",
+  "start.fetch_failed": "Ensimmäinen haku ei onnistunut. Tilejä ei saatu pankista.",
+  "start.fetch_failed_open": "Avaa Pankit ja tilit",
   "start.unlinked": "Yhdistä pankki, niin haemme tapahtumat ja sivut täyttyvät.",
   "start.no_app": "Ylläpitäjä asettaa pankkiyhteyden. Siihen asti voit tuoda tapahtumat tiliotteesta.",
   "start.no_service": "Ota ensin pankkipalvelu käyttöön. Sen jälkeen voit yhdistää pankin, ja haemme tapahtumat. Voit tuoda tapahtumat myös tiliotteesta.",

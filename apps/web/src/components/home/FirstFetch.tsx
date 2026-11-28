@@ -1,6 +1,9 @@
-import { rowsSoFar, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
+import { firstFetchFailed, rowsSoFar, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
 import { count } from "../../format.ts";
 import type { Meta } from "../../types.ts";
+import { settingsHash } from "../../routes.ts";
+import { Button } from "../ui/Button.tsx";
+import { Notice } from "../ui/Notice.tsx";
 import { Card } from "../ui/Card.tsx";
 import { t, tn } from "../../text.ts";
 
@@ -24,8 +27,19 @@ export function fetchLines(meta: FetchMeta): { id: string; bank: string; text: s
  * come so far, so a long fetch is seen to move. Looks again until the fetch has answered.
  */
 export function FirstFetch({ meta, onReload }: { meta: FetchMeta; onReload?: () => void }) {
-  const waiting = waitsForFirstFetch(meta.connections, meta.accounts);
+  const failed = firstFetchFailed(meta.connections, meta.accounts, meta.lastSync);
+  const waiting = !failed && waitsForFirstFetch(meta.connections, meta.accounts);
   useLookAgain(waiting && onReload !== undefined, () => onReload?.());
+  if (failed) {
+    return (
+      <Card className="first-fetch" title={t("start.fetch_failed")} role="alert">
+        {meta.lastSync?.message && <Notice tone="error">{meta.lastSync.message}</Notice>}
+        <Button variant="primary" onClick={() => { window.location.hash = settingsHash("banks"); }}>
+          {t("start.fetch_failed_open")}
+        </Button>
+      </Card>
+    );
+  }
   if (!waiting) return null;
   const rows = rowsSoFar(meta.lastSync);
   return (
