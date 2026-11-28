@@ -46,6 +46,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.row_cards": "Card bills before payday",
   "home.row_spending": "Estimated spending for {days} days",
   "home.row_range": "range {range}",
+  "home.see_parts": "See the parts",
   "home.later_cards": "Card debt {sum} is paid from the pay on {date}",
   "home.ledger_payments": "Bills before payday",
   "home.card_bill": "Card debt, {payee}",

@@ -5942,6 +5942,7 @@
   "totalCents": 0,
   "monthCount": 0,
   "creditPerMonthCents": 0,
+  "creditCoverCents": 0,
   "months": []
  },
  "cashflowMonths": {

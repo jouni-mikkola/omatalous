@@ -153,11 +153,9 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "start.fetch_failed_open": "Open Banks and accounts",
   "start.unlinked": "Once a bank is connected, the transactions are fetched and the pages fill in.",
   "start.no_app": "The administrator sets up the bank connection. Until then you can import transactions from a statement.",
-  "start.no_service": "Set up the bank service first. After that you can connect a bank, and we fetch the transactions. You can also import transactions from a statement.",
+  "start.no_service": "You can import transactions from a statement, and you can connect your bank once the bank service is in use.",
   "start.setup_service": "Set up the bank service",
-  "start.shared_hint": "You can also ask another member to share an account with you: they do it under Settings > Banks and accounts.",
   "start.statement": "Import statement",
-  "start.demo_hint": "With the example data you see the pages at once.",
   "start.setup": "Setup",
   "start.done": "(done)",
   // Holdings and parts

@@ -16,6 +16,7 @@ import { expireStale } from "./ops.ts";
 import { finishPendingReprocess } from "./recovery.ts";
 import { upgradeAndLog } from "./upgrade.ts";
 import { pruneEvents } from "./security.ts";
+import { accountsDueOutsideSyncHour } from "./catch-up.ts";
 import { isSyncHour } from "./instance.ts";
 import { EXTENSIONS } from "../extensions.ts";
 import { recheckModule } from "./modules.ts";
@@ -82,12 +83,19 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
   const skippedHour = (previousHour + 2) % 24 === hour ? (previousHour + 1) % 24 : null;
   const due = isSyncHour(settings, hour) || (skippedHour !== null && isSyncHour(settings, skippedHour));
   // when clocks go back an hour repeats; the slot keeps it to one fetch (PSD2 allows four a day)
-  if (due && (await s.settings.claim("sync_slot", `${today} ${hour}`))) {
-    try {
+  try {
+    if (due && (await s.settings.claim("sync_slot", `${today} ${hour}`))) {
       synced = await syncEveryone(s, "schedule");
-    } catch (err) {
-      console.error("scheduled fetch failed:", err);
+      // a run in which every fetch was refused as already going has done nothing: the hour's slot is released (only a restart within the same hour makes use of it; the catch-up covers the member otherwise)
+      const ran = Object.values(synced);
+      if (ran.length && ran.every((r) => r.status === "skipped")) await s.settings.delete("sync_slot");
+    } else {
+      // outside a sync hour: a member whose fetch was missed (the app was down at its hour) or failed for a cause that may pass
+      const due = await accountsDueOutsideSyncHour(s);
+      if (due.size) synced = await syncEveryone(s, "schedule", due);
     }
+  } catch (err) {
+    console.error("scheduled fetch failed:", err);
   }
 
   let lookup: LookupResult | null = null;

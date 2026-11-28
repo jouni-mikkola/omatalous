@@ -85,12 +85,25 @@ describe("an opened row", () => {
     expect(Object.keys(facts(row()))).not.toContain("Tila");
   });
 
-  it("does not explain the category of the row", () => {
-    const names = (over: Partial<ListedRow>) => Object.keys(facts(row({ amountCents: -1_000, ...over })));
-    expect(names({ categorySource: "user", category: "groceries" })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "rule", category: "restaurants", ownRule: { field: "merchant", pattern: "Kahvila" } })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "default", category: "other" })).not.toContain("Miksi tämä kategoria");
-    expect(names({ categorySource: "rule", category: "card_bill", amountCents: -60_000 })).not.toContain("Miksi tämä kategoria");
+  it("says why the row has its category", () => {
+    const why = (over: Partial<ListedRow>) => facts(row({ amountCents: -1_000, own: true, ...over }))["Miksi tämä kategoria"];
+    expect(why({ categorySource: "user" })).toBe("Valitsit itse");
+    expect(why({ categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Oma sääntö: Kahvila");
+    const texts = {
+      rule: "Sääntö",
+      mcc: "Kortin kauppiaskoodi",
+      merchant: "Saman saajan muiden rivien mukaan",
+      industry: "Saajan toimialan mukaan",
+      default: "Mikään sääntö ei osunut",
+      transfer: "Siirto talouden tilien välillä",
+      match: "Rahaa takaisin ostosta, sama kategoria",
+      payer: "Maksajalle annettu rooli",
+    } as const;
+    for (const [source, text] of Object.entries(texts)) expect(why({ categorySource: source as keyof typeof texts })).toBe(text);
+    // a shared row names the source only: the choice and the rules are the owner's
+    expect(why({ own: false, categorySource: "user" })).toBe("Valittu käsin");
+    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Sääntö");
+    expect(why({ own: false, categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: null } })).toBe("Saajan toimialan mukaan");
   });
 });
 

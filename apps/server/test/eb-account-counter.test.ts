@@ -124,7 +124,7 @@ describe("the unattended fetches of an account", () => {
 
   it("starts counting again when the bank's day is over", async () => {
     const { s, adminId, chk, note, balanceCalls } = await connected();
-    await note(chk, "schedule", 4, 23.5); // a scheduled call 23.5 hours ago is yesterday's slot: left out at the same hour
+    await note(chk, "schedule", 4, 23.75); // a scheduled call of the :15 tick 23.75 hours ago is yesterday's slot: left out at the same hour
     await syncUser(s, adminId, "schedule");
     expect(balanceCalls().sort()).toEqual(["u-card", "u-chk"]);
     await s.db.run("DELETE FROM account_fetch WHERE trigger = 'schedule'");
@@ -134,6 +134,11 @@ describe("the unattended fetches of an account", () => {
     expect((await accountsAtLimit(s, [chk], "schedule")).size).toBe(0);
     await note(chk, "open-bare", 4, 25);
     expect((await accountsAtLimit(s, [chk], "open-bare")).size).toBe(0);
+    // near miss: a scheduled note made away from :15 (a late start) is inside the 24 hours and counts in full
+    await s.db.run("DELETE FROM account_fetch");
+    await note(chk, "schedule", 1, 23.5);
+    await note(chk, "schedule", 3, 5);
+    expect((await accountsAtLimit(s, [chk], "schedule")).size).toBe(1);
   });
 
   it("answers limited to an open without headers only when every account is at its limit, and still starts one with headers", async () => {
