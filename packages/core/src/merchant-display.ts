@@ -1,12 +1,15 @@
-/** Two clean-ups of a cleaned merchant name that only change how it is shown (normalizeMerchant in merchant.ts). */
-import { alternatives } from "./wordlists.ts";
+/**
+ * Two clean-ups of a cleaned merchant name (normalizeMerchant in merchant.ts). The name is also the grouping key, so
+ * they change the name and the key: names that now agree merge on upgrade (services/upgrade.ts).
+ */
+import { ASCII_FINNISH_WORDS } from "./wording.ts";
 
 /**
  * Finnish words by the way a bank writes them without Ä and Ö ("JYVAESKYLAE"), as [that spelling, the proper one]. Only
  * words of the list ASCII_FINNISH_WORDS are here: a rule on the letters (every AE and OE) would change "NOEL", "JOE" and
  * "AERO", which are written so.
  */
-const ASCII_SPELLED = new Map(alternatives("ASCII_FINNISH_WORDS").map((word) => [word.replace(/Ä/g, "AE").replace(/Ö/g, "OE"), word] as const));
+const ASCII_SPELLED = new Map(ASCII_FINNISH_WORDS.map((word) => [word.replace(/Ä/g, "AE").replace(/Ö/g, "OE"), word] as const));
 
 /** An upper-case word in its proper Finnish spelling when it is a listed word written with AE and OE; else the word. */
 export const properSpelling = (word: string): string => ASCII_SPELLED.get(word) ?? word;

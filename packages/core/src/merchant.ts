@@ -375,9 +375,13 @@ export function cleanDescription(raw: string): string {
   // fold() keeps string length, so the folded match index applies to `s`.
   for (let i = 0; i < 3; i++) {
     const m = TRAILING_PLACE.exec(fold(s));
-    if (!m || m.index === 0) break;
-    const rest = s.slice(0, m.index).trim();
-    if (isSurnameAfterName(m[0].trim(), rest)) break;
+    // a town a bank writes with AE and OE ("JYVAESKYLAE") goes like the one with Ä and Ö
+    const at = m ? m.index : s.lastIndexOf(" ");
+    const word = m ? m[0].trim() : s.slice(at + 1);
+    if (!m && !(at > 0 && PLACE_SET.has(cityKey(word)))) break;
+    if (m && m.index === 0) break;
+    const rest = s.slice(0, at).trim();
+    if (isSurnameAfterName(word, rest)) break;
     s = rest;
   }
   return s;
