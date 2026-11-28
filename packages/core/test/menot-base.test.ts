@@ -54,7 +54,6 @@ function menotOf(d: ReturnType<typeof dashboardOf>) {
     pace: d.pace,
     nytPace: d.nyt?.pace,
     homePace: d.home.pace,
-    homePaceGap: d.home.paceGap,
   };
 }
 

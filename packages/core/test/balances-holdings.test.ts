@@ -81,7 +81,7 @@ describe("holdings of the balance report", () => {
   it("a card with a limit and a debt gives used and free that add up to the limit", () => {
     const { holdings } = household([input("card", "Esimerkkikortti", "credit_card", -120_000, { creditLimitCents: 500_000, cardMask: "•••• 1234", bank: "ESIMERKKIPANKKI" })]);
     expect(holdings.cards).toEqual([
-      { id: "card", name: "Esimerkkikortti", bank: "ESIMERKKIPANKKI", ownerName: null, mask: "•••• 1234", limitCents: 500_000, usedCents: 120_000, freeCents: 380_000, overCents: 0, balanceAt: null, costClass: null, costRank: null },
+      { id: "card", name: "Esimerkkikortti", bank: "ESIMERKKIPANKKI", ownerName: null, mask: "•••• 1234", limitCents: 500_000, usedCents: 120_000, freeCents: 380_000, overCents: 0, balanceAt: null, costClass: null },
     ]);
     const [c] = holdings.cards;
     expect(c!.usedCents! + c!.freeCents!).toBe(c!.limitCents);
@@ -155,10 +155,9 @@ describe("holdings of the balance report", () => {
     const typed = loan({ id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", balanceCents: 1_000_000, balanceDate: "2026-06-01", repayment: "fixed_instalment", intervalMonths: 1, paymentCents: 50_000, rateBp: 0 });
     const { holdings } = household([], [typed]);
     expect(holdings.loans).toEqual([
-      { id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", kind: "consumer", ownerName: null, leftCents: loanBalanceOn(typed, today).cents, monthlyPaymentCents: 50_000, endDate: "2028-02-01", source: "typed", paidOff: false, maybeTwice: false, costClass: null, costRank: null },
+      { id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", kind: "consumer", ownerName: null, leftCents: loanBalanceOn(typed, today).cents, monthlyPaymentCents: 50_000, endDate: "2028-02-01", source: "typed", paidOff: false, maybeTwice: false, costClass: null },
     ]);
     expect(holdings.loans[0]!.leftCents).toBeLessThan(typed.balanceCents);
-    expect(holdings.loansEndDate).toBe("2028-02-01");
   });
 
   it("stands the loans by their yearly cost, the dearest first and a loan whose cost is not known last, each with its class and rank", () => {
@@ -166,23 +165,23 @@ describe("holdings of the balance report", () => {
     const plan = (id: string, rateBp: number, paymentCents: number) => loan({ id, balanceCents: 1_000_000, rateBp, repayment: "annuity", intervalMonths: 1, paymentCents, endDate: "2031-10-01" });
     const unknown = loan({ id: "unknown", balanceCents: 400_000 });
     const { holdings } = household([], [unknown, plan("cheap", 500, 18_871), plan("dear", 1000, 21_247), plan("very", 2000, 26_494)]);
-    expect(holdings.loans.map((l) => [l.id, l.costClass, l.costRank])).toEqual([["very", "very_dear", 1], ["dear", "dear", 2], ["cheap", "cheap", 3], ["unknown", null, null]]);
+    expect(holdings.loans.map((l) => [l.id, l.costClass])).toEqual([["very", "very_dear"], ["dear", "dear"], ["cheap", "cheap"], ["unknown", null]]);
   });
 
-  it("puts a loan that is Maksuton last, after the one whose cost is not known, with its class and no rank", () => {
+  it("puts a loan that is Maksuton last, after the one whose cost is not known, with its class", () => {
     // 6 000,00 € at 0 % in 60 payments of 100,00 € with no fee: not a cent more than is owed
     const interestFree = loan({ id: "free", balanceCents: 600_000, rateBp: 0, repayment: "fixed_instalment", intervalMonths: 1, paymentCents: 10_000, paymentParts: [{ dueDate: "2026-11-01", principalCents: 10_000, interestCents: 0, feeCents: 0 }] });
     const unknown = loan({ id: "unknown", balanceCents: 400_000 });
     const dear = loan({ id: "dear", balanceCents: 1_000_000, rateBp: 1000, repayment: "annuity", intervalMonths: 1, paymentCents: 21_247, endDate: "2031-10-01" });
     const { holdings } = household([], [interestFree, unknown, dear]);
-    expect(holdings.loans.map((l) => [l.id, l.costClass, l.costRank])).toEqual([["dear", "dear", 1], ["unknown", null, null], ["free", "free", null]]);
+    expect(holdings.loans.map((l) => [l.id, l.costClass])).toEqual([["dear", "dear"], ["unknown", null], ["free", "free"]]);
   });
 
-  it("gives a loan with nothing left and a card with no cost behind it no class and no rank", () => {
+  it("gives a loan with nothing left and a card with no cost behind it no class", () => {
     const done = loan({ id: "done", balanceCents: 0, rateBp: 1000, repayment: "annuity", intervalMonths: 1, paymentCents: 21_247, endDate: "2031-10-01" });
     const { holdings } = household([input("card", "Esimerkkikortti", "credit_card", -50_000, { creditLimitCents: 300_000 })], [done]);
-    expect(holdings.loans.map((l) => [l.id, l.costClass, l.costRank])).toEqual([["done", null, null]]);
-    expect(holdings.cards.map((c) => [c.costClass, c.costRank])).toEqual([[null, null]]);
+    expect(holdings.loans.map((l) => [l.id, l.costClass])).toEqual([["done", null]]);
+    expect(holdings.cards.map((c) => c.costClass)).toEqual([null]);
   });
 
   describe("the end and the interest of the loans", () => {
@@ -192,13 +191,12 @@ describe("holdings of the balance report", () => {
     const bullet = loan({ id: "bullet", name: "Kertalaina", balanceCents: 1_000_000, balanceDate: "2026-10-12", rateBp: 500, repayment: "bullet", endDate: "2027-06-30" });
     const day = "2026-10-12";
 
-    it("gives each loan its last payment, and the loans the latest end", () => {
+    it("gives each loan its last payment", () => {
       const { holdings } = household([], [car, bullet], [], day);
       expect(holdings.loans.map((l) => [l.id, l.leftCents, l.endDate])).toEqual([
         ["car", 500_000, "2027-01-05"],
         ["bullet", 1_000_000, "2027-06-30"],
       ]);
-      expect(holdings.loansEndDate).toBe("2027-06-30");
     });
 
     it("tells the same end as Lainat, and the loans' balances add up to the debt total", () => {
@@ -210,26 +208,23 @@ describe("holdings of the balance report", () => {
       expect(holdings.debtCents).toBe(holdings.loansCents);
     });
 
-    it("has no latest end while a loan that owes has none, and the loans' sum is still all of them", () => {
+    it("has no end for a loan that has none, and the loans' sum is still all of them", () => {
       const open = { ...bullet, endDate: null };
       const { holdings } = household([], [car, open], [], day);
       expect(holdings.loans.map((l) => [l.id, l.endDate])).toEqual([["car", "2027-01-05"], ["bullet", null]]);
-      expect(holdings.loansEndDate).toBeNull();
       expect(holdings.loansCents).toBe(1_500_000);
     });
 
-    it("leaves a loan with nothing left out of the latest end, and has none for a household that owes nothing", () => {
+    it("has no end and no sum for a household that owes nothing", () => {
       const cleared = { ...bullet, balanceCents: 0 };
-      expect(household([], [car, cleared], [], day).holdings.loansEndDate).toBe("2027-01-05");
       const none = household([], [cleared], [], day).holdings;
-      expect([none.loans[0]!.endDate, none.loansEndDate, none.loansCents]).toEqual([null, null, 0]);
-      expect(household([], [], [], day).holdings.loansEndDate).toBeNull();
+      expect([none.loans[0]!.endDate, none.loansCents]).toEqual([null, 0]);
     });
 
     it("has no end for a loan that only has a balance, however long it is held", () => {
       const bare = loan({ id: "bare", balanceCents: 200_000, balanceDate: "2026-10-12" });
       const { holdings } = household([], [bare], [], day);
-      expect([holdings.loans[0]!.endDate, holdings.loansEndDate]).toEqual([null, null]);
+      expect(holdings.loans[0]!.endDate).toBeNull();
     });
   });
 

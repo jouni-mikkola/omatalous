@@ -46,10 +46,6 @@ export interface PayoffPlan {
   baseDebtFreeDate: IsoDate;
   /** The interest and fees the extra money saves against each debt's own payments. */
   savedCents: number;
-  /** The extra money that goes to the buffer before any goes to a debt. */
-  bufferCents: number;
-  /** The day the buffer is full; null when it needs nothing or does not fill before the debts end. */
-  bufferFullDate: IsoDate | null;
   /** Every debt that owes: first those the extra money pays, in its order. */
   debts: PlannedDebt[];
   /** The interest and fees paying the smallest debt first costs more than the dearest first; a view shows it from `snowballGapCents` on. */
@@ -137,8 +133,6 @@ function laneOf(debt: Debt, day: IsoDate, cost: DebtCost): Lane | "unknown" | nu
 interface Run {
   ends: Map<string, IsoDate>;
   costCents: number;
-  bufferCents: number;
-  bufferFullDate: IsoDate | null;
 }
 
 /**
@@ -161,7 +155,6 @@ function run(lanes: readonly Lane[], day: IsoDate, order: readonly Lane[], extra
   let freed = 0;
   let month = 0;
   let bufferCents = 0;
-  let bufferFullDate: IsoDate | null = null;
   for (const { date, lane } of events) {
     const at = balance.get(lane.id)!;
     if (at.balanceCents <= 0) continue;
@@ -169,7 +162,6 @@ function run(lanes: readonly Lane[], day: IsoDate, order: readonly Lane[], extra
       const income = extraCents + freed;
       const toBuffer = Math.min(income, gapCents - bufferCents);
       bufferCents += toBuffer;
-      if (toBuffer > 0 && bufferCents === gapCents) bufferFullDate = inflow;
       cash += income - toBuffer;
     }
     const aim = lane.resets && at.shortened ? (aims?.get(lane.id) ?? null) : null;
@@ -202,7 +194,7 @@ function run(lanes: readonly Lane[], day: IsoDate, order: readonly Lane[], extra
     }
   }
   // a debt the plan does not end is no plan to tell
-  return ends.size === lanes.length ? { ends, costCents, bufferCents, bufferFullDate } : null;
+  return ends.size === lanes.length ? { ends, costCents } : null;
 }
 
 const latest = (ends: Map<string, IsoDate>): IsoDate => [...ends.values()].reduce((a, b) => (b > a ? b : a));
@@ -247,8 +239,6 @@ export function payoffPlan(debts: readonly Debt[], day: IsoDate, extraCents: num
     debtFreeDate,
     baseDebtFreeDate: latest(base.ends),
     savedCents: base.costCents - avalanche.costCents,
-    bufferCents: avalanche.bufferCents,
-    bufferFullDate: avalanche.bufferFullDate,
     debts: [...byCost, ...rest].map((l, i) => ({ id: l.id, order: l.rateMilli === null ? null : i + 1, endDate: avalanche.ends.get(l.id)!, baseEndDate: base.ends.get(l.id)! })),
     snowballExtraCents: snowball.costCents - avalanche.costCents,
   };

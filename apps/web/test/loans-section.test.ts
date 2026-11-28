@@ -182,7 +182,7 @@ describe("Raportit: Lainat", () => {
   });
 
   it("the plan line is above the list when the server has a plan, and there is none while it has not", () => {
-    const plan = { debtFreeDate: "2029-03-01", baseDebtFreeDate: "2030-01-01", savedCents: 41_000, bufferCents: 0, bufferFullDate: null, snowballExtraCents: 0, debts: [{ id: "home", order: 1, endDate: "2029-03-01", baseEndDate: "2029-03-01" }] };
+    const plan = { debtFreeDate: "2029-03-01", baseDebtFreeDate: "2030-01-01", savedCents: 41_000, snowballExtraCents: 0, debts: [{ id: "home", order: 1, endDate: "2029-03-01", baseEndDate: "2029-03-01" }] };
     const out = html(loans, context(report([row()], { plan })));
     expect(words(out)).toContain("Velaton 3/2029 · säästät 410 €");
     expect(out.indexOf("loan-plan")).toBeLessThan(out.indexOf('class="rt-wrap"'));
