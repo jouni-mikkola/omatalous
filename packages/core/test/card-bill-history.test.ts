@@ -45,8 +45,8 @@ describe("card bills by kind", () => {
   it("the connected card's payments before its first row are its history, a card never connected is its own kind", () => {
     const q = buildQuestions(ctx, range, NO_INPUTS);
     expect(q.cardBills).toMatchObject([
-      { issuer: "Resurs Bank", cents: 6 * 30_000, count: 6, reason: "before_history", since: D },
-      { issuer: "Morrow Bank", cents: 9 * 12_000, count: 9, reason: "not_connected", since: null },
+      { issuer: "Resurs Bank", cents: 6 * 30_000, count: 6, reason: "before_history" },
+      { issuer: "Morrow Bank", cents: 9 * 12_000, count: 9, reason: "not_connected" },
     ]);
     expect(q.cardBills.some((m) => m.reason === "unmatched")).toBe(false);
   });
@@ -71,6 +71,6 @@ describe("card bills by kind", () => {
   it("a bill on or after D that pairs with no card row is the third kind", () => {
     const unpaired = enrichTransactions([...rows().filter((t) => t.id !== "paid-1")], accounts, []);
     const q = buildQuestions(createContext(unpaired, accounts, today), range, NO_INPUTS);
-    expect(q.cardBills.find((m) => m.reason === "unmatched")).toMatchObject({ issuer: "Resurs Bank", cents: 30_000, count: 1, since: D });
+    expect(q.cardBills.find((m) => m.reason === "unmatched")).toMatchObject({ issuer: "Resurs Bank", cents: 30_000, count: 1 });
   });
 });

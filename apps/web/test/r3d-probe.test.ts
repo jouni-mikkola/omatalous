@@ -134,8 +134,11 @@ describe("an account that ended in the earlier period", () => {
     expect(data.range.previousFrom).toBe("2026-07-01");
     // July on the shared account, read from spendRows: the statement rows count in July, the old account's 300 € does not
     const july = spendRows(ctx, { fromDay: 0, toDay: Number.MAX_SAFE_INTEGER }).filter((t) => t.bookingDate.startsWith("2026-07") && t.accountId === "acc-1");
-    expect(previousSpend(data)).toBe(totalsOf(july.map((t) => t.flows)).expenseCents);
-    expect(previousSpend(data)).toBe(90_000 + 12_000 + 2_000 + 12_000);
+    // the categories hold what August has a row in: the 70 € of fuel from the statement is July's, and August bought none
+    const shown = new Set(data.categories.map((c) => c.category));
+    expect(shown.has("car")).toBe(false);
+    expect(previousSpend(data)).toBe(totalsOf(july.filter((t) => shown.has(t.category)).map((t) => t.flows)).expenseCents);
+    expect(previousSpend(data)).toBe(90_000 + 12_000 + 5_000 + 2_000);
   });
 
   it("gives each category's earlier sum on the shared account only", () => {
