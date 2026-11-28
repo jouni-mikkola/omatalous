@@ -12,6 +12,7 @@ const rows: AheadRow[] = [
   { date: "2026-12-07", name: "Sivutulo", category: null, cents: 90_000, source: "income" },
   row("2026-12-05", "Asuntolaina", 390, "expected"),
   row("2026-12-06", "Sähkö", 130),
+  { ...row("2026-12-08", "Rahasto", 150), category: "investments" },
 ];
 const payday: AheadData["payday"] = { date: "2026-12-10", name: "Esimerkki Oy", pay: null };
 const aheadWith = (startCents: number | null): Pick<AheadData, "reason" | "payday" | "rows" | "balance"> => ({
@@ -32,8 +33,9 @@ describe("billsBeforePayday", () => {
       ["Asuntolaina", 0, "short"],
       ["Sähkö", 0, "short"],
     ]);
-    // pays and transfers are no bills
+    // pays and transfers are no bills, and a regular saving is counted apart
     expect(answer.billsCents).toBe(124_000);
+    expect(answer.savingCents).toBe(15_000);
     expect(answer.coveredCents).toBe(54_000);
     expect(answer.missingCents).toBe(70_000);
     expect(answer.leftOverCount).toBe(3);

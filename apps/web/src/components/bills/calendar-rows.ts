@@ -10,6 +10,16 @@ export type CalBill = CalMonth["rows"][number];
 /** This month and the next list every row once opened; the later months fold their monthly bills into one row. */
 const UNFOLDED_MONTHS = 2;
 
+/**
+ * The months the chart draws and the later months with no bill at all (`wholeBillsCents` 0), which it leaves out and the page says in one
+ * line. The running month stays whatever it holds.
+ */
+export function monthsWithBills(calendar: Calendar): { drawn: CalMonth[]; empty: string[] } {
+  const running = calendar.months[0]?.month;
+  const empty = calendar.months.filter((m) => m.month !== running && m.wholeBillsCents === 0);
+  return { drawn: calendar.months.filter((m) => !empty.includes(m)), empty: empty.map((m) => m.month) };
+}
+
 /** The key of the group of what has ended. */
 export const ENDED_GROUP = "ended";
 
