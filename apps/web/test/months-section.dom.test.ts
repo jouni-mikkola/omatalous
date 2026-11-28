@@ -171,7 +171,7 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
     const text = gapShown({ gapCents: 123400, creditCents: 50000, savingsCents: 73400, accountsCents: 0 });
     expect(stripItems()[0]).toBe("Menot yli tulojen 1 234 €");
     expect(text).not.toContain("Rahat tulivat");
-    expect(text).not.toContain("Luotosta");
+    expect(text).not.toContain("Katettu luotolla");
     expect(document.querySelector(".strip-item .strip-figure")!.classList.contains("bad")).toBe(true);
   });
 

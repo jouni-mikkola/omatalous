@@ -56,7 +56,6 @@ with it. A new word for a thing already named here is not added: the term below 
 | A month with all its days | *päättynyt kuukausi* | *valmis kuukausi*, *täysi kuukausi*, *kokonainen kuukausi* |
 | Confirming | the verb that names the act: *Poista*, *Tallenna*, *Peruuta* | *Kyllä*, *Ei*, *OK* |
 | Abbreviations | *kaupparekisteri* for YTJ; CSV is explained at its first use; API and PSD2 only for the administrator | |
-| What is left of one loan | *Velkaa jäljellä* for the figure, *Lisää velan määrä* for the link where it is missing | *Jäljellä nyt*, *saldo* for a loan (a balance belongs to an account) |
 | An estimate | *Arvio* as the noun and the chip word; *arvioitu* only as an adjective (*arvioitu kulutus*) | *Summa arvioitu*, *ARVIO* in capitals, *josta arvio* |
 | Money to and from private persons, as categories | *Maksut yksityishenkilöille*, *Maksut yksityishenkilöiltä* | *Maksut henkilöille*, *Maksut henkilöiltä* |
 | Money moved to a savings account, as a category | *Siirto säästöön* | *Tilisäästöt* |

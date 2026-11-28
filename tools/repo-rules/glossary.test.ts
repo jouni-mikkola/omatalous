@@ -83,6 +83,18 @@ const CASES: Record<string, { bad: string[]; ok: string[] }> = {
     bad: ["Arvioitu kulutus 12 pv", "Laskut, 3 kpl", "{days} pv:"],
     ok: ["Arvioitu kulutus 12 päivältä", "3 laskua", "21 000 €", "Alin saldo päivässä", "tod.pv/360", "kplä"],
   },
+  "Maksut henkilöille": {
+    bad: ["Maksut henkilöille", "Maksut henkilöiltä", "maksut henkilöiltä"],
+    ok: ["Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä", "Maksut tililtä"],
+  },
+  Tilisäästöt: {
+    bad: ["Tilisäästöt", "Tilisäästöt yhteensä"],
+    ok: ["Siirto säästöön", "Säästötili", "Säästöt"],
+  },
+  "Tunnistamattomat tulot": {
+    bad: ["Tunnistamattomat tulot", "Tunnistamattomat tulot 450 €"],
+    ok: ["Tulot ilman kategoriaa", "Tunnistamaton maksu", "Tulot"],
+  },
   "Question heading": {
     bad: ["Mihin raha menee?", "Miten tämä kuukausi menee?", "Kestääkö puskuri?", "Paljonko jää säästöön?"],
     ok: ["Rahankäyttö", "Kuukauden tilanne", "Haluatko varmasti poistaa tilin?", "Mihin raha menee. Katso erittely."],

@@ -421,7 +421,7 @@ test("the Laskut page at 1440 px is at most 1850 px tall and does not scroll sid
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/bills");
-  await expect(page.getByRole("heading", { name: "Kaikki maksut" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut ja tilaukset" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => document.documentElement.scrollHeight), "page height at 1440 px").toBeLessThanOrEqual(1850);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -521,7 +521,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
 
   // what the page holds: the year's figure and the one table of the months, and no old tile or list
   await page.goto("/#/bills");
-  for (const heading of ["Tulevat maksut", "Kaikki maksut"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  for (const heading of ["Tulevat maksut", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   // the head holds no cards and no link to a report; under it the months in one picture
   await expect(page.locator("#laskut-taulukko .card-datum")).toHaveCount(0);
   await expect(page.locator("#tulossa .kind-card")).toHaveCount(0);
