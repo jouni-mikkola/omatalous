@@ -103,7 +103,7 @@ export function BankAppSetup({
   const stepDone: Record<GuideStepId, boolean> = {
     signin: signedIn || keyReady || app.source !== null,
     key: keyReady || app.source !== null,
-    register: downloaded || app.source !== null,
+    register: app.source !== null, // nothing in the app shows that the form was filled in before the Application ID is saved
     activate: banksSeen,
     id: !!check.result?.verified || (app.source !== null && !app.inactiveMessage && message?.ok !== false),
   };
