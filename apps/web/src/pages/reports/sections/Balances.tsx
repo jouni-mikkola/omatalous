@@ -17,12 +17,13 @@ import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { listsLoans } from "./Loans.tsx";
 import { lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { t } from "../../../text.ts";
+import { t, tn } from "../../../text.ts";
 
 /**
  * The page's answer in one row, each figure the one of `holdings` under the name its group has below: what the accounts
- * hold, what is owed and what is left of the first after the second. The debts say so when they are the known ones only,
- * and then no net is told: the tile beside it counts the debts that lack their amount, and the ask under the tiles (DebtFree) leads to where it is added.
+ * hold, what is owed and what is left of the first after the second. While a debt lacks its amount the total is told
+ * unknown with the count of the missing balances in its name and the known sum as a part under it, and no net is told:
+ * the ask under the tiles (DebtFree) leads to where the amounts are added.
  */
 export function BalancesTiles({ ctx }: SectionProps) {
   const h = ctx.data.balances.holdings;
@@ -58,11 +59,12 @@ export function BalancesTiles({ ctx }: SectionProps) {
     },
     // the savings accounts' own figure, when other accounts make the total more than it
     ...(h.typeCents.savings !== null && h.accounts.some((a) => a.type !== "savings") ? [{ label: t("holdings.savings_total"), figure: answerMoney(h.typeCents.savings) }] : []),
-    ...(owes ? [{ label: t(lacking > 0 ? "holdings.debts_known" : "holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
-    // the debts the known ones leave out are counted beside them; the link to their amounts is the ask under the tiles
-    ...(owes && lacking > 0 ? [{ label: t("holdings.debts_without_amount"), figure: String(lacking) }] : []),
+    // the total of debts is told only when every balance is known; while some are missing the known sum is a part under the unknown total, and the link to the missing amounts is the ask under the tiles
+    ...(owes && lacking === 0 ? [{ label: t("holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
     // an unknown total is said, so the row never looks debt-free
-    ...(h.debtCents === null ? [{ label: t("holdings.debts_total"), figure: t("bills.after_unknown") }] : []),
+    ...(lacking > 0 || h.debtCents === null
+      ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown"), ...(owes ? { note: `${t("holdings.debts_known")} ${answerMoney(h.debtCents!)}` } : {}) }]
+      : []),
     ...(owes && lacking === 0 && h.netCents !== null && netLabel ? [{ label: netLabel, figure: answerMoney(h.netCents) }] : []),
   ];
   return <Tiles items={items} />;

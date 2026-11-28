@@ -109,16 +109,16 @@ describe("Varat ja velat: the tiles", () => {
     expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
   });
 
-  it("names the debts as the known ones with no net figure while the amount of a debt is missing, counts the debts that lack it and leaves the link to the ask above the tiles", () => {
+  it("tells the debts total as unknown while the amount of a debt is missing, with the known sum as a part, no net figure and the link left to the ask above the tiles", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
-    expect(say(open)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € Velkoja ilman määrää 1");
+    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Tiedossa olevat velat 300 €");
     // the ask above the tiles (DebtFree) is the one link, so the count is plain
     expect(markup(open)).not.toContain("href=");
     // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
-    expect(say(asked)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € Velkoja ilman määrää 2");
-    // no known debt at all: the accounts alone, and the line
-    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 €");
+    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Tiedossa olevat velat 300 €");
+    // no known amount at all: the total is still said as unknown, with no known sum under it
+    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa");
     // a total that cannot be known is said, never left out
     expect(say({ ...held, debtCents: null, netCents: null })).toBe("Tilien saldo 1 200 € Velat yhteensä Ei tiedossa");
   });
