@@ -11,13 +11,14 @@ export type CalBill = CalMonth["rows"][number];
 const UNFOLDED_MONTHS = 2;
 
 /**
- * The months the chart draws and the later months with no bill at all (`wholeBillsCents` 0), which it leaves out and the page says in one
- * line. The running month stays whatever it holds.
+ * The months the chart draws and the run of months with no bill at all (`wholeBillsCents` 0) after the last month that has one, which it
+ * leaves out and the page says in one line. An empty month between two drawn ones stays, so the time axis has no gap. The running
+ * month stays whatever it holds.
  */
 export function monthsWithBills(calendar: Calendar): { drawn: CalMonth[]; empty: string[] } {
-  const running = calendar.months[0]?.month;
-  const empty = calendar.months.filter((m) => m.month !== running && m.wholeBillsCents === 0);
-  return { drawn: calendar.months.filter((m) => !empty.includes(m)), empty: empty.map((m) => m.month) };
+  let end = calendar.months.length;
+  while (end > 1 && calendar.months[end - 1]!.wholeBillsCents === 0) end--;
+  return { drawn: calendar.months.slice(0, end), empty: calendar.months.slice(end).map((m) => m.month) };
 }
 
 /** The key of the group of what has ended. */
@@ -84,10 +85,11 @@ function lateItems(calendar: Calendar, items: readonly Item[]): Item[] {
 
 /**
  * The one month that starts open: the running month while a bill or loan payment of it is still to pay (not paid, as core's
- * `toPay`) or a bill of it did not come, otherwise the next month.
+ * `toPay`) or a bill of it did not come, otherwise the next month the chart draws.
  */
 export function startOpenMonth(calendar: Calendar, items: readonly Item[]): string | null {
-  const [running, next] = calendar.months;
+  const running = calendar.months[0];
+  const next = monthsWithBills(calendar).drawn[1];
   if (!running) return null;
   const unpaid = running.rows.some((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid") || lateItems(calendar, items).length > 0;
   return unpaid || !next ? running.month : next.month;

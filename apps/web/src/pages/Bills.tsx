@@ -169,7 +169,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                     onSelect={(month) => month !== pick.selected && pick.select(month)}
                     label={t("bills.chart_label")}
                   />
-                  {empty.length > 0 && <p className="small muted">{empty.length === 1 ? t("bills.months_empty_one", { month: monthLong(empty[0]!) }) : t("bills.months_empty_many", { from: monthLong(empty[0]!), to: monthLong(empty[empty.length - 1]!) })}</p>}
+                  {empty.length > 0 && <p className="small muted">{empty.length === 1 ? t("bills.months_empty_one", { month: monthLong(empty[0]!) }) : t("bills.months_empty_many", { from: empty[0]!.slice(0, 4) === empty[empty.length - 1]!.slice(0, 4) ? monthLong(empty[0]!).replace(/\s\d{4}$/, "") : monthLong(empty[0]!), to: monthLong(empty[empty.length - 1]!) })}</p>}
                 </section>
                 <div className="span-12">
                   {/* the pick replaces the whole table, so its month is said once, when it changes */}
