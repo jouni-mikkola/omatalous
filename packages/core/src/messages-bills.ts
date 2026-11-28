@@ -40,7 +40,6 @@ export const FI_BILLS = {
   "bills.per_year": "Vuodessa",
   "bills.year_title": "Kiinteät menot",
   "bills.year_month": "Kuussa",
-  "bills.year_sentence": "{sum} kuukaudessa",
   "bills.last": "Viimeksi",
   "bills.remove_typed": "Poista käsin lisätty",
   "bills.merchant_wide": "Koskee kaikkia kauppiaan tilauksia.",

@@ -24,7 +24,6 @@ export function ContractsYear({ fixed }: { fixed: FixedCosts }) {
   return (
     <section className="card span-12" id="sopimukset" aria-labelledby="contracts-year-h">
       <h2 id="contracts-year-h">{t("bills.year_title")}</h2>
-      <p className="small muted">{t("bills.year_sentence", { sum: answerMoney(fixed.monthlyCents) })}</p>
       <Table<Row>
         caption={t("bills.year_title")}
         rows={fixed.rows}
