@@ -89,12 +89,21 @@ describe("an opened row", () => {
     const why = (over: Partial<ListedRow>) => facts(row({ amountCents: -1_000, own: true, ...over }))["Miksi tämä kategoria"];
     expect(why({ categorySource: "user" })).toBe("Valitsit itse");
     expect(why({ categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Oma sääntö: Kahvila");
-    expect(why({ categorySource: "rule" })).toBe("Sovelluksen sääntö");
-    expect(why({ categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: "1234567-8", label: null } })).toBe("Kaupparekisteri: Esimerkki Oy");
-    for (const source of ["mcc", "merchant", "default", "transfer", "match", "payer"] as const) expect(why({ categorySource: source })).toBeTruthy();
-    // a shared row names the source only
-    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Sovelluksen sääntö");
-    expect(why({ own: false, categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: null } })).toBe("Kaupparekisteri");
+    const texts = {
+      rule: "Sääntö",
+      mcc: "Kortin kauppiaskoodi",
+      merchant: "Saman saajan muiden rivien mukaan",
+      industry: "Saajan toimialan mukaan",
+      default: "Mikään sääntö ei osunut",
+      transfer: "Siirto talouden tilien välillä",
+      match: "Rahaa takaisin ostosta, sama kategoria",
+      payer: "Maksajalle annettu rooli",
+    } as const;
+    for (const [source, text] of Object.entries(texts)) expect(why({ categorySource: source as keyof typeof texts })).toBe(text);
+    // a shared row names the source only: the choice and the rules are the owner's
+    expect(why({ own: false, categorySource: "user" })).toBe("Valittu käsin");
+    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Sääntö");
+    expect(why({ own: false, categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: null } })).toBe("Saajan toimialan mukaan");
   });
 });
 

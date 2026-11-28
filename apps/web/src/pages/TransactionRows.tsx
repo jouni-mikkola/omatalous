@@ -163,21 +163,19 @@ function Who({ t, explained, categories, pending }: { t: ListedRow } & Pick<Stat
   );
 }
 
-/** The way a row got its category, by its source. A shared row names only the source: the viewer's rules and register entries are the owner's. */
+/** The way a row got its category, by its source. A shared row names only the source: the rules and choices are the owner's. Industry is the register or a trade word of the name, so it says only the trade. */
 function whyCategory(t: ListedRow): string {
   switch (t.categorySource) {
     case "user":
-      return msg("row.why_user");
+      return msg(t.own ? "row.why_user" : "row.why_user_shared");
     case "rule":
       return t.own && t.ownRule ? msg("row.why_own_rule", { words: t.ownRule.pattern }) : msg("row.why_rule");
     case "mcc":
       return msg("row.why_mcc");
     case "merchant":
       return msg("row.why_merchant");
-    case "industry": {
-      const company = t.own ? t.industry?.companyName || t.industry?.businessId : null;
-      return company ? msg("row.why_industry", { company }) : msg("row.why_industry_plain");
-    }
+    case "industry":
+      return msg("row.why_industry");
     case "default":
       return msg("row.why_default");
     case "transfer":
