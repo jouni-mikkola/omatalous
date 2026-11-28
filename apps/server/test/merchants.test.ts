@@ -393,21 +393,19 @@ describe("GET /api/merchants/siblings", () => {
     const { admin, member, s } = await setupApp();
     const row = (name: string, day: string) => `2026/09/${day};-10,00;${CHECKING};;;${name};;EUR`;
     await seedCsv(s, admin, {
-      content: file(row("ZZQUX MARKET KAMPPI", "01"), row("ZZQUX MARKET ITIS", "02"), row("ZZQUX MARKET OULU", "03"), row("ZZQUX MARKET TURKU", "04"), row("AMAZON ZZQUX A", "05"), row("AMAZON ZZQUX B", "06")),
+      content: file(row("ZZQUX BAKERY ONE", "01"), row("ZZQUX BAKERY TWO", "02"), row("ZZQUX BAKERY THREE", "03"), row("ZZQUX BAKERY FOUR", "04"), row("AMAZON PRIME", "05"), row("AMAZON MKTPLACE ZZ", "06")),
       accountName: "Käyttötili",
     });
     const eero = await member("eero");
-    await seedCsv(s, eero, { content: file(row("ZZQUX MARKET LAHTI", "05")), accountName: "Eeron tili" });
-    const all = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { merchant: string }[]).map((t) => t.merchant);
-    const find = (word: string) => all.find((m) => m.toLowerCase().includes(word))!;
-    const [kamppi, itis, oulu, turku, amazon] = ["market kamppi", "market itis", "market oulu", "market turku", "amazon"].map(find) as [string, string, string, string, string];
-    expect([kamppi, itis, oulu, turku, amazon].every(Boolean)).toBe(true);
+    await seedCsv(s, eero, { content: file(row("ZZQUX BAKERY FIVE", "05")), accountName: "Eeron tili" });
+    const [kamppi, itis, oulu, turku, amazon] = ["Zzqux Bakery One", "Zzqux Bakery Two", "Zzqux Bakery Three", "Zzqux Bakery Four", "Amazon Prime"] as const;
 
     // a namesake with a rule and one with a row set by hand are left alone, and Eero's namesake is not Aino's to offer
     expect((await admin.call("PUT", "/api/merchants/category", { merchant: oulu, category: "restaurants" })).status).toBe(200);
     const turkuRow = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { id: string; merchant: string }[]).find((t) => t.merchant === turku)!;
     await admin.call("PATCH", `/api/transactions/${turkuRow.id}`, { category: "restaurants" });
     expect(await siblings(admin, kamppi)).toEqual([itis]);
+    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=shopping`)).body.totalCents).toBe(1000);
 
     // a namesake already in the category is not offered again
     await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "shopping" });

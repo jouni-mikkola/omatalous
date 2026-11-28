@@ -110,7 +110,8 @@ export function merchantRoutes(s: Services) {
     const merchant = parseMerchantName(c.req.query("merchant"));
     const category = c.req.query("category");
     if (!category || !isKnownCategory(category)) throw UserError.of("rule.unknown_category");
-    return c.json({ items: await siblingMerchants(s, c.get("user").id, merchant, category) });
+    const items = await siblingMerchants(s, c.get("user").id, merchant, category);
+    return c.json({ items, totalCents: items.reduce((n, i) => n + i.outCents, 0) });
   });
 
   /** Back to automatic. The merchant's rule goes and the other rules and the register decide again. */
