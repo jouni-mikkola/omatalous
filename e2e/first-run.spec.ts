@@ -11,7 +11,7 @@ test("the empty page names both ways on to a member, then the data replaces it",
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/transactions");
-    await expect(page.locator(".empty-start")).toContainText("pyytää toista jäsentä jakamaan");
+    await expect(page.locator(".empty-start")).toContainText("Ylläpitäjä asettaa pankkiyhteyden");
 
     await page.close();
     const linking = await context.newPage();
