@@ -101,12 +101,6 @@ export function BillForm({ today, onAdded, onCancel }: { today: string; onAdded:
       <form className="bill-form" onSubmit={submit}>
       <div className="bill-fields">
         <label>
-          <span className="field-label">{t("bills.form.barcode")}</span>
-          <input type="text" inputMode="numeric" autoComplete="off" value={barcode} onChange={(e) => readBarcode(e.target.value)} onBlur={() => { if (!barcodeNote) readBarcode(barcode, true); }} aria-invalid={barcodeNote?.tone === "error" || undefined} aria-describedby="bill-barcode-hint" />
-        </label>
-        <span id="bill-barcode-hint" className="muted">{t("bills.form.barcode_hint")}</span>
-        {barcodeNote && <Notice tone={barcodeNote.tone}>{barcodeNote.text}</Notice>}
-        <label>
           <span className="field-label">{t("bills.form.name")}</span>
           <input type="text" ref={fields.name} aria-invalid={bad.has("name") || undefined} value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} maxLength={80} placeholder={t("bills.form.name_example")} autoFocus />
         </label>
@@ -128,6 +122,11 @@ export function BillForm({ today, onAdded, onCancel }: { today: string; onAdded:
             ))}
           </select>
         </label>
+        <label>
+          <span className="field-label">{t("bills.form.barcode")}</span>
+          <input type="text" inputMode="numeric" autoComplete="off" value={barcode} onChange={(e) => readBarcode(e.target.value)} onBlur={() => { if (!barcodeNote) readBarcode(barcode, true); }} aria-invalid={barcodeNote?.tone === "error" || undefined} />
+        </label>
+        {barcodeNote && <Notice tone={barcodeNote.tone}>{barcodeNote.text}</Notice>}
       </div>
       <div className="form-row">
         <Button onClick={onCancel}>{t("form.cancel")}</Button>

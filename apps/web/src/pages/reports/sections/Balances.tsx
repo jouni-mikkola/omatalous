@@ -22,7 +22,7 @@ import { t } from "../../../text.ts";
 /**
  * The page's answer in one row, each figure the one of `holdings` under the name its group has below: what the accounts
  * hold, what is owed and what is left of the first after the second. The debts say so when they are the known ones only,
- * and then no net is told: the tile beside it counts the debts that lack their amount, and the ask above the tiles (DebtFree) leads to where it is added.
+ * and then no net is told: the tile beside it counts the debts that lack their amount, and the ask under the tiles (DebtFree) leads to where it is added.
  */
 export function BalancesTiles({ ctx }: SectionProps) {
   const h = ctx.data.balances.holdings;
@@ -59,7 +59,7 @@ export function BalancesTiles({ ctx }: SectionProps) {
     // the savings accounts' own figure, when other accounts make the total more than it
     ...(h.typeCents.savings !== null && h.accounts.some((a) => a.type !== "savings") ? [{ label: t("holdings.savings_total"), figure: answerMoney(h.typeCents.savings) }] : []),
     ...(owes ? [{ label: t(lacking > 0 ? "holdings.debts_known" : "holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
-    // the debts the known ones leave out are counted beside them; the link to their amounts is the ask above the tiles
+    // the debts the known ones leave out are counted beside them; the link to their amounts is the ask under the tiles
     ...(owes && lacking > 0 ? [{ label: t("holdings.debts_without_amount"), figure: String(lacking) }] : []),
     // an unknown total is said, so the row never looks debt-free
     ...(h.debtCents === null ? [{ label: t("holdings.debts_total"), figure: t("bills.after_unknown") }] : []),
