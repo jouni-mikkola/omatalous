@@ -194,5 +194,11 @@ describe("balanceScale", () => {
     const short = balanceScale([20_000, -5_000], [100, 0], 4);
     expect(short.domain[0]).toBeLessThan(-5_000);
     expect(short.domain[1]).toBeGreaterThanOrEqual(20_000);
+    const flat = balanceScale([800_000, 800_000], [100, 0], 4);
+    expect(flat.domain[0]).toBeLessThan(800_000);
+    expect(flat.domain[1]).toBeGreaterThan(800_000);
+    expect(new Set(flat.ticks.map((x) => Math.round(x / 100))).size).toBe(flat.ticks.length);
+    const below = balanceScale([-20_000, -50_000], [100, 0], 4);
+    expect(below.domain[1]).toBeGreaterThanOrEqual(0);
   });
 });

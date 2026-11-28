@@ -56,16 +56,20 @@ const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 &
 const NAMED_STEPS_WIDE = 3;
 /** The share of the walk's span the axis keeps under its lowest value, so the lowest ring is not on the axis. */
 const LOW_AIR = 0.1;
+/** The least span the axis is drawn for, in cents, so a flat walk still has ticks that differ and a line inside the frame. */
+const MIN_SPAN = 100_00;
 
 /**
  * The scale of the walk: the axis starts under the lowest value of the walk and not at zero, so a fall between two high
- * balances is as long as it is. A walk that goes below zero has zero inside its axis as any other value does.
+ * balances is as long as it is. A walk that goes below zero has zero inside its axis as any other value does, and so
+ * has a walk that is below zero throughout.
  */
 export function balanceScale(values: readonly number[], range: readonly [number, number], target: number) {
   const finite = values.filter(Number.isFinite);
-  const span = finite.length ? Math.max(...finite) - Math.min(...finite) : 0;
+  const span = finite.length ? Math.max(Math.max(...finite) - Math.min(...finite), MIN_SPAN) : 0;
   const floor = finite.length ? Math.min(...finite) - span * LOW_AIR : 0;
-  return linear([...finite, floor], range, { zero: false, target });
+  const top = finite.length ? Math.min(...finite) + span : 0;
+  return linear([...finite, floor, top], range, { zero: false, target, include: top < 0 ? [0] : [] });
 }
 
 /** The name of a payment or a pay, with its estimate said. */

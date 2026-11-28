@@ -25,8 +25,8 @@
 .home-row-note { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); color: var(--text-2); }
 .home-rows [data-row=left] dt { font-weight: var(--w-strong); color: var(--text); }
 .home-later-cards { margin: var(--sp-8) 0 0; color: var(--text-2); }
-/* the cue under the figure that it opens its parts: plain text, not underlined with the figure */
-.home-fig-cue { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); color: var(--text-2); text-decoration: none; }
+/* the cue under the figure that it opens its parts: inline-block stops the underline of the figure from reaching it */
+.home-fig-cue { display: inline-block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); color: var(--text-2); text-decoration: none; }
 /* the page's question is its first heading (an h2, named by the section): heading size and weight, in the text colour, the figure under it */
 .home-now .home-fig-label { margin-block-end: var(--sp-4); font-size: var(--fs-h2); font-weight: var(--w-strong); color: var(--text); }
 a.home-left:hover .fig-l { text-decoration: underline; }
