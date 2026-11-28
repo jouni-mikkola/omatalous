@@ -1,7 +1,7 @@
 /** Tarkistettavat's sitting and words: at most 25 items, the guess first, a split asked with no guess (owner rule L5). */
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView, withFetch } from "../src/pages/review-items.ts";
+import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView, withFetch } from "../src/pages/review-items.ts";
 
 const payee = (n: number): ReviewItem => ({ kind: "payee_out", id: `payee_out:Kauppa ${n}`, cents: 100_000 - n, merchant: `Kauppa ${n}`, count: 3, lastDate: "2026-09-20", picks: [] });
 const queue = (n: number) => Array.from({ length: n }, (_, i) => payee(i));
@@ -79,6 +79,14 @@ describe("the choices", () => {
     const split: ReviewItem = { kind: "split", id: "split:a:in:g:text:esimerkki", cents: 312_045, accountId: "a", accountName: "Yhteistili", question: "in", key: "g:text:esimerkki", label: "Esimerkki Ville" };
     expect(split).not.toHaveProperty("guess");
     expect([eyebrow(split), nameOf(split), questionOf(split)]).toEqual(["Yhteinen tili Yhteistili", "Esimerkki Ville", "Kenen rahaa tämä oli?"]);
+    expect(personOf(split)).toBe(true);
+  });
+
+  it("leave the person check to the mark for a name that may be a person's", () => {
+    const password: ReviewItem = { kind: "temporary_password", id: "temporary_password:u1", cents: 0, userId: "u1", name: "Eero" };
+    const bill: ReviewItem = { kind: "bill", id: "bill:a", cents: 6420, seriesId: "a", subject: "series:a", comingSubject: "question:bill-due:2026-09-01:a", merchant: "Esimerkki Ville", dueDate: "2026-09-01" };
+    const unresolved: ReviewItem = { kind: "unresolved", id: "unresolved:x", cents: 0, reason: "card_payer_unseen", names: ["Esimerkki Ville"], subjects: [] };
+    expect([password, bill, unresolved].map(personOf)).toEqual([undefined, undefined, undefined]);
   });
 
   it("say a subscription's month and year", () => {
@@ -165,6 +173,7 @@ describe("the debts that lack a balance, a rate or a payment", () => {
   const list = listOf();
   it("are one item a debt, with the loans' eyebrow and name", () => {
     expect([eyebrow(list), nameOf(list)]).toEqual(["Velat", "Lainat ja kortit"]);
+    expect(personOf(list)).toBe(false);
     expect(nameOf(listOf(debt("loan")))).toBe("Esimerkkirahoitus");
   });
   it("ask what the answer gives, by the kind of the debt", () => {

@@ -7,11 +7,14 @@
  * `case`. This list and the helper's are the gates: the table stores any name since migration 0017 dropped the CHECK
  * on ops_requests.action, and a row is only ever written for a name that parseOpsRequest let through.
  */
+import { atOrAbove } from "../db/migrate.ts";
 import { HttpUserError, UserError } from "../platform/errors.ts";
 import { strictObject } from "../platform/validate.ts";
 
 /** The setting that holds when the host helper was last heard of (ISO): written at every real poll, report and state (services/ops.ts), read for the page and for the notice of a silent helper (services/db-health.ts). */
 export const HELPER_SEEN_KEY = "ops_helper_seen";
+/** The setting that holds the helper's last state snapshot as JSON (services/ops.ts writes it; services/db-health.ts reads the offered release from it). */
+export const STATE_KEY = "ops_state";
 
 export const OPS_ACTIONS = ["update", "rollback", "restart", "doctor", "check-update", "logs", "prune", "helper-renew"] as const;
 export type OpsAction = (typeof OPS_ACTIONS)[number];
@@ -358,4 +361,15 @@ export function mergeState(old: OpsState, next: OpsState): OpsState {
     else merged.doctor_version = ran;
   }
   return merged;
+}
+
+/**
+ * The release a release install is offered and does not run yet, or null. Only a release install is judged by its
+ * version, and only when both versions read as X.Y.Z.
+ */
+export function offeredRelease(snapshot: OpsState, running: string): string | null {
+  const latest = snapshot.latest_version;
+  if (snapshot.channel !== "release" || snapshot.update_available !== true) return null;
+  if (latest === undefined || !XYZ.test(latest) || !XYZ.test(running) || atOrAbove(running, latest)) return null;
+  return latest;
 }
