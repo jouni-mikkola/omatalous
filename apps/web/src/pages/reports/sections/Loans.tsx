@@ -143,7 +143,7 @@ const Unknown = ({ children = DASH }: { children?: ReactNode }) => <span classNa
 /** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost is said to be unknown, never shown as 0 %. */
 function rateCell(l: LoanRow) {
   const rateMilli = l.cost?.rateMilli ?? null;
-  if (rateMilli === null) return <Unknown>{t("rpt.ln_rate_unknown")}</Unknown>;
+  if (rateMilli === null) return <Unknown>{t("bills.after_unknown")}</Unknown>;
   const word = dearWord(l.cost?.costClass ?? null);
   return (
     <>
@@ -184,7 +184,7 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     main: true,
     cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <MissingBalance e={e} />),
   },
-  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("rpt.ln_rate_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
+  ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("bills.after_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
 ];
 
