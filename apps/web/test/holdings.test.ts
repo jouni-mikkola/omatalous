@@ -104,7 +104,7 @@ describe("Holdings", () => {
     it("lists the accounts in core's order with no total row of their own", () => {
       const markup = html(answer({ accounts: [account("a", "Käyttötili", 120_050), account("b", "Säästötili", -2_000)], accountsCents: 118_050 }));
       expect(text(markup)).toContain("Käyttötili 1 200,50 € Säästötili −20,00 €");
-      expect(text(markup).startsWith(" Varat ja velat Tilit Käyttötili")).toBe(true);
+      expect(text(markup).startsWith(" Varat ja velat Tilit Saldo päivältä 12.10. Käyttötili")).toBe(true);
       expect(text(markup)).not.toContain("Tilien saldo");
       expect(markup).not.toContain("st-total");
     });
@@ -358,7 +358,9 @@ describe("Holdings", () => {
       expect(markup).toContain(">Esimerkkikortti Gold</a>");
       expect(markup).not.toContain("(credit)");
       expect(text(markup)).toContain("Esimerkkikortti Gold osuutesi 50 % 0 % Käytetty luotto");
-      expect(text(markup)).not.toContain("Saldo päivältä");
+      // one card: its day stands once beside the heading, not on the row
+      expect(text(markup)).toContain("Luottokortit Saldo päivältä 9.10.");
+      expect(text(markup).match(/Saldo päivältä/g)).toHaveLength(1);
     });
 
     it("tells two cards that share a name apart by the last four digits in their rows", () => {
@@ -373,8 +375,8 @@ describe("Holdings", () => {
 
     it("has the total core gives at the right of the group's heading, with two cards or more, and none for one", () => {
       const two = withCards([card({ usedCents: 120_000, freeCents: 180_000 }), card({ id: "k2", usedCents: 30_000, freeCents: 270_000 })], 150_000);
-      expect(text(two)).toContain("Luottokortit Luottokortit yhteensä 1 500,00 € Esimerkkikortti 40 %");
-      expect(two).toContain('<header class="holding-cards-head"><h3 class="st-cap">Luottokortit</h3><dl class="holding-inline"><dt>Luottokortit yhteensä</dt><dd>');
+      expect(text(two)).toContain("Luottokortit Saldo päivältä 12.10. Luottokortit yhteensä 1 500,00 € Esimerkkikortti 40 %");
+      expect(two).toContain('<header class="holding-cards-head"><h3 class="st-cap">Luottokortit</h3><span class="holding-date">Saldo päivältä 12.10.</span><dl class="holding-inline"><dt>Luottokortit yhteensä</dt><dd>');
       // the cards end on their own rows: no total row after them
       expect(two).not.toContain("st-total");
       expect(text(withCards([card()], 0))).not.toContain("yhteensä");
@@ -420,19 +422,12 @@ describe("Holdings", () => {
       expect(markup).not.toContain("<h4");
     });
 
-    it("names no day of a balance, in the heading or on a row", () => {
-      const markup = html(answer({ accounts: [account("a", "Käyttötili", 100_000), account("b", "Säästötili", 200_000), { ...account("c", "Vanha tili", 50_000), balanceAt: "2026-10-09" }], accountsCents: 350_000, cards: [card({ balanceAt: "2026-10-09" })] }));
-      expect(markup).not.toContain("holding-date");
-      expect(text(markup)).not.toContain("Saldo päivältä");
-    });
-
-    it("names no account's bank", () => {
+    it("names an account's bank only when the accounts are at more than one", () => {
       const at = (bank: string | null, id: string, name: string) => ({ ...account(id, name, 100_000), bank });
       const one = html(answer({ accounts: [at("Esimerkkipankki", "a", "Käyttötili"), at("Esimerkkipankki", "b", "Säästötili")], accountsCents: 200_000 }));
       expect(one).not.toContain("Esimerkkipankki");
       const two = html(answer({ accounts: [at("Esimerkkipankki", "a", "Käyttötili"), at("Toinen pankki", "b", "Säästötili"), at(null, "c", "Kolmas tili")], accountsCents: 300_000 }));
-      expect(text(two)).toContain("Käyttötili 1 000,00 € Säästötili 1 000,00 € Kolmas tili 1 000,00 €");
-      expect(text(two)).not.toContain("Toinen pankki");
+      expect(text(two)).toContain("Käyttötili 1 000,00 € Esimerkkipankki Säästötili 1 000,00 € Toinen pankki Kolmas tili 1 000,00 €");
     });
 
     it("takes the heading it is given", () => {

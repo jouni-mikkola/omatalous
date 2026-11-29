@@ -301,7 +301,7 @@ function Loans({ ctx }: SectionProps) {
   const monthly =
     m.cents !== null
       ? m.unknown > 0
-        ? t("rpt.ln_payments_unknown", { amount: money(m.cents, false), count: m.unknown })
+        ? t("rpt.ln_payments_atleast", { amount: money(m.cents, false) })
         : money(m.cents, false)
       : m.unknown > 0
         ? DASH
