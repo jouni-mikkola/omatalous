@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { bufferCash } from "../src/analysis/buffer-cash.ts";
 import { createContext } from "../src/analysis/context.ts";
+import { dayNumber } from "../src/dates.ts";
 import { householdDebts } from "../src/household-debts.ts";
 import { creditAccountLoan, loanBalanceOn, loanInterestNext12Months, loanLastDueDate, loanPayoffDate } from "../src/loans.ts";
 import { buildReports } from "../src/reports/index.ts";
@@ -300,6 +301,16 @@ describe("the Lainat report and Saldot with a link", () => {
     expect(all.debt.savedCents).toBe(0);
     expect(all.accountsLessDebt.at(-1)).toBe(all.total.at(-1));
     expect(all.accountsLessDebt.slice(0, -1)).toEqual(plain.accountsLessDebt.slice(0, -1));
+  });
+
+  it("the net worth line is the daily total less the typed loan from its balance date, and a day before it is skipped, never 0", () => {
+    const late = loan({ id: "late", name: "Laina", kind: "consumer", balanceCents: 100_000, balanceDate: "2026-10-05" });
+    const { daily, netWorth } = run([late], [checking]).balances;
+    expect(netWorth.from).toBe(daily.from);
+    expect(netWorth.cents).toHaveLength(daily.cents.length);
+    const first = (dayNumber("2026-10-05") - dayNumber(daily.from));
+    expect(netWorth.cents.slice(0, first).every((c) => c === null)).toBe(true);
+    expect(netWorth.cents.slice(first)).toEqual(daily.cents.slice(first).map((c) => c! - 100_000));
   });
 
   it("at a month end before the linked account's first known day the typed loan counts as with no link: the debt is in every month once", () => {

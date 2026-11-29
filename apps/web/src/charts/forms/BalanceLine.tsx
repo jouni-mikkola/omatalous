@@ -31,9 +31,9 @@ const MONTH_DAYS = 30.4;
  * and a click keeps that month's row in the table under the chart. A long range is drawn decimated (four points a pixel
  * column keep every dip). Fewer than two known days draw nothing. Given `onSpan`, dragging across days or Shift with the
  * arrow keys and Enter picks a span of days and sends its first and last day on (ADR 0023); `onRelease` is Escape, and
- * `taken` says the days on show are a span already.
+ * `taken` says the days on show are a span already. `names` renames the line when `r.daily` holds another series of days.
  */
-export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport; onSpan?: (from: string, to: string) => void; onRelease?: () => void; taken?: boolean }) {
+export function BalanceLine({ r, onSpan, onRelease, taken, names }: { r: BalanceReport; onSpan?: (from: string, to: string) => void; onRelease?: () => void; taken?: boolean; names?: { aria: string; readout: string; row: string } }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
   const [picked, setAt] = useReadout();
   const width = measured || UNMEASURED;
@@ -70,7 +70,7 @@ export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport;
   const low = r.lowest ? dayNumber(r.lowest.day) - from : -1;
   const lowAt = low >= 0 && low < days.length && days[low] != null ? low : -1;
   const title = (i: number) => dayMonth(iso(i));
-  const rows = (i: number) => [{ name: t("rpt.bl_balance"), value: days[i] == null ? "–" : money(days[i]!, false) }];
+  const rows = (i: number) => [{ name: names?.row ?? t("rpt.bl_balance"), value: days[i] == null ? "–" : money(days[i]!, false) }];
   const xs = days.map((_, i) => x(i));
   const before = days.slice(Math.max(0, last - 14), last).find((v) => v != null);
   const arrivedFromAbove = before != null && days[last] != null && before > days[last]!;
@@ -78,7 +78,7 @@ export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport;
     <div className="chart" ref={ref}>
       <svg width={f.width} height={f.height}>
         <g transform={`translate(${f.margin.left},${f.margin.top})`}>
-          <g role="img" aria-label={t("rpt.bl_aria")}>
+          <g role="img" aria-label={names?.aria ?? t("rpt.bl_aria")}>
             <ValueAxis ticks={[...y.ticks]} y={y} width={f.innerW} height={f.innerH} label={moneyAxis} />
             {starts.map((s, k) => (
               <g key={s.month}>
@@ -110,7 +110,7 @@ export function BalanceLine({ r, onSpan, onRelease, taken }: { r: BalanceReport;
             )}
             {at !== null && days[at] != null && <circle className="qc-dot" cx={x(at)} cy={y(days[at]!)} r={4} pointerEvents="none" />}
           </g>
-          <ReadoutLayer xs={xs} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} keys={days.map((_, i) => iso(i).slice(0, 7))} label={t("rpt.bl_readout")} span={onSpan && { onSpan: (lo, hi) => onSpan(iso(lo), iso(hi)), onRelease, taken, keys: t("rpt.bl_span_keys") }} />
+          <ReadoutLayer xs={xs} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} keys={days.map((_, i) => iso(i).slice(0, 7))} label={names?.readout ?? t("rpt.bl_readout")} span={onSpan && { onSpan: (lo, hi) => onSpan(iso(lo), iso(hi)), onRelease, taken, keys: t("rpt.bl_span_keys") }} />
         </g>
       </svg>
       {at !== null && <Tip x={x(at)} left={f.margin.left} width={f.width} title={title(at)} rows={rows(at)} />}

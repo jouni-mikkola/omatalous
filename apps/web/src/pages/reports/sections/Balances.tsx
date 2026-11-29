@@ -1,5 +1,5 @@
 // Decision: is the buffer growing and the debt shrinking
-import type { LoansReport } from "@banking/core";
+import { dayNumber, fromDayNumber, type LoansReport } from "@banking/core";
 import { useRef } from "react";
 import { useAddLoan } from "../../../components/loans/AddLoan.tsx";
 import { BalanceLine } from "../../../charts/forms/BalanceLine.tsx";
@@ -165,6 +165,22 @@ function Balances({ ctx }: SectionProps) {
       cell: (i) => (r.monthChange[i] === null || r.monthChange[i] === undefined ? "–" : signedMoney(r.monthChange[i]!)),
     },
   ];
+  // the net line is told with the net figure: no debt, or a debt with no balance, has none
+  const netDays = r.netWorth.cents.filter((v) => v !== null).length;
+  const netFirst = r.netWorth.cents.findIndex((v) => v !== null);
+  const netChart = r.holdings.debtCents !== null && r.holdings.debtCents > 0 && lackingDebts(r.holdings) === 0 && netDays >= 2;
+  const netTable = (
+    <Table
+      caption={t("rpt.nw_by_month")}
+      rows={monthRows}
+      rowKey={(i) => r.months[i]!}
+      search={false}
+      columns={[
+        { key: "month", label: t("rpt.month"), kind: "text", rowHead: true, cell: (i) => monthLong(r.months[i]!) },
+        { key: "net", label: figureName("netWorth"), kind: "money", main: true, cell: (i) => (r.accountsLessDebt[i] === null ? "–" : money(r.accountsLessDebt[i]!, false)) },
+      ]}
+    />
+  );
   const tableView = (
     <Table caption={t("rpt.bal_by_month")} rows={monthRows} rowKey={(i) => r.months[i]!} search={false} columns={tableColumns} />
   );
@@ -214,6 +230,11 @@ function Balances({ ctx }: SectionProps) {
           >
             <BalanceLine r={r} onSpan={pickSpan} onRelease={leaveSpan} taken={ctx.spanned} />
           </QuestionChart>
+          {netChart && (
+            <QuestionChart id="saldot-netto" question={t("rpt.nw_q")} answer={t("rpt.nw_from", { date: date(fromDayNumber(dayNumber(r.netWorth.from) + netFirst)) })} table={netTable}>
+              <BalanceLine r={{ ...r, daily: r.netWorth, lowest: null }} names={{ aria: t("rpt.nw_aria"), readout: t("rpt.nw_readout"), row: figureName("netWorth") }} />
+            </QuestionChart>
+          )}
           {/* the page is named Varat ja velat and its net figure is the row above the page; Lainat (shown with a saved or an unsaved loan) lists the loans */}
           <Holdings holdings={r.holdings} meta={ctx.meta} title={null} net={false} loansListed={listsLoans(ctx.data.loans)} />
           {ctx.data.loans.ended.length > 0 && <hr className="qc-rule" />}

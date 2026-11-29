@@ -32,7 +32,7 @@ const report = (rows: LoanRow[], over: Partial<LoansReport> = {}) => ({
 });
 const balanceData = {
   months: ["2026-09", "2026-10"], total: [100_000, 120_000], monthChange: [null, 20_000], missing: [], accountsLessDebt: [null, -11_880_000], lowest: null, peak: null,
-  daily: { from: "2026-09-30", cents: [100_000, 120_000] }, change: { from: "2026-09-30", to: "2026-10-01", cents: 20_000 }, holdings: { accounts: [], cards: [], loans: [], debtCents: 0, unsavedLoans: null, netCents: null },
+  daily: { from: "2026-09-30", cents: [100_000, 120_000] }, netWorth: { from: "2026-09-30", cents: [100_000, 120_000] }, change: { from: "2026-09-30", to: "2026-10-01", cents: 20_000 }, holdings: { accounts: [], cards: [], loans: [], debtCents: 0, unsavedLoans: null, netCents: null },
   accounts: [{ accountId: "a", name: "Käyttötili", asOf: day, values: [100_000, 120_000], changeCents: 20_000 }], debt: { day, cents: 12_000_000, savedCents: 12_000_000 },
 };
 const context = (data: unknown, scope = "own", balances: unknown = balanceData, running = "2026-10"): ReportContext =>
