@@ -1,12 +1,12 @@
-import { isUsablePattern } from "@banking/core";
-import { useState } from "react";
+import { isUsablePattern, patternProblem } from "@banking/core";
+import { useEffect, useState } from "react";
 import { api } from "../api.ts";
 import { CategorySelect } from "../components/CategorySelect.tsx";
 import { PayerAnswers } from "../components/PayerAnswers.tsx";
 import { Table } from "../components/table/Table.tsx";
 import { useApi } from "../hooks.ts";
 import { RULES_ANCHOR } from "../routes.ts";
-import { labelTable, t } from "../text.ts";
+import { labelTable, t, tn } from "../text.ts";
 import type { CategoryRule, Meta } from "../types.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
@@ -31,6 +31,22 @@ export function Rules({ meta }: { meta: Meta }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [doing, setDoing] = useState("");
+  const [preview, setPreview] = useState<{ count: number; examples: string[] } | null>(null);
+  const problem = pattern.trim() ? patternProblem(pattern) : null;
+  // what the rule would take, a moment after the last key; the server runs the rule the pipeline would run
+  useEffect(() => {
+    setPreview(null);
+    if (!pattern.trim() || problem) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      const query = new URLSearchParams({ field, pattern: pattern.trim(), category });
+      api<{ count: number; examples: string[] }>(`/api/rules/preview?${query}`).then((p) => current && setPreview(p), () => {});
+    }, 300);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [field, pattern, category, problem]);
   const label = (id: string) => meta.categories.find((c) => c.id === id)?.label ?? id;
 
   // one request at a time: a double click must not create the rule twice
@@ -86,6 +102,15 @@ export function Rules({ meta }: { meta: Meta }) {
             {t("rule.add")}
           </Button>
         </form>
+        {/* a full-width line under the fields: it must not make the form jump on a phone, so it has its own row */}
+        {problem && <p className="small muted rule-preview">{problem}</p>}
+        {preview && (
+          <p className="small muted rule-preview" aria-live="polite">
+            {preview.count > 0
+              ? tn(preview.count, "rule.preview_one", "rule.preview_many", { examples: preview.examples.join(", ") })
+              : t("rule.preview_none")}
+          </p>
+        )}
         {(error ?? loadError) && <Notice tone="error">{error ?? loadError}</Notice>}
         {data && data.rules.length > 0 && (
         <Table

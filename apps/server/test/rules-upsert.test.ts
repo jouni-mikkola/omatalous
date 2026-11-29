@@ -64,6 +64,18 @@ describe("POST /api/rules is an upsert on field and pattern", () => {
     expect((await admin.call("GET", "/api/rules")).body.rules).toHaveLength(0);
   });
 
+  it("previews the rows a rule would take with the compiled rule, only the user's own, and saves nothing", async () => {
+    const { admin, member, s } = await setupApp();
+    const ville = await member("ville");
+    await seedCsv(s, admin, { content, accountName: "Käyttötili" });
+    const preview = (c: typeof admin, pattern: string, field = "merchant") => c.call("GET", `/api/rules/preview?${new URLSearchParams({ field, pattern, category: "groceries" })}`);
+    expect((await preview(admin, "bensa")).body).toEqual({ count: 1, examples: ["Esimerkki Bensa"] });
+    expect((await preview(admin, "bensa", "merchant_exact")).body.count).toBe(0);
+    expect((await preview(ville, "bensa")).body).toEqual({ count: 0, examples: [] });
+    expect((await preview(admin, "/bensa/")).body.messageCode).toBe("rule.no_slashes");
+    expect((await admin.call("GET", "/api/rules")).body.rules).toHaveLength(0);
+  });
+
   it("another user's rule with the same pattern is theirs alone", async () => {
     const { admin, member } = await setupApp();
     const ville = await member("ville");

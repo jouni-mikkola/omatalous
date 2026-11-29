@@ -1247,7 +1247,30 @@
    "months": 6,
    "bufferMonths": 3.520980500476028,
    "bufferGap": null
-  }
+  },
+  "coming": [
+   {
+    "month": "2026-11",
+    "incomeCents": 395000,
+    "billsCents": 144048,
+    "afterCents": 235952,
+    "estimateCents": 7158
+   },
+   {
+    "month": "2026-12",
+    "incomeCents": 395000,
+    "billsCents": 144633,
+    "afterCents": 235367,
+    "estimateCents": 7743
+   },
+   {
+    "month": "2027-01",
+    "incomeCents": 395000,
+    "billsCents": 158655,
+    "afterCents": 221345,
+    "estimateCents": 7535
+   }
+  ]
  },
  "holdings": {
   "accounts": [
