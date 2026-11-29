@@ -6,7 +6,7 @@
 .home-short .fig { color: var(--bad); }
 
 /* the sections as boxes */
-.front > .card { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
+.front > .card, .front-rail > .card { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
 /* the month's name stands on the page over its four tile cards */
 .home-tiles > h2 { margin: 0 0 var(--sp-12); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); letter-spacing: 0; color: var(--text); }
 .home-tiles .strip { column-gap: var(--gap); }
@@ -17,9 +17,13 @@
   .home-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
-  .front > .card { padding: var(--sp-12); }
-  /* the chart keeps the width it had without a box: its month links scale with it and must stay a target */
+  .front > .card, .front-rail > .card { padding: var(--sp-12); }
+  /* the chart keeps the width it had without a box: its month links scale with it and must stay a target; the legend above it stays inside the padding */
   .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-12) - 1px); }
+  .home-months .readout-line { padding-inline: calc(var(--sp-12) + 1px); }
+  /* a latest row: date and sum on the first line, then the payee and the category, each without its label */
+  .home-latest .rt-wrap[data-block] .rt td[data-label] { justify-content: flex-start; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
+  .home-latest .rt-wrap[data-block] .rt td[data-label]::before { content: none; }
   .home-date { display: inline-flex; gap: var(--sp-4); align-items: baseline; }
 }
 
@@ -28,7 +32,6 @@
 .home-date b { font-size: var(--fs-body); font-weight: var(--w-strong); }
 .home-date span { font-size: var(--fs-small); color: var(--text-2); }
 .home-pay-sum { color: var(--good); }
-.home-pay > :first-child { box-shadow: inset var(--sp-4) 0 0 var(--good); }
 
 /* the dots and marks of the category and payee cells */
 .home-dot { display: inline-block; inline-size: 0.625rem; block-size: 0.625rem; margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
