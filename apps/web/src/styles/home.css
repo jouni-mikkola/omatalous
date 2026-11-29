@@ -8,7 +8,7 @@
 /* the sections as boxes */
 .front > :is(.card, .front-rail) { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
 /* the month's name stands on the page over its four tile cards */
-.front > .card.home-tiles { padding: 0; background: none; border: 0; border-radius: 0; }
+.home-tiles > h2 { margin: 0 0 var(--sp-12); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); letter-spacing: 0; color: var(--text); }
 .home-tiles .strip { column-gap: var(--gap); }
 .home-tiles .strip > .strip-item { padding: var(--sp-16); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
 .home-tiles .strip-label, .home-tiles .strip-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
@@ -17,6 +17,8 @@
   .home-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
+  .front > :is(.card, .front-rail) { padding: var(--sp-12); }
+  .home-date { display: inline-flex; gap: var(--sp-4); align-items: baseline; }
 }
 
 /* Tulossa: the day as a small block, the pay marked as income */

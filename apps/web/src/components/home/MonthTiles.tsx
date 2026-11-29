@@ -1,9 +1,9 @@
 // Decision: where the month stands so far: what is on the accounts, what came in, what went out and what that leaves
+import { useId } from "react";
 import { answerMoney, monthLong, signedMoney } from "../../format.ts";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
-import { Card } from "../ui/Card.tsx";
 import { Tiles, type TileItem } from "../Tiles.tsx";
 
 /** The income rows of the running month to today, in Tapahtumat. */
@@ -17,6 +17,7 @@ const known = (cents: number | null): Pick<TileItem, "figure" | "unknown"> => (c
  * last month's by the same day (`pace.previous`). The income leads to its rows; the spending report is linked by the categories card. Nothing is added up here.
  */
 export function MonthTiles({ data, today }: { data: DashboardData; today: string }) {
+  const titleId = useId();
   const { front } = data;
   if (!front) return null;
   const { month } = front;
@@ -31,8 +32,9 @@ export function MonthTiles({ data, today }: { data: DashboardData; today: string
     { label: t("home.tile_difference"), ...(difference === null ? known(null) : { figure: signedMoney(difference), tone: difference < 0 ? ("bad" as const) : ("good" as const) }) },
   ];
   return (
-    <Card className="home-tiles" title={monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "").replace(/^./u, (c) => c.toLocaleUpperCase())}>
+    <section className="home-tiles" aria-labelledby={titleId}>
+      <h2 id={titleId}>{monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "").replace(/^./u, (c) => c.toLocaleUpperCase())}</h2>
       <Tiles items={items} />
-    </Card>
+    </section>
   );
 }
