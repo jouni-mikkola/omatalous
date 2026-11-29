@@ -51,7 +51,7 @@ function monthRows(m: Month, running: boolean): { name: string; value: string }[
 
 /**
  * Income and spending of the months it is given (Yhteenveto's last twelve, Raportit's period) as a pair of bars a month (`overview.months`), on one value axis, with
- * the usual month's spending as a dashed line across them (`overview.usualSpendCents`). The running month and a month
+ * the usual month's spending as a dashed line across them (`overview.usualSpendCents`, unless `showUsual` is false, as on Yhteenveto). The running month and a month
  * the accounts do not cover from its 1st are hatched with a dashed edge and the key says so, as their sums are not a
  * month's. A month has one look for both its bars: it is solid only when the spending report counts it complete and, given
  * `incomePartial` (the months the income report counts incomplete), the income report does not either. A sum far above the others (more than twice the third quartile) does not set the axis: its bar is cut 6 px
@@ -59,13 +59,14 @@ function monthRows(m: Month, running: boolean): { name: string; value: string }[
  * out its sums. Every value is a field of the answer: nothing is added up here. Inside a `ChartWithTable` dragging across months, or Shift with the arrow keys on a month, picks
  * a span: the table under the chart keeps those months (ADR 0023) and Escape lets go. A click on one month still opens its rows.
  */
-export function MonthBars({ overview, today, incomePartial, trend }: { overview: Pick<Overview, "months" | "usualSpendCents">; today: string; incomePartial?: ReadonlySet<string>; trend?: { recentMonths: readonly string[]; recentAverageCents: number } | null }) {
+export function MonthBars({ overview, today, incomePartial, trend, showUsual = true }: { overview: Pick<Overview, "months" | "usualSpendCents">; today: string; showUsual?: boolean; incomePartial?: ReadonlySet<string>; trend?: { recentMonths: readonly string[]; recentAverageCents: number } | null }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
   const scope = useSelect();
   const hatch = `mbh-${useId().replace(/\W/g, "")}`;
   const width = measured || UNMEASURED;
-  const { months, usualSpendCents: usual } = overview;
+  const { months } = overview;
+  const usual = showUsual ? overview.usualSpendCents : null;
   const pickedRange = scope?.range ?? null;
   const dragSpan = useSpan({
     n: months.length,

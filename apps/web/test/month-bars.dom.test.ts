@@ -41,6 +41,15 @@ describe("the twelve-month bars: a bar far above the others", () => {
     expect(num(cut, "y")).toBe(-6);
   });
 
+  it("draws the usual month line only unless showUsual is false", () => {
+    const overview = overviewOf(6, 2);
+    expect(show(overview).container.querySelector("line.mb-usual")).not.toBeNull();
+    cleanup();
+    const hidden = render(createElement(MonthBars, { overview, today: TODAY, showUsual: false })).container;
+    expect(hidden.querySelector("line.mb-usual")).toBeNull();
+    expect(hidden.querySelector("text.usual-label")).toBeNull();
+  });
+
   it("keeps its true sum in the name of its link", () => {
     const { container } = show(overviewOf(6, 2));
     const label = container.querySelectorAll("svg a")[2]!.getAttribute("aria-label");
