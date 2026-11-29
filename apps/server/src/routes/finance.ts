@@ -64,7 +64,7 @@ export function financeRoutes(s: Services) {
     const accounts = await repo.listAccounts();
     const [connections, runs, sharedAccounts, members, creds, shared, inactive, banks] = await Promise.all([
       repo.listConnections(),
-      repo.listSyncRuns(1),
+      repo.listSyncRuns(3),
       // the household view's own list: a joint account linked by both partners is shown once
       sharedInView(s, user.id, accounts),
       s.users.list(),
@@ -110,7 +110,7 @@ export function financeRoutes(s: Services) {
       renewal: await renewalOf(s, user.id, views, new Set(banks.map((b) => b.id))),
       lastSync: runs[0] ?? null,
       // the two newest finished runs, for the notice of a fetch that keeps failing (core `connectionHealth`)
-      lastRuns: await lastRunsOf(s, user.id),
+      lastRuns: lastRunsOf(runs),
       // the lines the add-on modules put at the top of the page, each with the page it links to
       attention: await extensionAttention(s, user),
       // how old the bank figures are, by the oldest connected account (core bank-freshness.ts); null with no fetched account

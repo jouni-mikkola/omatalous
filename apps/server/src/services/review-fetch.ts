@@ -4,6 +4,7 @@
  * the page and the header agree. It goes when the account is up to date. No money rides on it.
  */
 import { connectionHealth, type HealthRun, needsPerson } from "@banking/core";
+import type { SyncRun } from "../db/rows.ts";
 import type { Services } from "./context.ts";
 import { viewerFreshness } from "./freshness.ts";
 import type { OwnView } from "./review-own.ts";
@@ -24,10 +25,7 @@ export interface FetchItem {
 }
 
 /** The viewer's two newest finished fetch runs, newest first (`meta.lastRuns`). A run still going says nothing yet. */
-export async function lastRunsOf(s: Services, userId: string): Promise<HealthRun[]> {
-  const runs = await s.finance(userId).listSyncRuns(3);
-  return runs.flatMap((r) => (r.status === "running" ? [] : [{ status: r.status, finishedAt: r.finishedAt }])).slice(0, 2);
-}
+export const lastRunsOf = (runs: readonly SyncRun[]): HealthRun[] => runs.flatMap((r) => (r.status === "running" ? [] : [{ status: r.status, finishedAt: r.finishedAt }])).slice(0, 2);
 
 export interface SyncFailingItem {
   kind: "sync_failing";
@@ -41,7 +39,7 @@ export interface SyncFailingItem {
 
 /** The question of a fetch that failed twice in a row (core `connectionHealth`). It goes when a run does not fail. */
 export const syncFailingItems = async (s: Services, userId: string): Promise<SyncFailingItem[]> =>
-  connectionHealth(await lastRunsOf(s, userId)).map((h) => ({ kind: "sync_failing", id: h.id, cents: 0, at: h.lastAt }));
+  connectionHealth(lastRunsOf(await s.finance(userId).listSyncRuns(3))).map((h) => ({ kind: "sync_failing", id: h.id, cents: 0, at: h.lastAt }));
 
 export const fetchItems = async (s: Services, userId: string, own: OwnView): Promise<FetchItem[]> => {
   const freshness = await viewerFreshness(s, userId, own.reads);
