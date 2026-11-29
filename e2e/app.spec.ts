@@ -331,11 +331,9 @@ test("the merchants of the month on Tapahtumat, and a merchant there has a summa
   await expect(page.getByRole("region", { name: /^Yhteenveto:/ })).toHaveCount(0);
   const sums = page.getByRole("region", { name: "Rajattujen tapahtumien summat" });
   await expect(sums.locator("dt", { hasText: /^Menot$/ })).toHaveCount(1);
-  // the other sums are in the figure's panel; the demo data moves money to savings, so Käteen jäi is shown and takes Erotus's place
-  await sums.locator(".fig-open").click();
-  for (const term of ["Tulot", "Käteen jäi"]) await expect(page.locator(".fig-pop dt", { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
-  await expect(page.locator(".fig-pop dt", { hasText: /^Erotus$/ })).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  // the other sums stand beside it; the demo data moves money to savings, so Käteen jäi is shown and takes Erotus's place
+  for (const term of ["Tulot", "Käteen jäi"]) await expect(sums.locator("dt", { hasText: new RegExp(`^${term}$`) })).toHaveCount(1);
+  await expect(sums.locator("dt", { hasText: /^Erotus$/ })).toHaveCount(0);
   await expect(page.getByText(/omia siirtoja ei lasketa/)).toHaveCount(0);
   expect(seen.problems).toEqual([]);
   await context.close();
