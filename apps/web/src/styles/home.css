@@ -53,6 +53,35 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 }
 .home-detail { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
+/* the direction and the month: figures side by side, a phone has them as rows */
+.home-direction, .home-summary { display: grid; gap: var(--sp-16); }
+.home-period { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-16); }
+.home-period h2 { margin: 0; }
+.home-range { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
+.home-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.home-figs > li { display: grid; align-content: start; justify-items: start; gap: var(--sp-4); min-inline-size: 0; padding-inline: var(--sp-16); border-inline-start: var(--hairline) solid var(--grid); }
+.home-figs > li:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.home-figs .fig-l { font-weight: var(--w-strong); }
+.home-fig-notes { display: grid; justify-items: start; gap: var(--sp-4); }
+@media (max-width: 40rem) {
+  .home-figs { grid-template-columns: minmax(0, 1fr); }
+  .home-figs > li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: var(--sp-12) 0; border-inline-start: 0; border-block-end: var(--hairline) solid var(--grid); }
+  .home-figs > li > .fig { grid-column: 2; grid-row: 1; justify-self: end; }
+  .home-figs > li > .home-fig-notes { grid-column: 1 / -1; }
+}
+
+/* the accounts, cards and loans: a rail beside the payday card on a wide screen, under it on a phone */
+.front-rail { display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
+@media (min-width: 1040px) {
+  .front-rail .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
+  .front-rail .holding-groups.holding-groups > * { padding-inline: 0; border-inline-start: 0; border-top: 1px solid var(--border); }
+  .front-rail .holding-groups.holding-groups > :first-child { border-top: 0; }
+  /* the payday card, the direction and the month stand on the left, the rail beside all three */
+  .front { grid-auto-flow: row dense; grid-template-rows: auto auto 1fr; }
+  .front > .home-now, .front > .home-direction, .front > .home-summary { grid-column: 1 / 8; }
+  .front > .front-rail { grid-column: 8 / -1; grid-row: span 3; }
+}
+
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }
 .first-fetch-list { margin: var(--sp-8) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); font-size: var(--fs-body); color: var(--text); }

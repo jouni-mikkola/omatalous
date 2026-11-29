@@ -41,6 +41,7 @@ describe("the overview's totals of the complete months", () => {
     expect(completeTotals!.spendCents).toBe(whole.reduce((sum, m) => sum + m.spendCents!, 0));
     // one definition: the average a month over the very months the total adds up
     expect(completeTotals!.averageIncomeCents).toBe(Math.round(completeTotals!.incomeCents / whole.length));
+    expect(completeTotals!.averageSpendCents).toBe(Math.round(completeTotals!.spendCents / whole.length));
     expect(completeTotals!.netCents).toBe(completeTotals!.incomeCents - completeTotals!.spendCents);
     expect(completeTotals!.averageNetCents).toBe(Math.round(completeTotals!.netCents / whole.length));
   });
