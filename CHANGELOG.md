@@ -3,6 +3,12 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.16
+
+Look
+
+- Yhteenveto: the accounts block is a card, and the latest rows, upcoming pay and month chart read cleanly on a phone.
+
 ## 1.8.15
 
 Look
