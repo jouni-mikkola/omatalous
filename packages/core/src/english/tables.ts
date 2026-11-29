@@ -58,7 +58,6 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.category": "Category: {category}",
   "row.category_now": "Category: {name}, now {category}",
   "row.category_of": "Category: {name}",
-  "row.remember": "Same category for the payee's other transactions",
   "row.all_of": "All: {name}",
   "row.itemise": "Itemise purchases",
   "row.whose": "Share belongs to",

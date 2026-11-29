@@ -212,7 +212,6 @@ test("390 px: a category changed in an opened row saves, shows its answer on the
   await row.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
   await openCategoryPicker(page, merchant, before);
   const picker = page.getByRole("dialog", { name: `Kategoria: ${merchant}` });
-  await expect(picker).toContainText("Muutos koskee myös kauppiaan muita ja tulevia tapahtumia.");
   await picker.getByRole("option", { name: target }).click();
 
   // the answer is on the screen although the card's top is far above, and it can be closed
@@ -251,13 +250,13 @@ test("1366 px: the page is the table with the Aikaväli and Suodata buttons and 
   await expect(page.locator(".tx-page select")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Aikaväli/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Suodata", exact: true })).toBeVisible();
-  // the toolbar holds the search and the chips of the rows, the download is a link under the list; the category, the rule checkbox and the other actions are in the menu of an opened row
+  // the toolbar holds the search and the chips of the rows, the download is a link under the list; the category and the other actions are in the menu of an opened row
   await expect(page.locator(".rt-csv").getByRole("button", { name: "Lataa CSV" })).toBeVisible();
   const first = page.locator(DATA_ROW).filter({ has: page.locator(".tx-category") }).first();
   const merchant = (await first.locator(".tx-name").innerText()).trim();
   await first.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
   await page.getByRole("button", { name: `Muuta: ${merchant}` }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Sama kategoria kauppiaan muille tapahtumille" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Vain tämä tapahtuma" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: `Kategoria: ${merchant}, nyt` })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: `Kaikki: ${merchant}` })).toHaveAttribute("href", /merchant=/);
   await page.keyboard.press("Escape");

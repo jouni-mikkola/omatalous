@@ -417,3 +417,26 @@ describe("GET /api/merchants/siblings", () => {
     expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=nope`)).status).toBe(400);
   });
 });
+
+describe("GET /api/merchants/preview", () => {
+  it("counts the own rows a merchant rule would move, none set by hand and none of another user", async () => {
+    const { admin, member, s } = await setupApp();
+    const row = (day: string) => `2026/09/${day};-10,00;${CHECKING};;;ZZPREV KIOSKI;;EUR`;
+    await seedCsv(s, admin, { content: file(row("01"), row("02"), row("03")), accountName: "Käyttötili" });
+    await seedCsv(s, await member("eero"), { content: file(row("04")), accountName: "Eeron tili" });
+    const name = "Zzprev Kioski";
+    const count = async (query: string) => (await admin.call("GET", `/api/merchants/preview?merchant=${encodeURIComponent(name)}${query}`)).body.count;
+    expect(await count("&category=restaurants")).toBe(3);
+    expect(await count("")).toBe(3);
+
+    // a row set by hand keeps its category
+    const rows = (await admin.call("GET", "/api/transactions?limit=50")).body.items as { id: string; merchant: string }[];
+    await admin.call("PATCH", `/api/transactions/${rows.find((t) => t.merchant === name)!.id}`, { category: "restaurants" });
+    expect(await count("&category=restaurants")).toBe(2);
+    // once the rule is made, nothing is left to move
+    expect((await admin.call("PUT", "/api/merchants/category", { merchant: name, category: "shopping" })).status).toBe(200);
+    expect(await count("&category=shopping")).toBe(0);
+    expect(await count("")).toBe(2);
+    expect((await admin.call("GET", `/api/merchants/preview?merchant=${encodeURIComponent(name)}&category=nope`)).status).toBe(400);
+  });
+});

@@ -9,6 +9,7 @@ import { Hono } from "hono";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
 import { parseIsoDate, strictObject } from "../platform/validate.ts";
+import { merchantPreview } from "../services/merchant-preview.ts";
 import { clearMerchantRule, setMerchantCategory, siblingMerchants } from "../services/rules.ts";
 import { parseScope, rowsInView } from "../services/analysis.ts";
 import { body, queryInt } from "./shared.ts";
@@ -112,6 +113,14 @@ export function merchantRoutes(s: Services) {
     if (!category || !isKnownCategory(category)) throw UserError.of("rule.unknown_category");
     const items = await siblingMerchants(s, c.get("user").id, merchant, category);
     return c.json({ items, totalCents: items.reduce((n, i) => n + i.outCents, 0) });
+  });
+
+  /** Before a correction: how many of the merchant's other rows a rule for it would move (all not set by hand without a category). Read only. */
+  app.get("/merchants/preview", async (c) => {
+    const merchant = parseMerchantName(c.req.query("merchant"));
+    const category = c.req.query("category");
+    if (category !== undefined && !isKnownCategory(category)) throw UserError.of("rule.unknown_category");
+    return c.json(await merchantPreview(s, c.get("user").id, merchant, category ?? null));
   });
 
   /** Back to automatic. The merchant's rule goes and the other rules and the register decide again. */

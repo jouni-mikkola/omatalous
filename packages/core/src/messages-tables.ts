@@ -60,7 +60,6 @@ export const FI_TABLES = {
   "row.category": "Kategoria: {category}",
   "row.category_now": "Kategoria: {name}, nyt {category}",
   "row.category_of": "Kategoria: {name}",
-  "row.remember": "Sama kategoria kauppiaan muille tapahtumille",
   "row.all_of": "Kaikki: {name}",
   "row.itemise": "Erittele ostot",
   "row.whose": "Valitse, kenen osuus",

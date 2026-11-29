@@ -1179,8 +1179,8 @@ nothing. Each window answers whether that member's own money lasts to the pay.
 
 ## When it gets something wrong
 
-- Change the category in the transaction list. *Sama kategoria kauppiaan muille tapahtumille* also creates a
-  rule for old and new transactions.
+- Change the category in the transaction list. The opened row says how many of the merchant's other rows move and
+  that later ones follow (a rule for the merchant); *Vain tämä tapahtuma* changes the one row alone.
 - The category *Omat siirrot* removes a transaction from every total.
 - Fix an account's type under *Asetukset > Tilit*. The type decides how transfers and savings are read.
 - Set one category for a merchant under *Tapahtumat > Kauppiaat*. It applies to every row of that
