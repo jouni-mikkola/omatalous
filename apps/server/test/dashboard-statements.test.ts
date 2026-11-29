@@ -41,10 +41,10 @@ async function household() {
 /**
  * The most statements a warm request may make for this household. The dashboard made 39 (own view) and 56 (household)
  * before it read the view and the inputs once, then 29 and 44 (/meta 37); it makes 29 and 38 now, and /meta 33, since a
- * request reads the accounts in view and their uses once. A query added to a page raises it by that; a read of the
+ * request reads the accounts in view and their uses once. The category targets are one more read of the inputs: 30, 40 and 34. A query added to a page raises it by that; a read of the
  * view again must not.
  */
-const MOST = { meta: 33, own: 29, household: 38 };
+const MOST = { meta: 34, own: 30, household: 40 };
 
 describe("the dashboard and /meta read the view once", () => {
   it("the opening month is the one a fresh computation gives, on the first request and the next", async () => {

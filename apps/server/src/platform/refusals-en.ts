@@ -153,6 +153,10 @@ const LINES: readonly (readonly [string, string])[] = [
   ["Eräpäivä voi olla enintään {1} päivää sitten ja {2} päivän päässä.", "The due date can be at most {1} days ago and {2} days ahead."],
   ["Tuntematon toistuvuus.", "Unknown cadence."],
   ["Valitse meno- tai velkakategoria.", "Choose an expense or debt category."],
+  ["Tavoitteita voi olla enintään {1}.", "There can be at most {1} targets."],
+  ["Valitse menokategoria.", "Choose an expense category."],
+  ["Kategorialle voi olla yksi tavoite.", "A category can have one target."],
+  ["Tavoitteen pitää olla 0–1 000 000 €.", "The target must be between €0 and €1,000,000."],
   ["Itse lisättyjä laskuja voi olla enintään {1}. Poista ensin turhat.", "There can be at most {1} bills you added yourself. Delete the unneeded ones first."],
   // Optimoi
   ["Vinkkiä ei löydy.", "The finding was not found."],

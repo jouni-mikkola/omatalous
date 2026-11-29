@@ -50,7 +50,7 @@ export const RESERVED_IDS: ReadonlySet<string> = new Set([
   "accounts", "admin", "ahead", "auth", "bank", "bank-file", "card-file", "connections", "dashboard", "data", "demo",
   "expected-bills", "explain", "export", "foreign-rows", "health", "household-members", "import", "language", "loans",
   "marks", "merchants", "meta", "modules", "ops", "payer-roles", "recurring", "reports", "review", "rules", "security",
-  "settlement", "statements", "sync", "transactions", "users",
+  "settlement", "statements", "sync", "targets", "transactions", "users",
   // shared pages
   "overview", "bills", "balances", "settings",
   // shared CLI commands
