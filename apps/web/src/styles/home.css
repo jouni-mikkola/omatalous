@@ -18,8 +18,9 @@
   .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
   .front > .card, .front-rail > .card { padding: var(--sp-12); }
-  /* the chart takes most of the box's width so its month links stay a target, but leaves a margin so the legend and the axis labels are not cut */
-  .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-4)); }
+  /* the chart keeps the width it had without a box: its month links scale with it and must stay a target; the legend above it stays inside the padding */
+  .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-12) - 1px); }
+  .home-months .readout-line { padding-inline: calc(var(--sp-12) + 1px); }
   /* a latest row: date and sum on the first line, then the payee and the category, each without its label */
   .home-latest .rt-wrap[data-block] .rt td[data-label] { justify-content: flex-start; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
   .home-latest .rt-wrap[data-block] .rt td[data-label]::before { content: none; }
