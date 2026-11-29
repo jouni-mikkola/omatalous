@@ -69,6 +69,12 @@ export interface BalanceReport {
    * draws, so its dips are the days the money went. null on a day an account is not known yet or is blanked.
    */
   daily: { from: IsoDate; cents: (number | null)[] };
+  /**
+   * `daily` less the saved loans with no account behind them on each day (`debtOutsideAccountsOn`), on the same days as
+   * `daily`: the line of Varat velkojen jälkeen, built from the stored balances and loans with nothing of its own stored.
+   * null on a day `daily` is, and on a day a saved loan's balance was not told yet: such a day is skipped, never drawn as 0.
+   */
+  netWorth: { from: IsoDate; cents: (number | null)[] };
   /** The one change of Saldot (`balanceChange`); null when no baseline day is known. */
   change: BalanceChange | null;
   /** The lowest end-of-day total of the range and the first day it was reached (`lowestDayBalance`); null when an account is not known at the start. */
@@ -170,6 +176,11 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   const daily: (number | null)[] = [];
   const { fromDay: dailyFrom } = balanceDays(ctx, range);
   for (let d = dailyFrom; d <= toDay && all.length; d++) daily.push(totalOn(all, d));
+  const netWorth = daily.map((cents, i) => {
+    if (cents === null) return null;
+    const saved = outside(dailyFrom + i);
+    return saved.unknown.some((u) => !u.counted) ? null : cents - saved.cents;
+  });
   // one definition (critic): the total's change and each account's are over the same two days, so the rows add up to the head
   // with no known day before the range the change starts at the first month end known, as the month table's first change does, not on the day the last account began
   const fromFirstDay = balanceChange(all, dailyFrom, toDay);
@@ -184,5 +195,5 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   // a connected loan with no balance is still in `accountsLessDebt` as the loan was typed: it is not missing from the picture
   const typedDebt = new Set(debts.sources.filter((s) => s.typed !== null).map((s) => s.accountId));
   const missing = accounts.filter((a) => !walks.has(a.id) && !typedDebt.has(a.id)).map((a) => ({ accountId: a.id, name: a.name, type: a.type, foreign: a.foreign ?? null }));
-  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
+  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
 }
