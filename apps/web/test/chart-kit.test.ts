@@ -273,11 +273,12 @@ describe("the frame of a monthly chart", () => {
     expect(monthTickTarget(250, true)).toBe(3);
   });
 
-  it("writes the axis as 10 000 with the euro on the top tick only, on every width", () => {
+  it("writes the axis as 10 000 with the euro on the top tick only, and bare numbers on a phone", () => {
     const ticks = [0, 1_000_000, 2_000_000, 3_000_000];
     expect(ticks.map(monthAxisLabels(ticks)).map((s) => s.replace(/\s/g, " "))).toEqual(["0", "10 000", "20 000", "30 000 €"]);
     expect(monthAxisLabels([-100_000, 0, 100_000])(-100_000).replace(/\s/g, " ")).toBe("−1 000");
     expect(monthAxisLabels([0, 250_000, 500_000])(500_000).replace(/\s/g, " ")).toBe("5 000 €");
+    expect(ticks.map(monthAxisLabels(ticks, true)).map((s) => s.replace(/\s/g, " "))).toEqual(["0", "10 000", "20 000", "30 000"]);
   });
 
   it("writes a clipped sum in whole euros, and without the € from 10 000 on a phone, and stops its column 6 px past the plot", () => {

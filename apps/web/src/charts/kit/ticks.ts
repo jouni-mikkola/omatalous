@@ -12,16 +12,17 @@ export function monthTickTarget(innerH: number, narrow = false): number {
 }
 
 /**
- * The labels of a monthly chart's value axis: whole numbers ("1 000") with the € on the top tick only.
+ * The labels of a monthly chart's value axis: whole numbers ("1 000") with the € on the top tick only, and on a narrow
+ * chart without the €, which would widen the axis and narrow the columns under their 24 px.
  */
-export function monthAxisLabels(ticks: readonly number[]): (cents: number) => string {
+export function monthAxisLabels(ticks: readonly number[], narrow = false): (cents: number) => string {
   const top = Math.max(...ticks, 0);
   return (cents) => {
     const sign = cents < 0 ? "−" : "";
     const size = Math.abs(cents);
     const isTop = cents === top && top > 0;
     const bare = moneyTick(size).replace(/\s?€$/, "");
-    return `${sign}${bare}${isTop ? " €" : ""}`;
+    return `${sign}${bare}${isTop && !narrow ? " €" : ""}`;
   };
 }
 
