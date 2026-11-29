@@ -69,13 +69,15 @@ for (const width of [390, 1440] as const) {
     await expect(low.locator("a")).toHaveCount(0);
     // the one link of Nyt is the bills row's, to Laskut' table
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
-    // no chart and no category bars: the twelve months are on Raportit > Menot
-    await expect(page.locator("main .month-bars, main .where-row")).toHaveCount(0);
-    // the answer card is the one block, and none of the blocks that belong to other pages
+    // the twelve months are the direction card's one chart, and there are no category bars
+    await expect(page.locator("main .month-bars")).toHaveCount(1);
+    await expect(page.locator("main .where-row")).toHaveCount(0);
+    // the answer card is the first block, followed by the direction and the month; none of the blocks that belong to other pages
     const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings[0]).toMatch(verdict);
-    expect(headings.length).toBe(1);
-    await expect(page.locator(".home-summary, .home-coming, .holdings, .home-buffer")).toHaveCount(0);
+    expect(headings).toContain("Talouden suunta");
+    expect(headings).toContain("Tämä kuukausi");
+    await expect(page.locator(".home-coming, .home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
     await expect(page.locator(".home-days, .balance-steps")).toHaveCount(0);
     expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(MAX_HEIGHT[width]);

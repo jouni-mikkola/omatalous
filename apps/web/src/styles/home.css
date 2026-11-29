@@ -91,4 +91,5 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-skeleton .sk-line { block-size: var(--lh-body); inline-size: min(16rem, 100%); }
 /* each block as high as it is when loaded, so the page keeps its length */
 .home-skeleton .sk-rows { block-size: calc(var(--row-h-roomy) * 6); }
+.home-skeleton .sk-tall { block-size: calc(var(--row-h-roomy) * 14); }
 }
