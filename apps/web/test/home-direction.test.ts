@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { directionText } from "../src/components/home/Direction.tsx";
 
-const flat = (s: string) => s.replace(/[  ]/g, " ");
+const flat = (s: string) => s.replace(/[  ]/g, " ");
 const totals = { months: 4, incomeCents: 1_200_000, averageIncomeCents: 300_000, spendCents: 1_400_000, netCents: -200_000, averageNetCents: -50_000 };
 
 describe("directionText", () => {

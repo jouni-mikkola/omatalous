@@ -56,7 +56,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.so_far_last": "last month by now {sum}",
   "home.econ_cards_owed": "Card debt",
   "home.econ_loans_owed": "Loan debt",
-  "home.econ_net_worth": "Net of debts",
+  "home.econ_net_worth": "Net worth",
   "home.low_known": "Lowest balance {date}, about",
   "home.verdict_enough": "Enough until payday {date}",
   "home.verdict_short": "{sum} short before payday {date}",

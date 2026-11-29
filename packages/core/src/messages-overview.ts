@@ -53,7 +53,7 @@ export const FI_OVERVIEW = {
   "home.econ_spend_avg": "Menot kuussa",
   "home.econ_net_avg": "Erotus kuussa",
   "home.so_far_title": "{month} tähän asti",
-  "home.so_far_category": "Luokka",
+  "home.so_far_category": "Kategoria",
   "home.so_far_sum": "Tähän asti",
   "home.so_far_against": "Vertailu",
   "home.so_far_usual": "tavallisesti {sum}",

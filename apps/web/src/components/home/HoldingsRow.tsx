@@ -11,16 +11,19 @@ const balancesHref = hashOf({ page: "balances", params: new URLSearchParams() })
 export function HoldingsRow({ holdings }: { holdings: DashboardData["holdings"] }) {
   const { accountsCents, cardsCents, loansCents, netCents } = holdings;
   const items: TileItem[] = [
-    ...(accountsCents !== null ? [{ label: t("holdings.accounts"), figure: answerMoney(accountsCents), href: balancesHref }] : []),
-    ...(cardsCents !== null ? [{ label: t("home.econ_cards_owed"), figure: answerMoney(cardsCents), href: balancesHref }] : []),
-    ...(loansCents !== null ? [{ label: t("home.econ_loans_owed"), figure: answerMoney(loansCents), href: balancesHref }] : []),
-    ...(netCents !== null ? [{ label: t("home.econ_net_worth"), figure: signedMoney(netCents), tone: netCents < 0 ? ("bad" as const) : ("good" as const), href: balancesHref }] : []),
+    ...(accountsCents !== null ? [{ label: t("holdings.accounts"), figure: answerMoney(accountsCents) }] : []),
+    ...(cardsCents !== null ? [{ label: t("home.econ_cards_owed"), figure: answerMoney(cardsCents) }] : []),
+    ...(loansCents !== null ? [{ label: t("home.econ_loans_owed"), figure: answerMoney(loansCents) }] : []),
+    ...(netCents !== null ? [{ label: t("home.econ_net_worth"), figure: signedMoney(netCents), tone: netCents < 0 ? ("bad" as const) : ("good" as const) }] : []),
   ];
   if (items.length === 0) return null;
   return (
     <section className="card home-econ" aria-labelledby="home-holdings-h">
       <h2 id="home-holdings-h">{t("holdings.title")}</h2>
       <Tiles items={items} />
+      <a className="home-econ-link" href={balancesHref}>
+        {t("nav.balances")}
+      </a>
     </section>
   );
 }

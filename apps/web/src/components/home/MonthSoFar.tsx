@@ -36,11 +36,14 @@ export function MonthSoFar({ data, today }: { data: DashboardData; today: string
       <h2 id="home-so-far-h">{title}</h2>
       <Tiles
         items={[
-          { label: t("home.months_income"), figure: answerMoney(overview.income.cents), href },
-          { label: t("home.months_spend"), figure: answerMoney(totalCents), href, ...(overview.usualSpendCents !== null ? { note: t("home.months_usual", { sum: answerMoney(overview.usualSpendCents) }) } : {}) },
+          { label: t("home.months_income"), figure: answerMoney(overview.income.cents) },
+          { label: t("home.months_spend"), figure: answerMoney(totalCents), ...(overview.usualSpendCents !== null ? { note: t("home.so_far_usual", { sum: answerMoney(overview.usualSpendCents) }) } : {}) },
         ]}
       />
       {rows.length > 0 && <Table<Row> caption={title} rows={rows} rowKey={(r) => r.category} columns={columns} search={false} />}
+      <a className="home-econ-link" href={href}>
+        {t("nav.transactions")}
+      </a>
     </section>
   );
 }
