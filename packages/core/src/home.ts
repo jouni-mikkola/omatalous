@@ -77,6 +77,20 @@ interface HomeDirection {
   bufferGap: BufferGap | null;
 }
 
+/** One of the next full months, as the bill calendar has it: the pays, the bills still to pay (`estimateCents` of them estimated) and what is left. */
+interface HomeComing {
+  /** `YYYY-MM`. */
+  month: string;
+  incomeCents: number;
+  billsCents: number;
+  /** null while a sum of the month is not known (`BillMonth.afterCents`). */
+  afterCents: number | null;
+  estimateCents: number;
+}
+
+/** How many months after the running one `Home.coming` lists. */
+const COMING_MONTHS = 3;
+
 export interface Home {
   /** null when the range does not include today. */
   runway: HomeRunway | null;
@@ -85,6 +99,8 @@ export interface Home {
   /** null when the month has no expected figure. */
   pace: HomePace | null;
   direction: HomeDirection;
+  /** The next three full months after the running one, from the bill calendar. null when the range does not include today. */
+  coming: HomeComing[] | null;
 }
 
 /** The answer: what is left after the payments, per day and on the payday. */
@@ -176,5 +192,8 @@ export function buildHome(ctx: AnalysisContext, { basis, pace, balances, inputs 
     lowPoint: basis && calendar ? lowPoint(ctx, basis, balances, inputs, lowPointDays(basis.ahead), calendar) : null,
     pace: homePaced,
     direction: homeDirection(ctx, balances, inputs),
+    coming: calendar
+      ? calendar.months.slice(1, 1 + COMING_MONTHS).map(({ month, incomeCents, billsCents, afterCents, estimateCents }) => ({ month, incomeCents, billsCents, afterCents, estimateCents }))
+      : null,
   };
 }
