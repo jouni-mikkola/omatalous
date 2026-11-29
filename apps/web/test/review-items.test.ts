@@ -1,7 +1,8 @@
 /** Tarkistettavat's sitting and words: at most 25 items, the guess first, a split asked with no guess (owner rule L5). */
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, reviewGroups, SITTING, sittingView } from "../src/pages/review-items.ts";
+import { eyebrow, figureOf, groupCategories, leftText, linkedFirst, offeredCategories, creditKindChoices, nameOf, NEW_SITTING, openItems, payerChoices, personOf, planEnd, questionOf, readableText, type ReviewItem, SITTING, sittingView } from "../src/pages/review-items.ts";
+import { reviewGroups } from "../src/pages/review-groups.ts";
 
 const payee = (n: number): ReviewItem => ({ kind: "payee_out", id: `payee_out:Kauppa ${n}`, cents: 100_000 - n, merchant: `Kauppa ${n}`, count: 3, lastDate: "2026-09-20", picks: [] });
 const queue = (n: number) => Array.from({ length: n }, (_, i) => payee(i));
