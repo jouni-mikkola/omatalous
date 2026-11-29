@@ -11,7 +11,7 @@ import { CONTROL_PANEL, consentNoticeText, consentNotices, consentTone } from ".
 import { dateTime, count, initialsOf } from "./format.ts";
 import { MetaContext, navigate, useApi } from "./hooks.ts";
 import { markAllCurrent, holdFiguresFor, forgetFigures, useFiguresFrom } from "./offline.ts";
-import { footText, freshnessNotice, holdsPage, stampText } from "./open-sync.ts";
+import { footText, freshnessNotice, holdsPage } from "./open-sync.ts";
 import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS } from "./nav.ts";
 import { addOnLoadFailed, extensionPages } from "./extensions.ts";
 import { ErrorCard } from "./components/ErrorCard.tsx";
@@ -228,9 +228,8 @@ export function Shell() {
   const m = meta.data;
   const foot = footText(openSync, now);
   const consents = consentNotices(m.connections, m.accounts);
-  // one notice for old data (it leaves out an account a consent notice speaks for); the stamp of Yhteenveto goes while a notice tells the same time
+  // one notice for old data (it leaves out an account a consent notice speaks for)
   const oldNotice = freshnessNotice(m.freshness, openSync, now);
-  const stamp = page === "overview" && oldNotice?.kind !== "late" ? stampText(m.freshness, now) : null;
   // first-run setup for the admin: address, schedule and the shared bank app
   if (wizardDue({ role: user.role, meta: m, closed: wizardClosed })) {
     return (
@@ -446,10 +445,6 @@ export function Shell() {
             <a href={CONNECT_BANK_HASH}>{t("shell.reconnect")}</a>
           </Notice>
         ))}
-
-        {stamp && (
-          <p className="sync-stamp">{stamp}</p>
-        )}
 
         <main id="main" tabIndex={-1}>
         {namesItself(page) ? (

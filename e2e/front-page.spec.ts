@@ -74,14 +74,13 @@ for (const width of [390, 1440] as const) {
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
     // no chart and no category bars: the twelve months are on Raportit > Menot
     await expect(page.locator("main .month-bars, main .where-row")).toHaveCount(0);
-    // Nyt first, the balance of the days after it, and none of the blocks that belong to other pages
+    // the answer card is the one block, and none of the blocks that belong to other pages
     const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings[0]).toMatch(verdict);
-    expect(headings.slice(1).every((h) => h === "Saldo päivä päivältä")).toBe(true);
+    expect(headings.length).toBe(1);
     await expect(page.locator(".home-summary, .home-coming, .holdings, .home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
-    // Saldo päivä päivältä: the line runs from today to the payday and each payment of the walk is a dot on it
-    if (home.lowPoint?.known && home.lowPoint.line.length > 1) await expect(page.locator(".home-days .balance-steps .bs-bill")).toHaveCount(home.lowPoint.steps.filter((s: { cents: number }) => s.cents < 0).length);
+    await expect(page.locator(".home-days, .balance-steps")).toHaveCount(0);
     expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(MAX_HEIGHT[width]);
     expect(await overflow(page)).toBe(0);
     // the one look and the one view: no Väljä/Tiivis and no Kaavio/Taulukko to choose

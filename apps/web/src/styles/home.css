@@ -1,4 +1,4 @@
-/* Yhteenveto: what is left on the payday and the balance of the days to it.
+/* Yhteenveto: what is left on the payday, with its parts and the payments before it.
    Sections are told apart by a heading and a hairline (the `.card` rule), so nothing here has a box. A block keeps its place from the first frame: the loading frame uses the same classes, so the page
    does not move when the answer lands. */
 
@@ -25,8 +25,10 @@
 .home-row-note { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); color: var(--text-2); }
 .home-rows [data-row=left] dt { font-weight: var(--w-strong); color: var(--text); }
 .home-later-cards { margin: var(--sp-8) 0 0; color: var(--text-2); }
-/* the cue under the figure that it opens its parts: inline-block stops the underline of the figure from reaching it */
-.home-fig-cue { display: inline-block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); color: var(--text-2); text-decoration: none; }
+.home-rows [data-row=left] dd .fig { font-weight: var(--w-strong); }
+.home-payments { margin-block-start: var(--sp-16); display: grid; gap: var(--sp-8); }
+/* the quiet line of the card: when the bank figures were fetched */
+.home-now .sync-stamp { margin: var(--sp-16) 0 0; }
 /* the page's question is its first heading (an h2, named by the section): heading size and weight, in the text colour, the figure under it */
 .home-now .home-fig-label { margin-block-end: var(--sp-4); font-size: var(--fs-h2); font-weight: var(--w-strong); color: var(--text); }
 a.home-left:hover .fig-l { text-decoration: underline; }
@@ -36,20 +38,6 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-ends { margin: var(--sp-8) 0 0; font-size: var(--fs-h2); line-height: var(--lh-body); color: var(--text-2); }
 .home-short .home-ends { color: var(--text); }
 
-/* the balance of the days to the payday: a block of its own under Nyt */
-.home-days { min-inline-size: 0; }
-.home-days > h2 { margin-block-end: var(--sp-4); }
-
-/* the trial under the picture: a bill moved past the payday, a daily spending */
-.home-try { display: grid; justify-items: start; gap: var(--sp-8); }
-.home-trial { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); margin-block-start: var(--sp-8); }
-.home-trial-pick select { inline-size: 100%; max-inline-size: 28rem; min-block-size: var(--tap-min); }
-.home-trial-move { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); min-block-size: var(--tap-min); }
-.home-trial-move .home-trial-value { min-inline-size: 6ch; text-align: center; font-weight: var(--w-strong); }
-.home-trial-daily { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; align-items: center; gap: var(--sp-12); }
-.home-trial-daily input[type="range"] { min-block-size: var(--tap-min); margin: 0; accent-color: var(--accent); }
-.home-trial-daily .home-trial-value { min-inline-size: 6ch; text-align: end; font-weight: var(--w-strong); }
-.home-trial .btn-link { justify-self: start; }
 
 /* the lowest balance of the next days, one line under the sum left to the payday */
 .home-low { margin: var(--sp-8) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); }
@@ -65,16 +53,6 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 }
 .home-detail { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
-/* on a phone the block is trimmed: the page holds the roadmap's height with the picture in it (e2e/front-phone.spec.ts) */
-@media (max-width: 599px) {
-  .home-days { padding-block-end: var(--sp-16); }
-  .home-days > h2 { margin-block-end: 0; }
-  .home-days .readout-line { margin-block-end: var(--sp-4); }
-  .home-days .chart-fold { margin-top: var(--sp-8); }
-  .home-trial-daily { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-trial-daily input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
-}
-
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }
 .first-fetch-list { margin: var(--sp-8) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); font-size: var(--fs-body); color: var(--text); }
@@ -83,6 +61,5 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-skeleton .sk-bar { margin-block: var(--sp-4); }
 .home-skeleton .sk-line { block-size: var(--lh-body); inline-size: min(16rem, 100%); }
 /* each block as high as it is when loaded, so the page keeps its length */
-.home-skeleton .home-now .sk-fig { inline-size: 40%; block-size: var(--lh-display); }
-.home-skeleton .sk-days { block-size: calc(var(--row-h-roomy) * 8); }
+.home-skeleton .sk-rows { block-size: calc(var(--row-h-roomy) * 6); }
 }
