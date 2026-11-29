@@ -2,7 +2,7 @@
  * Category rules and the categories set by hand. Each write here also decides how much to reprocess: a merchant's own
  * rule redoes that merchant's rows, anything broader redoes everything (both bump the user's data version).
  */
-import { type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
+import { builtinWordOf, type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
 import type { FinanceRepo, MerchantRule } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
@@ -44,6 +44,24 @@ export async function ownRulesOfRows(s: Services, userId: string, rows: readonly
     const id = ownRuleOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, own)?.id;
     const rule = id === undefined ? undefined : byId.get(id);
     if (rule) out.set(t.id, { field: rule.field, pattern: rule.pattern });
+  }
+  return out;
+}
+
+/**
+ * The word of the app's own rule behind each of the viewer's listed rows whose category a rule gave and no rule of
+ * theirs did, by row id. A row whose rule reads no word is left out.
+ */
+export async function builtinWordsOfRows(s: Services, userId: string, rows: readonly StoredTransaction[], own: ReadonlyMap<string, unknown>): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const ruled = rows.filter((t) => t.userId === userId && t.categorySource === "rule" && !own.has(t.id));
+  if (!ruled.length) return out;
+  const accounts = await s.finance(userId).listAccounts();
+  const debts = new Set(accounts.filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+  for (const t of ruled) {
+    const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
+    const word = builtinWordOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, accounts);
+    if (word) out.set(t.id, word);
   }
   return out;
 }

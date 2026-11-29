@@ -1,6 +1,6 @@
 /**
- * What the filtered rows add up to, above the list: the money out (or in under an income limit) as one labelled
- * figure, the other sums in the figure panel, the count and the days quiet beside them. Decision: is this filter's money what the household expected, and
+ * What the filtered rows add up to, above the list: the money out (or in under an income limit) as the first figure, the other sums
+ * beside it, the count and the days quiet beside them. Decision: is this filter's money what the household expected, and
  * when did it move. Every figure is a server field (`/api/transactions`); the web draws them and adds nothing up. The
  * histogram of the period waits behind its title at every width, so the list starts right under the figures. It shows
  * money out or in as the reader chooses, and a tap on a bar limits the period to that day, week or month. Dragging across bars,
@@ -9,8 +9,7 @@
 import { addDays } from "@banking/core";
 import { useEffect, useRef, useState } from "react";
 import { Figure } from "../../components/Figure.tsx";
-import { FigurePanel } from "../../components/FigurePanel.tsx";
-import { type Fact, KeyValue } from "../../components/table/KeyValue.tsx";
+import type { Fact } from "../../components/table/KeyValue.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
 import { date, dateRange, dayHeading, money, monthLong } from "../../format.ts";
 import { t, tn } from "../../text.ts";
@@ -148,7 +147,7 @@ function Histogram({ unit, bins, today, last, income, onPick, restore }: { unit:
   );
 }
 
-/** `income`: the limit is income only, so the histogram starts on money in. The period is the bar's chip; the sums are of what it and the other limits leave. The strip keeps one figure, Menot (Tulot under an income limit); the other sums are in its panel. */
+/** `income`: the limit is income only, so the histogram starts on money in. The period is the bar's chip; the sums are of what it and the other limits leave. The strip leads with Menot (Tulot under an income limit) and shows the other sums beside it. */
 export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void }) {
   const span = totals.span;
   const hist = totals.histogram;
@@ -216,11 +215,17 @@ export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals;
           <div>
             <dt>{t(income ? "tx.income" : "tx.spending")}</dt>
             <dd className={income ? "tx-in" : undefined}>
-              <FigurePanel label={t("tx.totals_label")} figure={<Figure text={income ? signedFigure(totals.inCents) : money(-totals.outCents, false)} size="m" />}>
-                <KeyValue items={panelFacts} />
-              </FigurePanel>
+              <Figure text={income ? signedFigure(totals.inCents) : money(-totals.outCents, false)} size="m" />
             </dd>
           </div>
+          {panelFacts.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd className={name === t("tx.income") ? "tx-in" : undefined}>
+                {value}
+              </dd>
+            </div>
+          ))}
         </dl>
         )}
       </div>
