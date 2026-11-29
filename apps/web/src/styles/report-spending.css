@@ -6,3 +6,6 @@
 .sm-detail { display: grid; gap: var(--sp-16); }
 }
 .tg-over { color: var(--bad); }
+.tg-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-12); margin-block-start: var(--sp-12); }
+.tg-form label { display: flex; flex-direction: column; gap: var(--sp-4); }
+.tg-form .notice { flex-basis: 100%; }

@@ -282,7 +282,7 @@ function Detail({ t, categories, pending, onCategory, onNoteSaved, onStatement, 
       </div>
       {t.split && !splitting && <RowParts t={t} categories={categories} />}
       {splitting && <RowSplit t={t} categories={categories} onSaved={onNoteSaved} onClose={() => setSplitting(false)} />}
-      {t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
+      {!splitting && t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
       {t.own && <RowNote key={`${t.id}:${t.note ?? ""}`} id={t.id} note={t.note} onSaved={onNoteSaved} />}
       <ExtensionRowParts row={t} />
       <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />

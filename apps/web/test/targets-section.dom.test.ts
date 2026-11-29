@@ -22,3 +22,9 @@ it("shows 'Yli X €' on the row over its target and nothing on the other", () =
   expect(over).toHaveLength(1);
   expect((over[0]!.textContent ?? "").replace(/\s/g, " ")).toBe("Yli 125 €");
 });
+
+it("explains a target when there are none", () => {
+  const empty = { ...ctx, data: { targets: { targets: [] } } } as unknown as ReportContext;
+  const view = render(createElement(section.Component, { ctx: empty }));
+  expect(view.container.textContent).toContain("Aseta kategorialle kuukausitavoite");
+});
