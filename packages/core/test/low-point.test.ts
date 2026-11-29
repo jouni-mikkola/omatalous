@@ -603,7 +603,7 @@ describe("lowPoint's spending between the steps", () => {
   });
 
   describe("a card the account pays in several parts a month", () => {
-    /** The account pays the card `cents` every 4 days from 2.3. to `last`: no bill day. */
+    /** The account pays the card `cents` every 4 days from 2.3. to `last`: no bill day. The 90 days before today hold the payments from 28.7. to 24.10., 23 of them. */
     const inParts = (cents: number, last: IsoDate = TODAY): Transaction[] => {
       const rows: Transaction[] = [];
       for (let d = "2026-03-02"; d <= last; d = addDays(d, 4)) {
@@ -616,16 +616,17 @@ describe("lowPoint's spending between the steps", () => {
     };
 
     it("takes off only the pace of its payments to the payday, spread over the days, and tells the rest", () => {
-      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(8000)].filter((t) => t.bookingDate <= TODAY);
+      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(20_000)].filter((t) => t.bookingDate <= TODAY);
       const { walked, basis, runway } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
       if (!walked.known || !runway.known) throw new Error("no figure");
       const [debt] = basis.ahead.balance!.cardDebts;
       expect(debt!.restCents).toBeGreaterThan(0);
       expect(debt!.cents).toBeGreaterThan(0);
       expect(debt!.cents + debt!.restCents!).toBe(OWED);
-      // the payday is 18 days off and the household paid 8 000 every fourth day of the last 90
-      const seen = rows.filter((t) => t.isTransfer && t.accountId === own.id && t.bookingDate >= addDays(TODAY, -90)).length;
-      expect(debt!.cents).toBe(Math.round((seen * 8000 * runway.days) / 90));
+      // the payday is 18 days off. The last 90 days: 23 payments of 20 000 cents (460 000) against 90 days of 4 000 cents on the
+      // card (360 000), so 100 000 net, 20 000 for 18 days; the debt is 17 days of 4 000 = 68 000
+      expect(debt).toMatchObject({ cents: 20_000, restCents: 48_000 });
+      expect(runway.parts.pacedCards).toEqual({ cents: 48_000, count: 1 });
       // the debt is no step of today, the walk ends the payday at Jää palkkapäivänä, and the parts still add up
       expect(walked.steps.some((s) => s.cardDebt)).toBe(false);
       expect(walked.line.find((c) => c.date === runway.payday.date)!.cents).toBe(runway.leftCents);
@@ -634,10 +635,20 @@ describe("lowPoint's spending between the steps", () => {
       expect(moneyEnds(walked, runway.payday.date)).toMatchObject({ date: "2026-11-01" });
     });
 
-    it("takes the whole debt off today when under two payments are seen in the last 90 days", () => {
-      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(8000, "2026-06-30")].filter((t) => t.bookingDate <= TODAY);
+    it.each([
+      ["no payment", "2026-06-30"],
+      ["exactly one payment", "2026-07-28"],
+    ] as const)("takes the whole debt off today with %s in the last 90 days", (_, last) => {
+      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(20_000, last)].filter((t) => t.bookingDate <= TODAY);
       const { basis } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
+      expect(basis.ahead.balance!.cardDebts[0]).toMatchObject({ cents: OWED });
       expect(basis.ahead.balance!.cardDebts[0]!.restCents).toBeUndefined();
+    });
+
+    it("takes off nothing and tells the whole debt when the pay is due today", () => {
+      const rows = [...pays("2026-03", "2026-09", 26), ...rents(), ...cardShopping(), ...inParts(20_000)].filter((t) => t.bookingDate <= TODAY);
+      const { basis } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
+      expect(basis.ahead.balance!.cardDebts[0]).toMatchObject({ cents: 0, restCents: OWED });
     });
   });
 });

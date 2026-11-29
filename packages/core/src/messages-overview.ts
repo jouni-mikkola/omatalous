@@ -48,6 +48,7 @@ export const FI_OVERVIEW = {
   "home.row_spending": "Arvioitu kulutus {days} päivältä",
   "home.row_range": "tavallisesti {range}",
   "home.later_cards": "Korttivelka {sum}, jonka maksat palkasta {date}",
+  "home.paced_cards": "Korttivelan loput {sum}, maksu omaan tahtiin",
   "home.ledger_payments": "Laskut ennen palkkapäivää",
   "home.row_left": "Jää palkkapäivänä",
   "home.payments_caption": "Maksut ennen palkkapäivää",

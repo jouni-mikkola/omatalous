@@ -4,7 +4,7 @@
  *
  * Alin saldo starts from the counted accounts' balance of today, nothing else (`startCents`). The cards' debt that no
  * bill of the payday window holds and that falls due in it (`ahead.balance.cardDebts`) is a payment of its own per card,
- * a step dated today (`cardDebt`) and taken off whole, as Käytettävissä does, so no bill day is guessed. The debt of a card whose bill falls after the payday (`laterCardDebts`) is taken off on its bill's day. It walks
+ * a step dated today (`cardDebt`) and taken off whole, as Käytettävissä does, so no bill day is guessed. A card paid in parts (`restCents`) is no step: its part is spread evenly over the days to the payday, like everyday spending. The debt of a card whose bill falls after the payday (`laterCardDebts`) is taken off on its bill's day. It walks
  * through the rows of the bill calendar (`billCalendar`: the bills, the loan payments, the regular savings and the pays)
  * day by day for `days` days, today included, and takes the expected everyday spending off as it goes. A pay counts for
  * the payments of the days after its own (a walk that ends on the payday leaves out the payments dated that day, paid from the pay
@@ -80,7 +80,7 @@ export type LowPoint =
       steps: LowPointStep[];
       /**
        * The balance of the counted accounts today, which the table starts from, so its balance column adds up row by row
-       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own, `cardDebtCents` its sum. Kept in the answer for clients that read it, though the web does not.
+       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own (a card paid in parts excepted, which is spread over the days), `cardDebtCents` the sum of both. Kept in the answer for clients that read it, though the web does not.
        */
       startCents: number;
       cardDebtCents: number;
@@ -208,7 +208,7 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
     ...laterDebts.map((d) => ({ date: d.date, payee: d.name, cents: -d.cents, estimate: true, laterCard: true as const })),
   ].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-  // the cards' debt of today is a step of today (`debtsToday`), taken off whole as Käytettävissä does: the day a bill falls is never guessed
+  // the cards' debt of today is a step of today (`debtsToday`), taken off whole as Käytettävissä does: the day a bill falls is never guessed. A card paid in parts is no step, see `pacedCents`
   const startCents = ahead.balance.startCents;
 
   // the base months of today's month, for every span, so the spans of one walk read the same months

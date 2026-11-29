@@ -51,12 +51,13 @@ export function cardPayments(ctx: Pick<AnalysisContext, "txs" | "accounts">): Ma
   return paid;
 }
 
-/** One payment to a card as `cardPayments` finds it: the card, the account the money left, the day it was booked and its sum (positive). */
+/** One payment to a card as `cardPayments` finds it: the card, the account the money left, the day it was booked, its sum (positive) and the viewer's part of it (`partCents`, what the pool counts). */
 export interface CardPaymentRow {
   cardId: string;
   accountId: string;
   date: IsoDate;
   cents: number;
+  partCents: number;
 }
 
 /** The payments that `cardPayments` adds up, one by one. */
@@ -76,7 +77,7 @@ export function cardPaymentRows(ctx: Pick<AnalysisContext, "txs" | "accounts">):
     const leg = legOf(t, named);
     const to = named ?? leg?.accountId ?? null;
     if (to === null || !cards.has(to)) continue;
-    rows.push({ cardId: to, accountId: t.accountId, date: t.bookingDate, cents: Math.abs(billCents(t)) });
+    rows.push({ cardId: to, accountId: t.accountId, date: t.bookingDate, cents: Math.abs(billCents(t)), partCents: Math.abs(t.amountCents) });
   }
   return rows;
 }

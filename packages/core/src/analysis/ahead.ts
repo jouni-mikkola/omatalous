@@ -97,9 +97,9 @@ interface AheadBalance {
    * its debt is here (whole, or by its pace as below), and so is the debt of a card whose next bill is not known: with no day to put it on it is
    * taken off whole, so the figure never shows free money the debt may claim (ADR 0031). A card whose next bill is known
    * and falls after the window has its debt in `laterCardDebts` instead. A card paid as it goes in several parts a month
-   * (no bill day) is taken off only as far as the household's own pace says it pays before the payday (`restCents` is set):
-   * its payments from the pool of the last `CARD_PACE_DAYS` days, a sum per day, times the days of the window, at most the
-   * debt. `cents` is that part, which the low point spreads evenly over those days, and `restCents` the rest of the debt,
+   * (no bill day) is taken off only as far as the household's own net pace says it pays down before the payday (`restCents` is set):
+   * its payments from the pool of the last `CARD_PACE_DAYS` days less the card's own purchases of those days (already
+   * everyday spending), floored at 0, a sum per day, times the days of the window, at most the debt. `cents` is that part, which the low point spreads evenly over those days, and `restCents` the rest of the debt,
    * told and taken off nothing. With fewer than `CARD_PACE_MIN_PAYMENTS` payments seen the whole debt is taken off. Only cards that owe something are listed. A card
    * whose bills the rows show paid only from accounts outside the pool is not (`poolPays`): the pool does not owe it.
    */
@@ -445,14 +445,19 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
     const typedCents = typedToCards.filter((t) => t.cardId === d.cardId && t.date === date).reduce((n, t) => n + t.amountCents, 0);
     return date !== undefined && date > to ? [{ ...d, date, typedCents }] : [];
   });
-  // a card paid as it goes has no bill day: its debt is taken off as far as the pool's own pace of payments to it reaches before the payday
+  // a card paid as it goes has no bill day: its debt is taken off as far as the pool's net pay-down of it reaches before the payday.
+  // The card's own purchases of the same days are already everyday spending, so only what the payments exceed them by counts
   const windowDays = next ? (next.day > from ? days + 1 : 0) : days;
   const sincePace = addDays(from, -CARD_PACE_DAYS);
   const paceRows = cardPaymentRows(ctx).filter((p) => counted?.ids.has(p.accountId) && p.date >= sincePace && p.date < from);
+  // with less history than the pace window the sums are divided by the days there are, so the pace is not underestimated
+  const paceSpan = Math.min(CARD_PACE_DAYS, Math.max(1, daysBetween(ctx.txs.reduce((first, t) => (t.bookingDate < first ? t.bookingDate : first), from), from)));
   const paced = (d: { cardId: string; name: string; cents: number }) => {
     const seen = paceRows.filter((p) => p.cardId === d.cardId);
     if (!asItGoes.has(d.cardId) || seen.length < CARD_PACE_MIN_PAYMENTS) return d;
-    const cents = Math.min(d.cents, Math.round((seen.reduce((n, p) => n + p.cents, 0) * windowDays) / CARD_PACE_DAYS));
+    const paidIn = seen.reduce((n, p) => n + p.partCents, 0);
+    const bought = ctx.txs.filter((t) => t.accountId === d.cardId && !t.isTransfer && t.status === "booked" && t.amountCents < 0 && t.bookingDate >= sincePace && t.bookingDate < from).reduce((n, t) => n - t.amountCents, 0);
+    const cents = Math.min(d.cents, Math.round((Math.max(0, paidIn - bought) * windowDays) / paceSpan));
     return { ...d, cents, restCents: d.cents - cents };
   };
   const cardDebts = owing.filter((d) => !laterCardDebts.some((l) => l.cardId === d.cardId)).map(paced);
