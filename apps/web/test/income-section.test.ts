@@ -21,8 +21,8 @@ describe("Raportit: Tulot ja menot", () => {
     const income = { totalCents: 400_000, types: [type("salary", "Palkka", 300_000, 0.75), type("benefit", "Etuus", 100_000, 0.25)] };
     const ctx = { data: { income }, range: { from: "2026-08-01", to: "2026-08-31" }, meta: { today: "2026-09-02", accounts: [] }, exportHref: () => "/export.csv" } as unknown as ReportContext;
     const html = renderToStaticMarkup(createElement(incomeTypes.Component, { ctx })).replace(/[  ]/g, " ");
-    for (const text of ["Tulolajit", "Tulolaji", "Osuus", "Palkka", "Etuus", "75 %", "3 000,00 €", "Yhteensä"]);
-    expect(html).not.toContain("4 000,00 €") expect(html).toContain(text);
+    for (const text of ["Tulolajit", "Tulolaji", "Osuus", "Palkka", "Etuus", "75 %", "3 000,00 €", "Yhteensä"]) expect(html).toContain(text);
+    expect(html).not.toContain("4 000,00 €");
     expect(incomeTypes.visible!(ctx)).toBe(true);
   });
   it("the picture has its own heading", () => {
