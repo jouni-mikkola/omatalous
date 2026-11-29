@@ -17,14 +17,15 @@ import "../../../styles/statement.css";
 import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { listsLoans } from "./Loans.tsx";
-import { lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { rich, t, tn } from "../../../text.ts";
+import { headAsks, lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
+import { LOAN_TERMS_HASH, LOANS_LIST_HASH } from "../../../routes.ts";
+import { figureName, rich, t, tn } from "../../../text.ts";
 
 /**
  * The page's answer in one row, each figure the one of `holdings` under the name its group has below: what the accounts
  * hold, what is owed and what is left of the first after the second. While a debt lacks its amount the total is told
- * unknown with the count of the missing balances in its name and the known sum as a part under it, and no net is told:
- * the ask under the tiles (DebtFree) leads to where the amounts are added.
+ * unknown with the count of the missing balances in its name and no known part (a part of a total is no total), and the
+ * net is told unknown too, muted, with the link to where the amounts are added.
  */
 export function BalancesTiles({ ctx }: SectionProps) {
   const h = ctx.data.balances.holdings;
@@ -64,7 +65,18 @@ export function BalancesTiles({ ctx }: SectionProps) {
     ...(owes && lacking === 0 ? [{ label: t("holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
     // an unknown total is said, so the row never looks debt-free
     ...(lacking > 0 || h.debtCents === null
-      ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown"), ...(owes ? { note: `${t("holdings.debts_known")} ${answerMoney(h.debtCents!)}` } : {}) }]
+      ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown") }]
+      : []),
+    ...(lacking > 0
+      ? [
+          {
+            label: figureName("netWorth"),
+            figure: t("bills.after_unknown"),
+            unknown: true as const,
+            note: tn(lacking, "holdings.balances_missing_one", "holdings.balances_missing_many"),
+            action: { text: t("holdings.add_debt_amount"), href: headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : LOANS_LIST_HASH },
+          },
+        ]
       : []),
     ...(owes && lacking === 0 && h.netCents !== null && netLabel
       ? [
