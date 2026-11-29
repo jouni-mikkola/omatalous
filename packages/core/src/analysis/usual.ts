@@ -264,7 +264,7 @@ export function gateFor(baseCents: number, floorCents: number = GATE_FLOOR_CENTS
 type ExpectedFigure = NonNullable<ReturnType<typeof expectedFor>>;
 
 /** A category's spending on a month's days 1 to `day` beside its usual to the same day. */
-interface UsualToDay {
+export interface UsualToDay {
   category: string;
   /** Spent on the days 1 to `day`, in cents: the rows the month table counts (`spendRows`). */
   cents: number;

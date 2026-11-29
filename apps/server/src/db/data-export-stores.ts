@@ -199,6 +199,7 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   settings: "the server's own settings, some of them secrets",
   merchant_industry: "register answers fetched again when needed",
   merchant_industry_users: "which of the household looked up which merchant, with the register answers above",
+  category_targets: "typed targets of a page that is not built yet; its export comes with it",
   tx_part_state: "built again from the transactions and answers",
   reference_rates: "published euribor fixings of the whole install, fetched again every day",
 };

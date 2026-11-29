@@ -91,6 +91,7 @@ export * from "./analysis/context.ts";
 export * from "./analysis/statement-explain.ts";
 
 export * from "./analysis/usual.ts";
+export * from "./analysis/targets.ts";
 export * from "./thresholds.ts";
 export * from "./analysis/alerts.ts";
 export * from "./analysis/subscription-alerts.ts";
