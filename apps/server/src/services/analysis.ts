@@ -15,6 +15,7 @@ import {
   type BalanceInput,
   billCents,
   createContextPausing,
+  expandParts,
   balanceDayOf,
   dayNumber,
   isNone,
@@ -381,7 +382,9 @@ async function loadScope(s: Services, userId: string, inView: InView, today: str
   // the rows of card statements read in the page: of the members whose accounts are in the view, each at the viewer's part
   const statements = await statementsInView(s, accounts, [...txs, ...(standing ?? [])], parts);
   // the build gives the event loop back between its stages: a long history takes seconds, and every member waits on one thread
-  const ctx = await createContextPausing(yieldToLoop, txs, accounts, today, standing, await foreignDaysOf(s, userId, accounts), await historyOf(s, accounts), statements);
+  // a row the user split is read as its parts from here on (ADR 0032): the one place, so no figure has code for it
+  const split = await s.finance(userId).allTransactionParts();
+  const ctx = await createContextPausing(yieldToLoop, expandParts(txs, split), accounts, today, standing && expandParts(standing, split), await foreignDaysOf(s, userId, accounts), await historyOf(s, accounts), statements);
   // an extension tells only of the viewer's own rows, in the categories the view counts them in and at the bank's whole
   // amounts, which its match reads; core cuts the parts to what each row counts
   const own = new Set(accounts.filter((a) => a.userId === userId).map((a) => a.id));

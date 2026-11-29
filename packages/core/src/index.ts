@@ -30,6 +30,7 @@ export * from "./day-bins.ts";
 export * from "./money-ends.ts";
 export * from "./stats.ts";
 export * from "./categories.ts";
+export * from "./transaction-parts.ts";
 export * from "./category-names.ts";
 
 export * from "./merchant.ts";

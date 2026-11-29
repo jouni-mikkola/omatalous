@@ -238,6 +238,11 @@ is never changed.
 6. What the same merchant's other rows say: a payee that paid credit out is a lender (*Lenders*), and the register's
    industry gives the rest.
 
+A payment out on a category of spending that you split is read as its parts: one row per part with the part's amount and
+its category, in the date, merchant and account of the bank's row. The parts add up to the row, so the flows of the
+parts add up to the row's flow (ADR 0032). Transfers, debt, saved and income rows are not split. If the bank later changes
+the row's amount, so that the parts no longer add up to it, the row is read whole again.
+
 ### Card bills
 
 A card bill moves money from a current account to a credit card. The purchases are spending already, on the card

@@ -4,9 +4,10 @@
  * exactly one of consumption / debt / savings / income / borrowed, or be neutral.
  */
 import { describe, expect, it } from "vitest";
-import type { Flows } from "../src/analysis/flows.ts";
+import { type Flows, flowsOf, totalsOf } from "../src/analysis/flows.ts";
 import { enrichTransactions } from "../src/pipeline.ts";
 import { detectTransfers } from "../src/transfers.ts";
+import { expandParts, splitProblem } from "../src/transaction-parts.ts";
 import type { Account, Loan, Transaction } from "../src/types.ts";
 import { row, run } from "./flow-helpers.ts";
 
@@ -634,6 +635,45 @@ describe("payments to the lender of a saved loan", () => {
 
   it("are no loan before a loan names the lender", () => {
     expect(categories([])).toEqual(["other", "other", "groceries"]);
+  });
+});
+
+describe("a row split between categories (ADR 0032)", () => {
+  const rows = () => [row("chk", "2026-09-03", -100, "K-MARKET KAMPPI"), row("chk", "2026-09-04", -40, "RAVINTOLA ESIMERKKI"), row("chk", "2026-09-25", 2000, "PALKKA", "ESIMERKKI OY")];
+  const flowsOfRows = (list: Transaction[]) => totalsOf(list.map((t) => flowsOf(t, new Set(), new Set())));
+
+  it("reads the parts as rows: the flows add up to the rows' flows, the parts to the row, and a part keeps the row's date, merchant and account", () => {
+    const { final } = run(rows(), [checking]);
+    const shop = final[0]!;
+    const parts = [
+      { transactionId: shop.id, seq: 0, amountCents: -8000, category: "groceries" },
+      { transactionId: shop.id, seq: 1, amountCents: -2000, category: "home" },
+    ];
+    expect(splitProblem(shop, parts)).toBeNull();
+    const read = expandParts(final, parts);
+    expect(read).toHaveLength(final.length + 1);
+    expect(read.slice(0, 2).map((t) => [t.id, t.amountCents, t.category, t.categorySource, t.bookingDate, t.merchant, t.accountId])).toEqual([
+      [`${shop.id}:0`, -8000, "groceries", "user", shop.bookingDate, shop.merchant, "chk"],
+      [`${shop.id}:1`, -2000, "home", "user", shop.bookingDate, shop.merchant, "chk"],
+    ]);
+    expect(flowsOfRows(read)).toEqual(flowsOfRows(final));
+    expect(flowsOfRows(read.slice(0, 2)).consumptionCents).toBe(10000);
+  });
+
+  it("leaves a row whole when its parts no longer add up or it is no spending row, and refuses such parts", () => {
+    const { final } = run(rows(), [checking]);
+    const [shop, , pay] = final as [Transaction, Transaction, Transaction];
+    const two = (id: string, a: number, b: number) => [
+      { transactionId: id, seq: 0, amountCents: a, category: "groceries" },
+      { transactionId: id, seq: 1, amountCents: b, category: "home" },
+    ];
+    expect(splitProblem(shop, two(shop.id, -8000, -2001))).toBe("sum");
+    expect(expandParts(final, two(shop.id, -8000, -2001))).toEqual(final);
+    expect(splitProblem(pay, two(pay.id, -1000, 201000))).toBe("row");
+    expect(expandParts(final, two(pay.id, -1000, 201000))).toEqual(final);
+    expect(splitProblem(shop, [{ amountCents: -10000, category: "groceries" }])).toBe("count");
+    expect(splitProblem(shop, two(shop.id, -10000, 0))).toBe("amount");
+    expect(splitProblem(shop, two(shop.id, -8000, -2000).map((p) => ({ ...p, category: "savings" })))).toBe("category");
   });
 });
 

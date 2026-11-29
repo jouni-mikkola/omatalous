@@ -26,6 +26,7 @@ import { type MerchantRule, RulesRepo } from "./finance/rules.ts";
 export type { MerchantRule };
 import { SyncRunsRepo } from "./finance/sync-runs.ts";
 import { type TransactionFilter, TransactionListRepo } from "./finance/transaction-list.ts";
+import { TransactionPartsRepo } from "./finance/transaction-parts.ts";
 import { TransactionsRepo } from "./finance/transactions.ts";
 import type { Connection, StoredTransaction, SyncRun } from "./rows.ts";
 import type { Db, Statement } from "./types.ts";
@@ -54,6 +55,7 @@ export class FinanceRepo {
   private readonly syncRuns: SyncRunsRepo;
   private readonly expectedBills: ExpectedBillsRepo;
   private readonly loans: LoansRepo;
+  private readonly transactionParts: TransactionPartsRepo;
 
   constructor(
     db: Db,
@@ -75,6 +77,7 @@ export class FinanceRepo {
     this.syncRuns = new SyncRunsRepo(ctx);
     this.expectedBills = new ExpectedBillsRepo(ctx);
     this.loans = new LoansRepo(ctx);
+    this.transactionParts = new TransactionPartsRepo(ctx);
   }
 
   // ── accounts (finance/accounts.ts) ───────────────────────
@@ -214,4 +217,10 @@ export class FinanceRepo {
   addLoan(loan: Loan, at: string) { return this.loans.addLoan(loan, at); }
   updateLoan(loan: Loan, at: string) { return this.loans.updateLoan(loan, at); }
   deleteLoan(id: string) { return this.loans.deleteLoan(id); }
+
+  // ── the parts of a split row (finance/transaction-parts.ts) ──
+  allTransactionParts() { return this.transactionParts.allParts(); }
+  transactionPartsOf(id: string) { return this.transactionParts.partsOf(id); }
+  replaceTransactionParts(id: string, parts: Parameters<TransactionPartsRepo["replaceParts"]>[1]) { return this.transactionParts.replaceParts(id, parts); }
+  clearTransactionParts(id: string) { return this.transactionParts.clearParts(id); }
 }
