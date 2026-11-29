@@ -100,7 +100,8 @@ for (const width of [390, 1440]) {
     const queue = items.filter((i) => !i.small).length;
     expect(queue, "the demo household has open questions").toBeGreaterThan(0);
     await expect(review(page).locator(".nav-count")).toHaveText(new RegExp(`^${queue}(\\D|$)`));
-    await expect(page.locator(".review-item").getByRole("heading", { level: 2 })).toContainText(`/ ${queue}`);
+    // the page opens as the list of groups when more than one kind waits, else at the one group's first question
+    await expect(page.locator(".review-groups, .review-item").first()).toBeVisible();
     for (const [n, address] of ADDRESSES.entries()) {
       await expect(tabs(page).nth(n)).toBeVisible();
       await tabs(page).nth(n).click();

@@ -14,6 +14,7 @@ for (const width of [390, 1440]) {
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/review");
+    await page.getByRole("button", { name: /^Kauppiaat \(/ }).click();
     const skip = page.getByRole("button", { name: "Ohita", exact: true });
     await expect(skip.or(page.getByRole("button", { name: /^Ohita/ }))).toBeVisible();
     if (process.env.SHOTS_DIR) await page.screenshot({ path: join(process.env.SHOTS_DIR, `review-${width}.png`) });
