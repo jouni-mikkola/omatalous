@@ -37,18 +37,12 @@ function leftUnknown(left: Extract<Data["nyt"]["left"], { known: false }>): stri
 function AnswerCard({ runway, low, lowLine, ends, stamp }: { runway: KnownRunway; low: KnownLowPoint | null; lowLine: ReactNode; ends: MoneyEnds | null; stamp: string | null }) {
   const short = runway.leftCents < 0;
   const date = dayMonth(runway.payday.date);
-  const blind = low?.steps.filter((s) => s.cardDebt) ?? [];
   return (
     <section className={`card home-now home-card${short ? " home-short" : ""}`} aria-labelledby="home-now-h">
       <h2 id="home-now-h" className="home-verdict">
         {verdictText(runway.leftCents, date)}
       </h2>
       <RunwayParts runway={runway} date={date} />
-      {blind.length > 0 && (
-        <p className="home-later-cards">
-          {blind.length === 1 ? t("home.card_no_bill_day_one", { cards: blind[0]!.payee, sum: answerMoney(-blind[0]!.cents) }) : t("home.card_no_bill_day_many", { cards: blind.map((s) => s.payee).join(", ") })}
-        </p>
-      )}
       <Payments payments={paymentsOf(low)} />
       {ends && !ends.cardDebt && <p className="home-ends">{ends.payee === null ? t("home.ends_on_spending", { date: dayMonth(ends.date) }) : t("home.ends_on_payment", { date: dayMonth(ends.date), payee: ends.payee })}</p>}
       {lowLine}

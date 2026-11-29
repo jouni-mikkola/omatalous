@@ -63,11 +63,7 @@ export function Overview({
   return (
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       <FirstFetch meta={meta} onReload={onReload} />
-      {nyt ? (
-        <Now data={{ ...data, nyt }} stamp={stamp} />
-      ) : (
-        <p className="home-detail">{t("home.no_payments_shown")}</p>
-      )}
+      {nyt && <Now data={{ ...data, nyt }} stamp={stamp} />}
     </div>
   );
 }

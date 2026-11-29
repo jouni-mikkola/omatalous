@@ -95,7 +95,7 @@ every other rule of this file, and a text that fails one is removed, not reworde
   tiedoston itse*. When a figure cannot be made, its place is empty or holds one short status with a link to what mends
   it. A wait and a failure are still said, as Tone and Sentences below tell.
 - A date the page already shows is not said again, and no line tells when the page was updated (*Päivitetty tänään*,
-  *Tänään 12.11.*). The one exception is Yhteenveto, whose quiet line under the header tells when the oldest bank
+  *Tänään 12.11.*). The one exception is Yhteenveto, whose quiet line at the foot of the answer card tells when the oldest bank
   account was fetched (*Päivitetty 13.10. klo 14.20*). It is not drawn on another page, and not while a notice already
   tells that time. The time of each fetch is in Asetukset > Pankit ja tilit. Old data is one notice at most: *Pankkitiedot
   ovat vanhoja* with Hae nyt, or the account and its age (*Tilin Käyttö tiedot ovat 8 päivää vanhoja*) with Yhdistä

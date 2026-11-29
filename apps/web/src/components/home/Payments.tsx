@@ -31,9 +31,10 @@ const columns: Column<Step>[] = [
  */
 export function Payments({ payments }: { payments: Step[] }) {
   if (payments.length === 0) return null;
+  const shown = payments.slice(0, SHOWN);
   return (
     <div className="home-payments">
-      <Table<Step> caption={t("home.payments_caption")} captionVisible rows={payments.slice(0, SHOWN)} rowKey={(s) => `${s.date}:${s.payee}:${s.cents}`} columns={columns} toolbar={false} search={false} csv={false} />
+      <Table<Step> caption={t("home.payments_caption")} captionVisible rows={shown} rowKey={(s) => `${shown.indexOf(s)}:${s.date}:${s.payee}:${s.cents}`} columns={columns} toolbar={false} search={false} csv={false} />
       {payments.length > SHOWN && (
         <p className="home-detail">
           <a href={billsHref}>{t("home.payments_all")}</a>

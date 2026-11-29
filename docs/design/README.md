@@ -38,17 +38,16 @@ The month's sums are on Tapahtumat, the coming months on Laskut and the accounts
   next card bill (the card's row of `ahead.upcoming`), the loans with what is left. The day of the balances stands once in
   the heading and a row names its own only when it differs; a row names its bank only when the accounts are at
   several banks. A row opens its rows.
-- One chart on the first page, Saldo päivä päivältä (the balance of the days to the payday, its table folded), and no
-  list of categories: the categories of the month are in Raportit > Menot.
-- Nyt stands over the balance chart in one column at every width; the parts of the figure open in its panel.
+- No chart and no list of categories on the first page: the categories of the month are in Raportit > Menot. Nyt is one
+  column at every width, with the payments before the payday under the parts of the figure.
 - Not shown: notices (a dot on the user menu leads to Asetukset > Turvallisuus), questions (Tarkistettavat, the
   header's link), explaining sentences, goals.
 ```
  Riittää palkkapäivään 25.11.
  2 710 €
 
- Saldo päivä päivältä
- ▁▂▃▅▆▇▆▅▃▂▁
+ Maksut ennen palkkapäivää
+ 14.11.  Vuokra  −900 €
 ```
 
 ### 1.2 Kuukausi: where did the money go this month compared with usual?

@@ -19,7 +19,6 @@ export const FI_OVERVIEW = {
   "home.no_own_accounts": "Ei omia tilejä",
   "home.shared_see_household": "Sinulle jaetut tilit näkyvät kohdassa Koko talous.",
   "home.show_household": "Näytä koko talous",
-  "home.no_payments_shown": "Emme näytä maksuja ja saldoa, koska jaksosi ei ulotu tähän päivään.",
   // Nyt: the sum left before payday, what it is a day, the month's pace and the two figures the sum is made of
   "home.tile_left": "Käytettävissä palkkapäivään",
   "home.tile_left_line": "{sum} päivässä, palkkapäivä {date}",
@@ -53,8 +52,6 @@ export const FI_OVERVIEW = {
   "home.row_left": "Jää palkkapäivänä",
   "home.payments_caption": "Maksut ennen palkkapäivää",
   "home.payments_all": "Kaikki maksut Laskuissa",
-  "home.card_no_bill_day_one": "Kortin {cards} laskupäivä ei ole tiedossa, joten koko velka {sum} on laskettu mukaan.",
-  "home.card_no_bill_day_many": "Korttien {cards} laskupäivät eivät ole tiedossa, joten niiden koko velka on laskettu mukaan.",
   "home.low_label": "Alin saldo {days} päivän aikana:",
   "home.low_bills": "Laskun summa puuttuu",
   "home.low_cards": "Lisää kortin tiliote",
