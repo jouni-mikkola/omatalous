@@ -28,6 +28,20 @@ type Unsplit = ReportsData["moneyFlow"]["unsplitBy"][number];
 /** Where each reason is settled: the loan's terms in Tarkistettavat, or the list of loans to save the payee as one; a card bill and a collection have no place to fix. */
 const UNSPLIT_FIX: Record<Unsplit["reason"], string | null> = { no_plan: "#/review?item=loan-terms", no_loan: "#/balances", card: null, collection: null };
 
+/** What is missing for each reason, as the table words it. */
+const unsplitMissing = (reason: Unsplit["reason"]): string => {
+  switch (reason) {
+    case "no_plan":
+      return t("rpt.mf_unsplit_no_plan");
+    case "no_loan":
+      return t("rpt.mf_unsplit_no_loan");
+    case "card":
+      return t("rpt.mf_unsplit_card");
+    case "collection":
+      return t("rpt.mf_unsplit_collection");
+  }
+};
+
 /** The unsplit debt per payee and what is missing for each. */
 function UnsplitTable({ groups }: { groups: Unsplit[] }) {
   const columns: Column<Unsplit>[] = [
@@ -38,11 +52,11 @@ function UnsplitTable({ groups }: { groups: Unsplit[] }) {
       label: t("rpt.mf_unsplit_missing"),
       kind: "text",
       cell: (g) => {
-        const text = t(`rpt.mf_unsplit_${g.reason}`);
+        const text = unsplitMissing(g.reason);
         const fix = UNSPLIT_FIX[g.reason];
         return fix ? <a href={fix}>{text}</a> : text;
       },
-      csv: (g) => t(`rpt.mf_unsplit_${g.reason}`),
+      csv: (g) => unsplitMissing(g.reason),
     },
   ];
   return <Table<Unsplit> caption={t("rpt.mf_unsplit_by")} rows={groups} rowKey={(g) => g.key} columns={columns} search={false} toolbar={false} csv={false} />;
