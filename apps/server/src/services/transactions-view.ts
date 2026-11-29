@@ -76,7 +76,8 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     const parts = partsOfRow.get(id)?.map((p) => rowsById.get(partRowId(id, p.seq)));
     if (row) listed.push(row);
     else if (parts?.length && parts.every((r) => r)) {
-      listed.push(...(parts as AnalysisTx[]));
+      // a category filter counts the parts in that category, as the row is listed for them; the row shows all its parts
+      listed.push(...(parts as AnalysisTx[]).filter((r) => !q.category || r.category === q.category));
       splits.set(id, (parts as AnalysisTx[]).map((r) => ({ amountCents: r.amountCents, category: r.category })));
     } else if (own.shares?.get(id)?.cents !== 0) updating = true;
   }

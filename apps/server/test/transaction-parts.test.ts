@@ -71,6 +71,16 @@ describe("the parts of a split row", () => {
     expect(after.outCents).toBe(before.outCents);
   });
 
+  it("is found by the category of a part, and the sums count that part, not the row's own category", async () => {
+    const { s, adminId } = await withRows();
+    await splitTransaction(s, adminId, "shop", [{ amountCents: -8_000, category: "groceries" }, { amountCents: -2_000, category: "home" }]);
+    const home = await transactionsView(s, adminId, { category: "home" });
+    expect(home.items.map((t) => t.id)).toEqual(["shop"]);
+    expect(home.outCents).toBe(2_000);
+    expect((await transactionsView(s, adminId, { category: "groceries" })).items.map((t) => t.id)).toContain("shop");
+    expect((await transactionsView(s, adminId, { category: "shopping" })).items).toEqual([]);
+  });
+
   it("refuses parts that do not add up, one part, a part of 0 or money in, a category outside spending, and a row that is not spending", async () => {
     const { s, adminId, repo } = await withRows();
     const two = (a: number, b: number, category = "home") => [{ amountCents: a, category: "groceries" }, { amountCents: b, category }];
