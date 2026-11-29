@@ -79,6 +79,12 @@ interface CashflowMonths {
   gap?: OverviewGap;
 }
 
+/** `CashflowMonths` of Raportit's period with the trend of its spending. */
+interface CashflowMonthsReport extends CashflowMonths {
+  /** Null under `TREND_MIN_MONTHS` complete months. */
+  trend: CashflowTrend | null;
+}
+
 export interface Overview extends CashflowMonths {
   /**
    * The running month's income so far (`monthIncome`, the month's Tulot of the income report) and the earned part of it
@@ -95,8 +101,43 @@ export interface Overview extends CashflowMonths {
   categories: { rows: OverviewCategory[]; otherCents: number; otherCount: number; totalCents: number; fromSavingsCents: number; usualMonths: number };
 }
 
+/** The complete months that have both sums, oldest first: the one set the complete months' totals and the trend read. */
+function wholeMonthsOf(months: readonly OverviewMonth[]) {
+  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents }] : []));
+}
+
+/** The last complete months the trend averages as the recent level. */
+const TREND_RECENT_MONTHS = 3;
+/** The most complete months the trend averages as the base. */
+const TREND_BASE_MONTHS = 12;
+/** Fewer complete months than this give no trend. */
+const TREND_MIN_MONTHS = 6;
+
+/** Spending of the last complete months against the complete months before and with them: the figures behind the line under the bars. */
+interface CashflowTrend {
+  /** The recent months, oldest first, which the line spans. */
+  recentMonths: string[];
+  recentAverageCents: number;
+  /** How many complete months `baseAverageCents` is the mean of: the recent ones included, at most a year. */
+  baseMonths: number;
+  baseAverageCents: number;
+  /** `recentAverageCents` less `baseAverageCents`: negative when spending is going down. */
+  diffCents: number;
+}
+
+/** The trend of the complete months of `months`; null under `TREND_MIN_MONTHS` of them. */
+function trendOf(months: readonly OverviewMonth[]): CashflowTrend | null {
+  const whole = wholeMonthsOf(months).slice(-TREND_BASE_MONTHS);
+  if (whole.length < TREND_MIN_MONTHS) return null;
+  const recent = whole.slice(-TREND_RECENT_MONTHS);
+  const mean = (rows: typeof whole) => Math.round(rows.reduce((sum, m) => sum + m.spendCents, 0) / rows.length);
+  const recentAverageCents = mean(recent);
+  const baseAverageCents = mean(whole);
+  return { recentMonths: recent.map((m) => m.month), recentAverageCents, baseMonths: whole.length, baseAverageCents, diffCents: recentAverageCents - baseAverageCents };
+}
+
 function completeTotalsOf(months: readonly OverviewMonth[]): OverviewCompleteTotals | null {
-  const whole = months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ incomeCents: m.incomeCents, spendCents: m.spendCents }] : []));
+  const whole = wholeMonthsOf(months);
   if (whole.length === 0) return null;
   const incomeCents = whole.reduce((sum, m) => sum + m.incomeCents, 0);
   const spendCents = whole.reduce((sum, m) => sum + m.spendCents, 0);
@@ -140,8 +181,9 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
 }
 
 /** Tulot ja menot of Raportit for the period: `cashflowOf` over the months of `range`. */
-export function cashflowMonthsReport(ctx: AnalysisContext, range: DateRange, lang: Language = DEFAULT_LANGUAGE): CashflowMonths {
-  return cashflowOf(ctx, spendingMonthsReport(ctx, range, lang));
+export function cashflowMonthsReport(ctx: AnalysisContext, range: DateRange, lang: Language = DEFAULT_LANGUAGE): CashflowMonthsReport {
+  const cashflow = cashflowOf(ctx, spendingMonthsReport(ctx, range, lang));
+  return { ...cashflow, trend: trendOf(cashflow.months) };
 }
 
 export function buildOverview(ctx: AnalysisContext, lang: Language = DEFAULT_LANGUAGE): Overview {

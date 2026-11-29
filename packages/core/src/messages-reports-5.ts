@@ -288,4 +288,7 @@ export const FI_REPORTS_5 = {
   "rpt.dl_caption": "Velat ja niiden päättymisaika",
   "rpt.dl_ends": "Päättyy",
   "rpt.dl_ends_own": "Omilla maksuilla",
+  "rpt.trend_less": "Viimeiset {recentMonths} kuukautta keskimäärin {recent} kuussa, {baseMonths} kuukautta {base} kuussa: {diff} vähemmän.",
+  "rpt.trend_more": "Viimeiset {recentMonths} kuukautta keskimäärin {recent} kuussa, {baseMonths} kuukautta {base} kuussa: {diff} enemmän.",
+  "rpt.trend_same": "Viimeiset {recentMonths} kuukautta keskimäärin {recent} kuussa, {baseMonths} kuukautta {base} kuussa: sama taso.",
 } as const;

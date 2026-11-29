@@ -59,7 +59,7 @@ function monthRows(m: Month, running: boolean): { name: string; value: string }[
  * out its sums. Every value is a field of the answer: nothing is added up here. Inside a `ChartWithTable` dragging across months, or Shift with the arrow keys on a month, picks
  * a span: the table under the chart keeps those months (ADR 0023) and Escape lets go. A click on one month still opens its rows.
  */
-export function MonthBars({ overview, today, incomePartial }: { overview: Pick<Overview, "months" | "usualSpendCents">; today: string; incomePartial?: ReadonlySet<string> }) {
+export function MonthBars({ overview, today, incomePartial, trend }: { overview: Pick<Overview, "months" | "usualSpendCents">; today: string; incomePartial?: ReadonlySet<string>; trend?: { recentMonths: readonly string[]; recentAverageCents: number } | null }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
   const scope = useSelect();
@@ -101,7 +101,7 @@ export function MonthBars({ overview, today, incomePartial }: { overview: Pick<O
   const headroom = TOP + (usual === null ? 0 : USUAL_STRIP);
   const options = monthPlot(width, headroom + BOTTOM);
   const draft = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: 48 }, options);
-  const scale = (innerH: number) => linear(values, [innerH, 0], { target: monthTickTarget(innerH, narrow), clip: new Set(sums.map((s) => s.month)).size >= MIN_CLIP_MONTHS ? OUTLIER_FACTOR : undefined, include: usual === null ? [] : [usual] });
+  const scale = (innerH: number) => linear(values, [innerH, 0], { target: monthTickTarget(innerH, narrow), clip: new Set(sums.map((s) => s.month)).size >= MIN_CLIP_MONTHS ? OUTLIER_FACTOR : undefined, include: [...(usual === null ? [] : [usual]), ...(trend ? [trend.recentAverageCents] : [])] });
   const y0 = scale(draft.innerH);
   const f = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: axisRoom(y0.ticks.map(monthAxisLabels(y0.ticks, narrow))) }, options);
   const y = scale(f.innerH);
@@ -124,6 +124,9 @@ export function MonthBars({ overview, today, incomePartial }: { overview: Pick<O
   const yearOf = (i: number) => (printed.has(i) && i !== runningAt && (i === firstPrinted || months[i]!.month.endsWith("-01")) ? months[i]!.month.slice(0, 4) : null);
   const top = (v: number) => capY(Math.min(y(v), y(0)), f.innerH);
   const height = (v: number) => Math.abs(capY(y(v), f.innerH) - y(0));
+  const trendFrom = trend ? months.findIndex((m) => m.month === trend.recentMonths[0]) : -1;
+  const trendTo = trend ? months.findIndex((m) => m.month === trend.recentMonths.at(-1)) : -1;
+  const trendSpan: [number, number] | null = trendFrom >= 0 && trendTo >= trendFrom ? [trendFrom, trendTo] : null;
   const title = (m: Month) => monthLong(m.month);
   const places = monthNamePlaces(months.map((_, i) => x.centre(i)), x.step, f.innerW, months.map((m) => monthLabel(m.month)), printed);
   const place = (i: number) => places[i]!;
@@ -204,6 +207,7 @@ export function MonthBars({ overview, today, incomePartial }: { overview: Pick<O
               <CapSum key={c.key} x={c.x} end={capEnd(c.sum)} dir={capDir(c.sum)} anchor={c.anchor} text={capSum(c.sum, narrow)} />
             ))}
             {usual !== null && <line className="mb-usual" x1={0} x2={f.innerW} y1={crisp(y(usual))} y2={crisp(y(usual))} />}
+            {trend && trendSpan && <line className="mb-trend" x1={x.x(trendSpan[0])} x2={x.x(trendSpan[1]) + 2 * bar + 2} y1={crisp(y(trend.recentAverageCents))} y2={crisp(y(trend.recentAverageCents))} />}
             {usual !== null && <UsualLabel innerW={f.innerW} above={TOP} text={t(narrow ? "home.months_usual_short" : "home.months_usual", { sum: answerMoney(usual) })} />}
           </g>
           {/* outside the picture: each month is a link of its own, so a control never sits inside an image */}
