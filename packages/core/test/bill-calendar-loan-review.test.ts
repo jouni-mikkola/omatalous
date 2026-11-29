@@ -62,7 +62,7 @@ describe("a loan's payments after its review day in the bill calendar", () => {
     expect(cal.billsCents).toBe(1_358_809);
     // the cards of Laskut: the month after today's
     // the month after today's (26.10.2026): its one loan payment is all of its bills
-    expect(cal.next).toEqual({ month: "2026-11", billsCents: 121_500 });
+    expect(cal.next).toEqual({ month: "2026-11", billsCents: 121_500, debtCents: 121_500 });
     expect(cal.unknownCount).toBe(0);
   });
 

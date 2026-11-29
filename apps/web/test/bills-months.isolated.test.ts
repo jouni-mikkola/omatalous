@@ -54,13 +54,13 @@ describe("Laskut: the picture of the months", () => {
       ),
     );
     const out = html();
-    expect(out).toContain("erääntyy 200,00 €, josta lainat ja kortit 80,00 €.");
-    expect(out).toContain("Kallein kuukausi on joulukuu 2026, 900,00 €.");
+    expect(out).toContain("erääntyy 200 €, josta lainat ja kortit 80 €.");
+    expect(out).toContain("Kallein kuukausi on joulukuu 2026, 900 €.");
     expect(out).toContain("Laskut 12 kuukaudessa");
-    expect(out).toContain("Noin 95,83 € kuussa");
-    expect(out).toContain("2 800,00 €");
+    expect(out).toContain("Noin 96 € kuussa");
+    expect(out).toContain("2 800 €");
     expect(out).toContain("Varaa kuukaudessa harvoin tuleviin");
-    expect(out).toContain("600,00 € vuodessa");
+    expect(out).toContain("600 € vuodessa");
     expect(out).toContain("Laskut päivittäin, lokakuu 2026");
   });
 });

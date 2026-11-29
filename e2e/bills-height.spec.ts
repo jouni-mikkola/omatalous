@@ -10,8 +10,8 @@ import { startServer } from "./server.mjs";
 // the 20th), so the next month opens with all of its bills to come.
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
 const FETCH = { "X-Requested-With": "fetch" };
-// The open month ends in the rows of its figures, a low twelve-month chart stands above it and the table of the contracts under it.
-const MAX_HEIGHT = 2750;
+// The open month ends in the rows of its figures; the figures and the days of the month and a low twelve-month chart stand above it and the table of the contracts under it.
+const MAX_HEIGHT = 3200;
 const month = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit" }).format(new Date());
 const DAYS = [
   { day: 2, open: "running" },
