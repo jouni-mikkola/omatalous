@@ -27,9 +27,8 @@ describe("Yhteenveto's sum left to the payday", () => {
     /** "−1 500,00 €" as cents, for the check that the rows reconcile with the figure. */
     const centsOf = (text: string) => Math.round(Number(text.replace(/[^\d,−-]/g, "").replace("−", "-").replace(",", ".")) * 100);
 
-    it("links the bills row to the table of Laskut", () => {
-      const link = ledgerOf(runway()).container.querySelector<HTMLElement>("[data-row=bills] a")!;
-      expect(link.getAttribute("href")).toBe("#/bills#laskut-taulukko");
+    it("leaves the bills row with no link: Tulossa's link is the one to the table of Laskut", () => {
+      expect(ledgerOf(runway()).container.querySelector("[data-row=bills] a")).toBeNull();
     });
 
     it("tells the parts to the cent as open rows, the sum left as the last, a card row only when a card bill is there, and they add up to the figure", () => {

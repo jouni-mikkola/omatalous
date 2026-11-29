@@ -52,7 +52,7 @@ export function Upcoming({ data }: { data: DashboardData }) {
   if (!front) return null;
   const { rows, dueCents } = front.upcoming;
   return (
-    <Card title={t("home.coming_title")} action={<a href={billsHref}>{t("home.payments_all")}</a>} className="home-coming">
+    <Card title={t("home.coming_title")} action={<a data-tile="bills" href={billsHref}>{t("home.payments_all")}</a>} className="home-coming">
       {rows.length > 0 && (
         <Table<Row>
           caption={t("home.coming_title")}

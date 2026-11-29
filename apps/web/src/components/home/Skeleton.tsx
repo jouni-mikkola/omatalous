@@ -11,11 +11,23 @@ export function HomeSkeleton() {
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-rows" />
       </section>
+      <section className="card front-rail" aria-hidden="true">
+        <span className="sk-bar sk-line" />
+        <span className="sk-bar sk-rows" />
+      </section>
       <section className="card home-coming" aria-hidden="true">
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-rows sk-tall" />
       </section>
       <section className="card home-categories" aria-hidden="true">
+        <span className="sk-bar sk-line" />
+        <span className="sk-bar sk-rows" />
+      </section>
+      <section className="card home-latest" aria-hidden="true">
+        <span className="sk-bar sk-line" />
+        <span className="sk-bar sk-rows" />
+      </section>
+      <section className="card home-months" aria-hidden="true">
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-rows" />
       </section>

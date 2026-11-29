@@ -370,7 +370,7 @@ async function desk(/** @type {Film} */ film) {
   await film.glide(film.beside(await film.box(answer.locator(".fig"))));
   await film.read({ poster: true });
 
-  // 5. from the figure to the bills behind it: the bills row is the link
+  // 5. from the figure to the bills behind it: Tulossa's link to the bills
   film.marks = [];
   await film.click(page.locator('[data-tile="bills"]'));
   const list = page.locator("#laskut-taulukko");
@@ -414,8 +414,6 @@ async function phone(/** @type {Film} */ film) {
   await film.say("The same pages on a phone, with the tabs at the bottom.");
   // a finger's tap has no glide before it
   await film.read({}, CLICK_MS - GLIDE_MS);
-  await fold.scrollIntoViewIfNeeded();
-  await film.click(fold);
   const bills = page.locator('[data-tile="bills"]');
   await bills.scrollIntoViewIfNeeded();
   await film.click(bills);

@@ -8,7 +8,7 @@ import { Figure } from "../Figure.tsx";
 
 export type KnownRunway = Extract<NonNullable<NonNullable<DashboardData["home"]["runway"]>["leftOnPayday"]>, { known: true }>;
 
-/** Laskut at its table, where the bills the sum takes off stand by month. */
+/** Laskut at its table, where the bills the sum takes off stand by month; Tulossa's link is the one way there. */
 export const billsHref = hashOf({ page: "bills", params: new URLSearchParams(), anchor: "laskut-taulukko" });
 
 /**
@@ -32,7 +32,7 @@ export function RunwayParts({ runway, date }: { runway: KnownRunway; date: strin
         </div>
         <div data-row="bills">
           <dt>
-            <a data-tile="bills" href={billsHref}>{t(showCards ? "rpt.buf_due" : "home.ledger_payments")}</a>
+            {t(showCards ? "rpt.buf_due" : "home.ledger_payments")}
             {parts.bills.count > 0 && (
               <>
                 {" "}

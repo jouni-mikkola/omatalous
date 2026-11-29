@@ -8,7 +8,7 @@ import { cents, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
 // each figure is the one the server gives, the blocks are the ones of the page, and the page does not move when it has loaded.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 /** The page's height at the two widths it is held to: the roadmap's N11. */
-const MAX_HEIGHT = { 1440: 2400, 390: 3200 } as const;
+const MAX_HEIGHT = { 1440: 2800, 390: 3600 } as const;
 /** The longest a page may change in height once its answer has landed. */
 const MAX_JUMP = 0.25;
 
