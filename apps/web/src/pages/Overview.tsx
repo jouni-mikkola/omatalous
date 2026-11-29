@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { query } from "../api.ts";
 import { BalanceDays } from "../components/home/BalanceDays.tsx";
+import { Economy } from "../components/home/Economy.tsx";
 import { Now, paydayOf } from "../components/home/Now.tsx";
 import { leversOf, NO_TRIAL, trialOf } from "../components/home/trial.ts";
 import { FirstFetch } from "../components/home/FirstFetch.tsx";
@@ -52,8 +53,9 @@ function Front({ data }: { data: Data }) {
 }
 
 /**
- * Yhteenveto: what is left until the payday (Nyt, its parts behind the figure) and the balance of the days to it (BalanceDays).
- * The month's sums are on Tapahtumat, the coming months on Laskut and the accounts, cards and loans on Varat ja velat. No
+ * Yhteenveto: what is left until the payday (Nyt, its parts behind the figure) and the balance of the days to it (BalanceDays),
+ * then the household's economy (Economy): the direction of the complete months, the running month so far and the sums of
+ * Varat ja velat. The coming months are on Laskut and every row on Tapahtumat. No
  * notice and no question stands here: the notices are on Asetukset > Turvallisuus, the questions on Tarkistettavat. Every
  * figure is a field of an answer; nothing is added up here. The page always tells today and the running month.
  */
@@ -104,6 +106,7 @@ export function Overview({
       ) : (
         <p className="home-detail">{t("home.no_payments_shown")}</p>
       )}
+      <Economy data={data} today={meta.today} />
     </div>
   );
 }

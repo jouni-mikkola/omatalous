@@ -63,6 +63,10 @@ a.home-left:hover .fig-l { text-decoration: underline; }
   .home-answer { padding-inline-end: 0; }
   .home-now .fig-l { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
 }
+/* the sections under the payday card: a sentence, a row of figures, a chart or a table, one gap between them */
+.home-econ { display: grid; gap: var(--sp-16); min-inline-size: 0; }
+.home-econ > h2 { margin: 0; }
+.home-econ-text { margin: 0; max-inline-size: 72ch; }
 .home-detail { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
 /* on a phone the block is trimmed: the page holds the roadmap's height with the picture in it (e2e/front-phone.spec.ts) */

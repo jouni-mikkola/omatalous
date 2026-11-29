@@ -20,7 +20,7 @@ Ranked by how often asked. Five tabs: Yhteenveto, Tapahtumat, Laskut, Varat ja v
 
 ### 1.1 Yhteenveto: how much can we still spend before payday?
 Direction, 11.11.2026: an overview on one screen at 1440 px. Two blocks: Nyt and the balance of the days to the payday.
-The month's sums are on Tapahtumat, the coming months on Laskut and the accounts, cards and loans on Varat ja velat.
+Under them three sections tell the economy: Talouden suunta (the complete months' averages and the twelve months as bars), the running month so far against the usual one, and the sums of Varat ja velat in one row. The coming months are on Laskut and every row on Tapahtumat.
 - Nyt, the first block: what is left on the payday (`home.runway.leftOnPayday`, *Jää palkkapäivänä*): the accounts less the
   bills and own transfers before it, the card debt and the everyday spending of the days to it, with the payday. While
   the everyday spending cannot be expected (`leftOnPayday` has no figure) it is what is left after the bills alone
