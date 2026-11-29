@@ -24,6 +24,7 @@ import { spendingChangeReport } from "./spending-change.ts";
 import { spendingMonthsReport } from "./spending-months.ts";
 import { billCalendar } from "./bill-calendar.ts";
 import { upcomingReport } from "./upcoming.ts";
+import { targetsReport } from "./targets.ts";
 import { taxYearDays, taxYearReport } from "./tax-year.ts";
 import { yearOverYearReport } from "./year-over-year.ts";
 
@@ -56,6 +57,8 @@ export const REPORTS = {
   cashflowMonths: ({ ctx, range, lang }: ReportInput) => cashflowMonthsReport(ctx, range, lang),
   // the parts of the two Menot figures and of the usual month: what their panels open
   figureParts: ({ ctx, range, lang }: ReportInput) => figurePartsReport(ctx, range, spendingMonthsReport(ctx, range, lang)),
+  // Menot: the viewer's category targets beside the running month so far (ADR 0033)
+  targets: ({ ctx, inputs }: ReportInput) => targetsReport(ctx, inputs),
 } as const;
 
 export type ReportId = keyof typeof REPORTS;

@@ -5,3 +5,4 @@
 .rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label]::before { display: none; }
 .sm-detail { display: grid; gap: var(--sp-16); }
 }
+.tg-over { color: var(--bad); }
