@@ -29,7 +29,7 @@ afterEach(() => {
 
 const row = (over: Partial<Told> = {}): ListedRow =>
   ({ id: "t1", accountId: "a/1", bookingDate: "2026-10-05", merchant: "ESIMERKKI OY", amountCents: -4_000, own: true, status: "booked", category: "groceries", ...over }) as ListedRow;
-const props = { categories: [], pending: null, onCategory: () => {}, onNote: async () => {}, account: "Käyttötili" };
+const props = { categories: [], pending: null, onCategory: () => {}, onNoteSaved: () => {}, account: "Käyttötili" };
 const list = (t: ListedRow, open = false) =>
   renderToStaticMarkup(
     createElement(TxTable, {

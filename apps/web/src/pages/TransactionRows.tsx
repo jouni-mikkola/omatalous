@@ -115,8 +115,8 @@ export interface RowProps extends StatementProps {
   categories: Category[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
-  /** Saves the reader's note on the row (null removes it) and rejects with the server's message. */
-  onNote: (id: string, note: string | null) => Promise<void>;
+  /** The reader's note on a row was saved: the list is read again. */
+  onNoteSaved: () => void;
   look?: AccountLook;
   account: string;
   /** The rule a change of category makes for the payee's other rows: on or off, set in the line of the opened row. */
@@ -231,7 +231,7 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
 }
 
 /** What the opened row holds: what the bank sent, the row's menu, and the payee's months. */
-function Detail({ t, categories, pending, onCategory, onNote, onStatement, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
+function Detail({ t, categories, pending, onCategory, onNoteSaved, onStatement, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
   const owner = ownerLink(t);
   const text = signed(shownCents(t));
   const shown = pending ?? t.category;
@@ -274,7 +274,7 @@ function Detail({ t, categories, pending, onCategory, onNote, onStatement, scope
         )}
       </div>
       {t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
-      {t.own && <RowNote key={`${t.id}:${t.note ?? ""}`} id={t.id} note={t.note} onNote={onNote} />}
+      {t.own && <RowNote key={`${t.id}:${t.note ?? ""}`} id={t.id} note={t.note} onSaved={onNoteSaved} />}
       <ExtensionRowParts row={t} />
       <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />
     </div>

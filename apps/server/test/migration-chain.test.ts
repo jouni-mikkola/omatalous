@@ -35,6 +35,7 @@ const TABLES_0025 = ["spending_goal"];
 const TABLES_0026 = ["category_goal"];
 const TABLES_0032 = ["reference_rates"];
 const TABLES_0033 = ["loan_payment_parts"];
+const TABLES_0036 = ["transaction_notes"];
 /** Tables a migration drops because nothing reads or writes them: 0031 drops view_opens. No household data is in them. */
 const RETIRED_TABLES = new Set(["view_opens"]);
 
@@ -289,7 +290,7 @@ describe("0018 adds the table of who uses an account", () => {
     expect(await db.all("SELECT * FROM account_use")).toEqual([]);
     db.close();
     const after = dump(file);
-    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_use", "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033].sort());
+    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_use", "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033, ...TABLES_0036].sort());
     expectAdditive(before, after, "0018_account_use.sql");
 
     // what the household says is held to one row for each user of a real account, the user with no id included
@@ -345,7 +346,7 @@ describe("0019 adds the review day of a loan's rate", () => {
     expect(first.applied).toEqual(["0019_loan_rate_review.sql", "0020_account_split.sql", "0021_household_stores.sql", "0022_settlement_closed.sql", "0023_account_bank_type.sql", "0024_service_tokens.sql", "0025_spending_goal.sql", "0026_category_goal.sql", "0027_password_argon2id.sql", "0028_user_language.sql", "0029_passkeys.sql", "0030_view_opens.sql", "0031_drop_unused_schema.sql", "0032_reference_rates.sql", "0033_loan_payment_parts.sql", "0034_loan_rate_step.sql", "0035_loan_payment_fee.sql", "0036_transaction_notes.sql"]);
     first.db.close();
     const after = dump(file);
-    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033].sort());
+    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033, ...TABLES_0036].sort());
     // 0034 adds the two columns of a step in the typed rate and 0035 the fee of a payment, which no loan of 0.11.0 has
     expect(after.loans!.columns).toEqual([...before.loans!.columns, "rate_review_date", "rate_step_date", "rate_step_bp", "payment_fee_cents"]);
     expect(after.loans!.rows.map((r) => r.rate_review_date)).toEqual([null, null, null, null, null]);
@@ -399,7 +400,7 @@ describe("0020 adds who paid a joint account", () => {
     for (const table of ["account_split", "owner_answer", "tx_part", "tx_part_state"]) expect(await db.all(`SELECT * FROM ${table}`), table).toEqual([]);
     db.close();
     const after = dump(file);
-    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033].sort());
+    expect(Object.keys(after)).toEqual([...Object.keys(before), "account_split", "owner_answer", "tx_part", "tx_part_state", ...TABLES_0021, ...TABLES_0022, ...TABLES_0024, ...TABLES_0025, ...TABLES_0026, ...TABLES_0032, ...TABLES_0033, ...TABLES_0036].sort());
     expectAdditive(before, after, "0020_account_split.sql");
 
     // no floor: a build that lacks the file refuses the database, also at the version it was released as, so a rollback restores the copy taken before

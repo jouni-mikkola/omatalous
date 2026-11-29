@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { api } from "../../api.ts";
 import { t as msg } from "../../text.ts";
 import { Button } from "../../components/ui/Button.tsx";
 
@@ -6,7 +7,7 @@ import { Button } from "../../components/ui/Button.tsx";
 const NOTE_MAX = 200;
 
 /** The reader's own note on a row: a line of text kept with the row, found by the search. An empty note removes it. */
-export function RowNote({ id, note, onNote }: { id: string; note: string | undefined; onNote: (id: string, note: string | null) => Promise<void> }) {
+export function RowNote({ id, note, onSaved }: { id: string; note: string | undefined; onSaved: () => void }) {
   const [draft, setDraft] = useState(note ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,7 +16,8 @@ export function RowNote({ id, note, onNote }: { id: string; note: string | undef
     setBusy(true);
     setError(null);
     try {
-      await onNote(id, draft.trim() || null);
+      await api(`/api/transactions/${encodeURIComponent(id)}/note`, { method: "PUT", body: { note: draft.trim() || null } });
+      onSaved();
     } catch (err) {
       setError((err as Error).message);
     } finally {
