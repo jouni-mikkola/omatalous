@@ -11,7 +11,7 @@ import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, rowsInView } from "./analysis.ts";
 import type { Services } from "./context.ts";
 import { memoOn } from "./context-memo.ts";
-import { ownRulesOfRows, publicTx } from "./rules.ts";
+import { builtinWordsOfRows, ownRulesOfRows, publicTx } from "./rules.ts";
 
 // the strip's histogram bins at most the last hundred years of a span (1 201 month bins, about 70 kB): no household's bank
 // rows reach that far, and a span of 1900 to 2199 would be 3 600 bins (210 kB) on every load of the list
@@ -100,6 +100,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     extensionRowFields(s, userId, items.filter((t) => t.userId === userId)),
     ownRulesOfRows(s, userId, items),
   ]);
+  const builtinWords = builtinWordsOfRows(userId, items, ownRules);
   // the period the sums cover: the filter's, or from the first to the last matching row
   const span = days.length ? { from: range.from ?? days[0]!.date, to: range.to ?? days[days.length - 1]!.date } : null;
   const onPage = new Set(items.map((t) => t.bookingDate));
@@ -129,6 +130,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
         ...(fee ? { partCents: -fee } : share ? { partCents: share.cents, ...(share.openCents !== 0 ? { openCents: share.openCents } : {}) } : part ? { partCents: partCents(t.amountCents, part) } : {}),
         ...(industry.has(t.merchant) && t.categorySource === "industry" ? { industry: industry.get(t.merchant) } : {}),
         ...(ownRules.has(t.id) ? { ownRule: ownRules.get(t.id) } : {}),
+        ...(builtinWords.has(t.id) ? { builtinWord: builtinWords.get(t.id) } : {}),
         ...extra.get(t.id),
       };
     }),

@@ -232,6 +232,8 @@ export interface TransactionItem extends Transaction {
   industry?: { companyName: string | null; businessId: string | null; label: string | null };
   /** The viewer's own rule the category came from (categorySource "rule"); left out when a rule of the app gave it. */
   ownRule?: Pick<CategoryRule, "field" | "pattern">;
+  /** The words of the row's text that made a rule of the app give the category (categorySource "rule", no own rule); left out when that rule reads no word. */
+  builtinWord?: string;
 }
 
 export type Recurring = Omit<RecurringSeries, "transactionIds">;

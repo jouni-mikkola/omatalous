@@ -13,7 +13,7 @@ import { settingsCardHash } from "../routes.ts";
 import type { Category, Scope, TransactionItem } from "../types.ts";
 import { CategoryLabel, CategoryMenu, SharedCategory } from "./transactions/CategoryChip.tsx";
 import { slotOf } from "./transactions/category-look.tsx";
-import type { AccountLook } from "./transactions/Marks.tsx";
+import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
 // The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much; the category is the
@@ -136,11 +136,12 @@ function Part({ t }: { t: ListedRow }) {
 /** The payee's name as the reader sees it: a row with no payee is stored under one fixed word, shown in the reader's language. */
 const nameOf = (t: Pick<ListedRow, "merchant">): string => (t.merchant === UNKNOWN_MERCHANT ? msg("tx.unknown_merchant") : t.merchant);
 
-/** The category's name under the payee on a closed row, so the colour edge is not the only way to read it; the opened row shows it as a chip. */
-function CategoryWords({ t, categories, pending }: { t: ListedRow } & Pick<RowProps, "categories" | "pending">) {
+/** The category's name under the payee on a closed row, so the colour edge is not the only way to read it; the opened row shows it as a chip. With several accounts the row's account stands beside it. */
+function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
   const shown = pending ?? t.category;
   return (
     <span className="tx-category">
+      {account && <AccountMark look={account.look} fallback={account.account} />}
       <span className="tx-chip-label">{categories.find((c) => c.id === shown)?.label ?? shown}</span>
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>
@@ -150,7 +151,7 @@ function CategoryWords({ t, categories, pending }: { t: ListedRow } & Pick<RowPr
 }
 
 /** The payee's name, the quiet tags and an add-on's mark. What the bank wrote is in the opened row (`rowFacts`), not on every closed one. */
-function Who({ t, explained, categories, pending }: { t: ListedRow } & Pick<StatementProps, "explained"> & Pick<RowProps, "categories" | "pending">) {
+function Who({ t, explained, categories, pending, account }: { t: ListedRow } & Pick<StatementProps, "explained"> & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
   return (
     <span className="tx-who">
       <span className="tx-line">
@@ -158,37 +159,44 @@ function Who({ t, explained, categories, pending }: { t: ListedRow } & Pick<Stat
         <Tags t={t} explained={explained} />
         <ExtensionRowParts row={t} mark />
       </span>
-      <CategoryWords t={t} categories={categories} pending={pending} />
+      <CategoryWords t={t} categories={categories} pending={pending} account={account} />
     </span>
   );
 }
 
-/** The way a row got its category, by its source. A shared row names only the source: the rules and choices are the owner's. Industry is the register or a trade word of the name, so it says only the trade. */
-function whyCategory(t: ListedRow): string {
+/**
+ * The way a row got its category, as a sentence with the evidence: the word or rule, the merchant code, the payee's other
+ * rows, the register's trade. A shared row names only the source of a rule or a choice: those are the owner's.
+ */
+function whyCategory(t: ListedRow, categoryLabel: string): string {
+  const category = categoryLabel;
+  const merchant = nameOf(t);
   switch (t.categorySource) {
     case "user":
       return msg(t.own ? "row.why_user" : "row.why_user_shared");
     case "rule":
-      return t.own && t.ownRule ? msg("row.why_own_rule", { words: t.ownRule.pattern }) : msg("row.why_rule");
+      if (!t.own) return msg("row.why_rule_shared", { category });
+      if (t.ownRule) return msg("row.why_own_rule", { field: msg(`rule.field_${t.ownRule.field}`), words: t.ownRule.pattern, category });
+      return t.builtinWord ? msg("row.why_rule_word", { word: t.builtinWord.toLocaleLowerCase("fi"), category }) : msg("row.why_rule", { category });
     case "mcc":
-      return msg("row.why_mcc");
+      return msg("row.why_mcc", { mcc: t.mcc ?? "–", category });
     case "merchant":
-      return msg("row.why_merchant");
+      return msg("row.why_merchant", { merchant, category });
     case "industry":
-      return msg("row.why_industry");
+      return t.industry?.companyName ? (t.industry.label ? msg("row.why_industry", { company: t.industry.companyName, label: t.industry.label, category }) : msg("row.why_industry_company", { company: t.industry.companyName, category })) : msg("row.why_industry_word", { category });
     case "default":
-      return msg("row.why_default");
+      return msg("row.why_default", { merchant, category });
     case "transfer":
       return msg("row.why_transfer");
     case "match":
-      return msg("row.why_match");
+      return msg("row.why_match", { merchant, category });
     case "payer":
-      return msg("row.why_payer");
+      return msg("row.why_payer", { merchant, category });
   }
 }
 
-/** What the bank sent of a row, each field by its name and whole, then why the row has its category. */
-export function rowFacts(t: ListedRow, account: string): Fact[] {
+/** What the bank sent of a row, each field by its name and whole, then why the row has its category (`categoryLabel` is the name of the row's stored category). */
+export function rowFacts(t: ListedRow, account: string, categoryLabel: string): Fact[] {
   // a field the bank left out or empty is not listed
   const text = (name: string, s: string | null | undefined): Fact | null => (s?.trim() ? [name, s.trim()] : null);
   const incoming = t.amountCents > 0;
@@ -201,7 +209,7 @@ export function rowFacts(t: ListedRow, account: string): Fact[] {
     [msg("row.booked"), date(t.bookingDate)],
     t.valueDate && t.valueDate !== t.bookingDate ? [msg("row.value_date"), date(t.valueDate)] : null,
     t.status === "pending" ? [msg("row.status"), msg("row.pending_fact")] : null,
-    [msg("row.why"), whyCategory(t)],
+    [msg("row.why"), whyCategory(t, categoryLabel)],
   ];
   return facts.filter((f): f is Fact => !!f);
 }
@@ -214,7 +222,7 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
   const categoryLabel = categories.find((c) => c.id === shown)?.label ?? shown;
   return (
     <div className="tx-detail">
-      <KeyValue className="tx-detail-facts" items={rowFacts(t, `${account}${look?.short.startsWith("••") ? ` ${look.short}` : ""}`)} />
+      <KeyValue className="tx-detail-facts" items={rowFacts(t, `${account}${look?.short.startsWith("••") ? ` ${look.short}` : ""}`, categories.find((c) => c.id === t.category)?.label ?? t.category)} />
       <div className="tx-detail-acts">
         {t.own ? <CategoryLabel categories={categories} value={shown} manual={t.categorySource === "user"} /> : <SharedCategory categories={categories} value={t.category} manual={t.categorySource === "user"} />}
         <RowMenu
@@ -252,7 +260,7 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
         )}
       </div>
       <ExtensionRowParts row={t} />
-      <MerchantDrill merchant={t.merchant} scope={scope} />
+      <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />
     </div>
   );
 }
@@ -280,14 +288,14 @@ function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "savedCen
  * The list: a day is a group, its row says the day and what the day's rows add up to (the server's). An amount is its figure and, on a joint row, the bank's sum under it. The rows stay newest first as the
  * server sends them. An opened row shows its payee's twelve months under it.
  */
-export function TxTable({ items, whole = true, allRows, today, daySums, rowProps, scope, open, onOpen, view, onView }: { items: ListedRow[]; /** The rows are all the filter has (the default). A page of a longer list keeps the chosen mark (a row with the mark can be on another page), and its CSV link fetches the other pages too (`allRows`; null when they did not come). */ whole?: boolean; allRows?: () => Promise<ListedRow[] | null>; today: string; daySums: Map<string, DaySum>; rowProps: (t: ListedRow) => RowProps; scope: Scope; open: string | null; onOpen: (id: string | null) => void; view: TableView; onView: (next: TableView) => void }) {
+export function TxTable({ items, whole = true, allRows, severalAccounts = false, today, daySums, rowProps, scope, open, onOpen, view, onView }: { items: ListedRow[]; /** The rows are all the filter has (the default). A page of a longer list keeps the chosen mark (a row with the mark can be on another page), and its CSV link fetches the other pages too (`allRows`; null when they did not come). */ whole?: boolean; allRows?: () => Promise<ListedRow[] | null>; /** The account stands on each row only where there is a choice of accounts. */ severalAccounts?: boolean; today: string; daySums: Map<string, DaySum>; rowProps: (t: ListedRow) => RowProps; scope: Scope; open: string | null; onOpen: (id: string | null) => void; view: TableView; onView: (next: TableView) => void }) {
   const days = byDay(items);
   // the page's bar has no note of its own, so a mark none of the rows has says so under the empty list
   const chosen = rowChips().find((c) => c.key === view.chip);
   const noMatch = !!chosen && !items.some(chosen.test);
   const columns: Column<ListedRow>[] = [
     // the marks Suodata names narrow the rows (view.chip); one no row has filters to nothing and the list says so
-    { key: "who", label: msg("row.who"), kind: "text", rowHead: true, chips: rowChips(), csv: (t) => t.merchant, cell: (t) => <Who t={t} explained={rowProps(t).explained} categories={rowProps(t).categories} pending={rowProps(t).pending} /> },
+    { key: "who", label: msg("row.who"), kind: "text", rowHead: true, chips: rowChips(), csv: (t) => t.merchant, cell: (t) => <Who t={t} explained={rowProps(t).explained} categories={rowProps(t).categories} pending={rowProps(t).pending} account={severalAccounts ? rowProps(t) : undefined} /> },
     {
       key: "amount",
       label: msg("table.amount"),
