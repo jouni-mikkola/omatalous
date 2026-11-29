@@ -41,8 +41,8 @@ for (const hash of ["/#/reports?period=12m", "/#/reports?q=nonexistent"]) {
   });
 }
 
-// Tulot is repeated nowhere: at most half of the 6 015 px (1440 px) and 8 404 px (390 px) it was with a table for each month.
-for (const [width, limit] of [[1440, 3008], [390, 4202]] as const) {
+// Tulot is repeated nowhere: about half of the 6 015 px (1440 px) and 8 404 px (390 px) it was with a table for each month, with the income types table in.
+for (const [width, limit] of [[1440, 3200], [390, 4400]] as const) {
   test(`Tulot stays under ${limit} px tall at ${width} px`, async ({ browser }) => {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 } });
     const page = await context.newPage();

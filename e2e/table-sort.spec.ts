@@ -72,7 +72,7 @@ test("Lataa CSV saves the rows as the table shows them, in its order, with the f
   names.forEach((name, i) => expect(shown[i]![0], "the file's order is the table's").toContain(name));
   for (const [file, printed] of sums("Yhteensä", 2)) expect(Math.abs(Number(file!.replace(",", ".")) - num(printed!)), `${printed} in the file`).toBeLessThanOrEqual(0.5);
   // the gap to the usual month names its month after the comma
-  for (const [file, printed] of sums("Ero kategorian tavalliseen,", 3)) expect(Math.abs(Number(file!.replace(",", ".")) - num(printed!)), `${printed} in the file`).toBeLessThanOrEqual(0.5);
+  for (const [file, printed] of sums("Ero kategorian tavalliseen,", 4)) expect(Math.abs(Number(file!.replace(",", ".")) - num(printed!)), `${printed} in the file`).toBeLessThanOrEqual(0.5);
   await context.close();
 });
 
