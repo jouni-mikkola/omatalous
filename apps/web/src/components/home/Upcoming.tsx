@@ -94,7 +94,6 @@ export function Upcoming({ data }: { data: DashboardData }) {
           caption={t("home.coming_title")}
           rows={rows}
           rowKey={(r) => keys.get(r) ?? ""}
-          rowClassName={(r) => (r.source === "income" ? "home-pay" : undefined)}
           columns={columns}
           total={{ label: t("home.coming_total"), cells: { sum: rowMoney(-dueCents) } }}
           toolbar={false}
