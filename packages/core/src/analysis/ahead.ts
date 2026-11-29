@@ -28,7 +28,7 @@ import { loanChargeEnds } from "../loan-charge-ends.ts";
 import { INCOME_TYPES, type IncomeType, incomeTypes, payDayOf } from "./income.ts";
 import { cardPaymentRows, cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
 import { type Pay, type PayEstimate, payEstimate, payEvidence } from "./pay-estimate.ts";
-import { AHEAD_DAYS } from "../thresholds.ts";
+import { AHEAD_DAYS, CARD_PACE_DAYS, CARD_PACE_MIN_PAYMENTS } from "../thresholds.ts";
 
 /** A payment row of a regular saving (category kind `savings`): it leaves the accounts but is no bill. The one test of Laskut and of the parts of Jää palkkapäivänä. */
 export const isSavingPayment = (r: AheadRow): r is AheadRow & { cents: number } => (r.source === "recurring" || r.source === "expected" || r.source === "card") && r.cents !== null && r.cents < 0 && getCategory(r.category ?? "").kind === "savings";
@@ -98,9 +98,9 @@ interface AheadBalance {
    * taken off whole, so the figure never shows free money the debt may claim (ADR 0031). A card whose next bill is known
    * and falls after the window has its debt in `laterCardDebts` instead. A card paid as it goes in several parts a month
    * (no bill day) is taken off only as far as the household's own pace says it pays before the payday (`restCents` is set):
-   * its payments from the pool of the last `PACE_DAYS` days, a sum per day, times the days of the window, at most the
+   * its payments from the pool of the last `CARD_PACE_DAYS` days, a sum per day, times the days of the window, at most the
    * debt. `cents` is that part, which the low point spreads evenly over those days, and `restCents` the rest of the debt,
-   * told and taken off nothing. With fewer than `PACE_MIN_PAYMENTS` payments seen the whole debt is taken off. Only cards that owe something are listed. A card
+   * told and taken off nothing. With fewer than `CARD_PACE_MIN_PAYMENTS` payments seen the whole debt is taken off. Only cards that owe something are listed. A card
    * whose bills the rows show paid only from accounts outside the pool is not (`poolPays`): the pool does not owe it.
    */
   cardDebts: { cardId: string; name: string; cents: number; restCents?: number }[];
@@ -222,10 +222,6 @@ export interface AheadData {
   /** Why the balance has no figures: "balance" when a counted checking account has no balance given, "card" when a card in view has none (what it owes is part of what is free). */
   missing: "balance" | "card" | null;
 }
-
-/** The days of payments to a card that say the pace at which the pool pays it, and the fewest payments in them to say one (ADR 0031). */
-const PACE_DAYS = 90;
-const PACE_MIN_PAYMENTS = 2;
 
 /** What a row adds to a figure: a pay with no estimate adds nothing. */
 const centsOf = (r: AheadRow): number => r.cents ?? 0;
@@ -451,12 +447,12 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
   });
   // a card paid as it goes has no bill day: its debt is taken off as far as the pool's own pace of payments to it reaches before the payday
   const windowDays = next ? (next.day > from ? days + 1 : 0) : days;
-  const sincePace = addDays(from, -PACE_DAYS);
+  const sincePace = addDays(from, -CARD_PACE_DAYS);
   const paceRows = cardPaymentRows(ctx).filter((p) => counted?.ids.has(p.accountId) && p.date >= sincePace && p.date < from);
   const paced = (d: { cardId: string; name: string; cents: number }) => {
     const seen = paceRows.filter((p) => p.cardId === d.cardId);
-    if (!asItGoes.has(d.cardId) || seen.length < PACE_MIN_PAYMENTS) return d;
-    const cents = Math.min(d.cents, Math.round((seen.reduce((n, p) => n + p.cents, 0) * windowDays) / PACE_DAYS));
+    if (!asItGoes.has(d.cardId) || seen.length < CARD_PACE_MIN_PAYMENTS) return d;
+    const cents = Math.min(d.cents, Math.round((seen.reduce((n, p) => n + p.cents, 0) * windowDays) / CARD_PACE_DAYS));
     return { ...d, cents, restCents: d.cents - cents };
   };
   const cardDebts = owing.filter((d) => !laterCardDebts.some((l) => l.cardId === d.cardId)).map(paced);
