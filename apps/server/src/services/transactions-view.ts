@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { type AnalysisContext, type AnalysisTx, type Flows, loweredRows, moneyBins, partCents, totalsOf } from "@banking/core";
+import { type AnalysisContext, type AnalysisTx, type Flows, loweredRows, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, rowsInView } from "./analysis.ts";
@@ -64,13 +64,21 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
   // beside those rows on their own days (`spendRows`; the rows stand beside it only when no filter narrows the list)
   const rowsById = rowsOf(ctx);
   const listed: AnalysisTx[] = [];
+  // a split row is in the context as its parts (ADR 0032): the list keeps the one row and the sums count the parts; a row whose parts no longer add up is in the context whole
+  const partsOfRow = new Map<string, { amountCents: number; category: string; seq: number }[]>();
+  for (const p of await repo.allTransactionParts()) partsOfRow.set(p.transactionId, [...(partsOfRow.get(p.transactionId) ?? []), p]);
+  const splits = new Map<string, { amountCents: number; category: string }[]>();
   // a row the view cuts to nothing has no row in the context and counts nothing; any other row missing belongs to a newer read
   // than the context the sums come from, and no figure is told then
   let updating = false;
   for (const id of ids) {
     const row = rowsById.get(id);
+    const parts = partsOfRow.get(id)?.map((p) => rowsById.get(partRowId(id, p.seq)));
     if (row) listed.push(row);
-    else if (own.shares?.get(id)?.cents !== 0) updating = true;
+    else if (parts?.length && parts.every((r) => r)) {
+      listed.push(...(parts as AnalysisTx[]));
+      splits.set(id, (parts as AnalysisTx[]).map((r) => ({ amountCents: r.amountCents, category: r.category })));
+    } else if (own.shares?.get(id)?.cents !== 0) updating = true;
   }
   const narrowed = !!(q.accountId || q.category || q.kind === "income" || q.merchant || q.q?.trim());
   const explained = narrowed ? [] : ctx.explained.filter((t) => (!range.from || t.bookingDate >= range.from) && (!range.to || t.bookingDate <= range.to));
@@ -130,6 +138,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
         // a payment that arrived short is listed whole, as a transfer, and counts as its fee: the figure the row's part shows
         ...(fee ? { partCents: -fee } : share ? { partCents: share.cents, ...(share.openCents !== 0 ? { openCents: share.openCents } : {}) } : part ? { partCents: partCents(t.amountCents, part) } : {}),
         ...(industry.has(t.merchant) && t.categorySource === "industry" ? { industry: industry.get(t.merchant) } : {}),
+        ...(splits.has(t.id) ? { split: splits.get(t.id) } : {}),
         ...(notes.has(t.id) ? { note: notes.get(t.id) } : {}),
         ...(ownRules.has(t.id) ? { ownRule: ownRules.get(t.id) } : {}),
         ...(builtinWords.has(t.id) ? { builtinWord: builtinWords.get(t.id) } : {}),

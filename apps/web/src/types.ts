@@ -234,6 +234,8 @@ export interface TransactionItem extends Transaction {
   own: boolean;
   /** The viewer's own note on the row; left out when there is none. */
   note?: string;
+  /** The parts the household split the row into (ADR 0032), as they count; left out for a row read whole. */
+  split?: { amountCents: number; category: string }[];
   /** The trade register entry the category came from (categorySource "industry"). */
   industry?: { companyName: string | null; businessId: string | null; label: string | null };
   /** The viewer's own rule the category came from (categorySource "rule"); left out when a rule of the app gave it. */
