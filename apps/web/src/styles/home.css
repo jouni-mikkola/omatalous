@@ -6,7 +6,7 @@
 .home-short .fig { color: var(--bad); }
 
 /* the sections as boxes */
-.front > :is(.card, .front-rail) { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
+.front > .card { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
 /* the month's name stands on the page over its four tile cards */
 .home-tiles > h2 { margin: 0 0 var(--sp-12); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); letter-spacing: 0; color: var(--text); }
 .home-tiles .strip { column-gap: var(--gap); }
@@ -17,7 +17,7 @@
   .home-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
-  .front > :is(.card, .front-rail) { padding: var(--sp-12); }
+  .front > .card { padding: var(--sp-12); }
   /* the chart keeps the width it had without a box: its month links scale with it and must stay a target */
   .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-12) - 1px); }
   .home-date { display: inline-flex; gap: var(--sp-4); align-items: baseline; }
@@ -66,7 +66,6 @@
 .home-detail { margin: var(--sp-16) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
 /* the accounts, cards and loans: a rail beside the cards on a wide screen, under the tiles on a phone */
-.front-rail > .card { padding: 0; border-top: 0; }
 .front-rail { display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
 @media (min-width: 1040px) {
   .front-rail .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
