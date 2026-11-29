@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
 import { expectedFor } from "../src/analysis/expected.ts";
 import { targetsToDay } from "../src/analysis/targets.ts";
+import { targetsReport } from "../src/reports/targets.ts";
+import { NO_INPUTS } from "../src/types.ts";
 import { usualToDay } from "../src/analysis/usual.ts";
 import { addMonths, dateIn } from "../src/dates.ts";
 import type { Account, Transaction } from "../src/types.ts";
@@ -38,6 +40,12 @@ describe("targets beside the month so far", () => {
       { category: "groceries", targetCents: 30_000, spentCents: 33_000, usualCents: 20_000, overCents: 3_000 },
       { category: "transport", targetCents: 10_000, spentCents: 0, usualCents: 6_000, overCents: 0 },
     ]);
+  });
+
+  it("reports the running month's targets beside the month so far, and nothing without a target", () => {
+    const targets = [{ category: "groceries", monthlyCents: 30_000 }];
+    expect(targetsReport(ctx, { ...NO_INPUTS, targets })).toEqual({ month: "2026-11", day: 9, targets, figures: targetsToDay(usual, targets) });
+    expect(targetsReport(ctx, NO_INPUTS)).toEqual({ month: "2026-11", day: 9, targets: [], figures: null });
   });
 
   it("counts a category with no rows at 0 and leaves the usual figures as they are", () => {

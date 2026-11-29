@@ -38,6 +38,7 @@ Each row: the thing, the Finnish term, the English term. Only the first term in 
 | The lowest of a range | *Alin* | *Lowest* |
 | The highest of a range | *Ylin* | *Highest* |
 | What a month usually costs | *Tavallinen*; in Saldot and Velat *Yleensä* | *Expected* |
+| What the household wants a category to cost in a month | *Tavoite* | *Target* |
 | The parts of a report figure | *Mistä luku koostuu* | *Basis* |
 | The share of income saved | *Säästöaste* | *Savings rate* |
 | Money returned to the household | *Hyvitykset* | *Refunds* |
