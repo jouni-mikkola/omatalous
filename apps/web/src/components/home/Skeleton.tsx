@@ -15,6 +15,12 @@ export function HomeSkeleton() {
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-days" />
       </section>
+      {[0, 1, 2].map((i) => (
+        <section key={i} className="card home-econ" aria-hidden="true">
+          <span className="sk-bar sk-line" />
+          <span className="sk-bar sk-econ" />
+        </section>
+      ))}
       <span className="sr-only">{t("load.loading")}</span>
     </div>
   );

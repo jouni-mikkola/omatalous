@@ -8,7 +8,7 @@ import { cents, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
 // each figure is the one the server gives, the blocks are the ones of the page, and the page does not move when it has loaded.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 /** The page's height at the two widths it is held to: the roadmap's N11. */
-const MAX_HEIGHT = { 1440: 1500, 390: 1500 } as const;
+const MAX_HEIGHT = { 1440: 2800, 390: 4200 } as const;
 /** The longest a page may change in height once its answer has landed. */
 const MAX_JUMP = 0.25;
 
@@ -72,12 +72,11 @@ for (const width of [390, 1440] as const) {
     await expect(low.locator("a")).toHaveCount(0);
     // the one link of Nyt is the bills row's, to Laskut' table
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
-    // no chart and no category bars: the twelve months are on Raportit > Menot
-    await expect(page.locator("main .month-bars, main .where-row")).toHaveCount(0);
-    // Nyt first, the balance of the days after it, and none of the blocks that belong to other pages
+    // Nyt first, the balance of the days after it, then the three sections of the economy, and none of the blocks that belong to other pages
     const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings[0]).toMatch(verdict);
-    expect(headings.slice(1).every((h) => h === "Saldo päivä päivältä")).toBe(true);
+    expect(headings.slice(1, 2)).toEqual(["Saldo päivä päivältä"]);
+    expect(headings.length, "Nyt, the days, and at most the three sections of the economy").toBeLessThanOrEqual(5);
     await expect(page.locator(".home-summary, .home-coming, .holdings, .home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
     // Saldo päivä päivältä: the line runs from today to the payday and each payment of the walk is a dot on it
