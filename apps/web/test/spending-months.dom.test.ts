@@ -60,7 +60,7 @@ const show = (r: Report) => render(createElement(section.Component, { ctx: conte
 const plain = (s: string | null) => (s ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
 
 describe("Menot kategorioittain: a category's average beside a card connected late", () => {
-  it("shows no average under the totals, no chart or table of the months, and no sentence on the card", () => {
+  it("shows the average column, no chart or table of the months, and no sentence on the card", () => {
     show(report(true));
     expect(plain(document.body.textContent)).not.toContain("kortin ostot");
     const table = screen.getByRole("table", { name: "Kategoriat" });

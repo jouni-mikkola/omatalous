@@ -165,6 +165,7 @@ export const FI_REPORTS_5 = {
   "rpt.in_types": "Tulolajit",
   "rpt.in_type": "Tulolaji",
   "rpt.in_payer": "Maksaja",
+  "rpt.in_payment_count": "Maksuja",
   "rpt.in_payers": "Maksajat: {label}",
   "rpt.in_payments": "Maksut: {payer}",
   "rpt.fd_share": "Osuus",

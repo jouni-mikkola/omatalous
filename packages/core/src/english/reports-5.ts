@@ -162,6 +162,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.in_types": "Income types",
   "rpt.in_type": "Income type",
   "rpt.in_payer": "Payer",
+  "rpt.in_payment_count": "Payments",
   "rpt.in_payers": "Payers: {label}",
   "rpt.in_payments": "Payments: {payer}",
   "rpt.fd_share": "Share",

@@ -2,11 +2,10 @@
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
-import { date, money, percent } from "../../../format.ts";
+import { date, percent } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
-import "../../../styles/report-income.css";
 
 type Report = ReportsData["income"];
 type Row = Report["types"][number];
@@ -32,7 +31,7 @@ function Payments({ payer }: { payer: Payer }) {
 function Payers({ row }: { row: Row }) {
   const columns: Column<Payer>[] = [
     { key: "payer", label: t("rpt.in_payer"), kind: "text", rowHead: true, cell: (p) => p.payer },
-    { key: "count", label: t("rpt.sm_rows"), kind: "count", cell: (p) => p.payments },
+    { key: "count", label: t("rpt.in_payment_count"), kind: "count", cell: (p) => p.payments },
     { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (p) => p.totalCents },
   ];
   return <Table<Payer> caption={t("rpt.in_payers", { label: row.label })} rows={row.payers} rowKey={(p) => p.payer} columns={columns} drill={(p) => <Payments payer={p} />} drillLabel={(p) => p.payer} toolbar={false} csv={false} />;
@@ -41,9 +40,8 @@ function Payers({ row }: { row: Row }) {
 function Income({ ctx }: SectionProps) {
   const r = ctx.data.income;
   const columns: Column<Row>[] = [
-    { key: "type", label: t("rpt.in_type"), kind: "text", rowHead: true, cell: (ty) => ty.label, csv: (ty) => ty.label },
-    { key: "bar", label: t("rpt.fd_share"), headHidden: true, kind: "text", phone: "hide", csv: false, className: () => "in-share-bar", bar: { tone: "income", value: (ty) => ty.shareOfAll, max: 1 } },
-    { key: "share", label: t("rpt.fd_share"), kind: "share", phone: "hide", cell: (ty) => percent(ty.shareOfAll), csv: (ty) => ty.shareOfAll },
+    { key: "type", label: t("rpt.in_type"), kind: "text", rowHead: true, cell: (ty) => ty.label },
+    { key: "share", label: t("rpt.fd_share"), kind: "share", className: () => "in-share-bar", cell: (ty) => percent(ty.shareOfAll), bar: { tone: "income", value: (ty) => ty.shareOfAll, max: 1 } },
     { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "cents", cents: (ty) => ty.totalCents },
   ];
   return (
@@ -56,7 +54,6 @@ function Income({ ctx }: SectionProps) {
         columns={columns}
         drill={(ty) => <Payers row={ty} />}
         drillLabel={(ty) => ty.label}
-        total={{ label: t("rpt.total"), cells: { share: r.totalCents > 0 ? percent(1) : "", total: money(r.totalCents) } }}
         search={false}
         toolbar={false}
         csv={false}
