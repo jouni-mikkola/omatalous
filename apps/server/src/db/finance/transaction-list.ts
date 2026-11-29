@@ -77,7 +77,11 @@ export class TransactionListRepo {
     if (f.to) add("booking_date <= ?", f.to);
     if (f.accountId) add("account_id = ?", f.accountId);
     const category = toldSql(f.own).category;
-    if (f.category) add(`${category.sql} = ?`, ...category.params, f.category);
+    // a row split between categories (ADR 0032) matches by the categories of its parts, not by its own; parts are the user's own
+    if (f.category) {
+      const split = "SELECT transaction_id FROM transaction_parts WHERE user_id = ?";
+      add(`((${category.sql} = ? AND id NOT IN (${split})) OR id IN (${split} AND category = ?))`, ...category.params, f.category, this.ctx.userId, this.ctx.userId, f.category);
+    }
     if (f.kind) add(`${category.sql} IN (${INCOME_CATEGORIES.map(() => "?").join(",")})`, ...category.params, ...INCOME_CATEGORIES);
     if (f.merchant) add("merchant = ?", f.merchant);
     if (f.hideTransfers) {
