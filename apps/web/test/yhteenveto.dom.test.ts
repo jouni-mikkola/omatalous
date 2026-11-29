@@ -93,6 +93,10 @@ describe("Yhteenveto's sum left to the payday", () => {
       const plain = ledgerOf(runway());
       expect(plain.rows.map((r) => r[0])).toEqual(["balance", "bills", "spending"]);
       expect(flat(plain.container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Laskut ennen palkkapäivää 1 lasku");
+      // a card bill of 0 (a card paid at its own pace) is no row, and the bills row is the plain one
+      const paced = ledgerOf(runway({ parts: { ...parts, cardBills: { cents: 0, count: 1 } } }));
+      expect(paced.container.querySelector("[data-row=cards]")).toBeNull();
+      expect(flat(paced.container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Laskut ennen palkkapäivää 3 laskua");
       // no bills is no count: "0 laskua" would stand alone on its line
       const none = { ...parts, bills: { cents: 0, count: 0 } };
       expect(flat(ledgerOf(runway({ parts: none })).container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Muut laskut ennen palkkapäivää");
