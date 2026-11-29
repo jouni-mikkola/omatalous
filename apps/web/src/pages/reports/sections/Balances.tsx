@@ -18,7 +18,7 @@ import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { listsLoans } from "./Loans.tsx";
 import { lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { t, tn } from "../../../text.ts";
+import { rich, t, tn } from "../../../text.ts";
 
 /**
  * The page's answer in one row, each figure the one of `holdings` under the name its group has below: what the accounts
@@ -128,6 +128,10 @@ function Balances({ ctx }: SectionProps) {
   const lastIsToday = last >= 0 && r.months[last] === ctx.running;
   // how far the line of the chart moved over its range, said under its heading; a move under a euro is no move
   const moved = r.change !== null && Math.abs(r.change.cents) >= 100 ? r.change : null;
+  // the highest day of the chart's line beside the balance it ends on, told only while the two differ, and its lowest day
+  const now = lastIsToday ? (r.daily.cents.at(-1) ?? null) : null;
+  const peak = r.peak && now !== null && r.peak.cents !== now ? rich("rpt.bal_peak", { date: date(r.peak.day), peak: money(r.peak.cents, false), now: money(now, false) }) : null;
+  const lowest = r.lowest && rich("rpt.bal_lowest", { date: date(r.lowest.day), amount: money(r.lowest.cents, false) });
   const monthRows = r.months.map((_, i) => i);
   const tableColumns: Column<number>[] = [
     {
@@ -173,7 +177,7 @@ function Balances({ ctx }: SectionProps) {
             id="saldot-kaavio"
             question={t("rpt.bal_q_trend")}
             answer={
-              (moved || ctx.spanned) && (
+              (moved || ctx.spanned || peak || lowest) && (
                 <>
                   {ctx.spanned && `${dateRange(ctx.range.from, ctx.range.to, ctx.meta.today)} `}
                   {moved && (
@@ -191,6 +195,8 @@ function Balances({ ctx }: SectionProps) {
                       </Button>
                     </>
                   )}
+                  {peak && <> {peak}</>}
+                  {lowest && <> {lowest}</>}
                 </>
               )
             }
