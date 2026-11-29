@@ -71,7 +71,7 @@ for (const width of [390, 1280]) {
     await expect(card.locator(".review-figure")).toContainText("64,20");
     await card.getByRole("button", { name: "Lopetettu", exact: true }).click();
     await expect(count).toHaveText("2 avoinna");
-    await group("Pankkiyhteydet").click();
+    // one group is left, so the page goes straight to its first question
     expect(sent[2]).toBe(`PUT /api/marks {"subject":"${BILL.subject}","mark":"cancelled"}`);
 
     // a consent that ends: the bank is connected again in Asetukset, and the item is gone once it is

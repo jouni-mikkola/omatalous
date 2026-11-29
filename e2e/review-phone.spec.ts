@@ -14,8 +14,11 @@ for (const width of [390, 1440]) {
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/review");
-    await page.getByRole("button", { name: /^Kauppiaat \(/ }).click();
     const skip = page.getByRole("button", { name: "Ohita", exact: true });
+    // a household with several kinds of question opens at the list of groups; the payees are in Kauppiaat
+    const merchants = page.getByRole("button", { name: /^Kauppiaat \(/ });
+    await expect(merchants.or(skip)).toBeVisible();
+    if (await merchants.count()) await merchants.click();
     await expect(skip.or(page.getByRole("button", { name: /^Ohita/ }))).toBeVisible();
     if (process.env.SHOTS_DIR) await page.screenshot({ path: join(process.env.SHOTS_DIR, `review-${width}.png`) });
     await expect(skip).toBeVisible();
