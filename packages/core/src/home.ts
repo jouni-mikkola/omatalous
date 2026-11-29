@@ -7,7 +7,7 @@
  * range of the base months, the few categories that make the difference, the findings worth acting on, and the
  * buffer. Every figure is one of the registry (`figures.ts`); the page adds up and compares no money.
  */
-import { addDays, dayNumber, daysBetween, monthOf } from "./dates.ts";
+import { daysBetween, monthOf } from "./dates.ts";
 import { type LowPoint, lowPoint, plansBeforePayday } from "./low-point.ts";
 import { billCalendar } from "./reports/bill-calendar.ts";
 import { type BufferGap, bufferReport } from "./reports/buffer.ts";
@@ -16,7 +16,6 @@ import type { AheadBasis } from "./analysis/ahead.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
 import type { MonthPace } from "./analysis/forecast.ts";
 import { expectedFor } from "./analysis/expected.ts";
-import { balanceWalk } from "./analysis/balance-walk.ts";
 import { paydayOf, type Runway, runwayOf } from "./analysis/runway.ts";
 
 /**
@@ -78,34 +77,11 @@ interface HomeDirection {
   bufferGap: BufferGap | null;
 }
 
-interface PastPeriod {
-  /** The pay that ends the period. */
-  payday: IsoDate;
-  /** Whether the balance stayed at or above 0 on every day from the pay that began the period to the day before this payday. */
-  enough: boolean;
-  /** The counted accounts' end-of-day balance, oldest day first, each by its days before the payday (the last is 1); only the days that reach back no further than today is from the payday of `lowPoint`. The balance is the accounts' own, before the cards' debt that `lowPoint` takes off. */
-  points: { daysBefore: number; cents: number }[];
-}
-
-interface PastPeriods {
-  /** The complete pay periods the pays of the payday's estimate give, oldest first; at least three. */
-  periods: PastPeriod[];
-  /** How many of `periods` have `enough`. */
-  enoughCount: number;
-}
-
 export interface Home {
   /** null when the range does not include today. */
   runway: HomeRunway | null;
   /** The lowest balance from today to the payday of `runway`, with the day and a range; the reason when it cannot be said. null when the range does not include today. */
   lowPoint: LowPoint | null;
-  /**
-   * The household's own past pay periods, to lay behind the line of `lowPoint` by days before the payday, and how many of
-   * them the money held out in (`enoughCount`). The days are Saldot's own balance (`balanceWalk`). null under three
-   * complete periods, without a pay estimate for the payday or a balance of every counted account, and when the range
-   * does not include today.
-   */
-  pastPeriods: PastPeriods | null;
   /** null when the month has no expected figure. */
   pace: HomePace | null;
   direction: HomeDirection;
@@ -129,32 +105,6 @@ function homeRunway(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" | "dir
     payday,
     leftOnPayday: left,
   };
-}
-
-/** The fewest complete pay periods that make a count worth saying. */
-const MIN_PAST_PERIODS = 3;
-
-/** The complete periods between the pays of the estimate, see `Home.pastPeriods`. A period with a day of unknown balance is left out. */
-function homePastPeriods(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" | "checking" | "pays">, balances: readonly BalanceInput[]): PastPeriods | null {
-  const { pays } = basis;
-  const payday = paydayOf(basis.ahead);
-  if (!basis.ahead.balance || !payday || pays.length < MIN_PAST_PERIODS + 1) return null;
-  // the chart draws only the days from today to the payday, so only those are sent; `enough` still reads the whole period
-  const drawn = daysBetween(basis.ahead.from, payday.date);
-  const walks = basis.checking.map((c) => balances.find((b) => b.id === c.id)).map((b) => (b ? balanceWalk(ctx, b) : null));
-  const periods: PastPeriod[] = [];
-  for (const [i, pay] of pays.slice(0, -1).entries()) {
-    const ends = pays[i + 1]!.date;
-    const points: PastPeriod["points"] = [];
-    for (let day = pay.date; day < ends; day = addDays(day, 1)) {
-      const at = walks.map((w) => w?.at(dayNumber(day)) ?? null);
-      if (at.some((cents) => cents === null)) break;
-      points.push({ daysBefore: daysBetween(day, ends), cents: at.reduce<number>((sum, cents) => sum + cents!, 0) });
-    }
-    if (points.length === 0 || points.length !== daysBetween(pay.date, ends)) continue;
-    periods.push({ payday: ends, enough: points.every((p) => p.cents >= 0), points: points.filter((p) => p.daysBefore <= drawn) });
-  }
-  return periods.length < MIN_PAST_PERIODS ? null : { periods, enoughCount: periods.filter((p) => p.enough).length };
 }
 
 /** The month so far against the expected month; null without an expected month or before the 1st. */
@@ -224,7 +174,6 @@ export function buildHome(ctx: AnalysisContext, { basis, pace, balances, inputs 
   return {
     runway: basis && calendar ? homeRunway(ctx, basis, plansBeforePayday(calendar, basis.ahead)) : null,
     lowPoint: basis && calendar ? lowPoint(ctx, basis, balances, inputs, lowPointDays(basis.ahead), calendar) : null,
-    pastPeriods: basis ? homePastPeriods(ctx, basis, balances) : null,
     pace: homePaced,
     direction: homeDirection(ctx, balances, inputs),
   };

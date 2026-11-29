@@ -36,8 +36,8 @@ for (const width of [320, 360, 390]) {
     const page = await open(context);
     const seen = watch(page);
     // the lines of the one block in one column: none is beside another
-    const blocks = page.locator(".home-now, .home-days");
-    await expect(blocks).toHaveCount(2);
+    const blocks = page.locator(".home-now");
+    await expect(blocks).toHaveCount(1);
     let bottom = 0;
     for (const block of await blocks.all()) {
       const box = (await block.boundingBox())!;

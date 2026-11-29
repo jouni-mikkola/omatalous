@@ -126,9 +126,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
         // a page that rendered nothing but its frame is a failure too
         // (polled: a page may draw its frame a moment before its rows arrive)
         if (id === "overview") {
-          // the overview is short on purpose: its content is the payday figure and the balance block
+          // the overview is short on purpose: its content is the answer card
           await expect(page.locator(".home-now [data-tile=left] .fig"), "overview has no payday figure").toContainText(/€/);
-          await expect(page.locator(".home-days"), "overview has no balance block").toBeVisible();
         } else {
           await expect.poll(async () => (await page.locator("main, .app").first().innerText()).length, { message: `${id} is empty` }).toBeGreaterThan(200);
         }
@@ -137,8 +136,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
         const wide = await page.evaluate(() => Array.from(document.querySelectorAll("table")).filter((t) => t.getBoundingClientRect().width > window.innerWidth + 1).length);
         expect(wide, `${id} has a table wider than the screen at ${viewport.width}px`).toBe(0);
         if (id === "overview") {
-          // what is left to the payday, then the balance of the days to it: the order a phone reads
-          const order = [".home-now", ".home-days"];
+          // the answer card is the one block of the page
+          const order = [".home-now"];
           const names = await page.evaluate((selectors) => {
             const found = selectors.map((s) => document.querySelector(s)!);
             return found.map((el, i) => (i === 0 || found[i - 1]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? selectors[i] : `${selectors[i]} out of order`));
