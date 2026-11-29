@@ -133,6 +133,8 @@ test("a found bill that is no recurring bill is marked away on Tulossa and is no
 async function leftOnNyt(context: BrowserContext): Promise<number> {
   const page = await context.newPage();
   await page.goto("/#/overview");
+  // the sum is a row of the fold under Tulossa
+  await page.locator(".home-coming .home-fold > summary").click();
   const shown = cents(await page.locator("[data-tile=left] .fig").innerText());
   await page.close();
   return shown;

@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { cents, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
 
-// Yhteenveto has two blocks: Nyt (what is left before payday, its parts behind the figure) and the balance of the days to it.
+// Yhteenveto is a dashboard: the month's tiles, Tulossa (the coming payments and, in a fold under them, what is left on payday with its parts), the categories, the latest rows and the months.
 // The demo household of the administrator (e2e/run.mjs made it) has pay, rent and everyday spending, so every figure is
 // there. Core's tests hold the figures (packages/core/test/nyt.test.ts); this spec holds what a household sees of them:
 // each figure is the one the server gives, the blocks are the ones of the page, and the page does not move when it has loaded.
@@ -41,12 +41,21 @@ for (const width of [390, 1440] as const) {
     expect(nyt?.left.known, "the demo household has a payday and a balance").toBe(true);
     const { leftOnPayday } = home.runway;
     expect(leftOnPayday.known, "and three complete months to expect its everyday spending from").toBe(true);
-    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, to the cent").toBe(leftOnPayday.leftCents);
     const [, paydayMonth, paydayDay] = leftOnPayday.payday.date.split("-").map(Number);
-    // the verdict is the heading of the figure's section: it names the payday while the money is enough, the missing sum when it is not
-    const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Puuttuu .+ ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\.$`) : `Riittää palkkapäivään ${paydayDay}.${paydayMonth}.`;
-    await expect(page.getByRole("heading", { name: verdict, level: 2 })).toHaveCount(1);
-    await expect(page.getByRole("region", { name: verdict })).toHaveCount(1);
+    // the line of the fold under Tulossa names the payday while the money is enough, the missing sum when it is not
+    const summary = page.locator(".home-coming .home-fold > summary");
+    const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\. puuttuu .+`) : new RegExp(`^Palkkapäivänä ${paydayDay}\\.${paydayMonth}\\. jää .+`);
+    await expect(summary).toHaveCount(1);
+    expect(plain(await summary.innerText())).toMatch(verdict);
+    // the parts of the sum are closed until the fold is opened
+    await expect(page.locator(".home-coming .home-rows")).not.toBeVisible();
+    await summary.click();
+    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, to the cent").toBe(leftOnPayday.leftCents);
+    // Tulossa lists the payments of the answer, the pay as a row and the payments' sum as the total
+    const { upcoming } = dashboard.front;
+    expect(upcoming.rows.length, "the demo household has coming payments").toBeGreaterThan(0);
+    await expect(page.locator(".home-coming tbody tr").first()).toBeVisible();
+    expect(cents(await page.locator(".home-coming tfoot .rt-total td").last().innerText()), "the sum of the coming payments").toBe(-upcoming.dueCents);
     if (leftOnPayday.days === 0) expect(plain(await page.locator("[data-tile=left] .home-row-note").innerText())).toBe("Palkkapäivä tänään");
     // the rows of the card hold the parts of the answer, in cents, and the four that take off add up to the figure to the cent
     const { parts } = leftOnPayday;
@@ -57,27 +66,19 @@ for (const width of [390, 1440] as const) {
     if (parts.cardBills.count > 0) expect(await rowCents("cards"), "the card bills before the payday").toBe(parts.cardBills.cents);
     if (parts.saving.count > 0) expect(await rowCents("saving"), "the regular saving before the payday").toBe(parts.saving.cents);
     expect(parts.balanceCents + parts.bills.cents + parts.saving.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
-    // the lowest balance of the days to the payday under it, only while it is unknown: a known one is the figure above. It is no link
-    const { lowPoint } = home;
-    const low = page.locator(".home-now .home-low");
-    if (lowPoint.known) {
-      await expect(low).toHaveCount(0);
-    } else {
-      await expect(low).toHaveCount(1);
-      expect(plain(await low.innerText())).toMatch(new RegExp(`^Alin saldo ${lowPoint.days} päivän aikana: \\D+$`));
-    }
-    await expect(low.locator("a")).toHaveCount(0);
-    // the one link of Nyt is the bills row's, to Laskut' table
+    // the bills row of the parts and the link of Tulossa lead to Laskut' table
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
-    // the twelve months are the direction card's one chart, and there are no category bars
+    await expect(page.locator(".home-coming").getByRole("link", { name: "Kaikki maksut Laskuissa" })).toHaveAttribute("href", "#/bills#laskut-taulukko");
+    // the twelve months are one chart, and the old balance-low line is gone
     await expect(page.locator("main .month-bars")).toHaveCount(1);
-    await expect(page.locator("main .where-row")).toHaveCount(0);
-    // the answer card is the first block, followed by the direction and the month; none of the blocks that belong to other pages
+    await expect(page.locator("main .where-row, .home-low, .home-verdict")).toHaveCount(0);
+    // the page has the month's tiles, Tulossa, the categories, the latest rows and the months; none of the blocks that belong to other pages
     const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
-    expect(headings[0]).toMatch(verdict);
-    expect(headings).toContain("Talouden suunta");
-    expect(headings).toContain("Tämä kuukausi");
-    await expect(page.locator(".home-coming, .home-buffer")).toHaveCount(0);
+    expect(headings).toContain("Tulossa");
+    expect(headings.some((h) => h.startsWith("Menot kategorioittain, "))).toBe(true);
+    expect(headings).toContain("Viimeisimmät tapahtumat");
+    expect(headings).toContain("Tulot ja menot");
+    await expect(page.locator(".home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
     await expect(page.locator(".home-days, .balance-steps")).toHaveCount(0);
     expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(MAX_HEIGHT[width]);

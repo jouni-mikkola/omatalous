@@ -2,7 +2,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from "@pla
 import { join } from "node:path";
 import { overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
 
-// Yhteenveto on a phone, at 320, 360 and 390 px wide: the two blocks (Nyt and the balance of the days) under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than 1500 px.
+// Yhteenveto on a phone, at 320, 360 and 390 px wide: the blocks (the month's tiles, the accounts, Tulossa, the categories, the latest rows and the months) under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than 1500 px.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 async function open(context: BrowserContext): Promise<Page> {
@@ -35,8 +35,8 @@ for (const width of [320, 360, 390]) {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
     const page = await open(context);
     const seen = watch(page);
-    // the lines of the one block in one column: none is beside another
-    const blocks = page.locator(".home-now");
+    // the tiles of the month in one column: none is beside another
+    const blocks = page.locator(OVERVIEW_TILES);
     await expect(blocks).toHaveCount(1);
     let bottom = 0;
     for (const block of await blocks.all()) {
@@ -46,11 +46,11 @@ for (const width of [320, 360, 390]) {
       bottom = box.y + box.height;
     }
     expect(await overflow(page), `the page scrolls sideways: ${(await sticking(page, width)).join("; ")}`).toBe(0);
-    expect(await cut(page.locator(".home-fig-label, .home-now .fig, .home-fig-line, .home-verdict")), "text cut").toEqual([]);
-    // the first screen is the answer card's: its verdict and the sum left on the payday end above the foot of the screen
-    for (const part of await page.locator(".home-now .home-verdict, .home-now [data-tile=left]").all()) {
+    expect(await cut(page.locator(".home-tiles .strip-label, .home-tiles .fig, .home-coming summary")), "text cut").toEqual([]);
+    // the first screen is the month's tiles': the card ends above the foot of the screen
+    for (const part of await page.locator(OVERVIEW_TILES).all()) {
       const box = (await part.boundingBox())!;
-      expect(box.y + box.height, "the answer is on the first screen").toBeLessThanOrEqual(800);
+      expect(box.y + box.height, "the month's figures are on the first screen").toBeLessThanOrEqual(800);
     }
     // everything that is tapped on the page is tapped with a thumb
     expect(await small(page.locator("main :is(a, button, select, summary, input):visible:not(.month-bars *), .nav a:visible")), "tap targets under 44 px").toEqual([]);

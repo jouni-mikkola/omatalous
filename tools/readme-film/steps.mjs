@@ -355,10 +355,15 @@ async function desk(/** @type {Film} */ film) {
 
   // 4. Yhteenveto: what is left on payday after the bills and the everyday spending before it
   await film.click(tab(page, "Yhteenveto"));
+  // the sum is the last row of the fold under Tulossa: the fold opens first
+  const fold = page.locator(".home-coming .home-fold > summary");
+  await fold.waitFor({ state: "visible" });
+  const payday = /palkkapäiv\S* (\d{1,2}\.\d{1,2}\.)/i.exec(plain(await fold.textContent()))?.[1];
+  await fold.scrollIntoViewIfNeeded();
+  await film.click(fold);
   const answer = page.locator('[data-tile="left"]');
   await answer.waitFor({ state: "visible" });
   const left = plain(await answer.locator(".fig").textContent());
-  const payday = /palkkapäivänä (\d{1,2}\.\d{1,2}\.)/.exec(plain(await page.locator('[data-row="left"] dt').textContent()))?.[1];
   if (!payday) throw new Error("Yhteenveto names no payday");
   film.marks = [await film.box(answer)];
   await film.say(`Yhteenveto: ${shown(left)} is left on payday, ${englishDate(payday)}, after the bills and the everyday spending before it.`);
@@ -403,13 +408,17 @@ async function desk(/** @type {Film} */ film) {
 async function phone(/** @type {Film} */ film) {
   const { page } = film;
   await page.setViewportSize({ width: PHONE.width, height: PHONE.height });
-  const answer = page.locator('[data-tile="left"]');
-  await answer.waitFor({ state: "visible", timeout: 30_000 });
+  const fold = page.locator(".home-coming .home-fold > summary");
+  await fold.waitFor({ state: "visible", timeout: 30_000 });
   await film.settle();
   await film.say("The same pages on a phone, with the tabs at the bottom.");
   // a finger's tap has no glide before it
   await film.read({}, CLICK_MS - GLIDE_MS);
-  await film.click(page.locator('[data-tile="bills"]'));
+  await fold.scrollIntoViewIfNeeded();
+  await film.click(fold);
+  const bills = page.locator('[data-tile="bills"]');
+  await bills.scrollIntoViewIfNeeded();
+  await film.click(bills);
   const list = page.locator("#laskut-taulukko");
   await list.waitFor({ state: "visible" });
   await film.shoot(700);
