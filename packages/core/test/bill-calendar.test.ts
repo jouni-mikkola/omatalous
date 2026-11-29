@@ -97,6 +97,14 @@ describe("the bill calendar", () => {
     expect(bills.length).toBeGreaterThan(0);
   });
 
+  it("flags a subscription's rows and adds the subscriptions up per month and year, rent and insurance left out", () => {
+    const { cal } = run(household());
+    const rows = rowsOf(cal).filter((r) => r.seriesId !== null);
+    expect(new Set(rows.filter((r) => r.subscription).map((r) => r.payee))).toEqual(new Set(["Esimerkki Musiikki"]));
+    expect(cal.subscriptionsMonthlyCents).toBe(MUSIC);
+    expect(cal.subscriptionsYearCents).toBe(MUSIC * 12);
+  });
+
   it("lists a quarterly series in every third month", () => {
     const { cal } = run(household());
     const months = cal.months.flatMap((m, i) => (m.rows.some((r) => r.payee === "Esimerkki Vakuutus") ? [i] : []));

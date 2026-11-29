@@ -56,6 +56,8 @@ export const calendar = (months: CalMonth[], over: Partial<Calendar> = {}): Cale
   months,
   billsCents: 0,
   perMonthCents: 0,
+  subscriptionsMonthlyCents: 0,
+  subscriptionsYearCents: 0,
   next: null,
   dearest: null,
   yearlyCents: 0,

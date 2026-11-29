@@ -110,6 +110,8 @@ export const FI_BILLS = {
   "bills.monthly_fold": "Kuukausittaiset laskut, {count}",
   "bills.paid_fold": "Maksetut laskut, {count}",
   "bills.card_fold": "Kortilla, {count}",
+  "bills.subscriptions": "Tilaukset",
+  "bills.subscriptions_total": "Tilaukset yhteensä {month} kuussa, {year} vuodessa",
   "bills.month_estimate": "arvio",
   "bills.fig_year": "Laskut 12 kuukaudessa",
   "bills.fig_year_per": "Noin {perMonth} kuussa",
