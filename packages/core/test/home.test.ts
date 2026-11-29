@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { contextOf, demoHousehold } from "../../../tools/findings/households.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { expectedEveryday } from "../src/analysis/expected.ts";

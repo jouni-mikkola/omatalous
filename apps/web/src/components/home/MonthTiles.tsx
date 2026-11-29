@@ -5,7 +5,6 @@ import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Card } from "../ui/Card.tsx";
 import { Tiles, type TileItem } from "../Tiles.tsx";
-import { spendingHref } from "./Categories.tsx";
 
 /** The income rows of the running month to today, in Tapahtumat. */
 const incomeHref = (from: string, to: string) => hashOf({ page: "transactions", params: new URLSearchParams({ from, to, kind: "income" }) });
@@ -15,7 +14,7 @@ const known = (cents: number | null): Pick<TileItem, "figure" | "unknown"> => (c
 /**
  * The running month as four tiles under its name: the money on the checking accounts now (`holdings.typeCents`), and the
  * month's income, spending and their difference (`front.month`, the figures of the chart of the months), the spending with
- * last month's by the same day (`pace.previous`). The income leads to its rows, the spending to the spending report. Nothing is added up here.
+ * last month's by the same day (`pace.previous`). The income leads to its rows; the spending report is linked by the categories card. Nothing is added up here.
  */
 export function MonthTiles({ data, today }: { data: DashboardData; today: string }) {
   const { front } = data;
@@ -28,7 +27,7 @@ export function MonthTiles({ data, today }: { data: DashboardData; today: string
   const items: TileItem[] = [
     { label: t("home.tile_balance"), ...known(data.holdings.typeCents.checking) },
     { label: t("home.months_income"), ...known(month.incomeCents), href: incomeHref(from, today) },
-    { label: t("home.months_spend"), ...known(month.spendCents), note: previousNote, href: spendingHref },
+    { label: t("home.months_spend"), ...known(month.spendCents), note: previousNote },
     { label: t("home.tile_difference"), ...(difference === null ? known(null) : { figure: signedMoney(difference), tone: difference < 0 ? ("bad" as const) : ("good" as const) }) },
   ];
   return (

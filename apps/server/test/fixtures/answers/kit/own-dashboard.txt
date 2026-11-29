@@ -885,117 +885,6 @@
     }
    }
   },
-  "lowPoint": {
-   "known": true,
-   "date": "2026-10-20",
-   "cents": 234720,
-   "lowCents": 234720,
-   "highCents": 234720,
-   "days": 9,
-   "line": [
-    {
-     "date": "2026-10-15",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-16",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-17",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-18",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-18",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-19",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-21",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-22",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 586720,
-     "lowCents": 586720,
-     "highCents": 586720
-    }
-   ],
-   "steps": [
-    {
-     "date": "2026-10-18",
-     "payee": "Sanoma Media Finland",
-     "cents": -3290,
-     "estimate": false,
-     "afterCents": 236710,
-     "rowAfterCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "payee": "Elisa",
-     "cents": -1990,
-     "estimate": false,
-     "afterCents": 234720,
-     "rowAfterCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "payee": "Acme",
-     "cents": 352000,
-     "estimate": false,
-     "afterCents": 586720,
-     "rowAfterCents": 586720
-    }
-   ],
-   "startCents": 240000,
-   "cardDebtCents": 0,
-   "spending": []
-  },
   "pace": {
    "month": "2026-10",
    "day": 15,
@@ -1012,12 +901,6 @@
     "pointCents": 339638
    },
    "months": 6
-  },
-  "direction": {
-   "usualCents": 337160,
-   "months": 6,
-   "bufferMonths": 5.603105350575395,
-   "bufferGap": null
   },
   "coming": [
    {

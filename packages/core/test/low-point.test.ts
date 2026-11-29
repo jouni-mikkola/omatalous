@@ -17,7 +17,6 @@ import { LATE_CARD_TODAY, lateCardContext } from "./late-card-household.ts";
 // of 40 € a day. The payday that the first page waits for is 13.11.
 const own: Account = { id: "own", name: "Käyttötili", iban: "FI21 1234 5600 0007 85", currency: "EUR", type: "checking" };
 const TODAY = "2026-10-26";
-const RANGE = { from: "2026-10-01", to: "2026-10-31" };
 const RENT = 90_000;
 const bal = (balanceCents: number): BalanceInput => ({ id: own.id, name: own.name, type: own.type, balanceCents, ownerName: null, balanceAt: `${TODAY}T06:00:00Z` });
 

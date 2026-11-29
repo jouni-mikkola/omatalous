@@ -6,7 +6,7 @@ import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { type BalanceInput, NO_INPUTS, type UserInputs } from "../types.ts";
 
 /** Why a buffer cannot be told: no balance of a savings or checking account (a CSV import has none), no expected month to divide by (too short a history), or an expected month that costs nothing. */
-export type BufferGap = "no-balance" | "history" | "no-spending";
+type BufferGap = "no-balance" | "history" | "no-spending";
 
 interface BufferReport extends FixedShare {
   /** Spending (consumption and debt) in an expected month (`expectedSpending`), groceries included; null under three complete months. */
