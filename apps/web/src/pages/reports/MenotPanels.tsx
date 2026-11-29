@@ -5,7 +5,7 @@ import { type Fact, KeyValue } from "../../components/table/KeyValue.tsx";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { ReportsData } from "../../types.ts";
-import { monthName } from "./month-name.ts";
+import { monthName } from "../../month-name.ts";
 import type { ReportContext } from "./types.ts";
 
 type FigureParts = ReportsData["figureParts"];

@@ -9,7 +9,7 @@ import { money, monthLong, signedMoney } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportContext, ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
-import { monthName } from "../month-name.ts";
+import { monthName } from "../../../month-name.ts";
 
 type Report = ReportsData["spendingMonths"];
 type Row = Report["categories"][number];

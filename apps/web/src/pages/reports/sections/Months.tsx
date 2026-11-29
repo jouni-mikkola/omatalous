@@ -1,13 +1,14 @@
 // Decision: is the household spending more than it earns, month after month, and is this month on its usual course
 import { MonthBars } from "../../../charts/MonthBars.tsx";
 import { answerMoney, rowMoney, signedMoney } from "../../../format.ts";
-import { spentLabel, t } from "../../../text.ts";
+import { t } from "../../../text.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReactNode } from "react";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
-import { type Column, Table } from "../../../components/table/Table.tsx";
-import { monthName } from "../month-name.ts";
+import { Table } from "../../../components/table/Table.tsx";
+import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
+import { monthName } from "../../../month-name.ts";
 import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { cashflowSpendPanel } from "../MenotPanels.tsx";
 import { partialMonths } from "../partial-months.ts";
@@ -56,7 +57,6 @@ export function CashflowLead({ ctx }: SectionProps) {
   return <Tiles items={items} />;
 }
 
-export type Month = ReportsData["cashflowMonths"]["months"][number];
 type Trend = NonNullable<ReportsData["cashflowMonths"]["trend"]>;
 
 /** The line under the bars: the recent months' mean spending against the base's, as the server counted them. */
@@ -64,15 +64,6 @@ function trendText(trend: Trend): string {
   const diff = Math.abs(trend.diffCents);
   const key = Math.round(diff / 100) === 0 ? "rpt.trend_same" : trend.diffCents < 0 ? "rpt.trend_less" : "rpt.trend_more";
   return t(key, { recentMonths: trend.recentMonths.length, recent: answerMoney(trend.recentAverageCents), baseMonths: trend.baseMonths, base: answerMoney(trend.baseAverageCents), diff: answerMoney(diff) });
-}
-
-/** The columns of the month table: the month, its income and its spending. Shared by the report and the front page's chart. */
-export function monthColumns(overview: Overview, running: string | null): Column<Month>[] {
-  return [
-    { key: "month", label: t("rpt.month"), kind: "text", rowHead: true, cell: (m) => monthName({ ...m, unknown: m.incomeCents === null && m.spendCents === null }, running) },
-    { key: "income", label: t("home.months_income"), kind: "money", precision: "euros", cents: (m) => m.incomeCents },
-    { key: "spend", label: spentLabel(overview.months.some((m) => m.fromSavingsCents)), kind: "money", main: true, precision: "euros", cents: (m) => m.spendCents },
-  ];
 }
 
 function Panel({ children }: { children: ReactNode }) {
@@ -94,7 +85,7 @@ function Months({ ctx }: SectionProps) {
   if (!overview || overview.months.length === 0) return null;
   // a month's two bars have one look, and the other charts of the page draw the month the same way (`partialMonths`)
   const partial = partialMonths(ctx);
-  const columns = monthColumns(overview, ctx.running);
+  const columns = monthColumns(overview.months, ctx.running);
   const { trend } = overview;
   return (
     <Panel>

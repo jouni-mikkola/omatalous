@@ -6,7 +6,7 @@ import type { DashboardData } from "../../types.ts";
 import { Figure } from "../Figure.tsx";
 import { ChartWithTable } from "../table/selection.tsx";
 import { Table } from "../table/Table.tsx";
-import { type Month, monthColumns } from "../../pages/reports/sections/Months.tsx";
+import { type Month, monthColumns } from "../table/month-columns.ts";
 
 /**
  * Talouden suunta: what the complete months of the last year came to, as a month's average of income, spending and the
@@ -70,7 +70,7 @@ export function Direction({ data, today }: { data: DashboardData; today: string 
         title={t("table.folded_months")}
         rows={overview.months.length}
         chart={<MonthBars overview={overview} today={today} />}
-        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={overview.months} rowKey={(m) => m.month} columns={monthColumns(overview, today.slice(0, 7))} search={false} />}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={overview.months} rowKey={(m) => m.month} columns={monthColumns(overview.months, today.slice(0, 7))} search={false} />}
       />
     </section>
   );
