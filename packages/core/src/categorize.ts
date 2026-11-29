@@ -348,6 +348,7 @@ export interface CompiledRule {
   direction?: Direction;
   /** One of the user's own rules. */
   byUser?: boolean;
+  word?: (text: string) => string | null; // the part of the text that made a built-in word rule match, for the row's detail
   /** `input` is there for rules that look at a single field, `holders` for the rules about people (categorize-people.ts), `accounts` for those about the household's banks. */
   test: (text: string, input: CategorizeInput, holders: Holders, accounts: readonly Account[]) => boolean;
 }
@@ -509,8 +510,7 @@ export function compileRules(userRules: readonly CategoryRule[]): CompiledRule[]
   const builtin = (rules: readonly BuiltinRule[]) => rules.map<CompiledRule>((r) => ({
     category: r.category,
     income: isIncome(r.category),
-    field: "any",
-    direction: r.direction,
+    field: "any", direction: r.direction, word: (text) => r.re.exec(text)?.[0] ?? null,
     test: r.when ? (text, input) => r.re.test(text) && r.when!(text, input) : (text) => r.re.test(text),
   }));
   // a card code of a shop: the money transfer code (p2p) is none

@@ -1,7 +1,7 @@
 /** Categorisation of merchants, as in categorize.test.ts: people against merchants, foreign brands, the user's own rule behind a category and payee words. */
 import { describe, expect, it } from "vitest";
 import { categorize, compileRules } from "../src/categorize.ts";
-import { ownRuleOf } from "../src/categorize-own-rule.ts";
+import { builtinWordOf, ownRuleOf } from "../src/categorize-own-rule.ts";
 
 const rules = compileRules([]);
 const tx = (merchant: string, amountCents: number, extra: { description?: string; mcc?: string } = {}) => ({
@@ -177,6 +177,12 @@ describe("the user's own rule behind a row's category", () => {
   it("is the first of the user's rules that takes the row, when it gives the category the row has", () => {
     expect(ownRuleOf(tx("KAHVILA ESIMERKKI", -450), "restaurants", own)?.id).toBe(1);
     expect(ownRuleOf(tx("ESIMERKKI OY", -90_000, { description: "Vuokra lokakuu" }), "housing", own)?.id).toBe(2);
+  });
+
+  it("names the word of the app's own rule that took the row, and none when the category came from elsewhere", () => {
+    expect(builtinWordOf(tx("PRISMA ESIMERKKI", -4000), "groceries")).toMatch(/PRISMA/);
+    expect(builtinWordOf(tx("PRISMA ESIMERKKI", -4000), "transfer")).toBeNull();
+    expect(builtinWordOf(tx("Matti Meikäläinen", -500), "other")).toBeNull();
   });
 
   it("is none when no rule of the user's takes the row, or the row's category came from elsewhere", () => {

@@ -63,7 +63,10 @@ describe("the rule a row's category came from", () => {
     await admin.call("PUT", `/api/accounts/${accountId}/shares/${eero.id}`);
     const shared = await rows(eero, "?scope=household");
     expect(shared.length).toBe(2);
-    for (const t of shared) expect(t).not.toHaveProperty("ownRule");
+    for (const t of shared) {
+      expect(t).not.toHaveProperty("ownRule");
+      expect(t).not.toHaveProperty("builtinWord");
+    }
   });
 });
 

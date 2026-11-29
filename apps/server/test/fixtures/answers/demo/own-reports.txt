@@ -3215,9 +3215,15 @@
    }
   ],
   "billsCents": 1905058,
+  "perMonthCents": 158755,
   "next": {
    "month": "2026-11",
-   "billsCents": 144048
+   "billsCents": 144048,
+   "debtCents": 28900
+  },
+  "dearest": {
+   "month": "2026-10",
+   "billsCents": 293197
   },
   "yearlyCents": 56920,
   "reserveMonthlyCents": 4743,

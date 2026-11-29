@@ -64,7 +64,7 @@ describe("a row with no payee", () => {
 });
 
 describe("an opened row", () => {
-  const facts = (t: ListedRow) => Object.fromEntries(rowFacts(t, "Yhteistili").map(([name, value]) => [name, value]));
+  const facts = (t: ListedRow) => Object.fromEntries(rowFacts(t, "Yhteistili", "Ruokakauppa").map(([name, value]) => [name, value]));
 
   it("says what the bank sent, each field by its name, at every width", () => {
     const t = row({ amountCents: -12_000, counterparty: "ESIMERKKI OY", counterpartyIban: "FI21 1234 5600 0007 85", description: "Lasku 1234", reference: "1232", valueDate: "2026-10-06" });
@@ -88,22 +88,20 @@ describe("an opened row", () => {
   it("says why the row has its category", () => {
     const why = (over: Partial<ListedRow>) => facts(row({ amountCents: -1_000, own: true, ...over }))["Miksi tämä kategoria"];
     expect(why({ categorySource: "user" })).toBe("Valitsit itse");
-    expect(why({ categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Oma sääntö: Kahvila");
-    const texts = {
-      rule: "Sääntö",
-      mcc: "Kortin kauppiaskoodi",
-      merchant: "Saman saajan muiden rivien mukaan",
-      industry: "Saajan toimialan mukaan",
-      default: "Mikään sääntö ei osunut",
-      transfer: "Siirto talouden tilien välillä",
-      match: "Rahaa takaisin ostosta, sama kategoria",
-      payer: "Maksajalle annettu rooli",
-    } as const;
-    for (const [source, text] of Object.entries(texts)) expect(why({ categorySource: source as keyof typeof texts })).toBe(text);
+    // the words of an own rule are the way to Säännöt
+    const ownRule = list(row({ amountCents: -1_000, own: true, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } }), true);
+    expect(ownRule).toContain('Oma sääntö (Kauppias: <a href="#/transactions?view=rules">Kahvila</a>) asetti kategoriaksi');
+    // money in names its payer
+    expect(why({ amountCents: 1_000, categorySource: "default" })).toBe("Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut maksajaa ESIMERKKI OY, joten kategoria on Ruokakauppa");
+    expect(why({ categorySource: "rule", builtinWord: "PRISMA" })).toBe("Sovelluksen oma sääntö: tiedoissa on sana prisma, joten kategoria on Ruokakauppa");
+    expect(why({ categorySource: "mcc", mcc: "5411" })).toBe("Kortin kauppiaskoodi 5411 kuuluu kategoriaan Ruokakauppa");
+    expect(why({ categorySource: "merchant" })).toBe("Saajan ESIMERKKI OY muut rivit on luokiteltu kategoriaan Ruokakauppa");
+    expect(why({ categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: "Ruokakauppa" } })).toBe("Kaupparekisterin mukaan Esimerkki Oy toimii alalla ruokakauppa, joten kategoria on Ruokakauppa");
+    expect(why({ categorySource: "default" })).toBe("Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut saajaa ESIMERKKI OY, joten kategoria on Ruokakauppa");
+    expect(why({ categorySource: "transfer" })).toBe("Rahan toinen pää on talouden oma tili, joten rivi on siirto");
     // a shared row names the source only: the choice and the rules are the owner's
     expect(why({ own: false, categorySource: "user" })).toBe("Valittu käsin");
-    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Sääntö");
-    expect(why({ own: false, categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: null } })).toBe("Saajan toimialan mukaan");
+    expect(why({ own: false, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Tilin omistajan tai sovelluksen sääntö asetti kategoriaksi Ruokakauppa");
   });
 });
 
