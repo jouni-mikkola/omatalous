@@ -130,7 +130,7 @@ function Balances({ ctx }: SectionProps) {
   const moved = r.change !== null && Math.abs(r.change.cents) >= 100 ? r.change : null;
   // the highest day of the chart's line beside the balance it ends on, told only while the two differ, and its lowest day
   const now = lastIsToday ? (r.daily.cents.at(-1) ?? null) : null;
-  const peak = r.peak && now !== null && r.peak.cents !== now ? rich("rpt.bal_peak", { date: date(r.peak.day), peak: money(r.peak.cents, false), now: money(now, false) }) : null;
+  const peak = r.peak && now !== null && r.peak.cents !== now ? rich("rpt.bal_peak", { date: date(r.peak.day), peak: money(r.peak.cents, false) }) : null;
   const lowest = r.lowest && rich("rpt.bal_lowest", { date: date(r.lowest.day), amount: money(r.lowest.cents, false) });
   const monthRows = r.months.map((_, i) => i);
   const tableColumns: Column<number>[] = [

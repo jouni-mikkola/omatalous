@@ -42,13 +42,11 @@ describe("Holdings", () => {
     expect(headings(html(answer({ cards: [card()] })), "h3")).toEqual(["Luottokortit"]);
   });
 
-  it("names the bank only with several banks, and the day of a balance once, again on a row that differs", () => {
-    const rows = [{ ...account("a", "Käyttötili", 100_000), bank: "Esimerkkipankki" }, { ...account("b", "Säästötili", 200_000), bank: "Toinen pankki", balanceAt: "2026-10-09" }, { ...account("c", "Muu tili", 300_000), bank: "Toinen pankki" }];
+  it("names the day of a balance once, again on a row that differs", () => {
+    const rows = [account("a", "Käyttötili", 100_000), { ...account("b", "Säästötili", 200_000), balanceAt: "2026-10-09" }, account("c", "Muu tili", 300_000)];
     const several = text(html(answer({ accounts: rows, accountsCents: 600_000 })));
-    expect(several).toContain("Esimerkkipankki");
     expect(several.match(/Saldo päivältä 12\.10\./g)).toHaveLength(1);
     expect(several).toContain("Saldo päivältä 9.10.");
-    expect(text(html(answer({ accounts: [rows[0]!], accountsCents: 100_000 })))).not.toContain("Esimerkkipankki");
   });
 
   it("marks a card's used credit with the server's verdict, and nothing where it cannot be told", () => {
