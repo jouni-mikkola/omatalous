@@ -155,7 +155,7 @@ describe("Tarkistettavat", () => {
       choices: [{ id: "go", label: "Kyllä", answer: { method: "PUT", path: "/api/example/renew", body: { again: true } } }, { id: "open", label: "Avaa kauppa", href: "#/example" }],
     };
     const meta = { accounts: [{}], sharedAccounts: [], bank: { banks: [] } } as unknown as Meta;
-    render(createElement(Review, { meta, queue: { data: { items: [asked, { id: "m", kind: "mortgage", cents: 0 }] as unknown as ReviewItem[] }, error: null, reload: () => {} } }));
+    render(createElement(Review, { meta, queue: { data: { items: [asked, { id: "m", kind: "mortgage", cents: 0 }] as unknown as ReviewItem[] }, error: null, reload: () => {} }, first: "example:renew" }));
     expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kirjaudutaanko kauppaan uudelleen?");
     expect(document.querySelector(".review-item")!.textContent).toContain("Esimerkkikauppa");
     expect(document.querySelector(".review-item")!.textContent).toContain("Kirjautuminen vanhentui");
@@ -164,6 +164,18 @@ describe("Tarkistettavat", () => {
     await waitFor(() => expect(seen).toHaveLength(1), T);
     expect(seen[0]).toMatchObject({ method: "PUT", path: "/api/example/renew", body: { again: true } });
     await waitFor(() => expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kysymys 2 / 2"), T);
+  });
+
+  it("lists the groups when more than one kind waits, opens one at a time and goes back with Kaikki ryhmät", () => {
+    stubApi({});
+    const items = [{ id: "m", kind: "mortgage", cents: 500_000 }, ...["a", "b"].map((id) => ({ id, kind: "bill", cents: 10_000, seriesId: id, subject: id, comingSubject: id, merchant: id, dueDate: "2026-09-01" }))] as unknown as ReviewItem[];
+    const meta = { accounts: [{}], sharedAccounts: [], bank: { banks: [] } } as unknown as Meta;
+    render(createElement(Review, { meta, queue: { data: { items }, error: null, reload: () => {} } }));
+    expect(screen.getByRole("button", { name: /^Velat \(1\)/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Laskut \(2\)/ }));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Kysymys 1 / 2");
+    fireEvent.click(screen.getByRole("button", { name: "Kaikki ryhmät" }));
+    expect(screen.getByRole("button", { name: /^Velat \(1\)/ })).toBeTruthy();
   });
 
   it("links a temporary password that has waited over a week to the members, where it is changed or removed", () => {

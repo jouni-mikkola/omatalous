@@ -107,4 +107,14 @@
 .review-done-mark { position: relative; inline-size: 40px; block-size: 40px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--good); }
 .review-done-mark::after { content: ""; position: absolute; left: 14px; top: 9px; inline-size: 9px; block-size: 16px; border: solid var(--good); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
+/* the list of groups: a row a kind of question, its count in the name and its money at the right; under 600 px the sum goes under the name */
+.review-group-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.review-group { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-8) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-8) 0; border: 0; border-block-end: var(--hairline) solid var(--grid); background: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
+.review-group:hover .review-group-name { text-decoration: underline; text-underline-offset: 3px; }
+.review-group-name { font-weight: var(--w-strong); }
+.review-group-sum { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.review-back { justify-self: start; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--w-strong); cursor: pointer; }
+.review-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 599px) { .review-group { flex-direction: column; align-items: flex-start; } }
+
 }

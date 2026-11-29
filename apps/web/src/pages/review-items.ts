@@ -224,6 +224,25 @@ export type SittingView =
 const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
+export type GroupId = "debts" | "merchants" | "payers" | "banks" | "bills" | "other" | "small";
+
+/** The order of the landing list. */
+export const GROUP_IDS: readonly GroupId[] = ["debts", "merchants", "payers", "banks", "bills", "other", "small"];
+
+const GROUP_OF_KIND: Record<ReviewItem["kind"], Exclude<GroupId, "small">> = { loan_terms_list: "debts", loan_drift: "debts", mortgage: "debts", card_balance: "debts", payee_out: "merchants", payee_in: "merchants", row: "merchants", payer: "payers", split: "payers", unresolved: "payers", consent: "banks", fetch: "banks", balance: "banks", bill: "bills", subscription: "bills", money_back: "bills", extension: "other", temporary_password: "other" };
+
+/** The group an item is listed in on the landing; the small questions are one group of their own. */
+export const groupOf = (item: ReviewItem): GroupId => (item.small ? "small" : GROUP_OF_KIND[item.kind]);
+
+/** The groups that have open items, in landing order, each with its count and the money at stake over a year. */
+export function reviewGroups(items: readonly ReviewItem[], sitting: Sitting): { id: GroupId; count: number; cents: number }[] {
+  const open = openItems(items, sitting);
+  return GROUP_IDS.map((id) => {
+    const own = open.filter((i) => groupOf(i) === id);
+    return { id, count: own.length, cents: own.reduce((sum, i) => sum + i.cents, 0) };
+  }).filter((g) => g.count > 0);
+}
+
 /** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
 export const openItems = (items: readonly ReviewItem[], sitting: Sitting) => items.filter((i) => hasCard(i) && !sitting.answered.includes(i.id));
 
