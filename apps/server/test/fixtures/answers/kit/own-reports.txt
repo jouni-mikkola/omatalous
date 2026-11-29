@@ -5272,7 +5272,8 @@
   ],
   "usualSpendCents": null,
   "usualMonths": 0,
-  "completeTotals": null
+  "completeTotals": null,
+  "trend": null
  },
  "figureParts": {
   "cashflowSpend": null,
