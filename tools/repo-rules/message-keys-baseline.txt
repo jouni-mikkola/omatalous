@@ -16,7 +16,6 @@ bills.window_bills
 bills.none_30
 bills.status_known
 ui.payee
-ui.day
 ui.amount
 rep.and
 rep.prev_month
