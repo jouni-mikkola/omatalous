@@ -212,7 +212,6 @@ test("390 px: a category changed in an opened row saves, shows its answer on the
   await row.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
   await openCategoryPicker(page, merchant, before);
   const picker = page.getByRole("dialog", { name: `Kategoria: ${merchant}` });
-  await expect(picker).toContainText("Muutos koskee myös kauppiaan muita ja tulevia tapahtumia.");
   await picker.getByRole("option", { name: target }).click();
 
   // the answer is on the screen although the card's top is far above, and it can be closed

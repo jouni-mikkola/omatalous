@@ -31,7 +31,7 @@ test("Kumoa returns every row to its category and the message names the rule", a
     await page.getByRole("dialog", { name: `Kategoria: ${merchant}` }).getByRole("option", { name: target }).click();
 
     const said = page.getByRole("status").filter({ hasText: /Siirsimme .* kategoriaan/ });
-    await expect(said).toContainText(`Sääntö: kauppiaan ${merchant} tapahtumat`);
+    await expect(said).toContainText(`Jatkossa kauppiaan ${merchant} tapahtumat`);
     await expect(said).toContainText(target);
     await expect.poll(categories).toEqual([target]);
 
