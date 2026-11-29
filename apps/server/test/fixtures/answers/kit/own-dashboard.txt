@@ -796,10 +796,20 @@
     "changeCents": 5840,
     "change": "more",
     "previousShare": 0.09179047619047619
+   },
+   {
+    "category": "insurance",
+    "label": "Vakuutukset",
+    "cents": 14230,
+    "barShare": 0.13552380952380952,
+    "previousCents": 0,
+    "changeCents": 14230,
+    "change": "new",
+    "previousShare": 0
    }
   ],
-  "otherCount": 5,
-  "otherCents": 28077,
+  "otherCount": 4,
+  "otherCents": 13847,
   "totalCents": 276614
  },
  "alerts": [
@@ -1235,6 +1245,7 @@
    "incomeCents": 4062300,
    "averageIncomeCents": 369300,
    "spendCents": 3660773,
+   "averageSpendCents": 332798,
    "netCents": 401527,
    "averageNetCents": 36502
   },

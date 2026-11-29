@@ -59,6 +59,8 @@ interface OverviewCompleteTotals {
   /** `incomeCents` over `months`, in whole cents: the average the strip names beside the total, over the same months. */
   averageIncomeCents: number;
   spendCents: number;
+  /** `spendCents` over `months`, in whole cents. */
+  averageSpendCents: number;
   /** Erotus: `incomeCents` less `spendCents`. Money moved to savings is not taken off, so it is not Tulos. */
   netCents: number;
   /** `netCents` over `months`, in whole cents. */
@@ -146,6 +148,7 @@ function completeTotalsOf(months: readonly OverviewMonth[]): OverviewCompleteTot
     incomeCents,
     averageIncomeCents: Math.round(incomeCents / whole.length),
     spendCents,
+    averageSpendCents: Math.round(spendCents / whole.length),
     netCents: incomeCents - spendCents,
     averageNetCents: Math.round((incomeCents - spendCents) / whole.length),
   };

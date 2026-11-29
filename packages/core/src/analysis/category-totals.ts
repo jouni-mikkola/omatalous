@@ -78,7 +78,7 @@ export interface TopCategories {
  * The `limit` largest categories with spending above zero, largest first, each with the same days of the period before.
  * The scale of the bars is the largest sum drawn, this period's or the earlier one's, so no mark falls off its bar.
  */
-export function topCategories(categories: readonly (CategoryTotal & { comparedCents: number })[], comparable: boolean, lang: Language = DEFAULT_LANGUAGE, limit = 5): TopCategories {
+export function topCategories(categories: readonly (CategoryTotal & { comparedCents: number })[], comparable: boolean, lang: Language = DEFAULT_LANGUAGE, limit = 6): TopCategories {
   const top = categories.filter((c) => c.cents > 0).slice(0, limit);
   // compared: the whole of the category is on the accounts both periods have, so the bar and the mark are sums of the same accounts
   const compared = (c: (typeof top)[number]) => comparable && c.comparedCents === c.cents;
