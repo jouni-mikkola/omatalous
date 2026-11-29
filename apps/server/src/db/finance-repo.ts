@@ -18,6 +18,7 @@ import type { FinanceContext } from "./finance/context.ts";
 import { ExpectedBillsRepo } from "./finance/expected-bills.ts";
 import { LoansRepo } from "./finance/loans.ts";
 import { MarksRepo } from "./finance/marks.ts";
+import { NotesRepo } from "./finance/notes.ts";
 import { PayerRolesRepo } from "./finance/payer-roles.ts";
 import { type MerchantFilter, MerchantsRepo } from "./finance/merchants.ts";
 import type { OwnRows } from "./finance/part-sql.ts";
@@ -48,6 +49,7 @@ export class FinanceRepo {
   private readonly merchants: MerchantsRepo;
   private readonly rules: RulesRepo;
   private readonly marks: MarksRepo;
+  private readonly notes: NotesRepo;
   private readonly payerRolesRepo: PayerRolesRepo;
   private readonly syncRuns: SyncRunsRepo;
   private readonly expectedBills: ExpectedBillsRepo;
@@ -68,6 +70,7 @@ export class FinanceRepo {
     this.rules = new RulesRepo(ctx);
     this.merchants = new MerchantsRepo(ctx, this.rules, this.list);
     this.marks = new MarksRepo(ctx);
+    this.notes = new NotesRepo(ctx);
     this.payerRolesRepo = new PayerRolesRepo(ctx);
     this.syncRuns = new SyncRunsRepo(ctx);
     this.expectedBills = new ExpectedBillsRepo(ctx);
@@ -180,6 +183,11 @@ export class FinanceRepo {
   setMarks(subjects: readonly string[], mark: MarkKind, at: string) { return this.marks.setMarks(subjects, mark, at); }
   renameMerchantMarks(renames: ReadonlyMap<string, string>) { return this.marks.renameMerchantMarks(renames); }
   copyMerchantMarks(groups: ReadonlyMap<string, readonly string[]>) { return this.marks.copyMerchantMarks(groups); }
+
+  // ── notes on rows (finance/notes.ts) ─────────────────────
+  notesOf(ids: readonly string[]) { return this.notes.notesOf(ids); }
+  setNote(transactionId: string, note: string | null, at: string) { return this.notes.setNote(transactionId, note, at); }
+  putNoteStatement(transactionId: string, note: string, at: string) { return this.notes.putStatement(transactionId, note, at); }
 
   // ── payer roles (finance/payer-roles.ts) ─────────────────
   payerRoles() { return this.payerRolesRepo.payerRoles(); }

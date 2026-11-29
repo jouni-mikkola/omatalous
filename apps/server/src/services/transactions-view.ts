@@ -92,13 +92,14 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
   // which company and industry an "industry" category came from, shown on hover; a shared row's category came from its
   // owner's lookups, so the owners' requests count too. The extensions' fields and the viewer's own rule a row's category
   // came from (named by the row's detail) read the rows only, so the three run together.
-  const [industry, extra, ownRules] = await Promise.all([
+  const [industry, extra, ownRules, notes] = await Promise.all([
     repo.industryDetails(
       items.filter((t) => t.categorySource === "industry").map((t) => t.merchant),
       shared.map((a) => a.userId),
     ),
     extensionRowFields(s, userId, items.filter((t) => t.userId === userId)),
     ownRulesOfRows(s, userId, items),
+    repo.notesOf(items.filter((t) => t.userId === userId).map((t) => t.id)),
   ]);
   const builtinWords = await builtinWordsOfRows(s, userId, items, ownRules);
   // the period the sums cover: the filter's, or from the first to the last matching row
@@ -129,6 +130,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
         // a payment that arrived short is listed whole, as a transfer, and counts as its fee: the figure the row's part shows
         ...(fee ? { partCents: -fee } : share ? { partCents: share.cents, ...(share.openCents !== 0 ? { openCents: share.openCents } : {}) } : part ? { partCents: partCents(t.amountCents, part) } : {}),
         ...(industry.has(t.merchant) && t.categorySource === "industry" ? { industry: industry.get(t.merchant) } : {}),
+        ...(notes.has(t.id) ? { note: notes.get(t.id) } : {}),
         ...(ownRules.has(t.id) ? { ownRule: ownRules.get(t.id) } : {}),
         ...(builtinWords.has(t.id) ? { builtinWord: builtinWords.get(t.id) } : {}),
         ...extra.get(t.id),

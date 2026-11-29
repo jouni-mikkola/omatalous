@@ -232,6 +232,8 @@ export interface TransactionItem extends Transaction {
   source: string;
   /** false for rows of an account another member shared (read-only). */
   own: boolean;
+  /** The viewer's own note on the row; left out when there is none. */
+  note?: string;
   /** The trade register entry the category came from (categorySource "industry"). */
   industry?: { companyName: string | null; businessId: string | null; label: string | null };
   /** The viewer's own rule the category came from (categorySource "rule"); left out when a rule of the app gave it. */

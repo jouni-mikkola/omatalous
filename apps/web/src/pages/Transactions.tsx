@@ -347,6 +347,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     categories: meta.categories,
     pending: saving?.id === t.id ? saving.category : null,
     onCategory: recategorize,
+    onNoteSaved: reload,
     look: looks.get(t.accountId),
     account: looks.get(t.accountId)?.name ?? t.accountId,
     remember,

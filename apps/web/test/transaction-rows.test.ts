@@ -6,7 +6,7 @@ import { type DaySum, type ListedRow, ownerLink, pageOffsets, rowFacts, TxTable 
 
 const row = (over: Partial<ListedRow> = {}): ListedRow =>
   ({ id: "t1", accountId: "a/1", bookingDate: "2026-10-05", merchant: "ESIMERKKI OY", amountCents: 80_000, own: false, status: "booked", category: "other", ...over }) as ListedRow;
-const props = { categories: [], pending: null, onCategory: () => {}, account: "Yhteistili" };
+const props = { categories: [], pending: null, onCategory: () => {}, onNoteSaved: () => {}, account: "Yhteistili" };
 const list = (t: ListedRow, open = false) =>
   renderToStaticMarkup(createElement(TxTable, { items: [t], today: "2026-10-05", daySums: new Map(), rowProps: (r: ListedRow) => ({ t: r, ...props, onStatement: () => {} }), scope: "own", open: open ? t.id : null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }));
 // the list has one layout; the old phone and wide forms are both this one

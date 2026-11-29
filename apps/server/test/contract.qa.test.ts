@@ -249,6 +249,7 @@ describe("data versions", () => {
   // reprocesses the user's categories (routes/loans.ts); the steps below save a car loan, which moves none.
   const PER_REQUEST = [
     "PUT /api/marks",
+    "PUT /api/transactions/:id/note",
     "PUT /api/language",
     "POST /api/expected-bills",
     "DELETE /api/expected-bills/:id",
@@ -317,6 +318,7 @@ describe("data versions", () => {
     await step("DELETE /api/accounts/:id/shares/:userId", () => admin.call("DELETE", `/api/accounts/${accountId}/shares/${m.id}`), true, [adminId, m.id]);
 
     await step("PUT /api/marks", () => admin.call("PUT", "/api/marks", { subject: `merchant:${tx.merchant}`, mark: "cancelled" }), false);
+    await step("PUT /api/transactions/:id/note", () => admin.call("PUT", `/api/transactions/${tx.id}/note`, { note: "Muistiin" }), false);
     const bill = await step("POST /api/expected-bills", () => admin.call("POST", "/api/expected-bills", { name: "Vesi", amountCents: 5000, dueDate: "2026-11-20", cadence: "once" }), false);
     await step("DELETE /api/expected-bills/:id", () => admin.call("DELETE", `/api/expected-bills/${bill.body.bill.id}`), false);
     const loan = await step("POST /api/loans", () => admin.call("POST", "/api/loans", { name: "Autolaina", kind: "car", balanceCents: 1_200_000, balanceDate: "2026-10-01" }), false);

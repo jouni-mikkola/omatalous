@@ -17,6 +17,7 @@ import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
 import { RememberLine } from "./transactions/RememberLine.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
+import { RowNote } from "./transactions/RowNote.tsx";
 // The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much; the category is the
 // colour edge of the row, its name is read by screen readers, stands in the opened row and in the CSV. The one control is the chevron: it opens the row, which holds the row's one menu
 // (the category and whether it becomes a rule, the payee's rows, the card bill's statement, whose share it is) and the payee's twelve months. The page, its filters and its saving are in Transactions.tsx.
@@ -114,6 +115,8 @@ export interface RowProps extends StatementProps {
   categories: Category[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
+  /** The reader's note on a row was saved: the list is read again. */
+  onNoteSaved: () => void;
   look?: AccountLook;
   account: string;
   /** The rule a change of category makes for the payee's other rows: on or off, set in the line of the opened row. */
@@ -228,7 +231,7 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
 }
 
 /** What the opened row holds: what the bank sent, the row's menu, and the payee's months. */
-function Detail({ t, categories, pending, onCategory, onStatement, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
+function Detail({ t, categories, pending, onCategory, onNoteSaved, onStatement, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
   const owner = ownerLink(t);
   const text = signed(shownCents(t));
   const shown = pending ?? t.category;
@@ -271,6 +274,7 @@ function Detail({ t, categories, pending, onCategory, onStatement, scope, rememb
         )}
       </div>
       {t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
+      {t.own && <RowNote key={`${t.id}:${t.note ?? ""}`} id={t.id} note={t.note} onSaved={onNoteSaved} />}
       <ExtensionRowParts row={t} />
       <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />
     </div>
