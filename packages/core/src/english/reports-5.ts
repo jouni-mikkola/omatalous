@@ -285,4 +285,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.dl_caption": "Debts and when they end",
   "rpt.dl_ends": "Ends",
   "rpt.dl_ends_own": "On its own payments",
+  "rpt.trend_less": "Last {recentMonths} months average {recent} a month, {baseMonths} months {base} a month: {diff} less.",
+  "rpt.trend_more": "Last {recentMonths} months average {recent} a month, {baseMonths} months {base} a month: {diff} more.",
+  "rpt.trend_same": "Last {recentMonths} months average {recent} a month, {baseMonths} months {base} a month: the same level.",
 };

@@ -57,6 +57,14 @@ export function CashflowLead({ ctx }: SectionProps) {
 }
 
 type Month = ReportsData["cashflowMonths"]["months"][number];
+type Trend = NonNullable<ReportsData["cashflowMonths"]["trend"]>;
+
+/** The line under the bars: the recent months' mean spending against the base's, as the server counted them. */
+function trendText(trend: Trend): string {
+  const diff = Math.abs(trend.diffCents);
+  const key = Math.round(diff / 100) === 0 ? "rpt.trend_same" : trend.diffCents < 0 ? "rpt.trend_less" : "rpt.trend_more";
+  return t(key, { recentMonths: trend.recentMonths.length, recent: answerMoney(trend.recentAverageCents), baseMonths: trend.baseMonths, base: answerMoney(trend.baseAverageCents), diff: answerMoney(diff) });
+}
 
 function Panel({ children }: { children: ReactNode }) {
   return (
@@ -82,12 +90,18 @@ function Months({ ctx }: SectionProps) {
     { key: "income", label: t("home.months_income"), kind: "money", precision: "euros", cents: (m) => m.incomeCents },
     { key: "spend", label: spentLabel(overview.months.some((m) => m.fromSavingsCents)), kind: "money", main: true, precision: "euros", cents: (m) => m.spendCents },
   ];
+  const { trend } = overview;
   return (
     <Panel>
       <ChartWithTable
         title={t("table.folded_months")}
         rows={overview.months.length}
-        chart={<MonthBars overview={overview} today={ctx.meta.today} incomePartial={partial} />}
+        chart={
+          <>
+            <MonthBars overview={overview} today={ctx.meta.today} incomePartial={partial} trend={trend} />
+            {trend && <p className="mb-trend-text">{trendText(trend)}</p>}
+          </>
+        }
         table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={overview.months} rowKey={(m) => m.month} columns={columns} search={false} />}
       />
     </Panel>

@@ -93,6 +93,16 @@ describe("Tulot ja menot", () => {
     expect(sixth.querySelector(".mb-spend-part")).not.toBeNull();
   });
 
+  it("draws the trend as a line over the recent months with its sentence, and nothing without one", async () => {
+    const trend = { recentMonths: ["2026-08", "2026-09", "2026-10"], recentAverageCents: 214000, baseMonths: 10, baseAverageCents: 238000, diffCents: -24000 };
+    const drawn = await show({ overview: overview({ trend }) });
+    expect(drawn.querySelector(".mb-trend")).not.toBeNull();
+    expect(flat(drawn.querySelector(".mb-trend-text")?.textContent)).toBe("Viimeiset 3 kuukautta keskimäärin 2 140 € kuussa, 10 kuukautta 2 380 € kuussa: 240 € vähemmän.");
+    const none = await show({ overview: overview({ trend: null }) });
+    expect(none.querySelector(".mb-trend")).toBeNull();
+    expect(none.querySelector(".mb-trend-text")).toBeNull();
+  });
+
   it("leaves a complete month solid when the income report does not cover it", async () => {
     const narrow = { months: MONTHS.slice(6).map((m) => ({ month: m.month, complete: true })) };
     const container = await show({ overview: overview() }, narrow);

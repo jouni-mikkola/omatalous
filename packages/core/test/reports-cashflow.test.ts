@@ -33,4 +33,16 @@ describe("Tulot ja menot report", () => {
     expect(pastYear.months.every((m) => m.complete)).toBe(true);
     expect(pastYear.completeTotals?.months).toBe(12);
   });
+
+  it("the trend sets the last three complete months against all of them, and none under six", () => {
+    // spending 100 000 for nine months, then 70 000: the recent mean is 70 000 and the base the mean of the eleven complete months (the first starts mid-month)
+    const rows = [
+      ...monthlyOn("2025-01", 25, 12, () => 300000, { category: "salary", merchant: "Acme Oy" }),
+      ...monthlyOn("2025-01", 10, 12, (i) => (i < 9 ? -100000 : -70000), { category: "groceries", merchant: "K-Market" }),
+    ];
+    const ctx = createContext(rows, [checking], "2026-02-10");
+    const trendOver = (from: string, to: string) => buildReports({ ctx, range: { from, to }, balances: [] }, ["cashflowMonths"]).cashflowMonths.trend;
+    expect(trendOver("2025-01-01", "2025-12-31")).toEqual({ recentMonths: ["2025-10", "2025-11", "2025-12"], recentAverageCents: 70000, baseMonths: 11, baseAverageCents: 91818, diffCents: -21818 });
+    expect(trendOver("2025-08-01", "2025-12-31")).toBeNull();
+  });
 });
