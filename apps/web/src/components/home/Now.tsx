@@ -113,6 +113,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
         </div>
       </dl>
       {parts.laterCards.count > 0 && <p className="home-later-cards">{t("home.later_cards", { sum: answerMoney(parts.laterCards.cents), date })}</p>}
+      {parts.pacedCards.count > 0 && <p className="home-later-cards">{t("home.paced_cards", { sum: answerMoney(parts.pacedCards.cents) })}</p>}
     </>
   );
 }

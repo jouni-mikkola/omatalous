@@ -867,6 +867,10 @@
      "laterCards": {
       "cents": 63077,
       "count": 1
+     },
+     "pacedCards": {
+      "cents": 0,
+      "count": 0
      }
     }
    }

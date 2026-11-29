@@ -47,6 +47,12 @@ describe("the window: a card's bill", () => {
     expect(d.upcoming.filter((r) => r.source === "card")).toEqual([]);
     expect(d.balance).toMatchObject({ shortCents: 0, shortOn: null });
     expect(d.everydayPerDayCents).toBe(4500);
+    // no payday: the 30 days of the window. The debt is taken off by the net pace of payments, not whole today.
+    // The last 90 days: 26 payments of 227 500 cents in all against 90 days of 2 500 cents on the card (225 000),
+    // so 2 500 cents net, 833 for 30 days
+    const [debt] = d.balance!.cardDebts;
+    expect(debt).toMatchObject({ cents: 833, restCents: 75_545 });
+    expect(d.balance!.freeCents).toBe(50_000 - 833);
   });
 
   it("a statement paid on the 9th: the next bill is what the card owes, and a short balance is told", () => {

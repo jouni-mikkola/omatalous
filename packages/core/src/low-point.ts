@@ -4,7 +4,7 @@
  *
  * Alin saldo starts from the counted accounts' balance of today, nothing else (`startCents`). The cards' debt that no
  * bill of the payday window holds and that falls due in it (`ahead.balance.cardDebts`) is a payment of its own per card,
- * a step dated today (`cardDebt`) and taken off whole, as Käytettävissä does, so no bill day is guessed. The debt of a card whose bill falls after the payday (`laterCardDebts`) is taken off on its bill's day. It walks
+ * a step dated today (`cardDebt`) and taken off whole, as Käytettävissä does, so no bill day is guessed. A card paid in parts (`restCents`) is no step: its part is spread evenly over the days to the payday, like everyday spending. The debt of a card whose bill falls after the payday (`laterCardDebts`) is taken off on its bill's day. It walks
  * through the rows of the bill calendar (`billCalendar`: the bills, the loan payments, the regular savings and the pays)
  * day by day for `days` days, today included, and takes the expected everyday spending off as it goes. A pay counts for
  * the payments of the days after its own (a walk that ends on the payday leaves out the payments dated that day, paid from the pay
@@ -41,7 +41,7 @@ import type { AnalysisContext, AnalysisTx } from "./analysis/context.ts";
 import { everydaySpans } from "./analysis/expected.ts";
 import { paydayOf, type Runway, runwayOf } from "./analysis/runway.ts";
 import { plannedLoanPayments } from "./loan-planned-row.ts";
-import { addDays, monthOf } from "./dates.ts";
+import { addDays, daysBetween, monthOf } from "./dates.ts";
 import { billCalendar, byDay, unknownPaymentBy } from "./reports/bill-calendar.ts";
 import { AHEAD_DAYS, LOW_POINT_DAYS } from "./thresholds.ts";
 import { openCardRows } from "./unconnected-cards.ts";
@@ -80,7 +80,7 @@ export type LowPoint =
       steps: LowPointStep[];
       /**
        * The balance of the counted accounts today, which the table starts from, so its balance column adds up row by row
-       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own, `cardDebtCents` its sum. Kept in the answer for clients that read it, though the web does not.
+       * with `spending` and `steps`. The cards' debt that no bill of the walk holds is a step of its own (a card paid in parts excepted, which is spread over the days), `cardDebtCents` the sum of both. Kept in the answer for clients that read it, though the web does not.
        */
       startCents: number;
       cardDebtCents: number;
@@ -194,7 +194,9 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
   // a regular transfer to an account the balance does not count: Käytettävissä takes it off, and the bill calendar has no row of it
   const transfers = ahead.rows.filter((r) => r.source === "transfer" && r.cents && r.date >= from && r.date <= last && r.date !== paidFromPay);
   const income = rows.filter((r) => r.kind === "income");
-  const debtsToday = ahead.balance.cardDebts.filter((d) => d.cents > 0);
+  // a card paid as it goes in parts (`restCents`) has no bill day: its part is spread evenly over the days to the payday, like everyday spending, and is never a step of today
+  const debtsToday = ahead.balance.cardDebts.filter((d) => d.cents > 0 && d.restCents === undefined);
+  const pacedCents = ahead.balance.cardDebts.reduce((n, d) => (d.restCents === undefined ? n : n + d.cents), 0);
   const payments: { date: IsoDate; cents: number }[] = [...debtsToday.map((d) => ({ date: from, cents: d.cents })), ...rows.filter((r) => r.kind !== "income"), ...[...cardBills, ...transfers].map((r) => ({ date: r.date, cents: Math.abs(r.cents!) })), ...laterDebts.map((d) => ({ date: d.date, cents: d.cents }))];
   const moves = [
     // the card bills of today come first in their day: they are taken off whole from the start
@@ -206,7 +208,7 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
     ...laterDebts.map((d) => ({ date: d.date, payee: d.name, cents: -d.cents, estimate: true, laterCard: true as const })),
   ].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-  // the cards' debt of today is a step of today (`debtsToday`), taken off whole as Käytettävissä does: the day a bill falls is never guessed
+  // the cards' debt of today is a step of today (`debtsToday`), taken off whole as Käytettävissä does: the day a bill falls is never guessed. A card paid in parts is no step, see `pacedCents`
   const startCents = ahead.balance.startCents;
 
   // the base months of today's month, for every span, so the spans of one walk read the same months
@@ -221,7 +223,13 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
   const cards = ctx.accounts.filter((a) => a.type === "credit_card" && !direct.has(a.id) && payers.has(a.id));
   const billDay = new Map(settling.map((s) => [s.cardId, s.date] as const));
   // the runway's own: what the counted accounts pay themselves, every card_bill row left out
-  const ownCost = costOf((t) => direct.has(t.accountId) && t.category !== "card_bill");
+  const ownBase = costOf((t) => direct.has(t.accountId) && t.category !== "card_bill");
+  // the paced card payments of the days from today to `until`, a whole day's share each, the last day of the runway the last
+  const ownCost = (since: IsoDate, until: IsoDate): Spent => {
+    const elapsed = Math.min(Math.max(daysBetween(from, until) + 1, 0), runway.days);
+    const paced = runway.days > 0 ? Math.round((pacedCents * elapsed) / runway.days) : 0;
+    return plus(ownBase(since, until), { cents: paced, lowCents: paced, highCents: paced });
+  };
   const cardCosts = cards.map(({ id }) => ({ bill: billDay.get(id), cost: costOf((t) => t.accountId === id) }));
   const billOnlyCosts = [...billOnly].map(([name, bill]) => ({ since: addDays(bill, 1), cost: costOf((t) => paysBillOnly(t, name)) }));
   // the card_bill rows of the counted accounts that no bill of the walk holds

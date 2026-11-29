@@ -2469,7 +2469,13 @@
    }
   ],
   "billsCents": 2389577,
+  "perMonthCents": 199131,
   "next": {
+   "month": "2026-11",
+   "billsCents": 274377,
+   "debtCents": 124317
+  },
+  "dearest": {
    "month": "2026-11",
    "billsCents": 274377
   },
