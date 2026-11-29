@@ -42,10 +42,10 @@ describe("bank freshness", () => {
     expect(f.accounts.map((a) => [a.id, a.state])).toEqual([["old", "late"], ["mid", "current"], ["new", "current"]]);
   });
 
-  it("needs the person when a consent ended or ends within 14 days, or an account is not linked", () => {
+  it("needs the person when a consent ended or ends within 30 days, or an account is not linked", () => {
     expect(bankFreshness([account("a", 1, { consentEnded: true })], [6, 18], NOW)?.state).toBe("action");
-    expect(bankFreshness([account("a", 1, { daysLeft: 14 })], [6, 18], NOW)?.state).toBe("action");
-    expect(bankFreshness([account("a", 1, { daysLeft: 15 })], [6, 18], NOW)?.state).toBe("current");
+    expect(bankFreshness([account("a", 1, { daysLeft: 30 })], [6, 18], NOW)?.state).toBe("action");
+    expect(bankFreshness([account("a", 1, { daysLeft: 31 })], [6, 18], NOW)?.state).toBe("current");
     expect(bankFreshness([account("a", 1, { problem: "not_linked" })], [6, 18], NOW)?.state).toBe("action");
     expect(bankFreshness([account("a", 1, { problem: "failed" })], [6, 18], NOW)?.state).toBe("current");
   });
