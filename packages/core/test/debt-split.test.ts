@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bridgeView } from "../src/analysis/bridge-view.ts";
 import { createContext, spendTotals } from "../src/analysis/context.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
-import { debtSplit } from "../src/analysis/debt-split.ts";
+import { debtSplit, debtSplitDetail } from "../src/analysis/debt-split.ts";
 import { toDayRange } from "../src/analysis/period.ts";
 import { totalsOf } from "../src/analysis/flows.ts";
 import { type Account, type Loan, NO_INPUTS, type Transaction, type UserInputs } from "../src/types.ts";
@@ -117,6 +117,24 @@ describe("the debt service told in its kinds", () => {
     const w = split(rows, NO_INPUTS);
     expect(w.split).toEqual({ interestCents: 1_250, principalCents: 0, unsplitCents: 28_000 });
     expect(sum(w.split)).toBe(w.debt);
+  });
+
+  it("tells the unsplit sum per payee with the reason, adding up to the unsplit cents", () => {
+    const rows = [
+      ...dues(30_000, { merchant: "Esimerkkilaina Oy" }),
+      tx({ bookingDate: "2026-10-09", amountCents: -20_000, merchant: "Esimerkkikortti", category: "card_bill", categorySource: "rule" }),
+      tx({ bookingDate: "2026-10-12", amountCents: -8_000, merchant: "Esimerkkiperintä Oy", category: "collection", categorySource: "rule" }),
+    ];
+    const saved = annuity({ rateBp: null, seriesKey: `out:acc-1:${LENDER}` });
+    const w = debtSplitDetail(createContext([...dues(30_000), ...rows.slice(3)], [checking], today), range, inputs(saved));
+    expect(w.unsplitBy).toEqual([
+      { key: "loan:loan-1", label: "Autolaina", cents: 90_000, reason: "no_plan" },
+      { key: "card:Esimerkkikortti", label: "Esimerkkikortti", cents: 20_000, reason: "card" },
+      { key: "collection:Esimerkkiperintä Oy", label: "Esimerkkiperintä Oy", cents: 8_000, reason: "collection" },
+    ]);
+    expect(w.unsplitBy.reduce((s, g) => s + g.cents, 0)).toBe(w.unsplitCents);
+    const none = debtSplitDetail(createContext(rows, [checking], today), range, NO_INPUTS);
+    expect(none.unsplitBy.find((g) => g.reason === "no_loan")).toEqual({ key: "no_loan:Esimerkkilaina Oy", label: "Esimerkkilaina Oy", cents: 90_000, reason: "no_loan" });
   });
 
   describe("a connected loan account", () => {
