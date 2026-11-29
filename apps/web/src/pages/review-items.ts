@@ -9,6 +9,7 @@ import { date, dateTime, money } from "../format.ts";
 import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
+import type { SyncFailingItem } from "./review-sync-item.ts";
 
 export interface Base {
   id: string;
@@ -180,13 +181,6 @@ interface FetchItem extends Base {
   ageMs: number;
   /** The bank itself asks the person to act at the bank. */
   bankAsks: boolean;
-}
-
-/** The last two fetches both failed (core `connectionHealth`); it goes when a fetch does not fail. */
-interface SyncFailingItem extends Base {
-  kind: "sync_failing";
-  /** When the newest failed fetch ended. */
-  at: string;
 }
 
 export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem;
@@ -385,9 +379,8 @@ export function questionOf(item: ReviewItem): string {
     case "bill":
       return t("set.ri.is_the_bill_still_coming");
     case "fetch":
-      return t("sync.stale");
     case "sync_failing":
-      return t("sync.failing");
+      return t(item.kind === "fetch" ? "sync.stale" : "sync.failing");
     case "row":
       return item.side === "in" ? t("set.ri.what_is_this_income") : t("set.ri.which_category_does_this_payment");
   }
@@ -443,8 +436,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
       return { text: money(item.cents), unit: t("set.ri.in_total"), line: t("set.ri.unresolved_card_unseen_line", { sum: money(item.cents), names: item.names.join(", ") }) };
     case "bill":
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
-    case "sync_failing":
-      return { text: "", line: t("sync.failing_line", { stamp: dateTime(item.at) }) };
+    case "sync_failing": return { text: "", line: t("sync.failing_line", { stamp: dateTime(item.at) }) };
     case "fetch":
       // no sum: the account and its age, and when it was last fetched
       return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
