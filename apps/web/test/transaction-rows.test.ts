@@ -96,7 +96,7 @@ describe("an opened row", () => {
     expect(why({ categorySource: "rule", builtinWord: "PRISMA" })).toBe("Sovelluksen oma sääntö: tiedoissa on sana prisma, joten kategoria on Ruokakauppa");
     expect(why({ categorySource: "mcc", mcc: "5411" })).toBe("Kortin kauppiaskoodi 5411 kuuluu kategoriaan Ruokakauppa");
     expect(why({ categorySource: "merchant" })).toBe("Saajan ESIMERKKI OY muut rivit on luokiteltu kategoriaan Ruokakauppa");
-    expect(why({ categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: "Ruokakauppa" } })).toBe("Kaupparekisterin mukaan Esimerkki Oy toimii alalla Ruokakauppa, joten kategoria on Ruokakauppa");
+    expect(why({ categorySource: "industry", industry: { companyName: "Esimerkki Oy", businessId: null, label: "Ruokakauppa" } })).toBe("Kaupparekisterin mukaan Esimerkki Oy toimii alalla ruokakauppa, joten kategoria on Ruokakauppa");
     expect(why({ categorySource: "default" })).toBe("Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut saajaa ESIMERKKI OY, joten kategoria on Ruokakauppa");
     expect(why({ categorySource: "transfer" })).toBe("Rahan toinen pää on talouden oma tili, joten rivi on siirto");
     // a shared row names the source only: the choice and the rules are the owner's
