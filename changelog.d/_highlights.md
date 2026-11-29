@@ -1,4 +1,0 @@
-- Yhteenveto has four blocks: Nyt, Varat ja velat, Talouden suunta and Tämä kuukausi.
-- A payment can be split between spending categories, and a row can have a note.
-- Säännöt previews the rows a rule changes, and Tarkistettavat opens as groups.
-- A bank consent is announced 30 days before it ends.

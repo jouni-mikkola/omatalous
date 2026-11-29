@@ -3,6 +3,52 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.12
+
+- Yhteenveto has four blocks: Nyt, Varat ja velat, Talouden suunta and Tämä kuukausi.
+- A payment can be split between spending categories, and a row can have a note.
+- Säännöt previews the rows a rule changes, and Tarkistettavat opens as groups.
+- A bank consent is announced 30 days before it ends.
+
+Money and reports
+
+- A card paid in parts keeps only the debt your payments will not cover before the payday.
+- Menot can hold a monthly target per spending category.
+- Raportit lists the debt payments it cannot split, by payee, with what is missing.
+- Tulot ja menot lists income by type again, with the payers and payments behind each type.
+- Menot kategorioittain shows each category's monthly average and all bank and late fees again.
+- Raportit draws a dashed line over the last three complete months and compares their average with the year's.
+- A payment can be split between spending categories with Jaa in the opened row, and figures count its parts.
+- Varat ja velat names the bank and the balance day of accounts and cards, and the highest and lowest day of the balance line.
+
+Fetching and importing
+
+- A bank consent is announced 30 days before it ends, up from 14.
+- When the last two bank fetches both failed, a notice at the top and an item in Tarkistettavat say so.
+- An add-on module can put a line of its own at the top of the page.
+- The monthly targets of the categories are in the data export and import.
+- The split of a payment follows it when an account is merged into another. A payment that is still pending cannot be split.
+
+Look
+
+- Yhteenveto shows the answer card, the accounts, the direction of the last 12 months and the running month.
+- The balance chart and the trial of a lower daily spending are removed from Yhteenveto.
+- Laskut shows the year's bills, the dearest month and what to set aside for rare bills.
+- Laskut draws the picked month by day, with the pay days marked.
+- Laskut marks an estimated bill and a fixed bill that got dearer, with the rise and the old sum.
+- Laskut has a Tilaukset filter and tells what the subscriptions cost a month and a year.
+- Tarkistettavat opens as a list of groups, such as Velat and Kauppiaat.
+- An opened transaction has a note field, and notes are searched with the row.
+- Säännöt shows the rows a rule would change before you save it.
+- An opened transaction says why it has its category.
+- The sums above Tapahtumat show spending, income and the difference side by side again.
+- An opened transaction shows the payee's count and mean purchase again.
+- A category change tells how many of the payee's other rows move, and Vain tämä tapahtuma moves only this one.
+
+Upgrade
+
+- Migrations 0036 to 0038 add tables for notes, split parts and category targets on the first start, after the usual copy.
+
 ## 1.8.10
 
 Money and reports
