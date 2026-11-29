@@ -135,6 +135,20 @@ export class AccountsRepo {
           sql: "UPDATE tx_part SET tx_id = ? WHERE tx_id = ? AND NOT EXISTS (SELECT 1 FROM transactions WHERE id = ?) AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ?)",
           params: [newId, oldId, oldId, newId, this.ctx.userId],
         },
+        // the user's note follows its row to the new id (no ON UPDATE: the check waits for the commit, as for the parts)
+        {
+          sql: "UPDATE transaction_notes SET transaction_id = ? WHERE transaction_id = ? AND user_id = ? AND NOT EXISTS (SELECT 1 FROM transactions WHERE id = ?) AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ?)",
+          params: [newId, oldId, this.ctx.userId, oldId, newId, this.ctx.userId],
+        },
+        // a rename that was ignored left the file copy of a row `to` holds already; its note moves to the kept row
+        // when that has none, and goes with the copy otherwise
+        {
+          sql: `UPDATE transaction_notes SET transaction_id = ? WHERE transaction_id = ? AND user_id = ?
+                AND NOT EXISTS (SELECT 1 FROM transaction_notes WHERE transaction_id = ? AND user_id = ?)
+                AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ? AND account_id = ?)
+                AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ? AND account_id = ?)`,
+          params: [newId, oldId, this.ctx.userId, newId, this.ctx.userId, oldId, this.ctx.userId, from, newId, this.ctx.userId, to],
+        },
         // a rename that was ignored left the file copy of a row `to` holds already. What the user said about the copy
         // moves to the kept row where that has nothing of its own: the split, and a category set by hand (with whether
         // it is a transfer, which a hand-set category owns). Then the copy goes, and is not moved beside the kept row

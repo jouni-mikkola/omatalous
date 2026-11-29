@@ -125,12 +125,17 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const takenStored = new Set<string>();
   const droppedPending = new Set<string>();
   const pendingEntries = entries.filter((e) => e.r.status === "pending");
-  type Candidate = { r: RawTransaction; party: Party };
-  /** Stored pending rows the user categorised, with the row's amount and party, dated `from` to `to` days before it. */
+  type Candidate = { id: string; r: RawTransaction; party: Party };
+  /** The note of a stored pending row that a row of this answer takes over, by the id of the row that takes it. */
+  const carriedNotes = new Map<string, { note: string; notedAt: string }>();
+  const carryNote = (id: string, from: { note: string | null; notedAt: string | null } | undefined) => {
+    if (from?.note && from.notedAt) carriedNotes.set(id, { note: from.note, notedAt: from.notedAt });
+  };
+  /** Stored pending rows the user categorised or wrote a note on, with the row's amount and party, dated `from` to `to` days before it. */
   const storedLike = (e: Candidate, from: number, to: number) =>
     stored.filter((p) => {
       const days = daysBetween(p.bookingDate, e.r.bookingDate);
-      return !takenStored.has(p.id) && p.categorySource === "user" && p.amountCents === e.r.amountCents && days >= from && days <= to && sameParty(p, e.party);
+      return !takenStored.has(p.id) && (p.categorySource === "user" || p.note !== null) && p.amountCents === e.r.amountCents && days >= from && days <= to && sameParty(p, e.party);
     });
   /**
    * A new booked row replaces the pending row it is dated on or up to a week after: one in this answer
@@ -151,6 +156,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const sameRow = inAnswer ? stored.find((p) => p.id === inAnswer.id && !takenStored.has(p.id)) : undefined;
     const row = sameRow ?? closest(storedLike(e, -BOOKING_DELAY_DAYS, BOOKING_DELAY_DAYS), e.party);
     if (row) takenStored.add(row.id);
+    carryNote(e.id, row);
     return row?.categorySource === "user" ? row.category : null;
   };
 
@@ -184,6 +190,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       const same = stored.find((p) => p.id === id);
       const moved = same ?? closest(storedLike(entry, -BOOKING_DELAY_DAYS, BOOKING_DELAY_DAYS), party);
       if (moved) takenStored.add(moved.id);
+      carryNote(id, moved);
       userCategory = moved?.categorySource === "user" ? moved.category : null;
     }
 
@@ -225,6 +232,12 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
 
   const at = new Date().toISOString();
   const statements = [...(pendingChanged ? [repo.deletePendingStatement(accountId)] : []), ...repo.upsertStatements(writes, at)];
+  // the delete above takes the notes of the pending rows with it: a note on a row that is replaced, or sent again, is
+  // written on the row that takes over, after the rows are stored
+  for (const row of writes) {
+    const carried = carriedNotes.get(row.id);
+    if (carried) statements.push(repo.putNoteStatement(row.id, carried.note, carried.notedAt));
+  }
   // reprocess runs next; if the process dies first the mark brings it back (services/enrich.ts, hourly tick)
   if (statements.length <= WRITE_CHUNK) {
     await repo.batch([...statements, ...repo.unprocessedStatements(at)]);

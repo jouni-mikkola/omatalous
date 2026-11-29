@@ -184,6 +184,18 @@ Table `user_marks`, one object per row.
 | `mark` | string |  |
 | `marked_at` | string |  |
 
+### transactionNotes
+
+Table `transaction_notes`, one object per row: the user's note on one of their own transactions.
+
+| Field | Type | Note |
+| --- | --- | --- |
+| `user_id` | string |  |
+| `transaction_id` | string |  |
+| `note` | string |  |
+| `search_text` | string |  |
+| `noted_at` | string |  |
+
 ### answers
 
 Table `owner_answer`, one object per row.

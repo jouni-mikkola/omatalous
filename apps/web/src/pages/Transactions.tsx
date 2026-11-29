@@ -307,6 +307,13 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     },
     [reload, meta.categories],
   );
+  const saveNote = useCallback(
+    async (id: string, note: string | null) => {
+      await api(`/api/transactions/${encodeURIComponent(id)}/note`, { method: "PUT", body: { note } });
+      reload();
+    },
+    [reload],
+  );
   const undoChange = async () => {
     if (!changed || undoing) return;
     setUndoing(true);
@@ -347,6 +354,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     categories: meta.categories,
     pending: saving?.id === t.id ? saving.category : null,
     onCategory: recategorize,
+    onNote: saveNote,
     look: looks.get(t.accountId),
     account: looks.get(t.accountId)?.name ?? t.accountId,
     remember,

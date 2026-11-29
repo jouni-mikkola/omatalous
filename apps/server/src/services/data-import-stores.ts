@@ -140,6 +140,7 @@ const IMPORT_STORES: readonly ImportStore[] = [
   },
   { key: "rules", table: "category_rules", cols: { id: whole(0, 1e12), user_id: id, field: oneOf(RULE_FIELDS), pattern: text(200), category: text(60), priority: whole(-1e6, 1e6), created_at: at }, max: 2000, pk: ["user_id", "field", "pattern"], user: "user_id" },
   { key: "marks", table: "user_marks", cols: { user_id: id, subject: text(300), mark: oneOf(["in_use", "cancelled", "dismissed"]), marked_at: at }, max: 5000, pk: ["user_id", "subject"], user: "user_id" },
+  { key: "transactionNotes", table: "transaction_notes", cols: { user_id: id, transaction_id: id, note: text(200), search_text: text(1000, 0), noted_at: at }, max: MAX_ROWS, pk: ["user_id", "transaction_id"], user: "user_id", tx: "transaction_id" },
   { key: "answers", table: "owner_answer", cols: { account_key: id, kind: oneOf(["in", "opening"]), key: text(300, 0), owner: text(200), said_by: id, said_at: at }, max: MAX_ROWS, pk: ["account_key", "kind", "key"], accountKey: "account_key", said: ["said_by"], owner: ["owner"] },
   { key: "accountSplits", table: "account_split", cols: { account_key: id, mode: oneOf(["source"]), set_by: maybe(id), set_at: at }, max: 5000, pk: ["account_key"], accountKey: "account_key", said: ["set_by"] },
   { key: "accountUse", table: "account_use", cols: { account_key: id, user_id: maybe(id), weight: whole(0, 1e6), said_by: maybe(id), said_at: at }, max: 5000, pk: ["account_key", "user_id"], accountKey: "account_key", userOrNull: "user_id", said: ["said_by"] },

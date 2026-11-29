@@ -142,6 +142,7 @@ const STORES: readonly ExportStore[] = [
   },
   { key: "rules", table: "category_rules", rows: mine, order: "id" },
   { key: "marks", table: "user_marks", rows: mine, order: "user_id, subject" },
+  { key: "transactionNotes", table: "transaction_notes", rows: mine, order: "transaction_id" },
   { key: "answers", table: "owner_answer", rows: byKey, order: "account_key, kind, key" },
   { key: "accountSplits", table: "account_split", rows: byKey, order: "account_key" },
   { key: "accountUse", table: "account_use", rows: byKey, order: "account_key, COALESCE(user_id, '')" },

@@ -167,10 +167,10 @@ export class TransactionsRepo {
     return r?.d ?? null;
   }
 
-  /** The account's pending rows: a booked row replaces one, and a category the user set on it moves along. */
-  async pendingRows(accountId: string): Promise<(StoredParty & { category: string; categorySource: string })[]> {
+  /** The account's pending rows: a booked row replaces one, and a category or note the user set on it moves along. */
+  async pendingRows(accountId: string): Promise<(StoredParty & { category: string; categorySource: string; note: string | null; notedAt: string | null })[]> {
     const rows = await this.ctx.db.all<Row>(
-      "SELECT id, booking_date, value_date, amount_cents, status, source, merchant, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, category, category_source FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'pending'",
+      "SELECT id, booking_date, value_date, amount_cents, status, source, merchant, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'",
       [this.ctx.userId, accountId],
     );
     return rows.map((r) => ({
@@ -182,6 +182,8 @@ export class TransactionsRepo {
       signature: signatureOf(r),
       category: String(r.category),
       categorySource: String(r.category_source),
+      note: r.note === null ? null : String(r.note),
+      notedAt: r.noted_at === null ? null : String(r.noted_at),
     }));
   }
 

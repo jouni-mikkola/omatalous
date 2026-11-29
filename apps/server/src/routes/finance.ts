@@ -5,7 +5,7 @@ import { parseScope, proposalsFor, requestInputs, sharedInView } from "../servic
 import { usesWithTraces } from "../services/visible-accounts.ts";
 import { hasInstanceCredentials, instanceAppInactive, offeredBanks, registrationUrls } from "../connectors/enable-banking/app-setup.ts";
 import { parseOptionalBoolean, strictObject } from "../platform/validate.ts";
-import { UserError } from "../platform/errors.ts";
+import { NotFound, UserError } from "../platform/errors.ts";
 import { categoriesIn, kindLabelsIn } from "../services/category-names.ts";
 import { chooseAccountSource, clearAccountUse, leaveAccountSource, ownKey, parseSaidUsers, sayAccountUse, suggestAccountUse } from "../services/account-use.ts";
 import { memoOn } from "../services/context-memo.ts";
@@ -213,6 +213,16 @@ export function financeRoutes(s: Services) {
     const category = input.category;
     if (category !== null && (typeof category !== "string" || !isKnownCategory(category))) throw UserError.of("rule.unknown_category");
     return c.json(await setTransactionCategory(s, c.get("user").id, c.req.param("id"), category, parseOptionalBoolean(input.createRule)));
+  });
+
+  // the user's own note on one of their rows; it changes no category, so nothing is reprocessed
+  app.put("/transactions/:id/note", async (c) => {
+    const { note } = strictObject(await body(c), ["note"] as const);
+    if (note !== null && typeof note !== "string") throw new UserError("Virheellinen muistiinpano.");
+    const text = note?.trim() || null;
+    if (text !== null && (text.length > 200 || /[\p{Cc}]/u.test(text))) throw new UserError("Virheellinen muistiinpano.");
+    if (!(await s.finance(c.get("user").id).setNote(c.req.param("id"), text, new Date().toISOString()))) throw new NotFound("Tapahtumaa ei löydy.");
+    return c.json({ note: text });
   });
 
   app.post("/transactions/:id/undo-category", async (c) => {

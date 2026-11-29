@@ -86,11 +86,13 @@ export class TransactionListRepo {
     }
     const q = f.q ? fold(f.q.trim()) : "";
     const amount = f.q ? amountQuery(f.q) : null;
+    // the bank's text, or the user's own note on the row
+    const textMatch = "(search_text LIKE ? ESCAPE '\\' OR id IN (SELECT transaction_id FROM transaction_notes WHERE user_id = ? AND search_text LIKE ? ESCAPE '\\'))";
     if (amount) {
       const column = amount.sign === 0 ? "ABS(amount_cents)" : "amount_cents";
       const [min, max] = amount.sign < 0 ? [-amount.max, -amount.min] : [amount.min, amount.max];
-      add(`(search_text LIKE ? ESCAPE '\\' OR ${column} BETWEEN ? AND ?)`, containsPattern(q), min, max);
-    } else if (q) add("search_text LIKE ? ESCAPE '\\'", containsPattern(q));
+      add(`(${textMatch} OR ${column} BETWEEN ? AND ?)`, containsPattern(q), this.ctx.userId, containsPattern(q), min, max);
+    } else if (q) add(textMatch, containsPattern(q), this.ctx.userId, containsPattern(q));
     return { where, params };
   }
 
