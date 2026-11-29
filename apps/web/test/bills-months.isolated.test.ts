@@ -53,7 +53,7 @@ describe("Laskut: the picture of the months", () => {
         { billsCents: 115_000, perMonthCents: 9_583, yearlyCents: 60_000, reserveMonthlyCents: 5_000, next: { month: "2026-11", billsCents: 20_000, debtCents: 8_000 }, dearest: { month: "2026-12", billsCents: 90_000 } },
       ),
     );
-    const out = html();
+    const out = html().replace(/[  ]/g, " ");
     expect(out).toContain("erääntyy 200 €, josta lainat ja kortit 80 €.");
     expect(out).toContain("Kallein kuukausi on joulukuu 2026, 900 €.");
     expect(out).toContain("Laskut 12 kuukaudessa");
