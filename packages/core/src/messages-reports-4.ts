@@ -12,6 +12,8 @@ export const FI_REPORTS_4 = {
   "rpt.u_category": "kategoria",
   "rpt.u_categories": "kategoriaa",
   "rpt.bal_since": "{date} jälkeen",
+  "rpt.bal_lowest": "Alimmillaan {date} oli <b>{amount}</b>.",
+  "rpt.bal_peak": "Korkeimmillaan {date} oli <b>{peak}</b>.",
   "rpt.bl_span_keys": "Vaihto ja nuolinäppäimet valitsevat päivät, Enter näyttää ne, Esc palauttaa edellisen jakson.",
   "rpt.bl_span_back": "Takaisin edelliseen jaksoon",
   "rpt.bal_total_est": "Saldo kuun lopussa, arvio",

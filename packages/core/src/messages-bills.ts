@@ -183,6 +183,7 @@ export const FI_BILLS = {
   "holdings.reconciles": "Täsmää pankin saldoon",
   "holdings.not_reconciles": "Ei täsmää pankin saldoon",
   "holdings.accounts": "Tilit",
+  "holdings.balance_on": "Saldo päivältä {date}",
   "holdings.loan_account": "Lainanhoitotili",
   "holdings.accounts_total": "Tilien saldo",
   "holdings.buffer_months": "{months} kk",

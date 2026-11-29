@@ -181,6 +181,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "holdings.reconciles": "Matches the bank's balance",
   "holdings.not_reconciles": "Does not match the bank's balance",
   "holdings.accounts": "Accounts",
+  "holdings.balance_on": "Balance as of {date}",
   "holdings.loan_account": "Loan payment account",
   "holdings.accounts_total": "Account balances",
   "holdings.buffer_months": "{months} mo",
