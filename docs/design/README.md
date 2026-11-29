@@ -19,8 +19,8 @@ one sum: what is left on payday after the bills and the everyday spending before
 Ranked by how often asked. Five tabs: Yhteenveto, Tapahtumat, Laskut, Varat ja velat, Raportit. Tarkistettavat is the header's link.
 
 ### 1.1 Yhteenveto: how much can we still spend before payday?
-Direction, 11.11.2026: an overview on one screen at 1440 px. Two blocks: Nyt and the balance of the days to the payday.
-The month's sums are on Tapahtumat, the coming months on Laskut and the accounts, cards and loans on Varat ja velat.
+Four blocks, in the order the page reads on a phone: Nyt, Varat ja velat, Talouden suunta and Tämä kuukausi. The coming
+months are on Laskut.
 - Nyt, the first block: what is left on the payday (`home.runway.leftOnPayday`, *Jää palkkapäivänä*): the accounts less the
   bills and own transfers before it, the card debt and the everyday spending of the days to it, with the payday. While
   the everyday spending cannot be expected (`leftOnPayday` has no figure) it is what is left after the bills alone
@@ -31,15 +31,19 @@ The month's sums are on Tapahtumat, the coming months on Laskut and the accounts
   statement of a card) or *Laskun summa puuttuu* (links to Laskut; a bill with no sum within the 60 days, or with no
   day). A card paid by a bill that holds its purchases in no category is no reason: the bill's sum is spread over the
   month's days and the line has its figure.
-- The twelve months of income and spending (`overview.months`, with the usual month as a dashed line) are a section of
-  Raportit > Menot, *Tulot ja menot*, not a block of the first page.
+- Talouden suunta: the month's average of income, spending and the difference over the complete months of the last year
+  (`overview.completeTotals`), what paid the difference (`overview.gap`), the buffer in months (`home.direction`) and the
+  twelve months as bars (`overview.months`, with the usual month as a dashed line).
+- Tämä kuukausi: Tulot, Menot and Käteen jäi of the running month, Menot with the usual level to this day, last month's
+  spending by the same day and the month's end, and the largest categories against last month's same days. Its figures
+  are fields of the answer.
 - Varat ja velat: the block of Raportit > Varat ja velat. The accounts in their types (checking, savings, other), a
   type of two accounts or more with its total (`holdings.typeCents`), the cards with what is used, the limit and the
   next card bill (the card's row of `ahead.upcoming`), the loans with what is left. The day of the balances stands once in
   the heading and a row names its own only when it differs; a row names its bank only when the accounts are at
   several banks. A row opens its rows.
-- No chart and no list of categories on the first page: the categories of the month are in Raportit > Menot. Nyt is one
-  column at every width, with the payments before the payday under the parts of the figure.
+- Nyt is one column at every width, with the payments before the payday under the parts of the figure. The full list of
+  categories of the month is in Raportit > Menot.
 - Not shown: notices (a dot on the user menu leads to Asetukset > Turvallisuus), questions (Tarkistettavat, the
   header's link), explaining sentences, goals.
 ```

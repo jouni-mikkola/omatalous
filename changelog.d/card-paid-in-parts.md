@@ -1,2 +1,2 @@
 section: Money and reports
-- A card you pay in several parts a month no longer has its whole debt taken off today, only what your pace of payments covers before the payday.
+- A card paid in parts keeps only the debt your payments will not cover before the payday.

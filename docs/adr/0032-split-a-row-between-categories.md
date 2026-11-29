@@ -24,8 +24,8 @@ and account stay as the bank gave them.
   does not, and a part of 0 €. A split has two parts or more.
 - A part is user-owned like `category_source = 'user'`. A sync never writes, replaces or deletes a part. If a sync
   changes the amount of the row (a pending row that settles for another sum), the parts no longer add up. The row is
-  then read whole again and Tarkistettavat asks for the split to be made anew. The parts are kept until the household
-  answers.
+  then read whole again, and the opened row still shows the old parts. A later step may ask for the split anew in
+  Tarkistettavat.
 - Parts are read through `FinanceRepo`, always with `user_id = ?`. Deleting a row deletes its parts.
 - A change of parts calls `reprocess(repo, settings)`, which bumps the user's data version.
 
@@ -43,8 +43,7 @@ and month totals read parts, and none counts the whole row. No figure has code f
 - A part keeps the row's merchant, so a recurring bill of one payee is still one series.
 - Lista shows the row once, with "2 osaa", and its parts when opened. The totals of the list count the parts. A
   filter by category matches a row that has a part in that category and shows that part's amount.
-- CSV export writes the parts as rows, with the bank row's id in a column that also marks a part, so the sum of the
-  file is the sum of the accounts.
+- The CSV export writes the bank row, not its parts. Writing the parts as rows is a later step.
 - An account's balance reads the bank's row and is not affected.
 
 **Test.** A scenario in `packages/core/test/flows.test.ts`: for rows with and without splits, the flows add up to the
@@ -60,6 +59,6 @@ rows, and the parts of each row add up to its amount.
 ## Consequences
 
 A migration and a table. `PUT` and `DELETE` of a split on the transaction's route, bounded as the loan route is, since
-core trusts the amounts. Service tokens stay shut until a read of splits is added to `READABLE`. A count of rows
+core trusts the amounts. The list answer of `GET /api/transactions` carries `split`, so a token that reads that route sees the parts. A count of rows
 counts parts. A split changes the usual level of a category as any change of a category does. `docs/MONEY_FLOWS.md`
 gets a line that a split row is read as its parts.

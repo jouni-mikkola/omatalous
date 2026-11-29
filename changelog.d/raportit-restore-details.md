@@ -1,2 +1,3 @@
 section: Money and reports
-- Tulot ja menot lists income by type again, with share, sum and the payers and payments behind each type. Menot kategorioittain shows each category's average per month again and the bank and late fees whatever their size.
+- Tulot ja menot lists income by type again, with the payers and payments behind each type.
+- Menot kategorioittain shows each category's monthly average and all bank and late fees again.
