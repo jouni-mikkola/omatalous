@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aheadBasis } from "../src/analysis/ahead.ts";
 import { createContext } from "../src/analysis/context.ts";
+import { monthPace } from "../src/analysis/forecast.ts";
+import { buildHome } from "../src/home.ts";
 import { nytAnswer } from "../src/analysis/nyt.ts";
 import { addDays, dateIn, daysBetween, weekdayOf } from "../src/dates.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
@@ -74,6 +76,12 @@ describe("the bill calendar with a connected card", () => {
     const all = billCalendar(ctx, NO_INPUTS).months[1]!;
     expect(all.knownCents).toBe(RENT + STREAM);
     expect(all.rows.some((r) => r.onCard)).toBe(false);
+  });
+
+  it("lists the next three months of the calendar as the home answer's coming months", () => {
+    const home = buildHome(ctx, { basis: aheadBasis(ctx, BALANCES, NO_INPUTS), pace: monthPace(ctx, "2026-10", TODAY), balances: BALANCES, inputs: NO_INPUTS });
+    expect(home.coming!.map((m) => m.month)).toEqual(cal.months.slice(1, 4).map((m) => m.month));
+    expect(home.coming![0]).toEqual({ month: november.month, incomeCents: november.incomeCents, billsCents: november.billsCents, afterCents: november.afterCents, estimateCents: november.estimateCents });
   });
 
   it("adds the rows up to the payday to the bills of Nyt", () => {
