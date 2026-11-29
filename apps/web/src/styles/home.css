@@ -19,7 +19,7 @@
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
   .front > :is(.card, .front-rail) { padding: var(--sp-12); }
   /* the chart keeps the width it had without a box: its month links scale with it and must stay a target */
-  .home-months .month-bars { margin-inline: calc(-1 * var(--sp-12) - 1px); }
+  .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-12) - 1px); }
   .home-date { display: inline-flex; gap: var(--sp-4); align-items: baseline; }
 }
 
