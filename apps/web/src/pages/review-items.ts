@@ -9,6 +9,7 @@ import { date, dateTime, money } from "../format.ts";
 import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
+import type { SyncFailingItem } from "./review-sync-item.ts";
 
 export interface Base {
   id: string;
@@ -182,7 +183,7 @@ interface FetchItem extends Base {
   bankAsks: boolean;
 }
 
-export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem;
+export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem;
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
@@ -220,7 +221,7 @@ export type SittingView =
  * The kinds this page has a card for. An item of a kind that is not here (the `input` an older server asked a tip's
  * number with, or a newer server's) is left out, since the words below have nothing to say of it.
  */
-const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true };
+const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
 /** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
@@ -272,6 +273,7 @@ export function eyebrow(item: ReviewItem): string {
       return t("set.ri.card_balance");
     case "consent":
     case "fetch":
+    case "sync_failing":
       return t("set.ri.bank_connection");
     case "unresolved":
       return t("set.ri.unresolved");
@@ -314,6 +316,7 @@ export function nameOf(item: ReviewItem): string {
     case "consent":
       return item.institution;
     case "fetch":
+    case "sync_failing":
       return t("set.sync.fetches");
     case "bill":
       return item.merchant;
@@ -334,7 +337,7 @@ function isPerson(item: ReviewItem): boolean {
  */
 export function personOf(item: ReviewItem): boolean | undefined {
   if (isPerson(item)) return true;
-  return ["loan_terms_list", "loan_drift", "mortgage", "balance", "card_balance", "consent", "fetch"].includes(item.kind) ? false : undefined;
+  return ["loan_terms_list", "loan_drift", "mortgage", "balance", "card_balance", "consent", "fetch", "sync_failing"].includes(item.kind) ? false : undefined;
 }
 
 /** The question itself, the page's heading for the item. */
@@ -376,7 +379,8 @@ export function questionOf(item: ReviewItem): string {
     case "bill":
       return t("set.ri.is_the_bill_still_coming");
     case "fetch":
-      return t("sync.stale");
+    case "sync_failing":
+      return t(item.kind === "fetch" ? "sync.stale" : "sync.failing");
     case "row":
       return item.side === "in" ? t("set.ri.what_is_this_income") : t("set.ri.which_category_does_this_payment");
   }
@@ -432,6 +436,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
       return { text: money(item.cents), unit: t("set.ri.in_total"), line: t("set.ri.unresolved_card_unseen_line", { sum: money(item.cents), names: item.names.join(", ") }) };
     case "bill":
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
+    case "sync_failing": return { text: "", line: t("sync.failing_line", { stamp: dateTime(item.at) }) };
     case "fetch":
       // no sum: the account and its age, and when it was last fetched
       return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };

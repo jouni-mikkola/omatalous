@@ -16,6 +16,8 @@ import { foreignRowsView } from "../services/foreign-rows.ts";
 import { reconcileOf, withProof } from "../services/reconcile.ts";
 import { renewalOf } from "../services/consent-round.ts";
 import { freshnessOf } from "../services/freshness.ts";
+import { lastRunsOf } from "../services/review-fetch.ts";
+import { extensionAttention } from "../extensions.ts";
 import { accountsView, connectionView, deleteAccount, shareAccount, unshareAccount, updateAccount } from "../services/accounts.ts";
 import type { AppEnv, Services } from "../services/context.ts";
 import { sayAnswer, settledTrace, takeBackAnswer } from "../services/money-trace.ts";
@@ -63,7 +65,7 @@ export function financeRoutes(s: Services) {
     const accounts = await repo.listAccounts();
     const [connections, runs, sharedAccounts, members, creds, shared, inactive, banks] = await Promise.all([
       repo.listConnections(),
-      repo.listSyncRuns(1),
+      repo.listSyncRuns(3),
       // the household view's own list: a joint account linked by both partners is shown once
       sharedInView(s, user.id, accounts),
       s.users.list(),
@@ -108,6 +110,10 @@ export function financeRoutes(s: Services) {
       connections: views,
       renewal: await renewalOf(s, user.id, views, new Set(banks.map((b) => b.id))),
       lastSync: runs[0] ?? null,
+      // the two newest finished runs, for the notice of a fetch that keeps failing (core `connectionHealth`)
+      lastRuns: lastRunsOf(runs),
+      // the lines the add-on modules put at the top of the page, each with the page it links to
+      attention: await extensionAttention(s, user),
       // how old the bank figures are, by the oldest connected account (core bank-freshness.ts); null with no fetched account
       freshness: await freshnessOf(s, user.id, accountViews, sharedAccounts, connections),
       // the version of the data the viewer sees (the analysis cache's key): the web app drops its cached answers when it moves

@@ -13,7 +13,7 @@ import { RequestReads } from "./request-reads.ts";
 import type { Services } from "./context.ts";
 import { memoOn } from "./context-memo.ts";
 import { connectionsOnce } from "./freshness.ts";
-import { type FetchItem, fetchItems } from "./review-fetch.ts";
+import { type FetchItem, fetchItems, type SyncFailingItem, syncFailingItems } from "./review-fetch.ts";
 import { industryMap } from "./enrich.ts";
 import { settledTrace } from "./money-trace.ts";
 import { reconcileOf } from "./reconcile.ts";
@@ -199,7 +199,7 @@ interface TemporaryPasswordItem extends Base {
 }
 
 /** `small`: money rides on the item but under `SMALL_QUESTION_CENTS`, so it comes after the others and the header's mark and the page's count leave it out. */
-type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | FetchItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
+type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | FetchItem | SyncFailingItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
 
 export interface Review {
   items: ReviewItem[];
@@ -455,10 +455,10 @@ const loanQuestions: Source = async (s, userId, own) => {
 };
 
 // the unexplained money in from another member: a payer the front's source asked already is kept once (`reviewQueue`)
-const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, fetchItems, bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
+const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, fetchItems, (s, userId) => syncFailingItems(s, userId), bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
 
 /** Old bank data first, then Täydennä lainat, as every debt figure waits on it; the small questions after all others; then the most money first. The page caps a sitting. */
-const first = (item: ReviewItem): number => (item.kind === "fetch" ? 2 : item.kind === "loan_terms_list" ? 1 : 0);
+const first = (item: ReviewItem): number => (item.kind === "fetch" || item.kind === "sync_failing" ? 2 : item.kind === "loan_terms_list" ? 1 : 0);
 const last = (item: ReviewItem): number => (item.small ? 1 : 0);
 
 /** The whole queue in its order; the page caps a sitting. */
