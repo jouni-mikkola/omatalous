@@ -4,7 +4,7 @@ Status: proposed. Nothing is built before it is accepted.
 
 ## Context
 
-A shop receipt of 100 € can hold 80 € of food and 20 € of home goods. The app puts one row in one category, so the
+One shop payment of 100 € can hold 80 € of food and 20 € of home goods. The app puts one row in one category, so the
 whole 100 € counts as food. The household wants to say where the money went, and the figures should follow.
 
 Two rules stand in the way. Every money movement lands in exactly one flow (`docs/MONEY_FLOWS.md`), and every report
@@ -13,8 +13,8 @@ no report may learn to read splits by itself.
 
 ## Decision
 
-The first step is a split the household makes by hand, in the row's detail. A split from receipt lines comes later and
-uses the same storage.
+The first step is a split the household makes by hand, in the row's detail. A split made by a program from
+itemised data may come later and uses the same storage.
 
 **Storage.** A new table `transaction_parts(user_id, transaction_id, seq, amount_cents, category)`, primary key
 `(user_id, transaction_id, seq)`. The migration is additive. The bank's row is not changed: its amount, date, merchant
