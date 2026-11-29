@@ -69,7 +69,7 @@ export function Direction({ data, today }: { data: DashboardData; today: string 
       <ChartWithTable
         title={t("table.folded_months")}
         rows={overview.months.length}
-        chart={<MonthBars overview={overview} today={today} />}
+        chart={<MonthBars overview={overview} today={today} showUsual={false} />}
         table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={overview.months} rowKey={(m) => m.month} columns={monthColumns(overview.months, today.slice(0, 7))} search={false} />}
       />
     </section>

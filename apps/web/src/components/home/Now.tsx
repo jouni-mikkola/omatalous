@@ -54,6 +54,8 @@ function AnswerCard({ runway, low, lowLine, ends, stamp }: { runway: KnownRunway
 /** The rows of the card: the parts of the sum left and the sum left, then the card debt that takes nothing off. */
 function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
   const { parts } = runway;
+  // a card paid at its own pace takes nothing off before the payday: a row of 0 would sit next to the line of its rest
+  const showCards = parts.cardBills.count > 0 && parts.cardBills.cents !== 0;
   // the range is of the spending taken off, so its ends are the spending as a positive sum, the least first
   const range = Math.round(parts.spending.lowCents / 100) === Math.round(parts.spending.highCents / 100) ? null : rangeText(-parts.spending.highCents, -parts.spending.lowCents);
   return (
@@ -65,7 +67,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
         </div>
         <div data-row="bills">
           <dt>
-            <a data-tile="bills" href={billsHref}>{t(parts.cardBills.count > 0 ? "rpt.buf_due" : "home.ledger_payments")}</a>
+            <a data-tile="bills" href={billsHref}>{t(showCards ? "rpt.buf_due" : "home.ledger_payments")}</a>
             {parts.bills.count > 0 && (
               <>
                 {" "}
@@ -81,7 +83,7 @@ function RunwayParts({ runway, date }: { runway: KnownRunway; date: string }) {
             <dd className="num">{rowMoney(parts.saving.cents)}</dd>
           </div>
         )}
-        {parts.cardBills.count > 0 && (
+        {showCards && (
           <div data-row="cards">
             <dt>
               {t("home.row_cards")} <span className="home-row-note">{plural(parts.cardBills.count, t("bills.u_bill"), t("bills.u_bills"))}</span>
