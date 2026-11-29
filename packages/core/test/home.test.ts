@@ -219,12 +219,14 @@ describe("front", () => {
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
   });
 
-  it("lists the payments of the next 30 days with their sum and the pay that falls in them", () => {
+  it("lists the payments of the next 30 days with the pay among them and the payments' sum", () => {
     const { upcoming } = dashboard().front!;
-    expect(upcoming.rows.length).toBeGreaterThan(0);
-    expect(upcoming.rows.every((r) => (r.cents ?? 0) < 0)).toBe(true);
-    expect(upcoming.dueCents).toBe(upcoming.rows.reduce((sum, r) => sum - (r.cents ?? 0), 0));
-    expect(upcoming.payday).toEqual({ date: PAYDAY, name: expect.any(String), cents: 300_000 });
+    const payments = upcoming.rows.filter((r) => r.source !== "income");
+    expect(payments.length).toBeGreaterThan(0);
+    expect(payments.every((r) => (r.cents ?? 0) < 0)).toBe(true);
+    expect(upcoming.dueCents).toBe(payments.reduce((sum, r) => sum - (r.cents ?? 0), 0));
+    expect(upcoming.rows.filter((r) => r.source === "income")).toMatchObject([{ date: PAYDAY, cents: 300_000 }]);
+    expect(upcoming.rows.map((r) => r.date)).toEqual(upcoming.rows.map((r) => r.date).sort());
   });
 
   it("lists the latest six rows, newest first", () => {

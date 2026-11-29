@@ -1,21 +1,20 @@
-/* Yhteenveto: what is left on the payday, with its parts and the payments before it.
+/* Yhteenveto: the month's tiles, the coming payments, the categories, the latest rows and the months as cards, the accounts as a rail.
    Sections are told apart by a heading and a hairline (the `.card` rule), so nothing here has a box. A block keeps its place from the first frame: the loading frame uses the same classes, so the page
    does not move when the answer lands. */
 
 @layer pages {
-.home-fig-label { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
-.home-fig-line { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .home-short .fig { color: var(--bad); }
 
-/* what is left to the payday; its parts open behind the figure */
-.home-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: var(--sp-16); align-items: start; }
-.home-answer { min-inline-size: 0; padding-inline-end: var(--sp-32); }
-.home-left { display: grid; justify-items: start; gap: var(--sp-4); min-block-size: var(--tap-min); color: var(--text); text-decoration: none; }
-.home-left .fig-l { font-weight: var(--w-strong); }
-/* the answer card: the verdict, then the sum left, large; its parts are one row to a part in the panel of the figure */
-.home-card { grid-template-columns: minmax(0, 1fr); }
-.home-verdict { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-body); font-weight: var(--w-strong); color: var(--good); }
-.home-short .home-verdict { color: var(--bad); }
+/* the page's name on the left, when the bank figures were fetched on the right */
+.front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); }
+.front-head h2 { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
+.front-head .sync-stamp { margin: 0; }
+
+/* what the payday leaves: one line under the payments, its parts as rows in the fold */
+.home-fold { margin-block-start: var(--sp-16); }
+.home-fold > summary { display: flex; align-items: center; font-weight: var(--w-strong); }
+.home-fold[open] > summary { margin-block-end: var(--sp-8); }
+.home-fold.home-short > summary { color: var(--bad); }
 .home-rows { display: grid; margin: 0; }
 .home-rows > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-4) var(--sp-16); padding: var(--sp-4) 0; border-block-end: var(--hairline) solid var(--grid); }
 .home-rows > div:last-child { border-block-end: 0; }
@@ -26,60 +25,19 @@
 .home-rows [data-row=left] dt { font-weight: var(--w-strong); color: var(--text); }
 .home-later-cards { margin: var(--sp-8) 0 0; color: var(--text-2); }
 .home-rows [data-row=left] dd .fig { font-weight: var(--w-strong); }
-.home-payments { margin-block-start: var(--sp-16); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
-/* the quiet line of the card: when the bank figures were fetched */
-.home-now .sync-stamp { margin: var(--sp-16) 0 0; }
-/* the page's question is its first heading (an h2, named by the section): heading size and weight, in the text colour, the figure under it */
-.home-now .home-fig-label { margin-block-end: var(--sp-4); font-size: var(--fs-h2); font-weight: var(--w-strong); color: var(--text); }
-a.home-left:hover .fig-l { text-decoration: underline; }
-.home-wide { grid-column: 1 / -1; min-inline-size: 0; }
+.home-detail { margin: var(--sp-16) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
-/* the day the money runs out and the payment that takes it there, under the figure */
-.home-ends { margin: var(--sp-8) 0 0; font-size: var(--fs-h2); line-height: var(--lh-body); color: var(--text-2); }
-.home-short .home-ends { color: var(--text); }
-
-
-/* the lowest balance of the next days, one line under the sum left to the payday */
-.home-low { margin: var(--sp-8) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); }
-.home-low-sum[data-short] { color: var(--bad); }
-.home-low-label { font-weight: var(--w-strong); }
-.home-low-status { color: var(--text-2); }
-
-/* a phone: the answer is one column */
-@media (max-width: 40rem) {
-  .home-now { grid-template-columns: minmax(0, 1fr); }
-  .home-answer { padding-inline-end: 0; }
-  .home-now .fig-l { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
-}
-.home-detail { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
-
-/* the direction and the month: figures side by side, a phone has them as rows */
-.home-direction, .home-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
-.home-period { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-16); }
-.home-period h2 { margin: 0; }
-.home-range { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
-.home-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.home-figs > li { display: grid; align-content: start; justify-items: start; gap: var(--sp-4); min-inline-size: 0; padding-inline: var(--sp-16); border-inline-start: var(--hairline) solid var(--grid); }
-.home-figs > li:first-child { padding-inline-start: 0; border-inline-start: 0; }
-.home-figs .fig-l { font-weight: var(--w-strong); }
-.home-fig-notes { display: grid; justify-items: start; gap: var(--sp-4); }
-@media (max-width: 40rem) {
-  .home-figs { grid-template-columns: minmax(0, 1fr); }
-  .home-figs > li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: var(--sp-12) 0; border-inline-start: 0; border-block-end: var(--hairline) solid var(--grid); }
-  .home-figs > li > .fig { grid-column: 2; grid-row: 1; justify-self: end; }
-  .home-figs > li > .home-fig-notes { grid-column: 1 / -1; }
-}
-
-/* the accounts, cards and loans: a rail beside the payday card on a wide screen, under it on a phone */
+/* the accounts, cards and loans: a rail beside the cards on a wide screen, under the tiles on a phone */
 .front-rail { display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
 @media (min-width: 1040px) {
   .front-rail .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
   .front-rail .holding-groups.holding-groups > * { padding-inline: 0; border-inline-start: 0; border-top: 1px solid var(--border); }
   .front-rail .holding-groups.holding-groups > :first-child { border-top: 0; }
-  /* the payday card, the direction and the month stand on the left, the rail beside all three */
-  .front { grid-auto-flow: row dense; grid-template-rows: auto auto 1fr; }
-  .front > .home-now, .front > .home-direction, .front > .home-summary { grid-column: 1 / 8; }
-  .front > .front-rail { grid-column: 8 / -1; grid-row: span 3; }
+  /* the cards stand on the left, the rail beside all of them */
+  .front { grid-auto-flow: row dense; }
+  .front > .front-head { grid-column: 1 / -1; }
+  .front > :is(.home-tiles, .sk-tiles, .home-coming, .home-categories, .home-latest, .home-months) { grid-column: 1 / 8; }
+  .front > .front-rail { grid-column: 8 / -1; grid-row: span 5; }
 }
 
 /* the first fetch of a new bank */

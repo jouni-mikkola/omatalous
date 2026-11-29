@@ -1,23 +1,23 @@
 import { t } from "../../text.ts";
 /**
- * The loading frame of Yhteenveto: the cards of what is left to the payday, the direction and the month at their final size, with grey
- * bars where the text stands (the same classes as the finished blocks give them their place, home.css), so nothing moves
- * when the answer lands.
+ * The loading frame of Yhteenveto: the cards of the month's tiles, the coming payments, the categories, the latest rows and the months
+ * at their final size, with grey bars where the text stands (the same classes as the finished blocks give them their
+ * place, home.css), so nothing moves when the answer lands.
  */
 export function HomeSkeleton() {
   return (
     <div className="page-grid front home-skeleton" role="status" aria-live="polite" aria-busy="true">
-      <section className="card home-now" aria-hidden="true">
+      <section className="card sk-tiles" aria-hidden="true">
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-rows" />
       </section>
-      <section className="card home-direction" aria-hidden="true">
+      <section className="card home-coming" aria-hidden="true">
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-rows sk-tall" />
       </section>
-      <section className="card home-summary" aria-hidden="true">
+      <section className="card home-categories" aria-hidden="true">
         <span className="sk-bar sk-line" />
-        <span className="sk-bar sk-rows sk-tall" />
+        <span className="sk-bar sk-rows" />
       </section>
       <span className="sr-only">{t("load.loading")}</span>
     </div>
