@@ -27,12 +27,12 @@ describe("consentNotices", () => {
     expect(consentNotices(cs, one(...cs))).toEqual([{ id: "b", institution: "OP", kind: "broken", endedOn: null, daysLeft: null }]);
   });
 
-  it("gives every consent that ends within 14 days its own notice, the soonest first", () => {
-    const cs = [conn("a", "Nordea", "active", 12), conn("b", "OP", "active", 3), conn("c", "Aktia", "active", 14), conn("d", "S-Pankki", "active", 15)];
+  it("gives every consent that ends within 30 days its own notice, the soonest first", () => {
+    const cs = [conn("a", "Nordea", "active", 12), conn("b", "OP", "active", 3), conn("c", "Aktia", "active", 30), conn("d", "S-Pankki", "active", 31)];
     expect(consentNotices(cs, one(...cs)).map((n) => [n.institution, n.kind, n.daysLeft])).toEqual([
       ["OP", "expiring", 3],
       ["Nordea", "expiring", 12],
-      ["Aktia", "expiring", 14],
+      ["Aktia", "expiring", 30],
     ]);
   });
 

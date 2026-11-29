@@ -11,7 +11,7 @@ interface ConsentNotice {
   id: string;
   institution: string;
   /**
-   * lapsed: its date passed; broken: closed before its date; expiring: ends within two weeks; left_out: an account that
+   * lapsed: its date passed; broken: closed before its date; expiring: ends within a month; left_out: an account that
    * stayed on an ended consent while a newer consent of the bank is active.
    */
   kind: "lapsed" | "broken" | "expiring" | "left_out";
@@ -31,7 +31,7 @@ export function leftOutText(accountName: string): string {
 }
 
 /**
- * One notice per connection that has ended or ends within two weeks, ended ones first and then the soonest. A
+ * One notice per connection that has ended or ends within a month, ended ones first and then the soonest. A
  * consent that ended has its own notice whatever the other consents are. A connection that owns no account is
  * history (its accounts moved to a newer consent) and says nothing. An ended consent that a newer one of the same bank
  * replaced names each account still on it instead: "katkesi" with "Yhdistä uudelleen" would send the user round to
