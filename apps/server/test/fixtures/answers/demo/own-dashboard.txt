@@ -1015,6 +1015,10 @@
      "laterCards": {
       "cents": 0,
       "count": 0
+     },
+     "pacedCards": {
+      "cents": 0,
+      "count": 0
      }
     }
    }

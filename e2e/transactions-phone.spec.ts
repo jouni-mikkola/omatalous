@@ -42,7 +42,7 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   // the strip above the list: what the rows add up to, and nothing scrolls sideways
   const strip = page.getByRole("region", { name: "Rajattujen tapahtumien summat" });
   const terms = await strip.locator("dt").allInnerTexts();
-  expect(terms, "the strip keeps one figure").toEqual(["Menot"]);
+  expect(terms[0], "the strip leads with Menot").toBe("Menot");
   await expect(strip.locator("dd").last()).toBeInViewport();
 
   // "ma 12.10." (a day of an earlier year has the year too), the weekday is the date's, and the days run backwards
@@ -325,11 +325,8 @@ test("1280 px: the bar is one line, the sum and the panel stand above and the hi
   const strip = page.getByRole("region", { name: "Rajattujen tapahtumien summat" });
   await expect(strip.locator("dt").first()).toBeVisible();
   const cells = await strip.locator(".tx-totals-kv > div").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
-  // Menot is the strip's one figure; the other sums are in its panel (the demo data moves money to savings, so Käteen jäi takes Erotus's place there)
-  expect(cells.length).toBe(1);
-  await strip.locator(".fig-open").click();
-  await expect(page.locator(".fig-pop dt")).toHaveText(["Tulot", /^(Säästöön siirretty|Otettu säästöistä)$/, "Käteen jäi"]);
-  await page.keyboard.press("Escape");
+  // Menot leads and the other sums stand beside it (the demo data moves money to savings, so Käteen jäi takes Erotus's place)
+  await expect(strip.locator(".tx-totals-kv dt")).toHaveText(["Menot", "Tulot", /^(Säästöön siirretty|Otettu säästöistä)$/, "Käteen jäi"]);
   await strip.locator("details.tx-hist-fold > summary").click();
   const hist = (await strip.locator(".tx-hist").boundingBox())!;
   expect(hist.y, "the histogram under the sums").toBeGreaterThan(cells.at(-1)!.bottom - 1);

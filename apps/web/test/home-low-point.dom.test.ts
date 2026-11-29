@@ -70,7 +70,7 @@ describe("LowPoint", () => {
 });
 
 describe("Now", () => {
-  const runway = { known: true, from: "2026-12-01", payday: { date: "2026-12-10", name: "Työnantaja" }, days: 9, balanceCents: 500_000, freeCents: 400_000, everydayCents: 40_000, billedCents: 0, laterCents: 0, leftCents: 360_000, lowCents: 340_000, highCents: 380_000, months: 6, parts: { balanceCents: 500_000, bills: { cents: -100_000, count: 1 }, saving: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 0 }, spending: { cents: -40_000, lowCents: -60_000, highCents: -20_000 }, laterCards: { cents: 0, count: 0 } } };
+  const runway = { known: true, from: "2026-12-01", payday: { date: "2026-12-10", name: "Työnantaja" }, days: 9, balanceCents: 500_000, freeCents: 400_000, everydayCents: 40_000, billedCents: 0, laterCents: 0, leftCents: 360_000, lowCents: 340_000, highCents: 380_000, months: 6, parts: { balanceCents: 500_000, bills: { cents: -100_000, count: 1 }, saving: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 0 }, spending: { cents: -40_000, lowCents: -60_000, highCents: -20_000 }, laterCards: { cents: 0, count: 0 }, pacedCards: { cents: 0, count: 0 } } };
   const nowOf = (lowPoint: Low, leftOnPayday: unknown = { known: false, reason: "no-payday" }) => {
     const data = { nyt: { left: { known: false, reason: "no-payday" } }, home: { lowPoint, runway: { leftOnPayday } } } as unknown as DashboardData & { nyt: NonNullable<DashboardData["nyt"]> };
     return render(createElement(Now, { data })).container.querySelector("section.home-now")!;

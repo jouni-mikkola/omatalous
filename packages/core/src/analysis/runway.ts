@@ -19,8 +19,10 @@
  * payday. So the spread is never taken off here (`own` leaves the card bills out) and lands in `laterCents`.
  *
  * A connected card's debt counts against the payday only when its next bill falls inside the window (ADR 0031): that bill
- * is a row, or, when no bill is known for the card, the whole debt is taken off at once. A debt whose next bill falls on
- * the payday or later is paid from the coming pay, so it is taken off nothing and told (`laterCards`).
+ * is a row, or, when no bill is known for the card, the whole debt is taken off at once. A card paid in several parts a
+ * month has no bill day: only the household's net pace of paying it down before the payday is taken off, and the rest of
+ * its debt is taken off nothing and told (`pacedCards`). A debt whose next bill falls on the payday or later is paid from
+ * the coming pay, so it is taken off nothing and told (`laterCards`).
  *
  * A saved loan the bill calendar walks by its plan (`plannedLoanRow`) is no everyday spending: the debt part of its bank
  * rows is left out of the expected spending, and the plan's own rows that no series pays, and a bullet loan's lump sum on its last day (`plans`, from
@@ -83,12 +85,14 @@ interface RunwayParts {
   bills: { cents: number; count: number };
   /** The regular saving of the window, taken out of `bills` (the test of `billsBeforePayday`): its sum (negative) and how many rows. */
   saving: { cents: number; count: number };
-  /** The card bills of the window and the debt of the cards taken off at once: their sum (negative) and how many rows and cards. */
+  /** The card bills of the window and the debt of the cards taken off at once, or by their pace of payments for a card paid in parts: their sum (negative) and how many rows and cards. */
   cardBills: { cents: number; count: number };
   /** The expected spending taken off (`everydayCents` and `billedCents`, negative), and what it is with the base months that spent the most and the least: `lowCents <= cents <= highCents`. */
   spending: { cents: number; lowCents: number; highCents: number };
   /** The debt of the cards whose bill falls on the payday or later: taken off nothing, and how many cards. */
   laterCards: { cents: number; count: number };
+  /** The rest of the debt of the cards paid in parts that their pace does not reach before the payday: taken off nothing, and how many cards have a rest. */
+  pacedCards: { cents: number; count: number };
 }
 
 /** The day the runway ends on: the pay the window waits for, the next one when that pay is behind its day. null when none is known. */
@@ -132,6 +136,7 @@ export function runwayOf(ctx: AnalysisContext, { ahead, direct, settling, planne
     cardBills: { cents: -(ahead.totals.cardCents + cardDebtCents), count: cardRows.length + cardDebts.length },
     spending: { cents: -spent.cents, lowCents: -spent.highCents, highCents: -spent.lowCents },
     laterCards: { cents: laterCardDebts.reduce((n, d) => n + d.cents, 0), count: laterCardDebts.length },
+    pacedCards: { cents: cardDebts.reduce((n, d) => n + (d.restCents ?? 0), 0), count: cardDebts.filter((d) => (d.restCents ?? 0) > 0).length },
   };
   return {
     known: true,

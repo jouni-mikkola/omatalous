@@ -1,9 +1,26 @@
 /** Which of the user's own rules gave a row its category, for the row's detail. */
 import { type CategorizeInput, compileRules, type CompiledRule } from "./categorize.ts";
 import { categorizeInDirection } from "./categorize-direction.ts";
+import { fieldText } from "./categorize-text.ts";
+import type { Account } from "./types.ts";
 
 /** The built-in rules, which the direction stage reads after the user's: money in under a rule of spending is read by them. */
 const BUILTIN_RULES = compileRules([]);
+
+/**
+ * The words of the text that made the app's own rule give a row its category: the first built-in rule that takes the
+ * row decides, and it names its word when it is a word rule. null when that rule gives another category (a later step
+ * of the pipeline moved the row), reads no word, or none takes the row. `accounts` and the flags of `input` are the
+ * pipeline's, since several rules read the household's holders and whether the row sits on a debt account.
+ */
+export function builtinWordOf(input: CategorizeInput, category: string, accounts: readonly Account[] = []): string | null {
+  for (const rule of BUILTIN_RULES) {
+    const result = categorizeInDirection(input, [rule], accounts);
+    if (result.source !== "rule") continue;
+    return result.category === category ? (rule.word?.(fieldText(input, "any", false)) ?? null) : null;
+  }
+  return null;
+}
 
 /**
  * The user's own rule that gave a row its category: the first of their rules (compiled with `compileRules`) that takes

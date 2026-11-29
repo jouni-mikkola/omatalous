@@ -12,8 +12,7 @@ import { t } from "../../../text.ts";
 
 /**
  * What the period's spending came to: the debt it paid (interest included) and the credit it drew (a link to its rows)
- * as tiles beside the whole, and the bank and late fees as a row under them when it is a
- * hundredth of the spending or more. Every figure is the answer's.
+ * as tiles beside the whole, and the bank and late fees as a row under them when there were any. Every figure is the answer's.
  */
 function SpendingLead({ ctx }: SectionProps) {
   const r = ctx.data.categories;
@@ -23,9 +22,8 @@ function SpendingLead({ ctx }: SectionProps) {
     ...(r.debtPaidCents > 0 ? [{ label: t("rpt.tile_spend_debt"), figure: answerMoney(r.debtPaidCents) }] : []),
     ...(r.creditDrawnCents > 0 ? [{ label: t("rpt.tile_spend_credit"), figure: answerMoney(r.creditDrawnCents), tone: "bad" as const, href: `#/transactions?category=credit_draw&from=${ctx.range.from}&to=${ctx.range.to}` }] : []),
   ];
-  const big = (cents: number) => cents * 100 >= r.totalCents;
   const facts: Fact[] = [
-    ...(big(r.feesCents) ? [[t("rpt.leaks"), answerMoney(r.feesCents)] as const] : []),
+    ...(r.feesCents > 0 ? [[t("rpt.leaks"), answerMoney(r.feesCents)] as const] : []),
   ];
   return (
     <>

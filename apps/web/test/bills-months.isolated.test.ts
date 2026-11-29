@@ -38,4 +38,29 @@ describe("Laskut: the picture of the months", () => {
     expect(out).toContain("Ei laskuja: tammikuu–helmikuu 2027");
     expect(out).not.toContain("marraskuu 2026–");
   });
+
+  it("tells the year's bills, the next month, the dearest month, what is left after the next month and the reserve, and draws the picked month by day", () => {
+    const power = bill({ date: "2026-10-20", cents: 5_000 });
+    const rent = bill({ date: "2026-12-05", payee: "Vuokra", cents: 90_000 });
+    const pay = bill({ date: "2026-11-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
+    reports = answer(
+      calendar(
+        [
+          month("2026-10", [power], { billsCents: 5_000, wholeBillsCents: 5_000 }),
+          month("2026-11", [pay], { billsCents: 20_000, wholeBillsCents: 20_000, incomeCents: 300_000, afterCents: 280_000 }),
+          month("2026-12", [rent], { billsCents: 90_000, wholeBillsCents: 90_000 }),
+        ],
+        { billsCents: 115_000, perMonthCents: 9_583, yearlyCents: 60_000, reserveMonthlyCents: 5_000, next: { month: "2026-11", billsCents: 20_000, debtCents: 8_000 }, dearest: { month: "2026-12", billsCents: 90_000 } },
+      ),
+    );
+    const out = html().replace(/[  ]/g, " ");
+    expect(out).toContain("erääntyy 200 €, josta lainat ja kortit 80 €.");
+    expect(out).toContain("Kallein kuukausi on joulukuu 2026, 900 €.");
+    expect(out).toContain("Laskut 12 kuukaudessa");
+    expect(out).toContain("Noin 96 € kuussa");
+    expect(out).toContain(">2 800<");
+    expect(out).toContain("Varaa kuukaudessa harvoin tuleviin");
+    expect(out).toContain("600 € vuodessa");
+    expect(out).toContain("Laskut päivittäin, lokakuu 2026");
+  });
 });

@@ -37,11 +37,11 @@ const readout = () => {
 };
 
 describe("the figures of the strip", () => {
-  // the strip's one figure is Menot; its panel holds the other sums
+  // Menot leads and the other sums stand beside it
   const terms = () => {
-    expect([...document.querySelectorAll(".tx-totals-kv > div dt")].map((d) => d.textContent)).toEqual(["Menot"]);
-    fireEvent.click(document.querySelector<HTMLElement>(".tx-totals-kv .fig-open")!);
-    return [...document.querySelectorAll(".fig-pop .rt-kv > div")].map((d) => [d.querySelector("dt")!.textContent, d.querySelector("dd")!.textContent]);
+    const cells = [...document.querySelectorAll(".tx-totals-kv > div")].map((d) => [d.querySelector("dt")!.textContent, d.querySelector("dd")!.textContent]);
+    expect(cells[0]![0]).toBe("Menot");
+    return cells.slice(1);
   };
   const strip = (extra: object) => render(createElement(TotalsStrip, { totals: { ...totals, ...extra }, income: false, today: "2026-10-13", onPick: () => {} }));
 
