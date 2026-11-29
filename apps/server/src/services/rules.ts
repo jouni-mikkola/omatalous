@@ -52,11 +52,15 @@ export async function ownRulesOfRows(s: Services, userId: string, rows: readonly
  * The word of the app's own rule behind each of the viewer's listed rows whose category a rule gave and no rule of
  * theirs did, by row id. A row whose rule reads no word is left out.
  */
-export function builtinWordsOfRows(userId: string, rows: readonly StoredTransaction[], own: ReadonlyMap<string, unknown>): Map<string, string> {
+export async function builtinWordsOfRows(s: Services, userId: string, rows: readonly StoredTransaction[], own: ReadonlyMap<string, unknown>): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  for (const t of rows) {
-    if (t.userId !== userId || t.categorySource !== "rule" || own.has(t.id)) continue;
-    const word = builtinWordOf(t, t.category);
+  const ruled = rows.filter((t) => t.userId === userId && t.categorySource === "rule" && !own.has(t.id));
+  if (!ruled.length) return out;
+  const accounts = await s.finance(userId).listAccounts();
+  const debts = new Set(accounts.filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+  for (const t of ruled) {
+    const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
+    const word = builtinWordOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, accounts);
     if (word) out.set(t.id, word);
   }
   return out;

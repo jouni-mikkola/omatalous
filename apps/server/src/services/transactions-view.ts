@@ -100,7 +100,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     extensionRowFields(s, userId, items.filter((t) => t.userId === userId)),
     ownRulesOfRows(s, userId, items),
   ]);
-  const builtinWords = builtinWordsOfRows(userId, items, ownRules);
+  const builtinWords = await builtinWordsOfRows(s, userId, items, ownRules);
   // the period the sums cover: the filter's, or from the first to the last matching row
   const span = days.length ? { from: range.from ?? days[0]!.date, to: range.to ?? days[days.length - 1]!.date } : null;
   const onPage = new Set(items.map((t) => t.bookingDate));

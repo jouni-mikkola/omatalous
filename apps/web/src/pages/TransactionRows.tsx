@@ -1,5 +1,5 @@
 import { isCardBill, UNKNOWN_MERCHANT } from "@banking/core";
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 import { date, dayHeading, money } from "../format.ts";
 import { t as msg } from "../text.ts";
 import { ExtensionRowParts } from "../components/ExtensionRowParts.tsx";
@@ -164,28 +164,42 @@ function Who({ t, explained, categories, pending, account }: { t: ListedRow } & 
   );
 }
 
+/** Stands in the sentence of an own rule where its words go, so they can be a link. */
+const RULE_WORDS_MARK = "\u0000";
+
 /**
  * The way a row got its category, as a sentence with the evidence: the word or rule, the merchant code, the payee's other
  * rows, the register's trade. A shared row names only the source of a rule or a choice: those are the owner's.
  */
-function whyCategory(t: ListedRow, categoryLabel: string): string {
+function whyCategory(t: ListedRow, categoryLabel: string): ReactNode {
   const category = categoryLabel;
   const merchant = nameOf(t);
+  const incoming = t.amountCents > 0;
   switch (t.categorySource) {
     case "user":
       return msg(t.own ? "row.why_user" : "row.why_user_shared");
     case "rule":
       if (!t.own) return msg("row.why_rule_shared", { category });
-      if (t.ownRule) return msg("row.why_own_rule", { field: msg(`rule.field_${t.ownRule.field}`), words: t.ownRule.pattern, category });
+      if (t.ownRule) {
+        // the words are the way to the rule in Säännöt
+        const [before, after] = msg("row.why_own_rule", { field: msg(`rule.field_${t.ownRule.field}`), words: RULE_WORDS_MARK, category }).split(RULE_WORDS_MARK);
+        return (
+          <>
+            {before}
+            <a href="#/transactions?view=rules">{t.ownRule.pattern}</a>
+            {after}
+          </>
+        );
+      }
       return t.builtinWord ? msg("row.why_rule_word", { word: t.builtinWord.toLocaleLowerCase("fi"), category }) : msg("row.why_rule", { category });
     case "mcc":
       return msg("row.why_mcc", { mcc: t.mcc ?? "–", category });
     case "merchant":
-      return msg("row.why_merchant", { merchant, category });
+      return msg(incoming ? "row.why_merchant_in" : "row.why_merchant", { merchant, category });
     case "industry":
-      return t.industry?.companyName ? (t.industry.label ? msg("row.why_industry", { company: t.industry.companyName, label: t.industry.label, category }) : msg("row.why_industry_company", { company: t.industry.companyName, category })) : msg("row.why_industry_word", { category });
+      return t.industry?.companyName ? (t.industry.label ? msg("row.why_industry", { company: t.industry.companyName, label: t.industry.label.toLocaleLowerCase("fi"), category }) : msg("row.why_industry_company", { company: t.industry.companyName, category })) : msg("row.why_industry_word", { category });
     case "default":
-      return msg("row.why_default", { merchant, category });
+      return msg(incoming ? "row.why_default_in" : "row.why_default", { merchant, category });
     case "transfer":
       return msg("row.why_transfer");
     case "match":

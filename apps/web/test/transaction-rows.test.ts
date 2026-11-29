@@ -88,7 +88,11 @@ describe("an opened row", () => {
   it("says why the row has its category", () => {
     const why = (over: Partial<ListedRow>) => facts(row({ amountCents: -1_000, own: true, ...over }))["Miksi tämä kategoria"];
     expect(why({ categorySource: "user" })).toBe("Valitsit itse");
-    expect(why({ categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } })).toBe("Oma sääntö (Kauppias: Kahvila) asetti kategoriaksi Ruokakauppa");
+    // the words of an own rule are the way to Säännöt
+    const ownRule = list(row({ amountCents: -1_000, own: true, categorySource: "rule", ownRule: { field: "merchant", pattern: "Kahvila" } }), true);
+    expect(ownRule).toContain('Oma sääntö (Kauppias: <a href="#/transactions?view=rules">Kahvila</a>) asetti kategoriaksi');
+    // money in names its payer
+    expect(why({ amountCents: 1_000, categorySource: "default" })).toBe("Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut maksajaa ESIMERKKI OY, joten kategoria on Ruokakauppa");
     expect(why({ categorySource: "rule", builtinWord: "PRISMA" })).toBe("Sovelluksen oma sääntö: tiedoissa on sana prisma, joten kategoria on Ruokakauppa");
     expect(why({ categorySource: "mcc", mcc: "5411" })).toBe("Kortin kauppiaskoodi 5411 kuuluu kategoriaan Ruokakauppa");
     expect(why({ categorySource: "merchant" })).toBe("Saajan ESIMERKKI OY muut rivit on luokiteltu kategoriaan Ruokakauppa");
