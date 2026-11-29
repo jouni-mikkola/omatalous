@@ -166,6 +166,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.tg_over_by": "Over by {sum}",
   "rpt.tg_pick": "Choose a category",
   "rpt.tg_amount": "Monthly target, €",
+  "rpt.tg_empty": "Set a monthly target for a category to see when spending passes it.",
   "rpt.tg_save": "Save target",
   "rpt.tg_remove": "Remove",
   "rpt.tg_remove_of": "Remove target: {name}",

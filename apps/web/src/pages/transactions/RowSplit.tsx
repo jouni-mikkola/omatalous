@@ -38,12 +38,20 @@ export function RowSplit({ t, categories, onSaved, onClose }: { t: TransactionIt
   const [parts, setParts] = useState<Draft[]>(
     t.split ? t.split.map((p) => ({ category: p.category, amount: eurosText(-p.amountCents) })) : [{ category: t.category, amount: eurosText(-t.amountCents) }, { category: "", amount: "" }],
   );
+  // the first part takes what the others leave until the reader types in it; a saved split keeps its parts as they are
+  const [firstTyped, setFirstTyped] = useState(Boolean(t.split));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const cents = parts.map((p) => parseEuros(p.amount));
+  const othersCents = parts.slice(1).reduce((sum, p) => sum + (parseEuros(p.amount) ?? 0), 0);
+  const shown = firstTyped ? parts : parts.map((p, i) => (i === 0 ? { ...p, amount: -t.amountCents - othersCents > 0 ? eurosText(-t.amountCents - othersCents) : "" } : p));
+  const cents = shown.map((p) => parseEuros(p.amount));
   const left = -t.amountCents - cents.reduce<number>((sum, c) => sum + (c ?? 0), 0);
   const ready = left === 0 && parts.length >= 2 && parts.every((p, i) => p.category && (cents[i] ?? 0) > 0);
-  const change = (i: number, next: Partial<Draft>) => setParts(parts.map((p, j) => (j === i ? { ...p, ...next } : p)));
+  const change = (i: number, next: Partial<Draft>) => {
+    if (i === 0 && next.amount !== undefined) setFirstTyped(true);
+    setParts(shown.map((p, j) => (j === i ? { ...p, ...next } : p)));
+  };
+  const hint = parts.some((p) => !p.category) ? msg("row.split_pick") : cents.some((c) => !c) ? msg("row.split_sum") : msg("row.split_left", { amount: money(left) });
   const run = async (request: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
@@ -65,26 +73,33 @@ export function RowSplit({ t, categories, onSaved, onClose }: { t: TransactionIt
         if (ready) void run(() => api(path, { method: "PUT", body: { parts: parts.map((p, i) => ({ category: p.category, amountCents: -(cents[i] ?? 0) })) } }));
       }}
     >
-      {parts.map((p, i) => (
+      <h3 className="tx-split-title">{msg("row.split_title")}</h3>
+      {shown.map((p, i) => (
         <div className="tx-split-part" key={i}>
+          <label>
+            <span className="field-label">{msg("row.split_category")}</span>
           <select value={p.category} aria-label={`${msg("row.split_part", { n: String(i + 1) })}: ${msg("row.split_category")}`} onChange={(e) => change(i, { category: e.target.value })}>
             <option value="" disabled>{msg("row.split_category")}</option>
             {spending.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
           </select>
+          </label>
+          <label>
+            <span className="field-label">{msg("row.split_amount")}</span>
           <input type="text" inputMode="decimal" value={p.amount} aria-label={`${msg("row.split_part", { n: String(i + 1) })}: ${msg("row.split_amount")}`} onChange={(e) => change(i, { amount: e.target.value })} />
+          </label>
           {parts.length > 2 && (
-            <Button type="button" onClick={() => setParts(parts.filter((_, j) => j !== i))}>
+            <Button type="button" onClick={() => setParts(shown.filter((_, j) => j !== i))}>
               {msg("row.split_remove", { n: String(i + 1) })}
             </Button>
           )}
         </div>
       ))}
-      <p className="tx-split-left" role="status">{msg("row.split_left", { amount: money(left) })}</p>
+      <p className="tx-split-left" role="status">{hint}</p>
       <div className="tx-split-acts">
         {parts.length < MAX_ROW_PARTS && (
-          <Button type="button" onClick={() => setParts([...parts, { category: "", amount: left > 0 ? eurosText(left) : "" }])}>
+          <Button type="button" onClick={() => setParts([...shown, { category: "", amount: firstTyped && left > 0 ? eurosText(left) : "" }])}>
             {msg("row.split_add")}
           </Button>
         )}

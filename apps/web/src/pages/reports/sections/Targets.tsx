@@ -64,22 +64,22 @@ function TargetForm({ ctx }: { ctx: ReportContext }) {
   };
 
   return (
-    <form onSubmit={submit}>
-      <label className="field-label" htmlFor={categoryId}>
-        {t("rpt.sm_category")}
+    <form className="tg-form" onSubmit={submit}>
+      <label htmlFor={categoryId}>
+        <span className="field-label">{t("rpt.sm_category")}</span>
+        <select id={categoryId} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">{t("rpt.tg_pick")}</option>
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
       </label>
-      <select id={categoryId} value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option value="">{t("rpt.tg_pick")}</option>
-        {options.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.label}
-          </option>
-        ))}
-      </select>
-      <label className="field-label" htmlFor={amountId}>
-        {t("rpt.tg_amount")}
+      <label htmlFor={amountId}>
+        <span className="field-label">{t("rpt.tg_amount")}</span>
+        <input id={amountId} type="text" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </label>
-      <input id={amountId} type="text" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} />
       <Button type="submit" variant="primary" busy={busy}>
         {t("rpt.tg_save")}
       </Button>
@@ -136,6 +136,7 @@ function Targets({ ctx }: SectionProps) {
           {problem}
         </Notice>
       )}
+      {rows.length === 0 && <p>{t("rpt.tg_empty")}</p>}
       <TargetForm ctx={ctx} />
     </ReportPanel>
   );

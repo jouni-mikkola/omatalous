@@ -169,6 +169,7 @@ export const FI_REPORTS_5 = {
   "rpt.tg_over_by": "Yli {sum}",
   "rpt.tg_pick": "Valitse kategoria",
   "rpt.tg_amount": "Tavoite kuukaudessa, €",
+  "rpt.tg_empty": "Aseta kategorialle kuukausitavoite, niin näet, milloin menot ylittävät sen.",
   "rpt.tg_save": "Tallenna tavoite",
   "rpt.tg_remove": "Poista",
   "rpt.tg_remove_of": "Poista tavoite: {name}",

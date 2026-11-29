@@ -23,3 +23,10 @@ it("keeps the save button disabled until the parts add up to the row", () => {
   fireEvent.change(amount(2), { target: { value: "20" } });
   expect(save.disabled).toBe(false);
 });
+
+it("fills the first part with what the others leave and says what is missing", () => {
+  render(createElement(RowSplit, { t: row, categories, onSaved: () => {}, onClose: () => {} }));
+  expect(screen.getByText("Valitse kategoria jokaiselle osalle")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Osa 2: Summa"), { target: { value: "30" } });
+  expect((screen.getByLabelText("Osa 1: Summa") as HTMLInputElement).value).toBe("70,00");
+});
