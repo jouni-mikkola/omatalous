@@ -3,7 +3,7 @@
  * never writes them. Read as rows by core `expandParts` (packages/core/test/transaction-parts.test.ts).
  */
 import { describe, expect, it } from "vitest";
-import { UserError } from "../src/platform/errors.ts";
+import { NotFound, UserError } from "../src/platform/errors.ts";
 import { clearSplit, splitTransaction } from "../src/services/transaction-parts.ts";
 import { setupApp } from "./helpers.ts";
 
@@ -41,7 +41,7 @@ async function withRows() {
   return { ...app, repo };
 }
 
-const refusal = (p: Promise<unknown>) => p.then(() => null, (e: unknown) => (e instanceof UserError ? e.message : String(e)));
+const refusal = (p: Promise<unknown>) => p.then(() => null, (e: unknown) => (e instanceof UserError || e instanceof NotFound ? e.message : String(e)));
 
 describe("the parts of a split row", () => {
   it("saves two parts or more that add up to the row, replaces them and clears them", async () => {
