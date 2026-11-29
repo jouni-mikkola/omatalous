@@ -7,9 +7,10 @@ import { t } from "../../text.ts";
 export function HomeSkeleton() {
   return (
     <div className="page-grid front home-skeleton" role="status" aria-live="polite" aria-busy="true">
-      <section className="card sk-tiles" aria-hidden="true">
-        <span className="sk-bar sk-line" />
-        <span className="sk-bar sk-rows" />
+      <section className="sk-tiles" aria-hidden="true">
+        {[0, 1, 2, 3].map((n) => (
+          <span key={n} className="sk-bar sk-tile" />
+        ))}
       </section>
       <section className="card front-rail" aria-hidden="true">
         <span className="sk-bar sk-line" />

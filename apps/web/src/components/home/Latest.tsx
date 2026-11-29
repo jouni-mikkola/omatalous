@@ -5,6 +5,8 @@ import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Card } from "../ui/Card.tsx";
 import { type Column, Table } from "../table/Table.tsx";
+import { MerchantAvatar } from "../MerchantAvatar.tsx";
+import { Dot } from "./Dot.tsx";
 
 type Row = NonNullable<DashboardData["front"]>["latest"][number];
 
@@ -12,8 +14,8 @@ const rowsHref = hashOf({ page: "transactions", params: new URLSearchParams() })
 
 const columns: Column<Row>[] = [
   { key: "day", label: t("home.days_col_day"), kind: "text", rowHead: true, cell: (r) => dayMonth(r.date) },
-  { key: "payee", label: t("home.col_payee"), kind: "text", cell: (r) => r.name },
-  { key: "category", label: t("rpt.category"), kind: "text", phone: "hide", cell: (r) => r.category },
+  { key: "payee", label: t("home.col_payee"), kind: "text", cell: (r) => <span className="home-payee"><MerchantAvatar name={r.name} size="s" />{r.name}</span> },
+  { key: "category", label: t("rpt.category"), kind: "text", phone: "hide", cell: (r) => <><Dot name={r.category} />{r.category}</> },
   { key: "sum", label: t("home.col_sum"), kind: "money", main: true, precision: "cents", cents: (r) => r.cents },
 ];
 

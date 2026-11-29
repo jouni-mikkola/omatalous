@@ -5,13 +5,14 @@ import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Card } from "../ui/Card.tsx";
 import { type Column, Table } from "../table/Table.tsx";
+import { Dot } from "./Dot.tsx";
 
 type Category = DashboardData["top"]["rows"][number];
 
 const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: "menot" }) });
 
 const columns: Column<Category>[] = [
-  { key: "category", label: t("rpt.category"), kind: "text", rowHead: true, cell: (c) => c.label },
+  { key: "category", label: t("rpt.category"), kind: "text", rowHead: true, cell: (c) => <><Dot name={c.label} />{c.label}</> },
   { key: "cents", label: t("home.month_so_far"), kind: "money", main: true, precision: "euros", cents: (c) => c.cents, bar: { tone: "spending", value: (c) => c.barShare, max: 1 } },
 ];
 
