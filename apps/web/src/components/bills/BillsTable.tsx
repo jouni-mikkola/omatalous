@@ -183,6 +183,7 @@ export function BillsTable({
       kind: "text",
       headClass: "bill-payee",
       className: () => "bill-payee",
+      chips: [{ key: "subscriptions", label: t("bills.subscriptions"), test: (r) => r.kind === "row" && r.bill.subscription === true }],
       cell: (r) =>
         r.kind === "fold" ? (
           <span className="bill-fold">{rowName(r)}</span>
@@ -284,6 +285,9 @@ export function BillsTable({
         drillLabel={(r) => t("bills.details", { name: rowName(r) })}
       />
       </div>
+      {calendar.subscriptionsMonthlyCents > 0 && (
+        <p className="muted small bill-subscriptions">{t("bills.subscriptions_total", { month: money(calendar.subscriptionsMonthlyCents), year: money(calendar.subscriptionsYearCents) })}</p>
+      )}
       {removing && (
         <ConfirmDialog title={t("bills.remove_ask", { name: removing.name })} confirmLabel={t("bills.remove")} onConfirm={() => void remove(removing.id)} onCancel={() => setRemoving(null)} />
       )}

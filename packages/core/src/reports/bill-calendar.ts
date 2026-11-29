@@ -6,7 +6,7 @@ import { expectedBillRows } from "../analysis/forecast.ts";
 import { poolOf } from "../analysis/pool.ts";
 import { rareOccurrences, rareSeries, rareYearCounted } from "../analysis/rare-bills.ts";
 import { getCategory } from "../categories.ts";
-import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled } from "../commitments.ts";
+import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, subscriptionsMonthlyCents } from "../commitments.ts";
 import { COST_KINDS, type CostKind, costKindOf } from "../cost-kinds.ts";
 import { addDays, addMonths, monthEnd, monthOf } from "../dates.ts";
 import { loanChargeEnds, payingSeries } from "../loan-charge-ends.ts";
@@ -38,6 +38,8 @@ interface BillRow {
   kind: "bill" | "income" | "loan" | "saving";
   /** The series the row comes from; null on a typed-in bill, a card's bill and a loan no series pays. */
   seriesId: string | null;
+  /** A subscription (`isSubscription`: an active fixed-amount series of a subscription category), not rent or insurance. */
+  subscription?: true;
   /** A bill, loan payment or saving that comes every month: a series of a monthly cadence, or a plan that pays each month. A long view folds these. */
   monthly?: true;
   /** A bill of the rare ones the year's figure adds up (`rareSeries` and the typed-in bills of `rareOccurrences`): the part of a month `lessOftenCents` holds. */
@@ -119,6 +121,9 @@ interface BillCalendar {
   billsCents: number;
   /** `billsCents` over the twelve months, rounded to a cent: what the bills take in an average month. */
   perMonthCents: number;
+  /** What the active subscriptions the household has not marked as ended cost in a month (`subscriptionsMonthlyCents`), and twelve times that. */
+  subscriptionsMonthlyCents: number;
+  subscriptionsYearCents: number;
   /** The month after today's, whose bills are all still to come, with the loan and card payments among them (`debtCents`). Null when it has no bills. */
   next: { month: string; billsCents: number; debtCents: number } | null;
   /** The month with the most bills still to pay, the first when two tie. Null when no month has bills. */
@@ -208,6 +213,7 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
       seriesId: s.id,
       ...(s.cadence === "monthly" ? { monthly: true as const } : {}),
       ...(rare.has(s.id) ? { rare: true as const } : {}),
+      ...(isSubscription(s) ? { subscription: true as const } : {}),
       ...offOf(s),
       ...(namedByLoan(s, rowsOf(s)) ? { loanSeries: true as const } : {}),
     };
@@ -372,6 +378,7 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     };
   });
   const billsCents = months.reduce((total, m) => total + m.billsCents, 0);
+  const subscriptionsCents = subscriptionsMonthlyCents(ctx.recurring, cancelled);
   const following = months[1]!;
   const dearest = months.reduce<BillMonth | null>((most, m) => (m.billsCents > (most?.billsCents ?? 0) ? m : most), null);
   return {
@@ -380,6 +387,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     months,
     billsCents,
     perMonthCents: Math.round(billsCents / YEAR_MONTHS),
+    subscriptionsMonthlyCents: subscriptionsCents,
+    subscriptionsYearCents: subscriptionsCents * 12,
     next: following.billsCents > 0 ? { month: following.month, billsCents: following.billsCents, debtCents: following.debtCents } : null,
     dearest: dearest ? { month: dearest.month, billsCents: dearest.billsCents } : null,
     ...rareYearCounted(occurrences, today, balances),
