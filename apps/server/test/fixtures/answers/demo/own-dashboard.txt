@@ -927,10 +927,20 @@
     "changeCents": 4658,
     "change": "more",
     "previousShare": 0.05975238095238095
+   },
+   {
+    "category": "transport",
+    "label": "Joukkoliikenne ja taksit",
+    "cents": 6470,
+    "barShare": 0.06161904761904762,
+    "previousCents": 6470,
+    "changeCents": 0,
+    "change": "same",
+    "previousShare": 0.06161904761904762
    }
   ],
-  "otherCount": 6,
-  "otherCents": 27445,
+  "otherCount": 5,
+  "otherCents": 20975,
   "totalCents": 202112
  },
  "alerts": [
@@ -1474,6 +1484,7 @@
    "incomeCents": 4398417,
    "averageIncomeCents": 399856,
    "spendCents": 3538167,
+   "averageSpendCents": 321652,
    "netCents": 860250,
    "averageNetCents": 78205
   },
