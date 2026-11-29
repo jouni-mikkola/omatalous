@@ -41,7 +41,7 @@ const BOTTOM = LABEL_Y + 16;
 const TOP = 22;
 /** A month's sum is an outlier when it is more than this many times the third quartile of the months' sums (`robustDomain`). */
 const OUTLIER_FACTOR = 2;
-/** Under this width the axis is in thousands and a clipped sum is "21 t€". */
+/** Under this width the axis has fewer ticks and a clipped sum loses its €. */
 const NARROW = 600;
 
 /**
@@ -105,11 +105,11 @@ export function MonthColumns({
   const headroom = TOP + (usual ? USUAL_STRIP : 0);
   const options = monthPlot(width, (keepHeight ? TOP : headroom) + BOTTOM, low);
   const draft = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: 48 }, options);
-  const scale = (innerH: number) => linear(values, [innerH, 0], { target: monthTickTarget(innerH), clip: OUTLIER_FACTOR, include: usual ? [usual.cents] : [] });
+  const scale = (innerH: number) => linear(values, [innerH, 0], { target: monthTickTarget(innerH, narrow), clip: OUTLIER_FACTOR, include: usual ? [usual.cents] : [] });
   const y0 = scale(draft.innerH);
-  const f = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: axisRoom(y0.ticks.map(monthAxisLabels(y0.ticks, y0.step, narrow))) }, options);
+  const f = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: axisRoom(y0.ticks.map(monthAxisLabels(y0.ticks, narrow))) }, options);
   const y = scale(f.innerH);
-  const axisLabel = monthAxisLabels(y.ticks, y.step, narrow);
+  const axisLabel = monthAxisLabels(y.ticks, narrow);
   // cut only where the column runs out of the plot: the axis tops at a round tick that can lie above a clipped sum
   const capped = new Set(y.clipped.flatMap((k) => (y(values[k]!) < 0 || y(values[k]!) > f.innerH ? [present[k]!] : [])));
   const x = band(months.length, f.innerW, 0.72);
