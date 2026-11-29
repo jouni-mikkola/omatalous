@@ -35,7 +35,7 @@ export function phoneMonthLabels(count: number, peak: number): boolean[] {
 }
 
 /** A mean over bills, transfers or a repeating payment is no basket: it is named the average of what was paid. */
-export function meanLabel(category: string, repeats: boolean): "tx.mean" | "tx.mean_plain" {
+function meanLabel(category: string, repeats: boolean): "tx.mean" | "tx.mean_plain" {
   return getCategory(category).kind === "expense" && !repeats ? "tx.mean" : "tx.mean_plain";
 }
 
