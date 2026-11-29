@@ -8,6 +8,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.coming_short": "{sum} short before payday {date}",
   "home.coming_total": "Payments in total",
   "home.coming_pay": "Pay",
+  "home.coming_income": "Income",
   "home.latest_title": "Latest transactions",
   "home.latest_all": "All transactions",
   "home.categories_title": "Spending by category, {month}",

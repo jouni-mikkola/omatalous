@@ -10,6 +10,7 @@ export const FI_OVERVIEW = {
   "home.coming_short": "Ennen palkkapäivää {date} puuttuu {sum}",
   "home.coming_total": "Maksut yhteensä",
   "home.coming_pay": "Palkka",
+  "home.coming_income": "Tulo",
   "home.latest_title": "Viimeisimmät tapahtumat",
   "home.latest_all": "Kaikki tapahtumat",
   "home.categories_title": "Menot kategorioittain, {month}",
