@@ -648,8 +648,8 @@ accounts*).
   Debts with no balance stand under the totals as rows of their own (`unsavedLoans.rows`): a lender paid every month whose
   loan nobody saved, a lender paid only a few times, and a card whose bills are paid and whose account is not connected
   (`unconnectedCards`). Each shows its monthly payment, when it has one (a lender's few payments have none), and the link *Lisää velan määrä*. Their amount is never added and never read as 0, so while
-  such a row is there the debt total on the first tile row is *Velat yhteensä, n saldoa puuttuu* with the figure *Ei tiedossa* and the known sum as a part (*Tiedossa olevat velat*),
-  and the first page's accounts less the debts says how many debts it leaves out. A card saved as a loan, marked *Ei ole laina*, or
+  such a row is there the debt total on the first tile row is *Velat yhteensä, n saldoa puuttuu* with the figure *Ei tiedossa* and no known part, and the tile of the accounts less the debts is muted, *Ei tiedossa*, with the count of the missing balances; the link *Lisää velan määrä* is the ask above the tiles.
+  On the first page the accounts less the debts says how many debts it leaves out. A card saved as a loan, marked *Ei ole laina*, or
   from the issuer of a connected card account joins no row, and a card loan saved with no link takes one series.
 - **The sums of the groups and of the debts.** A group's sum comes from core (`accountsCents`, `cardsCents`, `loansCents`:
   each null when no figure is known, never 0), and the page adds nothing up. When a card has something used and there are

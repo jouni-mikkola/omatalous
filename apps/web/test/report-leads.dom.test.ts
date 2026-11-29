@@ -110,16 +110,17 @@ describe("Varat ja velat: the tiles", () => {
     expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
   });
 
-  it("tells the debts total as unknown while the amount of a debt is missing, with the known sum as a part, no net figure and the link left to the ask above the tiles", () => {
+  it("tells the debts total as unknown while the amount of a debt is missing, with no known part, and the net as unknown with the count", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
-    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Tiedossa olevat velat 300 €");
-    // the ask above the tiles (DebtFree) is the one link, so the count is plain
+    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
+    expect(markup(open)).toContain('class="strip-item is-unknown"');
+    // the ask above the tiles (DebtFree) is the one link
     expect(markup(open)).not.toContain("href=");
     // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
-    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Tiedossa olevat velat 300 €");
-    // no known amount at all: the total is still said as unknown, with no known sum under it
-    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa");
+    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 2 saldoa puuttuu");
+    // no known amount at all: the total is still said as unknown
+    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
     // a total that cannot be known is said, never left out
     expect(say({ ...held, debtCents: null, netCents: null })).toBe("Tilien saldo 1 200 € Velat yhteensä Ei tiedossa");
   });
