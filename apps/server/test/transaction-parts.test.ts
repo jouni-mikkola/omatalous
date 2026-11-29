@@ -81,6 +81,7 @@ describe("the parts of a split row", () => {
     expect(await refusal(splitTransaction(s, adminId, "shop", two(-8_000, -2_000, "savings")))).toBe("Jokaisen osan pitää olla kulutuskategoriassa.");
     expect(await refusal(splitTransaction(s, adminId, "bill", two(-2_500, -2_500)))).toBe("Vain kulutusrivin voi jakaa osiin.");
     expect(await refusal(splitTransaction(s, adminId, "pay", [{ amountCents: -100_000, category: "home" }, { amountCents: 300_000, category: "groceries" }]))).toBe("Vain kulutusrivin voi jakaa osiin.");
+    expect(await refusal(splitTransaction(s, adminId, "wait", two(-2_000, -1_000)))).toBe("Vain kulutusrivin voi jakaa osiin.");
     expect(await refusal(splitTransaction(s, adminId, "nobody", two(-8_000, -2_000)))).toBe("Tapahtumaa ei löydy.");
     expect(await repo.allTransactionParts()).toEqual([]);
   });
@@ -98,11 +99,9 @@ describe("the parts of a split row", () => {
   it("is kept by a sync that fetches the row again, and goes with the row when it is deleted", async () => {
     const { s, adminId, repo, db } = await withRows();
     await splitTransaction(s, adminId, "shop", [{ amountCents: -8_000, category: "groceries" }, { amountCents: -2_000, category: "home" }]);
-    await splitTransaction(s, adminId, "wait", [{ amountCents: -2_000, category: "groceries" }, { amountCents: -1_000, category: "home" }]);
     // the bank settles the booked row for another sum: the parts stay until the household answers
     await repo.batch(repo.upsertStatements([row("shop", -10_500, "groceries")], "2026-10-10T10:00:00Z"));
-    expect(await repo.allTransactionParts()).toHaveLength(4);
-    // pending rows are replaced by the next sync, and take their parts with them
+    expect(await repo.allTransactionParts()).toHaveLength(2);
     await repo.batch([repo.deletePendingStatement("chk")]);
     expect((await repo.allTransactionParts()).map((p) => p.transactionId)).toEqual(["shop", "shop"]);
     expect(await db.first("SELECT COUNT(*) AS n FROM transaction_parts")).toEqual({ n: 2 });

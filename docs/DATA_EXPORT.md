@@ -340,6 +340,16 @@ Table `category_goal`, one object per row: the user's monthly spending goal for 
 | `monthly_cents` | integer | the goal for a month's spending in the category, 100 to 100 000 000 |
 | `updated_at` | string |  |
 
+### categoryTargets
+
+Table `category_targets`, one object per row: the user's monthly target for a spending category, at most one row per user and category.
+
+| Field | Type | Note |
+| --- | --- | --- |
+| `user_id` | string |  |
+| `category` | string |  |
+| `monthly_cents` | integer | the target for a month, 1 to 100 000 000 |
+
 ### optimiseInputs
 
 Table `optimise_inputs`, one object per row.

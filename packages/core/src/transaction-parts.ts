@@ -22,13 +22,13 @@ export const partRowId = (transactionId: string, seq: number): string => `${tran
 
 export type SplitProblem = "row" | "count" | "category" | "amount" | "sum";
 
-/** Only a payment out on a spending category is split: a transfer, debt, saved or income row has one flow and keeps it. */
-export function canSplit(row: Pick<Transaction, "amountCents" | "category" | "isTransfer">): boolean {
-  return !row.isTransfer && row.amountCents < 0 && isKnownCategory(row.category) && getCategory(row.category).kind === "expense";
+/** Only a booked payment out on a spending category is split: a transfer, debt, saved or income row has one flow and keeps it, and a pending row is replaced by the next sync. */
+export function canSplit(row: Pick<Transaction, "amountCents" | "category" | "isTransfer" | "status">): boolean {
+  return row.status !== "pending" && !row.isTransfer && row.amountCents < 0 && isKnownCategory(row.category) && getCategory(row.category).kind === "expense";
 }
 
 /** What is wrong with these parts for this row, or null when they add up to the row in whole cents and each stays in consumption. */
-export function splitProblem(row: Pick<Transaction, "amountCents" | "category" | "isTransfer">, parts: readonly Pick<TransactionPart, "amountCents" | "category">[]): SplitProblem | null {
+export function splitProblem(row: Pick<Transaction, "amountCents" | "category" | "isTransfer" | "status">, parts: readonly Pick<TransactionPart, "amountCents" | "category">[]): SplitProblem | null {
   if (!canSplit(row)) return "row";
   if (parts.length < 2 || parts.length > MAX_ROW_PARTS) return "count";
   if (parts.some((p) => !isKnownCategory(p.category) || getCategory(p.category).kind !== "expense")) return "category";
