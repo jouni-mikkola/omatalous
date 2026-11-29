@@ -26,7 +26,7 @@
 .home-rows [data-row=left] dt { font-weight: var(--w-strong); color: var(--text); }
 .home-later-cards { margin: var(--sp-8) 0 0; color: var(--text-2); }
 .home-rows [data-row=left] dd .fig { font-weight: var(--w-strong); }
-.home-payments { margin-block-start: var(--sp-16); display: grid; gap: var(--sp-8); }
+.home-payments { margin-block-start: var(--sp-16); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
 /* the quiet line of the card: when the bank figures were fetched */
 .home-now .sync-stamp { margin: var(--sp-16) 0 0; }
 /* the page's question is its first heading (an h2, named by the section): heading size and weight, in the text colour, the figure under it */

@@ -5,7 +5,6 @@
  */
 export const FI_OVERVIEW = {
   // Yhteenveto
-  "home.today": "tänään",
   "home.col_payee": "Saaja",
   "home.col_sum": "Summa",
   "home.fetching_accounts": "haemme tilejä",

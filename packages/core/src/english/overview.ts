@@ -3,7 +3,6 @@ import type { FI_OVERVIEW } from "../messages-overview.ts";
 
 export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   // Yhteenveto
-  "home.today": "today",
   "home.col_payee": "Payee",
   "home.col_sum": "Amount",
   "home.fetching_accounts": "fetching the accounts",

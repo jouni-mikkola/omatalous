@@ -41,17 +41,14 @@ for (const width of [390, 1440] as const) {
     expect(nyt?.left.known, "the demo household has a payday and a balance").toBe(true);
     const { leftOnPayday } = home.runway;
     expect(leftOnPayday.known, "and three complete months to expect its everyday spending from").toBe(true);
-    // every figure in whole euros, as the server gives it
-    const whole = (c: number) => Math.round(c / 100) * 100;
-    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, in whole euros").toBe(whole(leftOnPayday.leftCents));
+    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, to the cent").toBe(leftOnPayday.leftCents);
     const [, paydayMonth, paydayDay] = leftOnPayday.payday.date.split("-").map(Number);
     // the verdict is the heading of the figure's section: it names the payday while the money is enough, the missing sum when it is not
     const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Puuttuu .+ ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\.$`) : `Riittää palkkapäivään ${paydayDay}.${paydayMonth}.`;
     await expect(page.getByRole("heading", { name: verdict, level: 2 })).toHaveCount(1);
     await expect(page.getByRole("region", { name: verdict })).toHaveCount(1);
     if (leftOnPayday.days === 0) expect(plain(await page.locator("[data-tile=left] .home-row-note").innerText())).toBe("Palkkapäivä tänään");
-    // the panel behind the figure holds the parts of the answer, in cents, and the four that take off add up to the figure to the cent
-    await page.locator(".home-now .fig-open").click();
+    // the rows of the card hold the parts of the answer, in cents, and the four that take off add up to the figure to the cent
     const { parts } = leftOnPayday;
     const rowCents = async (row: string) => cents(await page.locator(`.home-rows [data-row=${row}] dd`).innerText());
     expect(await rowCents("balance"), "the accounts today").toBe(parts.balanceCents);
