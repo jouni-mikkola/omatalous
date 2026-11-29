@@ -3,7 +3,7 @@
  * the middle of it.
  */
 import { describe, expect, it } from "vitest";
-import { monthName } from "../src/pages/reports/month-name.ts";
+import { monthName } from "../src/month-name.ts";
 
 describe("the name of a month in a table of months", () => {
   it("a complete month is its name alone", () => {

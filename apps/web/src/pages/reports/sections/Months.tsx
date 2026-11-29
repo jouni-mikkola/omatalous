@@ -1,13 +1,14 @@
 // Decision: is the household spending more than it earns, month after month, and is this month on its usual course
 import { MonthBars } from "../../../charts/MonthBars.tsx";
 import { answerMoney, rowMoney, signedMoney } from "../../../format.ts";
-import { spentLabel, t } from "../../../text.ts";
+import { t } from "../../../text.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReactNode } from "react";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
-import { type Column, Table } from "../../../components/table/Table.tsx";
-import { monthName } from "../month-name.ts";
+import { Table } from "../../../components/table/Table.tsx";
+import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
+import { monthName } from "../../../month-name.ts";
 import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { cashflowSpendPanel } from "../MenotPanels.tsx";
 import { partialMonths } from "../partial-months.ts";
@@ -56,7 +57,6 @@ export function CashflowLead({ ctx }: SectionProps) {
   return <Tiles items={items} />;
 }
 
-type Month = ReportsData["cashflowMonths"]["months"][number];
 type Trend = NonNullable<ReportsData["cashflowMonths"]["trend"]>;
 
 /** The line under the bars: the recent months' mean spending against the base's, as the server counted them. */
@@ -85,11 +85,7 @@ function Months({ ctx }: SectionProps) {
   if (!overview || overview.months.length === 0) return null;
   // a month's two bars have one look, and the other charts of the page draw the month the same way (`partialMonths`)
   const partial = partialMonths(ctx);
-  const columns: Column<Month>[] = [
-    { key: "month", label: t("rpt.month"), kind: "text", rowHead: true, cell: (m) => monthName({ ...m, unknown: m.incomeCents === null && m.spendCents === null }, ctx.running) },
-    { key: "income", label: t("home.months_income"), kind: "money", precision: "euros", cents: (m) => m.incomeCents },
-    { key: "spend", label: spentLabel(overview.months.some((m) => m.fromSavingsCents)), kind: "money", main: true, precision: "euros", cents: (m) => m.spendCents },
-  ];
+  const columns = monthColumns(overview.months, ctx.running);
   const { trend } = overview;
   return (
     <Panel>

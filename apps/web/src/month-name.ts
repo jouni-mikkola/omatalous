@@ -1,5 +1,5 @@
-import { monthLong } from "../../format.ts";
-import { t } from "../../text.ts";
+import { monthLong } from "./format.ts";
+import { t } from "./text.ts";
 
 /**
  * A month's name in a table of months. A month core left out of the average says why: it has not ended ("kesken",
