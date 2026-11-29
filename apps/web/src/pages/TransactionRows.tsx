@@ -15,6 +15,7 @@ import { CategoryLabel, CategoryMenu, SharedCategory } from "./transactions/Cate
 import { slotOf } from "./transactions/category-look.tsx";
 import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
+import { RememberLine } from "./transactions/RememberLine.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
 // The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much; the category is the
 // colour edge of the row, its name is read by screen readers, stands in the opened row and in the CSV. The one control is the chevron: it opens the row, which holds the row's one menu
@@ -113,11 +114,9 @@ export interface RowProps extends StatementProps {
   categories: Category[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
-  /** What a change of category does to the payee's other rows, said in the picker. */
-  note?: string;
   look?: AccountLook;
   account: string;
-  /** The rule a change of category makes for the payee's other rows: on or off, set where the category is picked. */
+  /** The rule a change of category makes for the payee's other rows: on or off, set in the line of the opened row. */
   remember?: boolean;
   onRemember?: (on: boolean) => void;
 }
@@ -229,7 +228,7 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
 }
 
 /** What the opened row holds: what the bank sent, the row's menu, and the payee's months. */
-function Detail({ t, categories, pending, onCategory, onStatement, note, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
+function Detail({ t, categories, pending, onCategory, onStatement, scope, remember, onRemember, look, account }: RowProps & { scope: Scope }) {
   const owner = ownerLink(t);
   const text = signed(shownCents(t));
   const shown = pending ?? t.category;
@@ -252,7 +251,6 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
                     <CategoryMenu
                       categories={categories}
                       value={pending ?? t.category}
-                      note={note}
                       onPick={(id) => {
                         close();
                         if (id !== (pending ?? t.category)) onCategory(t.id, id);
@@ -262,7 +260,6 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
                 }
               : null
           }
-          toggles={t.own && onRemember ? [{ key: "remember", label: msg("row.remember"), checked: remember ?? true, onChange: onRemember }] : []}
           items={[
             { key: "all", label: msg("row.all_of", { name: nameOf(t) }), href: `#/transactions?merchant=${encodeURIComponent(t.merchant)}` },
             ...(cardBill(t) && t.own && onStatement ? [{ key: "statement", label: msg("row.itemise"), onAction: () => onStatement(t) }] : []),
@@ -273,6 +270,7 @@ function Detail({ t, categories, pending, onCategory, onStatement, note, scope, 
           <span>{msg("row.your_share")}: {text}</span>
         )}
       </div>
+      {t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
       <ExtensionRowParts row={t} />
       <MerchantDrill merchant={t.merchant} category={t.category} scope={scope} />
     </div>

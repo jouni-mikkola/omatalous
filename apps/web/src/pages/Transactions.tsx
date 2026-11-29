@@ -26,7 +26,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
 import { EmptyList } from "./transactions/EmptyList.tsx";
 import { fetchSiblings, removeSiblings, type Siblings, SiblingsLine } from "./transactions/Siblings.tsx";
-import { hashOf, withParams } from "../routes.ts";
+import { hashOf, RULES_ANCHOR, withParams } from "../routes.ts";
 interface MerchantHistory {
   merchant: string;
   count: number;
@@ -342,13 +342,11 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
 
   // nothing asked: the whole history and no limit, so an empty answer is an empty account, not an empty month
   const nothingAsked = !Object.values(filters).some(Boolean);
-  const note = remember ? t("tx.note_remember") : t("tx.note_only");
   const rowProps = (t: ListedRow) => ({
     t,
     categories: meta.categories,
     pending: saving?.id === t.id ? saving.category : null,
     onCategory: recategorize,
-    note,
     look: looks.get(t.accountId),
     account: looks.get(t.accountId)?.name ?? t.accountId,
     remember,
@@ -437,6 +435,12 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
                 {changed.rule && changed.merchant
                   ? tn(changed.count, "tx.moved_rule_one", "tx.moved_rule_many", { merchant: changed.merchant, category: changed.category })
                   : t("tx.moved", { category: changed.category })}
+                {changed.rule && changed.merchant && (
+                  <>
+                    {" "}
+                    <a href={hashOf({ page: "transactions", params: new URLSearchParams(), anchor: RULES_ANCHOR })}>{t("tx.show_rule")}</a>
+                  </>
+                )}
                 {changed.siblings && (
                   <SiblingsLine siblings={changed.siblings} categoryId={changed.categoryId} onError={setSaveError} onApplied={(siblings) => { setChanged({ ...changed, siblings }); setEdits((n) => n + 1); reload(); }} />
                 )}
