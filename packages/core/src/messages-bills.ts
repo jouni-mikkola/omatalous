@@ -113,7 +113,7 @@ export const FI_BILLS = {
   "bills.month_estimate": "arvio",
   "bills.fig_year": "Laskut 12 kuukaudessa",
   "bills.fig_year_per": "Noin {perMonth} kuussa",
-  "bills.fig_after": "{month} laskujen jälkeen",
+  "bills.fig_after": "{month} jää laskujen jälkeen",
   "bills.fig_reserve": "Varaa kuukaudessa harvoin tuleviin",
   "bills.fig_reserve_year": "{sum} vuodessa",
   "bills.sum_income": "Tulot {sum}",

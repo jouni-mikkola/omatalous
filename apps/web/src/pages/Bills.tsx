@@ -33,7 +33,7 @@ import { Figure } from "../components/Figure.tsx";
 import { ChartWithTable } from "../components/table/selection.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
-import { answerMoney, monthLong, monthStarting } from "../format.ts";
+import { answerMoney, monthLong, monthOnto, monthStarting } from "../format.ts";
 import { useApi } from "../hooks.ts";
 import { t, tn } from "../text.ts";
 import type { Meta, Recurring as Series, ReportsData, Scope } from "../types.ts";
@@ -167,7 +167,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
             </div>
             {following && afterKnown && (
               <div className="kf">
-                <span className="kf-label">{t("bills.fig_after", { month: monthStarting(following.month) })}</span>
+                <span className="kf-label">{t("bills.fig_after", { month: monthOnto(following.month) })}</span>
                 <Figure text={answerMoney(following.afterCents!)} size="l" />
                 {following.incomeCents > 0 && <span className="kf-sub">{t("bills.sum_income", { sum: answerMoney(following.incomeCents) })}</span>}
               </div>
