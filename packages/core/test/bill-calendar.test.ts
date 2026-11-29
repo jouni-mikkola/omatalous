@@ -72,6 +72,9 @@ describe("the bill calendar", () => {
       expect(m.estimateCents, `${m.month} estimate`).toBe(sum((r) => r.kind !== "income" && r.state === "estimate"));
       expect(m.incomeCents, `${m.month} income`).toBe(sum((r) => r.kind === "income"));
     }
+    expect(cal.perMonthCents).toBe(Math.round(cal.billsCents / 12));
+    const dearestMonth = cal.months.reduce((most, m) => (m.billsCents > most.billsCents ? m : most));
+    expect(cal.dearest).toEqual({ month: dearestMonth.month, billsCents: dearestMonth.billsCents });
     // November: the rent, the music and the insurance are known, the electricity is the series' typical sum
     const november = cal.months[1]!;
     expect(november.knownCents).toBe(RENT + MUSIC + INSURANCE);

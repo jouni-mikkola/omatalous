@@ -13,7 +13,7 @@
  * The month shown is the one picked on the chart; with none picked it is the running month while a bill of it is still to pay, otherwise the next one (`startOpenMonth`).
  * The month
  * lists what is still to come; two rows or more of it that a card pays, and two paid rows or more, fold under a toggle each
- * that names their count. The pays and what is left after the bills are the rows of a third toggle, closed until pressed.
+ * that names their count. The pays and what is left after the bills are rows of the month, always shown.
  * This month and the next list every row; the later months list the bills that come less often than monthly one by one
  * and fold the monthly ones into one row that opens to them, with the number and sum core gives. A row opens in place:
  * how often it comes and its earlier payments with their sum (DrillRows), and the one action of a subscription,
@@ -90,7 +90,6 @@ export function BillsTable({
   label,
   scope,
   month = null,
-  initiallyOpen = [],
   onRemoved,
 }: {
   calendar: Calendar;
@@ -100,14 +99,12 @@ export function BillsTable({
   scope: Scope;
   /** The month picked on the chart above; none shows `startOpenMonth`'s. */
   month?: string | null;
-  /** The keys of the groups that start open; the page starts them all closed. */
-  initiallyOpen?: readonly string[];
   /** A bill typed in or a found one was removed: the page reads its answers again. */
   onRemoved: () => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   /** The groups the reader opened or closed: the folds of the month and what has ended, all closed until then. */
-  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map(initiallyOpen.map((key) => [key, true])));
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   /** A found bill asked about: the series and the name the question says. */
   const [wrong, setWrong] = useState<{ series: Series; name: string } | null>(null);
@@ -246,7 +243,7 @@ export function BillsTable({
       // the count of the rows, and no sum: the month's head has the sum of the paid bills, and a card's rows are in no sum
       <button type="button" className="bill-subfold" aria-expanded={isOpen(g.key)} aria-controls={g.fold.keys.map(foldedRowId).join(" ")} onClick={() => toggle(g.key)}>
         <span aria-hidden="true">{isOpen(g.key) ? "▾" : "▸"}</span>
-        {g.fold.kind === "after" ? t("bills.after_fold") : t(g.fold.kind === "card" ? "bills.card_fold" : "bills.paid_fold", { count: billCount(g.fold.keys.length) })}
+        {t(g.fold.kind === "card" ? "bills.card_fold" : "bills.paid_fold", { count: billCount(g.fold.keys.length) })}
       </button>
     ) : (
       <button type="button" className="bill-month" aria-expanded={isOpen(g.key)} onClick={() => toggle(g.key)}>
