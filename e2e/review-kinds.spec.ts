@@ -44,6 +44,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tarkistettavat: 5 avoinna");
     const card = page.locator(".review-item");
     const question = page.locator("#review-q");
+    const group = (name: string) => page.getByRole("button", { name: new RegExp(`^${name} \\(`) });
+    await group("Kauppiaat").click();
 
     // a row with no name: a category for the one row
     await expect(card.locator(".review-name")).toHaveText("Tapahtuma ilman nimeä");
@@ -51,6 +53,8 @@ for (const width of [390, 1280]) {
     await expect(card.locator(".review-figure")).toContainText("37,50");
     await card.locator(".review-choices .review-choice").first().click();
     await expect(count).toHaveText("4 avoinna");
+    // the group of the row is done: the list shows again
+    await group("Laskut").click();
     expect(sent).toEqual([`PATCH /api/transactions/t-1 {"category":"groceries"}`]);
 
     // a charge made twice: Pyydän hyvityksen is the mark `in_use` on the alert
@@ -67,6 +71,7 @@ for (const width of [390, 1280]) {
     await expect(card.locator(".review-figure")).toContainText("64,20");
     await card.getByRole("button", { name: "Lopetettu", exact: true }).click();
     await expect(count).toHaveText("2 avoinna");
+    // one group is left, so the page goes straight to its first question
     expect(sent[2]).toBe(`PUT /api/marks {"subject":"${BILL.subject}","mark":"cancelled"}`);
 
     // a consent that ends: the bank is connected again in Asetukset, and the item is gone once it is

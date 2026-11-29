@@ -13,7 +13,8 @@ for (const width of [390, 1440]) {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, isMobile: phone, hasTouch: phone });
     const page = await context.newPage();
     const seen = watch(page);
-    await page.goto("/#/review");
+    // a link that names an item goes through the whole queue; without one the page opens at the list of groups
+    await page.goto("/#/review?item=first");
     const skip = page.getByRole("button", { name: "Ohita", exact: true });
     await expect(skip.or(page.getByRole("button", { name: /^Ohita/ }))).toBeVisible();
     if (process.env.SHOTS_DIR) await page.screenshot({ path: join(process.env.SHOTS_DIR, `review-${width}.png`) });

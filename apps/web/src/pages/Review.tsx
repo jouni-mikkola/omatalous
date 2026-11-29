@@ -3,7 +3,8 @@
  * to a shared account, whether a payment is a loan, whether a subscription is still used. Every figure on the other pages
  * gets truer with each answer, so this is the one place that asks; no other page shows a question card.
  *
- * One item at a time, the most money first: what it is (mark, sum, date, the rows behind it on tap), the app's guess
+ * A list of groups first (a kind of question, with its count), when the queue holds more than one group; a group opens
+ * one item at a time, the most money first: what it is (mark, sum, date, the rows behind it on tap), the app's guess
  * first, the choices as large buttons, Ohita for later. An answer goes through the source's own route and the next item
  * shows at once. After `SITTING` items the page says it is enough for now.
  */
@@ -15,6 +16,8 @@ import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
 import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView } from "./review-items.ts";
+import { type GroupId, groupOf, reviewGroups } from "./review-groups.ts";
+import { ReviewGroups } from "./ReviewGroups.tsx";
 import { ChoiceButton } from "./review-buttons.tsx";
 import { Choices } from "./ReviewChoices.tsx";
 import "../styles/review.css";
@@ -32,6 +35,8 @@ interface Queue {
 /** `first`: the id of an item a link opens the page at (`#/review?item=loan-terms`); it goes before the others while it is open. */
 export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue; first?: string | null }) {
   const [sitting, setSitting] = useState<Sitting>(NEW_SITTING);
+  // the group the reader opened; "list" is the list again after one; unset, the list shows unless a link names an item or the queue has one group only
+  const [chosen, setChosen] = useState<GroupId | "list" | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -61,7 +66,32 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
     );
   }
 
-  const view = sittingView(items, sitting);
+  const groups = reviewGroups(items, sitting);
+  const several = groups.length > 1;
+  // a group with nothing open is over: the list shows again
+  const group = chosen !== null && chosen !== "list" && groups.some((g) => g.id === chosen) ? chosen : null;
+  const listed = several && (chosen === "list" || (chosen === null && !first) || (chosen !== null && group === null));
+  const scoped = group === null ? items : items.filter((i) => groupOf(i) === group);
+  const view = sittingView(scoped, sitting);
+  const openGroup = (id: GroupId) => {
+    setSitting(NEW_SITTING);
+    setChosen(id);
+    setMoved((n) => n + 1);
+  };
+  const back = several ? (
+    <button
+      className="review-back"
+      type="button"
+      onClick={() => {
+        setProblem(null);
+        setHeld(null);
+        setChosen("list");
+        setMoved((n) => n + 1);
+      }}
+    >
+      {t("set.rv.all_groups")}
+    </button>
+  ) : null;
   const next = (change: (s: Sitting) => Sitting) => {
     setProblem(null);
     setHeld(null);
@@ -85,8 +115,17 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   };
   const skip = (item: ReviewItem) => next((s) => ({ ...s, skipped: [...s.skipped, item.id] }));
 
+  if (listed) {
+    return (
+      <div className="review">
+        <ReviewGroups groups={groups} heading={heading} onOpen={openGroup} />
+      </div>
+    );
+  }
+
   return (
     <div className="review">
+      {view.state !== "empty" && back}
       {view.state === "item" && (
         <>
           <ItemCard

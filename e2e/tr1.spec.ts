@@ -76,7 +76,8 @@ async function open(browser: Browser, width: number, items: Item[]) {
   const page = await context.newPage();
   const seen = watch(page);
   const stub = await follow(page, items);
-  await page.goto("/#/review");
+  // the link names the first item, so the page goes through the whole queue and not one group
+  await page.goto(`/#/review?item=${encodeURIComponent(items[0]!.id)}`);
   await expect(page.locator(".review-item, .review-end").first()).toBeVisible({ timeout: 15_000 });
   return { context, page, seen, stub };
 }
