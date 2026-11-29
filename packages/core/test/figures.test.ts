@@ -134,10 +134,8 @@ const ANSWERS: Record<FigureKey, Answers> = {
   },
   lowPoint: (h) => {
     const ctx = contextOf(h);
-    const dash = buildDashboard(ctx, running(h), h.balances, h.inputs).home.lowPoint;
     const direct = lowPoint(ctx, aheadBasis(ctx, h.balances, h.inputs), h.balances, h.inputs);
     return {
-      dashboard: dash?.known ? dash.cents : null,
       lowPoint: direct.known ? direct.cents : null,
       // the range holds the figure
       range: direct.known && direct.lowCents <= direct.cents && direct.cents <= direct.highCents ? direct.cents : null,
@@ -182,7 +180,6 @@ const ANSWERS: Record<FigureKey, Answers> = {
     const ctx = contextOf(h);
     const month = monthOf(h.today);
     return {
-      home: buildDashboard(ctx, running(h), h.balances, h.inputs).home.direction.usualCents,
       usual: expectedSpending(ctx, month),
       buffer: bufferReport(ctx, h.balances, h.inputs).expectedSpendCents,
     };
@@ -237,8 +234,7 @@ const ANSWERS: Record<FigureKey, Answers> = {
   },
   buffer: (h) => {
     const ctx = contextOf(h);
-    const direction = buildDashboard(ctx, running(h), h.balances, h.inputs).home.direction;
-    return { report: bufferReport(ctx, h.balances, h.inputs).bufferMonths, home: direction.bufferMonths };
+    return { report: bufferReport(ctx, h.balances, h.inputs).bufferMonths };
   },
   balanceChange: (h) => {
     const ctx = contextOf(h);

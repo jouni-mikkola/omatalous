@@ -8,7 +8,7 @@ export const FI_OVERVIEW = {
   "home.coming_title": "Tulossa",
   "home.coming_left": "Palkkapäivänä {date} jää {sum}",
   "home.coming_short": "Ennen palkkapäivää {date} puuttuu {sum}",
-  "home.coming_total": "Yhteensä",
+  "home.coming_total": "Maksut yhteensä",
   "home.coming_pay": "Palkka",
   "home.latest_title": "Viimeisimmät tapahtumat",
   "home.latest_all": "Kaikki tapahtumat",

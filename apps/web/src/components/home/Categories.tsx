@@ -8,7 +8,7 @@ import { type Column, Table } from "../table/Table.tsx";
 
 type Category = DashboardData["top"]["rows"][number];
 
-const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: "menot" }) });
+export const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: "menot" }) });
 
 const columns: Column<Category>[] = [
   { key: "category", label: t("rpt.category"), kind: "text", rowHead: true, cell: (c) => c.label },

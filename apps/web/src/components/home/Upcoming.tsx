@@ -28,7 +28,17 @@ function Footer({ data }: { data: DashboardData }) {
   const runway = data.home.runway?.leftOnPayday;
   if (runway?.known) return <PaydayFold runway={runway} />;
   const left = data.nyt?.left;
-  return left && !left.known ? <p className="home-detail">{leftUnknown(left)}</p> : null;
+  if (!left) return null;
+  // no range (a short history, a card connected later) but Käytettävissä is known: the sum left without the everyday spending
+  if (left.known) return <p className={`home-detail${left.leftCents < 0 ? " home-short" : ""}`}>{leftLine(left.leftCents, left.payday.date)}</p>;
+  return <p className="home-detail">{leftUnknown(left)}</p>;
+}
+
+/** The sum left on a payday in a line's words; a shortfall under 50 cents is told to the cent so it never reads as 0 €. */
+function leftLine(leftCents: number, paydayDate: string): string {
+  const short = leftCents < 0;
+  const sum = short && -leftCents < 50 ? rowMoney(-leftCents) : answerMoney(Math.abs(leftCents));
+  return t(short ? "home.coming_short" : "home.coming_left", { date: dayMonth(paydayDate), sum });
 }
 
 function PaydayFold({ runway }: { runway: KnownRunway }) {
@@ -36,7 +46,7 @@ function PaydayFold({ runway }: { runway: KnownRunway }) {
   const short = runway.leftCents < 0;
   return (
     <details className={`home-fold${short ? " home-short" : ""}`}>
-      <summary>{t(short ? "home.coming_short" : "home.coming_left", { date, sum: answerMoney(Math.abs(runway.leftCents)) })}</summary>
+      <summary>{leftLine(runway.leftCents, runway.payday.date)}</summary>
       <RunwayParts runway={runway} date={date} />
     </details>
   );
@@ -51,13 +61,15 @@ export function Upcoming({ data }: { data: DashboardData }) {
   const { front } = data;
   if (!front) return null;
   const { rows, dueCents } = front.upcoming;
+  // two payments of one sum to one payee on one day are two rows, so the place in the list is part of the key
+  const keys = new Map(rows.map((r, i) => [r, `${i}:${r.date}:${r.source}:${r.name}:${r.cents}`]));
   return (
     <Card title={t("home.coming_title")} action={<a data-tile="bills" href={billsHref}>{t("home.payments_all")}</a>} className="home-coming">
       {rows.length > 0 && (
         <Table<Row>
           caption={t("home.coming_title")}
           rows={rows}
-          rowKey={(r) => `${r.date}:${r.source}:${r.name}:${r.cents}`}
+          rowKey={(r) => keys.get(r) ?? ""}
           columns={columns}
           total={{ label: t("home.coming_total"), cells: { sum: rowMoney(-dueCents) } }}
           toolbar={false}

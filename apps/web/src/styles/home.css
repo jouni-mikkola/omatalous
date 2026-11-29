@@ -7,7 +7,7 @@
 
 /* the page's name on the left, when the bank figures were fetched on the right */
 .front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); }
-.front-head h2 { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
+.front-head .front-title { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
 .front-head .sync-stamp { margin: 0; }
 
 /* what the payday leaves: one line under the payments, its parts as rows in the fold */

@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { aheadBasis } from "../src/analysis/ahead.ts";
 import { createContext } from "../src/analysis/context.ts";
-import { buildDashboard } from "../src/analysis/dashboard.ts";
-import { paydayOf, runwayOf } from "../src/analysis/runway.ts";
+import { runwayOf } from "../src/analysis/runway.ts";
 import { addDays, dateIn, daysBetween, daysInMonth, fromMonthIndex, monthIndex, weekdayOf } from "../src/dates.ts";
 import { loanUnknownSubject } from "../src/loan-terms-answer.ts";
 import { type LowPoint, lowPoint, plansBeforePayday } from "../src/low-point.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
 import { LOW_POINT_DAYS } from "../src/thresholds.ts";
 import { type Account, type BalanceInput, type ExpectedBill, type IsoDate, type Loan, NO_INPUTS, type Transaction, type UserInputs } from "../src/types.ts";
-import { moneyEnds } from "../src/money-ends.ts";
 import { cardGaps } from "../src/unconnected-cards.ts";
 import { tx } from "./helpers.ts";
 import { LATE_CARD_TODAY, lateCardContext } from "./late-card-household.ts";
@@ -631,8 +629,6 @@ describe("lowPoint's spending between the steps", () => {
       expect(walked.steps.some((s) => s.cardDebt)).toBe(false);
       expect(walked.line.find((c) => c.date === runway.payday.date)!.cents).toBe(runway.leftCents);
       expect(runway.parts.balanceCents + runway.parts.bills.cents + runway.parts.cardBills.cents + runway.parts.spending.cents).toBe(runway.leftCents);
-      // the money does not end today, as the whole debt of 680 € on 400 € would have it, but when the rent is paid
-      expect(moneyEnds(walked, runway.payday.date)).toMatchObject({ date: "2026-11-01" });
     });
 
     it.each([
@@ -650,27 +646,6 @@ describe("lowPoint's spending between the steps", () => {
       const { basis } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
       expect(basis.ahead.balance!.cardDebts[0]).toMatchObject({ cents: 0, restCents: OWED });
     });
-  });
-});
-
-describe("lowPoint in the dashboard answer", () => {
-  const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000, ["2026-07", "2026-08", "2026-09"])];
-
-  it("is a field of home, the same as the function gives, for the days from today to the payday", () => {
-    const ctx = createContext(rows, [own], TODAY);
-    const home = buildDashboard(ctx, RANGE, [bal(900_000)], NO_INPUTS).home;
-    const basis = aheadBasis(ctx, [bal(900_000)], NO_INPUTS);
-    const payday = paydayOf(basis.ahead);
-    if (!payday) throw new Error("no payday");
-    const days = daysBetween(basis.ahead.from, payday.date) + 1;
-    expect(days).toBeLessThan(LOW_POINT_DAYS);
-    expect(home.lowPoint).toEqual(lowPoint(ctx, basis, [bal(900_000)], NO_INPUTS, days));
-    expect(home.lowPoint).toMatchObject({ known: true, days });
-  });
-
-  it("is not told for a range that does not include today", () => {
-    const ctx = createContext(rows, [own], TODAY);
-    expect(buildDashboard(ctx, { from: "2026-09-01", to: "2026-09-30" }, [bal(900_000)], NO_INPUTS).home.lowPoint).toBeNull();
   });
 });
 

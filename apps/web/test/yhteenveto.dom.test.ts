@@ -102,5 +102,18 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. puuttuu 2 138 €");
       expect(flat(container.querySelector("[data-tile=left] .fig")?.textContent)).toBe("−2 137,61 €");
     });
+
+    it("under 50 cents short is told to the cent, not as 0 €", () => {
+      const container = upcoming(runway({ leftCents: -30 }));
+      expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. puuttuu 0,30 €");
+    });
+
+    it("with no range the line still tells the sum Käytettävissä leaves on the payday", () => {
+      const nyt = { left: { known: true, payday: { date: "2026-11-25", name: "Esimerkki Oy" }, leftCents: 150_000 } };
+      const data = { front: { upcoming: { rows: [], dueCents: 0 } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
+      const container = render(createElement(Upcoming, { data })).container;
+      expect(container.querySelector("details")).toBeNull();
+      expect(flat(container.querySelector(".home-detail")?.textContent)).toMatch(/^Palkkapäivänä 25\.11\. jää 1 500/);
+    });
   });
 });

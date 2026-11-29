@@ -70,7 +70,7 @@ export function Overview({
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       <FirstFetch meta={meta} onReload={onReload} />
       <div className="front-head">
-        <h2>{t("nav.overview")}</h2>
+        <p className="front-title">{t("nav.overview")}</p>
         {stamp && <p className="sync-stamp">{stamp}</p>}
       </div>
       <MonthTiles data={data} today={meta.today} />

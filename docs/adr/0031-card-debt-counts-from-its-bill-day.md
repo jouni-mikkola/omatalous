@@ -21,7 +21,7 @@ falls after the payday turned the figure negative although the bill is paid from
   less the card's own purchases of those days, which are already everyday spending, floored at 0, as a sum per day (over
   the days of history when under 90), times the days from today to the payday, at most the debt. The entry in `cardDebts` has that part as `cents` and the rest of
   the debt as `restCents`, which is told and taken off nothing. `lowPoint` spreads the part evenly over those days, like
-  everyday spending, so no bill day is invented and the debt is never dated on today (`moneyEnds`). Under two such
+  everyday spending, so no bill day is invented and the debt is never dated on today. Under two such
   payments in those 90 days there is no pace, and the whole debt is taken off at once as before.
 - *Alin saldo edessä* (`low-point.ts`) takes a later debt off on its bill's day, in place of the bill's own row.
 

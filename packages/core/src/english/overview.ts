@@ -6,7 +6,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.coming_title": "Coming up",
   "home.coming_left": "{sum} left on payday {date}",
   "home.coming_short": "{sum} short before payday {date}",
-  "home.coming_total": "Total",
+  "home.coming_total": "Payments in total",
   "home.coming_pay": "Pay",
   "home.latest_title": "Latest transactions",
   "home.latest_all": "All transactions",

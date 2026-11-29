@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { contextOf, demoHousehold } from "../../../tools/findings/households.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
-import { expectedEveryday, expectedFor, expectedSpending } from "../src/analysis/expected.ts";
+import { expectedEveryday } from "../src/analysis/expected.ts";
 import { formatEur } from "../src/analysis/format.ts";
+import { buildFront } from "../src/front.ts";
 import { addDays, dateIn, daysBetween, fromMonthIndex, monthIndex, weekdayOf } from "../src/dates.ts";
 import { type Account, type BalanceInput, type IsoDate, NO_INPUTS, type Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
@@ -133,80 +133,6 @@ describe("home.pace", () => {
   });
 });
 
-describe("home.direction", () => {
-  it("tells the usual month and the months it is read from", () => {
-    const { direction } = homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]);
-    expect(direction.usualCents).not.toBeNull();
-    expect(direction.months).toBeGreaterThanOrEqual(3);
-  });
-
-  // 1.2.0 showed the plain mean of twelve months beside the month, so a car bought in June made every month look dearer
-  it("shows the usual month as Kuukausi and the buffer read it, without a one-off of the year", () => {
-    const car = tx({ accountId: own.id, bookingDate: "2026-06-10", amountCents: -1_300_000, merchant: "Autoliike Oy", category: "vehicle_purchase" });
-    const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000), car];
-    const ctx = createContext(rows, [own], TODAY);
-    const dash = buildDashboard(ctx, RANGE, [bal(200_000)], NO_INPUTS);
-    const { direction } = dash.home;
-    expect(direction.usualCents).toBe(expectedSpending(ctx, "2026-10"));
-    expect(direction.usualCents).toBe(dash.pace.expected!.curve.at(-1));
-    // the rent and a month of the daily purchase; the car would add over 2 000 € to a mean of seven months
-    expect(direction.usualCents!).toBeLessThanOrEqual(RENT + 31 * 4000);
-    expect(direction.usualCents!).toBeGreaterThanOrEqual(RENT + 30 * 4000);
-    // near miss: the same months without the car give the same usual month
-    expect(homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]).direction.usualCents).toBe(direction.usualCents);
-  });
-
-  it("shows one usual month on the demo household: the row and Kuukausi's expected month", () => {
-    const h = demoHousehold("2026-11-11");
-    const ctx = contextOf(h);
-    const dash = buildDashboard(ctx, { from: "2026-11-01", to: "2026-11-30" }, h.balances, h.inputs);
-    const { direction } = dash.home;
-    expect(direction.usualCents).not.toBeNull();
-    expect(direction.usualCents).toBe(expectedSpending(ctx, "2026-11"));
-    if (dash.pace.expected) expect(dash.pace.expected.curve.at(-1)).toBe(direction.usualCents);
-    expect(direction.months).toBe(expectedFor(ctx, "2026-11")!.months.length);
-  });
-
-  it("gives no reason for the buffer while it has a figure", () => {
-    const { direction } = homeOf([...pays(), ...rents(), ...shopping("2026-03-01", 4000)]);
-    expect(direction.bufferMonths).not.toBeNull();
-    expect(direction.bufferGap).toBeNull();
-  });
-
-  it("keeps a deficit in the buffer: the months are below zero", () => {
-    const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
-    const plus = homeOf(rows, 200_000).direction;
-    const minus = homeOf(rows, -500_000).direction;
-    // the same bills and spending, and a balance 700 000 cents lower
-    expect(minus.bufferMonths!).toBeLessThan(plus.bufferMonths!);
-    expect(minus.bufferMonths!).toBeLessThan(0);
-    expect(minus.bufferGap).toBeNull();
-  });
-
-  it("says no spending when the expected month costs nothing, and divides by nothing", () => {
-    const { direction } = homeOf(pays());
-    expect(direction.usualCents).toBe(0);
-    expect(direction.bufferMonths).toBeNull();
-    expect(direction.bufferGap).toBe("no-spending");
-  });
-
-  it("says why the buffer has no figure: no balance, or too short a history", () => {
-    const full = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
-    const noBalance = buildDashboard(createContext(full, [own], TODAY), RANGE, [], NO_INPUTS).home.direction;
-    expect(noBalance.bufferMonths).toBeNull();
-    expect(noBalance.bufferGap).toBe("no-balance");
-    const short = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]).direction;
-    expect(short.bufferMonths).toBeNull();
-    expect(short.bufferGap).toBe("history");
-  });
-
-  it("tells too few months as no usual month", () => {
-    const { direction } = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]);
-    expect(direction.usualCents).toBeNull();
-    expect(direction.bufferGap).toBe("history");
-  });
-});
-
 describe("front", () => {
   const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
   const dashboard = () => buildDashboard(createContext(rows, [own], TODAY), RANGE, [bal(200_000)], NO_INPUTS);
@@ -227,6 +153,16 @@ describe("front", () => {
     expect(upcoming.dueCents).toBe(payments.reduce((sum, r) => sum - (r.cents ?? 0), 0));
     expect(upcoming.rows.filter((r) => r.source === "income")).toMatchObject([{ date: PAYDAY, cents: 300_000 }]);
     expect(upcoming.rows.map((r) => r.date)).toEqual(upcoming.rows.map((r) => r.date).sort());
+  });
+
+  it("leaves out what a card is charged for, and a pay after the 30 days or behind its day", () => {
+    const data = dashboard();
+    const ahead = data.ahead!;
+    const row = { date: "2026-11-02", name: "Esimerkki Suoratoisto", category: "subscriptions", cents: -1000, source: "recurring" } as const;
+    const front = (upcoming: typeof ahead.upcoming, payday: typeof ahead.payday) => buildFront(createContext(rows, [own], TODAY), { ...ahead, upcoming, payday }, data.overview, data.pace)!.upcoming;
+    expect(front([{ ...row, onCard: true }, { ...row, name: "Esimerkki Vuokra" }], null).rows.map((r) => r.name)).toEqual(["Esimerkki Vuokra"]);
+    expect(front([row], { ...ahead.payday!, date: "2026-12-10" }).rows.map((r) => r.source)).toEqual(["recurring"]);
+    expect(front([row], { ...ahead.payday!, date: "2026-10-20" }).rows.map((r) => r.source)).toEqual(["recurring"]);
   });
 
   it("lists the latest six rows, newest first", () => {
