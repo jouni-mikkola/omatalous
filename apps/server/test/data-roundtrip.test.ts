@@ -640,7 +640,7 @@ describe("the figures after a round trip", () => {
     const { a, b } = await pair();
     await a.admin.call("POST", "/api/demo");
     // the stores below are the later ones: the old file has none of them, and the file is the current exporter's with the later columns taken out (no frozen file of an old release exists)
-    const LATER_STORES = ["spendingGoals", "categoryGoals", "optimiseInputs", "optimiseStates", "optimiseSnapshots", "contractTerms", "valuedAssets", "accountAgreements", "settlementClosed", "statementBills", "statementRows"];
+    const LATER_STORES = ["spendingGoals", "categoryGoals", "categoryTargets", "optimiseInputs", "optimiseStates", "optimiseSnapshots", "contractTerms", "valuedAssets", "accountAgreements", "settlementClosed", "statementBills", "statementRows"];
     const LATER_COLUMNS = ["bank_type_code", "bank_usage", "bank_product", "psu_status", "type_source", "exportedBy"];
     for (const store of exportStores().filter((st) => LATER_STORES.includes(st.key))) await a.db.run(`DELETE FROM ${store.table}`);
     await a.s.settings.bumpDataVersion();

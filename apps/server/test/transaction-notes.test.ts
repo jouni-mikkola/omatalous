@@ -80,7 +80,7 @@ describe("a note on a row", () => {
   });
 
   it("follows its row when an account is merged into another, renamed or a copy of a kept row", async () => {
-    const { s, adminId, tx, notes } = await setup();
+    const { s, db, adminId, tx, notes } = await setup();
     const repo = s.finance(adminId);
     await tx("moved", adminId, "a-one");
     await tx("copy", adminId, "a-one");
@@ -89,8 +89,13 @@ describe("a note on a row", () => {
     await repo.setNote("moved", "Siirretty", NOTED_AT);
     await repo.setNote("copy", "Kopion", NOTED_AT);
     await repo.setNote("plain", "Sama", NOTED_AT);
+    const two = [{ amountCents: -500, category: "groceries" }, { amountCents: -350, category: "home" }];
+    await repo.replaceTransactionParts("moved", two);
+    await repo.replaceTransactionParts("copy", two);
     // "moved" gets a new id; "copy" is the file copy of "kept", which has no note of its own
     await repo.mergeAccountInto("a-one", "a-two", new Map([["moved", "moved-new"], ["copy", "kept"]]));
     expect(await notes()).toEqual(["kept:Kopion", "moved-new:Siirretty", "plain:Sama"]);
+    const parts = (await db.all<{ transaction_id: string }>("SELECT transaction_id FROM transaction_parts ORDER BY transaction_id")).map((r) => r.transaction_id);
+    expect(parts).toEqual(["kept", "kept", "moved-new", "moved-new"]);
   });
 });

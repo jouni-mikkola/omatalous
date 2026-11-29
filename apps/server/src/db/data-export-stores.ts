@@ -159,6 +159,7 @@ const STORES: readonly ExportStore[] = [
   { key: "expectedBills", table: "expected_bills", rows: mine, order: "created_at, id" },
   { key: "spendingGoals", table: "spending_goal", rows: mine, order: "user_id" },
   { key: "categoryGoals", table: "category_goal", rows: mine, order: "user_id, category" },
+  { key: "categoryTargets", table: "category_targets", rows: mine, order: "user_id, category" },
   { key: "optimiseInputs", table: "optimise_inputs", rows: mine, order: "user_id, key" },
   { key: "optimiseStates", table: "optimise_states", rows: mine, order: "user_id, finding_id" },
   { key: "optimiseSnapshots", table: "optimise_snapshots", rows: mine, order: "user_id, month" },
@@ -199,7 +200,6 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   settings: "the server's own settings, some of them secrets",
   merchant_industry: "register answers fetched again when needed",
   merchant_industry_users: "which of the household looked up which merchant, with the register answers above",
-  category_targets: "typed targets of a page that is not built yet; its export comes with it",
   tx_part_state: "built again from the transactions and answers",
   reference_rates: "published euribor fixings of the whole install, fetched again every day",
 };

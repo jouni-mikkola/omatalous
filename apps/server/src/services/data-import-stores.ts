@@ -188,6 +188,7 @@ const IMPORT_STORES: readonly ImportStore[] = [
   },
   { key: "spendingGoals", table: "spending_goal", cols: { user_id: id, monthly_cents: whole(100, 1e8), updated_at: at }, max: 1000, pk: ["user_id"], user: "user_id" },
   { key: "categoryGoals", table: "category_goal", cols: { user_id: id, category: oneOf(GOAL_CATEGORIES), monthly_cents: whole(100, 1e8), updated_at: at }, max: 1000, pk: ["user_id", "category"], user: "user_id" },
+  { key: "categoryTargets", table: "category_targets", cols: { user_id: id, category: text(60), monthly_cents: whole(1, 1e8) }, max: 100, pk: ["user_id", "category"], user: "user_id" },
   { key: "optimiseInputs", table: "optimise_inputs", cols: { user_id: id, key: text(100), value: text(2000, 0), as_of: day }, max: 1000, pk: ["user_id", "key"], user: "user_id" },
   {
     key: "optimiseStates",

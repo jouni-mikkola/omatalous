@@ -140,6 +140,18 @@ export class AccountsRepo {
           sql: "UPDATE transaction_notes SET transaction_id = ? WHERE transaction_id = ? AND user_id = ? AND NOT EXISTS (SELECT 1 FROM transactions WHERE id = ?) AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ?)",
           params: [newId, oldId, this.ctx.userId, oldId, newId, this.ctx.userId],
         },
+        // the household's split follows its row the same way (no ON UPDATE on `transaction_parts` either)
+        {
+          sql: "UPDATE transaction_parts SET transaction_id = ? WHERE transaction_id = ? AND user_id = ? AND NOT EXISTS (SELECT 1 FROM transactions WHERE id = ?) AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ?)",
+          params: [newId, oldId, this.ctx.userId, oldId, newId, this.ctx.userId],
+        },
+        {
+          sql: `UPDATE transaction_parts SET transaction_id = ? WHERE transaction_id = ? AND user_id = ?
+                AND NOT EXISTS (SELECT 1 FROM transaction_parts WHERE transaction_id = ? AND user_id = ?)
+                AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ? AND account_id = ?)
+                AND EXISTS (SELECT 1 FROM transactions WHERE id = ? AND user_id = ? AND account_id = ?)`,
+          params: [newId, oldId, this.ctx.userId, newId, this.ctx.userId, oldId, this.ctx.userId, from, newId, this.ctx.userId, to],
+        },
         // a rename that was ignored left the file copy of a row `to` holds already; its note moves to the kept row
         // when that has none, and goes with the copy otherwise
         {
