@@ -213,6 +213,5 @@ export const FI_BILLS = {
   "holdings.debts_lacking_many": "Velat yhteensä, {count} saldoa puuttuu",
   "holdings.balances_missing_one": "{count} saldo puuttuu",
   "holdings.balances_missing_many": "{count} saldoa puuttuu",
-  "holdings.add_debt_amount": "Lisää velan määrä",
   "holdings.savings_total": "Säästössä",
 } as const;

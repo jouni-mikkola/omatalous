@@ -20,8 +20,6 @@ export interface TileItem {
   note?: string;
   /** A figure that is not known: the tile reads muted. */
   unknown?: true;
-  /** A link that follows the note, for the one thing that makes the figure known. */
-  action?: { text: string; href: string };
   /** Where the figure's rows are; the figure is then a link. */
   href?: string;
   /** The parts the figure is made of, which the figure opens as a panel under it; the caller's own words and sums. */
@@ -60,13 +58,7 @@ export function Tiles({ items }: { items: readonly TileItem[] }) {
             )}
             {item.delta && <span className={`strip-delta ${item.delta.good ? "good" : "bad"}`}>{item.delta.text}</span>}
           </div>
-          {(item.note || item.action) && (
-            <span className="strip-note">
-              {item.note}
-              {item.note && item.action && " "}
-              {item.action && <a href={item.action.href}>{item.action.text}</a>}
-            </span>
-          )}
+          {item.note && <span className="strip-note">{item.note}</span>}
         </li>
       ))}
     </ul>
