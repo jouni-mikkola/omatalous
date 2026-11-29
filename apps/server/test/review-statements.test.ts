@@ -44,11 +44,11 @@ async function household() {
 
 /**
  * The most statements a warm request may make for this household. The queue made 172 before it read the view once, 28
- * before it read the accounts and their uses once for the request, and makes 23 now. The viewer comes with the request and
+ * before it read the accounts and their uses once for the request, and makes 24 now, the last one being the category targets that the figure beside the month reads. The viewer comes with the request and
  * the user list is read once for the members and the temporary passwords. A source that reads one more thing raises it by
  * that; a source that reads the view again must not.
  */
-const MOST = { count: 23, queue: 23 };
+const MOST = { count: 24, queue: 24 };
 
 describe("the review count and the queue read once", () => {
   it("the count is the length of the queue in every state, and the queue is the same on a second read", async () => {

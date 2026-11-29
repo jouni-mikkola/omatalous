@@ -357,6 +357,13 @@ export interface Loan {
  * and hands them to core, so they are not part of the cached analysis context and a change needs no data version bump.
  * The one exception is a home loan's series key: the categories of its rows follow it, so such a change reprocesses.
  */
+/** What the household wants a consumption category to cost in a month (ADR 0033). Read and shown; it changes no figure. */
+export interface CategoryTarget {
+  category: string;
+  /** Integer cents, above 0. */
+  monthlyCents: number;
+}
+
 export interface UserInputs {
   marks: readonly UserMark[];
   expectedBills: readonly ExpectedBill[];
@@ -366,6 +373,8 @@ export interface UserInputs {
   fixings?: Fixings;
   /** The member's payer roles. Left out, no payer is asked about; given (even empty), the steady ones are. */
   payers?: PayerInput;
+  /** The viewer's category targets, read per request. Left out means none. */
+  targets?: readonly CategoryTarget[];
 }
 
 export const NO_INPUTS: UserInputs = { marks: [], expectedBills: [], loans: [] };

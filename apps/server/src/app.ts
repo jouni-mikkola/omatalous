@@ -22,6 +22,7 @@ import { dataRoutes } from "./routes/data.ts";
 import { expectedBillRoutes } from "./routes/expected-bills.ts";
 import { financeRoutes } from "./routes/finance.ts";
 import { loanRoutes } from "./routes/loans.ts";
+import { targetRoutes } from "./routes/targets.ts";
 import { bankFileRoutes } from "./routes/bank-file.ts";
 import { cardFileRoutes } from "./routes/card-file.ts";
 import { languageRoutes } from "./routes/language.ts";
@@ -140,6 +141,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> & { services: Services } 
   app.route("/api", settlementRoutes(s));
   app.route("/api", expectedBillRoutes(s));
   app.route("/api", loanRoutes(s));
+  app.route("/api", targetRoutes(s));
   app.route("/api", languageRoutes(s));
   app.route("/api", statementRoutes(s));
   app.route("/api", cardFileRoutes(s));

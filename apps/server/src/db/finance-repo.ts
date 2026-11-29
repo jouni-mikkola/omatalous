@@ -8,7 +8,7 @@
  * class only builds them and hands each call to its module, so callers keep one object and one set of methods. A
  * new method goes into its module first, then here. Docs sit on the module's method.
  */
-import type { CategoryRule, ExpectedBill, Loan, MarkKind, PayerRole, PaymentParts, Transaction } from "@banking/core";
+import type { CategoryRule, CategoryTarget, ExpectedBill, Loan, MarkKind, PayerRole, PaymentParts, Transaction } from "@banking/core";
 import { type AccountPatch, AccountsRepo, type NewAccount } from "./finance/accounts.ts";
 import { BalanceRecordRepo } from "./finance/balance-record.ts";
 import { ForeignRowRepo } from "./finance/foreign-rows.ts";
@@ -17,6 +17,7 @@ import { ConnectionsRepo } from "./finance/connections.ts";
 import type { FinanceContext } from "./finance/context.ts";
 import { ExpectedBillsRepo } from "./finance/expected-bills.ts";
 import { LoansRepo } from "./finance/loans.ts";
+import { TargetsRepo } from "./finance/targets.ts";
 import { MarksRepo } from "./finance/marks.ts";
 import { NotesRepo } from "./finance/notes.ts";
 import { PayerRolesRepo } from "./finance/payer-roles.ts";
@@ -54,6 +55,7 @@ export class FinanceRepo {
   private readonly payerRolesRepo: PayerRolesRepo;
   private readonly syncRuns: SyncRunsRepo;
   private readonly expectedBills: ExpectedBillsRepo;
+  private readonly targets: TargetsRepo;
   private readonly loans: LoansRepo;
   private readonly transactionParts: TransactionPartsRepo;
 
@@ -76,6 +78,7 @@ export class FinanceRepo {
     this.payerRolesRepo = new PayerRolesRepo(ctx);
     this.syncRuns = new SyncRunsRepo(ctx);
     this.expectedBills = new ExpectedBillsRepo(ctx);
+    this.targets = new TargetsRepo(ctx);
     this.loans = new LoansRepo(ctx);
     this.transactionParts = new TransactionPartsRepo(ctx);
   }
@@ -209,6 +212,10 @@ export class FinanceRepo {
   listExpectedBills() { return this.expectedBills.listExpectedBills(); }
   addExpectedBill(bill: ExpectedBill, createdAt: string) { return this.expectedBills.addExpectedBill(bill, createdAt); }
   deleteExpectedBill(id: string) { return this.expectedBills.deleteExpectedBill(id); }
+
+  // ── category targets (finance/targets.ts) ───────────
+  listTargets() { return this.targets.listTargets(); }
+  replaceTargets(targets: readonly CategoryTarget[]) { return this.targets.replaceTargets(targets); }
 
   // ── loans (finance/loans.ts) ─────────────────────────────
   listLoans() { return this.loans.listLoans(); }

@@ -1,6 +1,6 @@
 # 0033 A category target is the household's wish and changes no figure
 
-Status: proposed. Nothing is built before it is accepted.
+Status: accepted.
 
 ## Context
 

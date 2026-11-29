@@ -253,6 +253,7 @@ describe("data versions", () => {
     "PUT /api/marks",
     "PUT /api/transactions/:id/note",
     "PUT /api/language",
+    "PUT /api/targets",
     "POST /api/expected-bills",
     "DELETE /api/expected-bills/:id",
     "POST /api/loans",
