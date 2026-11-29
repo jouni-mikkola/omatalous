@@ -1,7 +1,7 @@
 // Decision: how much of the household's life is paid with credit or savings, and how large a cut would end it
 import { earnedOf, sumOf } from "../analysis/counted.ts";
 import type { AnalysisContext } from "../analysis/context.ts";
-import { debtSplit } from "../analysis/debt-split.ts";
+import { debtSplitDetail, type UnsplitGroup } from "../analysis/debt-split.ts";
 import { coverOf, totalsOf } from "../analysis/flows.ts";
 import type { DateRange } from "../analysis/period.ts";
 import { getCategory } from "../categories.ts";
@@ -38,6 +38,8 @@ interface MoneyFlowMonth {
   creditCents: number;
   /** How much of the month's spending the credit paid (`coverOf`), at most `creditCents`. */
   creditCoverCents: number;
+  /** The `unsplit` band told per payee; the groups add up to the band. */
+  unsplitBy: UnsplitGroup[];
 }
 
 export interface MoneyFlowReport {
@@ -53,6 +55,8 @@ export interface MoneyFlowReport {
   creditPerMonthCents: number;
   /** How much of the spending of those months the credit paid (`coverOf`), at most the credit source. */
   creditCoverCents: number;
+  /** The `unsplit` band told per payee over those months; the groups add up to the band. */
+  unsplitBy: UnsplitGroup[];
   /** The same picture for each complete month, oldest first. */
   months: MoneyFlowMonth[];
 }
@@ -69,11 +73,23 @@ export interface MoneyFlowReport {
  */
 export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: UserInputs, lang: Language = DEFAULT_LANGUAGE): MoneyFlowReport {
   const { months, rows } = completeMonthRowsOf(ctx, range, lang);
-  const splits = months.map((month) => debtSplit(ctx, { from: `${month}-01`, to: monthEnd(month) }, inputs));
+  const splits = months.map((month) => debtSplitDetail(ctx, { from: `${month}-01`, to: monthEnd(month) }, inputs));
   const split = { interestCents: sumOf(splits, (p) => p.interestCents), principalCents: sumOf(splits, (p) => p.principalCents) };
+  const unsplitBy = mergeGroups(splits.flatMap((p) => p.unsplitBy));
   const whole = bandsOf(rows, split, lang);
-  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), splits[i]!, lang) }));
-  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, monthCount: months.length, creditPerMonthCents: months.length > 0 ? Math.round(whole.creditCents / months.length) : 0, creditCoverCents: whole.creditCoverCents, months: perMonth };
+  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), splits[i]!, lang), unsplitBy: splits[i]!.unsplitBy }));
+  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditPerMonthCents: months.length > 0 ? Math.round(whole.creditCents / months.length) : 0, creditCoverCents: whole.creditCoverCents, months: perMonth };
+}
+
+/** The groups of several months as one list: a payee's months added, largest first. */
+function mergeGroups(groups: UnsplitGroup[]): UnsplitGroup[] {
+  const byKey = new Map<string, UnsplitGroup>();
+  for (const g of groups) {
+    const held = byKey.get(g.key);
+    if (held) held.cents += g.cents;
+    else byKey.set(g.key, { ...g });
+  }
+  return [...byKey.values()].filter((g) => g.cents !== 0).sort((a, b) => b.cents - a.cents || a.key.localeCompare(b.key));
 }
 
 /** The two equal lists for the rows of some complete months and the interest and principal of the same months. */

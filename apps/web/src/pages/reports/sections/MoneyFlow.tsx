@@ -23,6 +23,31 @@ function Side({ caption, bands, totalCents }: { caption: string; bands: Band[]; 
   return <Table<Band> caption={caption} rows={bands} rowKey={(b) => b.id} columns={columns} total={{ label: t("rpt.total"), cells: { sum: money(totalCents) } }} search={false} toolbar={false} csv={false} />;
 }
 
+type Unsplit = ReportsData["moneyFlow"]["unsplitBy"][number];
+
+/** Where each reason is settled: the loan's terms in Tarkistettavat, or the list of loans to save the payee as one; a card bill and a collection have no place to fix. */
+const UNSPLIT_FIX: Record<Unsplit["reason"], string | null> = { no_plan: "#/review?item=loan-terms", no_loan: "#/balances", card: null, collection: null };
+
+/** The unsplit debt per payee and what is missing for each. */
+function UnsplitTable({ groups }: { groups: Unsplit[] }) {
+  const columns: Column<Unsplit>[] = [
+    { key: "payee", label: t("rpt.mf_unsplit_payee"), kind: "text", rowHead: true, cell: (g) => g.label, csv: (g) => g.label },
+    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (g) => g.cents },
+    {
+      key: "missing",
+      label: t("rpt.mf_unsplit_missing"),
+      kind: "text",
+      cell: (g) => {
+        const text = t(`rpt.mf_unsplit_${g.reason}`);
+        const fix = UNSPLIT_FIX[g.reason];
+        return fix ? <a href={fix}>{text}</a> : text;
+      },
+      csv: (g) => t(`rpt.mf_unsplit_${g.reason}`),
+    },
+  ];
+  return <Table<Unsplit> caption={t("rpt.mf_unsplit_by")} rows={groups} rowKey={(g) => g.key} columns={columns} search={false} toolbar={false} csv={false} />;
+}
+
 /** The filter of Tapahtumat that lists the rows of a band, for the bands that are the rows of one category; the others are sums with no rows of their own. */
 function rowsFilter(band: Band): string | null {
   if (band.id.startsWith("category:") && !band.id.endsWith(":returned")) return `category=${encodeURIComponent(band.id.slice("category:".length))}`;
@@ -59,6 +84,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           </>
         }
       />
+      {shown.unsplitBy.length > 0 && <UnsplitTable groups={shown.unsplitBy} />}
     </ReportPanel>
   );
 }

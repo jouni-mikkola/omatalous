@@ -44,6 +44,22 @@ export interface DebtSplit {
   unsplitCents: number;
 }
 
+/** Why a payee's rows are unsplit: its loan has no plan or rate that fits them, it is not saved as a loan, it is a card bill of a card that is not connected, or a collection. */
+export type UnsplitReason = "no_plan" | "no_loan" | "card" | "collection";
+
+/** The unsplit debt of one payee. `key` names a saved loan (`loan:<id>`) or a merchant; `label` is the loan's name or the merchant. */
+export interface UnsplitGroup {
+  key: string;
+  label: string;
+  cents: number;
+  reason: UnsplitReason;
+}
+
+/** `DebtSplit` with the unsplit part told per payee: the groups add up to `unsplitCents` to the cent. Largest first. */
+export interface DebtSplitDetail extends DebtSplit {
+  unsplitBy: UnsplitGroup[];
+}
+
 /** The interest and the fee of one bank row, whole, as the evidence gives them. The repayment is the rest of the row. */
 interface RowParts {
   interestCents: number;
@@ -286,10 +302,21 @@ function engineParts(ctx: AnalysisContext, inputs: UserInputs): Map<string, RowP
  * `spendTotals(ctx, range).debtCents`, to the cent, on every range: each row of that sum is counted once, in one part.
  */
 export function debtSplit(ctx: AnalysisContext, range: DateRange, inputs: UserInputs): DebtSplit {
+  const { unsplitBy: _unsplitBy, ...split } = debtSplitDetail(ctx, range, inputs);
+  return split;
+}
+
+/** The unsplit rows of a range grouped by payee, with the reason each group has no split. */
+export function debtSplitDetail(ctx: AnalysisContext, range: DateRange, inputs: UserInputs): DebtSplitDetail {
   const rows = spendRows(ctx, toDayRange(range)).filter((t) => t.flows.debt !== 0);
-  const split: DebtSplit = { interestCents: 0, principalCents: 0, unsplitCents: 0 };
+  const split: DebtSplitDetail = { interestCents: 0, principalCents: 0, unsplitCents: 0, unsplitBy: [] };
   if (!rows.length) return split;
   const parted = debtRowParts(ctx, rows, inputs);
+  const loans = loansOf(inputs);
+  const keys = loans.flatMap((l) => l.seriesKey ?? []);
+  const linked = savedLoanPaidBy(ctx, inputs);
+  const loanOf = (t: AnalysisTx): Loan | undefined => loans.find((l) => l.seriesKey !== null && paysSeries(l.seriesKey, { accountId: t.accountId, merchant: t.merchant, amountCents: billCents(t) }, keys)) ?? linked(t);
+  const groups = new Map<string, UnsplitGroup>();
   for (const t of rows) {
     const debt = t.flows.debt;
     if (t.category === "interest") {
@@ -299,12 +326,19 @@ export function debtSplit(ctx: AnalysisContext, range: DateRange, inputs: UserIn
     const parts = parted.get(t.id);
     if (parts === undefined) {
       split.unsplitCents += debt;
+      const loan = t.category === "card_bill" || t.category === "collection" ? undefined : loanOf(t);
+      const reason: UnsplitReason = t.category === "card_bill" ? "card" : t.category === "collection" ? "collection" : loan ? "no_plan" : "no_loan";
+      const key = loan ? `loan:${loan.id}` : `${reason}:${t.merchant}`;
+      const group = groups.get(key) ?? { key, label: loan ? loan.name : t.merchant, cents: 0, reason };
+      group.cents += debt;
+      groups.set(key, group);
       continue;
     }
     const interest = parts.interestCents + parts.feeCents;
     split.interestCents += interest;
     split.principalCents += debt - interest;
   }
+  split.unsplitBy = [...groups.values()].filter((g) => g.cents !== 0).sort((x, y) => y.cents - x.cents || x.key.localeCompare(y.key));
   return split;
 }
 

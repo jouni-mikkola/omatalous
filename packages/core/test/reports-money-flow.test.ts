@@ -27,6 +27,9 @@ describe("Tulot ja menot: where the money came from and went", () => {
       const credit = f.sources.find((b) => b.id === "credit")?.cents ?? 0;
       expect(f.monthCount).toBeGreaterThan(0);
       expect(f.creditPerMonthCents).toBe(Math.round(credit / f.monthCount));
+      const sum = (groups: { cents: number }[]) => groups.reduce((s, g) => s + g.cents, 0);
+      expect(sum(f.unsplitBy)).toBe(f.uses.find((b) => b.id === "unsplit")?.cents ?? 0);
+      for (const m of f.months) expect(sum(m.unsplitBy)).toBe(m.uses.find((b) => b.id === "unsplit")?.cents ?? 0);
     }
   });
 
