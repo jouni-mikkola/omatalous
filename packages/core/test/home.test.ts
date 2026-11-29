@@ -206,3 +206,35 @@ describe("home.direction", () => {
     expect(direction.bufferGap).toBe("history");
   });
 });
+
+describe("front", () => {
+  const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
+  const dashboard = () => buildDashboard(createContext(rows, [own], TODAY), RANGE, [bal(200_000)], NO_INPUTS);
+
+  it("tells the month's income, spending and their difference as the overview has them", () => {
+    const data = dashboard();
+    const { month } = data.front!;
+    expect(month.incomeCents).toBe(data.overview.income.cents);
+    expect(month.spendCents).toBe(data.overview.months.at(-1)!.spendCents);
+    expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
+  });
+
+  it("lists the payments of the next 30 days with their sum and the pay that falls in them", () => {
+    const { upcoming } = dashboard().front!;
+    expect(upcoming.rows.length).toBeGreaterThan(0);
+    expect(upcoming.rows.every((r) => (r.cents ?? 0) < 0)).toBe(true);
+    expect(upcoming.dueCents).toBe(upcoming.rows.reduce((sum, r) => sum - (r.cents ?? 0), 0));
+    expect(upcoming.payday).toEqual({ date: PAYDAY, name: expect.any(String), cents: 300_000 });
+  });
+
+  it("lists the latest six rows, newest first", () => {
+    const { latest } = dashboard().front!;
+    expect(latest).toHaveLength(6);
+    expect(latest[0]).toMatchObject({ date: TODAY, name: "Ruokakauppa", cents: -4000 });
+    expect(latest.map((r) => r.date)).toEqual([...latest.map((r) => r.date)].sort().reverse());
+  });
+
+  it("is null when the range does not include today", () => {
+    expect(buildDashboard(createContext(rows, [own], TODAY), { from: "2026-09-01", to: "2026-09-30" }, [bal(200_000)], NO_INPUTS).front).toBeNull();
+  });
+});

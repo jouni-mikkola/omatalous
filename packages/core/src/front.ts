@@ -1,0 +1,69 @@
+/**
+ * What the front page draws as tiles and cards that no other part of the dashboard gives as one figure: the running
+ * month's income, spending and their difference, the payments of the next 30 days with their sum and the coming pay, and
+ * the latest rows. Each figure is read from the overview, the pace or the rows themselves, so the page adds up nothing.
+ */
+// Decision: where the month stands so far, what leaves the accounts in the next 30 days and what the accounts just did
+import { type AheadData, type AheadRow } from "./analysis/ahead.ts";
+import type { AnalysisContext } from "./analysis/context.ts";
+import type { MonthPace } from "./analysis/forecast.ts";
+import { getCategory } from "./categories.ts";
+import { categoryLabel } from "./category-names.ts";
+import { addDays, monthOf } from "./dates.ts";
+import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
+import type { Overview } from "./overview.ts";
+import type { IsoDate } from "./types.ts";
+
+/** How many of the latest rows the front page lists. */
+const LATEST_ROWS = 6;
+/** How many days ahead the list of coming payments reaches (the days of `AheadData.upcoming`). */
+const UPCOMING_DAYS = 30;
+
+interface FrontLatest {
+  id: string;
+  date: IsoDate;
+  name: string;
+  /** The category in the reader's language. */
+  category: string;
+  cents: number;
+}
+
+export interface Front {
+  /** The running month so far: Tulot, Menot as the chart's bar has it, and Erotus (income less spending). Null where the data does not reach the month. */
+  month: { incomeCents: number | null; spendCents: number | null; differenceCents: number | null };
+  upcoming: {
+    /** The payments of the next 30 days in date order, negative cents. A subscription a card is charged for is left out: the card's bill holds it. */
+    rows: AheadRow[];
+    /** The `rows` added up, in positive cents. */
+    dueCents: number;
+    /** The pay to wait for when it falls in the 30 days: its day, its payer and the usual sum (null under three pays). */
+    payday: { date: IsoDate; name: string; cents: number | null } | null;
+  };
+  /** The latest booked rows that are no transfer, newest first. */
+  latest: FrontLatest[];
+}
+
+/** The front page's figures; null when the range does not include today (`ahead` is null then). */
+export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, lang: Language = DEFAULT_LANGUAGE): Front | null {
+  if (!ahead) return null;
+  const month = overview.months.find((m) => m.month === monthOf(ctx.today));
+  const incomeCents = month?.incomeCents ?? null;
+  const spendCents = month?.spendCents ?? pace.currentTotal;
+  const rows = ahead.upcoming.filter((r) => !r.onCard);
+  const last = addDays(ctx.today, UPCOMING_DAYS);
+  const { payday } = ahead;
+  const latest = ctx.txs
+    .filter((t) => t.status === "booked" && !t.isTransfer && !ctx.loanAccounts.has(t.accountId))
+    .slice(-LATEST_ROWS)
+    .reverse()
+    .map((t): FrontLatest => ({ id: t.id, date: t.bookingDate, name: t.merchant, category: categoryLabel(getCategory(t.category), lang), cents: t.amountCents }));
+  return {
+    month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents },
+    upcoming: {
+      rows,
+      dueCents: rows.reduce((sum, r) => sum + Math.abs(r.cents ?? 0), 0),
+      payday: payday && payday.date >= ctx.today && payday.date <= last ? { date: payday.date, name: payday.name, cents: payday.pay?.usualCents ?? null } : null,
+    },
+    latest,
+  };
+}

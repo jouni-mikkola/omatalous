@@ -17,6 +17,7 @@ import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
 import { type PeriodTotals, totalsOf } from "./flows.ts";
 import { type MonthPace, monthPace } from "./forecast.ts";
 import { type NytAnswer, nytAnswer } from "./nyt.ts";
+import { buildFront, type Front } from "../front.ts";
 import { buildHome, type Home } from "../home.ts";
 import { buildOverview, type Overview } from "../overview.ts";
 import { type DateRange, previousRange, toDayRange } from "./period.ts";
@@ -76,6 +77,8 @@ export interface DashboardData {
   holdings: Holdings;
   /** The tiles' figures no other field gives: the month's income against the usual, and the month's change of `holdings.netCents`. */
   overview: Overview;
+  /** The tiles, the coming payments and the latest rows of the front page. null when `ahead` is. */
+  front: Front | null;
   /** How much of the last 365 days' money is classified, and the payees and loan payments that would mend it most. */
   questions: Questions;
 }
@@ -156,6 +159,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const alerts = buildAlerts(ctx, range, inputs, lang);
   const settled = running ? settledTotals(ctx, range) : null;
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
+  const overview = buildOverview(ctx, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
 
   return {
@@ -175,7 +179,8 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     alerts,
     home: buildHome(ctx, { basis, pace, balances, inputs }),
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
-    overview: buildOverview(ctx, lang),
+    overview,
+    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang),
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }
