@@ -3,6 +3,18 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.13
+
+Money and reports
+
+- Tapahtumat finds a split row by the category of any of its parts.
+- The split editor of a row has a title, labelled fields, a first part that follows the rest and a hint for what is missing; the targets form is laid out with a line on what a target does.
+
+Look
+
+- Yhteenveto's month chart no longer shows the usual month line.
+- The answer card leaves out the card bills row when a card paid at its own pace takes nothing off.
+
 ## 1.8.12
 
 - Yhteenveto has four blocks: Nyt, Varat ja velat, Talouden suunta and Tämä kuukausi.
