@@ -1,7 +1,7 @@
 import { billCents, isWhole } from "../account-use.ts";
 import { normalizeIban } from "../iban.ts";
 import { incomingLegFinder } from "../pairing-legs.ts";
-import type { BalanceInput } from "../types.ts";
+import type { BalanceInput, IsoDate } from "../types.ts";
 import type { AnalysisContext } from "./context.ts";
 
 /**
@@ -43,6 +43,24 @@ export function poolOf(balances: readonly BalanceInput[]): Pool {
  * account the view does not hold. The sums are the payments seen, not what the card owes.
  */
 export function cardPayments(ctx: Pick<AnalysisContext, "txs" | "accounts">): Map<string, Map<string, number>> {
+  const paid = new Map<string, Map<string, number>>();
+  for (const { cardId, accountId, cents } of cardPaymentRows(ctx)) {
+    const by = paid.get(cardId) ?? paid.set(cardId, new Map()).get(cardId)!;
+    by.set(accountId, (by.get(accountId) ?? 0) + cents);
+  }
+  return paid;
+}
+
+/** One payment to a card as `cardPayments` finds it: the card, the account the money left, the day it was booked and its sum (positive). */
+export interface CardPaymentRow {
+  cardId: string;
+  accountId: string;
+  date: IsoDate;
+  cents: number;
+}
+
+/** The payments that `cardPayments` adds up, one by one. */
+export function cardPaymentRows(ctx: Pick<AnalysisContext, "txs" | "accounts">): CardPaymentRow[] {
   const cards = new Set(ctx.accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
   const byIban = new Map<string, string | null>();
   for (const a of ctx.accounts) {
@@ -52,16 +70,15 @@ export function cardPayments(ctx: Pick<AnalysisContext, "txs" | "accounts">): Ma
   const moved = ctx.txs.filter((t) => t.isTransfer && t.status === "booked");
   const legOf = incomingLegFinder(moved, billCents);
   const out = moved.filter((t) => t.amountCents < 0 && !cards.has(t.accountId)).map((t) => ({ t, named: byIban.get(normalizeIban(t.counterpartyIban) ?? "") ?? null }));
-  const paid = new Map<string, Map<string, number>>();
+  const rows: CardPaymentRow[] = [];
   // a payment that names its account takes its other leg first, as the window does
   for (const { t, named } of [...out.filter((o) => o.named !== null), ...out.filter((o) => o.named === null)]) {
     const leg = legOf(t, named);
     const to = named ?? leg?.accountId ?? null;
     if (to === null || !cards.has(to)) continue;
-    const by = paid.get(to) ?? paid.set(to, new Map()).get(to)!;
-    by.set(t.accountId, (by.get(t.accountId) ?? 0) + Math.abs(billCents(t)));
+    rows.push({ cardId: to, accountId: t.accountId, date: t.bookingDate, cents: Math.abs(billCents(t)) });
   }
-  return paid;
+  return rows;
 }
 
 type Payments = ReadonlyMap<string, ReadonlyMap<string, number>>;

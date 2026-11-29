@@ -26,7 +26,7 @@ import { expectedEverydayPerDay } from "./expected.ts";
 import { expectedBillRows } from "./forecast.ts";
 import { loanChargeEnds } from "../loan-charge-ends.ts";
 import { INCOME_TYPES, type IncomeType, incomeTypes, payDayOf } from "./income.ts";
-import { cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
+import { cardPaymentRows, cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
 import { type Pay, type PayEstimate, payEstimate, payEvidence } from "./pay-estimate.ts";
 import { AHEAD_DAYS } from "../thresholds.ts";
 
@@ -94,12 +94,16 @@ interface AheadBalance {
    * What the connected cards owe that no bill of the window holds and that falls due in it: each card's whole debt today
    * (`creditUse`, as Varat ja velat has it), less a payment its balance does not hold yet (booked after the balance day,
    * with no leg on the card), less the card's bills in `rows`. A card the counted accounts pay as it goes has no bill, so
-   * all of its debt is here, and so is the debt of a card whose next bill is not known: with no day to put it on it is
+   * its debt is here (whole, or by its pace as below), and so is the debt of a card whose next bill is not known: with no day to put it on it is
    * taken off whole, so the figure never shows free money the debt may claim (ADR 0031). A card whose next bill is known
-   * and falls after the window has its debt in `laterCardDebts` instead. Only cards that owe something are listed. A card
+   * and falls after the window has its debt in `laterCardDebts` instead. A card paid as it goes in several parts a month
+   * (no bill day) is taken off only as far as the household's own pace says it pays before the payday (`restCents` is set):
+   * its payments from the pool of the last `PACE_DAYS` days, a sum per day, times the days of the window, at most the
+   * debt. `cents` is that part, which the low point spreads evenly over those days, and `restCents` the rest of the debt,
+   * told and taken off nothing. With fewer than `PACE_MIN_PAYMENTS` payments seen the whole debt is taken off. Only cards that owe something are listed. A card
    * whose bills the rows show paid only from accounts outside the pool is not (`poolPays`): the pool does not owe it.
    */
-  cardDebts: { cardId: string; name: string; cents: number }[];
+  cardDebts: { cardId: string; name: string; cents: number; restCents?: number }[];
   /**
    * The debt of the cards whose next bill is known and falls after the window (on the payday itself, which the pay
    * pays, or later), with that bill's day. It is paid from the coming pay, so `freeCents` takes nothing off for it; the
@@ -218,6 +222,10 @@ export interface AheadData {
   /** Why the balance has no figures: "balance" when a counted checking account has no balance given, "card" when a card in view has none (what it owes is part of what is free). */
   missing: "balance" | "card" | null;
 }
+
+/** The days of payments to a card that say the pace at which the pool pays it, and the fewest payments in them to say one (ADR 0031). */
+const PACE_DAYS = 90;
+const PACE_MIN_PAYMENTS = 2;
 
 /** What a row adds to a figure: a pay with no estimate adds nothing. */
 const centsOf = (r: AheadRow): number => r.cents ?? 0;
@@ -441,7 +449,17 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
     const typedCents = typedToCards.filter((t) => t.cardId === d.cardId && t.date === date).reduce((n, t) => n + t.amountCents, 0);
     return date !== undefined && date > to ? [{ ...d, date, typedCents }] : [];
   });
-  const cardDebts = owing.filter((d) => !laterCardDebts.some((l) => l.cardId === d.cardId));
+  // a card paid as it goes has no bill day: its debt is taken off as far as the pool's own pace of payments to it reaches before the payday
+  const windowDays = next ? (next.day > from ? days + 1 : 0) : days;
+  const sincePace = addDays(from, -PACE_DAYS);
+  const paceRows = cardPaymentRows(ctx).filter((p) => counted?.ids.has(p.accountId) && p.date >= sincePace && p.date < from);
+  const paced = (d: { cardId: string; name: string; cents: number }) => {
+    const seen = paceRows.filter((p) => p.cardId === d.cardId);
+    if (!asItGoes.has(d.cardId) || seen.length < PACE_MIN_PAYMENTS) return d;
+    const cents = Math.min(d.cents, Math.round((seen.reduce((n, p) => n + p.cents, 0) * windowDays) / PACE_DAYS));
+    return { ...d, cents, restCents: d.cents - cents };
+  };
+  const cardDebts = owing.filter((d) => !laterCardDebts.some((l) => l.cardId === d.cardId)).map(paced);
   const cardDebtCents = cardDebts.reduce((sum, c) => sum + c.cents, 0);
   const unresolved = unresolvedCards(pool, payments, cardDebts);
   // named whether a bill of the window holds the debt or not: the household is told of the payment either way

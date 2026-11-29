@@ -9,6 +9,7 @@ import { type LowPoint, lowPoint, plansBeforePayday } from "../src/low-point.ts"
 import { billCalendar } from "../src/reports/bill-calendar.ts";
 import { LOW_POINT_DAYS } from "../src/thresholds.ts";
 import { type Account, type BalanceInput, type ExpectedBill, type IsoDate, type Loan, NO_INPUTS, type Transaction, type UserInputs } from "../src/types.ts";
+import { moneyEnds } from "../src/money-ends.ts";
 import { cardGaps } from "../src/unconnected-cards.ts";
 import { tx } from "./helpers.ts";
 import { LATE_CARD_TODAY, lateCardContext } from "./late-card-household.ts";
@@ -599,6 +600,45 @@ describe("lowPoint's spending between the steps", () => {
     expect(walked.cardDebtCents).toBeGreaterThan(0);
     expect(walked.steps.filter((s) => s.cardDebt).reduce((sum, s) => sum - s.cents, 0)).toBe(walked.cardDebtCents);
     expectRowsAddUp(walked);
+  });
+
+  describe("a card the account pays in several parts a month", () => {
+    /** The account pays the card `cents` every 4 days from 2.3. to `last`: no bill day. */
+    const inParts = (cents: number, last: IsoDate = TODAY): Transaction[] => {
+      const rows: Transaction[] = [];
+      for (let d = "2026-03-02"; d <= last; d = addDays(d, 4)) {
+        rows.push(
+          tx({ accountId: own.id, bookingDate: d, amountCents: -cents, merchant: "Esimerkkipankki", counterparty: "Esimerkkipankki", counterpartyIban: "FI14 1009 3000 1234 58", reference: "1234561", category: "transfer", categorySource: "transfer", isTransfer: true }),
+          tx({ accountId: card.id, bookingDate: d, amountCents: cents, merchant: "Maksu", category: "transfer", categorySource: "transfer", isTransfer: true }),
+        );
+      }
+      return rows;
+    };
+
+    it("takes off only the pace of its payments to the payday, spread over the days, and tells the rest", () => {
+      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(8000)].filter((t) => t.bookingDate <= TODAY);
+      const { walked, basis, runway } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
+      if (!walked.known || !runway.known) throw new Error("no figure");
+      const [debt] = basis.ahead.balance!.cardDebts;
+      expect(debt!.restCents).toBeGreaterThan(0);
+      expect(debt!.cents).toBeGreaterThan(0);
+      expect(debt!.cents + debt!.restCents!).toBe(OWED);
+      // the payday is 18 days off and the household paid 8 000 every fourth day of the last 90
+      const seen = rows.filter((t) => t.isTransfer && t.accountId === own.id && t.bookingDate >= addDays(TODAY, -90)).length;
+      expect(debt!.cents).toBe(Math.round((seen * 8000 * runway.days) / 90));
+      // the debt is no step of today, the walk ends the payday at Jää palkkapäivänä, and the parts still add up
+      expect(walked.steps.some((s) => s.cardDebt)).toBe(false);
+      expect(walked.line.find((c) => c.date === runway.payday.date)!.cents).toBe(runway.leftCents);
+      expect(runway.parts.balanceCents + runway.parts.bills.cents + runway.parts.cardBills.cents + runway.parts.spending.cents).toBe(runway.leftCents);
+      // the money does not end today, as the whole debt of 680 € on 400 € would have it, but when the rent is paid
+      expect(moneyEnds(walked, runway.payday.date)).toMatchObject({ date: "2026-11-01" });
+    });
+
+    it("takes the whole debt off today when under two payments are seen in the last 90 days", () => {
+      const rows = [...pays(), ...rents(), ...cardShopping(), ...inParts(8000, "2026-06-30")].filter((t) => t.bookingDate <= TODAY);
+      const { basis } = walk(rows, balBoth(40_000), undefined, NO_INPUTS, [own, card]);
+      expect(basis.ahead.balance!.cardDebts[0]!.restCents).toBeUndefined();
+    });
   });
 });
 
