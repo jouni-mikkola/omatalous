@@ -3,6 +3,12 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.14
+
+Look
+
+- Yhteenveto is a dashboard: the month's tiles, the coming payments, spending by category, the latest rows and the months.
+
 ## 1.8.13
 
 Money and reports
