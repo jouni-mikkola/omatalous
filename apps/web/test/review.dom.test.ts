@@ -19,7 +19,8 @@ describe("Tarkistettavat", () => {
   it("shows a question and no bar of its own, and an answer goes to the marks and brings the next", async () => {
     const server = await startServer();
     await openApp("#/review");
-    fireEvent.click(await screen.findByRole("button", { name: /^Laskut \(/ }, T));
+    await waitFor(() => expect(question() ?? document.querySelector(".review-group")).not.toBeNull(), T);
+    if (!question()) fireEvent.click(screen.getByRole("button", { name: /^Laskut \(/ }));
     await waitFor(() => expect(question()).not.toBeNull(), T);
     expect(screen.queryByRole("progressbar")).toBeNull();
     // the demo asks about subscriptions among others; pass the other kinds on until one is there
@@ -38,7 +39,8 @@ describe("Tarkistettavat", () => {
   it("keeps a skipped question waiting and says how many are left when the batch ends", async () => {
     await startServer();
     await openApp("#/review");
-    fireEvent.click(await waitFor(() => document.querySelector<HTMLButtonElement>(".review-group")!, T));
+    await waitFor(() => expect(question() ?? document.querySelector(".review-group")).not.toBeNull(), T);
+    if (!question()) fireEvent.click(document.querySelector(".review-group")!);
     await waitFor(() => expect(question()).not.toBeNull(), T);
     const first = question();
     fireEvent.click(screen.getByRole("button", { name: "Ohita" }));

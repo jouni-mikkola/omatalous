@@ -227,7 +227,7 @@ const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.k
 export type GroupId = "debts" | "merchants" | "payers" | "banks" | "bills" | "other" | "small";
 
 /** The order of the landing list. */
-export const GROUP_IDS: readonly GroupId[] = ["debts", "merchants", "payers", "banks", "bills", "other", "small"];
+const GROUP_IDS: readonly GroupId[] = ["debts", "merchants", "payers", "banks", "bills", "other", "small"];
 
 const GROUP_OF_KIND: Record<ReviewItem["kind"], Exclude<GroupId, "small">> = { loan_terms_list: "debts", loan_drift: "debts", mortgage: "debts", card_balance: "debts", payee_out: "merchants", payee_in: "merchants", row: "merchants", payer: "payers", split: "payers", unresolved: "payers", consent: "banks", fetch: "banks", balance: "banks", bill: "bills", subscription: "bills", money_back: "bills", extension: "other", temporary_password: "other" };
 
