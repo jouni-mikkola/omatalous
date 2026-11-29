@@ -1,5 +1,5 @@
 /** Yhteenveto's sum left to the payday. */
-import { fireEvent, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { Now } from "../src/components/home/Now.tsx";
@@ -53,21 +53,21 @@ describe("Yhteenveto's sum left to the payday", () => {
     it("is the sum left on the payday after the everyday spending, with a verdict that names the payday and no sum a day", () => {
       const el = withRunway(runway());
       expect(questionOf(el)).toBe("Riittää palkkapäivään 25.11.");
-      expect(flat(el.querySelector(".fig")?.textContent)).toBe("2 711 €");
+      expect(flat(el.querySelector(".fig")?.textContent)).toBe("2 711,46 €");
       expect(el.closest("section")!.querySelector(".home-fig-line")).toBeNull();
       expect(el.closest("section")!.classList.contains("home-short")).toBe(false);
     });
 
-    /** The card with the panel of its figure opened. */
+    /** The card with its parts. */
     const ledgerOf = (r: Runway) => {
       const d = data();
       const container = render(createElement(Now, { data: { ...d, nyt: nytOf(true), home: { ...d.home, runway: { leftOnPayday: r } } } as never })).container;
-      expect(container.querySelector(".home-rows"), "the parts stay in the panel until it is opened").toBeNull();
-      fireEvent.click(container.querySelector(".fig-open")!);
+      expect(container.querySelector("button.fig-open"), "the parts are open as rows, behind no cue").toBeNull();
       return {
         container,
         figure: flat(container.querySelector("[data-tile=left] .fig")?.textContent),
-        rows: [...container.querySelectorAll(".home-rows > div")].map((row) => [row.getAttribute("data-row"), flat(row.querySelector("dd")?.textContent)]),
+        order: [...container.querySelectorAll(".home-rows > div")].map((row) => row.getAttribute("data-row")),
+        rows: [...container.querySelectorAll(".home-rows > div:not([data-row=left])")].map((row) => [row.getAttribute("data-row"), flat(row.querySelector("dd")?.textContent)]),
       };
     };
     /** "−1 500,00 €" as cents, for the check that the rows reconcile with the figure. */
@@ -78,13 +78,14 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(link.getAttribute("href")).toBe("#/bills#laskut-taulukko");
     });
 
-    it("tells the parts to the cent as rows in the panel, a card row only when a card bill is there, and they add up to the figure", () => {
+    it("tells the parts to the cent as open rows, the sum left as the last, a card row only when a card bill is there, and they add up to the figure", () => {
       // 5 000 on the accounts less 1 500 of bills, 320,50 of card bills and 389,50 of expected spending is 2 790 left
       const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: 0, count: 0 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } };
-      const { figure, rows, container } = ledgerOf(runway({ leftCents: 279000, parts }));
+      const { figure, rows, order, container } = ledgerOf(runway({ leftCents: 279000, parts }));
       expect(rows).toEqual([["balance", "5 000,00 €"], ["bills", "−1 500,00 €"], ["cards", "−320,50 €"], ["spending", "−389,50 €"]]);
       expect(rows.reduce((sum, [, shown]) => sum + centsOf(shown!), 0)).toBe(279000);
-      expect(figure).toBe("2 790 €");
+      expect(figure).toBe("2 790,00 €");
+      expect(order).toEqual(["balance", "bills", "cards", "spending", "left"]);
       expect(container.querySelector("details")).toBeNull();
       // a card row has none without a card bill; the bills row tells how many
       expect(flat(container.querySelector("[data-row=bills] dt")?.textContent)).toBe("Muut laskut ennen palkkapäivää 3 laskua");
@@ -122,7 +123,7 @@ describe("Yhteenveto's sum left to the payday", () => {
       const el = withRunway(runway({ leftCents: -213761 }));
       expect(el.closest("section")!.classList.contains("home-short")).toBe(true);
       expect(flat(questionOf(el))).toMatch(/^Puuttuu 2 138 € ennen palkkapäivää \d{1,2}\.\d{1,2}\.$/);
-      expect(flat(el.querySelector(".fig")?.textContent)).toBe("−2 138 €");
+      expect(flat(el.querySelector(".fig")?.textContent)).toBe("−2 137,61 €");
       // under 50 cents missing the verdict tells the cents, not 0 €
       expect(flat(questionOf(withRunway(runway({ leftCents: -30 }))))).toMatch(/^Puuttuu 0,30 € ennen palkkapäivää \d/);
       expect(el.closest("section")!.querySelector(".home-fig-line")).toBeNull();

@@ -16,8 +16,8 @@
 .topbar .brand-mark { color: var(--on-ink); }
 .topbar .spacer { flex: 1; }
 
-/* when the oldest bank account was last fetched: one quiet line under the header of every page */
-.sync-stamp { margin: calc(-1 * var(--sp-8)) 0 var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--muted); font-variant-numeric: tabular-nums lining-nums; }
+/* when the oldest bank account was last fetched: a quiet line inside the card of Yhteenveto */
+.sync-stamp { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--muted); font-variant-numeric: tabular-nums lining-nums; }
 
 /* the rail from 641 px: one composited layer that stays; the page you are on is a 3 px bar at its foot */
 @media (min-width: 1100px) {

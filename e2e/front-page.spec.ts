@@ -41,17 +41,14 @@ for (const width of [390, 1440] as const) {
     expect(nyt?.left.known, "the demo household has a payday and a balance").toBe(true);
     const { leftOnPayday } = home.runway;
     expect(leftOnPayday.known, "and three complete months to expect its everyday spending from").toBe(true);
-    // every figure in whole euros, as the server gives it
-    const whole = (c: number) => Math.round(c / 100) * 100;
-    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, in whole euros").toBe(whole(leftOnPayday.leftCents));
+    expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, to the cent").toBe(leftOnPayday.leftCents);
     const [, paydayMonth, paydayDay] = leftOnPayday.payday.date.split("-").map(Number);
     // the verdict is the heading of the figure's section: it names the payday while the money is enough, the missing sum when it is not
     const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Puuttuu .+ ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\.$`) : `Riittää palkkapäivään ${paydayDay}.${paydayMonth}.`;
     await expect(page.getByRole("heading", { name: verdict, level: 2 })).toHaveCount(1);
     await expect(page.getByRole("region", { name: verdict })).toHaveCount(1);
     if (leftOnPayday.days === 0) expect(plain(await page.locator("[data-tile=left] .home-row-note").innerText())).toBe("Palkkapäivä tänään");
-    // the panel behind the figure holds the parts of the answer, in cents, and the four that take off add up to the figure to the cent
-    await page.locator(".home-now .fig-open").click();
+    // the rows of the card hold the parts of the answer, in cents, and the four that take off add up to the figure to the cent
     const { parts } = leftOnPayday;
     const rowCents = async (row: string) => cents(await page.locator(`.home-rows [data-row=${row}] dd`).innerText());
     expect(await rowCents("balance"), "the accounts today").toBe(parts.balanceCents);
@@ -74,14 +71,13 @@ for (const width of [390, 1440] as const) {
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
     // no chart and no category bars: the twelve months are on Raportit > Menot
     await expect(page.locator("main .month-bars, main .where-row")).toHaveCount(0);
-    // Nyt first, the balance of the days after it, and none of the blocks that belong to other pages
+    // the answer card is the one block, and none of the blocks that belong to other pages
     const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings[0]).toMatch(verdict);
-    expect(headings.slice(1).every((h) => h === "Saldo päivä päivältä")).toBe(true);
+    expect(headings.length).toBe(1);
     await expect(page.locator(".home-summary, .home-coming, .holdings, .home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
-    // Saldo päivä päivältä: the line runs from today to the payday and each payment of the walk is a dot on it
-    if (home.lowPoint?.known && home.lowPoint.line.length > 1) await expect(page.locator(".home-days .balance-steps .bs-bill")).toHaveCount(home.lowPoint.steps.filter((s: { cents: number }) => s.cents < 0).length);
+    await expect(page.locator(".home-days, .balance-steps")).toHaveCount(0);
     expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(MAX_HEIGHT[width]);
     expect(await overflow(page)).toBe(0);
     // the one look and the one view: no Väljä/Tiivis and no Kaavio/Taulukko to choose
