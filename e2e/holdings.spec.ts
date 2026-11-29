@@ -112,7 +112,8 @@ test("the sums of a group stand on one right edge, an account's row is 54 px, tw
   });
   expect(weights).toEqual(["400", "600"]);
 
-  await expect(holdings.locator(".holding-date")).toHaveCount(0);
+  // the day of the balances stands once beside the heading when every row has the same day
+  await expect(holdings.locator(".holding-date")).toHaveCount(1);
   // the demo's card has a name, its last digits and what is used: no limit row, no meter, and no line without words
   const card = groupOf(page, "Luottokortit").locator(".holding-unit");
   await expect(card.locator(".st-row")).toHaveCount(1);

@@ -49,11 +49,11 @@ describe("Laskut: the table and the mark on one subscription", () => {
     const byCover = marksBySubject(marks);
     return { markOf: (s: Recurring) => countingMark(byCover, s, TODAY), busy: false, set: () => {}, clear: () => {} };
   };
-  const cardOf = (rows: Recurring[], marks: UserMark[], cal: Calendar = calendar([month("2026-10", [])]), picked: string | null = null, closing = true) => {
+  const cardOf = (rows: Recurring[], marks: UserMark[], cal: Calendar = calendar([month("2026-10", [])]), picked: string | null = null) => {
     const byCover = marksBySubject(marks);
     const cancelled = cancelledSubjects({ ...NO_INPUTS, marks });
     const items = billItems({ series: rows, typed: [], cancelled, marks: byCover, today: TODAY });
-    return flat(renderToStaticMarkup(createElement(BillsTable, { calendar: cal, items, controls: controlsOf(marks), label, scope: "own", month: picked, initiallyOpen: closing ? cal.months.map((m) => `${m.month}:after`) : [], onRemoved: () => {} })));
+    return flat(renderToStaticMarkup(createElement(BillsTable, { calendar: cal, items, controls: controlsOf(marks), label, scope: "own", month: picked, onRemoved: () => {} })));
   };
   const action = (s: Recurring, marks: UserMark[], name = s.merchant) => flat(renderToStaticMarkup(createElement(MarkAction, { s, name, controls: controlsOf(marks) })));
 
@@ -206,14 +206,12 @@ describe("Laskut: the table and the mark on one subscription", () => {
     expect(names(cardOf([], [], calendar([month("2026-10", [bill()], { ...sums, essentialCents: 1000 })])))).toEqual(["Maksettu", "Maksamatta", "Säästöön", "Tulot", "Laskujen jälkeen"]);
   });
 
-  it("keeps the pays and what is left after the bills under a toggle, closed until pressed", () => {
+  it("shows the pays and what is left after the bills with no press", () => {
     const cal = calendar([month("2026-10", [bill()], { knownCents: 1000, billsCents: 1000, incomeCents: 10000, afterCents: 9000 })]);
-    const out = cardOf([], [], cal, null, false);
-    expect(out).toContain("Tulot ja mitä laskujen jälkeen jää");
-    expect(out).toMatch(/aria-expanded="false"/);
-    expect(out).toMatch(/bill-total-name[^>]*>Maksamatta/);
-    expect(out).not.toMatch(/bill-total-name[^>]*>Tulot/);
-    expect(out).not.toMatch(/bill-total-name[^>]*>Laskujen jälkeen/);
+    const out = cardOf([], [], cal);
+    expect(out).not.toContain("Tulot ja mitä laskujen jälkeen jää");
+    expect(out).toMatch(/bill-total-name[^>]*>Tulot/);
+    expect(out).toMatch(/bill-total-name[^>]*>Laskujen jälkeen/);
   });
 
   it("keeps the table caption out of sight, so the card's heading is the only one drawn", () => {
