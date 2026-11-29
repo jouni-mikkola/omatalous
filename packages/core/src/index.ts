@@ -39,6 +39,7 @@ export * from "./reconcile.ts";
 export * from "./local-origin.ts";
 export * from "./consent-round.ts";
 export * from "./bank-freshness.ts";
+export * from "./connection-health.ts";
 export * from "./categorize.ts";
 export * from "./categorize-direction.ts";
 export * from "./categorize-own-rule.ts";

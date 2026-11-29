@@ -31,9 +31,9 @@ import { t, tn } from "./text.ts";
 import { pageTitle } from "./page-title.ts";
 import { openWord, reviewTitle, useReviewCount } from "./review-count.ts";
 import { paramsOf } from "./search.ts";
-import { CONNECT_BANK_HASH, SETTINGS_ANCHOR, settingsCardHash } from "./routes.ts";
+import { CONNECT_BANK_HASH, SETTINGS_ANCHOR, settingsCardHash, settingsHash } from "./routes.ts";
 import { LANGUAGE_NAME } from "./components/ui/DeviceLanguage.tsx";
-import { LANGUAGES, type Language } from "@banking/core";
+import { connectionHealth, LANGUAGES, type Language } from "@banking/core";
 import { type ShellState, ShellContext, useSession } from "./shell-context.ts";
 import type { Meta, Scope } from "./types.ts";
 import { Button } from "./components/ui/Button.tsx";
@@ -230,6 +230,8 @@ export function Shell() {
   const consents = consentNotices(m.connections, m.accounts);
   // one notice for old data (it leaves out an account a consent notice speaks for)
   const oldNotice = freshnessNotice(m.freshness, openSync, now);
+  // the fetch failed twice in a row; an old-data notice already says the fetch failed or the figures are old
+  const failingSync = !oldNotice && connectionHealth(m.lastRuns).length > 0;
   // first-run setup for the admin: address, schedule and the shared bank app
   if (wizardDue({ role: user.role, meta: m, closed: wizardClosed })) {
     return (
@@ -414,6 +416,16 @@ export function Shell() {
             )}
           </Notice>
         )}
+        {failingSync && (
+          <Notice tone="warning">
+            {t("sync.failing")} <a href={settingsHash("banks")}>{t("sync.see_details")}</a>
+          </Notice>
+        )}
+        {m.attention.map((a) => (
+          <Notice key={a.id} tone="warning">
+            {a.text} <a href={a.href}>{t("sync.see_details")}</a>
+          </Notice>
+        ))}
         {menuError && <Notice tone="warning">{menuError}</Notice>}
         <StaleAnswer />
         {loadedBuild && m.version.build !== loadedBuild && (

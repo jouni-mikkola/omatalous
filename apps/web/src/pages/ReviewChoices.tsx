@@ -92,6 +92,15 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }
           </Button>
         </div>
       );
+    case "sync_failing":
+      // the connections and the fetch history are in Asetukset; the item goes when a fetch does not fail
+      return (
+        <div className="review-choices">
+          <Button className="review-choice" href={settingsHash("banks")}>
+            {t("sync.see_details")}
+          </Button>
+        </div>
+      );
     case "card_balance":
       // the balance comes with a fetch from the bank or is set on an imported account, both in the account's details
       return (
