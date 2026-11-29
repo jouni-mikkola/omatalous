@@ -12,22 +12,28 @@
  * the page adds up nothing. A subscription marked as cancelled is out of every total. A mark is on one series
  * (`seriesMarkSubject`); an old one on a merchant still covers every series of it. Instalment plans and loans are asked
  * in Tarkistettavat, never here.
+ *
+ * Under the bar a sentence says what the next month and the dearest one cost, and three figures give the year's bills, what
+ * the next month leaves after them and what to set aside a month for the bills that come less often (all of `billCalendar`).
+ * Under the picture the picked month is drawn by day (BillDays), the days of a pay marked.
  */
 import { type BillsBeforePayday, cancelledSubjects, countingMark, type MarkKind, marksBySubject, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
 import { useState } from "react";
 import { api, query } from "../api.ts";
 import { MonthColumns } from "../charts/forms/MonthColumns.tsx";
+import { BillDays } from "../components/bills/BillDays.tsx";
 import { BillForm } from "../components/bills/BillForm.tsx";
 import { BillsBar } from "../components/bills/BillsBar.tsx";
 import { BillsTable, type MarkControls } from "../components/bills/BillsTable.tsx";
-import { monthsWithBills, startOpenMonth } from "../components/bills/calendar-rows.ts";
+import { monthsWithBills, nothingToCome, startOpenMonth } from "../components/bills/calendar-rows.ts";
 import { ContractsYear } from "../components/bills/ContractsYear.tsx";
 import { billItems } from "../components/bills/items.ts";
 import { ErrorCard } from "../components/ErrorCard.tsx";
+import { Figure } from "../components/Figure.tsx";
 import { ChartWithTable } from "../components/table/selection.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
-import { answerMoney, monthLong } from "../format.ts";
+import { answerMoney, monthLong, monthStarting } from "../format.ts";
 import { useApi } from "../hooks.ts";
 import { t, tn } from "../text.ts";
 import type { Meta, Recurring as Series, ReportsData, Scope } from "../types.ts";
@@ -98,6 +104,11 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   const items = billItems({ series, typed: upcoming.manual, cancelled, marks, today: meta.today });
   const listed = items.length > 0 || calendar.months.some((m) => m.rows.length > 0);
   const { drawn, empty } = monthsWithBills(calendar);
+  // the month the sentence already named says its sum once
+  const dearest = calendar.dearest && calendar.dearest.month !== calendar.next?.month ? calendar.dearest : null;
+  // what the month after today's leaves, told while it is known and something is still to come
+  const following = calendar.months[1];
+  const afterKnown = following !== undefined && !nothingToCome(following) && following.afterCents !== null;
   const barShown = (ahead.data?.ahead.beforePayday.bills.length ?? 0) > 0;
   // "Lisää lasku" is in the card of the bills before payday; with no such card it is in the head of the card under it
   const add = (
@@ -137,6 +148,40 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
           {calendar.unknownCount > 0 && <p className="bills-lead bills-unknown">{tn(calendar.unknownCount, "bills.unknown_one", "bills.unknown_many")}</p>}
         </div>
       )}
+      {listed && (calendar.next || dearest || calendar.billsCents > 0) && (
+        <div className="card span-12">
+          {(calendar.next || dearest) && (
+            <p className="bills-lead">
+              {calendar.next &&
+                (calendar.next.debtCents > 0
+                  ? t("bills.due_debt", { month: monthStarting(calendar.next.month), bills: answerMoney(calendar.next.billsCents), debt: answerMoney(calendar.next.debtCents) })
+                  : t("bills.due", { month: monthStarting(calendar.next.month), bills: answerMoney(calendar.next.billsCents) }))}
+              {dearest && ` ${t("bills.dearest", { month: monthLong(dearest.month), bills: answerMoney(dearest.billsCents) })}`}
+            </p>
+          )}
+          <div className="key-figures bills-figures">
+            <div className="kf">
+              <span className="kf-label">{t("bills.fig_year")}</span>
+              <Figure text={answerMoney(calendar.billsCents)} size="l" />
+              <span className="kf-sub">{t("bills.fig_year_per", { perMonth: answerMoney(calendar.perMonthCents) })}</span>
+            </div>
+            {following && afterKnown && (
+              <div className="kf">
+                <span className="kf-label">{t("bills.fig_after", { month: monthStarting(following.month) })}</span>
+                <Figure text={answerMoney(following.afterCents!)} size="l" />
+                {following.incomeCents > 0 && <span className="kf-sub">{t("bills.sum_income", { sum: answerMoney(following.incomeCents) })}</span>}
+              </div>
+            )}
+            {calendar.yearlyCents > 0 && (
+              <div className="kf">
+                <span className="kf-label">{t("bills.fig_reserve")}</span>
+                <Figure text={answerMoney(calendar.reserveMonthlyCents)} size="l" />
+                <span className="kf-sub">{t("bills.fig_reserve_year", { sum: answerMoney(calendar.yearlyCents) })}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {markError && <Notice tone="error">{markError}</Notice>}
       {listed ? (
         <ChartWithTable
@@ -171,6 +216,12 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                   />
                   {empty.length > 0 && <p className="small muted">{empty.length === 1 ? t("bills.months_empty_one", { month: monthLong(empty[0]!) }) : t("bills.months_empty_many", { from: empty[0]!.slice(0, 4) === empty[empty.length - 1]!.slice(0, 4) ? monthLong(empty[0]!).replace(/\s\d{4}$/, "") : monthLong(empty[0]!), to: monthLong(empty[empty.length - 1]!) })}</p>}
                 </section>
+                {shown.billsCents > 0 && (
+                  <section className="card span-12" aria-labelledby="bills-days-h">
+                    <h2 id="bills-days-h">{t("bills.days_label", { month: monthLong(shown.month) })}</h2>
+                    <BillDays month={shown} />
+                  </section>
+                )}
                 <div className="span-12">
                   {/* the pick replaces the whole table, so its month is said once, when it changes */}
                   <p className="sr-only" role="status">
