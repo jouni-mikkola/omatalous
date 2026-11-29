@@ -20,6 +20,7 @@ import { accountsView, connectionView, deleteAccount, shareAccount, unshareAccou
 import type { AppEnv, Services } from "../services/context.ts";
 import { sayAnswer, settledTrace, takeBackAnswer } from "../services/money-trace.ts";
 import { runningSettlement } from "../services/settlement.ts";
+import { previewRule } from "../services/rule-preview.ts";
 import { addRule, deleteRule, parseCategoryUndo, setTransactionCategory, undoTransactionCategory } from "../services/rules.ts";
 import { transactionsView } from "../services/transactions-view.ts";
 import { withoutWrongBills } from "../services/wrong-bills.ts";
@@ -223,8 +224,8 @@ export function financeRoutes(s: Services) {
   // ── rules ────────────────────────────────────────────
   app.get("/rules", async (c) => c.json({ rules: await repoOf(c.get("user").id).listRules() }));
 
-  app.post("/rules", async (c) => {
-    const input = strictObject(await body(c), ["field", "pattern", "category"] as const);
+  /** The rule a browser sent, checked; the same for the form's preview and its save. */
+  const checkedRule = (input: Record<string, unknown>): { field: RuleField; pattern: string; category: string } => {
     const pattern = typeof input.pattern === "string" ? input.pattern.trim() : "";
     const field = input.field as RuleField;
     if (!RULE_FIELDS.includes(field) || !pattern || pattern.length > 200 || typeof input.category !== "string" || !isKnownCategory(input.category)) {
@@ -235,7 +236,15 @@ export function financeRoutes(s: Services) {
     // however either sentence is worded.
     const problem = patternProblem(pattern);
     if (problem) throw UserError.of(problem === patternProblem("*") ? "rule.need_word" : "rule.no_slashes");
-    return c.json({ changed: await addRule(s, c.get("user").id, { field, pattern, category: input.category }) });
+    return { field, pattern, category: input.category };
+  };
+
+  // what a rule not yet saved would take; reads only, and not in the token routes (service-tokens.ts)
+  app.get("/rules/preview", async (c) => c.json(await previewRule(s, c.get("user").id, checkedRule({ field: c.req.query("field"), pattern: c.req.query("pattern"), category: c.req.query("category") }))));
+
+  app.post("/rules", async (c) => {
+    const input = strictObject(await body(c), ["field", "pattern", "category"] as const);
+    return c.json({ changed: await addRule(s, c.get("user").id, checkedRule(input)) });
   });
 
   app.delete("/rules/:id", async (c) => c.json({ changed: await deleteRule(s, c.get("user").id, Number(c.req.param("id"))) }));

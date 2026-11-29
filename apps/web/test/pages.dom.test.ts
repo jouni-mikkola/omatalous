@@ -56,7 +56,11 @@ describe("Tapahtumat", () => {
     const form = document.querySelector(".rule-form")!;
     expect([...form.querySelectorAll("label.field")].map((l) => l.firstChild?.textContent)).toEqual(["Kenttä", "Hakusana", "Kategoria"]);
     expect(form.textContent).not.toContain("kategoriaan");
+    // the preview shows what the typed word would take before the rule is saved
+    fireEvent.change(screen.getByRole("textbox", { name: "Hakusana" }), { target: { value: "Wolt" } });
+    await screen.findByText(/^Osuu \d+ tapahtumaan, esim\. /, {}, T);
     fireEvent.change(screen.getByRole("textbox", { name: "Hakusana" }), { target: { value: "Testikauppa" } });
+    await screen.findByText("Ei osumia", {}, T);
     fireEvent.click(screen.getByRole("button", { name: "Lisää" }));
     await screen.findByRole("button", { name: "Poista sääntö: Testikauppa" }, T);
     expect(server.seen.some((s) => s.method === "POST" && s.path === "/api/rules")).toBe(true);
