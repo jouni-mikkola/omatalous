@@ -3,6 +3,12 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.15
+
+Look
+
+- Yhteenveto sections are cards: the month tiles, upcoming payments, categories, latest rows and months.
+
 ## 1.8.14
 
 Look
