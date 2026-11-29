@@ -47,7 +47,7 @@ describe("Yhteenveto's sum left to the payday", () => {
 
   describe("with the everyday spending expected", () => {
     type Runway = Extract<NonNullable<DashboardData["home"]["runway"]>["leftOnPayday"], { known: true }>;
-    const runway = (over: Partial<Runway> = {}): Runway => ({ known: true, from: "2026-11-11", payday: { date: "2026-11-25", name: "Työnantaja" }, days: 14, balanceCents: 500000, freeCents: 310046, everydayCents: 38900, billedCents: 0, laterCents: 0, leftCents: 271146, lowCents: 250000, highCents: 290000, months: 6, parts: { balanceCents: 500000, bills: { cents: -189954, count: 1 }, saving: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 0 }, spending: { cents: -38900, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } }, ...over });
+    const runway = (over: Partial<Runway> = {}): Runway => ({ known: true, from: "2026-11-11", payday: { date: "2026-11-25", name: "Työnantaja" }, days: 14, balanceCents: 500000, freeCents: 310046, everydayCents: 38900, billedCents: 0, laterCents: 0, leftCents: 271146, lowCents: 250000, highCents: 290000, months: 6, parts: { balanceCents: 500000, bills: { cents: -189954, count: 1 }, saving: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 0 }, spending: { cents: -38900, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 }, pacedCards: { cents: 0, count: 0 } }, ...over });
     const withRunway = (r: Runway, nyt: NytData = nytOf(true)) => left({ ...data(), nyt, home: { ...data().home, runway: { leftOnPayday: r } } as never });
 
     it("is the sum left on the payday after the everyday spending, with a verdict that names the payday and no sum a day", () => {
@@ -80,7 +80,7 @@ describe("Yhteenveto's sum left to the payday", () => {
 
     it("tells the parts to the cent as open rows, the sum left as the last, a card row only when a card bill is there, and they add up to the figure", () => {
       // 5 000 on the accounts less 1 500 of bills, 320,50 of card bills and 389,50 of expected spending is 2 790 left
-      const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: 0, count: 0 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } };
+      const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: 0, count: 0 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 }, pacedCards: { cents: 0, count: 0 } };
       const { figure, rows, order, container } = ledgerOf(runway({ leftCents: 279000, parts }));
       expect(rows).toEqual([["balance", "5 000,00 €"], ["bills", "−1 500,00 €"], ["cards", "−320,50 €"], ["spending", "−389,50 €"]]);
       expect(rows.reduce((sum, [, shown]) => sum + centsOf(shown!), 0)).toBe(279000);
@@ -99,7 +99,7 @@ describe("Yhteenveto's sum left to the payday", () => {
     });
 
     it("tells a regular saving before the payday as its own row that still adds up to the figure", () => {
-      const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: -20000, count: 1 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 } };
+      const parts = { balanceCents: 500000, bills: { cents: -150000, count: 3 }, saving: { cents: -20000, count: 1 }, cardBills: { cents: -32050, count: 2 }, spending: { cents: -38950, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 }, pacedCards: { cents: 0, count: 0 } };
       const { rows, container } = ledgerOf(runway({ leftCents: 259000, parts }));
       expect(rows.map((r) => r[0])).toEqual(["balance", "bills", "saving", "cards", "spending"]);
       expect(flat(container.querySelector("[data-row=saving] dt")?.textContent)).toBe("Säästöön ennen palkkapäivää");
@@ -116,6 +116,13 @@ describe("Yhteenveto's sum left to the payday", () => {
       const { container, rows } = ledgerOf(runway({ parts }));
       expect(flat(container.querySelector(".home-later-cards")?.textContent)).toBe("Korttivelka 2 398 €, jonka maksat palkasta 25.11.");
       expect(rows.map((r) => r[0])).toEqual(["balance", "bills", "spending"]);
+      expect(ledgerOf(runway()).container.querySelector(".home-later-cards")).toBeNull();
+    });
+
+    it("tells the rest of a card paid in parts as one quiet line, and nothing when there is no rest", () => {
+      const parts = { ...runway().parts, pacedCards: { cents: 48000, count: 1 } };
+      const { container } = ledgerOf(runway({ parts }));
+      expect(flat(container.querySelector(".home-later-cards")?.textContent)).toBe("Korttivelan loput 480 €, maksu omaan tahtiin");
       expect(ledgerOf(runway()).container.querySelector(".home-later-cards")).toBeNull();
     });
 
