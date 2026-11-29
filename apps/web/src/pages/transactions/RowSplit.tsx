@@ -42,8 +42,8 @@ export function RowSplit({ t, categories, onSaved, onClose }: { t: TransactionIt
   const [firstTyped, setFirstTyped] = useState(Boolean(t.split));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const othersCents = parts.slice(1).reduce((sum, p) => sum + (parseEuros(p.amount) ?? 0), 0);
-  const shown = firstTyped ? parts : parts.map((p, i) => (i === 0 ? { ...p, amount: -t.amountCents - othersCents > 0 ? eurosText(-t.amountCents - othersCents) : "" } : p));
+  const rest = -t.amountCents - parts.slice(1).reduce<number>((sum, p) => sum + (parseEuros(p.amount) ?? 0), 0);
+  const shown = firstTyped ? parts : parts.map((p, i) => (i === 0 ? { ...p, amount: rest > 0 ? eurosText(rest) : "" } : p));
   const cents = shown.map((p) => parseEuros(p.amount));
   const left = -t.amountCents - cents.reduce<number>((sum, c) => sum + (c ?? 0), 0);
   const ready = left === 0 && parts.length >= 2 && parts.every((p, i) => p.category && (cents[i] ?? 0) > 0);
