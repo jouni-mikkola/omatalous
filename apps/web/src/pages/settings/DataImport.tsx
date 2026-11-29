@@ -35,6 +35,7 @@ const STORE_LABELS: Record<string, string> = labelTable({
   parts: () => t("set.imp.parts_of_transactions"),
   loans: () => t("set.imp.loans"),
   loanPaymentParts: () => t("set.imp.loan_payment_parts"),
+  transactionParts: () => t("set.imp.transaction_parts"),
   expectedBills: () => t("set.imp.expected_bills"),
   spendingGoals: () => t("set.imp.monthly_spending_goal"),
   categoryGoals: () => t("set.imp.category_spending_goals"),

@@ -1,6 +1,6 @@
 # 0032 A bank row can be split between categories, and each part lands in one flow
 
-Status: proposed. Nothing is built before it is accepted.
+Status: accepted.
 
 ## Context
 

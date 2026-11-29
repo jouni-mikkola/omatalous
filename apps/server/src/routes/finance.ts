@@ -24,6 +24,7 @@ import { sayAnswer, settledTrace, takeBackAnswer } from "../services/money-trace
 import { runningSettlement } from "../services/settlement.ts";
 import { previewRule } from "../services/rule-preview.ts";
 import { addRule, deleteRule, parseCategoryUndo, setTransactionCategory, undoTransactionCategory } from "../services/rules.ts";
+import { clearSplit, parseParts, splitTransaction } from "../services/transaction-parts.ts";
 import { transactionsView } from "../services/transactions-view.ts";
 import { withoutWrongBills } from "../services/wrong-bills.ts";
 import { body, optionalString, parseRange, requestInfo, parseReportIds, queryInt } from "./shared.ts";
@@ -235,6 +236,17 @@ export function financeRoutes(s: Services) {
     const input = strictObject(await body(c), ["category", "rule"] as const);
     const undo = parseCategoryUndo(input);
     return c.json(await undoTransactionCategory(s, c.get("user").id, c.req.param("id"), undo));
+  });
+
+  // the split of one row between spending categories (ADR 0032): the parts replace the earlier ones, DELETE reads the row whole again
+  app.put("/transactions/:id/parts", async (c) => {
+    const parts = parseParts(await body(c));
+    return c.json(await splitTransaction(s, c.get("user").id, c.req.param("id"), parts));
+  });
+
+  app.delete("/transactions/:id/parts", async (c) => {
+    await clearSplit(s, c.get("user").id, c.req.param("id"));
+    return c.json({ ok: true });
   });
 
   // ── rules ────────────────────────────────────────────

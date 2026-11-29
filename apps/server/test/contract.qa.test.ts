@@ -216,6 +216,8 @@ describe("data versions", () => {
     "POST /api/demo",
     "PATCH /api/transactions/:id",
     "POST /api/transactions/:id/undo-category",
+    "PUT /api/transactions/:id/parts",
+    "DELETE /api/transactions/:id/parts",
     "POST /api/rules",
     "DELETE /api/rules/:id",
     "PUT /api/merchants/category",
@@ -297,6 +299,10 @@ describe("data versions", () => {
     const accountId: string = (await admin.call("GET", "/api/meta")).body.accounts[0].id;
     await step("PATCH /api/transactions/:id", () => admin.call("PATCH", `/api/transactions/${tx.id}`, { category: "groceries" }), true);
     await step("POST /api/transactions/:id/undo-category", () => admin.call("POST", `/api/transactions/${tx.id}/undo-category`, { category: tx.category }), true);
+    const spend = (await admin.call("GET", "/api/transactions?limit=200")).body.items.find((t: any) => t.amountCents <= -200 && !t.isTransfer && ["groceries", "shopping", "restaurants", "other"].includes(t.category));
+    const halves = [Math.ceil(spend.amountCents / 2), spend.amountCents - Math.ceil(spend.amountCents / 2)];
+    await step("PUT /api/transactions/:id/parts", () => admin.call("PUT", `/api/transactions/${spend.id}/parts`, { parts: [{ amountCents: halves[0], category: "groceries" }, { amountCents: halves[1], category: "home" }] }), true);
+    await step("DELETE /api/transactions/:id/parts", () => admin.call("DELETE", `/api/transactions/${spend.id}/parts`), true);
     await step("POST /api/rules", () => admin.call("POST", "/api/rules", { field: "merchant", pattern: "Testikauppa", category: "groceries" }), true);
     const ruleId = (await admin.call("GET", "/api/rules")).body.rules[0].id;
     await step("DELETE /api/rules/:id", () => admin.call("DELETE", `/api/rules/${ruleId}`), true);

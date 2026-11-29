@@ -169,6 +169,15 @@ const IMPORT_STORES: readonly ImportStore[] = [
     loan: "loan_id",
   },
   {
+    key: "transactionParts",
+    table: "transaction_parts",
+    cols: { user_id: id, transaction_id: id, seq: whole(0, 19), amount_cents: whole(-1e13, -1), category: text(60) },
+    max: 100_000,
+    pk: ["user_id", "transaction_id", "seq"],
+    user: "user_id",
+    tx: "transaction_id",
+  },
+  {
     key: "expectedBills",
     table: "expected_bills",
     cols: { id, user_id: id, name: text(200), amount_cents: whole(1, 1e12), due_date: day, cadence: oneOf(["once", "quarterly", "semiannual", "yearly"]), category: maybe(text(60)), created_at: at, reference: maybe(text(200, 0)), payee_iban: maybe(text(40, 0)) },
