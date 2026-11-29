@@ -208,7 +208,7 @@ export const FIGURES = {
   usualSpend: {
     name: "Tavalliset menot",
     definition: "The row of Varat ja velat: the expected spending (Odotettu) of the running month, all its days, so the buffer and the row read one figure. One-offs are left out.",
-    source: { file: "home.ts", fn: "homeDirection", field: "usualCents" },
+    source: { file: "reports/buffer.ts", fn: "bufferReport", field: "expectedSpendCents" },
     unit: "cents",
     scope: "own",
     additive: false,

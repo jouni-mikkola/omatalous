@@ -7,15 +7,13 @@
  * range of the base months, the few categories that make the difference, the findings worth acting on, and the
  * buffer. Every figure is one of the registry (`figures.ts`); the page adds up and compares no money.
  */
-import { daysBetween, monthOf } from "./dates.ts";
-import { type LowPoint, lowPoint, plansBeforePayday } from "./low-point.ts";
+import { daysBetween } from "./dates.ts";
+import { plansBeforePayday } from "./low-point.ts";
 import { billCalendar } from "./reports/bill-calendar.ts";
-import { type BufferGap, bufferReport } from "./reports/buffer.ts";
 import type { BalanceInput, IsoDate, UserInputs } from "./types.ts";
 import type { AheadBasis } from "./analysis/ahead.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
 import type { MonthPace } from "./analysis/forecast.ts";
-import { expectedFor } from "./analysis/expected.ts";
 import { paydayOf, type Runway, runwayOf } from "./analysis/runway.ts";
 
 /**
@@ -62,21 +60,6 @@ interface HomePace {
   months: number;
 }
 
-interface HomeDirection {
-  /**
-   * What the running month usually costs, all its days: the expected spending (`expectedSpending`, ADR 0021) that
-   * Yhteenveto sets the month against and the buffer divides by, so the page has one usual spending. One-offs are left out
-   * of it. null under three complete months.
-   */
-  usualCents: number | null;
-  /** How many complete months `usualCents` is read from. */
-  months: number;
-  /** Cash on checking and savings accounts in months of expected spending; negative when the card debt and the bills due exceed the cash. null without a balance or an expected level. */
-  bufferMonths: number | null;
-  /** Why `bufferMonths` is null: no balance of a savings or checking account, too short a history for an expected month, or an expected month with no spending. null with a figure. */
-  bufferGap: BufferGap | null;
-}
-
 /** One of the next full months, as the bill calendar has it: the pays, the bills still to pay (`estimateCents` of them estimated) and what is left. */
 interface HomeComing {
   /** `YYYY-MM`. */
@@ -94,11 +77,8 @@ const COMING_MONTHS = 3;
 export interface Home {
   /** null when the range does not include today. */
   runway: HomeRunway | null;
-  /** The lowest balance from today to the payday of `runway`, with the day and a range; the reason when it cannot be said. null when the range does not include today. */
-  lowPoint: LowPoint | null;
   /** null when the month has no expected figure. */
   pace: HomePace | null;
-  direction: HomeDirection;
   /** The next three full months after the running one, from the bill calendar. null when the range does not include today. */
   coming: HomeComing[] | null;
 }
@@ -157,17 +137,6 @@ function homePace(pace: MonthPace): HomePace | null {
   };
 }
 
-/** The month's usual spending and the buffer the accounts hold against it. */
-function homeDirection(ctx: AnalysisContext, balances: readonly BalanceInput[], inputs: UserInputs): HomeDirection {
-  const buffer = bufferReport(ctx, balances, inputs);
-  return {
-    usualCents: buffer.expectedSpendCents,
-    months: expectedFor(ctx, monthOf(ctx.today))?.months.length ?? 0,
-    bufferMonths: buffer.bufferMonths,
-    bufferGap: buffer.bufferMonths === null ? buffer.bufferGap : null,
-  };
-}
-
 /** What `buildHome` reads from the dashboard's own parts, so nothing is worked out twice. */
 interface HomeInput {
   /** The window of the payments and the balance; null when the range does not include today. */
@@ -177,21 +146,13 @@ interface HomeInput {
   inputs: UserInputs;
 }
 
-/** The days from today to the payday of the answer, both included: the walk of the first page ends where Jää palkkapäivänä does. Without a payday the figure has no answer and the default stands. */
-function lowPointDays(ahead: Pick<AheadBasis["ahead"], "reason" | "payday" | "from">): number | undefined {
-  const payday = paydayOf(ahead);
-  return payday ? daysBetween(ahead.from, payday.date) + 1 : undefined;
-}
-
 /** The first page's answer, month and buffer. */
 export function buildHome(ctx: AnalysisContext, { basis, pace, balances, inputs }: HomeInput): Home {
   const homePaced = homePace(pace);
   const calendar = basis ? billCalendar(ctx, inputs, balances) : null;
   return {
     runway: basis && calendar ? homeRunway(ctx, basis, plansBeforePayday(calendar, basis.ahead)) : null,
-    lowPoint: basis && calendar ? lowPoint(ctx, basis, balances, inputs, lowPointDays(basis.ahead), calendar) : null,
     pace: homePaced,
-    direction: homeDirection(ctx, balances, inputs),
     coming: calendar
       ? calendar.months.slice(1, 1 + COMING_MONTHS).map(({ month, incomeCents, billsCents, afterCents, estimateCents }) => ({ month, incomeCents, billsCents, afterCents, estimateCents }))
       : null,

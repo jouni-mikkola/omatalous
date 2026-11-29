@@ -1,7 +1,9 @@
 import { query } from "../api.ts";
-import { Direction } from "../components/home/Direction.tsx";
-import { Now } from "../components/home/Now.tsx";
-import { Summary } from "../components/home/Summary.tsx";
+import { Categories } from "../components/home/Categories.tsx";
+import { Latest } from "../components/home/Latest.tsx";
+import { MonthTiles } from "../components/home/MonthTiles.tsx";
+import { Months } from "../components/home/Months.tsx";
+import { Upcoming } from "../components/home/Upcoming.tsx";
 import { FirstFetch } from "../components/home/FirstFetch.tsx";
 import { HomeSkeleton } from "../components/home/Skeleton.tsx";
 import { FirstRun } from "./FirstRun.tsx";
@@ -16,11 +18,12 @@ import "../styles/home.css";
 import { t } from "../text.ts";
 
 /**
- * Yhteenveto: what is left until the payday (Nyt: the verdict, its parts as rows and the payments before the payday), the
- * accounts, cards and loans (Holdings: a rail beside Nyt on a wide screen, under it on a phone), the direction of the months
- * (Direction) and the running month against its usual course (Summary). The coming months are on Laskut. No
- * notice and no question stands here: the notices are on Asetukset > Turvallisuus, the questions on Tarkistettavat. Every
- * figure is a field of an answer; nothing is added up here. The page always tells today and the running month.
+ * Yhteenveto: the running month as four tiles (MonthTiles), the payments of the next 30 days with what the payday leaves
+ * (Upcoming), the month's largest categories (Categories), the latest rows (Latest) and the last twelve months as bars
+ * (Months), with the accounts, cards and loans (Holdings) as a rail beside them on a wide screen and under the tiles on
+ * a phone. The coming months are on Laskut. No notice and no question stands here: the notices are on Asetukset >
+ * Turvallisuus, the questions on Tarkistettavat. Every figure is a field of an answer; nothing is added up here. The page
+ * always tells today and the running month.
  */
 export function Overview({
   meta,
@@ -60,19 +63,24 @@ export function Overview({
   if (!now.data) return <HomeSkeleton />;
 
   const data = now.data;
-  const { nyt } = data;
   const opened = new Date();
-  // the quiet line of the card while the figures are current: an old-data warning of the frame tells the same time instead
+  // the quiet line of the heading while the figures are current: an old-data warning of the frame tells the same time instead
   const stamp = freshnessNotice(meta.freshness, null, opened)?.kind === "late" ? null : stampText(meta.freshness, opened);
   return (
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       <FirstFetch meta={meta} onReload={onReload} />
-      {nyt && <Now data={{ ...data, nyt }} stamp={stamp} />}
+      <div className="front-head">
+        <p className="front-title">{t("nav.overview")}</p>
+        {stamp && <p className="sync-stamp">{stamp}</p>}
+      </div>
+      <MonthTiles data={data} today={meta.today} />
       <div className="front-rail">
         <Holdings holdings={data.holdings} meta={meta} />
       </div>
-      <Direction data={data} today={meta.today} />
-      {nyt && <Summary data={{ ...data, nyt }} today={meta.today} />}
+      <Upcoming data={data} />
+      <Categories data={data} today={meta.today} />
+      <Latest data={data} />
+      <Months data={data} today={meta.today} />
     </div>
   );
 }

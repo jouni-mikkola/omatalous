@@ -238,7 +238,7 @@ test("a payer nobody has named is a question: asked in Tarkistettavat with no gu
     await review.page.goto("/#/review");
     await review.page.reload();
     const payers = review.page.getByRole("button", { name: /^Maksajat \(/ });
-    await expect(payers.or(review.page.locator(".review-item, .review-end").first())).toBeVisible({ timeout: 15_000 });
+    await expect(payers.or(review.page.locator(".review-item:not(.review-skeleton), .review-end").first())).toBeVisible({ timeout: 15_000 });
     if (await payers.count()) await payers.click();
     for (let n = 0; n < 25 && (await item.locator(".review-name").innerText()) !== "KORHONEN ELISA"; n++) {
       const was = await item.locator(".review-name").innerText();

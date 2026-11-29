@@ -1033,208 +1033,6 @@
     }
    }
   },
-  "lowPoint": {
-   "known": true,
-   "date": "2026-10-23",
-   "cents": 382119,
-   "lowCents": 380982,
-   "highCents": 383401,
-   "days": 15,
-   "line": [
-    {
-     "date": "2026-10-09",
-     "cents": 681443,
-     "lowCents": 681443,
-     "highCents": 681443
-    },
-    {
-     "date": "2026-10-10",
-     "cents": 676354,
-     "lowCents": 675728,
-     "highCents": 677231
-    },
-    {
-     "date": "2026-10-10",
-     "cents": 390768,
-     "lowCents": 390142,
-     "highCents": 391645
-    },
-    {
-     "date": "2026-10-11",
-     "cents": 390688,
-     "lowCents": 390023,
-     "highCents": 391597
-    },
-    {
-     "date": "2026-10-12",
-     "cents": 390609,
-     "lowCents": 389904,
-     "highCents": 391548
-    },
-    {
-     "date": "2026-10-13",
-     "cents": 390529,
-     "lowCents": 389784,
-     "highCents": 391499
-    },
-    {
-     "date": "2026-10-14",
-     "cents": 390449,
-     "lowCents": 389665,
-     "highCents": 391451
-    },
-    {
-     "date": "2026-10-15",
-     "cents": 390369,
-     "lowCents": 389546,
-     "highCents": 391402
-    },
-    {
-     "date": "2026-10-15",
-     "cents": 385748,
-     "lowCents": 384925,
-     "highCents": 386781
-    },
-    {
-     "date": "2026-10-16",
-     "cents": 385668,
-     "lowCents": 384806,
-     "highCents": 386732
-    },
-    {
-     "date": "2026-10-17",
-     "cents": 385588,
-     "lowCents": 384687,
-     "highCents": 386683
-    },
-    {
-     "date": "2026-10-18",
-     "cents": 385509,
-     "lowCents": 384568,
-     "highCents": 386635
-    },
-    {
-     "date": "2026-10-19",
-     "cents": 385429,
-     "lowCents": 384449,
-     "highCents": 386586
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 385349,
-     "lowCents": 384329,
-     "highCents": 386537
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 382359,
-     "lowCents": 381339,
-     "highCents": 383547
-    },
-    {
-     "date": "2026-10-21",
-     "cents": 382279,
-     "lowCents": 381220,
-     "highCents": 383499
-    },
-    {
-     "date": "2026-10-22",
-     "cents": 382199,
-     "lowCents": 381101,
-     "highCents": 383450
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 382119,
-     "lowCents": 380982,
-     "highCents": 383401
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 777119,
-     "lowCents": 775982,
-     "highCents": 778401
-    }
-   ],
-   "steps": [
-    {
-     "date": "2026-10-10",
-     "payee": "Nordea Gold (esimerkki)",
-     "cents": -285586,
-     "estimate": false,
-     "afterCents": 390768,
-     "rowAfterCents": 390768
-    },
-    {
-     "date": "2026-10-15",
-     "payee": "Helen",
-     "cents": -4621,
-     "estimate": true,
-     "afterCents": 385748,
-     "rowAfterCents": 385748
-    },
-    {
-     "date": "2026-10-20",
-     "payee": "Elisa",
-     "cents": -2990,
-     "estimate": false,
-     "afterCents": 382359,
-     "rowAfterCents": 382359
-    },
-    {
-     "date": "2026-10-23",
-     "payee": "Acme",
-     "cents": 395000,
-     "estimate": false,
-     "afterCents": 777119,
-     "rowAfterCents": 777119
-    }
-   ],
-   "startCents": 681443,
-   "cardDebtCents": 0,
-   "spending": [
-    {
-     "date": "2026-10-10",
-     "since": "2026-10-09",
-     "until": "2026-10-09",
-     "kind": "everyday",
-     "cents": -80,
-     "afterCents": 681363
-    },
-    {
-     "date": "2026-10-10",
-     "since": "2026-10-09",
-     "until": "2026-10-09",
-     "kind": "cards",
-     "cents": -5009,
-     "afterCents": 676354
-    },
-    {
-     "date": "2026-10-15",
-     "since": "2026-10-10",
-     "until": "2026-10-14",
-     "kind": "everyday",
-     "cents": -399,
-     "afterCents": 390369
-    },
-    {
-     "date": "2026-10-20",
-     "since": "2026-10-15",
-     "until": "2026-10-19",
-     "kind": "everyday",
-     "cents": -399,
-     "afterCents": 385349
-    },
-    {
-     "date": "2026-10-23",
-     "since": "2026-10-20",
-     "until": "2026-10-22",
-     "kind": "everyday",
-     "cents": -240,
-     "afterCents": 382119
-    }
-   ]
-  },
   "pace": {
    "month": "2026-10",
    "day": 9,
@@ -1251,12 +1049,6 @@
     "pointCents": 326840
    },
    "months": 6
-  },
-  "direction": {
-   "usualCents": 340316,
-   "months": 6,
-   "bufferMonths": 3.520980500476028,
-   "bufferGap": null
   },
   "coming": [
    {
@@ -1533,6 +1325,113 @@
    "fromSavingsCents": 0,
    "usualMonths": 11
   }
+ },
+ "front": {
+  "month": {
+   "incomeCents": 0,
+   "spendCents": 202112,
+   "differenceCents": -202112
+  },
+  "upcoming": {
+   "rows": [
+    {
+     "date": "2026-10-10",
+     "name": "Nordea Gold (esimerkki)",
+     "category": "transfer",
+     "cents": -285586,
+     "source": "card",
+     "basis": "balance",
+     "cardId": "demo-5fdaaadecf9ef83ca8f355d3"
+    },
+    {
+     "date": "2026-10-15",
+     "name": "Helen",
+     "category": "utilities",
+     "cents": -4621,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-20",
+     "name": "Elisa",
+     "category": "telecom",
+     "cents": -2990,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-23",
+     "name": "Acme",
+     "category": null,
+     "cents": 395000,
+     "source": "income"
+    },
+    {
+     "date": "2026-11-02",
+     "name": "Sato",
+     "category": "housing",
+     "cents": -105000,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-05",
+     "name": "Nordea Rahoitus Suomi Oy",
+     "category": "loans",
+     "cents": -28900,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-06",
+     "name": "Nordnet Bank Ab",
+     "category": "investments",
+     "cents": -15000,
+     "source": "recurring"
+    }
+   ],
+   "dueCents": 442097
+  },
+  "latest": [
+   {
+    "id": "b2f1b26f9ed0531f35347cdc",
+    "date": "2026-10-07",
+    "name": "Netflix",
+    "category": "Tilaukset ja suoratoisto",
+    "cents": -1799
+   },
+   {
+    "id": "21f17421b7da2349efd1a4f1",
+    "date": "2026-10-07",
+    "name": "K-Market",
+    "category": "Ruokakauppa",
+    "cents": -3217
+   },
+   {
+    "id": "7d778b954dda0ee587f39f8b",
+    "date": "2026-10-06",
+    "name": "Lidl",
+    "category": "Ruokakauppa",
+    "cents": -1785
+   },
+   {
+    "id": "33c07220402c25b68653d0aa",
+    "date": "2026-10-06",
+    "name": "Nordnet Bank Ab",
+    "category": "Sijoitukset",
+    "cents": -15000
+   },
+   {
+    "id": "b86c6a68c027a328c6585b3f",
+    "date": "2026-10-05",
+    "name": "Wolt",
+    "category": "Ruoan kotiinkuljetus",
+    "cents": -3160
+   },
+   {
+    "id": "aa5a62df3c44778baa538466",
+    "date": "2026-10-05",
+    "name": "If Vahinkovakuutus Oy",
+    "category": "Vakuutukset",
+    "cents": -14230
+   }
+  ]
  },
  "questions": {
   "share": 1,

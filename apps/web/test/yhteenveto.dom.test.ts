@@ -1,67 +1,21 @@
-/** Yhteenveto's sum left to the payday. */
+/** Yhteenveto's sum left to the payday: its parts as rows and the line that tells it. */
 import { render } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { Now } from "../src/components/home/Now.tsx";
+import { RunwayParts } from "../src/components/home/RunwayParts.tsx";
+import { Upcoming } from "../src/components/home/Upcoming.tsx";
 import type { DashboardData } from "../src/types.ts";
-
-type NytData = NonNullable<DashboardData["nyt"]>;
-type Data = DashboardData & { nyt: NytData };
 
 const flat = (s: string | null | undefined) => (s ?? "").replace(/[  ]/g, " ");
 
-function nytOf(known: boolean, billsCents = 189954, elsewhereCents = 0, paydayCents = 0): NytData {
-  return {
-    from: "2026-11-11",
-    left: known
-      ? { known: true, payday: { date: "2026-11-25", name: "Työnantaja" }, days: 14, balanceCents: 500000, billsCents, cardDebtCents: 0, leftCents: 500000 - billsCents, perDayCents: Math.round((500000 - billsCents) / 14), elsewhereCents, paydayCents }
-      : { known: false, reason: "no-payday", found: 1 },
-    usualPerDayCents: null,
-    pace: { day: 11, spentCents: 123400, usual: null },
-  };
-}
-
-function data(more: Partial<DashboardData> = {}): Data {
-  // only the parts the block reads; the rest of the answer is not drawn here
-  const rest = {
-    home: { pace: null, lowPoint: null, runway: { leftOnPayday: { known: false, reason: "history" } } },
-  } as unknown as DashboardData;
-  return { ...rest, ...more, nyt: nytOf(true) };
-}
-
 describe("Yhteenveto's sum left to the payday", () => {
-  const left = (d: Data) => {
-    const { container } = render(createElement(Now, { data: d }));
-    return container.querySelector<HTMLElement>("[data-tile=left]")!;
-  };
-  /** The question of the section the figure answers: its heading, named by the section. */
-  const questionOf = (figure: HTMLElement) => figure.closest("section")!.querySelector("h2")?.textContent;
-
-  it("is the one link to the table of Laskut, with the sum a day and the payday", () => {
-    const el = left(data());
-    expect(el.getAttribute("href")).toBe("#/bills#laskut-taulukko");
-    expect(questionOf(el)).toBe("Käytettävissä palkkapäivään");
-    expect(flat(el.querySelector(".fig")?.textContent)).toBe("3 100 €");
-    expect(flat(el.querySelector(".home-fig-line")?.textContent)).toBe("221 € päivässä, palkkapäivä 25.11.");
-  });
-
   describe("with the everyday spending expected", () => {
     type Runway = Extract<NonNullable<DashboardData["home"]["runway"]>["leftOnPayday"], { known: true }>;
     const runway = (over: Partial<Runway> = {}): Runway => ({ known: true, from: "2026-11-11", payday: { date: "2026-11-25", name: "Työnantaja" }, days: 14, balanceCents: 500000, freeCents: 310046, everydayCents: 38900, billedCents: 0, laterCents: 0, leftCents: 271146, lowCents: 250000, highCents: 290000, months: 6, parts: { balanceCents: 500000, bills: { cents: -189954, count: 1 }, saving: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 0 }, spending: { cents: -38900, lowCents: -45000, highCents: -30000 }, laterCards: { cents: 0, count: 0 }, pacedCards: { cents: 0, count: 0 } }, ...over });
-    const withRunway = (r: Runway, nyt: NytData = nytOf(true)) => left({ ...data(), nyt, home: { ...data().home, runway: { leftOnPayday: r } } as never });
 
-    it("is the sum left on the payday after the everyday spending, with a verdict that names the payday and no sum a day", () => {
-      const el = withRunway(runway());
-      expect(questionOf(el)).toBe("Riittää palkkapäivään 25.11.");
-      expect(flat(el.querySelector(".fig")?.textContent)).toBe("2 711,46 €");
-      expect(el.closest("section")!.querySelector(".home-fig-line")).toBeNull();
-      expect(el.closest("section")!.classList.contains("home-short")).toBe(false);
-    });
-
-    /** The card with its parts. */
+    /** The rows of the parts. */
     const ledgerOf = (r: Runway) => {
-      const d = data();
-      const container = render(createElement(Now, { data: { ...d, nyt: nytOf(true), home: { ...d.home, runway: { leftOnPayday: r } } } as never })).container;
+      const container = render(createElement(RunwayParts, { runway: r, date: "25.11." })).container;
       expect(container.querySelector("button.fig-open"), "the parts are open as rows, behind no cue").toBeNull();
       return {
         container,
@@ -73,9 +27,8 @@ describe("Yhteenveto's sum left to the payday", () => {
     /** "−1 500,00 €" as cents, for the check that the rows reconcile with the figure. */
     const centsOf = (text: string) => Math.round(Number(text.replace(/[^\d,−-]/g, "").replace("−", "-").replace(",", ".")) * 100);
 
-    it("links the bills row to the table of Laskut", () => {
-      const link = ledgerOf(runway()).container.querySelector<HTMLElement>("[data-row=bills] a")!;
-      expect(link.getAttribute("href")).toBe("#/bills#laskut-taulukko");
+    it("leaves the bills row with no link: Tulossa's link is the one to the table of Laskut", () => {
+      expect(ledgerOf(runway()).container.querySelector("[data-row=bills] a")).toBeNull();
     });
 
     it("tells the parts to the cent as open rows, the sum left as the last, a card row only when a card bill is there, and they add up to the figure", () => {
@@ -130,44 +83,37 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(ledgerOf(runway()).container.querySelector(".home-later-cards")).toBeNull();
     });
 
-    it("below zero is the problem colour, the verdict tells the sum that is missing and the figure is the answer's", () => {
-      const el = withRunway(runway({ leftCents: -213761 }));
-      expect(el.closest("section")!.classList.contains("home-short")).toBe(true);
-      expect(flat(questionOf(el))).toMatch(/^Puuttuu 2 138 € ennen palkkapäivää \d{1,2}\.\d{1,2}\.$/);
-      expect(flat(el.querySelector(".fig")?.textContent)).toBe("−2 137,61 €");
-      // under 50 cents missing the verdict tells the cents, not 0 €
-      expect(flat(questionOf(withRunway(runway({ leftCents: -30 }))))).toMatch(/^Puuttuu 0,30 € ennen palkkapäivää \d/);
-      expect(el.closest("section")!.querySelector(".home-fig-line")).toBeNull();
-    });
-
     it("on the payday says so", () => {
-      expect(flat(withRunway(runway({ days: 0 })).querySelector(".home-row-note")?.textContent)).toBe("Palkkapäivä tänään");
+      expect(flat(ledgerOf(runway({ days: 0 })).container.querySelector("[data-row=left] .home-row-note")?.textContent)).toBe("Palkkapäivä tänään");
     });
-  });
 
-  it("on the payday says so, not the whole sum as a day's", () => {
-    const d = data();
-    const today = { ...d.nyt, left: { ...(d.nyt.left as Extract<NytData["left"], { known: true }>), days: 0, perDayCents: 310046 } };
-    expect(flat(left({ ...d, nyt: today }).querySelector(".home-fig-line")?.textContent)).toBe("Palkkapäivä tänään");
-  });
+    const upcoming = (r: Runway) => render(createElement(Upcoming, { data: { front: { upcoming: { rows: [], dueCents: 0 } }, home: { runway: { leftOnPayday: r } } } as unknown as DashboardData })).container;
 
-  it("without its sum says why", () => {
-    const el = left({ ...data(), nyt: nytOf(false) });
-    expect(flat(el.querySelector(".fig")?.textContent)).toBe("–");
-    expect(el.querySelector(".home-fig-line")?.textContent).toBe("Palkkapäivä ei vielä tiedossa");
-  });
+    it("tells the sum left in one line, with the parts in a fold under it", () => {
+      const container = upcoming(runway());
+      expect(container.querySelector("details.home-short")).toBeNull();
+      expect(flat(container.querySelector("details > summary")?.textContent)).toMatch(/^Palkkapäivänä 25\.11\. jää 2 711/);
+      expect(container.querySelectorAll("details .home-rows > div").length).toBeGreaterThan(2);
+    });
 
-  it("less left than the bills take is the problem colour", () => {
-    const el = left({ ...data(), nyt: nytOf(true, 600000) });
-    expect(el.classList.contains("home-short")).toBe(true);
-    expect(flat(el.querySelector(".fig")?.textContent)).toBe("−1 000 €");
-    // no sum a day below zero: the line tells what is missing
-    expect(flat(el.querySelector(".home-fig-line")?.textContent)).toBe("puuttuu 1 000 € ennen palkkapäivää");
-  });
+    it("below zero is the problem colour and the line tells the sum that is missing", () => {
+      const container = upcoming(runway({ leftCents: -213761 }));
+      expect(container.querySelector("details.home-short")).not.toBeNull();
+      expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. puuttuu 2 138 €");
+      expect(flat(container.querySelector("[data-tile=left] .fig")?.textContent)).toBe("−2 137,61 €");
+    });
 
-  // the notice of the payday's bills stood under the answer; it is no line of the page any more
-  it("tells nothing of the payday's own bills", () => {
-    const { container } = render(createElement(Now, { data: { ...data(), nyt: nytOf(true, 0, 42182, 123456) } }));
-    expect(container.textContent).not.toMatch(/Palkkapäivänä lähtee/);
+    it("under 50 cents short is told to the cent, not as 0 €", () => {
+      const container = upcoming(runway({ leftCents: -30 }));
+      expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. puuttuu 0,30 €");
+    });
+
+    it("with no range the line still tells the sum Käytettävissä leaves on the payday", () => {
+      const nyt = { left: { known: true, payday: { date: "2026-11-25", name: "Esimerkki Oy" }, leftCents: 150_000 } };
+      const data = { front: { upcoming: { rows: [], dueCents: 0 } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
+      const container = render(createElement(Upcoming, { data })).container;
+      expect(container.querySelector("details")).toBeNull();
+      expect(flat(container.querySelector(".home-detail")?.textContent)).toMatch(/^Palkkapäivänä 25\.11\. jää 1 500/);
+    });
   });
 });

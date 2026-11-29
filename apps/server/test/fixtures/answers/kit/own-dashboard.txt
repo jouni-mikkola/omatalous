@@ -885,117 +885,6 @@
     }
    }
   },
-  "lowPoint": {
-   "known": true,
-   "date": "2026-10-20",
-   "cents": 234720,
-   "lowCents": 234720,
-   "highCents": 234720,
-   "days": 9,
-   "line": [
-    {
-     "date": "2026-10-15",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-16",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-17",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-18",
-     "cents": 240000,
-     "lowCents": 240000,
-     "highCents": 240000
-    },
-    {
-     "date": "2026-10-18",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-19",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 236710,
-     "lowCents": 236710,
-     "highCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-21",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-22",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 234720,
-     "lowCents": 234720,
-     "highCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "cents": 586720,
-     "lowCents": 586720,
-     "highCents": 586720
-    }
-   ],
-   "steps": [
-    {
-     "date": "2026-10-18",
-     "payee": "Sanoma Media Finland",
-     "cents": -3290,
-     "estimate": false,
-     "afterCents": 236710,
-     "rowAfterCents": 236710
-    },
-    {
-     "date": "2026-10-20",
-     "payee": "Elisa",
-     "cents": -1990,
-     "estimate": false,
-     "afterCents": 234720,
-     "rowAfterCents": 234720
-    },
-    {
-     "date": "2026-10-23",
-     "payee": "Acme",
-     "cents": 352000,
-     "estimate": false,
-     "afterCents": 586720,
-     "rowAfterCents": 586720
-    }
-   ],
-   "startCents": 240000,
-   "cardDebtCents": 0,
-   "spending": []
-  },
   "pace": {
    "month": "2026-10",
    "day": 15,
@@ -1012,12 +901,6 @@
     "pointCents": 339638
    },
    "months": 6
-  },
-  "direction": {
-   "usualCents": 337160,
-   "months": 6,
-   "bufferMonths": 5.603105350575395,
-   "bufferGap": null
   },
   "coming": [
    {
@@ -1294,6 +1177,120 @@
    "fromSavingsCents": 0,
    "usualMonths": 11
   }
+ },
+ "front": {
+  "month": {
+   "incomeCents": 0,
+   "spendCents": 276614,
+   "differenceCents": -276614
+  },
+  "upcoming": {
+   "rows": [
+    {
+     "date": "2026-10-18",
+     "name": "Sanoma Media Finland",
+     "category": "subscriptions",
+     "cents": -3290,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-20",
+     "name": "Elisa",
+     "category": "telecom",
+     "cents": -1990,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-23",
+     "name": "Acme",
+     "category": null,
+     "cents": 352000,
+     "source": "income"
+    },
+    {
+     "date": "2026-11-02",
+     "name": "Sato",
+     "category": "housing",
+     "cents": -105000,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-05",
+     "name": "Nordea Bank Abp",
+     "category": "mortgage",
+     "cents": -61240,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-08",
+     "name": "Helsingin Kaupunki",
+     "category": "kids",
+     "cents": -27990,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-10",
+     "name": "Nordea Gold",
+     "category": "transfer",
+     "cents": -63077,
+     "source": "card",
+     "basis": "balance",
+     "cardId": "card"
+    },
+    {
+     "date": "2026-11-12",
+     "name": "Helen",
+     "category": "utilities",
+     "cents": -4078,
+     "source": "recurring"
+    }
+   ],
+   "dueCents": 266665
+  },
+  "latest": [
+   {
+    "id": "ffb9e0ef6769373c447b7afd",
+    "date": "2026-10-14",
+    "name": "S-Market",
+    "category": "Ruokakauppa",
+    "cents": -3289
+   },
+   {
+    "id": "38c69110d0ca2054bae81d16",
+    "date": "2026-10-14",
+    "name": "Netflix",
+    "category": "Tilaukset ja suoratoisto",
+    "cents": -1599
+   },
+   {
+    "id": "8f8a65909a8ada9885a9f4be",
+    "date": "2026-10-13",
+    "name": "K-Citymarket",
+    "category": "Ruokakauppa",
+    "cents": -5481
+   },
+   {
+    "id": "184c2709d741ca105e7b6f00",
+    "date": "2026-10-13",
+    "name": "St1",
+    "category": "Auto, polttoaine ja pysäköinti",
+    "cents": -7165
+   },
+   {
+    "id": "a1dc1b258880b9ce45d8767d",
+    "date": "2026-10-12",
+    "name": "Helen",
+    "category": "Sähkö, vesi ja lämpö",
+    "cents": -5077
+   },
+   {
+    "id": "5e990d06366bbdb506d205d6",
+    "date": "2026-10-12",
+    "name": "Spotify",
+    "category": "Tilaukset ja suoratoisto",
+    "cents": -1199
+   }
+  ]
  },
  "questions": {
   "share": 1,
