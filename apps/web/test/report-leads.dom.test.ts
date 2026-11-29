@@ -24,8 +24,9 @@ describe("Menot kategorioittain: the tiles", () => {
     expect(say({ debtPaidCents: 80_000, creditDrawnCents: 50_000 })).toBe("Kaikki menot 2 500 € josta velanhoitoa 800 € Uutta luottoa 500 €");
   });
 
-  it("puts the fees and the debt paid from savings in rows, and only when each is a hundredth of the spending or more", () => {
-    expect(say({ feesCents: 7_00 })).toBe("Kaikki menot 2 500 €");
+  it("puts the fees in a row when there were any, of any size", () => {
+    expect(say({ feesCents: 0 })).toBe("Kaikki menot 2 500 €");
+    expect(say({ feesCents: 7_00 })).toBe("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 7 €");
     expect(say({ feesCents: 30_000 })).toBe("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 300 €");
   });
 
