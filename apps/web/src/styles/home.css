@@ -54,7 +54,7 @@ a.home-left:hover .fig-l { text-decoration: underline; }
 .home-detail { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
 /* the direction and the month: figures side by side, a phone has them as rows */
-.home-direction, .home-summary { display: grid; gap: var(--sp-16); }
+.home-direction, .home-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
 .home-period { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-16); }
 .home-period h2 { margin: 0; }
 .home-range { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }

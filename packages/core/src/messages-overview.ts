@@ -41,7 +41,7 @@ export const FI_OVERVIEW = {
   "home.month_so_far": "Tähän asti",
   "home.month_previous": "Viime kuussa samaan päivään",
   "home.direction_title": "Talouden suunta",
-  "home.direction_months": "Täysiä kuukausia {count}",
+  "home.direction_months": "Valmiita kuukausia {count}",
   "home.direction_income": "Tulot kuussa",
   "home.direction_spend": "Menot kuussa",
   "home.direction_net": "Erotus kuussa",
