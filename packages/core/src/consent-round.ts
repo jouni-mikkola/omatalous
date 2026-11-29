@@ -5,7 +5,7 @@
  */
 
 /** A consent counts as ending this many days before its date; the notices and the round start from then on. */
-export const WARN_DAYS = 14;
+export const WARN_DAYS = 30;
 
 /** What the round reads of a consent (the server's connection view). */
 export interface RoundConnection {
