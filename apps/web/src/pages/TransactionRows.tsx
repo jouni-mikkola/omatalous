@@ -1,5 +1,5 @@
 import { isCardBill, UNKNOWN_MERCHANT } from "@banking/core";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { date, dayHeading, money } from "../format.ts";
 import { t as msg } from "../text.ts";
 import { ExtensionRowParts } from "../components/ExtensionRowParts.tsx";
@@ -18,6 +18,7 @@ import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
 import { RememberLine } from "./transactions/RememberLine.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
 import { RowNote } from "./transactions/RowNote.tsx";
+import { RowParts, RowSplit, splittable } from "./transactions/RowSplit.tsx";
 // The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much; the category is the
 // colour edge of the row, its name is read by screen readers, stands in the opened row and in the CSV. The one control is the chevron: it opens the row, which holds the row's one menu
 // (the category and whether it becomes a rule, the payee's rows, the card bill's statement, whose share it is) and the payee's twelve months. The page, its filters and its saving are in Transactions.tsx.
@@ -98,6 +99,7 @@ function Tags({ t, explained }: { t: ListedRow } & Pick<StatementProps, "explain
   const company = t.industry ? [t.industry.companyName, t.industry.businessId, t.industry.label].filter(Boolean).join(", ") : null;
   return (
     <>
+      {t.split && <span className="tx-tag">{msg("row.tag_parts", { n: String(t.split.length) })}</span>}
       {t.status === "pending" && <span className="tx-tag warn">{msg("row.tag_pending")}</span>}
       {t.categorySource === "match" && <span className="tx-tag">{msg("row.tag_refund")}</span>}
       {company && (
@@ -115,7 +117,7 @@ export interface RowProps extends StatementProps {
   categories: Category[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
-  /** The reader's note on a row was saved: the list is read again. */
+  /** The reader's note or split on a row was saved: the list is read again. */
   onNoteSaved: () => void;
   look?: AccountLook;
   account: string;
@@ -141,10 +143,11 @@ const nameOf = (t: Pick<ListedRow, "merchant">): string => (t.merchant === UNKNO
 /** The category's name under the payee on a closed row, so the colour edge is not the only way to read it; the opened row shows it as a chip. With several accounts the row's account stands beside it. */
 function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
   const shown = pending ?? t.category;
+  const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   return (
     <span className="tx-category">
       {account && <AccountMark look={account.look} fallback={account.account} />}
-      <span className="tx-chip-label">{categories.find((c) => c.id === shown)?.label ?? shown}</span>
+      <span className="tx-chip-label">{t.split ? [...new Set(t.split.map((p) => labelOf(p.category)))].join(", ") : labelOf(shown)}</span>
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>
         </span>}
@@ -236,6 +239,7 @@ function Detail({ t, categories, pending, onCategory, onNoteSaved, onStatement, 
   const text = signed(shownCents(t));
   const shown = pending ?? t.category;
   const categoryLabel = categories.find((c) => c.id === shown)?.label ?? shown;
+  const [splitting, setSplitting] = useState(false);
   return (
     <div className="tx-detail">
       <KeyValue className="tx-detail-facts" items={rowFacts(t, `${account}${look?.short.startsWith("••") ? ` ${look.short}` : ""}`, categories.find((c) => c.id === t.category)?.label ?? t.category)} />
@@ -272,7 +276,12 @@ function Detail({ t, categories, pending, onCategory, onNoteSaved, onStatement, 
         {wholeOfRow(t) && shownCents(t) !== 0 && (
           <span>{msg("row.your_share")}: {text}</span>
         )}
+        {!splitting && (t.split || splittable(t, categories)) && (
+          <Button onClick={() => setSplitting(true)}>{msg(t.split ? "row.split_edit" : "row.split")}</Button>
+        )}
       </div>
+      {t.split && !splitting && <RowParts t={t} categories={categories} />}
+      {splitting && <RowSplit t={t} categories={categories} onSaved={onNoteSaved} onClose={() => setSplitting(false)} />}
       {t.own && onRemember && t.merchant !== UNKNOWN_MERCHANT && <RememberLine merchant={t.merchant} inCount={t.categorySource !== "user"} remember={remember ?? true} onRemember={onRemember} />}
       {t.own && <RowNote key={`${t.id}:${t.note ?? ""}`} id={t.id} note={t.note} onSaved={onNoteSaved} />}
       <ExtensionRowParts row={t} />

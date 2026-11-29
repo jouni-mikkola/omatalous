@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { NotFound, UserError } from "../src/platform/errors.ts";
 import { clearSplit, splitTransaction } from "../src/services/transaction-parts.ts";
+import { transactionsView } from "../src/services/transactions-view.ts";
 import { setupApp } from "./helpers.ts";
 
 const row = (id: string, amountCents: number, category: string, extra: { isTransfer?: boolean; status?: "booked" | "pending" } = {}) => ({
@@ -57,6 +58,17 @@ describe("the parts of a split row", () => {
     expect(await repo.getTransaction("shop")).toMatchObject({ amountCents: -10_000, category: "groceries" });
     await clearSplit(s, adminId, "shop");
     expect(await repo.allTransactionParts()).toEqual([]);
+  });
+
+  it("is listed as the one row with its parts, and the list's sums count the parts", async () => {
+    const { s, adminId } = await withRows();
+    const before = await transactionsView(s, adminId, {});
+    await splitTransaction(s, adminId, "shop", [{ amountCents: -8_000, category: "groceries" }, { amountCents: -2_000, category: "home" }]);
+    const after = await transactionsView(s, adminId, {});
+    expect(after.items.filter((t) => t.id === "shop")).toHaveLength(1);
+    expect(after.items.find((t) => t.id === "shop")).toMatchObject({ split: [{ amountCents: -8_000, category: "groceries" }, { amountCents: -2_000, category: "home" }] });
+    expect(after.outCents).not.toBeNull();
+    expect(after.outCents).toBe(before.outCents);
   });
 
   it("refuses parts that do not add up, one part, a part of 0 or money in, a category outside spending, and a row that is not spending", async () => {

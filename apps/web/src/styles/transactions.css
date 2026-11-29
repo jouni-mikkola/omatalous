@@ -194,6 +194,17 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-detail-acts { display: flex; flex-wrap: wrap; align-items: center; gap: max(var(--sp-8), calc(2 * var(--reach-pad, 0px))) var(--sp-12); padding: var(--reach-pad, 0px) 0 var(--sp-8); }
 .tx-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); padding: 0 0 var(--sp-8); }
 .tx-note input { flex: 1 1 16rem; max-inline-size: 32rem; }
+.tx-parts { list-style: none; margin: 0; padding: 0 0 var(--sp-8); }
+.tx-parts li { display: flex; justify-content: space-between; gap: var(--sp-12); max-inline-size: 32rem; }
+.tx-split { display: flex; flex-direction: column; gap: var(--sp-8); padding: 0 0 var(--sp-8); }
+.tx-split-part, .tx-split-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
+.tx-split-part select { flex: 1 1 14rem; max-inline-size: 22rem; }
+.tx-split-part input { flex: 0 1 8rem; }
+.tx-split-left { margin: 0; }
+@media (max-width: 600px) {
+  .tx-split-part { flex-direction: column; align-items: stretch; padding-block-end: var(--sp-8); box-shadow: 0 1px 0 var(--grid); }
+  .tx-split-part select, .tx-split-part input { flex: none; max-inline-size: none; }
+}
 .tx-detail-acts .btn { min-height: var(--control-h); min-width: 32px; }
 .rtb-pop .tx-row-panel { min-inline-size: 18rem; max-inline-size: calc(100vw - 2 * var(--sp-8)); padding: var(--sp-4); }
 .tx-cut { margin: var(--sp-8) 0 0; }
