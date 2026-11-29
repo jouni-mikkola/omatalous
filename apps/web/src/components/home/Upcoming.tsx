@@ -23,12 +23,14 @@ const columns: Column<Row>[] = [
     label: t("home.days_col_day"),
     kind: "text",
     rowHead: true,
-    csv: (r) => dayMonth(r.date),
     cell: (r) => (
-      <time className="home-date" dateTime={r.date}>
-        <b>{Number(r.date.slice(8))}</b>
-        <span>{monthTick(Number(r.date.slice(5, 7)))}</span>
-      </time>
+      <>
+        <time className="home-date" dateTime={r.date} aria-hidden="true">
+          <b>{Number(r.date.slice(8))}</b>
+          <span>{monthTick(Number(r.date.slice(5, 7)))}</span>
+        </time>
+        <span className="sr-only">{dayMonth(r.date)}</span>
+      </>
     ),
   },
   {
@@ -37,9 +39,7 @@ const columns: Column<Row>[] = [
     kind: "text",
     cell: (r) =>
       r.source === "income" ? (
-        <>
-          {t("home.coming_pay")} <span className="home-badge">{t("home.coming_income")}</span>
-        </>
+        t("home.coming_pay")
       ) : (
         r.name
       ),
@@ -55,7 +55,7 @@ function Footer({ data }: { data: DashboardData }) {
   if (!left) return null;
   // no range (a short history, a card connected later) but Käytettävissä is known: the sum left without the everyday spending
   if (left.known) return <p className={`home-detail home-callout${left.leftCents < 0 ? " home-short" : ""}`}>{leftLine(left.leftCents, left.payday.date)}</p>;
-  return <p className="home-detail home-callout">{leftUnknown(left)}</p>;
+  return <p className="home-detail">{leftUnknown(left)}</p>;
 }
 
 /** The sum left on a payday in a line's words; a shortfall under 50 cents is told to the cent so it never reads as 0 €. */

@@ -27,7 +27,6 @@
 .home-date { display: inline-grid; justify-items: center; min-inline-size: 2.75rem; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-s); background: var(--surface-2); line-height: 1.15; }
 .home-date b { font-size: var(--fs-body); font-weight: var(--w-strong); }
 .home-date span { font-size: var(--fs-small); color: var(--text-2); }
-.home-badge { display: inline-block; padding: 0 var(--sp-8); border-radius: var(--radius-s); font-size: var(--fs-small); color: var(--good); background: var(--good-bg); }
 .home-pay-sum { color: var(--good); }
 .home-pay > :first-child { box-shadow: inset var(--sp-4) 0 0 var(--good); }
 
@@ -67,6 +66,7 @@
 .home-detail { margin: var(--sp-16) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
 
 /* the accounts, cards and loans: a rail beside the cards on a wide screen, under the tiles on a phone */
+.front-rail > .card { padding: 0; border-top: 0; }
 .front-rail { display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
 @media (min-width: 1040px) {
   .front-rail .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
@@ -88,5 +88,7 @@
 .home-skeleton .sk-line { block-size: var(--lh-body); inline-size: min(16rem, 100%); }
 /* each block as high as it is when loaded, so the page keeps its length */
 .home-skeleton .sk-rows { block-size: calc(var(--row-h-roomy) * 6); }
+.home-skeleton .sk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--gap); }
+.home-skeleton .sk-tile { block-size: calc(var(--row-h-roomy) * 2); margin: 0; border-radius: var(--radius-m); }
 .home-skeleton .sk-tall { block-size: calc(var(--row-h-roomy) * 14); }
 }

@@ -191,6 +191,7 @@ they are the name and are small otherwise ("tapahtumat" for the transactions in 
 |---|---|---|
 | A date | `23.10.2026`, with no leading zeros | `23.10.26`, `23. lokakuuta` where space is short |
 | A date in the year now | `23.10.` | |
+| A date in the Tulossa table | a calendar block, bold day over short month, hidden from screen readers, with `23.10.` as hidden text | the block anywhere else |
 | A period | `1.10.2025–30.9.2026`: an en dash and no spaces | `1.10.2025 – 30.9.2026`, `1.10.2025-30.9.2026` |
 | A period in one year | `10.–30.9.2026` | the year twice |
 | A weekday | short and small (*ti 10.11.*), only when it matters | |

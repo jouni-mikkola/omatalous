@@ -12,7 +12,7 @@ type Category = DashboardData["top"]["rows"][number];
 const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: "menot" }) });
 
 const columns: Column<Category>[] = [
-  { key: "category", label: t("rpt.category"), kind: "text", rowHead: true, csv: (c) => c.label, cell: (c) => <><Dot name={c.label} />{c.label}</> },
+  { key: "category", label: t("rpt.category"), kind: "text", rowHead: true, cell: (c) => <><Dot name={c.label} />{c.label}</> },
   { key: "cents", label: t("home.month_so_far"), kind: "money", main: true, precision: "euros", cents: (c) => c.cents, bar: { tone: "spending", value: (c) => c.barShare, max: 1 } },
 ];
 
