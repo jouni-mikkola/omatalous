@@ -1534,6 +1534,113 @@
    "usualMonths": 11
   }
  },
+ "front": {
+  "month": {
+   "incomeCents": 0,
+   "spendCents": 202112,
+   "differenceCents": -202112
+  },
+  "upcoming": {
+   "rows": [
+    {
+     "date": "2026-10-10",
+     "name": "Nordea Gold (esimerkki)",
+     "category": "transfer",
+     "cents": -285586,
+     "source": "card",
+     "basis": "balance",
+     "cardId": "demo-5fdaaadecf9ef83ca8f355d3"
+    },
+    {
+     "date": "2026-10-15",
+     "name": "Helen",
+     "category": "utilities",
+     "cents": -4621,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-20",
+     "name": "Elisa",
+     "category": "telecom",
+     "cents": -2990,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-10-23",
+     "name": "Acme",
+     "category": null,
+     "cents": 395000,
+     "source": "income"
+    },
+    {
+     "date": "2026-11-02",
+     "name": "Sato",
+     "category": "housing",
+     "cents": -105000,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-05",
+     "name": "Nordea Rahoitus Suomi Oy",
+     "category": "loans",
+     "cents": -28900,
+     "source": "recurring"
+    },
+    {
+     "date": "2026-11-06",
+     "name": "Nordnet Bank Ab",
+     "category": "investments",
+     "cents": -15000,
+     "source": "recurring"
+    }
+   ],
+   "dueCents": 442097
+  },
+  "latest": [
+   {
+    "id": "b2f1b26f9ed0531f35347cdc",
+    "date": "2026-10-07",
+    "name": "Netflix",
+    "category": "Tilaukset ja suoratoisto",
+    "cents": -1799
+   },
+   {
+    "id": "21f17421b7da2349efd1a4f1",
+    "date": "2026-10-07",
+    "name": "K-Market",
+    "category": "Ruokakauppa",
+    "cents": -3217
+   },
+   {
+    "id": "7d778b954dda0ee587f39f8b",
+    "date": "2026-10-06",
+    "name": "Lidl",
+    "category": "Ruokakauppa",
+    "cents": -1785
+   },
+   {
+    "id": "33c07220402c25b68653d0aa",
+    "date": "2026-10-06",
+    "name": "Nordnet Bank Ab",
+    "category": "Sijoitukset",
+    "cents": -15000
+   },
+   {
+    "id": "b86c6a68c027a328c6585b3f",
+    "date": "2026-10-05",
+    "name": "Wolt",
+    "category": "Ruoan kotiinkuljetus",
+    "cents": -3160
+   },
+   {
+    "id": "aa5a62df3c44778baa538466",
+    "date": "2026-10-05",
+    "name": "If Vahinkovakuutus Oy",
+    "category": "Vakuutukset",
+    "cents": -14230
+   }
+  ]
+ },
  "questions": {
   "share": 1,
   "window": {
