@@ -16,6 +16,8 @@ import { t } from "../../text.ts";
 import type { DashboardData, Meta, Scope } from "../../types.ts";
 import { CardFace } from "../reports/holdings/CardFace.tsx";
 import { CreditArc } from "../reports/holdings/CreditArc.tsx";
+import "../../styles/statement.css";
+import "../../styles/holdings.css";
 
 export function AccountCard({ accountId, meta, scope }: { accountId: string; meta: Meta; scope: Scope }) {
   // the same request as Yhteenveto's, so its answer is reused when the reader comes from there

@@ -82,7 +82,6 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-account-main p { margin: 0; }
 .tx-account-line { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; }
 .tx-account-credit { display: flex; align-items: center; gap: var(--sp-8); }
-.tx-account-credit .credit-arc { width: 40px; height: 40px; }
 @media (max-width: 600px) {
   .tx-account { display: grid; }
   .tx-account-main { text-align: left; justify-items: start; }
