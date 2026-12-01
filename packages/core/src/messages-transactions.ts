@@ -5,6 +5,7 @@
  */
 export const FI_TRANSACTIONS = {
   // Transactions
+  "tx.account_balance": "Saldo",
   "tx.sum_out": "Menot yhteensä",
   "tx.sum_in": "Tulot yhteensä",
   "tx.payments": "Maksuja",

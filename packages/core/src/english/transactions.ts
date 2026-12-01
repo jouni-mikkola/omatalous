@@ -3,6 +3,7 @@ import type { FI_TRANSACTIONS } from "../messages-transactions.ts";
 
 export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   // Transactions
+  "tx.account_balance": "Balance",
   "tx.sum_out": "Total spending",
   "tx.sum_in": "Total income",
   "tx.payments": "Payments",

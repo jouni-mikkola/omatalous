@@ -75,6 +75,14 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-acct-short { font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 
 
+/* ── the account the filters name ────────────────────────────────────────────────── */
+.tx-account { margin: var(--sp-8) 0; padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
+.tx-account-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); font-size: var(--fs-body); }
+.tx-account-name { font-weight: 600; overflow-wrap: anywhere; }
+.tx-account-figures { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-24); margin: var(--sp-8) 0 0; }
+.tx-account-figures dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.tx-account-figures dd { margin: 0; font-variant-numeric: tabular-nums lining-nums; }
+
 /* ── the totals strip ────────────────────────────────────────────────────────────── */
 .tx-totals-wrap { position: relative; padding: var(--sp-8) 0; }
 /* the sums are tiles on one line, the count and the days quiet at its end; the histogram of the same rows waits folded under them */
