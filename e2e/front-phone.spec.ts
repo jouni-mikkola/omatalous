@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { join } from "node:path";
-import { overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
+import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
 
 // Yhteenveto on a phone, at 320, 360 and 390 px wide: the blocks (the month's tiles, the accounts, Tulossa, the categories, the latest rows and the months) under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than 1500 px.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
@@ -55,7 +55,7 @@ for (const width of [320, 360, 390]) {
     // everything that is tapped on the page is tapped with a thumb
     expect(await small(page.locator("main :is(a, button, select, summary, input):visible:not(.month-bars *), .nav a:visible")), "tap targets under 44 px").toEqual([]);
     // the whole page, at the width a phone has
-    expect(await page.evaluate(() => document.documentElement.scrollHeight), "the page is too high").toBeLessThanOrEqual(3800);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), "the page is too high").toBeLessThanOrEqual(FRONT_PHONE_MAX_HEIGHT);
     expect(seen.problems).toEqual([]);
     await context.close();
   });
