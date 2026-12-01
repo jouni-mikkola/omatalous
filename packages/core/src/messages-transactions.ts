@@ -6,6 +6,8 @@
 export const FI_TRANSACTIONS = {
   // Transactions
   "tx.account_balance": "Saldo",
+  "tx.account_used_of": "Käytetty luotto {used} / luottoraja {limit}",
+  "tx.account_next_bill": "Seuraava lasku {date} · {sum}",
   "tx.sum_out": "Menot yhteensä",
   "tx.sum_in": "Tulot yhteensä",
   "tx.payments": "Maksuja",

@@ -1,16 +1,21 @@
 /**
- * The account the filters name, above the sums, as a bank's account page opens: its logo, name and last digits, and its
- * balance (a card's used credit and limit). Decision: where does this account stand while the household reads its rows.
- * Every figure is a field of `holdings` in the dashboard answer, the one Yhteenveto reads; nothing is added up here.
+ * The account the filters name, above the sums, as the page of a card or an account opens in a bank's app: the card's face
+ * or the account's name with its logo, the one figure that matters large (what is left to use, or the balance) and under
+ * it the used credit against the limit and the next bill. Decision: where does this account stand while the household
+ * reads its rows. Every figure is a field of the dashboard answer, the one Yhteenveto reads (`holdings`, and the card's
+ * bill in `ahead.upcoming`); nothing is added up here, and what the answer lacks is left out.
  */
 import { cardName } from "@banking/core";
 import { query } from "../../api.ts";
-import { BankLogo, cardBankOf } from "../../components/BankLogo.tsx";
+import { cardBankOf } from "../../components/BankLogo.tsx";
+import { Figure } from "../../components/Figure.tsx";
 import { date, money, moneyIn } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { periodRange } from "../../period.ts";
 import { t } from "../../text.ts";
 import type { DashboardData, Meta, Scope } from "../../types.ts";
+import { CardFace } from "../reports/holdings/CardFace.tsx";
+import { CreditArc } from "../reports/holdings/CreditArc.tsx";
 
 export function AccountCard({ accountId, meta, scope }: { accountId: string; meta: Meta; scope: Scope }) {
   // the same request as Yhteenveto's, so its answer is reused when the reader comes from there
@@ -21,49 +26,35 @@ export function AccountCard({ accountId, meta, scope }: { accountId: string; met
   if (!found) return null;
   const name = card ? cardName(card.name) : found.name;
   const bank = cardBankOf(found.name, found.bank, meta.bank?.banks ?? []);
-  const last = found.mask?.trim().slice(-4);
+  const bill = card ? data?.ahead?.upcoming.find((r) => r.source === "card" && r.cardId === card.id && r.cents !== null) : undefined;
   const over = card?.overCents != null && card.overCents > 0;
+  const showsFree = card !== undefined && card.freeCents !== null && !over;
   return (
     <section className="tx-account" aria-label={name}>
-      <div className="tx-account-head">
-        {bank?.src ? <BankLogo src={bank.src} name={bank.bank} size="sm" decorative /> : bank?.bank && <span className="muted">{bank.bank}</span>}
-        <span className="tx-account-name">{name}</span>
-        {last && <span className="muted">{`•••• ${last}`}</span>}
-      </div>
-      <dl className="tx-account-figures">
-        {account && (
-          <div>
-            <dt>{account.balanceAt ? t("holdings.balance_on", { date: date(account.balanceAt, meta.today) }) : t("tx.account_balance")}</dt>
-            <dd>{account.foreign ? moneyIn(account.foreign.cents, account.foreign.currency) : account.balanceCents === null ? "–" : money(account.balanceCents)}</dd>
-          </div>
-        )}
-        {card && (
-          <>
-            <div>
-              <dt>{t("holdings.used")}</dt>
-              <dd>{card.usedCents === null ? "–" : money(card.usedCents)}</dd>
+      <CardFace card={{ name, mask: found.mask }} bank={bank} />
+      {account && (
+        <div className="tx-account-main">
+          <p className="tx-account-big">
+            <Figure text={account.foreign ? moneyIn(account.foreign.cents, account.foreign.currency) : account.balanceCents === null ? "–" : money(account.balanceCents)} size="l" />
+          </p>
+          <p className="tx-account-line">{account.balanceAt ? t("holdings.balance_on", { date: date(account.balanceAt, meta.today) }) : t("tx.account_balance")}</p>
+        </div>
+      )}
+      {card && (
+        <div className="tx-account-main">
+          <p className="tx-account-big">
+            <Figure text={showsFree ? money(card.freeCents!) : card.usedCents === null ? "–" : money(card.usedCents)} size="l" />
+          </p>
+          <p className="tx-account-line">{showsFree ? t("figure.free") : over ? t("holdings.over") : t("holdings.used")}</p>
+          {card.usedCents !== null && card.limitCents !== null && (
+            <div className="tx-account-credit">
+              <CreditArc usedCents={card.usedCents} limitCents={card.limitCents} />
+              <p className="tx-account-line">{t("tx.account_used_of", { used: money(card.usedCents), limit: money(card.limitCents) })}</p>
             </div>
-            {card.limitCents !== null && (
-              <div>
-                <dt>{t("holdings.limit")}</dt>
-                <dd>{money(card.limitCents)}</dd>
-              </div>
-            )}
-            {card.limitCents !== null && !over && card.freeCents !== null && (
-              <div>
-                <dt>{t("holdings.free")}</dt>
-                <dd>{money(card.freeCents)}</dd>
-              </div>
-            )}
-            {over && (
-              <div>
-                <dt>{t("holdings.over")}</dt>
-                <dd>{money(card.overCents!)}</dd>
-              </div>
-            )}
-          </>
-        )}
-      </dl>
+          )}
+          {bill && <p className="tx-account-line">{t("tx.account_next_bill", { date: date(bill.date, meta.today), sum: money(Math.abs(bill.cents!)) })}</p>}
+        </div>
+      )}
     </section>
   );
 }
