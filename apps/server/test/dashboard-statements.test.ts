@@ -45,6 +45,7 @@ async function household() {
  * view again must not.
  */
 const MOST = { meta: 34, own: 30, household: 40 };
+const BUDGET_RULE = "over MOST in apps/server/test/dashboard-statements.test.ts; a new per-request read raises it by one in the same commit, with the reason in the comment above it, and a repeated read of the view is fixed instead";
 
 describe("the dashboard and /meta read the view once", () => {
   it("the opening month is the one a fresh computation gives, on the first request and the next", async () => {
@@ -72,8 +73,8 @@ describe("the dashboard and /meta read the view once", () => {
     const meta = await statementsOf(t.db, get("/api/meta"));
     const own = await statementsOf(t.db, get("/api/dashboard"));
     const household_ = await statementsOf(t.db, get("/api/dashboard?scope=household"));
-    expect.soft(meta, "statements of a warm /meta").toBeLessThanOrEqual(MOST.meta);
-    expect.soft(own, "statements of a warm dashboard of the own view").toBeLessThanOrEqual(MOST.own);
-    expect.soft(household_, "statements of a warm dashboard of the household").toBeLessThanOrEqual(MOST.household);
+    expect.soft(meta, `statements of a warm /meta: ${BUDGET_RULE}`).toBeLessThanOrEqual(MOST.meta);
+    expect.soft(own, `statements of a warm dashboard of the own view: ${BUDGET_RULE}`).toBeLessThanOrEqual(MOST.own);
+    expect.soft(household_, `statements of a warm dashboard of the household: ${BUDGET_RULE}`).toBeLessThanOrEqual(MOST.household);
   });
 });

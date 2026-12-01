@@ -49,6 +49,7 @@ async function household() {
  * that; a source that reads the view again must not.
  */
 const MOST = { count: 24, queue: 24 };
+const BUDGET_RULE = "over MOST in apps/server/test/review-statements.test.ts; a new per-request read raises it by one in the same commit, with the reason in the comment above it, and a repeated read of the view is fixed instead";
 
 describe("the review count and the queue read once", () => {
   it("the count is the length of the queue in every state, and the queue is the same on a second read", async () => {
@@ -94,7 +95,7 @@ describe("the review count and the queue read once", () => {
     await reviewQueue(t.s, admin);
     const queue = await statementsOf(t.db, () => reviewQueue(t.s, admin));
     const count = await statementsOf(t.db, () => reviewCount(t.s, admin));
-    expect.soft(count, "statements of a warm count").toBeLessThanOrEqual(MOST.count);
-    expect.soft(queue, "statements of a warm queue").toBeLessThanOrEqual(MOST.queue);
+    expect.soft(count, `statements of a warm count: ${BUDGET_RULE}`).toBeLessThanOrEqual(MOST.count);
+    expect.soft(queue, `statements of a warm queue: ${BUDGET_RULE}`).toBeLessThanOrEqual(MOST.queue);
   });
 });
