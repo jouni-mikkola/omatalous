@@ -39,7 +39,7 @@ import { endOf, hasReferenceRate, loanNextPayment, loansOf, type NextPayment, ty
 import { fold } from "./merchant.ts";
 import { parseSeriesId, type RecurringSeries } from "./recurring.ts";
 import type { BalanceInput, IsoDate, Loan, Part, UserInputs } from "./types.ts";
-import { housingCharge } from "./wording.ts";
+import { housingCharge } from "./wording-housing.ts";
 
 /**
  * The subject of the mark that answers the block's question with "Ei asuntolainaa" (`dismissed`). The member's own,

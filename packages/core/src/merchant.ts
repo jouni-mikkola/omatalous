@@ -10,64 +10,133 @@ import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { companyForms, hasPayeeForm, isPersonShaped, MOBILEPAY_SHOP_PREFIX } from "./wording.ts";
 import { withoutSwedishTwin } from "./wording-lenders.ts";
 import { properSpelling, withoutDomainPrefix } from "./merchant-display.ts";
+import { cardIssuerName } from "./merchant-cards.ts";
+
+export { cardIssuerName, cardIssuerOfAccountText, cardName } from "./merchant-cards.ts";
+
+/** Brands that are a first name or a surname too: a row of two plain name words ("STARK TONY") is a person's, not theirs. */
+const NAMES_TOO = new Set(["Stark", "Elisa"]);
+
+/** [pattern on folded upper-case text, display name]. The first match wins. */
+const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^K-?SUPERMARKET/, "K-Supermarket"],
+  [/^K-?CITYMARKET/, "K-Citymarket"],
+  [/^K-?MARKET/, "K-Market"],
+  [/^K-?RUOKA/, "K-Ruoka"],
+  [/^K-?RAUTA/, "K-Rauta"],
+  [/^S-?MARKET/, "S-Market"],
+  [/^PRISMA/, "Prisma"],
+  [/^ALEPA/, "Alepa"],
+  [/^ALKO\b/, "Alko"],
+  [/^BAUHAUS\b/, "Bauhaus"],
+  [/^STARK\b/, "Stark"],
+  [/^PUUILO\b/, "Puuilo"],
+  [/^POWER\b/, "Power"],
+  [/^JYSK\b/, "Jysk"],
+  [/^STADIUM\b/, "Stadium"],
+  [/^XXL\b/, "XXL"],
+  [/^INTERSPORT\b/, "Intersport"],
+  [/^SUBWAY\b/, "Subway"],
+  [/^VATTENFALL\b/, "Vattenfall"],
+  [/^ELENIA\b/, "Elenia"],
+  [/^KELA\b/, "Kela"],
+  [/^VEROHALLINTO\b/, "Verohallinto"],
+  [/^TRAFICOM\b/, "Traficom"],
+  [/^VEIKKAUS\b/, "Veikkaus"],
+  [/^SALE\b/, "Sale"],
+  [/^LIDL/, "Lidl"],
+  [/^TOKMANNI/, "Tokmanni"],
+  [/^R-?KIOSKI/, "R-Kioski"],
+  [/^UBER\s*\*?\s*EATS|^UBEREATS/, "Uber Eats"],
+  [/\bWOLT\b/, "Wolt"],
+  [/FOODORA/, "Foodora"],
+  [/SPOTIFY/, "Spotify"],
+  [/NETFLIX/, "Netflix"],
+  [/DISNEY\s*(?:PLUS|\+)|DISNEYPLUS/, "Disney+"],
+  [/^DISNEY/, "Disney+"],
+  [/HBO\s*MAX|^MAX\b(?!\s*BURGER)/, "Max"],
+  [/VIAPLAY/, "Viaplay"],
+  [/^APPLE\.COM|^ITUNES|^APPLE\b/, "Apple"],
+  [/YOUTUBE/, "YouTube"],
+  [/^GOOGLE/, "Google"],
+  [/AMAZON\s*PRIME|PRIME\s*VIDEO/, "Amazon Prime"],
+  [/^AMAZON|^AMZN/, "Amazon"],
+  [/^OPENAI|CHATGPT/, "OpenAI"],
+  [/^ANTHROPIC|CLAUDE\.AI/, "Anthropic"],
+  [/^MICROSOFT|^MSFT/, "Microsoft"],
+  [/^ADOBE/, "Adobe"],
+  [/^GITHUB/, "GitHub"],
+  [/^NOTION/, "Notion"],
+  [/^FIGMA/, "Figma"],
+  [/^CANVA/, "Canva"],
+  [/^DROPBOX/, "Dropbox"],
+  [/^MIDJOURNEY/, "Midjourney"],
+  [/^AUDIBLE/, "Audible"],
+  [/^PATREON/, "Patreon"],
+  [/^STORYTEL/, "Storytel"],
+  [/^BOOKBEAT/, "BookBeat"],
+  [/^STEAM/, "Steam"],
+  [/^HSL\b|HELSINGIN SEUDUN LIIKENNE/, "HSL"],
+  [/^VR\b|^VR-YHTYMA/, "VR"],
+  [/^NYSSE/, "Nysse"],
+  [/^MATKAHUOLTO/, "Matkahuolto"],
+  [/^BOLT\b/, "Bolt"],
+  [/^UBER/, "Uber"],
+  [/^NESTE/, "Neste"],
+  [/^ST1/, "St1"],
+  [/^ABC\b/, "ABC"],
+  [/^SHELL/, "Shell"],
+  [/^TEBOIL/, "Teboil"],
+  [/^EASYPARK/, "EasyPark"],
+  [/^PARKMAN/, "ParkMan"],
+  [/^AIMO\s*PARK/, "Aimo Park"],
+  [/^HESBURGER/, "Hesburger"],
+  [/^MCDONALD/, "McDonald's"],
+  [/^BURGER KING/, "Burger King"],
+  [/^KOTIPIZZA/, "Kotipizza"],
+  [/^ESPRESSO HOUSE/, "Espresso House"],
+  [/^ROBERT'?S COFFEE/, "Robert's Coffee"],
+  [/^ELISA\s*VIIHDE/, "Elisa Viihde"],
+  [/^ELISA\b/, "Elisa"],
+  [/^DNA\b/, "DNA"],
+  [/^TELIA/, "Telia"],
+  [/^HELEN\b/, "Helen"],
+  [/^FORTUM/, "Fortum"],
+  [/^OOMI/, "Oomi"],
+  [/^CARUNA/, "Caruna"],
+  [/^ZALANDO/, "Zalando"],
+  [/^H\s?&\s?M\b/, "H&M"],
+  [/^IKEA/, "IKEA"],
+  [/^GIGANTTI/, "Gigantti"],
+  [/VERKKOKAUPPA\.?COM/, "Verkkokauppa.com"],
+  [/^CLAS OHLSON/, "Clas Ohlson"],
+  [/^MOTONET/, "Motonet"],
+  [/^BILTEMA/, "Biltema"],
+  [/^STOCKMANN/, "Stockmann"],
+  [/^SOKOS\s*HOTEL/, "Sokos Hotels"],
+  [/^SOKOS/, "Sokos"],
+  [/^FINNAIR/, "Finnair"],
+  [/^AIRBNB/, "Airbnb"],
+  [/^BOOKING\.COM/, "Booking.com"],
+  [/^FINNKINO/, "Finnkino"],
+  [/^TERVEYSTALO/, "Terveystalo"],
+  [/^MEHILAINEN/, "Mehiläinen"],
+  [/^PIHLAJALINNA/, "Pihlajalinna"],
+  [/^YLIOPISTON APTEEKKI/, "Yliopiston Apteekki"],
+  [/^YLIOPISTON APTEEKKI\b/, "Yliopiston Apteekki"],
+  [/APTEEKKI/, "Apteekki"],
+  [/^ELIXIA/, "Elixia"],
+  [/^FITNESS24SEVEN/, "Fitness24Seven"],
+  [/^SATS\b/, "SATS"],
+  [/^EASYFIT/, "EasyFit"],
+  // marketplaces: an item's title or an order number follows the name, so each purchase would be a merchant of its own.
+  // Tori only in its own forms (the word alone, its domain): a shop that begins with the word ("TORI KEBAB") keeps its name
+  [/^TORI(?:\.FI\b|$)/, "Tori"],
+  [/^ENEBA\b/, "Eneba"],
+];
 
 /** A folded service name as a pattern: a space is one or more spaces. */
 const spelled = (name: string) => name.replace(/ /g, String.raw`\s+`);
-
-// ── card issuers under one display name each: the merchant name, the card bills and the card accounts read them ──
-/** What a bank adds after its name: the legal forms of its own country ("AB", "ASA"), "Filial i Finland". Never a Finnish Oy. */
-const ISSUER_SUFFIX = String.raw`(?:\s+(?:ASA|AB|PUBL|GROUP|SWEDEN|SVERIGE|NORGE|NORWAY))*(?:\s+FILIAL(?:\s+I(?:\s+FINLAND)?)?)?`;
-/**
- * The card issuers under one display name each, as [the whole folded name, name]. The whole name and not a word of it:
- * "NORWEGIAN" and "KOMPLETT" alone are an airline and a shop, so only the bank's own forms stand here. "MORROW" alone
- * is the issuer, as it writes itself (Komplett Bank became Morrow Bank in 2023), but only with the bank's own forms
- * behind it: "MORROW OY" is another company. "RE:MEMBER" is Entercard's own card brand (CARD_BRAND_WORDS reads it as a
- * card already), and it too takes no Finnish form.
- */
-const ISSUER_NAMES: ReadonlyArray<readonly [RegExp, string]> = (
-  [
-    [String.raw`MORROW(?:\s+BANK)?|KOMPLETT\s+BANK`, "Morrow Bank"],
-    [String.raw`SEB\s+KORT(?:\s+BANK)?`, "SEB Kort"],
-    [String.raw`BANK\s+NORWEGIAN|NORWEGIAN\s+BANK`, "Bank Norwegian"],
-    [String.raw`RESURS\s+BANK`, "Resurs Bank"],
-    [String.raw`ENTERCARD|RE[ :]?MEMBER`, "Entercard"],
-  ] as const
-).map(([pattern, name]) => [new RegExp(`^(?:${pattern})${ISSUER_SUFFIX}$`), name] as const);
-/** The one name of the card issuer a folded merchant name is written as, whatever its legal suffix or word order; else null. */
-export function cardIssuerName(folded: string): string | null {
-  const name = folded.trim().replace(/\s+/g, " ");
-  return ISSUER_NAMES.find(([pattern]) => pattern.test(name))?.[1] ?? null;
-}
-/** The words a bank puts in brackets after a card's name to tell its type, in the lower case they are compared in. */
-const CARD_TYPES = ["credit", "debit", "credit card", "debit card", "luotto", "luottokortti", "debetti", "kredit"];
-const TYPE_IN_BRACKETS = new RegExp(String.raw`\s*\(\s*(?:${CARD_TYPES.join("|")})\s*\)`, "gi");
-
-/**
- * The bank's name for a card without the type it adds in brackets ("Nordea Gold (credit)" gives "Nordea Gold"). Only a
- * bracket that holds nothing but a type word goes: the owner's name of a shared card, "(Eero)", stays, and so does a name
- * that would be left empty.
- */
-export function cardName(name: string): string {
-  const plain = name.replace(TYPE_IN_BRACKETS, "").replace(/\s+/g, " ").trim();
-  return plain || name.trim();
-}
-
-const CARD_WORD = /(?<![A-Z])(?:KORT|KORTTI|CARD|EUROCARD|MASTERCARD|VISA)(?![A-Z])/;
-const ACCOUNT_ISSUERS: ReadonlyArray<readonly [(text: string) => boolean, string]> = [
-  [(t) => /(?<![A-Z])(?:MORROW|KOMPLETT)(?![A-Z])/.test(t), "Morrow Bank"],
-  // SEB is a bank too: only with a card word (SEB KORT, SEB EUROCARD) is it the card issuer
-  [(t) => /(?<![A-Z])SEB(?![A-Z])/.test(t) && CARD_WORD.test(t), "SEB Kort"],
-  [(t) => /(?<![A-Z])NORWEGIAN(?![A-Z])/.test(t), "Bank Norwegian"],
-  [(t) => /(?<![A-Z])RESURS(?![A-Z])/.test(t), "Resurs Bank"],
-  [(t) => /(?<![A-Z])(?:ENTERCARD|RE[ :]?MEMBER)(?![A-Z])/.test(t), "Entercard"],
-];
-/**
- * The issuer a card account belongs to, from the folded text of its bank and its names together: the plain words count
- * here ("KOMPLETT", "NORWEGIAN"), since a card account is no shop. The list's name, or null.
- */
-export function cardIssuerOfAccountText(folded: string): string | null {
-  return ACCOUNT_ISSUERS.find(([test]) => test(folded))?.[1] ?? null;
-}
 
 /** The word a payment service's group name adds ("TRUSTLY GROUP AB"). */
 /** The forms a payment service is written with, "AS" and "AB" included. */
@@ -193,126 +262,6 @@ export function isPlaceName(name: string): boolean {
   return PLACE_SET.has(fold(name.trim()).replace(/\s+/g, " "));
 }
 
-/** Brands that are a first name or a surname too: a row of two plain name words ("STARK TONY") is a person's, not theirs. */
-const NAMES_TOO = new Set(["Stark", "Elisa"]);
-
-/** [pattern on folded upper-case text, display name]. The first match wins. */
-const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/^K-?SUPERMARKET/, "K-Supermarket"],
-  [/^K-?CITYMARKET/, "K-Citymarket"],
-  [/^K-?MARKET/, "K-Market"],
-  [/^K-?RUOKA/, "K-Ruoka"],
-  [/^K-?RAUTA/, "K-Rauta"],
-  [/^S-?MARKET/, "S-Market"],
-  [/^PRISMA/, "Prisma"],
-  [/^ALEPA/, "Alepa"],
-  [/^ALKO\b/, "Alko"],
-  [/^BAUHAUS\b/, "Bauhaus"],
-  [/^STARK\b/, "Stark"],
-  [/^PUUILO\b/, "Puuilo"],
-  [/^POWER\b/, "Power"],
-  [/^JYSK\b/, "Jysk"],
-  [/^STADIUM\b/, "Stadium"],
-  [/^XXL\b/, "XXL"],
-  [/^INTERSPORT\b/, "Intersport"],
-  [/^SUBWAY\b/, "Subway"],
-  [/^VATTENFALL\b/, "Vattenfall"],
-  [/^ELENIA\b/, "Elenia"],
-  [/^KELA\b/, "Kela"],
-  [/^VEROHALLINTO\b/, "Verohallinto"],
-  [/^TRAFICOM\b/, "Traficom"],
-  [/^VEIKKAUS\b/, "Veikkaus"],
-  [/^SALE\b/, "Sale"],
-  [/^LIDL/, "Lidl"],
-  [/^TOKMANNI/, "Tokmanni"],
-  [/^R-?KIOSKI/, "R-Kioski"],
-  [/^UBER\s*\*?\s*EATS|^UBEREATS/, "Uber Eats"],
-  [/\bWOLT\b/, "Wolt"],
-  [/FOODORA/, "Foodora"],
-  [/SPOTIFY/, "Spotify"],
-  [/NETFLIX/, "Netflix"],
-  [/DISNEY\s*(?:PLUS|\+)|DISNEYPLUS/, "Disney+"],
-  [/^DISNEY/, "Disney+"],
-  [/HBO\s*MAX|^MAX\b(?!\s*BURGER)/, "Max"],
-  [/VIAPLAY/, "Viaplay"],
-  [/^APPLE\.COM|^ITUNES|^APPLE\b/, "Apple"],
-  [/YOUTUBE/, "YouTube"],
-  [/^GOOGLE/, "Google"],
-  [/AMAZON\s*PRIME|PRIME\s*VIDEO/, "Amazon Prime"],
-  [/^AMAZON|^AMZN/, "Amazon"],
-  [/^OPENAI|CHATGPT/, "OpenAI"],
-  [/^ANTHROPIC|CLAUDE\.AI/, "Anthropic"],
-  [/^MICROSOFT|^MSFT/, "Microsoft"],
-  [/^ADOBE/, "Adobe"],
-  [/^GITHUB/, "GitHub"],
-  [/^NOTION/, "Notion"],
-  [/^FIGMA/, "Figma"],
-  [/^CANVA/, "Canva"],
-  [/^DROPBOX/, "Dropbox"],
-  [/^MIDJOURNEY/, "Midjourney"],
-  [/^AUDIBLE/, "Audible"],
-  [/^PATREON/, "Patreon"],
-  [/^STORYTEL/, "Storytel"],
-  [/^BOOKBEAT/, "BookBeat"],
-  [/^STEAM/, "Steam"],
-  [/^HSL\b|HELSINGIN SEUDUN LIIKENNE/, "HSL"],
-  [/^VR\b|^VR-YHTYMA/, "VR"],
-  [/^NYSSE/, "Nysse"],
-  [/^MATKAHUOLTO/, "Matkahuolto"],
-  [/^BOLT\b/, "Bolt"],
-  [/^UBER/, "Uber"],
-  [/^NESTE/, "Neste"],
-  [/^ST1/, "St1"],
-  [/^ABC\b/, "ABC"],
-  [/^SHELL/, "Shell"],
-  [/^TEBOIL/, "Teboil"],
-  [/^EASYPARK/, "EasyPark"],
-  [/^PARKMAN/, "ParkMan"],
-  [/^AIMO\s*PARK/, "Aimo Park"],
-  [/^HESBURGER/, "Hesburger"],
-  [/^MCDONALD/, "McDonald's"],
-  [/^BURGER KING/, "Burger King"],
-  [/^KOTIPIZZA/, "Kotipizza"],
-  [/^ESPRESSO HOUSE/, "Espresso House"],
-  [/^ROBERT'?S COFFEE/, "Robert's Coffee"],
-  [/^ELISA\s*VIIHDE/, "Elisa Viihde"],
-  [/^ELISA\b/, "Elisa"],
-  [/^DNA\b/, "DNA"],
-  [/^TELIA/, "Telia"],
-  [/^HELEN\b/, "Helen"],
-  [/^FORTUM/, "Fortum"],
-  [/^OOMI/, "Oomi"],
-  [/^CARUNA/, "Caruna"],
-  [/^ZALANDO/, "Zalando"],
-  [/^H\s?&\s?M\b/, "H&M"],
-  [/^IKEA/, "IKEA"],
-  [/^GIGANTTI/, "Gigantti"],
-  [/VERKKOKAUPPA\.?COM/, "Verkkokauppa.com"],
-  [/^CLAS OHLSON/, "Clas Ohlson"],
-  [/^MOTONET/, "Motonet"],
-  [/^BILTEMA/, "Biltema"],
-  [/^STOCKMANN/, "Stockmann"],
-  [/^SOKOS\s*HOTEL/, "Sokos Hotels"],
-  [/^SOKOS/, "Sokos"],
-  [/^FINNAIR/, "Finnair"],
-  [/^AIRBNB/, "Airbnb"],
-  [/^BOOKING\.COM/, "Booking.com"],
-  [/^FINNKINO/, "Finnkino"],
-  [/^TERVEYSTALO/, "Terveystalo"],
-  [/^MEHILAINEN/, "Mehiläinen"],
-  [/^PIHLAJALINNA/, "Pihlajalinna"],
-  [/^YLIOPISTON APTEEKKI/, "Yliopiston Apteekki"],
-  [/^YLIOPISTON APTEEKKI\b/, "Yliopiston Apteekki"],
-  [/APTEEKKI/, "Apteekki"],
-  [/^ELIXIA/, "Elixia"],
-  [/^FITNESS24SEVEN/, "Fitness24Seven"],
-  [/^SATS\b/, "SATS"],
-  [/^EASYFIT/, "EasyFit"],
-  // marketplaces: an item's title or an order number follows the name, so each purchase would be a merchant of its own.
-  // Tori only in its own forms (the word alone, its domain): a shop that begins with the word ("TORI KEBAB") keeps its name
-  [/^TORI(?:\.FI\b|$)/, "Tori"],
-  [/^ENEBA\b/, "Eneba"],
-];
 
 export const UNKNOWN_MERCHANT = "Tuntematon";
 

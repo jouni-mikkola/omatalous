@@ -2,10 +2,10 @@ name: full
 
 # The heavy tier, on GitHub. No check runs on a developer's machine any more: what ci.yml leaves out runs here.
 #
-#   check   the whole of `pnpm check`, in eight legs side by side: knip, the privacy scan, the types and the lint; a third
-#           of the test files each; a quarter of the shell suites' jobs each, with the self-tests of the tools (CI runs them always)
+#   check   the whole of `pnpm check`, in six legs side by side: knip, the privacy scan, the types and the lint; a third
+#           of the test files each; half of the shell suites' jobs each, with the self-tests of the tools (CI runs them always)
 #   build   `pnpm build` and the bundle budgets
-#   e2e     the browser tests (`pnpm e2e`) on the built app in seven legs (five parts of the app project, the route walks and the timing project alone), one retry for a flake
+#   e2e     the browser tests (`pnpm e2e`) on the built app in six legs (four parts of the app project, the route walks and the timing project alone), one retry for a flake
 #   proof   tools/ci/local-proof.sh: the image, its smoke test, the container checks, the signature of the newest
 #           release, an upgrade rehearsal from the public releases in tools/ci/upgrade-baselines.txt, and the drills
 #   scope   decides whether proof runs: always on main and by hand; on a pull request only when it changes what the
@@ -67,8 +67,8 @@ jobs:
           echo "proof=$proof" >>"$GITHUB_OUTPUT"
 
   check:
-    # eight runners side by side (CHECK_SHARD, tools/check.sh): the types and the lint, the tests in three parts, the shell
-    # suites in four. Together they run what `pnpm check` runs; knip and the privacy scan run once, beside the types. The
+    # six runners side by side (CHECK_SHARD, tools/check.sh): the types and the lint, the tests in three parts, the shell
+    # suites in two. Together they run what `pnpm check` runs; knip and the privacy scan run once, beside the types. The
     # result of the job is success only when every leg is.
     if: ${{ github.repository == 'jouni-mikkola/omatalous' }}
     runs-on: ubuntu-24.04
@@ -87,13 +87,9 @@ jobs:
           - steps: tests
             shard: 3/3
           - steps: sh
-            shard: 1/4
+            shard: 1/2
           - steps: sh
-            shard: 2/4
-          - steps: sh
-            shard: 3/4
-          - steps: sh
-            shard: 4/4
+            shard: 2/2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -122,8 +118,8 @@ jobs:
           bash tools/check.sh --rerun "${dir%/}" || echo "check: rerun ended with $?"
 
   e2e:
-    # seven runners with servers of their own: the app project in five parts (Playwright --shard), the route walks and the timing project alone.
-    # --shard cuts the tests in file order into runs of neighbours, so the five long walks would all land in one shard: they have a project of their own.
+    # six runners with servers of their own: the app project in four parts (Playwright --shard), the route walks and the timing project alone.
+    # --shard cuts the tests in file order into runs of neighbours, so the long walks would all land in one shard: they have a project of their own.
     # Playwright keeps a project and the projects that depend on it in one shard, so --shard on both would run all in one;
     # --no-deps runs the timing project without the app project, which on its own runner it no longer shares cores with.
     if: ${{ github.repository == 'jouni-mikkola/omatalous' }}
@@ -134,15 +130,13 @@ jobs:
       matrix:
         include:
           - id: 1
-            args: --project=app --shard=1/5
+            args: --project=app --shard=1/4
           - id: 2
-            args: --project=app --shard=2/5
+            args: --project=app --shard=2/4
           - id: 3
-            args: --project=app --shard=3/5
+            args: --project=app --shard=3/4
           - id: 4
-            args: --project=app --shard=4/5
-          - id: 5
-            args: --project=app --shard=5/5
+            args: --project=app --shard=4/4
           - id: walks
             args: --project=walks
           - id: timing
@@ -248,6 +242,46 @@ jobs:
             [[ -e $f ]] || continue
             echo "::group::$f"; tail -n 200 "$f"; echo "::endgroup::"
           done
+
+  shots:
+    # pictures of the top pages at 1440 and 390 px on made-up households, kept 7 days for a look before merge. Not in full-ok.
+    if: ${{ github.repository == 'jouni-mikkola/omatalous' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >>"$GITHUB_OUTPUT"
+      - name: Browser cache
+        id: browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Browser
+        if: ${{ steps.browser-cache.outputs.cache-hit != 'true' }}
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Pictures
+        env:
+          SHOTS_DIR: ${{ runner.temp }}/shots
+          SHOTS_STILL: '1'
+        run: pnpm shots overview transactions review reports --demo --fake-bank --widths 1440,390
+      - name: Upload the pictures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots/
+          retention-days: 7
+          if-no-files-found: error
 
   full-ok:
     if: ${{ always() && github.repository == 'jouni-mikkola/omatalous' }}

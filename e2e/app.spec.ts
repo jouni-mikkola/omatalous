@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page, test as base } from "@playwright/test";
 import { join } from "node:path";
-import { openBillFolds, openCategoryPicker, overflow, unfold, watch } from "./helpers.ts";
+import { BILLS_MAX_HEIGHT_1440, openBillFolds, openCategoryPicker, overflow, unfold, watch } from "./helpers.ts";
 import { startServer } from "./server.mjs";
 
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
@@ -417,15 +417,14 @@ test("sign out and back in", async ({ page }) => {
   expect(seen.problems.filter((p) => !/HTTP 401: POST .*\/api\/auth\/login/.test(p) && !/Failed to load resource.*401/.test(p))).toEqual([]);
 });
 
-// 2900: the limit keeps room for the figures, the days of the month, the open month's rows and totals and the table of the contracts.
-test("the Laskut page at 1440 px is at most 2900 px tall and does not scroll sideways", async ({ browser }) => {
+test(`the Laskut page at 1440 px is at most ${BILLS_MAX_HEIGHT_1440} px tall and does not scroll sideways`, async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/bills");
   await expect(page.getByRole("heading", { name: "Laskut ja tilaukset" })).toBeVisible();
   await page.waitForLoadState("networkidle");
-  expect(await page.evaluate(() => document.documentElement.scrollHeight), "page height at 1440 px").toBeLessThanOrEqual(2900);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight), "page height at 1440 px").toBeLessThanOrEqual(BILLS_MAX_HEIGHT_1440);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   // the openers of the rows stand one under the other with no box over a neighbour's, the folded rows opened too
   await openBillFolds(page.locator("#laskut-taulukko"));

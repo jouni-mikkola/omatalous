@@ -57,6 +57,9 @@ function sinceLine(balanceAt: string | null, today: string, common: string | nul
   return day === common ? null : t("holdings.balance_on", { date: day });
 }
 
+/** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
+const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;
+
 const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
 type AccountType = (typeof ACCOUNT_TYPES)[number];
 
@@ -130,7 +133,7 @@ function AccountRows({ holdings, meta, types, common }: { holdings: Answer; meta
             const since = sinceLine(a.balanceAt, meta.today, common);
             return (
               <li key={a.id} className="st-row holding-account">
-                <Name name={a.name} href={`#/transactions${query({ accountId: a.id })}`} mask={masks.get(a.id)} />
+                <Name name={a.name} href={accountRows(a.id, meta.today)} mask={masks.get(a.id)} />
                 <span className="st-num">
                   <Tick state={a.reconcile} />
                   {figure(a.balanceCents, a.foreign)}
@@ -183,7 +186,7 @@ function Cards({ holdings, meta, common, stamp }: { holdings: Answer; meta: Meta
         {cards.map((c) => {
           const { usedCents: used, limitCents: limit, freeCents: free, overCents } = c;
           const over = overCents !== null && overCents > 0 ? overCents : null;
-          const href = `#/transactions${query({ accountId: c.id })}`;
+          const href = accountRows(c.id, meta.today);
           return (
             <Unit
               key={c.id}

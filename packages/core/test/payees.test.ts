@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { categorize, compileRules } from "../src/categorize.ts";
 import { fold } from "../src/merchant.ts";
 import { PAYEES, payeeFor } from "../src/payees.ts";
-import { housingCharge } from "../src/wording.ts";
+import { housingCharge } from "../src/wording-housing.ts";
 
 const rules = compileRules([]);
 const row = (counterparty: string, amountCents: number, description = "4411223") => ({ merchant: counterparty, counterparty, description, mcc: null, amountCents });

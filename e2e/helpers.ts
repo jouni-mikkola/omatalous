@@ -7,6 +7,13 @@ const FETCH = { "X-Requested-With": "fetch" };
  * for the bare class can pass before the answer. */
 export const OVERVIEW_TILES = ".home-tiles:not([aria-hidden])";
 
+/** The tallest Yhteenveto may be, in px, by the width of the screen (front-page.spec.ts). */
+export const FRONT_MAX_HEIGHT = { 1440: 2800, 390: 3750 } as const;
+/** The tallest Yhteenveto may be on a phone context at 320, 360 and 390 px (front-phone.spec.ts). */
+export const FRONT_PHONE_MAX_HEIGHT = 3800;
+/** The tallest the Laskut page may be at 1440 px: room for the figures, the days of the month, the open month's rows and totals and the table of the contracts. */
+export const BILLS_MAX_HEIGHT_1440 = 2900;
+
 /** Everything a visitor would call "broken": console errors, uncaught errors, failed requests and any 4xx or 5xx. */
 export function watch(page: Page): { problems: string[] } {
   const seen = { problems: [] as string[] };

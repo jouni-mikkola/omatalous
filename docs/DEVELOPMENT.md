@@ -305,7 +305,9 @@ CSRF header. Validate input (`strictObject`, `optionalString`, the `parse*` help
 for bad input. Test with `setupApp()` from `apps/server/test/helpers.ts`. `apps/server/test/contract.qa.test.ts`
 reads the route list of the app, so a new route is checked for the login requirement, the CSRF header, other
 members' data and secrets in the response without any change to that file. A route that must be reachable
-without a login goes into its `PUBLIC` list.
+without a login goes into its `PUBLIC` list. A new read per request raises the statement budget (`MOST` in
+`apps/server/test/dashboard-statements.test.ts` and `review-statements.test.ts`) by one in the same commit, with the
+reason in the comment above it.
 
 ### New dependency
 
@@ -436,6 +438,7 @@ a page does not belong here.
 `$SHOTS_DIR` (default `shots` in `$TMPDIR`, else `/tmp`). It builds first when the build is old, starts the app once, signs in once,
 and fails when a picture scrolls sideways or has a table wider than the screen. `pnpm shots --help` lists the options.
 Write no spec to take pictures: the options show what a spec would.
+Every run of the `full` workflow keeps pictures of the front page, Tapahtumat, Tarkistettavat and Raportit at 1440 and 390 px for 7 days: `gh run download <run> -n shots`.
 
 Each picture carries a stamp (a PNG text chunk `omatalous-shot` naming the made-up household, `tools/privacy/png-stamp.mjs`),
 and a run stops when a step leaves the address of the app it started. The `privacy` check lets into the repository only

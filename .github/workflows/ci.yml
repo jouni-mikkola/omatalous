@@ -81,8 +81,10 @@ jobs:
           done
 
   js:
-    # two runners, each with one half of the test files (CHECK_SHARD in tools/check.sh); the types run beside the first
-    if: ${{ github.repository == 'jouni-mikkola/omatalous' || github.event_name == 'workflow_dispatch' }}
+    # two runners, each with one half of the test files (CHECK_SHARD in tools/check.sh); the types run beside the first.
+    # Not on a pull request: full.yml runs the types and every test file there, a superset of this scope, so the same
+    # tests would run twice. A push to main and a hand-started run keep it.
+    if: ${{ (github.repository == 'jouni-mikkola/omatalous' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -134,7 +136,8 @@ jobs:
 
   ci-ok:
     # fails when any job failed, was cancelled or did not run: the result of js is success only when both of its halves
-    # are. Skipped as a whole where the jobs are (the private repo).
+    # are. js is left out on a pull request (see it), and only there may it be skipped. Skipped as a whole where the
+    # jobs are (the private repo).
     if: ${{ always() && (github.repository == 'jouni-mikkola/omatalous' || github.event_name == 'workflow_dispatch') }}
     needs: [shell, js]
     runs-on: ubuntu-24.04
@@ -142,7 +145,14 @@ jobs:
     steps:
       - name: Every job passed
         env:
-          RESULTS: ${{ needs.shell.result }} ${{ needs.js.result }}
+          SHELL_RESULT: ${{ needs.shell.result }}
+          JS_RESULT: ${{ needs.js.result }}
+          EVENT: ${{ github.event_name }}
         run: |
-          echo "jobs: $RESULTS"
-          for r in $RESULTS; do [[ $r == success ]] || exit 1; done
+          echo "jobs: $SHELL_RESULT $JS_RESULT"
+          [[ $SHELL_RESULT == success ]] || exit 1
+          # js runs on every event but a pull request, where full.yml runs the whole of it
+          case $EVENT:$JS_RESULT in
+            pull_request:skipped | *:success) ;;
+            *) exit 1 ;;
+          esac
