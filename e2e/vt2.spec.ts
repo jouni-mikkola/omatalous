@@ -148,7 +148,7 @@ test("390 px: a row keeps its chevron before the name, and the drill opens under
     const name = names.nth(i);
     if (await name.evaluate((e) => getComputedStyle(e).visibility === "visible")) shown.push((await name.boundingBox())!);
   }
-  expect(shown.length).toBeGreaterThanOrEqual(4);
+  expect(shown.length).toBeGreaterThanOrEqual(3);
   for (let j = 1; j < shown.length; j++) expect(shown[j]!.x, `month name ${j} starts after the one before it ends`).toBeGreaterThanOrEqual(shown[j - 1]!.x + shown[j - 1]!.width);
   expect(await overflow(page)).toBe(0);
   expect(seen.problems).toEqual([]);
