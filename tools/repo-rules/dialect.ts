@@ -70,7 +70,7 @@ function scan() {
 }
 
 describe("repo rules: bank dialect (rule 21)", () => {
-  it("rule 21a: an upper-case keyword list sits in categorize.ts, wording.ts, wording-loan-pages.ts, wording-lenders.ts, wording-car.ts, wording-swedish.ts, wording-shops.ts, wording-moves.ts, wording-housing.ts, wording-names.ts, wording-codes.ts, industry.ts, merchant.ts, merchant-cards.ts or merchant-brands.ts, except the baseline", () => {
+  it("rule 21a: an upper-case keyword list sits in categorize.ts, wording.ts, wording-loan-pages.ts, wording-lenders.ts, wording-car.ts, wording-swedish.ts, wording-shops.ts, wording-moves.ts, wording-housing.ts, wording-names.ts, wording-codes.ts, industry.ts, merchant.ts or merchant-cards.ts, except the baseline", () => {
     expect(longestRun("SATO|KOJAMO|LUMO"), "the scan sees a list").toBe(3);
     expect(longestRun(String.raw`\d{1,2}\.\d{1,2}|[−-]?\d+`), "and no number pattern").toBe(0);
     const base = new Set(BASELINE);
