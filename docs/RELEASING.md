@@ -1,15 +1,14 @@
 # Releasing
 
-Development happens in the private repository. Households get the app from the public repository
-`jouni-mikkola/omatalous`, which holds one commit per published snapshot. A publish exports the committed tree of
-`HEAD` there and pushes `main`, and can push the tag `vX.Y.Z` with it. The public repository's release
-workflow starts with `plan`, which reads the version and the tag and checks that `version.ts`, the three `package.json`
+Development and releases happen in the public repository `jouni-mikkola/omatalous`. A release is a pull request that
+moves the version, and its merge to `main` starts the release workflow, which can also start from a pushed tag `vX.Y.Z`.
+The workflow starts with `plan`, which reads the version and the tag and checks that `version.ts`, the three `package.json`
 files and the top `CHANGELOG.md` heading agree. Then two jobs run side by side. `verify` checks that the commit is on
 `main`, which only GitHub can say. `build` makes the
 amd64 and the arm64 image, each on a runner of its own processor with no emulation, and pushes both to
 `ghcr.io/jouni-mikkola/omatalous` by digest with no version tag. `smoke` pulls each by digest on its own runner and starts
-it. Every other check (the types, the build, the tests, the migrations against every baseline) runs before the push, on the
-maintainer's machine, on both trees (the release gate and proof below). Only when `verify`, both builds and both smoke tests
+it. Every other check (the types, the build, the tests, the upgrade rehearsal) ran on the release pull request
+([When CI runs](#when-ci-runs)). Only when `verify`, both builds and both smoke tests
 have passed does `publish` give one index of the two the
 version tag, sign it with cosign through GitHub OIDC and verify the signature with the function installs run
 (`scripts/lib/release.sh`). `release` writes the GitHub release, which is the latest one at once (see Holding and pulling below). A failed check, build
@@ -26,21 +25,17 @@ accept its signature. Retry a failed release with *Re-run failed jobs*, which ke
 public repository before 0.4.0 accept only a tag (`refs/tags/v…`), so a release from `main` needs one manual update
 there (CHANGELOG 0.5.1).
 
-The release and return page workflows run only in the public repository. The upgrade rehearsal runs only on the release
-machine (`tools/ci/local-proof.sh`), because its baselines are private commits and it needs Docker for minutes. The light CI
-runs in both repositories and ends in one summary job, `ci-ok`, so a check has one stable name while its jobs change. A snapshot leaves out what only the private repository
-uses: its plans, process notes and maintainer tools, the release scripts, the branch workflow, the upgrade
-baselines and the Dependabot settings. Dependency updates happen in the private repository. A commit merged in the
-public one is not refused: the next snapshot replaces the tree and silently undoes it, unless the commit was replayed in
-the private repository first ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+The release and return page workflows run only in the public repository. The checks that gate a change run on every
+pull request and end in the summary jobs `ci-ok` and `full-ok`, so a check has one stable name while its jobs change
+([When CI runs](#when-ci-runs)). The release workflow does not repeat them.
 
-Snapshots are signed when git is set to sign commits. The release channel does not need that, it checks the image
-signature. An install with `ops/allowed_signers` does, so sign them before such an install updates.
+The release channel checks the image signature, not commit signatures. An install with `ops/allowed_signers` checks commit
+signatures, so sign the release commit before such an install updates.
 
 ## Cutting a release
 
 1. Decide the version. `prepare.mjs` refuses a version that is not above the newest `v*` tag and the current version.
-2. Start from a clean tree on `main` of the private repository, up to date with `origin/main`.
+2. Start from a clean tree on `main`, up to date with `origin/main`.
 3. Write the `changelog.d/*.md` fragments for what changed (format in [changelog.d/README.md](../changelog.d/README.md)),
    with the refactors under `section: Internal`. Five or more fragments also need `changelog.d/_highlights.md`.
 4. Run `pnpm release:prepare X.Y.Z --dry-run` and read the output. Then run it without `--dry-run` and read the diff:
@@ -49,16 +44,17 @@ signature. An install with `ops/allowed_signers` does, so sign them before such 
    `apps/server/test/fixtures/db/X.Y.Z.sql`. `prepare.mjs` writes both where they are missing. It stops and writes nothing
    where a person must decide: the helper files changed since the last release, or a new table that needs seed rows
    first (`tools/release/fixture.mjs` says where). Make that change, then run step 4 again.
-6. Run the release gate on the release machine: `pnpm check`, and `tools/ci/local-proof.sh` for the smoke test and the
-   upgrade rehearsal from every baseline. The light CI does not replace either.
-7. Commit `Release X.Y.Z (#N)` through a pull request. The author is the GitHub no-reply address.
-8. Publish the snapshot to the public repository: `main`, and the tag `vX.Y.Z` if wanted. The release workflow creates
-   the tag on `main` itself and runs plan, verify, build, smoke, publish and release.
-9. Watch the run. A fault of the runner is *Re-run failed jobs*. A fault in the code is a new commit.
-10. After the run, check that the GitHub release is marked latest. On an install, run `./scripts/update.sh --check`,
+6. Commit as `Release X.Y.Z` and open a pull request. The author is the GitHub no-reply address. Every pull request runs
+   `check` and `full`. The release pull request needs a green `full-ok` (with `privacy` and `ci-ok`): all of `pnpm check`,
+   the build, the browser tests, and the proof with the smoke test and the upgrade rehearsal. Nothing runs on the
+   maintainer's machine as a gate.
+7. Squash-merge it as `Release X.Y.Z (#N)`. The release workflow creates the tag on `main` itself and runs plan, verify,
+   build, smoke, publish and release.
+8. Watch the run. A fault of the runner is *Re-run failed jobs*. A fault in the code is a new commit.
+9. After the run, check that the GitHub release is marked latest. On an install, run `./scripts/update.sh --check`,
     press *Päivitä* and confirm the version in *Asetukset > Turvallisuus*. If the release is bad, hold it with
     `gh release edit vX.Y.Z --draft` (see Holding and pulling below).
-11. Delete the work branch.
+10. Delete the work branch.
 
 ## The smoke test and the rehearsal
 
