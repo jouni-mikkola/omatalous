@@ -28,7 +28,7 @@
 # number of kept red runs (check.* beside DIR) it failed in. Exit 1 when one is REAL (tools/check/rerun.mjs).
 # CHECK_SHARD=<i>/<n> runs part i of n of the test files: the tests step passes it to vitest as --shard, which cuts the
 # files it would run (with --changed too) into n parts that add up to all of them. The sh step runs every n-th of its
-# jobs, starting at the i-th. ci.yml runs two parts of the tests on two runners, full.yml three of the tests and four of the
+# jobs, starting at the i-th. ci.yml runs two parts of the tests on two runners (not on a pull request, where full.yml runs them), full.yml three of the tests and two of the
 # shell suites. The other steps do not read it, and neither does a rerun, which names its files.
 # One line per step. A failing step adds the failing names and the first lines of each failure. The tests step also
 # names the three slowest tests over 2 s (tools/check/report.mjs), so one near vitest's 5 s timeout shows before it
