@@ -21,6 +21,9 @@
  * prints one JSON line, { version, previous, migrations: [{ name, compat, tables, columns, indexes }] }, what each
  * migration adds and the compat floor it carries (null: none). prepare.mjs writes contracts/X.Y.Z/README.md from it.
  *
+ * --check-seeds stops after the seed checks (a new table has rows, a seed file fits a table, the schema and foreign keys
+ * hold) and writes nothing; it needs no contract and no free output file. migration-seeds.test.ts runs it on every branch.
+ *
  * Options for the tests: --fixtures DIR, --seeds DIR, --contracts DIR and --migrations DIR replace the repository's
  * folders. It reads db/migrate.ts as it is (loadRunner).
  */
@@ -180,6 +183,7 @@ function parseArgs(argv) {
     const a = /** @type {string} */ (argv[i]);
     if (a === "-h" || a === "--help") opts.help = "1";
     else if (a === "--facts") opts.facts = "1";
+    else if (a === "--check-seeds") opts.checkSeeds = "1";
     else if (/^--(out|at|fixtures|seeds|contracts|migrations)$/.test(a)) {
       const v = argv[++i];
       if (v === undefined) throw new Refuse(`${a} needs a value.`);
@@ -207,14 +211,15 @@ async function main(argv) {
   const at = opts.at ?? `${new Date().toISOString().slice(0, 10)}T08:00:00.000Z`;
   if (!ISO.test(at)) throw new Refuse(`--at must look like 2026-10-12T08:00:00.000Z, not ${at}.`);
 
-  if (!opts.facts && existsSync(out)) throw new Refuse(`${out} exists. A fixture is frozen: never edit or overwrite one.`);
+  const writes = !opts.facts && !opts.checkSeeds;
+  if (writes && existsSync(out)) throw new Refuse(`${out} exists. A fixture is frozen: never edit or overwrite one.`);
   const known = readdirSync(fixtures)
     .map((f) => /^(\d+\.\d+\.\d+)\.sql$/.exec(f)?.[1])
     .filter((v) => v !== undefined)
     .sort(compare);
   const prev = [...known].reverse().find((v) => compare(/** @type {string} */ (v), version) < 0);
   if (!prev) throw new Refuse(`no fixture below ${version} in ${fixtures}.`);
-  if (!opts.facts && !existsSync(contractFile)) throw new Refuse(`${contractFile} is missing. Write it first: UPDATE_CONTRACT=${version} pnpm test apps/server/test/contracts.test.ts`);
+  if (writes && !existsSync(contractFile)) throw new Refuse(`${contractFile} is missing. Write it first: UPDATE_CONTRACT=${version} pnpm test apps/server/test/contracts.test.ts`);
 
   const runner = await loadRunner();
   const work = mkdtempSync(join(tmpdir(), "fixture-"));
@@ -286,6 +291,10 @@ async function main(argv) {
     }
     const broken = /** @type {{ table: string }[]} */ (db.prepare("PRAGMA foreign_key_check").all());
     if (broken.length) throw new Refuse(`rows break a foreign key in ${[...new Set(broken.map((b) => b.table))].join(", ")}.`);
+    if (opts.checkSeeds) {
+      console.log(`fixture: seeds ok (${added.length} new tables).`);
+      return;
+    }
 
     // the schema is the one this release freezes
     const contract = readFileSync(contractFile, "utf8").split("\n").filter((l, i, all) => !(l.startsWith("--") && all.slice(0, i).every((p) => p.startsWith("--")))).join("\n");

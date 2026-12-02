@@ -132,6 +132,22 @@ describe("words kept as hashes", () => {
     expect(scanLine(["x", "mail.fi"].join("@"), "LICENSE:1", "LICENSE", lists, sets)).toEqual([]);
   });
 
+  it("accepts the lines a new frozen database fixture inherits from the previous one, and still refuses a new line", () => {
+    const dir = join(tempDir("privacy-fixtures-"), "fixtures", "db");
+    mkdirSync(dir, { recursive: true });
+    const inherited = `INSERT INTO accounts (iban) VALUES ('${iban("23456000001234")}');`;
+    const added = `INSERT INTO accounts (iban) VALUES ('${iban("23456000005678")}');`;
+    writeFileSync(join(dir, "1.0.0.sql"), `${inherited}\n`);
+    writeFileSync(join(dir, "1.1.0.sql"), `${inherited}\n${added}\n`);
+    const lists = { words: [], users: [], hosts: [], examples: {}, skip: {}, baseline: {} };
+    const scan = (line: string, version: string) => scanLine(line, "f:1", join(dir, `${version}.sql`), lists, NONE).map((f) => f.kind);
+    expect(scan(inherited, "1.1.0")).toEqual([]);
+    expect(scan(added, "1.1.0")).toEqual(["iban"]);
+    // the first fixture has no parent, and the same line elsewhere is not excused
+    expect(scan(inherited, "1.0.0")).toEqual(["iban"]);
+    expect(scanLine(inherited, "f:1", join(dir, "notes.sql"), lists, NONE).map((f) => f.kind)).toEqual(["iban"]);
+  });
+
   it("splits runs as documented", () => {
     expect([...runs("api.x-y.fi")]).toEqual(expect.arrayContaining(["api", "x-y", "x-y.fi", "api.x-y.fi", "fi"]));
   });
@@ -192,6 +208,25 @@ describe("the command", () => {
     expect(r.status, r.stderr).toBe(0);
     return r.stdout.trim();
   };
+
+  it("inherits nothing from a parent fixture the same change adds", () => {
+    const dir = tempDir("privacy-fixtures-");
+    const fixtures = join(dir, "fixtures", "db");
+    mkdirSync(fixtures, { recursive: true });
+    git(dir, "init", "-q", "-b", "main");
+    writeFileSync(join(dir, "a.md"), "start\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "start");
+    const base = git(dir, "rev-parse", "HEAD");
+    const line = `INSERT INTO accounts (iban) VALUES ('${iban("23456000001234")}');`;
+    writeFileSync(join(fixtures, "1.0.0.sql"), `${line}\n`);
+    writeFileSync(join(fixtures, "1.1.0.sql"), `${line}\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "Add fixtures");
+    const r = spawnSync(process.execPath, [SCAN, "--diff", base, "HEAD"], { cwd: dir, encoding: "utf8" });
+    expect(r.status, r.stdout).toBe(1);
+    expect(r.stdout).toContain("1.1.0.sql:1: iban");
+  });
 
   it("passes a clean change, fails one with an address, a picture and a commit address, and prints no value", () => {
     const dir = tempDir("privacy-");
