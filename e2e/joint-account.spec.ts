@@ -116,7 +116,8 @@ test("the joint account's row says the part, and the parts of the two members ad
 });
 
 test("Tapahtumat shows the part as a joint account's row's figure and the bank's amount under it, and has no line about the sums", async ({ browser }) => {
-  const { context, page, seen } = await open(browser, members[0]!, "/#/transactions");
+  // the whole history: a bare address lists the running month, which has few rows in its first days
+  const { context, page, seen } = await open(browser, members[0]!, "/#/transactions?period=all");
   const rows = page.locator("table tbody tr");
   const joint = rows.filter({ has: page.locator(".tx-part") }).first();
   await expect(joint).toBeVisible();
