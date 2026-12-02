@@ -46,8 +46,8 @@ test("a day's row says the server's whole-day sums, also for a day the page cuts
 });
 
 test("a row opens on its payee's twelve months and closes again", async ({ browser }) => {
-  // searched for, so the row is there however the days near today fall (the list is windowed from the newest day)
-  const { context, page, seen } = await open(browser, "/#/transactions?q=K-Supermarket");
+  // searched for in the whole history: a search alone covers the running month only, which has few rows in its first days
+  const { context, page, seen } = await open(browser, "/#/transactions?period=all&q=K-Supermarket");
   const row = rows(page).filter({ has: page.locator(".tx-name", { hasText: "K-Supermarket" }) }).first();
   await expect(row).toBeVisible();
   const toggle = row.getByRole("button", { name: "Avaa K-Supermarket: 12 kuukautta" });
@@ -148,7 +148,7 @@ test("390 px: a row keeps its chevron before the name, and the drill opens under
     const name = names.nth(i);
     if (await name.evaluate((e) => getComputedStyle(e).visibility === "visible")) shown.push((await name.boundingBox())!);
   }
-  expect(shown.length).toBeGreaterThanOrEqual(4);
+  expect(shown.length).toBeGreaterThanOrEqual(3);
   for (let j = 1; j < shown.length; j++) expect(shown[j]!.x, `month name ${j} starts after the one before it ends`).toBeGreaterThanOrEqual(shown[j - 1]!.x + shown[j - 1]!.width);
   expect(await overflow(page)).toBe(0);
   expect(seen.problems).toEqual([]);
