@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isMobilePay } from "../src/industry.ts";
 import { fold } from "../src/merchant.ts";
-import { companyForms, declinedWords, type FormUse, hasPayeeForm, housingCharge, isCardIssuerText, isLenderName, isLoanText } from "../src/wording.ts";
+import { housingCharge } from "../src/wording-housing.ts";
+import { companyForms, declinedWords, type FormUse, hasPayeeForm, isCardIssuerText, isLenderName, isLoanText } from "../src/wording.ts";
 
 const forms = (use: FormUse) => [...companyForms(use)].sort();
 const words = (list: string) => list.split(" ").sort();

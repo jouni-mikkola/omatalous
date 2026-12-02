@@ -42,7 +42,8 @@ import { parseSeriesId, seriesId } from "./series-id.ts";
 import { STEADY_BAND, steadyBy } from "./returns.ts";
 import type { IsoDate, LoanKind, Transaction, UserInputs } from "./types.ts";
 import { hasLoanText, withoutSwedishTwin } from "./wording-lenders.ts";
-import { hasPayeeForm, housingCharge, isCarFinanceText, isCreditIssuerText, isHousingCompanyName, isInsuranceText, isLeaseText, isLenderName, isLoanText, isNamedLaina, isRent } from "./wording.ts";
+import { housingCharge } from "./wording-housing.ts";
+import { hasPayeeForm, isCarFinanceText, isCreditIssuerText, isHousingCompanyName, isInsuranceText, isLeaseText, isLenderName, isLoanText, isNamedLaina, isRent } from "./wording.ts";
 
 /** A debt series that looks like a loan nobody saved. */
 export interface LoanProposal {

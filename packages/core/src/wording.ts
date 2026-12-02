@@ -3,8 +3,7 @@
  * payment name is added once. Texts are matched folded (see `fold` in merchant.ts), so everything is upper case
  * and has no Ä, Å, Ö or Ü.
  */
-import { homeKindOf, isHeatWaterOrWaste } from "./payees.ts";
-import { alternation, alternatives, COMPANY_FORMS, type FormUse } from "./wordlists.ts";
+import { alternation, alternatives } from "./wordlists.ts";
 
 /** Finnish words with Ä or Ö that a bank writes with AE and OE (merchant-display.ts reads them back). */
 export const ASCII_FINNISH_WORDS = alternatives("ASCII_FINNISH_WORDS");
@@ -53,130 +52,17 @@ const PAYMENT_METHOD_NAME = new RegExp(`^(?:${PAYMENT_METHOD_WORDS})(?:[ .-]+(?:
 export const isPaymentMethodName = (folded: string) => PAYMENT_METHOD_NAME.test(folded.trim());
 
 export { SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD } from "./wording-swedish.ts";
+export { companyForms, dropUnseen, type FormUse, hasBusinessWord, hasPayeeForm, isPersonShaped, namesBusiness } from "./wording-names.ts";
+export { isCardCode, isCashWithdrawalCode, isOwnTransferCode, isSalaryCode } from "./wording-codes.ts";
 /** Landlords that rent homes, as a regex alternation: the housing rule of categorize.ts and `isRent` read it. */
 export const LANDLORD_WORDS = alternation("LANDLORD_WORDS");
 const RENT = new RegExp(`(?<![A-Z])(?:VUOKRA[A-Z]*|${LANDLORD_WORDS})(?![A-Z])`);
-const CAR_PLACE_WORDS = alternation("CAR_PLACE_WORDS");
+export const CAR_PLACE_WORDS = alternation("CAR_PLACE_WORDS");
 /** A housing company's vastike, a parking place (`CAR_PLACE_WORDS`, a row of its own in Asuminen) or a storage unit: no home's rent, even when the text says VUOKRA. */
 const NOT_RENT = new RegExp(String.raw`(?<![A-Z])(?:[A-Z]*VASTIKE|AS OY|AS\. OY|ASOY|ASUNTO OY|ASUNTO-OSAKEYHTIO|${CAR_PLACE_WORDS}|PARKKI[A-Z]*|PYSAKOINTI[A-Z]*|[A-Z]*VARASTO[A-Z]*|[A-Z]*STORAGE|SHURGARD)(?![A-Z])`);
 const BESIDE_RENT = new RegExp(String.raw`(?<![A-Z])(?:(?:${CAR_PLACE_WORDS}) ?(?:JA|\+|&)|(?:JA|\+|&) ?(?:${CAR_PLACE_WORDS}))(?![A-Z])`);
 /** A home's rent in a folded payee or payment text: a landlord or the word for rent. A car place joined to it ("Vuokra ja autopaikka") is on the rent's bill. */
 export const isRent = (folded: string): boolean => RENT.test(folded) && !NOT_RENT.test(folded.replace(BESIDE_RENT, " "));
-
-/**
- * What a company form is used for. The lists differ on purpose: a short form such as AS or SR is also a word of a
- * person's name, so a payee is not a business only because of it.
- *   strip:  dropped from a trade register name to get the bare company name
- *   payee:  a payee that starts or ends with it is a business, so its name may go to the register
- */
-export type { FormUse };
-
-const FORMS = COMPANY_FORMS;
-
-/** The company forms one use trusts. */
-export function companyForms(use: FormUse): ReadonlySet<string> {
-  return new Set(Object.keys(FORMS).filter((form) => FORMS[form]!.includes(use)));
-}
-
-// ── a person's name: industry.ts never sends one to the trade register, and to categorize.ts it is no shop's ──
-
-/**
- * The forms that make a payee a business. SA, SE and AS are left out: they are too often part of a person's name.
- * So is ASA, which the first name Åsa folds to.
- */
-const PAYEE_FORMS = companyForms("payee");
-/** Company forms that a first name or a surname also begins with (Kyllikki, Ryhänen, Abel, Ayla, Oskari). */
-const FORMS_A_NAME_BEGINS_WITH = new Set(["KY", "RY", "AB", "AY", "OSK"]);
-
-/**
- * A text without the characters nobody sees: a soft hyphen or a zero-width space of a copied page, a direction mark,
- * a control character, a loose accent, the blank of braille. Left in, one splits a word, and "HEN" + soft hyphen +
- * "RY" would end in a company form. Every reader of a name's words below drops them first, and industry.ts does
- * before it cleans a bank's text. A tab and a line break stay: they stand between words.
- */
-export const dropUnseen = (text: string): string => text.replace(/(?![\t\n\r])[\p{C}\p{M}\u2800]/gu, "");
-
-/**
- * A company form as the first or last word of a folded name. Words are runs of letters of any script, so "AY" is not
- * a word in "AYŞE" nor "SA" in "SAŠA". A name the bank may have cut at its field length ends anywhere: from `cutFrom`
- * words on, a last word that a person's name can begin with does not count ("VIRTANEN LIISA KY" from Kyllikki).
- * The default takes the name as whole.
- */
-export function hasPayeeForm(folded: string, cutFrom = Number.POSITIVE_INFINITY): boolean {
-  return formAtAnEnd(dropUnseen(folded), cutFrom, false);
-}
-
-/**
- * `nameInFront` reads a first word that a name begins with as a name: "OSK. MEIKALAINEN" is Oskari, "AB MEIKALAINEN"
- * two initials, and Ky and Ay are first names. The register lookup asks so (isPersonShaped). The category rules do
- * not: there a form in front is a company's.
- */
-function formAtAnEnd(folded: string, cutFrom: number, nameInFront: boolean): boolean {
-  const parts = folded.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  if (!parts.length) return false;
-  const first = parts[0]!;
-  const last = parts[parts.length - 1]!;
-  const cutName = parts.length >= cutFrom && FORMS_A_NAME_BEGINS_WITH.has(last);
-  const inFront = PAYEE_FORMS.has(first) && !(nameInFront && FORMS_A_NAME_BEGINS_WITH.has(first));
-  return inFront || (PAYEE_FORMS.has(last) && !cutName);
-}
-
-/**
- * Words that say a name is a business or an organisation, alone or as the end of a compound (AUTOLIIKE, KUKKAKAUPPA).
- * None of them is a first name or a surname. The trades the category rules know (KAHVILA, APTEEKKI) are not repeated
- * here: a name with one has a category, and only names without a category are looked up.
- */
-const BUSINESS_NAME = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])(?:\p{L}*(?:KAUPPA|PUOTI|MYYMALA|LIIKE|TUKKU|PALVELU|PALVELUT|HUOLTO|TOIMISTO|KESKUS|KERHO|YHDISTYS|SAATIO|SEURAKUNTA|OSUUSKUNTA|KONSULTOINTI|URAKOINTI|KULJETUS|RAKENNUS|TEKNIIKKA|TARVIKE|VUOKRAUS|GRILLI)|SHOP|BUTIK|STUDIO|CLUB|GROUP|CONSULTING|SOLUTIONS|FINLAND|NORDIC|INTERNATIONAL)(?![\p{L}\p{N}])`,
-  "u",
-);
-/** A folded name that says it is a business: "AUTOLIIKE ESIMERKKI", "ZORRO KAUPPA". */
-export const hasBusinessWord = (folded: string) => BUSINESS_NAME.test(folded);
-
-/**
- * One word of a person's name: letters, with hyphens and apostrophes ("ANNA-LIISA", "O'BRIEN"), an initial or an
- * abbreviation with its full stop ("J.", "OSK."). A word the bank cut may end anywhere ("MEIKAL", "ANNA-"). A digit
- * glued to the letters is a slip of the hand ("MEIKALAINEN2"), so the word still counts: a shop named "KIOSKI24
- * ESIMERKKI" is the cost. A number alone is no word (spacedParts).
- */
-const NAME_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'-]*\.?$/u;
-/** A web address is one word: "ESIMERKKI.FI" is no first name and surname. */
-const WEB_ADDRESS = /^\p{L}[\p{L}\p{N}-]{2,}\.(?:FI|COM|NET|ORG|EU|IO)$/u;
-
-/** The parts of a folded name between spaces. A part without a letter is no word of a name: a number, "&". */
-const spacedParts = (folded: string): string[] => folded.split(/[\s,;/]+/).filter((part) => /\p{L}/u.test(part));
-/** The words of a name. A full stop between letters parts two words: "M.MEIKALAINEN", "MATTI.MEIKALAINEN", "J.R.R.". */
-const nameWords = (parts: readonly string[]): string[] => parts.flatMap((part) => (WEB_ADDRESS.test(part) ? [part] : part.split(/(?<=\p{L}\.)(?=\p{L})/u)));
-
-/**
- * Whether a folded name has the shape of a person's name: two to four words of letters with no company form and no
- * business word. Surname first or last looks the same, and so does a name the bank cut at its field length
- * ("MATTI JUHANI MEIKAL"; `cutFrom` says where it may have done so, see hasPayeeForm). A company form in front that
- * a name begins with is a word of the name ("OSK. MEIKALAINEN"). The shape cannot tell a person from a shop named
- * like one ("Pikku Ilona"), and a sole trader's own name is a person's: such names are not looked up either.
- */
-export function isPersonShaped(folded: string, cutFrom = Number.POSITIVE_INFINITY): boolean {
-  const name = dropUnseen(folded);
-  const parts = spacedParts(name);
-  const words = nameWords(parts);
-  // initials are words of their own, so the lower limit counts words and the upper one the parts between spaces
-  return words.length >= 2 && parts.length <= 4 && words.every((word) => NAME_WORD.test(word)) && !formAtAnEnd(name, cutFrom, true) && !hasBusinessWord(name);
-}
-
-/**
- * Whether a folded name says it is a business and names no person beside that: it has a company form or a business
- * word, and fewer than two name words stand on either side of every such word. Two name words together may be a
- * person: a club's invoice names the child ("ESIMERKIN TANSSIKERHO VILLE MEIKALAINEN"), a sole trader's the owner
- * ("MATTI MEIKALAINEN KULJETUS"). One name word on each side is a business's: a town and an owner stand so
- * ("ESIMERKIN AUTOHUOLTO KALLIO"), and nobody writes a person's two names around a business word.
- */
-export function namesBusiness(folded: string): boolean {
-  const marks = nameWords(spacedParts(dropUnseen(folded))).map((word) => PAYEE_FORMS.has(word.replace(/\.$/, "")) || hasBusinessWord(word));
-  const first = marks.indexOf(true);
-  if (first < 0) return false;
-  const nameWordsIn = (from: number, to: number) => marks.slice(from, to).filter((mark) => !mark).length;
-  return nameWordsIn(0, marks.lastIndexOf(true)) < 2 && nameWordsIn(first + 1, marks.length) < 2;
-}
 
 // ── lists the analysis and Optimoi read, each behind a named predicate (ADR 0008) ──
 // A predicate keeps the matching its reader had (whole words, a substring, a whole name). Where a rule of
@@ -204,41 +90,9 @@ export const declinedWords = (list: string) => new RegExp(String.raw`(?<![A-Z0-9
 export const ELECTRICITY_SELLER_WORDS = alternation("ELECTRICITY_SELLER_WORDS");
 /** Electricity network companies (DSOs), read the same way. */
 export const ELECTRICITY_NETWORK_WORDS = alternation("ELECTRICITY_NETWORK_WORDS");
-const ELECTRICITY_SELLER = new RegExp(`${ELECTRICITY_SELLER_WORDS}|SAHKO`);
-const NETWORK_COMPANY = new RegExp(`SAHKOVERKKO|VERKKO|VERKOT|SIIRTO|${ELECTRICITY_NETWORK_WORDS}`);
-/** A folded payee name that sells electricity: a seller or the word for electricity. */
-const isElectricitySeller = (name: string) => ELECTRICITY_SELLER.test(name);
-/** A folded payee name that bills the network only. Read before the sellers, so "Helen Sähköverkko" is a network. */
-const isNetworkCompany = (name: string) => NETWORK_COMPANY.test(name);
-/** A cooperative distributes and sells to its members on one bill. */
-const isElectricityCooperative = (name: string) => /SAHKOOSUUSKUNTA/.test(name);
 
 /** A card in a fee's folded text. */
 export const isCardText = (folded: string) => /KORTTI|CARD|DEBIT|CREDIT|GOLD|PLATINUM/.test(folded);
-
-// ── the bank's own transaction codes (ISO 20022 BankTransactionCode, domain PMNT) ──
-// Family and sub-family as the external code list names them (version 8.0, November 2025). A row carries its code as
-// "PMNT-CCRD-POSD", or as "CCRD-POSD" when the bank leaves the domain out. A code on none of the lists decides
-// nothing: a code that could not be confirmed from the list is not here.
-
-const bankTxnCodes =
-  (...codes: string[]) =>
-  (code: string | null | undefined): boolean =>
-    !!code && codes.includes(code.replace(/^PMNT-/, ""));
-// A card purchase's codes (CCRD-POSD, POSC, XBCP, SMRT) are on no list, because they decide nothing: the merchant names
-// the category. They cannot rule a row out as a leg of a transfer either. At least one bank's table books a card's
-// monthly settlement as POSC, and money loaded with a card to an own account at another bank comes as a purchase.
-/** Cash taken out: from an ATM with the card (CCRD), abroad too, or over a counter (CNTR), a branch's too. */
-export const isCashWithdrawalCode = bankTxnCodes("CCRD-CWDL", "CCRD-XBCW", "CNTR-CWDL", "CNTR-BCWD");
-/** Anything booked with a card (the CCRD family): such a row is no transfer to a person, whatever its payee is named. */
-export const isCardCode = (code: string | null | undefined): boolean => /(?:^|-)CCRD-/.test(code ?? "");
-/** Pay received, as a credit transfer (RCDT) or an instant one (RRCT): payroll, also from abroad. */
-export const isSalaryCode = bankTxnCodes("RCDT-SALA", "RCDT-XBSA", "RRCT-SALA", "RRCT-XBSA");
-/**
- * Money moved between the holder's own accounts, sent (ICCN) or received (RCCN). BOOK is any transfer inside one
- * bank, to another person too, so it is not on the list.
- */
-export const isOwnTransferCode = bankTxnCodes("ICCN-COAT", "RCCN-COAT");
 
 /** Day care, as a regex alternation: the kids rule of categorize.ts reads it. */
 export const DAYCARE_WORDS = alternation("DAYCARE_WORDS");
@@ -415,51 +269,6 @@ const HOUSING_COMPANY = words(String.raw`AS OY|AS\. OY|ASOY|ASUNTO OY|ASUNTO-OSA
  * and its series is never a loan to propose (docs/MONEY_FLOWS.md).
  */
 export const isHousingCompanyName = (foldedPayee: string) => HOUSING_COMPANY.test(foldedPayee);
-
-// ── what a home's payment is called (Asuminen on the first page, `housing.ts`) ──
-
-/** A word of the list in a payment's payee or text, with the endings the list gives. A bank glues a number on ("HOITOVASTIKE10"). */
-const says = (list: string) => {
-  const re = words(list, true);
-  return (all: string) => re.test(all);
-};
-const VASTIKE = "VASTIKK?E[A-Z]*";
-/** Water as a word of its own, or in a utility's name and bill: VESIKATTO is a roof. */
-const WATER = says("VESI(?:(?:HUOLTO|LAITOS|OSUUSKUNTA|LASKU|ENNAKKO)[A-Z]*)?");
-const WATER_CHARGE = says("[A-Z]*VESIMAKSU[A-Z]*");
-const ANY_VASTIKE = says(`[A-Z]*${VASTIKE}`);
-/** As the electricity area reads a bill (`billKind`): in its own category only, none that names heat, water or waste, a network before a seller. */
-const power = (all: string, payee: string, utility: boolean): "grid" | "seller" | null =>
-  !utility || isHeatWaterOrWaste(all) ? null : isElectricityCooperative(payee) ? "seller" : isNetworkCompany(payee) ? "grid" : isElectricitySeller(payee) ? "seller" : null;
-/** The names a housing company, a landlord and a utility give a home's payments: the id, the Finnish and what tells it. The first that holds wins. */
-const HOME_CHARGES = [
-  ["financing", "Rahoitusvastike", says(`RAHOITUS${VASTIKE}|LAINAOSUU[A-Z]*|YHTIOLAINA[A-Z]*`)],
-  ["capital", "Pääomavastike", says(`PAAOMA${VASTIKE}`)],
-  ["maintenance", "Hoitovastike", says(`HOITO${VASTIKE}`)],
-  ["occupancy", "Käyttövastike", says(`KAYTTO${VASTIKE}|ASUMISOIKEU[A-Z]*`)],
-  // water billed by the house is a charge of living there, whatever word the payment has for it; it and the car place give way to a bill of rent or vastike
-  ["water_charge", "Vesimaksu", (all, payee) => WATER_CHARGE(all) || (WATER(all) && (isHousingCompanyName(payee) || isRent(payee)))],
-  ["parking", "Autopaikka", says(CAR_PLACE_WORDS)],
-  ["rent", "Vuokra", isRent],
-  ["charge", "Vastike", (all, payee) => ANY_VASTIKE(all) || isHousingCompanyName(payee)],
-  // the payee list (payees.ts) names heat and waste before the sellers: Fortum's waste company sells no electricity
-  ["waste", "Jätehuolto", (all, payee) => homeKindOf(all, payee) === "waste"],
-  ["grid", "Sähkönsiirto", (...row) => power(...row) === "grid"],
-  ["electricity", "Sähkö", (all, payee, utility) => power(all, payee, utility) === "seller" || (utility && homeKindOf(all, payee) === "electricity")],
-  ["district_heat", "Kaukolämpö", (all, payee) => homeKindOf(all, payee) === "district_heat"],
-  ["water", "Vesi", (all, payee) => WATER(all) || homeKindOf(all, payee) === "water"],
-] as const satisfies readonly (readonly [string, string, (all: string, payee: string, utility: boolean) => boolean])[];
-
-/**
- * What a payment for a home is, from its folded payee and its folded text: the id and the Finnish name, or null when
- * the words name nothing and the payee stands alone. `utility`: the payment is in the category of electricity, water
- * and heat, where a payee's name tells a seller from a network.
- */
-export function housingCharge(foldedPayee: string, foldedText: string, utility: boolean): { kind: (typeof HOME_CHARGES)[number][0]; label: string } | null {
-  const billed = ANY_VASTIKE(foldedText) || isRent(foldedText);
-  const found = HOME_CHARGES.find(([kind, , holds]) => !(billed && (kind === "water_charge" || kind === "parking")) && holds(`${foldedPayee} ${foldedText}`, foldedPayee, utility));
-  return found ? { kind: found[0], label: found[1] } : null;
-}
 
 const NAMED_LAINA = /(?<![A-Z])LAINA(?![A-Z])/;
 /** A payee whose folded name has Laina as a word of its own. It is a first name too, so the name tells of no loan. */
