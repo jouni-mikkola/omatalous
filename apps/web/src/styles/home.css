@@ -15,9 +15,9 @@
 .home-tiles .strip-item.is-unknown .strip-label { color: var(--muted); }
 @media (max-width: 640px) {
   .home-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-  .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
-  /* two tiles side by side: a four-digit sum in the large size runs out of its tile with text at 200 % */
-  .home-tiles .fig-l { font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); }
+  .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); container-type: inline-size; }
+  /* two tiles side by side: the large figure stays while it fits and shrinks with the tile, so a four-digit sum stays inside it with text at 200 % */
+  .home-tiles .fig-l { font-size: min(var(--fs-fig-l), 18cqi); line-height: var(--lh-fig-s); }
   .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
   .front > .card, .front-rail > .card { padding: var(--sp-12); }
   /* the chart keeps the width it had without a box: its month links scale with it and must stay a target; the legend above it stays inside the padding */
