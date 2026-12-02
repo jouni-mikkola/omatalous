@@ -209,6 +209,25 @@ describe("the command", () => {
     return r.stdout.trim();
   };
 
+  it("inherits nothing from a parent fixture the same change adds", () => {
+    const dir = tempDir("privacy-fixtures-");
+    const fixtures = join(dir, "fixtures", "db");
+    mkdirSync(fixtures, { recursive: true });
+    git(dir, "init", "-q", "-b", "main");
+    writeFileSync(join(dir, "a.md"), "start\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "start");
+    const base = git(dir, "rev-parse", "HEAD");
+    const line = `INSERT INTO accounts (iban) VALUES ('${iban("23456000001234")}');`;
+    writeFileSync(join(fixtures, "1.0.0.sql"), `${line}\n`);
+    writeFileSync(join(fixtures, "1.1.0.sql"), `${line}\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "Add fixtures");
+    const r = spawnSync(process.execPath, [SCAN, "--diff", base, "HEAD"], { cwd: dir, encoding: "utf8" });
+    expect(r.status, r.stdout).toBe(1);
+    expect(r.stdout).toContain("1.1.0.sql:1: iban");
+  });
+
   it("passes a clean change, fails one with an address, a picture and a commit address, and prints no value", () => {
     const dir = tempDir("privacy-");
     git(dir, "init", "-q", "-b", "main");

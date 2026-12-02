@@ -244,14 +244,65 @@ const example = (/** @type {Lists} */ lists, /** @type {Hit} */ d) => (lists.exa
 const FROZEN_FIXTURE = /(?:^|\/)fixtures\/db\/(\d+\.\d+\.\d+)\.sql$/;
 /** @type {Map<string, Set<string>>} */
 const inheritedCache = new Map();
+/**
+ * The diff being scanned: a parent fixture counts only if it exists at `base` and is the same in `head` (the working
+ * tree when head is null). Null when a whole tree is scanned: the files on disk are all accepted already.
+ * @type {{ base: string, head: string | null } | null}
+ */
+let diffUnderScan = null;
 
 /** @param {string} a @param {string} b */
 const compareVersions = (a, b) => a.localeCompare(b, "en", { numeric: true });
 
 /**
+ * The text of a parent fixture, or null when it may not be inherited from: the diff adds or changes it, or it holds a
+ * NUL byte (a binary file is not read line by line, so its lines were never judged).
+ * @param {string} path
+ * @returns {string | null}
+ */
+function parentText(path) {
+  /** @type {Buffer | null} */
+  let content;
+  if (diffUnderScan) {
+    const { base, head } = diffUnderScan;
+    if (spawnSync("git", ["cat-file", "-e", `${base}:${path}`]).status !== 0) return null;
+    if (spawnSync("git", ["diff", "--quiet", base, ...(head ? [head] : []), "--", path]).status !== 0) return null;
+    content = gitBlob(`${base}:${path}`);
+  } else {
+    try {
+      content = readFileSync(path);
+    } catch {
+      return null;
+    }
+  }
+  return content && !content.includes(0) ? content.toString("utf8") : null;
+}
+
+/**
+ * Runs `fn` with the parent fixtures judged against a diff.
+ * @template T
+ * @param {string} base
+ * @param {string | null} head
+ * @param {() => T} fn
+ * @returns {T}
+ */
+function underDiff(base, head, fn) {
+  const before = diffUnderScan;
+  diffUnderScan = { base, head };
+  inheritedCache.clear();
+  try {
+    return fn();
+  } finally {
+    diffUnderScan = before;
+    inheritedCache.clear();
+  }
+}
+
+/**
  * The lines of the newest frozen database fixture below this one, when `file` is a frozen fixture
  * (fixtures/db/X.Y.Z.sql): a new fixture is its parent plus new rows, so a line the parent has is not new. Null for any
- * other file. A line of the new fixture that the parent lacks is scanned in full.
+ * other file. A line of the new fixture that the parent lacks is scanned in full. When a diff is scanned, only a parent
+ * that is unchanged since its base counts; with none, nothing is inherited.
  * @param {string} file
  * @returns {Set<string> | null}
  */
@@ -268,7 +319,8 @@ function inheritedLines(file) {
       .map((f) => /^(\d+\.\d+\.\d+)\.sql$/.exec(f)?.[1])
       .filter((v) => v !== undefined && compareVersions(v, mine) < 0)
       .sort((a, b) => compareVersions(/** @type {string} */ (b), /** @type {string} */ (a)))[0];
-    if (parent) for (const l of readFileSync(join(dir, `${parent}.sql`), "utf8").split("\n")) lines.add(l);
+    const text = parent ? parentText(join(dir, `${parent}.sql`)) : null;
+    if (text !== null) for (const l of text.split("\n")) lines.add(l);
   } catch {
     // no readable parent: nothing is inherited
   }
@@ -409,6 +461,11 @@ function scanAdded(lines, prefix, lists, sets) {
  * @param {Lists} lists
  */
 export function scanDiff(base, head, lists) {
+  return underDiff(base, head, () => scanDiffLines(base, head, lists));
+}
+
+/** @param {string} base @param {string} head @param {Lists} lists */
+function scanDiffLines(base, head, lists) {
   const sets = hashSets(lists);
   /** @type {Finding[]} */
   const found = [];
@@ -575,6 +632,18 @@ export function scanLocal(base, lists) {
   const from = git(["merge-base", base, "HEAD"]).trim();
   const found = scanDiff(from, "HEAD", lists);
   found.push(...scanAdded(addedLines(git(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-U0", "--no-renames", "--diff-filter=AM", "HEAD"])), "", lists, sets));
+  underDiff(from, null, () => found.push(...scanUntracked(lists, sets)));
+  // the address the work will be committed with, when there is work: a clean main (the release machine) has none to push
+  const work = from !== git(["rev-parse", "HEAD"]).trim() || git(["status", "--porcelain"]).trim() !== "";
+  const mail = spawnSync("git", ["config", "user.email"], { encoding: "utf8" }).stdout.trim();
+  if (work && mail) found.push(...scanIdentity(mail, mail, "git config user.email (the next commit's)"));
+  return found;
+}
+
+/** The new files git does not ignore. @param {Lists} lists @param {Sets} sets */
+function scanUntracked(lists, sets) {
+  /** @type {Finding[]} */
+  const found = [];
   for (const file of git(["ls-files", "-z", "--others", "--exclude-standard"]).split("\0").filter(Boolean)) {
     found.push(...scanPath(file));
     let content;
@@ -586,10 +655,6 @@ export function scanLocal(base, lists) {
     if (IMAGE.test(file)) found.push(...scanImage(file, content));
     else if (!content.includes(0)) content.toString("utf8").split("\n").forEach((l, i, all) => found.push(...scanLine(l, `${file}:${i + 1}`, file, lists, sets, all[i + 1])));
   }
-  // the address the work will be committed with, when there is work: a clean main (the release machine) has none to push
-  const work = from !== git(["rev-parse", "HEAD"]).trim() || git(["status", "--porcelain"]).trim() !== "";
-  const mail = spawnSync("git", ["config", "user.email"], { encoding: "utf8" }).stdout.trim();
-  if (work && mail) found.push(...scanIdentity(mail, mail, "git config user.email (the next commit's)"));
   return found;
 }
 

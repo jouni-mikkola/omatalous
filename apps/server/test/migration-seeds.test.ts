@@ -38,7 +38,7 @@ describe("seed rows of new tables (tools/release/fixture.mjs --check-seeds)", ()
     mkdirSync(seeds);
     cpSync(MIGRATIONS, migrations, { recursive: true });
     cpSync(join(FIXTURES, `${newest}.sql`), join(fixtures, `${newest}.sql`));
-    const next = String(readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).length).padStart(4, "0");
+    const next = String(readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).length + 1).padStart(4, "0");
     writeFileSync(join(migrations, `${next}_seed_probe.sql`), "CREATE TABLE seed_probe (id INTEGER PRIMARY KEY, note TEXT NOT NULL);\n");
 
     const without = checkSeeds(nextPatch, { fixtures, seeds, migrations });
