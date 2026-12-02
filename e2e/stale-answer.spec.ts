@@ -11,7 +11,8 @@ const SENTENCE = "Palvelin ei vastaa.";
 function shown(at: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).formatToParts(at);
   const of = (type: string) => parts.find((p) => p.type === type)!.value;
-  return `${of("day")}.${of("month")}. klo ${Number(of("hour"))}.${of("minute")}`;
+  // en-GB pads a day or month that comes with other fields ("02.12."), the app does not
+  return `${Number(of("day"))}.${Number(of("month"))}. klo ${Number(of("hour"))}.${of("minute")}`;
 }
 
 test("390 px: a failed second load of Nyt keeps the first answer, with its time and the one line", async ({ browser }) => {

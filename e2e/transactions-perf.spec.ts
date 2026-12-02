@@ -78,7 +78,8 @@ test("a filter and the search stay in the address and come back after a reload",
   const context = await signedIn(browser, 1440, 900);
   const page = await context.newPage();
   const seen = watch(page);
-  await page.goto("/#/transactions");
+  // the whole history: a bare address lists the running month, which has few rows in its first days
+  await page.goto("/#/transactions?period=all");
   await expect(page.locator(DATA_ROW).first()).toBeVisible();
   await page.getByRole("button", { name: "Suodata", exact: true }).click();
   await page.getByRole("button", { name: /^Kategoria/ }).click();

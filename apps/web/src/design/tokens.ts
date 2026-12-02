@@ -126,6 +126,7 @@ export const cssNames = [
   "--fs-dec",
   "--track-name",
   "--track-fig",
+  "--fig-fit",
   "--radius",
   "--radius-m",
   "--radius-s",
