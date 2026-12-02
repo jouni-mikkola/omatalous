@@ -28,10 +28,10 @@ interface Summary {
 
 /**
  * Which months keep their label on a phone, where twelve names do not fit side by side: every third, counted back from
- * the newest, and the peak. A month beside the peak gives its label up to it.
+ * the newest, and the peak. A month within two of the peak gives its label up to it: the peak's is bold and wider.
  */
 export function phoneMonthLabels(count: number, peak: number): boolean[] {
-  return Array.from({ length: count }, (_, i) => i === peak || ((count - 1 - i) % 3 === 0 && (peak < 0 || Math.abs(i - peak) > 1)));
+  return Array.from({ length: count }, (_, i) => i === peak || ((count - 1 - i) % 3 === 0 && (peak < 0 || Math.abs(i - peak) > 2)));
 }
 
 /** A mean over bills, transfers or a repeating payment is no basket: it is named the average of what was paid. */
