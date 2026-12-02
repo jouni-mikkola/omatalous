@@ -134,7 +134,7 @@ branch checks the same commit. A newer push cancels the older run.
 | Workflow | Summary check | What it runs |
 |---|---|---|
 | `ci.yml` (the light tier, named `check`) | `ci-ok` | the shell lint, the types and the tests of what the change reaches (`tools/check.sh --changed`), in a few minutes |
-| `full.yml` (the heavy tier) | `full-ok` | the whole of `pnpm check` in eight legs, `pnpm build` with the bundle budgets, the browser tests (`pnpm e2e`) in seven legs, and the proof |
+| `full.yml` (the heavy tier) | `full-ok` | the whole of `pnpm check` in six legs, `pnpm build` with the bundle budgets, the browser tests (`pnpm e2e`) in six legs, and the proof |
 | `privacy.yml` | `privacy` | the privacy scan of what the pull request adds, and its title, body and branch name |
 
 The proof (`tools/ci/local-proof.sh`) is the image, its smoke test, the container checks, the signature of the newest
@@ -144,7 +144,7 @@ points, the database layer, its own tools, `full.yml` and this file). On `main` 
 was left out counts as passed.
 
 `main` requires `privacy`, `ci-ok` and `full-ok` to merge. `ci-ok` and `full-ok` each fail when a job of their
-workflow failed, was cancelled or did not run. No check runs on a developer's machine. A run started by hand
+workflow failed, was cancelled or did not run. No required check runs on a developer's machine. A run started by hand
 (`gh workflow run ci.yml` or `full.yml`) checks the branch it names.
 
 The release pull request is checked like any other, and its green `full-ok` is the release gate: all of `pnpm check`,
