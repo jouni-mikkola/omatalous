@@ -11,7 +11,8 @@ export async function openAll(page: Page): Promise<void> {
   for (let step = 0; step < 128; step++) {
     if (await targets.count() === 0) return;
     // The locator changes after each click, so choose afresh rather than indexing a shrinking list.
-    await targets.first().click();
+    // a script click: a chart that finishes drawing moves the page under a pointer click, and the audit only needs the fold open
+    await targets.first().evaluate((el) => (el as HTMLElement).click());
     await page.waitForLoadState("networkidle");
     await expect(page.locator("main .loading, main .skel")).toHaveCount(0, { timeout: 15_000 });
   }
