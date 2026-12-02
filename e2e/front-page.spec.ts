@@ -1,14 +1,12 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { cents, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
+import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
 
 // Yhteenveto is a dashboard: the month's tiles, Tulossa (the coming payments and, in a fold under them, what is left on payday with its parts), the categories, the latest rows and the months.
 // The demo household of the administrator (e2e/run.mjs made it) has pay, rent and everyday spending, so every figure is
 // there. Core's tests hold the figures (packages/core/test/nyt.test.ts); this spec holds what a household sees of them:
 // each figure is the one the server gives, the blocks are the ones of the page, and the page does not move when it has loaded.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
-/** The page's height at the two widths it is held to: the roadmap's N11. */
-const MAX_HEIGHT = { 1440: 2800, 390: 3750 } as const;
 /** The longest a page may change in height once its answer has landed. */
 const MAX_JUMP = 0.25;
 
@@ -81,7 +79,7 @@ for (const width of [390, 1440] as const) {
     await expect(page.locator(".home-buffer")).toHaveCount(0);
     await expect(page.locator("main .notice, main .home-notice")).toHaveCount(0);
     await expect(page.locator(".home-days, .balance-steps")).toHaveCount(0);
-    expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(MAX_HEIGHT[width]);
+    expect(await heightOf(page), `the page is ${await heightOf(page)} px high at ${width} px`).toBeLessThanOrEqual(FRONT_MAX_HEIGHT[width]);
     expect(await overflow(page)).toBe(0);
     // the one look and the one view: no Väljä/Tiivis and no Kaavio/Taulukko to choose
     for (const name of ["Väljä", "Tiivis", "Kaavio", "Taulukko"]) await expect(page.getByRole("radio", { name }).or(page.getByRole("tab", { name })).or(page.getByRole("button", { name, exact: true }))).toHaveCount(0);

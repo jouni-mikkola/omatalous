@@ -305,7 +305,9 @@ CSRF header. Validate input (`strictObject`, `optionalString`, the `parse*` help
 for bad input. Test with `setupApp()` from `apps/server/test/helpers.ts`. `apps/server/test/contract.qa.test.ts`
 reads the route list of the app, so a new route is checked for the login requirement, the CSRF header, other
 members' data and secrets in the response without any change to that file. A route that must be reachable
-without a login goes into its `PUBLIC` list.
+without a login goes into its `PUBLIC` list. A new read per request raises the statement budget (`MOST` in
+`apps/server/test/dashboard-statements.test.ts` and `review-statements.test.ts`) by one in the same commit, with the
+reason in the comment above it.
 
 ### New dependency
 

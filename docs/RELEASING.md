@@ -126,28 +126,31 @@ the newest git tag, so ship the fix at once when a release is bad. Their hourly 
 
 ## When CI runs
 
-The private repository pays for its Actions minutes (2,000 a month), so only a run started by hand (`workflow_dispatch`)
-does any work there: `ci.yml` skips every job, `ci-ok` included, on a push or a pull request in the private repository. The public repository runs CI on
-every push and pull request that touches more than documents (`**.md`, `docs/`, `relay/`, `LICENSE`), which is free.
+Three workflows check a change. `ci.yml` and `full.yml` run on every pull request, one that changes documents alone
+too, and on every push to `main` that touches more than documents (`**.md`, `docs/`, `relay/`, `LICENSE`). `privacy.yml`
+runs on every pull request and every push to `main`. A push to any other branch starts none: the pull request of that
+branch checks the same commit. A newer push cancels the older run.
 
-CI on GitHub is the light tier: the shell lint, the types and the tests of what the change reaches (`tools/check.sh
---changed BASE`, with `BASE` from `tools/ci/light-scope.sh`: the base branch of a pull request, the commit a push
-replaced, everything for a hand start or a new branch), the pnpm store cached, a newer push cancelling the older run
-(every push to `main` runs to the end), no matrix, a limit of ten minutes a job. The heavy checks are not in the file: the whole of `pnpm check` (all tests,
-all shell suites, the self-tests of the tools), `pnpm build`, `pnpm e2e`, and the Docker checks run on the release
-machine, in the gate and the proof of a release. A run started by hand (`gh workflow run ci.yml`) is the full CI on a
-clean runner as before: shell and js run everything and the build, and the jobs `e2e` and `docker` exist for that start
-only. No test is deleted, each one runs on the release machine. What a document-only change can
-break (a repo rule that reads Markdown, the version in CHANGELOG.md) is caught by `pnpm check` before it lands and by the
-release gate.
-
-| Workflow | Private repository | Public repository |
+| Workflow | Summary check | What it runs |
 |---|---|---|
-| `ci.yml`, the light tier (lint, types and the tests of the change, under five minutes) | `workflow_dispatch` only, and then the same light tier against `main`; a pull request skips every job. No release step starts it | every push and pull request that touches more than documents, and by hand |
+| `ci.yml` (the light tier, named `check`) | `ci-ok` | the shell lint, the types and the tests of what the change reaches (`tools/check.sh --changed`), in a few minutes |
+| `full.yml` (the heavy tier) | `full-ok` | the whole of `pnpm check` in six legs, `pnpm build` with the bundle budgets, the browser tests (`pnpm e2e`) in six legs, and the proof |
+| `privacy.yml` | `privacy` | the privacy scan of what the pull request adds, and its title, body and branch name |
 
-A push to the private repository leaves a skipped `ci-ok` on its commit. `tools/ci/wait.sh` (no release step uses it
-any more; it reads the check runs of a commit by hand) ignores skipped check runs, so only a run that did the work answers
-for a commit. The concurrency group of `ci.yml` names the event, so that skipped run never cancels a dispatched one.
+The proof (`tools/ci/local-proof.sh`) is the image, its smoke test, the container checks, the signature of the newest
+release, the upgrade rehearsal from the releases in `tools/ci/upgrade-baselines.txt` and the drills. On a pull request
+it runs only when the change reaches what it exercises (the image and its inputs, the scripts, the migrations, the entry
+points, the database layer, its own tools, `full.yml` and this file). On `main` and by hand it always runs. A proof that
+was left out counts as passed.
+
+`main` requires `privacy`, `ci-ok` and `full-ok` to merge. `ci-ok` and `full-ok` each fail when a job of their
+workflow failed, was cancelled or did not run. No required check runs on a developer's machine. A run started by hand
+(`gh workflow run ci.yml` or `full.yml`) checks the branch it names.
+
+The release pull request is checked like any other, and its green `full-ok` is the release gate: all of `pnpm check`,
+the build, the browser tests and the proof. The version files it changes are inputs of the proof, so the proof runs on it.
+The release workflow does not repeat those checks. It builds the images, smoke tests them, signs them and writes the
+release.
 
 ## One-time GitHub setup (owner)
 
