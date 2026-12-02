@@ -19,7 +19,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -241,9 +241,45 @@ export function matchGlob(/** @type {string} */ glob, /** @type {string} */ file
 const skipped = (/** @type {Lists} */ lists, /** @type {string} */ kind, /** @type {string} */ file) => Boolean(file) && (lists.skip[kind] ?? []).some((g) => matchGlob(g, file));
 const example = (/** @type {Lists} */ lists, /** @type {Hit} */ d) => (lists.examples[d.kind] ?? []).includes(d.value.toLowerCase());
 
+const FROZEN_FIXTURE = /(?:^|\/)fixtures\/db\/(\d+\.\d+\.\d+)\.sql$/;
+/** @type {Map<string, Set<string>>} */
+const inheritedCache = new Map();
+
+/** @param {string} a @param {string} b */
+const compareVersions = (a, b) => a.localeCompare(b, "en", { numeric: true });
+
+/**
+ * The lines of the newest frozen database fixture below this one, when `file` is a frozen fixture
+ * (fixtures/db/X.Y.Z.sql): a new fixture is its parent plus new rows, so a line the parent has is not new. Null for any
+ * other file. A line of the new fixture that the parent lacks is scanned in full.
+ * @param {string} file
+ * @returns {Set<string> | null}
+ */
+function inheritedLines(file) {
+  const m = FROZEN_FIXTURE.exec(file);
+  if (!m) return null;
+  const cached = inheritedCache.get(file);
+  if (cached) return cached;
+  const mine = /** @type {string} */ (m[1]);
+  const dir = dirname(file);
+  const lines = new Set();
+  try {
+    const parent = readdirSync(dir)
+      .map((f) => /^(\d+\.\d+\.\d+)\.sql$/.exec(f)?.[1])
+      .filter((v) => v !== undefined && compareVersions(v, mine) < 0)
+      .sort((a, b) => compareVersions(/** @type {string} */ (b), /** @type {string} */ (a)))[0];
+    if (parent) for (const l of readFileSync(join(dir, `${parent}.sql`), "utf8").split("\n")) lines.add(l);
+  } catch {
+    // no readable parent: nothing is inherited
+  }
+  inheritedCache.set(file, lines);
+  return lines;
+}
+
 /**
  * Every finding in one line. `file` is the file the line is in ("" for a message, a title or a branch name): the
  * allowances of that file (lists.baseline), the kinds skipped there (lists.skip) and the examples (lists.examples) apply.
+ * A line a frozen database fixture inherits unchanged from the previous fixture is not scanned again.
  * @param {string} line
  * @param {string} where
  * @param {string} file
@@ -253,6 +289,7 @@ const example = (/** @type {Lists} */ lists, /** @type {Hit} */ d) => (lists.exa
  * @returns {Finding[]}
  */
 export function scanLine(line, where, file, lists, sets, next = "") {
+  if (inheritedLines(file)?.has(line)) return [];
   const allowed = new Set(lists.baseline[file] ?? []);
   return detect(line, sets, next)
     .filter((d) => !skipped(lists, d.kind, file) && !allowed.has(keyOf(d)) && !example(lists, d))

@@ -132,6 +132,22 @@ describe("words kept as hashes", () => {
     expect(scanLine(["x", "mail.fi"].join("@"), "LICENSE:1", "LICENSE", lists, sets)).toEqual([]);
   });
 
+  it("accepts the lines a new frozen database fixture inherits from the previous one, and still refuses a new line", () => {
+    const dir = join(tempDir("privacy-fixtures-"), "fixtures", "db");
+    mkdirSync(dir, { recursive: true });
+    const inherited = `INSERT INTO accounts (iban) VALUES ('${iban("23456000001234")}');`;
+    const added = `INSERT INTO accounts (iban) VALUES ('${iban("23456000005678")}');`;
+    writeFileSync(join(dir, "1.0.0.sql"), `${inherited}\n`);
+    writeFileSync(join(dir, "1.1.0.sql"), `${inherited}\n${added}\n`);
+    const lists = { words: [], users: [], hosts: [], examples: {}, skip: {}, baseline: {} };
+    const scan = (line: string, version: string) => scanLine(line, "f:1", join(dir, `${version}.sql`), lists, NONE).map((f) => f.kind);
+    expect(scan(inherited, "1.1.0")).toEqual([]);
+    expect(scan(added, "1.1.0")).toEqual(["iban"]);
+    // the first fixture has no parent, and the same line elsewhere is not excused
+    expect(scan(inherited, "1.0.0")).toEqual(["iban"]);
+    expect(scanLine(inherited, "f:1", join(dir, "notes.sql"), lists, NONE).map((f) => f.kind)).toEqual(["iban"]);
+  });
+
   it("splits runs as documented", () => {
     expect([...runs("api.x-y.fi")]).toEqual(expect.arrayContaining(["api", "x-y", "x-y.fi", "api.x-y.fi", "fi"]));
   });
