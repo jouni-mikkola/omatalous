@@ -74,6 +74,7 @@ for (const { day, open } of DAYS) {
       await expect(card).toHaveAttribute("aria-expanded", "false");
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       console.log(`Laskut at 390 px on ${today}: ${height} px`);
+      console.log("DIAG", today, JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll("main section, main .card")).map((e) => `${e.id || e.className}:${Math.round(e.getBoundingClientRect().height)}:rows${e.querySelectorAll("tbody tr").length}`))));
       expect(height, "page height at 390 px").toBeLessThanOrEqual(MAX_HEIGHT);
       expect(seen.problems).toEqual([]);
       await context.close();

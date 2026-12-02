@@ -11,7 +11,20 @@ export async function openAll(page: Page): Promise<void> {
   for (let step = 0; step < 128; step++) {
     if (await targets.count() === 0) return;
     // The locator changes after each click, so choose afresh rather than indexing a shrinking list.
-    await targets.first().click();
+    try {
+      await targets.first().click({ timeout: 5000 });
+    } catch (e) {
+      console.log("DIAG", JSON.stringify(await page.evaluate(() => {
+        const s = document.querySelector("main details:not([open]) > summary")!;
+        const r = s.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const chain = (el: Element | null) => { const out: string[] = []; for (; el && out.length < 6; el = el.parentElement) out.push(`${el.tagName}.${(el as HTMLElement).className}`); return out; };
+        const card = s.closest(".card")!.getBoundingClientRect();
+        const nav = document.querySelector(".nav")!.getBoundingClientRect();
+        return { rect: [r.left, r.top, r.width, r.height], card: [card.left, card.top, card.width, card.height], nav: [nav.top, nav.height], inner: [innerWidth, innerHeight, scrollY, document.documentElement.scrollHeight], at: chain(at), summary: chain(s), text: s.textContent };
+      })));
+      throw e;
+    }
     await page.waitForLoadState("networkidle");
     await expect(page.locator("main .loading, main .skel")).toHaveCount(0, { timeout: 15_000 });
   }
