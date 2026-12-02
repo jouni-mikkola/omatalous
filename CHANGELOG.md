@@ -3,6 +3,16 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.17
+
+Look
+
+- An account or card opened from Varat ja velat shows the current month in Tapahtumat, under a card with its name and balance (a card's used credit and limit).
+
+For developers
+
+- A branch with a new table and no seed rows now fails its tests, and a new frozen database needs no privacy allowance for rows it inherits.
+
 ## 1.8.16
 
 Look
