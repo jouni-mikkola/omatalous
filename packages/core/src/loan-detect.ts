@@ -27,20 +27,20 @@
  */
 import { billCents } from "./account-use.ts";
 import { type AnalysisContext, type AnalysisTx, standingById, standingOf } from "./analysis/context.ts";
-import { covers, seriesMarkSubject } from "./analysis/subscription-alerts.ts";
 import { referenceOf } from "./card-channel.ts";
 import { isCut } from "./shared.ts";
 import { cancelledSubjects, isCancelled, isContract } from "./commitments.ts";
-import { daysBetween, monthIndex, monthOf } from "./dates.ts";
-import { creditDraws, drawnKind, fewPayments, INSTALMENT_SERVICE, isKnownLender, isLenderPayment, LENDER_ACTIVE_DAYS, LOAN_CATEGORIES, MIN_LOAN_PAYMENT_CENTS, ofService, owedAtLeast, planRuns } from "./lender-runs.ts";
+import { monthOf } from "./dates.ts";
+import { creditDraws, drawnKind, fewPayments, INSTALMENT_SERVICE, isKnownLender, isLenderPayment, LOAN_CATEGORIES, MIN_LOAN_PAYMENT_CENTS, owedAtLeast, planRuns } from "./lender-runs.ts";
 import { loansOf, typedBill } from "./loans.ts";
 import { planAnswers } from "./plan-answer.ts";
-import { cardIssuerName, fold } from "./merchant.ts";
-import { NOT_LOAN_SUBJECT } from "./loan-mark.ts";
+import { fold } from "./merchant.ts";
 import type { RecurringSeries } from "./recurring.ts";
 import { parseSeriesId, seriesId } from "./series-id.ts";
 import { STEADY_BAND, steadyBy } from "./returns.ts";
-import type { IsoDate, LoanKind, Transaction, UserInputs } from "./types.ts";
+import type { IsoDate, LoanKind, UserInputs } from "./types.ts";
+import { lenderInstalments, MIN_LOAN_CHARGES } from "./loan-lender-runs.ts";
+import { names, notLoanKey } from "./loan-series-key.ts";
 import { hasLoanText, withoutSwedishTwin } from "./wording-lenders.ts";
 import { housingCharge } from "./wording-housing.ts";
 import { hasPayeeForm, isCarFinanceText, isCreditIssuerText, isHousingCompanyName, isInsuranceText, isLeaseText, isLenderName, isLoanText, isNamedLaina, isRent } from "./wording.ts";
@@ -126,65 +126,11 @@ export const paidForOthers = (payee: string, text: string): boolean => isInsuran
 /** A monthly instalment over this, paid by a home owner, is a mortgage. */
 const MORTGAGE_PAYMENT_CENTS = 40000;
 
-/** A loan's payments are told from a few separate invoices by this many charges. */
-const MIN_LOAN_CHARGES = 3;
-
 // loan-mark.ts holds the mark, so the web entry makes it without loading this file
 export { notLoanMark } from "./loan-mark.ts";
 
-/**
- * The series key an "Ei ole velan maksu" mark's subject names (`loan-proposal:<key>`), or null for any other subject and for a
- * key no series has. The marks route asks it before it stores such a subject.
- */
-export function notLoanKey(subject: string): string | null {
-  const key = subject.startsWith(NOT_LOAN_SUBJECT) ? subject.slice(NOT_LOAN_SUBJECT.length) : "";
-  return parseSeriesId(key)?.accountId ? key : null;
-}
-
-/** The same payee: the same name, or two spellings of one card issuer ("Morrow Bank Asa", "Morrow Bank"), which the upgrade merged into one. */
-const sameName = (a: string, b: string): boolean => a === b || (cardIssuerName(fold(a)) !== null && cardIssuerName(fold(a)) === cardIssuerName(fold(b)));
-
-/**
- * A key with no amount names every series of its payee. Where another saved loan's key holds the same name in another
- * spelling, each of the two keeps to its own spelling: the one name is not theirs both.
- */
-const spelledAlone = (key: string, others: readonly string[]): boolean =>
-  parseSeriesId(key)?.product === null && others.some((other) => other !== key && sameSeriesKey(other, key));
-
-/**
- * Whether two series keys are one series, whatever spelling of an issuer's name each was written with. `others` are
- * the other saved loans' keys: with one of them in the same name, a key with no amount matches its own spelling only.
- */
-export function sameSeriesKey(a: string, b: string, others: readonly string[] = []): boolean {
-  const [x, y] = [parseSeriesId(a), parseSeriesId(b)];
-  if (a === b) return true;
-  if (x === null || y === null || x.direction !== y.direction || x.accountId !== y.accountId || x.product !== y.product) return false;
-  return spelledAlone(a, others) ? x.merchant === y.merchant : sameName(x.merchant, y.merchant);
-}
-
-/**
- * Whether a stored key (a loan's `seriesKey`, or the key of an "Ei ole velan maksu" mark) names this series: the same payee,
- * account and direction, and a payment the series has charged. `covers` owns how far apart two payments of one
- * contract can be, and reads the key as a mark on the series. Every charge is asked, so a key holds after the rate has
- * moved the payment many times. A key without a payment names every series the payee has on the account.
- */
-function names(key: string, s: Pick<RecurringSeries, "id" | "merchant">, amounts: readonly number[], others: readonly string[] = []): boolean {
-  const named = parseSeriesId(key);
-  const own = parseSeriesId(s.id);
-  if (!named || !own || named.direction !== own.direction || named.accountId !== own.accountId || !(spelledAlone(key, others) ? named.merchant === own.merchant : sameName(named.merchant, own.merchant))) return false;
-  // a key written under an old spelling of an issuer's name holds for the series under the one name; the key itself is not changed
-  const subject = seriesMarkSubject({ id: seriesId({ ...named, merchant: own.merchant }), kind: "bill", typicalAmountCents: 0 });
-  if (typeof named.product !== "number") return named.product === null;
-  return amounts.some((cents) => covers(subject, { id: s.id, merchant: s.merchant, kind: "subscription", typicalAmountCents: cents, priceChange: null }));
-}
-
-/**
- * Whether a bank row pays the series a saved loan's key names: asked as `names` asks it of a series, with the row's own
- * payee, account and payment. `others` are the keys of the household's saved loans.
- */
-export function paysSeries(key: string, t: Pick<Transaction, "accountId" | "merchant" | "amountCents">, others: readonly string[]): boolean {
-  return names(key, { id: seriesId({ direction: "out", accountId: t.accountId, merchant: t.merchant, product: null }), merchant: t.merchant }, [-t.amountCents], others);
-}
+export { notLoanKey, paysSeries, sameSeriesKey } from "./loan-series-key.ts";
+export { lenderInstalments } from "./loan-lender-runs.ts";
 
 /**
  * The series' usual payment as the bank charges it. On rows cut to the viewer's part the series knows the part alone,
@@ -196,99 +142,6 @@ function wholePayment(typicalCents: number, charges: readonly AnalysisTx[]): num
   return -billCents(charges.reduce((nearest, t) => (off(t) < off(nearest) ? t : nearest)));
 }
 
-const lenderRowsOf = new WeakMap<readonly AnalysisTx[], readonly { t: AnalysisTx; service: boolean }[]>();
-
-/**
- * The rows `lenderInstalments` can read, whatever the day and the series: money out of a loan's size, not a transfer, to
- * an instalment service or in a loan's category, in the order of `txs`. Kept per row list, since the fixed costs ask for
- * the instalments of every month of a year and the words of a row are folded only once that way.
- */
-function lenderRows(txs: readonly AnalysisTx[]): readonly { t: AnalysisTx; service: boolean }[] {
-  let rows = lenderRowsOf.get(txs);
-  if (!rows) {
-    rows = txs.flatMap((t) => {
-      if (t.amountCents >= 0 || t.isTransfer || -billCents(t) < MIN_LOAN_PAYMENT_CENTS) return [];
-      const service = ofService(t);
-      return service || LOAN_CATEGORIES.has(t.category) ? [{ t, service }] : [];
-    });
-    lenderRowsOf.set(txs, rows);
-  }
-  return rows;
-}
-
-/** A lender's payment run counts as monthly when most of the months it spans had one: a month may go by when the next one pays twice. */
-const LENDER_MONTH_SHARE = 0.75;
-
-/**
- * Payments to a lender that recurring.ts found no monthly series in: money out in a loan's category, on one account
- * to one payee, of about one sum (`steadyBy`) in three or more months, in most of the months they span and seldom twice
- * in a month. The day of the month moves too much for a cadence (paid on the 2nd one month and the 27th the next),
- * but a loan it is, paid each month. Each run is told as a monthly bill whose cost is its usual payment, so the
- * proposals, the fixed costs and the debts read it as they read any monthly series. Rows of a monthly series are
- * never in one, so nothing counts twice; the rows of an everyday habit series may be, and a habit is no fixed cost.
- * `recurring` and `today` read the series as they were on an earlier day (`recurringAt`).
- */
-export function lenderInstalments(ctx: Pick<AnalysisContext, "txs" | "recurring" | "standing" | "today">, recurring: readonly RecurringSeries[] = ctx.recurring, today: IsoDate = ctx.today): RecurringSeries[] {
-  const held = new Set(recurring.filter((s) => s.kind !== "habit").flatMap((s) => s.transactionIds));
-  const groups = new Map<string, AnalysisTx[]>();
-  const plans = new Map<string, AnalysisTx[]>();
-  for (const { t, service } of lenderRows(standingOf(ctx).txs)) {
-    if (t.bookingDate > today || held.has(t.id)) continue;
-    // an instalment service's payments are read as plans below, in any category
-    if (service) {
-      const key = seriesId({ direction: "out", accountId: t.accountId, merchant: t.merchant, product: null });
-      plans.set(key, [...(plans.get(key) ?? []), t]);
-      continue;
-    }
-    const key = seriesId({ direction: "out", accountId: t.accountId, merchant: t.merchant, product: null });
-    const group = groups.get(key);
-    if (group) group.push(t);
-    else groups.set(key, [t]);
-  }
-  const out: RecurringSeries[] = [];
-  const asSeries = (key: string, steady: readonly AnalysisTx[], typical: number, span: number, months: number) => {
-    const first = steady[0]!;
-    const last = steady.at(-1)!;
-    const cents = -typical;
-    out.push({
-      id: seriesId({ ...parseSeriesId(key)!, product: cents }),
-      merchant: last.merchant,
-      category: last.category,
-      kind: "bill",
-      cadence: "monthly",
-      intervalDays: 30,
-      occurrences: steady.length,
-      firstDate: first.bookingDate,
-      lastDate: last.bookingDate,
-      nextDate: null,
-      typicalAmountCents: cents,
-      lastAmountCents: -last.amountCents,
-      monthlyCents: cents,
-      yearlyCents: cents * 12,
-      perMonth: 1,
-      monthsActive: span,
-      active: daysBetween(last.bookingDate, today) <= LENDER_ACTIVE_DAYS,
-      overdue: false,
-      review: false,
-      confidence: Math.round((months / span) * 100) / 100,
-      priceChange: null,
-      transactionIds: steady.map((t) => t.id),
-    });
-  };
-  for (const [key, rows] of plans) for (const run of planRuns(rows)) asSeries(key, run, run.at(-1)!.amountCents, run.length, run.length);
-  for (const [key, rows] of groups) {
-    const typical = steadyBy(rows, () => "run").get("run");
-    if (typical === undefined) continue;
-    const steady = rows.filter((t) => Math.abs(t.amountCents - typical) <= Math.abs(typical) * STEADY_BAND).sort((a, b) => a.day - b.day);
-    const first = steady[0]!;
-    const last = steady.at(-1)!;
-    const span = monthIndex(monthOf(last.bookingDate)) - monthIndex(monthOf(first.bookingDate)) + 1;
-    const months = new Set(steady.map((t) => monthOf(t.bookingDate))).size;
-    if (months < MIN_LOAN_CHARGES || months < LENDER_MONTH_SHARE * span || steady.length > span + 1) continue;
-    asSeries(key, steady, typical, span, months);
-  }
-  return out;
-}
 
 /** The kind the category and the words place, and whether they do. A car financer is a lender too: the car comes first. */
 function kindOf(category: string, text: string): { kind: LoanKind; placed: boolean } {
