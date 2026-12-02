@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { type Finding, expectNoFindings, lineIn, lineOf, parse, sourceFiles, walk } from "./lib.ts";
 
 const SELF = "tools/repo-rules/dialect.ts";
-const DIALECT = /^packages\/core\/src\/(categorize\.ts|wording(-loan-pages|-lenders|-car|-swedish|-shops|-moves|-housing|-names|-codes)?\.ts|industry\.ts|merchant(-cards|-brands)?\.ts)/;
+const DIALECT = /^packages\/core\/src\/(categorize\.ts|wording(-loan-pages|-lenders|-car|-swedish|-shops|-moves|-housing|-names|-codes)?\.ts|industry\.ts|merchant(-cards)?\.ts)/;
 
 /** `file  start of the list`: lists that still sit outside the dialect files. */
 const BASELINE: readonly string[] = [
