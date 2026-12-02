@@ -137,7 +137,7 @@ describe("Holdings", () => {
 
     it("names an account with its link to its rows and no logo or mark before the name, even when its bank has a logo", () => {
       const markup = renderToStaticMarkup(createElement(Holdings, { holdings: answer({ accounts: [{ ...account("a", "Käyttötili", 100_000), bank: "Nordea" }], accountsCents: 100_000 }), meta: { today: "2026-10-12", accounts: [], bank: { banks: [{ id: "nordea-fi", logo: true }] } } as unknown as Meta }));
-      expect(markup).toContain('<span class="st-name holding-name" title="Käyttötili"><a href="#/transactions?accountId=a">Käyttötili</a></span>');
+      expect(markup).toContain('<span class="st-name holding-name" title="Käyttötili"><a href="#/transactions?accountId=a&amp;from=2026-10-01&amp;to=2026-10-12">Käyttötili</a></span>');
       expect(markup).not.toContain("<img");
       expect(markup).not.toContain("acc-mark");
     });
@@ -243,7 +243,7 @@ describe("Holdings", () => {
 
     it("makes the name of an account and of a card a link to its rows in Tapahtumat and a loan's the report Lainat, and no total a link", () => {
       const markup = html({ ...three, accounts: [account("a b", "Käyttötili", 100_000)] });
-      expect(links(markup)).toEqual(["#/transactions?accountId=a+b", loanLink("l1"), "#/transactions?accountId=k1"]);
+      expect(links(markup)).toEqual(["#/transactions?accountId=a+b&amp;from=2026-10-01&amp;to=2026-10-12", loanLink("l1"), "#/transactions?accountId=k1&amp;from=2026-10-01&amp;to=2026-10-12"]);
       const names = [...markup.matchAll(/<a href="[^"]*">(.*?)<\/a>/g)].map((m) => m[1]);
       expect(names).toEqual(["Käyttötili", "Kodin laina", "Esimerkkikortti"]);
     });
@@ -282,7 +282,7 @@ describe("Holdings", () => {
       expect(markup).toContain(`</svg>${rows}</div></li>`);
       const open = '<li class="holding-unit holding-unit-faced">';
       const face = markup.slice(markup.indexOf(open) + open.length, markup.indexOf('<div class="holding-unit-body">'));
-      expect(face).toMatch(/^<div class="card-face">.*<a href="#\/transactions\?accountId=k1">Esimerkkipankki Gold<\/a>.*•••• 4321.*<\/div>$/);
+      expect(face).toMatch(/^<div class="card-face">.*<a href="#\/transactions\?accountId=k1&amp;from=2026-10-01&amp;to=2026-10-12">Esimerkkipankki Gold<\/a>.*•••• 4321.*<\/div>$/);
       expect(face).not.toContain("(credit)");
       expect(markup).not.toContain("(credit)");
       expect(markup.match(/Esimerkkipankki Gold/g), "the name is told once").toHaveLength(2); // the link's text and its title
@@ -294,7 +294,7 @@ describe("Holdings", () => {
       expect(text(markup)).toContain("Esimerkkikortti 40 % Käytetty luotto 1 200,00 € Luottoraja 3 000,00 € Luottoa jäljellä 1 800,00 €");
       // the day of the balance is in the heading, so the unit has no head: the face is the name, the arc comes next
       expect(markup).toContain('<div class="holding-unit-body"><svg class="credit-arc"');
-      expect(markup).toContain('<a href="#/transactions?accountId=k1">Esimerkkikortti</a>');
+      expect(markup).toContain('<a href="#/transactions?accountId=k1&amp;from=2026-10-01&amp;to=2026-10-12">Esimerkkikortti</a>');
       // a loan has the same unit, without the face
       expect(html(answer({ loans: [loan()], loansCents: 12_000_000 }))).toContain('<li class="holding-unit"><div class="st-row holding-unit-head">');
     });
