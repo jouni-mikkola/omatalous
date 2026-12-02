@@ -45,7 +45,7 @@ export function AccountCard({ accountId, meta, scope }: { accountId: string; met
       {card && (
         <div className="tx-account-main">
           <p className="tx-account-big">
-            <Figure text={showsFree ? money(card.freeCents!) : card.usedCents === null ? "–" : money(card.usedCents)} size="l" />
+            <Figure text={showsFree ? money(card.freeCents!) : over ? money(card.overCents!) : card.usedCents === null ? "–" : money(card.usedCents)} size="l" />
           </p>
           <p className="tx-account-line">{showsFree ? t("figure.free") : over ? t("holdings.over") : t("holdings.used")}</p>
           {card.usedCents !== null && card.limitCents !== null && (

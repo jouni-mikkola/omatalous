@@ -45,7 +45,9 @@ test("a name opens its rows in Tapahtumat, in the colour of a link and underline
   await expect(tili).toBeVisible();
   const first = await chosen();
   expect(first.name).toContain("Käyttötili (esimerkki)");
-  expect(new URL(page.url()).hash).toContain(`#/transactions?accountId=${encodeURIComponent(first.id)}&from=`);
+  // the running month up to the server's day, as the app reads it
+  const { today } = (await (await context.request.get("/api/meta")).json()) as { today: string };
+  expect(new URL(page.url()).hash).toBe(`#/transactions?accountId=${encodeURIComponent(first.id)}&from=${today.slice(0, 7)}-01&to=${today}`);
 
   // a card: the same, with the card's name as the account is called
   await page.goto("/#/reports?q=saldot");
