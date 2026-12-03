@@ -3,6 +3,14 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.8.19
+
+Look
+
+- Yhteenveto > Tulossa opens with the coming pay, the bills from its day on and what they leave of it.
+- The coming payments name their day once, on its first row, with the weekday.
+- When the money before payday falls short only by the expected everyday spending while a card is in use, the line under Tulossa states the spending and the balance in a neutral colour instead of a shortfall.
+
 ## 1.8.18
 
 Look
