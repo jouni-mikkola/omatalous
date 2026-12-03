@@ -40,6 +40,8 @@ export interface Front {
     rows: AheadRow[];
     /** The payments of `rows` added up, in positive cents. */
     dueCents: number;
+    /** The pay of `rows` and what the payments from its day on take of it, in positive cents; null without a pay sum in the rows. */
+    payday: { date: IsoDate; payCents: number; billsCents: number; leftCents: number } | null;
   };
   /** The latest booked rows that are no transfer, newest first. */
   latest: FrontLatest[];
@@ -57,6 +59,9 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
   const pay: AheadRow[] = payday && payday.date >= ctx.today && payday.date <= last ? [{ date: payday.date, name: payday.name, category: null, cents: payday.pay?.usualCents ?? null, source: "income" }] : [];
   const at = pay.length > 0 ? payments.findIndex((r) => r.date >= pay[0]!.date) : -1;
   const rows = at < 0 ? [...payments, ...pay] : [...payments.slice(0, at), ...pay, ...payments.slice(at)];
+  const due = (list: AheadRow[]) => list.reduce((sum, r) => sum + (r.source === "income" ? 0 : Math.abs(r.cents ?? 0)), 0);
+  const payCents = pay[0]?.cents ?? null;
+  const billsCents = pay[0] ? due(payments.filter((r) => r.date >= pay[0]!.date)) : 0;
   const latest = ctx.txs
     .filter((t) => t.status === "booked" && !t.isTransfer && !ctx.loanAccounts.has(t.accountId))
     .slice(-LATEST_ROWS)
@@ -66,7 +71,8 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
     month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents },
     upcoming: {
       rows,
-      dueCents: payments.reduce((sum, r) => sum + Math.abs(r.cents ?? 0), 0),
+      dueCents: due(payments),
+      payday: payCents === null ? null : { date: pay[0]!.date, payCents, billsCents, leftCents: payCents - billsCents },
     },
     latest,
   };

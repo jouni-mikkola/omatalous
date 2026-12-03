@@ -26,14 +26,25 @@
   /* a latest row: date and sum on the first line, then the payee and the category, each without its label */
   .home-latest .rt-wrap[data-block] .rt td[data-label] { justify-content: flex-start; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
   .home-latest .rt-wrap[data-block] .rt td[data-label]::before { content: none; }
-  .home-date { display: inline-flex; gap: var(--sp-4); align-items: baseline; }
 }
 
-/* Tulossa: the day as a small block, the pay marked as income */
-.home-date { display: inline-grid; justify-items: center; min-inline-size: 2.75rem; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-s); background: var(--surface-2); line-height: 1.15; }
-.home-date b { font-size: var(--fs-body); font-weight: var(--w-strong); }
-.home-date span { font-size: var(--fs-small); color: var(--text-2); }
-.home-pay-sum { color: var(--good); }
+/* Tulossa: the pay and what the payments leave of it as three figures, the pay marked as income */
+.home-pay-sum, .home-pay-sum .fig { color: var(--good); }
+.home-payday { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: 0 0 var(--sp-16); }
+.home-payday > div { padding: var(--sp-12); border-radius: var(--radius-s); background: var(--surface-2); }
+.home-payday dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.home-payday dd { margin: var(--sp-4) 0 0; }
+.home-payday [data-row=left] { background: var(--good-bg); }
+.home-payday [data-row=left].home-short { background: var(--bad-bg); }
+.home-day { white-space: nowrap; font-weight: var(--w-strong); }
+/* on a phone the three figures are rows: the label on the left, the sum on the right */
+@media (max-width: 640px) {
+  .home-payday { grid-template-columns: 1fr; gap: 0; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-s); background: var(--surface-2); }
+  .home-payday > div, .home-payday [data-row=left] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-8); padding: var(--sp-4) 0; background: none; }
+  .home-payday dt { min-inline-size: 0; }
+  .home-payday dd { margin: 0 0 0 auto; white-space: nowrap; }
+  .home-payday .fig { font-size: var(--fs-body); line-height: var(--lh-body); }
+}
 
 /* the dots and marks of the category and payee cells */
 .home-dot { display: inline-block; inline-size: 0.625rem; block-size: 0.625rem; margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
@@ -54,6 +65,7 @@
 /* what the payday leaves: one line under the payments, its parts as rows in the fold */
 .home-callout { padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-m); background: var(--good-bg); }
 .home-callout.home-short { background: var(--bad-bg); }
+.home-callout.home-plain { background: var(--surface-2); }
 .home-fold { margin-block-start: var(--sp-16); }
 .home-fold > summary { display: flex; align-items: center; font-weight: var(--w-strong); }
 .home-fold[open] > summary { margin-block-end: var(--sp-8); }

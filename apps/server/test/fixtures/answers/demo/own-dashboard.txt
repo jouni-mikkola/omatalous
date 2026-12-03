@@ -1386,7 +1386,13 @@
      "source": "recurring"
     }
    ],
-   "dueCents": 442097
+   "dueCents": 442097,
+   "payday": {
+    "date": "2026-10-23",
+    "payCents": 395000,
+    "billsCents": 148900,
+    "leftCents": 246100
+   }
   },
   "latest": [
    {

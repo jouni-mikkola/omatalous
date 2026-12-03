@@ -87,7 +87,7 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(flat(ledgerOf(runway({ days: 0 })).container.querySelector("[data-row=left] .home-row-note")?.textContent)).toBe("Palkkapäivä tänään");
     });
 
-    const upcoming = (r: Runway) => render(createElement(Upcoming, { data: { front: { upcoming: { rows: [], dueCents: 0 } }, home: { runway: { leftOnPayday: r } } } as unknown as DashboardData })).container;
+    const upcoming = (r: Runway, payday: unknown = null) => render(createElement(Upcoming, { data: { front: { upcoming: { rows: [], dueCents: 0, payday } }, home: { runway: { leftOnPayday: r } } } as unknown as DashboardData, today: "2026-11-11" })).container;
 
     it("tells the sum left in one line, with the parts in a fold under it", () => {
       const container = upcoming(runway());
@@ -108,10 +108,22 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. puuttuu 0,30 €");
     });
 
+    it("short only by the spending while a card is in use tells the two figures, not a shortfall", () => {
+      const parts = { ...runway().parts, balanceCents: 9832, bills: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 1 }, spending: { cents: -23960, lowCents: -37965, highCents: -10057 } };
+      const container = upcoming(runway({ leftCents: -14128, parts }));
+      expect(container.querySelector("details.home-short")).toBeNull();
+      expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Ennen palkkapäivää 25.11. kulutus arviolta 240 €, käyttötileillä 98 €");
+    });
+
+    it("shows the pay, the bills from its day on and what they leave", () => {
+      const container = upcoming(runway(), { date: "2026-11-25", payCents: 300000, billsCents: 120000, leftCents: 180000 });
+      expect([...container.querySelectorAll(".home-payday dd")].map((d) => flat(d.textContent))).toEqual(["3 000,00 €", "−1 200,00 €", "1 800,00 €"]);
+    });
+
     it("with no range the line still tells the sum Käytettävissä leaves on the payday", () => {
       const nyt = { left: { known: true, payday: { date: "2026-11-25", name: "Esimerkki Oy" }, leftCents: 150_000 } };
-      const data = { front: { upcoming: { rows: [], dueCents: 0 } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
-      const container = render(createElement(Upcoming, { data })).container;
+      const data = { front: { upcoming: { rows: [], dueCents: 0, payday: null } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
+      const container = render(createElement(Upcoming, { data, today: "2026-11-11" })).container;
       expect(container.querySelector("details")).toBeNull();
       expect(flat(container.querySelector(".home-detail")?.textContent)).toMatch(/^Palkkapäivänä 25\.11\. jää 1 500/);
     });
