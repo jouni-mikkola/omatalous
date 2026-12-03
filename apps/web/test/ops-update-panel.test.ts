@@ -41,8 +41,10 @@ describe("Versio: up to date only when nothing waits", () => {
 
   it("shows the last update, and no colour for one that went well", () => {
     const ran: OpsRequestView = { id: "b", action: "update", label: "Päivitys", status: "ok", by: null, requestedAt: AT, finishedAt: AT, summary: "Päivitetty: 1.3.0 → 1.4.0.", output: null, steps: [] };
-    const html = status({}, { update: ran });
-    expect(html).toContain("Päivitetty");
+    const back: OpsRequestView = { ...ran, id: "c", action: "rollback", label: "Palautus", summary: "Palautettu." };
+    const html = status({}, { update: ran, rollback: back });
+    expect(html).toContain("Viimeisin päivitys");
+    expect(html).toContain("Palautus");
     expect(html).toContain("onnistui");
     expect(html).not.toContain('class="bad"');
   });

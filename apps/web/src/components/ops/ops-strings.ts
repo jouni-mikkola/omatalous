@@ -12,6 +12,9 @@ export const S = {
   get updated() {
     return t("ops.updated");
   },
+  get restored() {
+    return t("ops.restored");
+  },
   get lastCheck() {
     return t("ops.last_check");
   },

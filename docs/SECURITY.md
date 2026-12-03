@@ -348,7 +348,7 @@ found gives the category. An unclear match is left alone.
 
 ## Updates and the maintenance helper
 
-*Asetukset > Palvelin ja ylläpito > Ylläpito* can update, roll back, restart and check the install, read the logs, free disk space and renew the helper itself. The app does not run
+*Asetukset > Palvelin ja ylläpito > Tila* can update, roll back, restart and check the install, read the logs, free disk space and renew the helper itself. The app does not run
 anything itself. It writes a request row, and a helper on the host (`scripts/ops-helper.sh`) takes it. Update and rollback need the admin's password again, rollback also a typed word. Every request is recorded as a security event (`Ylläpito: ...`), and the other admins get a notice.
 
 - The update path is root-equivalent. The helper's user is in the `docker` group, so what the helper installs

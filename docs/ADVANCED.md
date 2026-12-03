@@ -185,7 +185,7 @@ You need this when you want to empty the data, or to delete the install and all 
 
 ### Empty the data and keep the install
 
-*Asetukset > Palvelin ja ylläpito > Ylläpito > Tyhjennä kaikki tiedot* starts again with an empty database on the same install.
+*Asetukset > Palvelin ja ylläpito > Tila > Tyhjennä kaikki tiedot* starts again with an empty database on the same install.
 
 <!-- language-allow: comma-density the list is what the reset deletes, one item each -->
 The admin gives
@@ -307,7 +307,7 @@ member whose connections are all `revoked` or `expired`, are not held back.
 
 ## The maintenance helper
 
-You need this when *Asetukset > Palvelin ja ylläpito > Ylläpito* says "Ylläpitoapuri ei ole käytössä" or that the helper is out of date. The
+You need this when *Asetukset > Palvelin ja ylläpito > Tila* says "Ylläpitoapuri ei ole käytössä" or that the helper is out of date. The
 buttons on that page work through a small helper on the machine, which the installer sets up. To set it up again:
 
 ```bash
@@ -452,7 +452,7 @@ check fails, the update stops with exit code 3 and the old version keeps running
 could not run at all (a Docker error, no memory), the exit code is 4 and nothing is known about the migrations. The check
 is skipped when the new image does not have the command. How long the check took sets how long the new version may take
 to start: three times that, at least two minutes and at most 15, and never beyond the time the maintenance helper has
-left for the update. The update records whether it changed the database structure, and *Asetukset > Palvelin ja ylläpito > Ylläpito* warns
+left for the update. The update records whether it changed the database structure, and *Asetukset > Palvelin ja ylläpito > Tila* warns
 before a rollback that data written since the update is lost if the previous version cannot read the updated database,
 also when the update did not record an answer.
 

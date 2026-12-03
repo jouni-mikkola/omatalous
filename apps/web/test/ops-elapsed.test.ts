@@ -68,7 +68,7 @@ describe("a live and a finished request", () => {
     expect(out).not.toContain("Käynnissä");
   });
   it("shows no duration for a row the helper never took (an update recorded at start)", () => {
-    expect(html(req({ status: "ok", requestedAt: ago(1000), finishedAt: ago(1000), summary: "Päivitetty: 1.0.0 → 1.0.1." }))).not.toContain("Kesto");
+    expect(html(req({ status: "ok", requestedAt: ago(60_000), finishedAt: ago(1000), summary: "Päivitetty: 1.0.0 → 1.0.1." }))).not.toContain("Kesto");
   });
   it("numbers a step", () => {
     expect(html(req({ status: "ok", steps: [{ n: 2, m: 4, text: "Rakennus" }] }))).toContain('Vaihe 2/4:</span> <span>Rakennus</span>');

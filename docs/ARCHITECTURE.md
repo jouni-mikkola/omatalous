@@ -277,7 +277,7 @@ The copies and the checks around them, each in one place. None of them is a back
 ## Maintenance from the browser
 
 <!-- language-allow: comma-density the list is the eight fixed actions, one item each -->
-*Asetukset > Palvelin ja ylläpito > Ylläpito* writes a request row. The code is in `services/ops.ts`, `db/ops-repo.ts` and migrations 0006 and 0007. A host
+*Asetukset > Palvelin ja ylläpito > Tila* writes a request row. The code is in `services/ops.ts`, `db/ops-repo.ts` and migrations 0006 and 0007. A host
 helper (`scripts/ops-helper.sh`) polls it through `cli-ops.ts`, runs one of eight fixed actions (check-update, update,
 rollback, restart, doctor, logs, prune, helper-renew) and reports the result. Requests only name an allowlisted action, and the helper never
 runs text from the database. Requests and results are audited as `ops_*` events in `security_events`. See
@@ -361,7 +361,7 @@ fetch from the same day. The other accounts go on.
 | `optimise_states` | a user's decision on a finding (done, dismissed, snoozed), the finding's mid at that time and a done decision's monthly baseline |
 | `optimise_snapshots` | one snapshot of the findings per user and month, for the follow-up |
 | `security_events` | logins, lockouts, new devices, password changes and resets, ended sessions, added and deleted users, `ops_*` requests and results: time, user, IP, user agent. A `notify` event is shown once to its user. Kept 90 days, at most 2,000 |
-| `ops_requests` | maintenance requests from *Asetukset > Palvelin ja ylläpito > Ylläpito*: what was asked and by whom, its status and the helper's report. The newest 200 finished ones are kept |
+| `ops_requests` | maintenance requests from *Asetukset > Palvelin ja ylläpito > Tila*: what was asked and by whom, its status and the helper's report. The newest 200 finished ones are kept |
 | `settings` | data version, locks, consent states, server settings, the household's Enable Banking app (key encrypted) |
 | `_migrations` | applied migrations with checksums and compatibility floors |
 

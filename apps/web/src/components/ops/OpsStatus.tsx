@@ -29,6 +29,9 @@ function statusFacts(data: OpsState): Fact[] {
   facts.push([S.version, version]);
   const updated = last["update"] ? resultFact(last["update"]) : null;
   if (updated) facts.push([S.updated, updated.text, updated.bad ? "bad" : undefined]);
+  // a restore stays in view after a newer request, and says the newer version no longer runs
+  const restored = last["rollback"] ? resultFact(last["rollback"]) : null;
+  if (restored) facts.push([S.restored, restored.text, restored.bad ? "bad" : undefined]);
   if (state.checked_at) facts.push([S.lastCheck, dateTime(state.checked_at)]);
   const seen = helper.seenAt ?? "";
   if (helper.status === "ok") facts.push([S.helper, S.helperRowOk(clockTime(seen))]);
