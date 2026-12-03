@@ -154,6 +154,10 @@ describe("front", () => {
     expect(upcoming.dueCents).toBe(payments.reduce((sum, r) => sum - (r.cents ?? 0), 0));
     expect(upcoming.rows.filter((r) => r.source === "income")).toMatchObject([{ date: PAYDAY, cents: 300_000 }]);
     expect(upcoming.rows.map((r) => r.date)).toEqual(upcoming.rows.map((r) => r.date).sort());
+    expect(upcoming.days.reduce((sum, d) => sum + d.dueCents, 0)).toBe(upcoming.dueCents);
+    expect(upcoming.days.map((d) => d.date)).toEqual([...new Set(upcoming.rows.map((r) => r.date))]);
+    const fromPay = payments.filter((r) => r.date >= PAYDAY).reduce((sum, r) => sum - (r.cents ?? 0), 0);
+    expect(upcoming.payday).toEqual({ date: PAYDAY, payCents: 300_000, billsCents: fromPay, leftCents: 300_000 - fromPay });
   });
 
   it("leaves out what a card is charged for, and a pay after the 30 days or behind its day", () => {

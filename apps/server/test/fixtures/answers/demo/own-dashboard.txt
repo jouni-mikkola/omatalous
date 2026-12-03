@@ -1386,7 +1386,43 @@
      "source": "recurring"
     }
    ],
-   "dueCents": 442097
+   "dueCents": 442097,
+   "days": [
+    {
+     "date": "2026-10-10",
+     "dueCents": 285586
+    },
+    {
+     "date": "2026-10-15",
+     "dueCents": 4621
+    },
+    {
+     "date": "2026-10-20",
+     "dueCents": 2990
+    },
+    {
+     "date": "2026-10-23",
+     "dueCents": 0
+    },
+    {
+     "date": "2026-11-02",
+     "dueCents": 105000
+    },
+    {
+     "date": "2026-11-05",
+     "dueCents": 28900
+    },
+    {
+     "date": "2026-11-06",
+     "dueCents": 15000
+    }
+   ],
+   "payday": {
+    "date": "2026-10-23",
+    "payCents": 395000,
+    "billsCents": 148900,
+    "leftCents": 246100
+   }
   },
   "latest": [
    {

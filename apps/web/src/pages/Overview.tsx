@@ -77,7 +77,7 @@ export function Overview({
       <div className="front-rail">
         <Holdings holdings={data.holdings} meta={meta} />
       </div>
-      <Upcoming data={data} />
+      <Upcoming data={data} today={meta.today} />
       <Categories data={data} today={meta.today} />
       <Latest data={data} />
       <Months data={data} today={meta.today} />

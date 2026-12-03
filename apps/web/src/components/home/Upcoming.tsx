@@ -1,8 +1,9 @@
 // Decision: which payments leave the accounts in the next 30 days and what the payday leaves
-import { answerMoney, dayMonth, monthTick, rowMoney } from "../../format.ts";
+import { answerMoney, dayHeading, dayMonth, rowMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Card } from "../ui/Card.tsx";
+import { Figure } from "../Figure.tsx";
 import { type Column, Table } from "../table/Table.tsx";
 import { billsHref, type KnownRunway, RunwayParts } from "./RunwayParts.tsx";
 
@@ -17,26 +18,13 @@ function leftUnknown(left: Extract<Left, { known: false }>): string {
   return t("home.tile_no_payday");
 }
 
+// the day is the group's head, so a row is its payee and sum
 const columns: Column<Row>[] = [
-  {
-    key: "day",
-    label: t("home.days_col_day"),
-    kind: "text",
-    rowHead: true,
-    cell: (r) => (
-      <>
-        <time className="home-date" dateTime={r.date} aria-hidden="true">
-          <b>{Number(r.date.slice(8))}</b>
-          <span>{monthTick(Number(r.date.slice(5, 7)))}</span>
-        </time>
-        <span className="sr-only">{dayMonth(r.date)}</span>
-      </>
-    ),
-  },
   {
     key: "payee",
     label: t("home.col_payee"),
     kind: "text",
+    rowHead: true,
     cell: (r) =>
       r.source === "income" ? (
         t("home.coming_pay")
@@ -58,6 +46,33 @@ function Footer({ data }: { data: DashboardData }) {
   return <p className="home-detail">{leftUnknown(left)}</p>;
 }
 
+/** The pay, the payments from its day on and what they leave of it, as three figures over the list. */
+function PayBlock({ payday }: { payday: NonNullable<NonNullable<DashboardData["front"]>["upcoming"]["payday"]> }) {
+  return (
+    <dl className="home-payday">
+      <div>
+        <dt>{t("home.payday_pay", { date: dayMonth(payday.date) })}</dt>
+        <dd className="home-pay-sum"><Figure text={rowMoney(payday.payCents)} size="m" /></dd>
+      </div>
+      <div>
+        <dt>{t("home.payday_bills")}</dt>
+        <dd><Figure text={rowMoney(-payday.billsCents)} size="m" /></dd>
+      </div>
+      <div data-row="left">
+        <dt>{t("home.payday_left")}</dt>
+        <dd><Figure text={rowMoney(payday.leftCents)} size="m" /></dd>
+      </div>
+    </dl>
+  );
+}
+
+/** A list that runs short only because the everyday spending is expected on the checking accounts while a card is in use: told as the two figures, not as a shortfall. */
+function cardCovers(runway: KnownRunway): boolean {
+  const { parts } = runway;
+  // the sum is its parts, so a sum no lower than the spending part means the balance holds every payment before the payday
+  return runway.leftCents < 0 && runway.leftCents >= parts.spending.cents && (parts.cardBills.count > 0 || parts.pacedCards.count > 0 || parts.laterCards.count > 0);
+}
+
 /** The sum left on a payday in a line's words; a shortfall under 50 cents is told to the cent so it never reads as 0 €. */
 function leftLine(leftCents: number, paydayDate: string): string {
   const short = leftCents < 0;
@@ -67,10 +82,12 @@ function leftLine(leftCents: number, paydayDate: string): string {
 
 function PaydayFold({ runway }: { runway: KnownRunway }) {
   const date = dayMonth(runway.payday.date);
-  const short = runway.leftCents < 0;
+  const covered = cardCovers(runway);
+  const short = runway.leftCents < 0 && !covered;
+  const line = covered ? t("home.coming_card", { date, spend: answerMoney(-runway.parts.spending.cents), balance: answerMoney(runway.parts.balanceCents) }) : leftLine(runway.leftCents, runway.payday.date);
   return (
-    <details className={`home-fold home-callout${short ? " home-short" : ""}`}>
-      <summary>{leftLine(runway.leftCents, runway.payday.date)}</summary>
+    <details className={`home-fold home-callout${short ? " home-short" : covered ? " home-plain" : ""}`}>
+      <summary>{line}</summary>
       <RunwayParts runway={runway} date={date} />
     </details>
   );
@@ -81,25 +98,32 @@ function PaydayFold({ runway }: { runway: KnownRunway }) {
  * sum as the total (`front.upcoming`), then what the payday leaves with its parts as rows in a fold (`home.runway`). Every
  * figure is a field of the answer; nothing is added up here.
  */
-export function Upcoming({ data }: { data: DashboardData }) {
+export function Upcoming({ data, today }: { data: DashboardData; today: string }) {
   const { front } = data;
   if (!front) return null;
-  const { rows, dueCents } = front.upcoming;
+  const { rows, dueCents, days, payday } = front.upcoming;
   // two payments of one sum to one payee on one day are two rows, so the place in the list is part of the key
   const keys = new Map(rows.map((r, i) => [r, `${i}:${r.date}:${r.source}:${r.name}:${r.cents}`]));
   return (
     <Card title={t("home.coming_title")} action={<a data-tile="bills" href={billsHref}>{t("home.payments_all")}</a>} className="home-coming">
+      {payday && <PayBlock payday={payday} />}
       {rows.length > 0 && (
         <Table<Row>
           caption={t("home.coming_title")}
           rows={rows}
           rowKey={(r) => keys.get(r) ?? ""}
           columns={columns}
+          groups={days.map((d) => ({
+            key: d.date,
+            title: payday?.date === d.date ? `${dayHeading(d.date, today)} · ${t("home.payday_day")}` : dayHeading(d.date, today),
+            figure: d.dueCents > 0 ? rowMoney(-d.dueCents) : undefined,
+            csv: d.date,
+            rows: rows.filter((r) => r.date === d.date),
+          }))}
           total={{ label: t("home.coming_total"), cells: { sum: rowMoney(-dueCents) } }}
           toolbar={false}
           search={false}
           csv={false}
-          page={8}
         />
       )}
       <Footer data={data} />
