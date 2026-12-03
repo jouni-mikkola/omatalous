@@ -87,7 +87,7 @@ describe("Yhteenveto's sum left to the payday", () => {
       expect(flat(ledgerOf(runway({ days: 0 })).container.querySelector("[data-row=left] .home-row-note")?.textContent)).toBe("Palkkapäivä tänään");
     });
 
-    const upcoming = (r: Runway, payday: unknown = null) => render(createElement(Upcoming, { data: { front: { upcoming: { rows: [], dueCents: 0, days: [], payday } }, home: { runway: { leftOnPayday: r } } } as unknown as DashboardData, today: "2026-11-11" })).container;
+    const upcoming = (r: Runway, payday: unknown = null) => render(createElement(Upcoming, { data: { front: { upcoming: { rows: [], dueCents: 0, payday } }, home: { runway: { leftOnPayday: r } } } as unknown as DashboardData, today: "2026-11-11" })).container;
 
     it("tells the sum left in one line, with the parts in a fold under it", () => {
       const container = upcoming(runway());
@@ -122,7 +122,7 @@ describe("Yhteenveto's sum left to the payday", () => {
 
     it("with no range the line still tells the sum Käytettävissä leaves on the payday", () => {
       const nyt = { left: { known: true, payday: { date: "2026-11-25", name: "Esimerkki Oy" }, leftCents: 150_000 } };
-      const data = { front: { upcoming: { rows: [], dueCents: 0, days: [], payday: null } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
+      const data = { front: { upcoming: { rows: [], dueCents: 0, payday: null } }, home: { runway: { leftOnPayday: { known: false } } }, nyt } as unknown as DashboardData;
       const container = render(createElement(Upcoming, { data, today: "2026-11-11" })).container;
       expect(container.querySelector("details")).toBeNull();
       expect(flat(container.querySelector(".home-detail")?.textContent)).toMatch(/^Palkkapäivänä 25\.11\. jää 1 500/);

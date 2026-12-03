@@ -14,7 +14,6 @@ export const FI_OVERVIEW = {
   "home.payday_pay": "Palkka {date}",
   "home.payday_bills": "Laskut palkkapäivästä alkaen",
   "home.payday_left": "Palkasta jää laskujen jälkeen",
-  "home.payday_day": "palkkapäivä",
   "home.latest_title": "Viimeisimmät tapahtumat",
   "home.latest_all": "Kaikki tapahtumat",
   "home.categories_title": "Menot kategorioittain, {month}",

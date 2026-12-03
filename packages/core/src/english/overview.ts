@@ -12,7 +12,6 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.payday_pay": "Pay {date}",
   "home.payday_bills": "Bills from payday on",
   "home.payday_left": "Left of the pay after bills",
-  "home.payday_day": "payday",
   "home.latest_title": "Latest transactions",
   "home.latest_all": "All transactions",
   "home.categories_title": "Spending by category, {month}",

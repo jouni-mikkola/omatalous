@@ -18,8 +18,19 @@ function leftUnknown(left: Extract<Left, { known: false }>): string {
   return t("home.tile_no_payday");
 }
 
-// the day is the group's head, so a row is its payee and sum
-const columns: Column<Row>[] = [
+/** The day is written on the first row of its day only, as one short line, so a day of many payments reads as one block. */
+const columnsOf = (first: ReadonlySet<Row>, today: string): Column<Row>[] => [
+  {
+    key: "day",
+    label: t("home.days_col_day"),
+    kind: "text",
+    cell: (r) =>
+      first.has(r) ? (
+        <time className="home-day" dateTime={r.date}>{dayHeading(r.date, today)}</time>
+      ) : (
+        <span className="sr-only">{dayMonth(r.date)}</span>
+      ),
+  },
   {
     key: "payee",
     label: t("home.col_payee"),
@@ -101,7 +112,7 @@ function PaydayFold({ runway }: { runway: KnownRunway }) {
 export function Upcoming({ data, today }: { data: DashboardData; today: string }) {
   const { front } = data;
   if (!front) return null;
-  const { rows, dueCents, days, payday } = front.upcoming;
+  const { rows, dueCents, payday } = front.upcoming;
   // two payments of one sum to one payee on one day are two rows, so the place in the list is part of the key
   const keys = new Map(rows.map((r, i) => [r, `${i}:${r.date}:${r.source}:${r.name}:${r.cents}`]));
   return (
@@ -112,14 +123,8 @@ export function Upcoming({ data, today }: { data: DashboardData; today: string }
           caption={t("home.coming_title")}
           rows={rows}
           rowKey={(r) => keys.get(r) ?? ""}
-          columns={columns}
-          groups={days.map((d) => ({
-            key: d.date,
-            title: payday?.date === d.date ? `${dayHeading(d.date, today)} · ${t("home.payday_day")}` : dayHeading(d.date, today),
-            figure: d.dueCents > 0 ? rowMoney(-d.dueCents) : undefined,
-            csv: d.date,
-            rows: rows.filter((r) => r.date === d.date),
-          }))}
+          columns={columnsOf(new Set(rows.filter((r, i) => rows[i - 1]?.date !== r.date)), today)}
+          page={8}
           total={{ label: t("home.coming_total"), cells: { sum: rowMoney(-dueCents) } }}
           toolbar={false}
           search={false}
