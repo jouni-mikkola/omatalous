@@ -24,24 +24,20 @@ const columnsOf = (first: ReadonlySet<Row>, today: string): Column<Row>[] => [
     key: "day",
     label: t("home.days_col_day"),
     kind: "text",
-    cell: (r) =>
-      first.has(r) ? (
-        <time className="home-day" dateTime={r.date}>{dayHeading(r.date, today)}</time>
-      ) : (
-        <span className="sr-only">{dayMonth(r.date)}</span>
-      ),
+    // an empty cell, so a row turned into a block shows no bare label; the payee cell tells the day to a screen reader
+    cell: (r) => (first.has(r) ? <time className="home-day" dateTime={r.date}>{dayHeading(r.date, today)}</time> : null),
   },
   {
     key: "payee",
     label: t("home.col_payee"),
     kind: "text",
     rowHead: true,
-    cell: (r) =>
-      r.source === "income" ? (
-        t("home.coming_pay")
-      ) : (
-        r.name
-      ),
+    cell: (r) => (
+      <>
+        {r.source === "income" ? t("home.coming_pay") : r.name}
+        {!first.has(r) && <span className="sr-only">{`, ${dayMonth(r.date)}`}</span>}
+      </>
+    ),
   },
   { key: "sum", label: t("home.col_sum"), kind: "money", main: true, precision: "cents", cents: (r) => r.cents, className: (r) => (r.source === "income" ? "home-pay-sum" : undefined) },
 ];
@@ -69,7 +65,7 @@ function PayBlock({ payday }: { payday: NonNullable<NonNullable<DashboardData["f
         <dt>{t("home.payday_bills")}</dt>
         <dd><Figure text={rowMoney(-payday.billsCents)} size="m" /></dd>
       </div>
-      <div data-row="left">
+      <div data-row="left" className={payday.leftCents < 0 ? "home-short" : undefined}>
         <dt>{t("home.payday_left")}</dt>
         <dd><Figure text={rowMoney(payday.leftCents)} size="m" /></dd>
       </div>
@@ -80,8 +76,9 @@ function PayBlock({ payday }: { payday: NonNullable<NonNullable<DashboardData["f
 /** A list that runs short only because the everyday spending is expected on the checking accounts while a card is in use: told as the two figures, not as a shortfall. */
 function cardCovers(runway: KnownRunway): boolean {
   const { parts } = runway;
-  // the sum is its parts, so a sum no lower than the spending part means the balance holds every payment before the payday
-  return runway.leftCents < 0 && runway.leftCents >= parts.spending.cents && (parts.cardBills.count > 0 || parts.pacedCards.count > 0 || parts.laterCards.count > 0);
+  // the sum is its parts, so a sum no lower than the accounts' own everyday spending means the balance holds every payment before
+  // the payday, a card's bill and the purchases it holds included (`billedCents` leaves the accounts and stays a shortfall)
+  return runway.leftCents < 0 && runway.leftCents >= -runway.everydayCents && (parts.cardBills.count > 0 || parts.pacedCards.count > 0 || parts.laterCards.count > 0);
 }
 
 /** The sum left on a payday in a line's words; a shortfall under 50 cents is told to the cent so it never reads as 0 €. */

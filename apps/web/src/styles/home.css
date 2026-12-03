@@ -35,6 +35,7 @@
 .home-payday dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .home-payday dd { margin: var(--sp-4) 0 0; }
 .home-payday [data-row=left] { background: var(--good-bg); }
+.home-payday [data-row=left].home-short { background: var(--bad-bg); }
 .home-day { white-space: nowrap; font-weight: var(--w-strong); }
 /* on a phone the three figures are rows: the label on the left, the sum on the right */
 @media (max-width: 640px) {
