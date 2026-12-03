@@ -32,7 +32,7 @@ describe("Asetukset > Lisäosa", () => {
     await screen.findByRole("button", { name: "Vaihda salasana" }, T);
     expect(cardHeadings()).not.toContain("Esimerkin asetukset");
     await router.navigate({ href: "/settings/server" });
-    await screen.findByRole("heading", { name: "Ylläpito" }, T);
+    await screen.findByRole("heading", { name: "Tila" }, T);
     expect(cardHeadings()).not.toContain("Lisäosa");
   }, 60000);
 

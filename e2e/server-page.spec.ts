@@ -16,7 +16,7 @@ for (const width of [1440, 390]) {
       await page.goto("/#/settings/server");
       const form = page.locator("#palvelin form.setup-form");
       await expect(form).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Versio", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Tila", exact: true })).toBeVisible();
       // the cards fade in; a shot waits for the last one
       if (SHOTS) {
         await expect(page.getByRole("heading", { name: "Tyhjennä kaikki tiedot" })).toBeVisible();
@@ -24,9 +24,8 @@ for (const width of [1440, 390]) {
       }
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `${process.env.E2E_SHOT_NAME ?? "after"}-server-${width}.png`), fullPage: true });
 
-      // the status line has no version: the Versio card is the one place
-      await expect(page.locator(".server-status dt", { hasText: "Versio" })).toHaveCount(0);
-      const version = await page.locator(".card", { has: page.getByRole("heading", { name: "Versio", exact: true }) }).locator(".card-sub span").first().innerText();
+      // the version stands once: in the Versio row of the Tila block
+      const version = await page.locator(".card", { has: page.getByRole("heading", { name: "Tila", exact: true }) }).locator(".rt-kv dd span").first().innerText();
       expect(version).not.toBe("");
       await expect(page.locator(".card").getByText(version, { exact: true })).toHaveCount(1);
 

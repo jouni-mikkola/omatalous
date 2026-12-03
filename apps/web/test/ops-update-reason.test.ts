@@ -1,16 +1,18 @@
 /**
  * Asetukset > Palvelin: Tarkista päivitykset is off while the maintenance helper is not in use. The notice that says so
- * is in the Ylläpito card above, so the off button says why itself.
+ * is in the Tila card, so the off button says why itself.
  */
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { UpdatePanel } from "../src/components/ops/UpdatePanel.tsx";
+import { OpsStatus } from "../src/components/ops/OpsStatus.tsx";
+import type { OpsState } from "../src/components/ops/types.ts";
 import { rules } from "./css-kit.ts";
 
-const panel = (needsHelper: boolean) =>
-  renderToStaticMarkup(createElement(UpdatePanel, { version: "0.10.0", build: "abc1234", state: {}, disabled: true, needsHelper, onCheck: () => {}, onUpdate: () => {}, onRollback: () => {} }));
+const AT = "2026-11-15T10:00:00Z";
+const data: OpsState = { version: "0.10.0", build: "abc1234", helper: { status: "off", reason: "never", seenAt: null, version: null, outdated: false, tools: false, wakes: false, enableCommand: "" }, state: {}, requests: [], last: {}, active: false, readOnlyActive: false, now: AT };
+const panel = (needsHelper: boolean) => renderToStaticMarkup(createElement(OpsStatus, { data, disabled: true, needsHelper, onCheck: () => {}, onRollback: () => {} }));
 const button = (html: string) => /<button[^>]*>Tarkista päivitykset<\/button>/.exec(html)?.[0] ?? "";
 
 describe("Versio: the off button says why", () => {
