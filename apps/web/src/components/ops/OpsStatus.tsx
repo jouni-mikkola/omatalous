@@ -14,7 +14,7 @@ import { t } from "../../text.ts";
 /** An update or a check that ended fine says so in its row; the progress block is for the rest. */
 export const settledInStatus = (r: OpsRequestView | undefined): r is OpsRequestView => r !== undefined && r.status === "ok" && (r.action === "update" || r.action === "check-update");
 
-export function statusFacts(data: OpsState): Fact[] {
+function statusFacts(data: OpsState): Fact[] {
   const { state, helper, last } = data;
   // commits waiting are an offer whatever update_available says: an install that is behind is never called up to date
   const offered = state.update_available === true || (state.behind_commits ?? []).length > 0;

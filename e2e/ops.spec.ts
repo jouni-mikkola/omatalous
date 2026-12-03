@@ -158,11 +158,9 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
       state: { version: "0.4.0", update_available: false, behind_commits: [], can_rollback: true },
     }),
   );
-  await expect(page.getByText("Päivitetty versioon 0.4.0")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Valmistelu", { exact: true })).toBeVisible();
-  // the report replaced the stored steps with the same two, text unchanged
-  await expect(page.locator(".ops-steps li")).toHaveCount(2);
-  await expect(page.locator(".ops-steps")).toContainText(`Käynnistys ${XSS[1]}`);
+  // an update that went well is the row of the Tila block, with its time and outcome
+  await expect(page.locator(".rt-kv").getByText(/, onnistui$/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".ops-steps")).toHaveCount(0);
   await page.getByRole("button", { name: "Näytä loki" }).click();
   const log = page.locator(".ops-log");
   await expect(log).toContainText("<script>window.__xss = 1</script>");
