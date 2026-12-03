@@ -41,6 +41,7 @@
   .home-payday { grid-template-columns: 1fr; gap: 0; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-s); background: var(--surface-2); }
   .home-payday > div, .home-payday [data-row=left] { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-8); padding: var(--sp-4) 0; background: none; }
   .home-payday dd { margin: 0; }
+  .home-payday .fig { font-size: var(--fs-body); line-height: var(--lh-body); }
 }
 
 /* the dots and marks of the category and payee cells */
