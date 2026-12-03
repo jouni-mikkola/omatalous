@@ -7,17 +7,46 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DoctorList } from "../src/components/ops/DoctorList.tsx";
 import { ToolsPanel } from "../src/components/ops/ToolsPanel.tsx";
-import type { OpsRequestView, OpsSnapshot } from "../src/components/ops/types.ts";
-import { UpdatePanel } from "../src/components/ops/UpdatePanel.tsx";
+import { OpsStatus } from "../src/components/ops/OpsStatus.tsx";
+import type { OpsRequestView, OpsSnapshot, OpsState } from "../src/components/ops/types.ts";
+import { UpdateOffer } from "../src/components/ops/UpdatePanel.tsx";
 
-const panel = (state: OpsSnapshot) =>
-  renderToStaticMarkup(createElement(UpdatePanel, { version: "1.4.0", build: "abc1234", state, disabled: false, onCheck: () => {}, onUpdate: () => {}, onRollback: () => {} }));
+const AT = "2026-11-15T10:00:00Z";
+const data = (state: OpsSnapshot, last: OpsState["last"] = {}): OpsState => ({
+  version: "1.4.0", build: "abc1234", helper: { status: "ok", reason: null, seenAt: AT, version: "2", outdated: false, tools: true, wakes: true, enableCommand: "" },
+  state, requests: [], last, active: false, readOnlyActive: false, now: AT,
+});
+const status = (state: OpsSnapshot, last: OpsState["last"] = {}) =>
+  renderToStaticMarkup(createElement(OpsStatus, { data: data(state, last), disabled: false, needsHelper: false, onCheck: () => {}, onRollback: () => {} }));
+const panel = (state: OpsSnapshot) => status(state) + renderToStaticMarkup(createElement(UpdateOffer, { state, disabled: false, onUpdate: () => {} }));
 
 const commits = [{ hash: "abc1234", subject: "Fix a figure" }];
 
 describe("Versio: up to date only when nothing waits", () => {
   it("says up to date when the check found nothing", () => {
-    expect(panel({ update_available: false, checked_at: "2026-11-15T10:00:00Z" })).toContain("1.4.0</span>, ajan tasalla");
+    expect(panel({ update_available: false, checked_at: AT })).toContain("1.4.0</span>, ajan tasalla");
+  });
+
+  it("names the new version in the Versio row", () => {
+    expect(status({ update_available: true, latest_version: "1.5.0", checked_at: AT })).toContain("1.4.0</span>, uusi versio 1.5.0");
+  });
+
+  it("takes the last check from the helper's check time, not from the last request of the page", () => {
+    const ran: OpsRequestView = { id: "a", action: "check-update", label: "Tarkistus", status: "ok", by: null, requestedAt: "2026-11-01T10:00:00Z", finishedAt: "2026-11-01T10:00:00Z", summary: null, output: null, steps: [] };
+    const html = status({ checked_at: "2026-11-30T10:00:00Z" }, { "check-update": ran });
+    expect(html).toContain("Viimeisin tarkistus");
+    expect(html).toContain("30.11.");
+    expect(html).not.toContain("1.11.");
+  });
+
+  it("shows the last update, and no colour for one that went well", () => {
+    const ran: OpsRequestView = { id: "b", action: "update", label: "Päivitys", status: "ok", by: null, requestedAt: AT, finishedAt: AT, summary: "Päivitetty: 1.3.0 → 1.4.0.", output: null, steps: [] };
+    const back: OpsRequestView = { ...ran, id: "c", action: "rollback", label: "Palautus", summary: "Palautettu." };
+    const html = status({}, { update: ran, rollback: back });
+    expect(html).toContain("Viimeisin päivitys");
+    expect(html).toContain("Palautus");
+    expect(html).toContain("onnistui");
+    expect(html).not.toContain('class="bad"');
   });
 
   it("offers the update and lists the commits when update_available is true", () => {

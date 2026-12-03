@@ -27,7 +27,7 @@ const page = (last: OpsState["last"], requests: OpsRequestView[]) => {
     now: AT,
   };
   const ops: ReturnType<typeof useOpsState> = { data, error: null, downSince: null, reload: async () => {} };
-  const html = renderToStaticMarkup(createElement(Maintenance, { ops }));
+  const html = renderToStaticMarkup(createElement(Maintenance, { ops, form: null }));
   const fold = html.indexOf("<details");
   return { outside: html.slice(0, fold), inside: html.slice(fold) };
 };

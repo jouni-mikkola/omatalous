@@ -62,7 +62,7 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
   // reachable from Asetukset > Palvelin ja ylläpito
   await page.goto("/#/settings");
   await page.getByRole("navigation", { name: "Asetukset" }).getByRole("link", { name: "Palvelin ja ylläpito", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Ylläpito" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tila", exact: true }).first()).toBeVisible();
 
   // no helper yet: a clear state, the command to enable it, and no way to queue anything
   const maintenance = page.locator("#yllapito");
@@ -70,7 +70,7 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
   await expect(maintenance.getByText("./scripts/install.sh --ops-helper")).toBeVisible();
   await expect(page.getByRole("button", { name: "Tarkista päivitykset" })).toBeDisabled();
   // without the helper the page is the notice, the version and the reset; the controls that cannot work are not drawn
-  await expect(page.getByRole("heading", { name: "Versio" })).toBeVisible();
+  await expect(page.locator(".rt-kv dt", { hasText: "Versio" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tietoja", exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Tyhjennä kaikki tiedot" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Lue lokit" })).toHaveCount(0);
@@ -89,7 +89,7 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
     }),
   );
   await page.reload();
-  await expect(page.getByText(/Apuri toimii/)).toBeVisible();
+  await expect(page.getByText(/toimii, nähty klo/)).toBeVisible();
   // the operator's cards are folded until asked for; the version and the update stay in view
   await expect(page.getByRole("button", { name: "Käynnistä sovellus uudelleen" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Tarkista päivitykset" })).toBeVisible();
@@ -112,9 +112,9 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
   expect(await page.locator("main script, .ops-commits img, .ops-doctor img").count()).toBe(0);
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
 
-  // one status line on top; the servicing actions are one list and an action nobody has run has no line, and the page stays short at 1440 px
-  // the doctor of this fixture has no disk item, so no status line is drawn
-  await expect(page.locator(".server-status-line")).toHaveCount(0);
+  // one status block on top; the servicing actions are one list and an action nobody has run has no line, and the page stays short at 1440 px
+  // the doctor of this fixture has no disk item, so the block has no Levy row
+  await expect(page.locator(".rt-kv dt", { hasText: "Levy" })).toHaveCount(0);
   await expect(page.locator(".ops-tools li")).toHaveCount(5);
   await expect(page.getByText("Ei ajettu vielä.")).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -158,11 +158,9 @@ test("maintenance page: helper missing, then working; XSS strings stay text; upd
       state: { version: "0.4.0", update_available: false, behind_commits: [], can_rollback: true },
     }),
   );
-  await expect(page.getByText("Päivitetty versioon 0.4.0")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Valmistelu", { exact: true })).toBeVisible();
-  // the report replaced the stored steps with the same two, text unchanged
-  await expect(page.locator(".ops-steps li")).toHaveCount(2);
-  await expect(page.locator(".ops-steps")).toContainText(`Käynnistys ${XSS[1]}`);
+  // an update that went well is the row of the Tila block, with its time and outcome
+  await expect(page.locator(".rt-kv").getByText(/, onnistui$/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".ops-steps")).toHaveCount(0);
   await page.getByRole("button", { name: "Näytä loki" }).click();
   const log = page.locator(".ops-log");
   await expect(log).toContainText("<script>window.__xss = 1</script>");

@@ -2,7 +2,7 @@ import { Notice } from "../ui/Notice.tsx";
 import { lastResult } from "./ops-last.ts";
 import type { OpsRequestView } from "./types.ts";
 
-/** The servicing actions of the folded list (ToolsPanel). The update, the check and the rollback speak in the Versio card. */
+/** The servicing actions of the folded list (ToolsPanel). The update, the check and the rollback speak in the Tila block. */
 const TOOL_ACTIONS = ["doctor", "logs", "prune", "helper-renew", "restart"];
 
 /**

@@ -27,7 +27,7 @@ const INVENTORY: { heading: string; target: string; admin?: true; example?: true
   { heading: "Verovuoden rivit", target: "data", fetched: true },
   { heading: "Esimerkkitiedot", target: "data", example: true },
   { heading: "Palvelin", target: "server", admin: true },
-  { heading: "Ylläpito", target: "server", admin: true },
+  { heading: "Tila", target: "server", admin: true },
 ];
 const TARGET_LABEL: Record<string, string> = { banks: "Pankit ja tilit", members: "Jäsenet", security: "Turvallisuus", data: "Vienti ja tuonti", server: "Palvelin ja ylläpito" };
 /** The targets only an admin is offered. */
@@ -267,7 +267,7 @@ test("a member's targets have their own cards and none of the admin's, and Hae n
   for (const address of ["/#/settings?section=technical", "/#/settings?section=server", "/#/settings?section=maintenance", "/#/settings/server"]) {
     await page.goto(address);
     await expect(page.getByRole("heading", { name: "Pankkisovellus", exact: true }), address).toBeVisible();
-    for (const admins of ["Palvelin", "Turvallisuusloki", "Ylläpito"]) await expect(page.getByRole("heading", { name: admins, exact: true }), `${address}: ${admins}`).toHaveCount(0);
+    for (const admins of ["Palvelin", "Turvallisuusloki", "Tila"]) await expect(page.getByRole("heading", { name: admins, exact: true }), `${address}: ${admins}`).toHaveCount(0);
   }
   // Turvallisuus is the member's own sign-in and the log of their own events, where Yhteenveto's notice line leads
   await page.goto("/#/settings/household#kirjautuminen");
@@ -401,7 +401,7 @@ test("Palvelin is its own card and its Tallenna saves only its own form", async 
   const card = (name: string) => page.locator(".card").filter({ has: page.getByRole("heading", { name, exact: true }) });
   const server = card("Palvelin");
   await expect(server.getByRole("button", { name: "Tallenna", exact: true })).toHaveCount(1);
-  for (const other of ["Ylläpito"]) {
+  for (const other of ["Tila"]) {
     await expect(card(other), other).toBeVisible();
     await expect(card(other).getByRole("heading", { name: "Palvelin", exact: true }), other).toHaveCount(0);
     await expect(card(other).getByRole("button", { name: "Tallenna", exact: true }), other).toHaveCount(0);

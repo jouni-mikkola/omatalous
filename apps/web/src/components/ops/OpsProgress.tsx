@@ -29,10 +29,10 @@ export function OpsProgress({ request, down, downSince, helperSeenAt, helperWake
   const receivedAt = useMemo(() => Date.now(), [serverNow]);
   const serverTime = now + clockGap(serverNow, receivedAt);
   const waited = waitedMs(request.requestedAt, serverNow, receivedAt, now);
-  const since = Date.parse(request.requestedAt);
   // the page's own timestamp of losing the app is on the browser's clock
   const downMs = downSince ? now - downSince : 0;
-  const took = request.finishedAt ? Date.parse(request.finishedAt) - since : null;
+  // measured from when the helper took the request; a row recorded after an update made by hand has no start and no duration
+  const took = request.finishedAt && request.startedAt ? Date.parse(request.finishedAt) - Date.parse(request.startedAt) : null;
   const tone = request.status === "ok" ? "good" : live ? "info" : "warning";
   return (
     <Notice tone={tone} role="status">

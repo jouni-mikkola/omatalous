@@ -3,7 +3,7 @@
  * renewal through the host helper. Without the helper every one of them is off, so the cards are what the helper is, the
  * version and the reset of the data; the other cards are not drawn. The cards are a fragment: the page holds them.
  */
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { api, ApiError } from "../../api.ts";
 import { SETTINGS_ANCHOR } from "../../routes.ts";
 import { DoctorList } from "../../components/ops/DoctorList.tsx";
@@ -16,7 +16,8 @@ import { ToolFailures } from "../../components/ops/ToolFailures.tsx";
 import { ToolsPanel } from "../../components/ops/ToolsPanel.tsx";
 import { PasswordDialog } from "../../components/ops/PasswordDialog.tsx";
 import type { AuditEvent, OpsAction, OpsState } from "../../components/ops/types.ts";
-import { UpdatePanel, VersionFacts } from "../../components/ops/UpdatePanel.tsx";
+import { UpdateOffer, VersionFacts } from "../../components/ops/UpdatePanel.tsx";
+import { OpsStatus, settledInStatus } from "../../components/ops/OpsStatus.tsx";
 import { restartWait } from "../../components/ops/ops-elapsed.ts";
 import { usePolled } from "../../components/ops/use-polled.ts";
 import "../../styles/ops.css";
@@ -30,7 +31,8 @@ export function useOpsState() {
 
 type Dialog = "update" | "rollback" | null;
 
-export function Maintenance({ ops }: { ops: ReturnType<typeof useOpsState> }) {
+/** `form`: the Palvelin card, drawn right under the status block. */
+export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>; form: ReactNode }) {
   const { data, error, downSince, reload } = ops;
   const audit = useApiAudit(data?.requests[0] ? `${data.requests[0].id}:${data.requests[0].status}` : "");
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -89,32 +91,28 @@ export function Maintenance({ ops }: { ops: ReturnType<typeof useOpsState> }) {
   return (
     <>
       <div className="card" id={SETTINGS_ANCHOR.maintenance}>
-        <div className="card-head">
-          <h2>{S.title}</h2>
-        </div>
+        {data ? (
+          <OpsStatus data={data} disabled={blocked} needsHelper={helperOff} onCheck={() => void quick("check-update")} onRollback={() => setDialog("rollback")} />
+        ) : (
+          <div className="card-head">
+            <h2>{S.title}</h2>
+          </div>
+        )}
         {!data && !error && <div className="muted">{t("set.mt.loading")}</div>}
         {error && !data && <Notice tone="error">{error}</Notice>}
         {data && <HelperStatus helper={data.helper} />}
         {message && <Notice tone="warning" role="alert">{message}</Notice>}
-        {data && latest && (
+        {data && latest && !settledInStatus(latest) && (
           <OpsProgress request={latest} down={downSince !== null && data.active} downSince={downSince} helperSeenAt={data.helper.seenAt ? Date.parse(data.helper.seenAt) : null} helperWakes={data.helper.wakes} serverNow={data.now} onCancel={(id) => void cancel(id)} />
         )}
         {downSince !== null && data && !data.active && <Notice tone="warning" role="status">{S.restarting}</Notice>}
       </div>
 
+      {data && <UpdateOffer state={data.state} disabled={blocked} onUpdate={() => setDialog("update")} />}
+      {form}
+
       {data && (
         <>
-          <UpdatePanel
-            version={data.version}
-            build={data.build}
-            state={data.state}
-            last={data.last}
-            disabled={blocked}
-            needsHelper={helperOff}
-            onCheck={() => void quick("check-update")}
-            onUpdate={() => setDialog("update")}
-            onRollback={() => setDialog("rollback")}
-          />
           {/* what the household must act on is said outside the fold: a finding of the status check and each servicing action that failed; the lines and the list are inside */}
           {!helperOff && data.state.doctor?.items.some((i) => i.level !== "ok") && <Notice tone="warning" role="status">{S.doctorFlagged}</Notice>}
           {!helperOff && <ToolFailures last={data.last} />}

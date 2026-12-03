@@ -12,7 +12,7 @@ const AT = "2026-10-09T03:00:00.000Z";
 
 describe("the helper's state", () => {
   it("says the time it was seen with klo", () => {
-    expect(S.helperOk("20.42")).toBe("Apuri toimii (nähty klo 20.42)");
+    expect(S.helperRowOk("20.42")).toBe("toimii, nähty klo 20.42");
   });
 });
 

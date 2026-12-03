@@ -9,7 +9,24 @@ export const S = {
   get title() {
     return t("ops.title");
   },
-  helperOk: (time: string) => t("ops.helper_ok", { time }),
+  get updated() {
+    return t("ops.updated");
+  },
+  get restored() {
+    return t("ops.restored");
+  },
+  get lastCheck() {
+    return t("ops.last_check");
+  },
+  get helper() {
+    return t("ops.helper");
+  },
+  helperRowOk: (time: string) => t("ops.helper_row_ok", { time }),
+  helperRowSlow: (time: string) => t("ops.helper_row_slow", { time }),
+  get helperRowOff() {
+    return t("ops.helper_row_off");
+  },
+  newVersion: (version?: string) => (version ? t("ops.new_version", { version }) : t("ops.new_version_unnamed")),
   helperSlow: (time: string) => t("ops.helper_slow", { time }),
   get helperNever() {
     return t("ops.helper_never");
@@ -132,9 +149,6 @@ export const S = {
   },
   get technical() {
     return t("ops.technical");
-  },
-  get actionNames() {
-    return { "check-update": t("ops.action_check_update"), update: t("ops.action_update"), rollback: t("ops.action_rollback") };
   },
   lastAt: (time: string) => t("ops.last_at", { time }),
   lastRunning: (time: string) => t("ops.last_running", { time }),

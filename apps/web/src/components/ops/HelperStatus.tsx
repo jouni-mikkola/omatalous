@@ -1,7 +1,7 @@
 import { t } from "../../text.ts";
 import "../../styles/ops.css";
 import { useState } from "react";
-import { clockTime, dateTime } from "../../format.ts";
+import { dateTime } from "../../format.ts";
 import { ENABLE_DOC, S } from "./ops-strings.ts";
 import type { HelperInfo } from "./types.ts";
 import { Button } from "../ui/Button.tsx";
@@ -50,11 +50,8 @@ export function HelperStatus({ helper }: { helper: HelperInfo }) {
   const seen = helper.seenAt ?? "";
   return (
     <>
-      {helper.status === "ok" ? (
-        <Notice tone="good" role="status">{S.helperOk(clockTime(seen))}</Notice>
-      ) : (
-        <Notice tone="warning" role="status">{S.helperSlow(dateTime(seen))}</Notice>
-      )}
+      {/* a working helper is a row of the status block; only a slow one is a notice */}
+      {helper.status !== "ok" && <Notice tone="warning" role="status">{S.helperSlow(dateTime(seen))}</Notice>}
       {helper.outdated && (
         <Notice tone="warning" role="status">
           {S.helperOutdated}
