@@ -151,7 +151,7 @@
 .agenda-rows { margin: 0; padding: 0; list-style: none; display: grid; align-content: center; min-inline-size: 0; }
 .agenda-row { display: flex; align-items: center; gap: var(--sp-8); min-block-size: 2.25rem; }
 .agenda-name { flex: 1; display: grid; gap: var(--sp-4); min-inline-size: 0; }
-.agenda-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-text { position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agenda-bar { display: block; block-size: var(--sp-4); border-radius: var(--radius-pill); background: var(--role-bills); }
 .agenda-sum { font-weight: var(--w-strong); white-space: nowrap; }
 .agenda-row.is-pay .agenda-sum, .agenda-row.is-pay .agenda-text { color: var(--good); }

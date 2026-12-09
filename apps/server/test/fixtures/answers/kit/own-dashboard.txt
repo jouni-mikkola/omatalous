@@ -1041,6 +1041,7 @@
     "incomeCents": 352000,
     "spendCents": 322224,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1048,6 +1049,7 @@
     "incomeCents": 366300,
     "spendCents": 340685,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1055,6 +1057,7 @@
     "incomeCents": 352000,
     "spendCents": 395826,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1062,6 +1065,7 @@
     "incomeCents": 352000,
     "spendCents": 334876,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1069,6 +1073,7 @@
     "incomeCents": 352000,
     "spendCents": 298682,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1076,6 +1081,7 @@
     "incomeCents": 352000,
     "spendCents": 407585,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1083,6 +1089,7 @@
     "incomeCents": 352000,
     "spendCents": 309550,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1090,6 +1097,7 @@
     "incomeCents": 528000,
     "spendCents": 333982,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1097,6 +1105,7 @@
     "incomeCents": 352000,
     "spendCents": 293420,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1104,6 +1113,7 @@
     "incomeCents": 352000,
     "spendCents": 330876,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1111,6 +1121,7 @@
     "incomeCents": 352000,
     "spendCents": 293067,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1118,6 +1129,7 @@
     "incomeCents": 0,
     "spendCents": 276614,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": false
    }
   ],
@@ -1130,7 +1142,10 @@
    "spendCents": 3660773,
    "averageSpendCents": 332798,
    "netCents": 401527,
-   "averageNetCents": 36502
+   "averageNetCents": 36502,
+   "largeCents": 0,
+   "averageRegularSpendCents": 332798,
+   "averageRegularNetCents": 36502
   },
   "categories": {
    "rows": [
