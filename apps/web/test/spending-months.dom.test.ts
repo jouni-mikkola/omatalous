@@ -110,6 +110,15 @@ describe("Menot kategorioittain: the line of a category's months", () => {
     expect(plain(lines[1]!.getAttribute("aria-label")!)).toBe("Ruokakauppa: viimeisin kuukausi 400 €, keskimäärin 400 €");
   });
 
+  it("shows no change chip on a tile whose newest month is at its level", () => {
+    const base = report(true);
+    show({ ...base, categories: base.categories.map((c) => (c.category === "groceries" ? { ...c, lastDiffCents: 20 } : c)) });
+    expect(document.querySelector(".q-cat .q-chip")).toBeNull();
+    cleanup();
+    show({ ...base, categories: base.categories.map((c) => (c.category === "groceries" ? { ...c, lastDiffCents: 150_00 } : c)) });
+    expect(document.querySelector(".q-cat .q-chip")).not.toBeNull();
+  });
+
   it("draws none for a category with no level", () => {
     show(report(false));
     expect(document.querySelector("svg.rt-spark")).toBeNull();

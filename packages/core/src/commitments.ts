@@ -11,6 +11,7 @@ import { hasEnded } from "./contract.ts";
 import { addMonths, addMonthsToDate, daysBetween, monthIndex, monthOf } from "./dates.ts";
 import { endedPlanSubjects } from "./plan-answer.ts";
 import { isOverdue, projectDates, type RecurringSeries } from "./recurring.ts";
+import { amountsDiffer } from "./recurring-occurrence.ts";
 import { YEAR_MONTHS } from "./thresholds.ts";
 import type { ExpectedBill, IsoDate, UserInputs, UserMark } from "./types.ts";
 
@@ -254,15 +255,22 @@ export interface NextAmountBasis {
   skip: ReadonlySet<string>;
 }
 
+/** Charges at one price that show a bill is not seasonal. */
+const FLAT_RUN = 3;
+
 /**
  * The one definition of what a bill is expected to charge on `date` (Tulossa, the runway and Laskut's calendar and list read
  * it). A fixed-price series charges its typical amount. A monthly one that varies charges, beyond `basis.after`, the largest
- * charge of the same month a year ago (the winter's electricity) when it has one; until then, and for any other cadence, its typical amount.
+ * charge of the same month a year ago (the winter's electricity) when it has one; until then, for any other cadence, and when its latest
+ * `FLAT_RUN` charges are one price (a premium that settled lower), its typical amount.
  */
 export function nextAmountCents(s: RecurringSeries, date: IsoDate, basis?: NextAmountBasis): number {
   if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly" || basis.skip.has(s.id)) return s.typicalAmountCents;
+  const rows = basis.rowsOf(s);
+  const latest = [...rows].sort((a, b) => a.bookingDate.localeCompare(b.bookingDate)).slice(-FLAT_RUN);
+  if (latest.length === FLAT_RUN && latest.every((t) => !amountsDiffer(Math.abs(t.amountCents), s.typicalAmountCents))) return s.typicalAmountCents;
   const ago = addMonths(monthOf(date), -YEAR_MONTHS);
-  const lastYear = basis.rowsOf(s).reduce((most, t) => (monthOf(t.bookingDate) === ago ? Math.max(most, Math.abs(t.amountCents)) : most), 0);
+  const lastYear = rows.reduce((most, t) => (monthOf(t.bookingDate) === ago ? Math.max(most, Math.abs(t.amountCents)) : most), 0);
   return lastYear || s.typicalAmountCents;
 }
 
