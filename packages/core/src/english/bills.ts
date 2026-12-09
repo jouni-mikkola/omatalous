@@ -109,7 +109,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.cal_more": "Show {count} more bills",
   "bills.cal_less": "Show fewer",
   "bills.month_income": "Income",
-  "bills.month_after": "After the bills",
+  "bills.month_after": "After bills",
   "bills.chip_sub": "Subscription",
   "bills.spark_head": "12 mo",
   "bills.spark_label": "{name}: payments over 12 months",
