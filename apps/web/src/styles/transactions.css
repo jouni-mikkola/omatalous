@@ -271,7 +271,7 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
   .tx-hist .hero-figure { --fs-hero-fit: min(var(--fs-hero), 22vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 9vw); }
   .tx-hist .fig-hero { font-size: var(--fs-hero-fit); }
   .tx-hist .fig-hero .fig-unit, .tx-hist .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
-  .tx-totals-kv { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  .tx-totals .tx-totals-kv { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
   .tx-hist-plot { block-size: 9rem; }
   /* a row is two lines with the sum: the payee takes the room, a mark under it where it does not fit, and the day rows stay tight */
   .tx-table tbody :is(th, td) { padding-block: var(--sp-4); }
