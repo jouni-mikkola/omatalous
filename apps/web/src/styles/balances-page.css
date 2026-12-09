@@ -1,9 +1,9 @@
-/* Varat ja velat (pages/Balances.tsx): the dark head with the net figure and its line, and the panels of the accounts, the
+/* Varat ja velat (pages/Balances.tsx): the dark head with the net figure and its change, and the panels of the accounts, the
    cards and the loans (pages/reports/holdings/). The account view above the rows of Tapahtumat shares the pieces. */
 
 @layer pages {
-/* the head: the answer on the dark ground, its line beside it and the other figures along the foot */
-.card.bal-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: end; gap: var(--sp-16) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+/* the head: the answer on the dark ground and the other figures beside it */
+.card.bal-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--sp-16) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
 .bal-hero .kicker { color: var(--on-hero-2); }
 .bal-hero .fig, .bal-hero .fig-unit, .bal-hero .fig-dec { color: var(--on-hero); }
 .bal-hero-fig { margin: var(--sp-8) 0 0; }
@@ -12,16 +12,12 @@
 .bal-chip { padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; }
 .bal-chip.good { color: var(--on-hero-good); }
 .bal-chip.bad { color: var(--on-hero-bad); }
-.bal-spark { display: grid; gap: var(--sp-4); min-inline-size: 0; }
-.bal-spark svg { display: block; inline-size: 100%; block-size: 6rem; overflow: visible; }
-.bal-spark-area { fill: var(--hero-edge); stroke: none; }
-.bal-spark-line { fill: none; stroke: var(--on-hero); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.bal-spark-ends { display: flex; justify-content: space-between; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
-.bal-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; padding-block-start: var(--sp-16); border-block-start: 1px solid var(--hero-edge); }
+.bal-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; padding-inline-start: var(--sp-32); border-inline-start: 1px solid var(--hero-edge); }
 .bal-fact { display: grid; gap: var(--sp-4); align-content: start; min-inline-size: 0; }
 .bal-fact dd { margin: 0; display: grid; gap: var(--sp-4); }
-.bal-fact.is-unknown .fig { color: var(--on-hero-2); }
-.bal-fact-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.bal-fact-chip { justify-self: start; padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); color: var(--on-hero); text-decoration: none; }
+.bal-fact-chip:hover, .bal-fact-chip:focus-visible { text-decoration: underline; }
+@media (pointer: coarse) { .bal-fact-chip { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
 
 /* the panels: as many columns as are wide enough, each its group's rows under a head with the group's sum */
 .bal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--gap); align-items: start; }
@@ -70,6 +66,7 @@
 
 @media (max-width: 900px) {
   .card.bal-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
+  .bal-facts { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: 1px solid var(--hero-edge); }
   .bal-hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
 }
 }

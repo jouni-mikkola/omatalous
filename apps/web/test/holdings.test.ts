@@ -20,7 +20,7 @@ const card = (over: Partial<Answer["cards"][number]> = {}): Answer["cards"][numb
 const loan = (over: Partial<Answer["loans"][number]> = {}): Answer["loans"][number] => ({
   id: "l1", name: "Kodin laina", lender: "Esimerkkirahoitus Oy", kind: "mortgage", ownerName: null, leftCents: 12_000_000, monthlyPaymentCents: 100_000, endDate: "2041-03-15", paidPercent: null, source: "typed", maybeTwice: false, paidOff: false, costClass: null, ...over,
 });
-const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, debtCents: 0, ...over });
+const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, debtCents: 0, knownDebtCents: 0, ...over });
 const html = (h: Answer) => renderToStaticMarkup(createElement(Holdings, { holdings: h, meta }));
 // the euro sign and the spaces of a figure come from Intl: compare the digits
 const text = (markup: string) => markup.replace(/<\/span><span class="fig-(?:dec|unit)">/g, "").replace(/<[^>]+>/g, " ").replace(/[\s ]+/g, " ");

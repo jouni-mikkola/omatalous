@@ -27,7 +27,8 @@ export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; s
   const from = params?.get("from") ?? "";
   const to = params?.get("to") ?? "";
   const spanned = isRealDay(from) && isRealDay(to) && from <= to;
-  const range = spanned ? { from, to } : periodRange("12m", meta.today, meta.opening);
+  // the line ends on today, as the figure above it does: a balance has no running month that is less complete than the others
+  const range = spanned ? { from, to } : periodRange("12m", meta.today, "month");
   const { data, error, loading, reload } = useApi<ReportsData>(`/api/reports${query({ ...range, scope, reports: REPORTS.join(",") })}`);
   const [loanSaid, sayLoan] = useState<string | null>(null);
   // an address names a section (#/balances#lainat): scroll to it once the sections are there

@@ -10,6 +10,7 @@
  * - Menot of a month: Summary (Menot), MonthBars (spending bar) and Menot kategorioittain (Menot kuukausittain).
  * - Tulot of a month: Summary (Tulot), MonthBars (income bar) and the month table of the Tulot report.
  * - Varat velkojen jälkeen: Holdings of Yhteenveto, Holdings under Saldot and Saldot's own figures.
+ * - Tilien saldo: Holdings of Yhteenveto, Holdings under Saldot and the line of Saldot.
  * - The usual month: MonthBars' dashed line and Menot kategorioittain's typical month.
  *
  * `API_INVARIANTS` lists figures the routes must agree on and no page draws (the dashboard's `totals`, the cash flow
@@ -127,8 +128,19 @@ const PAGES: readonly Concept[] = [
     readers: {
       "Yhteenveto Holdings: holdings.netCents": (s) => s.runDash.holdings.netCents,
       "Balances (Saldot) Holdings: balances.holdings.netCents": (s) => s.window.balances.holdings.netCents,
-      // the datum is the newest known day of the line; the accounts added up and the cards with them are the same figure unless a saved loan with no account holds some of the debt
-      "Balances (Saldot) datum: daily.cents, newest known day": (s) => (s.window.balances.debt.savedCents === 0 ? s.window.balances.daily.cents.findLast((v: number | null) => v !== null) : undefined),
+      // the newest known day of the net line: the accounts less every debt, the saved loans with no account behind them too
+      "Balances (Saldot) net line: netWorth.cents, newest known day": (s) => s.window.balances.netWorth.cents.findLast((v: number | null) => v !== null),
+    },
+  },
+  {
+    id: "T4b",
+    name: "Tilien saldo today",
+    months: "running",
+    readers: {
+      "Yhteenveto Holdings: holdings.accountsCents": (s) => s.runDash.holdings.accountsCents,
+      "Balances (Saldot) Holdings: balances.holdings.accountsCents": (s) => s.window.balances.holdings.accountsCents,
+      // the line of Saldot adds the same accounts as the head: the cards and the loan accounts are no part of the saldo
+      "Balances (Saldot) line: daily.cents, newest known day": (s) => s.window.balances.daily.cents.findLast((v: number | null) => v !== null),
     },
   },
   {

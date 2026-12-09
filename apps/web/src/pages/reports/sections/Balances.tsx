@@ -124,7 +124,7 @@ function Balances({ ctx }: SectionProps) {
                     <>
                       <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span>
                       {/* a span names its first day already */}
-                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}`}
+                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}${peak || lowest ? "." : ""}`}
                     </>
                   )}
                   {ctx.spanned && (

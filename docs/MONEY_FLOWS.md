@@ -809,10 +809,13 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   the share a dash where the income or the costs are too small to tell. It has no chart and no sentence.
 - *Saldot* draws the total of the connected accounts as an estimate, each counted back from the day the bank
   gave its balance (that day in the app's time zone).
-  Its line is the accounts with the cards' balances in it. The page starts with the figures of `holdings` in one row,
+  Its line, its month table and its rows are the accounts that hold money (`isHeldAccount`: no card and no loan
+  account), so the line ends on *Tilien saldo*; the line of *Varat velkojen jälkeen* is the same days with the cards'
+  and loan accounts' balances and the saved loans taken off. The page starts with the figures of `holdings` in one row,
   *Tilien saldo* (`accountsCents`), *Velat yhteensä* (`debtCents`) and *Varat velkojen jälkeen* (`netCents`), the same
-  names and figures the groups under the chart have. While a debt has no balance the debts are named *tiedossa*, no net
-  figure is shown and a line under the row counts those debts and links to their question.
+  names and figures the groups under the chart have. While a debt has no balance the row tells the known debts
+  (`knownDebtCents`) with the count of those without a balance as a link to their question, and no net figure is shown.
+  Lainat lists those debts as one short list under its table.
   Its change (*Saldomuutos*) runs from the close of the day before the range starts to the close of its last known day,
   so the rows of the first day are in it. When an account has no known balance on that day before, it runs from the
   close of the first month end at which every account is known (the first known day when no month end in the range is

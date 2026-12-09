@@ -351,6 +351,24 @@ describe("holdings of the balance report", () => {
     expect(household([input("c1", "Käyttötili", "checking", null), input("l1", "Autolaina", "loan", -300_000)]).holdings.netCents).toBeNull();
   });
 
+  it("the saldo is one figure: the Saldot line and rows add the accounts that hold money as the head does, and only the net line reads the debts too", () => {
+    const { report, holdings } = household([input("c1", "Käyttötili", "checking", 10_000), input("k1", "Kortti", "credit_card", -1_000, { creditLimitCents: 300_000 }), input("s1", "Säästötili", "savings", 20_000), input("l1", "Autolaina", "loan", -300_000)]);
+    expect(report.daily.cents.at(-1)).toBe(holdings.accountsCents);
+    expect(report.daily.cents.at(-1)).toBe(30_000);
+    expect(report.accounts.map((a) => a.accountId)).toEqual(["c1", "s1"]);
+    expect(report.netWorth.cents.at(-1)).toBe(holdings.netCents);
+    expect(report.netWorth.cents.at(-1)).toBe(30_000 - 301_000);
+  });
+
+  it("the known debts are told when the total is not: a loan not told yet leaves the total null and its cards in the known part", () => {
+    const later = loan({ id: "later", balanceCents: 400_000, balanceDate: "2026-12-01" });
+    const { holdings } = household([input("c1", "Käyttötili", "checking", 10_000), input("k1", "Kortti", "credit_card", -1_000, { creditLimitCents: 300_000 })], [later]);
+    expect(holdings.debtCents).toBeNull();
+    expect(holdings.knownDebtCents).toBe(1_000);
+    expect(household([input("c1", "Käyttötili", "checking", 10_000), input("k1", "Kortti", "credit_card", -1_000, { creditLimitCents: 300_000 })]).holdings.knownDebtCents).toBe(1_000);
+    expect(household([input("c1", "Käyttötili", "checking", 10_000)]).holdings.knownDebtCents).toBe(0);
+  });
+
   it("lists checking, savings and other accounts as accounts, cards as cards, and a loan account as a loan, each once and in the accounts' order", () => {
     const balances = [
       input("c1", "Käyttötili", "checking", 10_000),

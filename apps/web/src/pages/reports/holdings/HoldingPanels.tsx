@@ -72,8 +72,8 @@ function Accounts({ holdings, meta }: { holdings: Answer; meta: Meta }) {
               </li>
             )}
             {g.rows.map((a) => {
-              // an account cut by who paid has no share to name; the head's facts say it is the viewer's part
-              const part = meta.accounts.find((m) => m.id === a.id)?.traced ? null : partText(a.part, "account");
+              // an account cut by who paid has no share to name, and its row says it is the viewer's part
+              const part = partText(a.part, "account", meta.accounts.find((m) => m.id === a.id)?.traced);
               const share = accountShares?.[accounts.indexOf(a)] ?? null;
               const mask = masks.get(a.id);
               return (

@@ -463,15 +463,17 @@ describe("balances and the total of the accounts", () => {
   ];
   const balances = [given(checking, 200000), given(card, -80000), given(savings, 300000)];
 
-  it("the total is the sum of the accounts at every month end, a card in debt taking from it", () => {
+  it("the total is the sum of the accounts that hold money at every month end, with no card in it", () => {
     const r = run(rows, [checking, card, savings], balances);
     expect(r.total).toHaveLength(r.months.length);
     r.total.forEach((total, m) => {
       const values = r.accounts.map((a) => a.values[m]).filter((v): v is number => v !== null);
       expect(total, r.months[m]).toBe(values.length ? values.reduce((s, v) => s + v, 0) : null);
     });
-    // the month in progress is today: the balances as given, 2 000 € and 3 000 € less the card's 800 €
-    expect(r.total.at(-1)).toBe(200000 - 80000 + 300000);
+    expect(r.accounts.map((a) => a.accountId)).not.toContain("card");
+    // the month in progress is today: the balances as given, 2 000 € and 3 000 €; the card's 800 € is a debt and only the net line takes it
+    expect(r.total.at(-1)).toBe(200000 + 300000);
+    expect(r.accountsLessDebt.at(-1)).toBe(200000 - 80000 + 300000);
   });
 
   it("an account that has not started adds nothing to the months before its first transaction", () => {
@@ -554,11 +556,11 @@ describe("loans: the Lainat report and net worth", () => {
     const r = run([home, car, typedCard]);
     const saved = 12000000 + 1200000 + 124000;
     expect(r.balances.debt).toEqual({ day: today, cents: r.loans.total.cents, savedCents: saved });
-    expect(r.balances.total).toEqual([300000, 250000, 120000]);
+    expect(r.balances.total).toEqual([300000, 250000, 200000]);
     expect(r.balances.accountsLessDebt).toEqual([null, null, 120000 - saved]);
-    // a household without saved loans: the figure is the accounts' total and the connected card is the only debt
+    // a household without saved loans: the figure is the accounts' total less the connected card, the only debt
     const none = run([]);
-    expect(none.balances.accountsLessDebt).toEqual(none.balances.total);
+    expect(none.balances.accountsLessDebt).toEqual([300000, 250000, 200000 - 80000]);
     expect(none.balances.debt).toEqual({ day: today, cents: 80000, savedCents: 0 });
     expect(none.loans).toMatchObject({ saved: 0, total: { cents: 80000 } });
     // a saved card linked to the connected card is that card's debt: one row under the saved id, with the bank's 800 €

@@ -92,8 +92,8 @@ describe("Varat ja velat: the debt-free head", () => {
 
 describe("Varat ja velat: the head", () => {
   const typeCents = { checking: 120_000, savings: null, other: null };
-  const held = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 0, netCents: 120_000 };
-  const owing = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 30_000, netCents: 90_000 };
+  const held = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 0, knownDebtCents: 0, loans: [], netCents: 120_000 };
+  const owing = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 30_000, knownDebtCents: 30_000, loans: [], netCents: 90_000 };
   const line = { from: "2026-11-01", cents: [] };
   const answer = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}) => ({ accounts: [{}], daily: line, netWorth: line, change: null, netChange: null, bufferMonths: null, holdings, ...more });
   const markup = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}, accounts: object[] = []) =>
@@ -112,29 +112,29 @@ describe("Varat ja velat: the head", () => {
     expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
   });
 
-  it("tells the debts total as unknown while the amount of a debt is missing, with no known part, and the net as unknown with the count", () => {
+  it("while the amount of a debt is missing tells the known debts with the count of those without a balance as a link, and no net figure and no 'not known' figure", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
-    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
-    expect(markup(open)).toContain('class="bal-fact is-unknown"');
-    // the ask under the head (DebtFree) is the one link
-    expect(markup(open)).not.toContain("href=");
-    // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
+    expect(say(open)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +1 ilman saldoa");
+    // the list asks still: the link is to it
+    expect(markup(open)).toContain('href="#/review?item=loan-terms"');
+    // a debt answered "En tiedä" is asked no more, so the link is to the debts of Lainat; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
-    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 2 saldoa puuttuu");
-    // no known amount at all: the total is still said as unknown
-    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
-    // a total that cannot be known is said, never left out
-    expect(say({ ...held, debtCents: null, netCents: null })).toBe("Tilien saldo 1 200 € Velat yhteensä Ei tiedossa");
+    expect(say(asked)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +2 ilman saldoa");
+    expect(markup(asked)).toContain('href="#/balances#lainat"');
+    // no known amount at all: the known part is 0 and the count is still told
+    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    // a saved loan whose balance is not known on the day leaves the total unknown and counts as one without a balance
+    expect(say({ ...held, debtCents: null, netCents: null, loans: [{ leftCents: null, paidOff: false }] })).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    expect(say(open)).not.toContain("Ei tiedossa");
   });
 
-  it("tells the buffer, and the part of a traced account, only when there is one", () => {
+  it("tells the buffer only when there is one, and leaves the part of a traced account to its row", () => {
     expect(say(held, { bufferMonths: 1.4 })).toMatch(/Puskuri\s*1\s*,4 kk/);
     // a buffer below zero is no length of time
     expect(say(held, { bufferMonths: -0.3 })).not.toContain("Puskuri");
     expect(say(held, { bufferMonths: null })).not.toContain("Puskuri");
     const joint = { ...held, accounts: [{ id: "a1", name: "Yhteistili", part: { from: 1, to: 2, of: 2 } }] };
-    expect(flat(markup(joint, {}, [{ id: "a1", traced: true }]).replace(/<[^>]*>/g, " "))).toContain("Yhteistili");
-    expect(say(joint)).not.toContain("Yhteistili");
+    expect(flat(markup(joint, {}, [{ id: "a1", traced: true }]).replace(/<[^>]*>/g, " "))).not.toContain("Yhteistili");
   });
 
   it("puts the change beside the net figure with the day it is counted from, and the other way round for a fall", () => {

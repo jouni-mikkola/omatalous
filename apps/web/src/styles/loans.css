@@ -50,6 +50,12 @@ dialog.loan-dialog .loan-form .form-row { justify-content: flex-start; margin: 0
 .loan-about { display: block; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .loan-class { margin-inline-start: var(--sp-8); font-weight: 600; }
 .loan-unknown { color: var(--muted); }
+.loan-blank { display: grid; gap: var(--sp-8); margin-block-start: var(--sp-16); }
+.loan-blank .kicker { margin: 0; }
+.loan-blank-list { display: flex; flex-wrap: wrap; gap: var(--sp-8); list-style: none; margin: 0; padding: 0; }
+.loan-blank-list li { padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); overflow-wrap: anywhere; }
+.loan-blank-list a { color: var(--text); font-weight: var(--w-strong); }
+@media (pointer: coarse) { .loan-blank-list a { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
 
 /* the plan line: the date the debts end and what it saves, opening to the order and the offer */
 .loan-plan { margin: 0 0 var(--sp-16); }

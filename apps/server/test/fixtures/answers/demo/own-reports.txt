@@ -564,18 +564,6 @@
     "changeCents": -163130
    },
    {
-    "accountId": "demo-5fdaaadecf9ef83ca8f355d3",
-    "name": "Nordea Gold (esimerkki)",
-    "type": "credit_card",
-    "ownerName": null,
-    "balanceAt": "2026-10-09",
-    "asOf": "2026-10-09",
-    "values": [
-     -285586
-    ],
-    "changeCents": -43977
-   },
-   {
     "accountId": "demo-3b05e4dc653a58ba0509a528",
     "name": "Säästötili (esimerkki)",
     "type": "savings",
@@ -589,7 +577,7 @@
    }
   ],
   "total": [
-   1205857
+   1491443
   ],
   "monthChange": [
    null
@@ -606,15 +594,15 @@
   "daily": {
    "from": "2026-10-01",
    "cents": [
-    1400594,
-    1286545,
-    1282451,
-    1280140,
-    1227658,
-    1210873,
-    1205857,
-    1205857,
-    1205857
+    1654573,
+    1549573,
+    1549573,
+    1549573,
+    1506443,
+    1491443,
+    1491443,
+    1491443,
+    1491443
    ]
   },
   "netWorth": {
@@ -635,16 +623,16 @@
   "change": {
    "from": "2026-09-30",
    "to": "2026-10-09",
-   "cents": -207107,
+   "cents": -163130,
    "basis": "dayBefore"
   },
   "lowest": {
-   "day": "2026-10-07",
-   "cents": 1205857
+   "day": "2026-10-06",
+   "cents": 1491443
   },
   "peak": {
    "day": "2026-10-01",
-   "cents": 1400594
+   "cents": 1654573
   },
   "holdings": {
    "accounts": [
@@ -731,6 +719,7 @@
    "loans": [],
    "loansCents": null,
    "debtCents": 285586,
+   "knownDebtCents": 285586,
    "unsavedLoans": {
     "count": 1,
     "names": [
