@@ -550,6 +550,26 @@
   "accountsLessDebt": [
    1894423
   ],
+  "cardDebt": [
+   63077
+  ],
+  "rowChanges": {
+   "from": "2026-07-17",
+   "byAccount": [
+    {
+     "accountId": "chk",
+     "cents": 20431
+    },
+    {
+     "accountId": "sav",
+     "cents": 90000
+    },
+    {
+     "accountId": "card",
+     "cents": 3417
+    }
+   ]
+  },
   "debt": {
    "day": "2026-10-15",
    "cents": 63077,

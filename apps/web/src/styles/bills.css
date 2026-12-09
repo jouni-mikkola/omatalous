@@ -32,20 +32,8 @@ dialog.bill-dialog .bill-form p { color: var(--text-2); }
 .rec-table tr.rt-group > td { white-space: normal; }
 .bill-subscriptions { margin: var(--sp-12) 0 0; font-variant-numeric: tabular-nums; }
 
-/* ── The head of a card with its one secondary action; the tiles of the year */
+/* ── The head of a card with its one secondary action */
 .bills-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); margin: 0 0 var(--sp-16); }
 .bills-head h2 { margin: 0; min-inline-size: 0; }
-.bills-tiles .strip { column-gap: var(--gap); }
-.bills-tiles .strip > .strip-item { padding: var(--sp-16); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); }
-.bills-tiles .strip-label { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); }
-.bills-tiles .strip-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-@media (max-width: 640px) {
-  .bills-tiles .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
-  /* a tile is one low row: its label and note beside its figure */
-  .bills-tiles .strip > .strip-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label figure" "note figure"; align-items: center; column-gap: var(--sp-12); padding: var(--sp-8) var(--sp-12); }
-  .bills-tiles .strip-label { grid-area: label; }
-  .bills-tiles .strip-figure { grid-area: figure; }
-  .bills-tiles .strip-note { grid-area: note; }
-}
 .bills-unknown { display: block; margin-block-start: var(--sp-4); color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: var(--w-strong); }
 }

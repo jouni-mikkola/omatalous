@@ -586,6 +586,26 @@
   "accountsLessDebt": [
    1205857
   ],
+  "cardDebt": [
+   285586
+  ],
+  "rowChanges": {
+   "from": "2026-07-11",
+   "byAccount": [
+    {
+     "accountId": "demo-f48a367fb4660d6ca0aa621d",
+     "cents": 215984
+    },
+    {
+     "accountId": "demo-5fdaaadecf9ef83ca8f355d3",
+     "cents": 208875
+    },
+    {
+     "accountId": "demo-3b05e4dc653a58ba0509a528",
+     "cents": 90000
+    }
+   ]
+  },
   "debt": {
    "day": "2026-10-09",
    "cents": 285586,

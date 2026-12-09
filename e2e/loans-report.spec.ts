@@ -262,8 +262,7 @@ test("Raportit has none of the paragraphs the figures replaced, and its balances
   // Varat ja velat: the balances by month under their question, the daily balance as one line chart and no legend
   await page.goto("/#/reports?q=saldot");
   await expect(page).toHaveURL(/#\/balances$/);
-  await expect(page.locator("#saldot").getByRole("figure", { name: "Saldojen kehitys" })).toBeVisible();
-  await expect(page.locator("#saldot [role='img']")).toHaveCount(1);
+  await expect(page.locator("#saldot").getByRole("group", { name: "Varat ja korttivelka kuukauden lopussa" })).toBeVisible();
   await expect(page.locator("#saldot .legend")).toHaveCount(0);
   expect(seen.problems).toEqual([]);
   await context.close();

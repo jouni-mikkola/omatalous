@@ -24,8 +24,6 @@ export interface ReportContext {
   loanSaid?: string | null;
   /** Tells a change of a loan in that line, or empties it with null. */
   sayLoan?: (text: string | null) => void;
-  /** Varat ja velat: the range is the days picked on the balance chart (`from` and `to` of the address), not the default twelve months. */
-  spanned?: boolean;
 }
 
 export interface SectionProps {
