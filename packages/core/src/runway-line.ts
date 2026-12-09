@@ -38,7 +38,7 @@ interface RunwayRow {
 }
 
 /** A day on which money moves after the payday: what came in, what went out and the balance after both. */
-export interface RunwayStep {
+interface RunwayStep {
   day: number;
   date: string;
   inCents: number;

@@ -1407,6 +1407,118 @@
     "payCents": 395000,
     "billsCents": 148900,
     "leftCents": 246100
+   },
+   "line": {
+    "points": [
+     {
+      "day": 0,
+      "cents": 681443
+     },
+     {
+      "day": 14,
+      "cents": 382119
+     },
+     {
+      "day": 14,
+      "cents": 777119
+     },
+     {
+      "day": 24,
+      "cents": 777119
+     },
+     {
+      "day": 24,
+      "cents": 672119
+     },
+     {
+      "day": 27,
+      "cents": 672119
+     },
+     {
+      "day": 27,
+      "cents": 643219
+     },
+     {
+      "day": 28,
+      "cents": 643219
+     },
+     {
+      "day": 28,
+      "cents": 628219
+     },
+     {
+      "day": 30,
+      "cents": 628219
+     }
+    ],
+    "span": 30,
+    "paydayDay": 14,
+    "estimateEnd": 1,
+    "steps": [
+     {
+      "day": 14,
+      "date": "2026-10-23",
+      "inCents": 395000,
+      "outCents": 0,
+      "afterPayCents": 777119,
+      "afterCents": 777119,
+      "names": [
+       "Acme"
+      ]
+     },
+     {
+      "day": 24,
+      "date": "2026-11-02",
+      "inCents": 0,
+      "outCents": -105000,
+      "afterPayCents": 777119,
+      "afterCents": 672119,
+      "names": [
+       "Sato"
+      ]
+     },
+     {
+      "day": 27,
+      "date": "2026-11-05",
+      "inCents": 0,
+      "outCents": -28900,
+      "afterPayCents": 672119,
+      "afterCents": 643219,
+      "names": [
+       "Nordea Rahoitus Suomi Oy"
+      ]
+     },
+     {
+      "day": 28,
+      "date": "2026-11-06",
+      "inCents": 0,
+      "outCents": -15000,
+      "afterPayCents": 643219,
+      "afterCents": 628219,
+      "names": [
+       "Nordnet Bank Ab"
+      ]
+     }
+    ],
+    "before": [
+     {
+      "day": 1,
+      "cents": 660063,
+      "name": "Nordea Gold (esimerkki)"
+     },
+     {
+      "day": 6,
+      "cents": 553161,
+      "name": "Helen"
+     },
+     {
+      "day": 11,
+      "cents": 446260,
+      "name": "Elisa"
+     }
+    ],
+    "low": 0,
+    "high": 777119
    }
   },
   "latest": [

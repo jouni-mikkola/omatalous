@@ -1266,6 +1266,151 @@
     "payCents": 352000,
     "billsCents": 261385,
     "leftCents": 90615
+   },
+   "line": {
+    "points": [
+     {
+      "day": 0,
+      "cents": 240000
+     },
+     {
+      "day": 8,
+      "cents": 234720
+     },
+     {
+      "day": 8,
+      "cents": 586720
+     },
+     {
+      "day": 18,
+      "cents": 586720
+     },
+     {
+      "day": 18,
+      "cents": 481720
+     },
+     {
+      "day": 21,
+      "cents": 481720
+     },
+     {
+      "day": 21,
+      "cents": 420480
+     },
+     {
+      "day": 24,
+      "cents": 420480
+     },
+     {
+      "day": 24,
+      "cents": 392490
+     },
+     {
+      "day": 26,
+      "cents": 392490
+     },
+     {
+      "day": 26,
+      "cents": 329413
+     },
+     {
+      "day": 28,
+      "cents": 329413
+     },
+     {
+      "day": 28,
+      "cents": 325335
+     },
+     {
+      "day": 30,
+      "cents": 325335
+     }
+    ],
+    "span": 30,
+    "paydayDay": 8,
+    "estimateEnd": 1,
+    "steps": [
+     {
+      "day": 8,
+      "date": "2026-10-23",
+      "inCents": 352000,
+      "outCents": 0,
+      "afterPayCents": 586720,
+      "afterCents": 586720,
+      "names": [
+       "Acme"
+      ]
+     },
+     {
+      "day": 18,
+      "date": "2026-11-02",
+      "inCents": 0,
+      "outCents": -105000,
+      "afterPayCents": 586720,
+      "afterCents": 481720,
+      "names": [
+       "Sato"
+      ]
+     },
+     {
+      "day": 21,
+      "date": "2026-11-05",
+      "inCents": 0,
+      "outCents": -61240,
+      "afterPayCents": 481720,
+      "afterCents": 420480,
+      "names": [
+       "Nordea Bank Abp"
+      ]
+     },
+     {
+      "day": 24,
+      "date": "2026-11-08",
+      "inCents": 0,
+      "outCents": -27990,
+      "afterPayCents": 420480,
+      "afterCents": 392490,
+      "names": [
+       "Helsingin Kaupunki"
+      ]
+     },
+     {
+      "day": 26,
+      "date": "2026-11-10",
+      "inCents": 0,
+      "outCents": -63077,
+      "afterPayCents": 392490,
+      "afterCents": 329413,
+      "names": [
+       "Nordea Gold"
+      ]
+     },
+     {
+      "day": 28,
+      "date": "2026-11-12",
+      "inCents": 0,
+      "outCents": -4078,
+      "afterPayCents": 329413,
+      "afterCents": 325335,
+      "names": [
+       "Helen"
+      ]
+     }
+    ],
+    "before": [
+     {
+      "day": 3,
+      "cents": 238020,
+      "name": "Sanoma Media Finland"
+     },
+     {
+      "day": 5,
+      "cents": 236700,
+      "name": "Elisa"
+     }
+    ],
+    "low": 0,
+    "high": 586720
    }
   },
   "latest": [
