@@ -222,7 +222,7 @@ describe("the review queue", () => {
     expect(marks).toContainEqual(expect.objectContaining({ subject: sub!.subject, mark: "in_use" }));
   });
 
-  it("a question with little money at stake is small: still asked, last, and left out of the count", async () => {
+  it("a question with little money at stake is small: asked last, and in the count like every other", async () => {
     const t = await household();
     const repo = t.s.finance(t.adminId);
     await ingestTransactions(repo, "chk", MONTHS.map((m) => raw(`${m}-12`, -2.99, "PIENI PALVELU", "KORTTIOSTO")), "csv");
@@ -231,7 +231,7 @@ describe("the review queue", () => {
     const small = items.filter((i) => i.small);
     expect(small.map((i) => [i.kind, i.merchant])).toEqual([["payee_out", "Pieni Palvelu"]]);
     expect(items.at(-1)).toBe(small[0]);
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length - 1 });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length });
   });
 
   it("a price rise and a new regular charge are each one item, none twice, and the answer takes it away", async () => {
@@ -346,7 +346,7 @@ describe("what is wrong, in the same queue", () => {
     // today's questions stay: the queue is still ordered by the money, and the tab's count is of all of it
     const all = await queue(t.admin);
     expect(all.map((i) => i.cents)).toEqual([...all.map((i) => i.cents)].sort((a, b) => b - a));
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.filter((i) => !i.small).length });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.length });
   });
 
   it("each goes when its cause does: a category for the row, Lopetettu for the bill, a new consent, a balance that adds up", async () => {

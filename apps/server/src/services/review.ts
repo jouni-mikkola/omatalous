@@ -27,8 +27,8 @@ import { temporaryIsLong } from "./users.ts";
 import { withoutWrongBills } from "./wrong-bills.ts";
 
 /**
- * A question with money at stake over a year below this waits among the small ones: the page still asks it, after every
- * other question, and neither the header's mark nor the page's count says it. Only the kinds whose `cents` is a yearly
+ * A question with money at stake over a year below this waits among the small ones: the page asks it after every
+ * other question, and the header's mark and the page's count say it like any other. Only the kinds whose `cents` is a yearly
  * figure can be small; a consent, a balance, a bill, a row or a password never is, and an item with no money in it (cents 0) is not.
  */
 const SMALL_QUESTION_CENTS = 10_000;
@@ -311,9 +311,9 @@ export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
 }
 
 /**
- * How many items the tab's mark and the page's title say: the queue without its small questions, each kind a source
- * sends having its card on the page (apps/web review-items.ts `KINDS`), so the mark falls to zero when no large question is open.
+ * How many items the tab's mark and the page's title say: every open question, the small ones too, each kind a source
+ * sends having its card on the page (apps/web review-items.ts `KINDS`), so the groups of the list add up to the mark.
  */
 export async function reviewCount(s: Services, viewer: User): Promise<{ count: number }> {
-  return { count: (await reviewQueue(s, viewer)).items.filter((i) => !i.small).length };
+  return { count: (await reviewQueue(s, viewer)).items.length };
 }

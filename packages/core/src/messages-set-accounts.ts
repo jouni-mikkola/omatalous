@@ -15,6 +15,7 @@ export const FI_SET_ACCOUNTS = {
   "set.acc.type": "Tyyppi",
   "set.acc.user": "Käyttäjä",
   "set.acc.balance": "Saldo",
+  "set.acc.balance_whole": "koko tilin saldo",
   "set.acc.actions": "Toiminnot",
   "set.acc.accounts": "Tilit",
   "set.acc.remove_the_account_name": "Poista tili {name}?",

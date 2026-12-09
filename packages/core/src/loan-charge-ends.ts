@@ -3,7 +3,7 @@
  * (the walk and Jää palkkapäivänä) both read them, so the three keep the same charges of a loan's series.
  */
 import { type AnalysisContext, standingById } from "./analysis/context.ts";
-import { isBillSeries } from "./commitments.ts";
+import { isBillSeries, type NextAmountBasis } from "./commitments.ts";
 import { fitsPayment, takenSeries } from "./loan-detect.ts";
 import { loanNextPayment, loansOf, typedBill } from "./loans.ts";
 import type { RecurringSeries } from "./recurring.ts";
@@ -33,6 +33,12 @@ function loanLastChargeDay(loan: Loan, today: IsoDate, until: IsoDate): IsoDate 
   let end: IsoDate = first.date;
   for (let next = loanNextPayment(loan, first.date); next.date !== null && next.date <= until; next = loanNextPayment(loan, next.date)) end = next.date;
   return loanNextPayment(loan, end).date === null ? end : null;
+}
+
+/** What `nextAmountCents` reads beyond `after`: the rows of a series and, as the loans' own rows say, the series that pay a loan kept at their typical amount. */
+export function nextAmountBasis(ctx: AnalysisContext, inputs: UserInputs, today: IsoDate, after: IsoDate): NextAmountBasis {
+  const byId = standingById(ctx);
+  return { after, rowsOf: (s) => s.transactionIds.flatMap((id) => byId.get(id) ?? []), skip: new Set([...payingSeries(ctx, inputs, today).values()].map((s) => s.id)) };
 }
 
 /** The last charge day of each series that pays a loan, by series id, for the loans that have one up to `until`. */

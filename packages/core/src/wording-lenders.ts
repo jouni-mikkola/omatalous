@@ -89,8 +89,8 @@ const INTEREST_WORD = words(String.raw`[A-Z]*(?:KORKO(?:A|N|T|JA|NA)?|KOR(?:ON|O
 /** The word for interest alone, in a compound (VELKAKORKO) or with a case ending, KORON and KOROT among them: a name that begins with it (KORKONEN, KORKOKENKA) is none. */
 export const hasInterestWord = (folded: string) => INTEREST_WORD.test(folded);
 
-const ORGANISATION_NAME = words(String.raw`[A-Z]*KOULU|[A-Z]*LUKIO|[A-Z]*OPISTO|[A-Z]*SEURA|VPK|FBK|[A-Z]*SKOLAN?|[A-Z]*FORENING(?:EN)?`);
-/** A folded payee with a word of a school or an association ("ESIMERKIN KOULU", "ESIMERKIN VPK"): two words of letters, and no person. None of the words is a first name or a surname. */
+const ORGANISATION_NAME = words(String.raw`[A-Z]*KOULU|[A-Z]*LUKIO|[A-Z]*OPISTO|[A-Z]*SEURA|VPK|FBK|[A-Z]*SKOLAN?|[A-Z]*FORENING(?:EN)?|[A-Z]*VIRASTO`);
+/** A folded payee with a word of a school, an association or an authority ("ESIMERKIN KOULU", "ESIMERKIN VPK", "LIIKENNE- JA ESIMERKKIVIRASTO"): two words of letters, and no person. None of the words is a first name or a surname. */
 export const isOrganisationName = (foldedPayee: string) => ORGANISATION_NAME.test(foldedPayee);
 
 const FINANCING_TEXT = words(String.raw`[A-Z]*(?:RAHOITUS|FINANCE|FINANCIAL|FINANSIERING|LEASING|CREDIT|LUOTTO)[A-Z]*`);

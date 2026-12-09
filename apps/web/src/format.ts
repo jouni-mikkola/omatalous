@@ -100,11 +100,13 @@ export function seriesName(id: string, chargeCents: number, listed: readonly str
 
 /** Axis ticks: 150000 → "1 500 €" */
 export function moneyTick(cents: number): string {
+  if (!Number.isFinite(cents)) return "–";
   return lang === "en" ? money(cents, false) : `${num0.format(cents / 100)} €`;
 }
 
 /** +12 € / −12 € / ±0 € for differences; a difference under a euro keeps its cents (+0,50 €), since whole euros would show it as nothing. */
 export function signedMoney(cents: number): string {
+  if (!Number.isFinite(cents)) return "–";
   if (cents === 0) return lang === "en" ? "±€0" : "±0 €";
   return `${cents > 0 ? "+" : "−"}${money(Math.abs(cents), Math.abs(cents) < 100)}`;
 }
@@ -138,7 +140,7 @@ export function parseRate(text: string): number | null {
 }
 
 /** A count with the grouping of the language: "1 234" in Finnish, "1,234" in English. */
-export const count = (n: number): string => new Intl.NumberFormat(localeOf(lang), { maximumFractionDigits: 0 }).format(n);
+export const count = (n: number): string => !Number.isFinite(n) ? "–" : new Intl.NumberFormat(localeOf(lang), { maximumFractionDigits: 0 }).format(n);
 
 /** A number as `toLocaleString` writes it (up to three decimals) in the member's language. */
 export const plainNumber = (n: number): string => n.toLocaleString(localeOf(lang));

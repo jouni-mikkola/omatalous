@@ -16,11 +16,6 @@ import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import { BentoFigure, Chip, Hero, NetBars } from "../Bento.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 
-type Gap = NonNullable<ReportsData["cashflowMonths"]["gap"]>;
-
-/** The gap of the complete months as a tile; its panel names the base and what the gap holds. */
-const gapTile = (gap: Gap): TileItem => ({ label: t("rpt.gap_tile"), figure: answerMoney(gap.gapCents), tone: "bad", panel: { label: t("rpt.fp_gap_title"), content: <p className="fig-pop-text">{t("rpt.gap_tile_note")}</p> } });
-
 type Overview = ReportsData["cashflowMonths"];
 
 /** The panel of Tulot: the complete months' income as the server counted it, and its total. Names the base the tile averages over. */
@@ -36,14 +31,13 @@ function incomePanel(overview: Overview, ctx: SectionProps["ctx"]): TileItem["pa
 
 /**
  * What the complete months of the period came to. The first figure is the answer, as the dark panel with its colour: the
- * gap when they took more than they earned, else the income less the spending. Beside it the income with its average
- * month and the spending as tiles. Nothing without a complete month or a gap.
+ * income less the spending (Tulot less Menot as the tiles beside it show them), in the colour of what it means. Beside it the income with its average
+ * month and the spending as tiles. Nothing without a complete month.
  */
 export function CashflowLead({ ctx }: SectionProps) {
   const overview = ctx.data.cashflowMonths;
   if (!overview) return null;
-  const { completeTotals: complete, gap } = overview;
-  const gapParts = gap ? gapTile(gap) : null;
+  const { completeTotals: complete } = overview;
   // the months that have both sums, whole or not: the bars say which are whole
   const net = overview.months.filter((m) => m.netCents !== null);
   const answer = (item: TileItem) => (
@@ -52,7 +46,7 @@ export function CashflowLead({ ctx }: SectionProps) {
     </Hero>
   );
   // the hero alone, so it takes the whole row and no empty column stands beside it
-  if (complete === null) return gapParts ? answer(gapParts) : null;
+  if (complete === null) return null;
   const netPanel = {
     label: t("rpt.fp_net_title"),
     content: <KeyValue items={[[t("rpt.strip_income"), rowMoney(complete.incomeCents)], [t("rpt.strip_spent"), rowMoney(-complete.spendCents)], [t("rpt.strip_net"), rowMoney(complete.netCents), "total"]]} />,
@@ -64,7 +58,7 @@ export function CashflowLead({ ctx }: SectionProps) {
   ];
   return (
     <div className="q-lead">
-      {answer(gapParts ?? netTile)}
+      {answer(netTile)}
       <div className="q-tiles">
         <Tiles items={items} />
       </div>

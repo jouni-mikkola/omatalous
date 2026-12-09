@@ -24,7 +24,7 @@ import { type ComingPeriod, comingList, comingPays } from "./coming.ts";
 import { type AnalysisContext, type AnalysisTx, standingOf } from "./context.ts";
 import { expectedEverydayPerDay } from "./expected.ts";
 import { expectedBillRows } from "./forecast.ts";
-import { loanChargeEnds } from "../loan-charge-ends.ts";
+import { loanChargeEnds, nextAmountBasis } from "../loan-charge-ends.ts";
 import { INCOME_TYPES, type IncomeType, incomeTypes, payDayOf } from "./income.ts";
 import { cardPaymentRows, cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
 import { type Pay, type PayEstimate, payEstimate, payEvidence } from "./pay-estimate.ts";
@@ -345,7 +345,7 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
     });
   }
   // a loan's series has no charge after the loan's last day, as in Laskut (`loanLastChargeDay`)
-  const expected = { cancelled: cancelledSubjects(inputs, ctx.today), savings: true, ends: loanChargeEnds(ctx, inputs, from, reachPayday) };
+  const expected = { cancelled: cancelledSubjects(inputs, ctx.today), savings: true, ends: loanChargeEnds(ctx, inputs, from, reachPayday), amounts: nextAmountBasis(ctx, inputs, from, to) };
   // The payday itself, the pay not booked yet: a bill that follows this pay (`follows`, the pay's own day and rule) is
   // paid from it. It is no row of today's window, so the balance is not said to be short of it; any other payment dated
   // today is a row, a follower that is late from an earlier pay included.

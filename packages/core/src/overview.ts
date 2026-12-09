@@ -5,7 +5,6 @@
 import { addMonths, monthEnd, monthIndex, monthOf } from "./dates.ts";
 import { earnedIncome, monthIncome } from "./analysis/usual.ts";
 import { type AnalysisContext, inDays } from "./analysis/context.ts";
-import { coverOf, totalsOf } from "./analysis/flows.ts";
 import { type DateRange, toDayRange } from "./analysis/period.ts";
 import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
 import { knownMonths } from "./reports/shared.ts";
@@ -46,15 +45,6 @@ interface OverviewCategory {
   usualCents: number | null;
 }
 
-/** What the complete months of the chart took above their income and what paid it (`coverOf`, ADR 0014), added up over those months. */
-interface OverviewGap {
-  /** What the spending and the money moved to savings took above the income; above zero. */
-  gapCents: number;
-  creditCents: number;
-  savingsCents: number;
-  accountsCents: number;
-}
-
 /** The complete months of `months` that have both sums, added up: the strip of Tulot ja menot says them once. */
 interface OverviewCompleteTotals {
   /** How many months the sums cover. */
@@ -80,7 +70,7 @@ interface OverviewCompleteTotals {
   averageRegularNetCents: number;
 }
 
-/** What Tulot ja menot says of a window of months: the bars, the usual month, the complete months' sums and their gap. Yhteenveto's overview holds the last twelve months of it, Raportit the period. */
+/** What Tulot ja menot says of a window of months: the bars, the usual month, and the complete months' sums. Yhteenveto's overview holds the last twelve months of it, Raportit the period. */
 interface CashflowMonths {
   /** The months of the window the history reaches (24 at most, as `spendingMonthsReport` has them), oldest first. */
   months: OverviewMonth[];
@@ -90,8 +80,6 @@ interface CashflowMonths {
   usualMonths: number;
   /** The complete months' income and spending added up and their difference; null without a complete month that has both sums. */
   completeTotals: OverviewCompleteTotals | null;
-  /** The gap the complete months of `months` left between their income and what they took; absent when they took no more than the income or none is complete. */
-  gap?: OverviewGap;
 }
 
 /** `CashflowMonths` of Raportit's period with the trend of its spending. */
@@ -192,7 +180,6 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   // the months' Menot are the bridge's spending, so a month's bars and Tulos add up; the report's sum is that and the debt paid from savings
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const known = knownMonths(ctx, spending.months);
-  const cover = coverOf(totalsOf(completeMonthRows(ctx, spending).rows.map((x) => x.flows)));
   const months: OverviewMonth[] = spending.months.map((m, i) => {
     const incomeCents = known[i] ? monthIncome(ctx, m) : null;
     const spendCents = spent[i] ?? null;
@@ -203,7 +190,6 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
     usualSpendCents: spending.typicalFlowCents,
     usualMonths: spending.typicalMonths,
     completeTotals: completeTotalsOf(months, spending.typicalFlowCents),
-    gap: cover.gapCents > 0 ? { gapCents: cover.gapCents, creditCents: cover.creditCents, savingsCents: cover.savingsCents, accountsCents: cover.accountsCents } : undefined,
   };
 }
 
@@ -213,10 +199,22 @@ export function cashflowMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   return { ...cashflow, trend: trendOf(cashflow.months) };
 }
 
-export function buildOverview(ctx: AnalysisContext, lang: Language = DEFAULT_LANGUAGE): Overview {
+/**
+ * The twelve months that end with the page's period (`range.to`, or today when the period runs on): Yhteenveto's usual month and the complete months' sums are
+ * worked out over them. They are the months Raportit's 12 kk holds for the same period (`periodRange`), so the two pages tell one usual month.
+ */
+function usualWindow(ctx: AnalysisContext, range: DateRange): DateRange {
+  const to = range.to < ctx.today ? range.to : ctx.today;
+  return { from: `${addMonths(monthOf(to), 1 - OVERVIEW_MONTHS)}-01`, to };
+}
+
+export function buildOverview(ctx: AnalysisContext, range: DateRange = { from: ctx.today, to: ctx.today }, lang: Language = DEFAULT_LANGUAGE): Overview {
   const month = monthOf(ctx.today);
   // one report, so a month's bar, the usual line and the categories are the sums Raportit shows for the same months
   const spending = spendingMonthsReport(ctx, { from: `${addMonths(month, 1 - OVERVIEW_MONTHS)}-01`, to: ctx.today }, lang);
+  const bars = cashflowOf(ctx, spending);
+  const window = usualWindow(ctx, range);
+  const usual = monthOf(window.to) === month ? bars : cashflowOf(ctx, spendingMonthsReport(ctx, window, lang));
   const at = spending.months.length - 1;
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const totalCents = spent[at] ?? 0;
@@ -227,7 +225,10 @@ export function buildOverview(ctx: AnalysisContext, lang: Language = DEFAULT_LAN
     .map((c): OverviewCategory => ({ category: c.category, label: c.label, cents: c.values[at]!, usualCents: c.typicalCents }));
   return {
     income: { cents: monthIncome(ctx, month), earnedCents: earnedIncome(ctx, month) },
-    ...cashflowOf(ctx, spending),
+    ...bars,
+    usualSpendCents: usual.usualSpendCents,
+    usualMonths: usual.usualMonths,
+    completeTotals: usual.completeTotals,
     categories: {
       rows: top,
       otherCents: (spending.totals[at] ?? 0) - top.reduce((sum, c) => sum + c.cents, 0),

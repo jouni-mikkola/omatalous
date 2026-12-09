@@ -8,7 +8,7 @@ import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
 import { answerMoney, money } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
-import { t } from "../../../text.ts";
+import { t, tn } from "../../../text.ts";
 
 type Band = ReportsData["moneyFlow"]["sources"][number];
 
@@ -88,7 +88,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
   return (
-    <ReportPanel id={section.id} title={section.title}>
+    <ReportPanel id={section.id} title={section.title} datum={month ? undefined : tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many")}>
       {shown.creditCents > 0 && <Tiles items={tiles} />}
       {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
       <ChartWithTable

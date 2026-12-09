@@ -18,7 +18,6 @@ describe("Tulot ja menot report", () => {
     expect(months.months).toEqual(overview.months);
     expect(months.usualSpendCents).toEqual(overview.usualSpendCents);
     expect(months.completeTotals).toEqual(overview.completeTotals);
-    expect(months.gap).toEqual(overview.gap);
   });
 
   it("over a past year it has twelve complete months and none running", () => {

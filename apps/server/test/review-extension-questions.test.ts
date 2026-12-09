@@ -46,8 +46,8 @@ describe("an add-on module's questions in Tarkistettavat", () => {
       small: true,
       choices: [answer("/api/example/renew", "PUT", { again: true }), link("#/review?item=x")],
     });
-    // 12 € is a small question: asked, but not in the header's count
-    expect((await admin.call("GET", "/api/review/count")).body.count).toBe(0);
+    // 12 € is a small question: asked last, and in the header's count like the others
+    expect((await admin.call("GET", "/api/review/count")).body.count).toBe(1);
     expect(await extensionItems(bob)).toEqual([]);
   });
 

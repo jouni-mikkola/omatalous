@@ -662,7 +662,7 @@
     "date": "2026-11-12",
     "name": "Helen",
     "category": "utilities",
-    "cents": -4078,
+    "cents": -11790,
     "source": "recurring"
    },
    {
@@ -1283,16 +1283,16 @@
      "date": "2026-11-12",
      "name": "Helen",
      "category": "utilities",
-     "cents": -4078,
+     "cents": -11790,
      "source": "recurring"
     }
    ],
-   "dueCents": 266665,
+   "dueCents": 274377,
    "payday": {
     "date": "2026-10-23",
     "payCents": 352000,
-    "billsCents": 261385,
-    "leftCents": 90615
+    "billsCents": 269097,
+    "leftCents": 82903
    },
    "line": {
     "points": [
@@ -1346,11 +1346,11 @@
      },
      {
       "day": 28,
-      "cents": 325335
+      "cents": 317623
      },
      {
       "day": 30,
-      "cents": 325335
+      "cents": 317623
      }
     ],
     "span": 30,
@@ -1416,9 +1416,9 @@
       "day": 28,
       "date": "2026-11-12",
       "inCents": 0,
-      "outCents": -4078,
+      "outCents": -11790,
       "afterPayCents": 329413,
-      "afterCents": 325335,
+      "afterCents": 317623,
       "names": [
        "Helen"
       ]

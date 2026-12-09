@@ -55,8 +55,8 @@ describe("the review count and the queue read once", () => {
   it("the count is the length of the queue in every state, and the queue is the same on a second read", async () => {
     const t = await household();
     const items = async (id: string) => (await reviewQueue(t.s, t.userOf(id))).items;
-    // the count leaves the small questions out
-    const marked = (list: { small?: true }[]) => list.filter((i) => !i.small).length;
+    // the count is every open question, the small ones too: the groups of the page add up to the header's mark
+    const marked = (list: unknown[]) => list.length;
     const first = await items(t.adminId);
     expect(first.map((i) => i.kind)).toContain("loan_terms_list");
     const debts = (items: typeof first) => items.flatMap((i) => (i.kind === "loan_terms_list" ? i.debts : []));

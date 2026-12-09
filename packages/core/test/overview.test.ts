@@ -70,7 +70,7 @@ describe("the tiles' figures", () => {
     });
   });
 
-  describe("the gap of the complete months", () => {
+  describe("the usual month's window", () => {
     const pay = { merchant: "Acme Oy", counterparty: "Acme Oy", category: "salary", categorySource: "rule" as const };
     const food = { merchant: "Kauppa", category: "groceries", categorySource: "rule" as const };
     /** July, August and September of 2025 with a row every day: 10 000 on the odd days and 12 000 on the even ones, and the pay on the 1st. */
@@ -83,15 +83,11 @@ describe("the tiles' figures", () => {
       return buildOverview(createContext(rows, [{ id: "acc-1", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" }], ON));
     };
 
-    it("is the spending of the three months above their income, all of it from the accounts when nothing was borrowed or drawn from savings", () => {
+    it("is the complete months of the twelve that end with the period, and the running month's own sums are not in it", () => {
       const overview = overviewOf(300_000);
       expect(overview.months.filter((m) => m.complete).map((m) => m.month)).toEqual(["2025-07", "2025-08", "2025-09"]);
       // spending 340 000 + 340 000 + 330 000 = 1 010 000 against income 3 × 300 000 = 900 000
-      expect(overview.gap).toEqual({ gapCents: 110_000, creditCents: 0, savingsCents: 0, accountsCents: 110_000 });
-    });
-
-    it("is absent when the income covers the spending", () => {
-      expect(overviewOf(400_000).gap).toBeUndefined();
+      expect(overview.completeTotals).toMatchObject({ months: 3, incomeCents: 900_000, spendCents: 1_010_000, netCents: -110_000 });
     });
   });
 
