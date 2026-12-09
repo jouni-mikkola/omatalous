@@ -69,9 +69,9 @@ describe("GET /api/merchants", () => {
     const { admin } = await withData();
     const items = await list(admin);
     expect(await months(admin)).toBe(1);
-    // twelve months to the clock's month (Nov 2025 to Oct 2026): the September rows are the eleventh
-    const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents, 0];
-    // the six months to the clock's month against the six before: all of September's money out is in the later half; the colour is the category's place by spending
+    // twelve months to the last complete month before the clock's (Oct 2025 to Sep 2026): September is the last, the running October is not in them
+    const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents];
+    // the six months to September against the six before: all of September's money out is in the later half; the colour is the category's place by spending
     expect(items.map((m) => m.trendChangeCents)).toEqual([7215, 5550, 4200, 700]);
     const tints = items.map((m) => m.tint);
     expect(tints.every((n) => n !== null && n >= 1 && n <= 6)).toBe(true);

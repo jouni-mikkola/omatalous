@@ -1,15 +1,14 @@
 /**
- * The category of a row as text on a chip in its group's colour. Changing it is the picker, a list of our own
+ * The category of a row as text on a chip in its colour (`tint`). Changing it is the picker, a list of our own
  * with a search (no native select: a page of rows would carry thousands of options, and the system list shows no icons):
  * the row's menu and the category filter open the same one.
  */
 import { fold } from "@banking/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../text.ts";
-import type { Category } from "../../types.ts";
-import { CategoryIcon, slotOf } from "./category-look.tsx";
+import { CategoryIcon, type CategoryChoice } from "./category-look.tsx";
 
-export function CategoryMenu({ categories, value, onPick, note }: { categories: (Category & { groupName?: string })[]; value: string; onPick: (id: string) => void; note?: string }) {
+export function CategoryMenu({ categories, value, onPick, note }: { categories: CategoryChoice[]; value: string; onPick: (id: string) => void; note?: string }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(() => Math.max(0, categories.findIndex((c) => c.id === value)));
   const [nav, setNav] = useState(1);
@@ -18,7 +17,7 @@ export function CategoryMenu({ categories, value, onPick, note }: { categories: 
     const f = fold(q.trim());
     return f ? categories.filter((c) => fold(c.label).includes(f) || fold(c.group).includes(f) || fold(c.groupName ?? "").includes(f)) : categories;
   }, [categories, q]);
-  const groups: { group: string; name: string; items: Category[] }[] = [];
+  const groups: { group: string; name: string; items: CategoryChoice[] }[] = [];
   for (const c of shown) {
     const last = groups[groups.length - 1];
     if (last?.group === c.group) last.items.push(c);
@@ -73,7 +72,7 @@ export function CategoryMenu({ categories, value, onPick, note }: { categories: 
                 tabIndex={-1}
                 aria-selected={c.id === value}
                 className={`tx-catopt${shown[active]?.id === c.id ? " on" : ""}`}
-                data-slot={slotOf(c)}
+                data-tint={c.tint ?? undefined}
                 onPointerEnter={() => setActive(shown.indexOf(c))}
                 onClick={() => onPick(c.id)}
               >
@@ -107,20 +106,20 @@ function Face({ label, manual }: { label: string; manual?: boolean }) {
 }
 
 /** The category of a row told, not changed: the chip's face without the button (the row's open part has the picker). */
-export function CategoryLabel({ categories, value, manual }: { categories: (Category & { groupName?: string })[]; value: string; manual?: boolean }) {
+export function CategoryLabel({ categories, value, manual }: { categories: CategoryChoice[]; value: string; manual?: boolean }) {
   const c = categories.find((x) => x.id === value);
   return (
-    <span className="tx-chip" data-slot={slotOf(c)}>
+    <span className="tx-chip" data-tint={c?.tint ?? undefined}>
       <Face label={c?.label ?? value} manual={manual} />
     </span>
   );
 }
 
 /** The category of a row on a shared account: told, with the reason it cannot be changed here. */
-export function SharedCategory({ categories, value, manual }: { categories: (Category & { groupName?: string })[]; value: string; manual?: boolean }) {
+export function SharedCategory({ categories, value, manual }: { categories: CategoryChoice[]; value: string; manual?: boolean }) {
   const c = categories.find((x) => x.id === value);
   return (
-    <span className="tx-chip" data-slot={slotOf(c)} title={t("tx.shared_cat")}>
+    <span className="tx-chip" data-tint={c?.tint ?? undefined} title={t("tx.shared_cat")}>
       <Face label={c?.label ?? value} manual={manual} />
     </span>
   );

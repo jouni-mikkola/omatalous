@@ -5,11 +5,12 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { type AnalysisContext, type AnalysisTx, categoryTints, type Flows, loweredRows, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { type AnalysisContext, type AnalysisTx, categoryTints, type Flows, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
-import { parseScope, rowsInView } from "./analysis.ts";
+import { parseScope, requestInputs, rowsInView } from "./analysis.ts";
 import type { Services } from "./context.ts";
+import { withoutWrongBills } from "./wrong-bills.ts";
 import { memoOn } from "./context-memo.ts";
 import { builtinWordsOfRows, ownRulesOfRows, publicTx } from "./rules.ts";
 
@@ -46,16 +47,26 @@ export interface TransactionsQuery {
 export async function transactionsView(s: Services, userId: string, q: TransactionsQuery) {
   const { againstFrom, againstTo, ...base } = q;
   const now = await listedView(s, userId, base);
-  // the same filter over the days before, one row asked for: only its sums count
   const range = againstFrom && againstTo ? parseDateRange(againstFrom, againstTo) : null;
-  const then = range ? await listedView(s, userId, { ...base, ...range, limit: 1, offset: undefined }) : null;
+  if (!range || now.inCents === null || now.outCents === null) return { ...now, against: null };
   const change = (a: number | null, b: number | null): number | null => (a !== null && b !== null ? a - b : null);
-  return {
-    ...now,
-    against: then && now.inCents !== null && now.outCents !== null && then.inCents !== null && then.outCents !== null
-      ? { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) }
-      : null,
-  };
+  // the whole running month is read as the first page reads it: the month before with its fixed costs matched up (`matchedPreviousTotals`)
+  const own = parseDateRange(base.from || undefined, base.to || undefined);
+  const matched = !narrowsList(base) && own.from && own.to ? await matchedBefore(s, userId, base.scope, { from: own.from, to: own.to }) : null;
+  if (matched) return { ...now, against: { inCents: now.inCents - matched.incomeCents, outCents: now.outCents - matched.expenseCents, netCents: change(now.netCents, matched.incomeCents - matched.expenseCents), leftCents: change(now.leftCents, matched.leftCents) } };
+  // any other period: the same filter over the days before, one row asked for, so only its sums count
+  const then = await listedView(s, userId, { ...base, ...range, limit: 1, offset: undefined });
+  if (then.inCents === null || then.outCents === null) return { ...now, against: null };
+  return { ...now, against: { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) } };
+}
+
+/** A filter narrows the list to the rows it names, so the front page's figures are not its figures. */
+const narrowsList = (q: TransactionsQuery): boolean => !!(q.accountId || q.category || q.kind === "income" || q.merchant || q.q?.trim() || q.hideTransfers === "1");
+
+async function matchedBefore(s: Services, userId: string, scope: string | undefined, range: { from: string; to: string }) {
+  const { ctx, accounts } = await s.analysis.get(s, userId, parseScope(scope));
+  const { inputs } = await requestInputs(s, userId, accounts);
+  return matchedPreviousTotals(withoutWrongBills(ctx, inputs.marks), range, inputs);
 }
 
 async function listedView(s: Services, userId: string, q: TransactionsQuery) {
@@ -112,12 +123,12 @@ async function listedView(s: Services, userId: string, q: TransactionsQuery) {
     const dayFlows = flowsOfDay.get(date) ?? [];
     const outCount = dayFlows.filter((f) => totalsOf([f]).expenseCents > 0).length;
     const inCount = dayFlows.filter((f) => totalsOf([f]).incomeCents > 0).length;
-    return { date, count: countOfDay.get(date) ?? 0, outCount, inCount, inCents: incomeCents, outCents: expenseCents, netCents: incomeCents - expenseCents, savedCents };
+    return { date, count: countOfDay.get(date) ?? 0, outCount, inCount, inCents: incomeCents, outCents: expenseCents, netCents: incomeCents - expenseCents - savedCents };
   });
   const { incomeCents: inCents, expenseCents: outCents, savedCents, leftCents } = totalsOf(counted.map((t) => t.flows));
   const items = stored.map((t) => ({ ...t, ...own.told.get(t.id) }));
-  // the colour a category keeps among the listed rows, as the first page gives it for the month
-  const tints = categoryTints(listed);
+  // the colour of a category is the same on every page and under every filter (`categoryTints`)
+  const tints = categoryTints(ctx);
   // which company and industry an "industry" category came from, shown on hover; a shared row's category came from its
   // owner's lookups, so the owners' requests count too. The extensions' fields and the viewer's own rule a row's category
   // came from (named by the row's detail) read the rows only, so the three run together.
@@ -137,6 +148,7 @@ async function listedView(s: Services, userId: string, q: TransactionsQuery) {
   return {
     total,
     hidden,
+    tints: Object.fromEntries(tints),
     inCents: updating ? null : inCents,
     outCents: updating ? null : outCents,
     netCents: updating ? null : inCents - outCents,

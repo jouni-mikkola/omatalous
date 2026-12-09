@@ -2,9 +2,9 @@ import "../styles/trend.css";
 
 /**
  * Twelve small bars on one scale, the newest highlighted. Decorative: the figure beside it says the sum, so it is hidden
- * from a screen reader; `title` is the hover text.
+ * from a screen reader.
  */
-export function MonthSpark({ values, title }: { values: readonly number[]; title?: string }) {
+export function MonthSpark({ values }: { values: readonly number[] }) {
   const top = Math.max(0, ...values);
   const n = values.length;
   const W = 48;
@@ -12,7 +12,6 @@ export function MonthSpark({ values, title }: { values: readonly number[]; title
   const w = W / n;
   return (
     <svg className="mspark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      {title && <title>{title}</title>}
       <line className="mspark-base" x1={0} x2={W} y1={H - 0.5} y2={H - 0.5} vectorEffect="non-scaling-stroke" />
       {values.map((v, i) => {
         const h = top && v > 0 ? Math.max((v / top) * (H - 2), 1.5) : 0;

@@ -58,7 +58,8 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   }
   days.forEach((time, i) => i > 0 && expect(time, "newest day first").toBeLessThan(days[i - 1]!));
 
-  // one table at every width: each row is the merchant over its category, and the amount
+  // one table at every width: at 390 px each row is a block with a merchant, a category and an amount
+  await expect(page.locator(".rt-wrap").first()).toHaveAttribute("data-block", "");
   const rows = page.locator(DATA_ROW);
   // the list comes a page of 100 at a time, not the 700 of the year
   expect(await rows.count(), "more than a screen of rows").toBeGreaterThan(5);
@@ -163,8 +164,8 @@ test("390 px: Suodata opens its list as a sheet, narrows the list, names the lim
   const search = page.getByRole("searchbox", { name: "Hae kauppiasta tai viestiä" });
   await expect(search).toBeVisible();
   await expect(page.locator(DATA_ROW).first()).toBeInViewport();
-  // the period and the search come first, then the month's panel, and the rows begin on the first screen
-  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(800);
+  // the period and the search come first, the rows follow high on the screen
+  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(560);
 
   await page.getByRole("button", { name: "Suodata", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Suodata" });

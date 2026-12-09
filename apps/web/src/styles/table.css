@@ -72,7 +72,6 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
 .rt tbody + tbody tr.rt-group > * { border-top: 0; }
 .rt-group-count { margin-left: 8px; font-weight: 400; color: var(--muted); }
 .rt-sub { display: inline-block; margin-left: 8px; font-weight: 600; color: var(--text-2); }
-.rt-sub-in { color: var(--good); }
 
 /* who: the avatar beside the name and what stands under it */
 .rt-who { display: flex; align-items: center; gap: 8px; min-width: 0; }

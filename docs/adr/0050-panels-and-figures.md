@@ -27,8 +27,14 @@ faster than a column of sections.
 - Tavallinen kuukausi sets the mean income against the usual spending. Both are means over the same complete months;
   the usual spending leaves out the large purchases (a car), which income has no counterpart of. Without large purchases
   the figure is the mean net, give or take a cent of rounding.
-- The figures of a panel are fields of the answer, and so is the colour of a category: `top.rows[].tint` is its place
-  among the month's largest, and the rows of Viimeisimmät tapahtumat carry the same `tint` (none outside them).
+- The figures of a panel are fields of the answer, and so is the colour of a category: `tint` is its place among the
+  six largest spending categories of the last twelve complete months (`categoryTints`), in the view asked for. Every
+  answer that shows a category carries it: the front page's categories and latest rows, Tapahtumat's rows and
+  Kauppiaat's merchants. It does not depend on the page, the period or a filter, so a category keeps its colour from
+  month to month; one outside the six has none. A merchant's initials disc is neutral.
+- The change chips of Tapahtumat's month panel are the front page's comparison: the same days of the month before, with
+  the fixed costs matched up, for the whole running month. Under a filter, or for any other period, the same filter is
+  read over the days before.
 - A chart no longer needs a table view. A chart whose exact figures a reader may need keeps it; a small chart in a panel
   has its figures as text. The legend stays where a chart has more than one series.
 - The repo rules that held the old look are removed or rewritten: the list of files that may import `Card` (rule 41) is

@@ -63,13 +63,13 @@ export function DeltaChip({ delta, text, meaning, flat = 0 }: { delta: number; t
 }
 
 /**
- * A payee's mark: the given logo (the bank's, a chain's), else MerchantAvatar (a plain disc for a person's name,
- * or two initials on a tint of their own); the name beside it.
+ * A payee's mark: the given logo (the bank's, a chain's), else MerchantAvatar (two initials on a neutral disc); the
+ * name beside it.
  */
-export function MarkCell({ name, mark, person, size, children }: { name: string; mark?: ReactNode; person?: boolean; size?: "s" | "m" | "l"; children?: ReactNode }) {
+export function MarkCell({ name, mark, size, children }: { name: string; mark?: ReactNode; size?: "s" | "m" | "l"; children?: ReactNode }) {
   return (
     <span className="tc-mark">
-      {mark ?? <MerchantAvatar name={name} person={person} size={size} />}
+      {mark ?? <MerchantAvatar name={name} size={size} />}
       <span className="tc-name">{children ?? name}</span>
     </span>
   );

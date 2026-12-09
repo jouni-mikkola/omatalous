@@ -10,9 +10,9 @@ import { LONG_LIST_ROWS } from "../components/table/view.ts";
 import { type Fact, KeyValue } from "../components/table/KeyValue.tsx";
 import { partAnchor } from "../part.ts";
 import { settingsCardHash } from "../routes.ts";
-import type { Category, Scope, TransactionItem } from "../types.ts";
+import type { Scope, TransactionItem } from "../types.ts";
 import { CategoryLabel, CategoryMenu, SharedCategory } from "./transactions/CategoryChip.tsx";
-import { CategoryTag } from "./transactions/category-look.tsx";
+import { type CategoryChoice, CategoryTag } from "./transactions/category-look.tsx";
 import { MerchantAvatar } from "../components/MerchantAvatar.tsx";
 import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
@@ -64,10 +64,8 @@ export interface DaySum {
   date: string;
   inCents: number;
   outCents: number;
-  /** What came in less what went out. */
+  /** What came in less what went out and what moved onto savings (negative: taken out), so it adds up with the day's rows. */
   netCents: number;
-  /** What the day's rows move onto savings (negative: taken out), as the strip's Säästöön siirretty counts it. */
-  savedCents?: number;
 }
 
 /** A row as /api/transactions gives it. In the own view a row of a joint account also carries the viewer's part of the bank's amount. */
@@ -116,7 +114,7 @@ function Tags({ t, explained }: { t: ListedRow } & Pick<StatementProps, "explain
 
 export interface RowProps extends StatementProps {
   t: ListedRow;
-  categories: Category[];
+  categories: CategoryChoice[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
   /** The reader's note or split on a row was saved: the list is read again. */
@@ -301,9 +299,9 @@ export const rowChips = () => [
   { key: "pending", label: msg("row.chip_pending"), test: (t: ListedRow) => t.status === "pending" },
 ];
 
-/** A day's net in its group row, what came in less what went out as the strip counts them; nothing for a day of rows that count for neither. */
+/** A day's net in its group row, what came in less what went out and what moved onto savings; nothing for a day of rows that count for none of them. */
 function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "netCents"> | undefined }) {
-  if (!sum || (sum.outCents === 0 && sum.inCents === 0)) return null;
+  if (!sum || sum.netCents === 0) return null;
   const net = sum.netCents;
   return <span className={`rt-sub tx-day-net${net > 0 ? " in" : ""}`}>{signed(net)}</span>;
 }

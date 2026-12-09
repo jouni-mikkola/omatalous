@@ -61,6 +61,8 @@ export function Transactions({ meta, params, scope }: { meta: Meta; params: URLS
 interface ListAnswer extends Totals {
   /** Rows the filter names that the list leaves out as transfers. */
   hidden?: number;
+  /** The colour (1 to 6) of each category that has one, by id: the same on every page. */
+  tints?: Record<string, number>;
   items: ListedRow[];
   daySums?: DaySum[];
 }
@@ -110,6 +112,8 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const against = before && !whole ? { againstFrom: before.from, againstTo: before.to } : {};
   const listPath = (offset: number, withAgainst = false) => `/api/transactions${query({ ...serverFilters, ...(withAgainst ? against : {}), scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS, true));
+  // the catalogue with the colour the server gives each category (the same on every page), for the chip and the picker
+  const categories = useMemo(() => meta.categories.map((c) => ({ ...c, tint: data?.tints?.[c.id] ?? null })), [meta.categories, data?.tints]);
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's
   const answered = useRef<{ data: ListAnswer | null; page: number }>({ data: null, page: pageNo });
   if (answered.current.data !== data) answered.current = { data, page: pageNo };
@@ -282,7 +286,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const nothingAsked = !Object.values(filters).some(Boolean);
   const rowProps = (t: ListedRow) => ({
     t,
-    categories: meta.categories,
+    categories,
     pending: saving?.id === t.id ? saving.category : null,
     onCategory: recategorize,
     onNoteSaved: reload,
@@ -325,7 +329,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       )}
       <TxBar
         filters={filters}
-        categories={meta.categories}
+        categories={categories}
         accounts={accounts}
         severalAccounts={accounts.length > 1}
         looks={looks}

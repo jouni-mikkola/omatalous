@@ -37,7 +37,7 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     const page = (await admin.call("GET", "/api/transactions?limit=3")).body;
     const fifth: DaySum = page.daySums.find((d: DaySum) => d.date === "2026-09-05");
     expect(page.items.filter((t: { bookingDate: string }) => t.bookingDate === "2026-09-05")).toHaveLength(1);
-    expect(fifth).toEqual({ date: "2026-09-05", inCents: 0, outCents: 5415, netCents: -5415, savedCents: 0 });
+    expect(fifth).toEqual({ date: "2026-09-05", inCents: 0, outCents: 5415, netCents: -5415 });
     // only the days of the rows on the page
     expect(page.daySums.map((d: DaySum) => d.date).sort()).toEqual(["2026-09-05", "2026-09-16", "2026-09-30"]);
 
@@ -50,6 +50,29 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     const august = (await admin.call("GET", "/api/transactions?from=2026-08-01&to=2026-08-31&limit=1")).body;
     expect(against.against).toEqual({ inCents: filtered.inCents - august.inCents, outCents: filtered.outCents - august.outCents, netCents: filtered.netCents - august.netCents, leftCents: filtered.leftCents - august.leftCents });
     expect(filtered.against).toBeNull();
+  });
+
+  it("a day's net takes what moved onto savings off with what was spent", async () => {
+    const { s, admin } = await setupApp();
+    await s.agreements.replaceMembers([{ id: "m1", name: "Kaisa Esimerkki", isNew: true }], "2026-09-01");
+    const rows = [HEADER, `2026/09/03;-50,00;${CHECKING};${SAVINGS};KAISA ESIMERKKI;SÄÄSTÖ;;EUR`, `2026/09/03;-10,00;${CHECKING};;;LIDL TIKKURILA;;EUR`].join("\n");
+    expect((await seedCsv(s, admin, { content: rows, accountName: "Käyttötili", accountType: "checking" })).status).toBe(200);
+    const list = (await admin.call("GET", "/api/transactions?limit=50")).body;
+    expect(list.savedCents).toBe(5000);
+    expect(list.daySums).toEqual([{ date: "2026-09-03", inCents: 0, outCents: 1000, netCents: -6000 }]);
+  });
+
+  it("gives a category one colour on the first page, in the list under a filter and among the merchants", async () => {
+    const { s, admin } = await setupApp();
+    expect((await seedCsv(s, admin, { content: csv, accountName: "Käyttötili", accountType: "checking" })).status).toBe(200);
+    const top = (await admin.call("GET", "/api/dashboard?from=2026-09-01&to=2026-09-30")).body.top.rows.find((r: { category: string }) => r.category === "groceries");
+    expect(top.tint).toBeGreaterThanOrEqual(1);
+    // an older month and a category filter leave the colour as it is
+    const older = (await admin.call("GET", "/api/transactions?category=groceries&from=2026-08-01&to=2026-08-31")).body;
+    expect(older.items[0].tint).toBe(top.tint);
+    expect(older.tints.groceries).toBe(top.tint);
+    const merchants = (await admin.call("GET", "/api/merchants?category=groceries")).body.items;
+    expect(merchants[0].tint).toBe(top.tint);
   });
 
   it("builds the context's row map once and leaves it to the review queue", async () => {

@@ -6,7 +6,7 @@ import { buildHoldings, type Holdings } from "../holdings.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
 import { type DebtSplit, debtSplit } from "./debt-split.ts";
-import { type CategoryTotal, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
+import { type CategoryTotal, categoryTints, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
 import { type AheadData, aheadBasis } from "./ahead.ts";
 import { type Alert, buildAlerts } from "./alerts.ts";
 import { type Bridge, buildBridge } from "./bridge.ts";
@@ -108,6 +108,16 @@ function matchedPrevious(ctx: AnalysisContext, range: DateRange, inputs: UserInp
   return { matched, previousRows: [...sameDay.filter((t) => !matched.dropped.has(t.id)), ...later.filter((t) => matched.added.has(t.id))] };
 }
 
+/**
+ * What the period before `range` came to, read as the first page reads it for the running month: the same days of the month
+ * before with the payments of each monthly fixed cost matched to this month's. null for any other range, which has no matched basis.
+ */
+export function matchedPreviousTotals(ctx: AnalysisContext, range: DateRange, inputs: UserInputs): PeriodTotals | null {
+  const [from, to] = previousRange(range.from, ctx.today);
+  const { matched, previousRows } = matchedPrevious(ctx, range, inputs, spendRows(ctx, toDayRange(range)), spendRows(ctx, toDayRange({ from, to })), to);
+  return matched ? totalsOf(previousRows.map((t) => t.flows)) : null;
+}
+
 /** How an account's bank balances stand against its rows, the tick beside its balance: they add up, they do not, or it cannot be told. */
 export type ReconcileVerdict = "ok" | "diff" | "unknown";
 
@@ -163,7 +173,8 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const overview = buildOverview(ctx, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
   const nyt = basis && nytAnswer(ctx, basis);
-  const top = topCategories(categories, comparable, lang);
+  const tints = categoryTints(ctx);
+  const top = topCategories(categories, comparable, lang, tints);
   const home = buildHome(ctx, { basis, pace, balances, inputs });
 
   return {
@@ -184,7 +195,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
-    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), new Map(top.rows.map((c) => [c.category, c.tint]))),
+    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), tints),
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }

@@ -77,7 +77,7 @@ interface MerchantSummary {
    * complete months for a merchant paid in at least three of them. null for a one-off purchase or a merchant with money in only.
    */
   monthlyCents: number | null;
-  /** Money out per month for the twelve months to `through`'s month, oldest first, whatever the period (the merchant list's sparkline). */
+  /** Money out per month for the twelve months to `MerchantFilter.lastMonth`, oldest first, whatever the period (the merchant list's sparkline). */
   trendCents: number[];
   /** The "all of this merchant" rule, if the user made one. */
   rule: { id: number; category: string } | null;
@@ -94,8 +94,8 @@ export interface MerchantFilter {
   /** Only these merchants (the ones with an active everyday-purchase series). */
   only?: ReadonlySet<string>;
   limit: number;
-  /** The day the twelve months of `trendCents` end in. */
-  through: string;
+  /** The month (`YYYY-MM`) the twelve months of `trendCents` end in: the last complete one, as `monthlyCents` counts months. */
+  lastMonth: string;
   /** What `monthlyCents` reads; without it the figure is null. */
   basis?: MerchantBasis;
   /** The own view: the viewer's accounts it leaves out, the parts the sums are cut by, and the rows it counts otherwise than they are stored. */
@@ -333,9 +333,10 @@ export class MerchantsRepo {
       .filter((m) => (!f.category || m.category === f.category) && (!f.only || f.only.has(m.merchant)) && (!q || fold(m.merchant).includes(q)))
       .sort((a, b) => b.totalCents - a.totalCents || b.inCents - a.inCents || b.count - a.count || a.merchant.localeCompare(b.merchant))
       .slice(0, f.limit);
-    const out = await this.outInRange(basisRange(basis), f.own);
-    const first = addMonths(f.through.slice(0, 7), -11);
-    const trend = await this.outByMonth({ from: `${first}-01`, to: monthEnd(f.through.slice(0, 7)) }, f.own);
+    const paidIn = basisRange(basis);
+    const out = paidIn ? await this.outInRange(paidIn, f.own) : new Map<string, { outCents: number; months: number }>();
+    const first = addMonths(f.lastMonth, -11);
+    const trend = await this.outByMonth({ from: `${first}-01`, to: monthEnd(f.lastMonth) }, f.own);
     for (const m of items) {
       const paid = out.get(m.merchant);
       m.monthlyCents = merchantMonthly(basis, m.merchant, paid?.outCents ?? 0, paid?.months ?? 0).monthlyCents;
@@ -345,7 +346,7 @@ export class MerchantsRepo {
     return { items, months };
   }
 
-  /** Money out per merchant and month from `range.from` to `range.to`, counted as `outInRange` counts it. */
+  /** Money out per merchant and month from `range.from` to `range.to`, own transfers and card bills left out. */
   private async outByMonth(range: { from: string; to: string }, own?: OwnRows): Promise<Map<string, Map<string, number>>> {
     const part = partSql(own?.parts ?? new Map(), "amount_cents");
     const kept = notLeftSql(own);
@@ -366,20 +367,11 @@ export class MerchantsRepo {
     return byMerchant;
   }
 
-  /** Money out per merchant and the months it was paid in, from `range.from` to `range.to`, own transfers and card bills left out; empty without a range. */
-  private async outInRange(range: { from: string; to: string } | null, own?: OwnRows): Promise<Map<string, { outCents: number; months: number }>> {
-    if (!range) return new Map();
-    const part = partSql(own?.parts ?? new Map(), "amount_cents");
-    const kept = notLeftSql(own);
-    const loans = notLoanSql(own);
-    const told = toldSql(own);
-    const bills = notCardBillSql(told);
-    const rows = await this.ctx.db.all<{ merchant: string; outc: number; months: number }>(
-      `SELECT merchant, -SUM(${part.sql}) AS outc, COUNT(DISTINCT substr(booking_date, 1, 7)) AS months FROM transactions
-       WHERE user_id = ? AND ${told.moved.sql} = 0 AND amount_cents < 0${kept.sql}${loans.sql} AND booking_date >= ? AND booking_date <= ?${bills.sql} GROUP BY merchant`,
-      [...part.params, this.ctx.userId, ...told.moved.params, ...kept.params, ...loans.params, range.from, range.to, ...bills.params],
-    );
-    return new Map(rows.map((r) => [String(r.merchant), { outCents: Number(r.outc), months: Number(r.months) }]));
+  /** Money out per merchant and the months it was paid in, from `range.from` to `range.to`, own transfers and card bills left out. */
+  private async outInRange(range: { from: string; to: string }, own?: OwnRows): Promise<Map<string, { outCents: number; months: number }>> {
+    const paid = new Map<string, { outCents: number; months: number }>();
+    for (const [merchant, byMonth] of await this.outByMonth(range, own)) paid.set(merchant, { outCents: [...byMonth.values()].reduce((a, b) => a + b, 0), months: byMonth.size });
+    return paid;
   }
 
   /**

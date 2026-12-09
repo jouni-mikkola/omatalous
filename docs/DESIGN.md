@@ -135,7 +135,10 @@ token fails, move the colour and leave the test.
 - Charts are in `apps/web/src/charts` and read their colours from `src/design/tokens.ts`.
 - One axis per chart. A chart whose figures a reader may need to read exactly has a table view with the same numbers;
   a small chart in a panel (a sparkline, a runway) has its figures as text beside it.
-- Category colours keep the order the server sends, so a category is the same colour on every page.
+- A category's colour is its place among the six largest spending categories of the last twelve complete months
+  (`categoryTints` in core, the `tint` field of every answer that shows a category). It is the same on every page, under
+  every filter and in every month. A category outside the six has the grey rest colour. A merchant's disc is neutral,
+  so a disc never looks like a category.
 - The heat ladder runs from the surface to a dark blue. The ink on a step reads at 7 to 1.
 - Lines and bars are told apart by more than their hue: a dash, a label or a position.
 - A value far above the rest is clipped with a mark, so one month does not flatten the others.

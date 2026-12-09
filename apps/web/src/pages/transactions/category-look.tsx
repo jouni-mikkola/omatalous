@@ -1,23 +1,12 @@
 /**
- * How a category looks on a row, in the picker and on the filter chip: its own icon and its group's colour slot.
- * Presentation, not data. The slot is a stand-in until core sends `colorSlot` per category (ENGINE.md 2.5): it follows
- * the group, fixed in the catalogue's order, so a filter never repaints a chip.
+ * How a category looks on a row, in the picker and on the filter chip: its own icon and the colour the server gives it
+ * (`tint`, the same on every page and under every filter). A category without a tint has the rest colour.
  */
 import { Dot } from "../../components/home/Dot.tsx";
 import type { Category } from "../../types.ts";
 
-/** The seven largest everyday groups get a series hue; every other group the rest hue (VD0's answer). */
-const SLOT: Record<string, number> = {
-  Asuminen: 1,
-  Ruoka: 2,
-  Liikkuminen: 3,
-  "Vapaa-aika": 4,
-  Ostokset: 5,
-  "Terveys ja hyvinvointi": 6,
-  "Perhe ja lemmikit": 7,
-};
-
-export const slotOf = (c: Pick<Category, "group"> | undefined): number | "rest" => (c && SLOT[c.group]) || "rest";
+/** A catalogue entry as the list's pages show it: with its group's name and its colour. */
+export type CategoryChoice = Category & { groupName?: string; tint?: number | null };
 
 /** 16 by 16 line icons drawn with the current colour, one per category, so Alko and Ruokakauppa no longer share a basket. */
 export const CATEGORY_ICON: Record<string, string> = {

@@ -15,7 +15,7 @@ import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
 import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
-import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, personOf, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView } from "./review-items.ts";
+import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView } from "./review-items.ts";
 import { type GroupId, groupOf, reviewGroups } from "./review-groups.ts";
 import { ReviewGroups } from "./ReviewGroups.tsx";
 import { ChoiceButton } from "./review-buttons.tsx";
@@ -211,7 +211,7 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
       )}
       <span className="review-kind">{item.small ? `${t("set.rv.small_question")}: ${eyebrow(item)}` : eyebrow(item)}</span>
       <div className="review-who">
-        <MarkCell name={name} person={personOf(item)} size="l">
+        <MarkCell name={name} size="l">
           <span className="review-name">{name}</span>
         </MarkCell>
       </div>

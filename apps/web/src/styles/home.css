@@ -177,7 +177,6 @@
 .cat-share > [data-tint="4"] { background: var(--series-4); }
 .cat-share > [data-tint="5"] { background: var(--series-5); }
 .cat-share > [data-tint="6"] { background: var(--series-6); }
-.cat-share > [data-tint="7"] { background: var(--series-7); }
 .cat-share > .cat-share-rest { background: var(--grid); }
 .cat-list { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; }
 .cat-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(4rem, 1fr) 5rem 6.5rem; align-items: center; gap: var(--sp-12); min-block-size: 2.5rem; border-block-end: var(--hairline) solid var(--grid); }
@@ -231,7 +230,6 @@
 .home-dot[data-tint="4"] { background: var(--series-4); }
 .home-dot[data-tint="5"] { background: var(--series-5); }
 .home-dot[data-tint="6"] { background: var(--series-6); }
-.home-dot[data-tint="7"] { background: var(--series-7); }
 .home-payee { display: inline-flex; align-items: center; gap: var(--sp-8); }
 
 /* the parts of the sum left on the payday (RunwayParts), in the payday panel's fold */

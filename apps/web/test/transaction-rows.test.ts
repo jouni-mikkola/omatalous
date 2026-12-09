@@ -191,7 +191,7 @@ describe("an own transfer in a day", () => {
 });
 
 describe("the category of a row", () => {
-  const categories = [{ id: "groceries", label: "Ruokakauppa", group: "Ruoka" }] as never;
+  const categories = [{ id: "groceries", label: "Ruokakauppa", group: "Ruoka", tint: 2 }] as never;
   const withCategories = (t: ListedRow, open: boolean) =>
     renderToStaticMarkup(createElement(TxTable, { items: [t], today: "2026-10-05", daySums: new Map(), rowProps: (r: ListedRow) => ({ t: r, ...props, categories }), scope: "own", open: open ? t.id : null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }));
 
@@ -202,8 +202,8 @@ describe("the category of a row", () => {
     expect(html).not.toContain('class="tx-chip"');
   });
 
-  it("is a chip in the opened row", () => {
-    expect(withCategories(row({ own: true, category: "groceries" }), true)).toContain('class="tx-chip" data-slot="2"');
+  it("is a chip in the opened row, in the colour the dot has", () => {
+    expect(withCategories(row({ own: true, category: "groceries", tint: 2 }), true)).toContain('class="tx-chip" data-tint="2"');
   });
 });
 

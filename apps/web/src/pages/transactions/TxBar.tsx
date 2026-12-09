@@ -10,9 +10,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SEARCH_DELAY_MS } from "../../components/FilterInputs.tsx";
 import { t } from "../../text.ts";
-import type { Category } from "../../types.ts";
 import { AccountMark, type AccountLook } from "./Marks.tsx";
-import { CategoryIcon } from "./category-look.tsx";
+import { CategoryIcon, type CategoryChoice } from "./category-look.tsx";
 import { CategoryMenu } from "./CategoryChip.tsx";
 import { DateRange, type Period, periodLabel } from "./DateRange.tsx";
 import { type Filters } from "./FilterChips.tsx";
@@ -184,7 +183,7 @@ function Options({ label, items }: { label: string; items: Option[] }) {
 
 interface PanelProps {
   filters: Filters;
-  categories: Category[];
+  categories: CategoryChoice[];
   accounts: { id: string; name: string }[];
   severalAccounts: boolean;
   looks: Map<string, AccountLook>;
