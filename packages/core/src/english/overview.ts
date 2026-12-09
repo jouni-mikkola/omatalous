@@ -21,8 +21,6 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.tile_pay_coming": "Pay due {date}",
   "home.tile_before_pay": "Before pay",
   "home.avg_title": "A usual month",
-  "home.avg_months_one": "{count} full month",
-  "home.avg_months_many": "{count} full months",
   "home.avg_income": "Income",
   "home.avg_spend": "Spending",
   "home.avg_net": "Left over",

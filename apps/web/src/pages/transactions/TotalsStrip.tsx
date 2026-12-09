@@ -64,14 +64,14 @@ export function TotalsStrip({ totals, income, today, onPick, previousRange }: { 
   const known = totals.inCents !== null && totals.outCents !== null;
   const before = totals.against ?? null;
   const chip = (cents: number | null, goodWhen: "up" | "down") => cents !== null && <DeltaChip cents={cents} goodWhen={goodWhen} />;
-  // the first figure leads; each of the rest is a name, its sum and its change
+  // the first figure leads; each of the rest is a name, its sum and its change. Spending is told as the size of what went out, like its change chip and the bars of the picture
   const figures: { name: string; text: string; delta: number | null; goodWhen: "up" | "down"; income?: boolean }[] = known
     ? [
         income
           ? { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: before?.inCents ?? null, goodWhen: "up", income: true }
-          : { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" },
+          : { name: t("tx.spending"), text: money(totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" },
         income
-          ? { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" }
+          ? { name: t("tx.spending"), text: money(totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" }
           : { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: before?.inCents ?? null, goodWhen: "up", income: true },
         ...(totals.netCents != null && !shownResult ? [{ name: t("tx.difference"), text: signedFigure(totals.netCents), delta: before?.netCents ?? null, goodWhen: "up" as const }] : []),
         ...(totals.savedCents != null && totals.savedCents !== 0 ? [{ name: t(totals.savedCents > 0 ? "tx.saved" : "tx.savings_drawn"), text: money(Math.abs(totals.savedCents), false), delta: null, goodWhen: "up" as const }] : []),

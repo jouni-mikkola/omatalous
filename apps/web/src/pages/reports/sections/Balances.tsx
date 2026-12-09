@@ -13,7 +13,9 @@ import "../../../styles/statement.css";
 import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { lackingDebts } from "../../../components/net-label.ts";
-import { figureName, rich, t } from "../../../text.ts";
+import { figureName, t } from "../../../text.ts";
+import { ChartQuestion } from "../../../components/table/ChartTable.tsx";
+import { ChartWithTable } from "../../../components/table/selection.tsx";
 
 /** The credits the household answered "Maksettu pois" for, each with the day of its last payment (the server's list, latest first): ended, no debt, and not gone from the page. */
 export function EndedCredits({ ended }: { ended: LoansReport["ended"] }) {
@@ -54,8 +56,8 @@ function Balances({ ctx }: SectionProps) {
   const moved = r.change !== null && Math.abs(r.change.cents) >= 100 ? r.change : null;
   // the highest day of the chart's line beside the balance it ends on, told only while the two differ, and its lowest day
   const now = lastIsToday ? (r.daily.cents.at(-1) ?? null) : null;
-  const peak = r.peak && now !== null && r.peak.cents !== now ? rich("rpt.bal_peak", { date: date(r.peak.day), peak: money(r.peak.cents, false) }) : null;
-  const lowest = r.lowest && rich("rpt.bal_lowest", { date: date(r.lowest.day), amount: money(r.lowest.cents, false) });
+  const peak = r.peak && now !== null && r.peak.cents !== now ? r.peak : null;
+  const lowest = r.lowest;
   const monthRows = r.months.map((_, i) => i);
   const tableColumns: Column<number>[] = [
     {
@@ -113,37 +115,40 @@ function Balances({ ctx }: SectionProps) {
       {/* a viewer with no account has nothing more here */}
       {r.accounts.length > 0 && (
         <>
-          <QuestionChart
-            id="saldot-kaavio"
-            question={t("rpt.bal_q_trend")}
-            answer={
-              (moved || ctx.spanned || peak || lowest) && (
-                <>
-                  {ctx.spanned && `${dateRange(ctx.range.from, ctx.range.to, ctx.meta.today)} `}
-                  {moved && (
-                    <>
-                      <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span>
-                      {/* a span names its first day already */}
-                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}${peak || lowest ? "." : ""}`}
-                    </>
-                  )}
-                  {ctx.spanned && (
-                    <>
-                      {" "}
-                      <Button variant="link" onClick={leaveSpan}>
-                        {t("rpt.bl_span_back")}
-                      </Button>
-                    </>
-                  )}
-                  {peak && <> {peak}</>}
-                  {lowest && <> {lowest}</>}
-                </>
-              )
-            }
-            table={tableView}
-          >
-            <BalanceLine r={r} onSpan={pickSpan} onRelease={leaveSpan} taken={ctx.spanned} />
-          </QuestionChart>
+          <figure className="qc" aria-label={t("rpt.bal_q_trend")}>
+            {(moved || ctx.spanned || peak || lowest) && (
+              <div className="bal-trend-facts">
+                {/* a span names its first and last day; else the change is since the first day of the chart */}
+                {moved && (
+                  <div>
+                    <p className="kicker">{ctx.spanned ? dateRange(ctx.range.from, ctx.range.to, ctx.meta.today) : t("rpt.bal_since", { date: date(moved.from) })}</p>
+                    <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span>
+                  </div>
+                )}
+                {peak && (
+                  <div>
+                    <p className="kicker">{t("rpt.bal_peak", { date: date(peak.day) })}</p>
+                    <strong>{money(peak.cents, false)}</strong>
+                  </div>
+                )}
+                {lowest && (
+                  <div>
+                    <p className="kicker">{t("rpt.bal_lowest", { date: date(lowest.day) })}</p>
+                    <strong>{money(lowest.cents, false)}</strong>
+                  </div>
+                )}
+                {ctx.spanned && (
+                  <Button variant="link" onClick={leaveSpan}>
+                    {t("rpt.bl_span_back")}
+                  </Button>
+                )}
+              </div>
+            )}
+            <ChartWithTable
+              chart={<BalanceLine r={r} onSpan={pickSpan} onRelease={leaveSpan} taken={ctx.spanned} />}
+              table={<ChartQuestion.Provider value={t("rpt.bal_q_trend")}>{tableView}</ChartQuestion.Provider>}
+            />
+          </figure>
           {netChart && (
             <QuestionChart id="saldot-netto" question={t("rpt.nw_q")} answer={t("rpt.nw_from", { date: date(fromDayNumber(dayNumber(r.netWorth.from) + netFirst)) })} table={netTable}>
               <BalanceLine r={{ ...r, daily: r.netWorth, lowest: null }} names={{ aria: t("rpt.nw_aria"), readout: t("rpt.nw_readout"), row: figureName("netWorth") }} />

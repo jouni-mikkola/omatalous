@@ -51,7 +51,7 @@ for (const width of [1440, 390]) {
     ["Yhteenveto", "/#/overview", OVERVIEW_HERO, null],
     ["Tarkistettavat", "/#/review", ".review-debt-list", [MANY]],
     ["Tapahtumat", "/#/transactions", ".tx-bar", null],
-    ["Asetukset", "/#/settings/members", "table:has(caption:text-is(\"Talouden jäsenet\"))", null],
+    ["Asetukset", "/#/settings/members", "ul.member-rows", null],
   ] as const) {
     test(`${name}, ${width} px: axe finds no mismatched name, repeated landmark or empty table header`, async ({ browser }) => {
       const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, bypassCSP: true, ...(width < 600 ? { isMobile: true, hasTouch: true } : {}) });

@@ -8,21 +8,17 @@
 /* settings: the bare h3 and p (no class) of every tab (the browser gives 17,55 px and 15 px margins) take the body size and the spacing steps */
 :where(.stack:has(> .tabs)) h3:not([class]) { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; margin: var(--sp-16) 0 var(--sp-8); }
 :where(.stack:has(> .tabs)) p:not([class]) { font-size: var(--fs-body); margin: 0 0 var(--sp-8); }
-/* settings: the targets are six or seven, more than a phone's width holds: the row wraps there so each one is in sight, where wider rooms scroll it with a fade */
-@media (max-width: 600px) { .stack > .tabs { flex-wrap: wrap; overflow: visible; mask-image: none; } }
-/* settings: from 900 px the targets are a section nav in a column of its own, the open target's cards beside it */
-@media (min-width: 900px) {
-  .stack:has(> .tabs) { display: grid; grid-template-columns: 13rem minmax(0, 1fr); align-items: start; column-gap: var(--sp-24); }
-  .stack:has(> .tabs) > :not(.tabs) { grid-column: 2; grid-row: 1; min-inline-size: 0; }
-  .stack > .tabs { grid-column: 1; grid-row: 1; position: sticky; top: var(--sp-24); flex-direction: column; gap: var(--gap-hair); margin: 0; padding: var(--sp-8); overflow: visible; mask-image: none; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); }
-  .stack > .tabs a { min-height: var(--tap-min); padding: 0 var(--sp-12); border-radius: var(--radius); box-shadow: none; white-space: normal; }
-  .stack > .tabs a:hover { background: var(--row-hover); }
-  .stack > .tabs a[aria-current="page"] { background: var(--fill); color: var(--on-fill); box-shadow: none; }
-}
-/* settings: on a phone the targets are chips that wrap */
-@media (max-width: 899px) { .stack > .tabs a { border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--grid); min-height: var(--tap-min); } .stack > .tabs a[aria-current="page"] { background: var(--fill); color: var(--on-fill); box-shadow: none; } }
-/* a section nav link that is the open one keeps a ring that shows on its fill */
-.stack > .tabs a[aria-current="page"]:focus-visible { outline-color: var(--on-fill); }
+/* settings: the targets are one segmented control over the open target's panels, drawn as the segmented control of Tapahtumat (base.css); it wraps where a phone cannot hold it */
+.stack > .tabs { align-self: flex-start; max-inline-size: 100%; flex-wrap: wrap; gap: 0; margin: 0; padding: var(--sp-4); overflow: visible; mask-image: none; border: var(--hairline) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-2); }
+.stack > .tabs a { min-height: var(--sp-32); padding: 0 var(--sp-12); border-radius: var(--radius-pill); font-size: var(--fs-small); }
+.stack > .tabs a[aria-current="page"] { background: var(--surface); }
+@media (max-width: 600px) { .stack > .tabs { border-radius: var(--radius-m); } .stack > .tabs a { min-height: var(--tap-phone); } }
+@media (pointer: coarse) { .stack > .tabs a { min-height: var(--tap-min); } }
+/* Jäsenet: one row per person, an initials disc, the name with its role and login under it, the actions at the end */
+.member-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.member-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-12); padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); }
+.member-who { display: grid; flex: 1 1 14rem; min-inline-size: 0; }
+.member-name { font-weight: var(--w-strong); overflow-wrap: anywhere; }
 /* the state a head states under its name: the value of the row, the control is at the right */
 .set-value { margin: var(--sp-4) 0 0; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); }
 /* settings: an account's own edit row */

@@ -2,10 +2,11 @@ import "../styles/trend.css";
 
 /**
  * Twelve small bars on one scale, the newest highlighted. Decorative: the figure beside it says the sum, so it is hidden
- * from a screen reader.
+ * from a screen reader. A merchant with no payment in the twelve months has no bars: nothing is drawn.
  */
 export function MonthSpark({ values }: { values: readonly number[] }) {
   const top = Math.max(0, ...values);
+  if (top === 0) return null;
   const n = values.length;
   const W = 48;
   const H = 20;

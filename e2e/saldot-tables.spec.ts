@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
       const page = await context.newPage();
       const seen = watch(page);
       await page.goto("/#/reports?q=saldot");
-      const balances = page.locator("figure:has(#saldot-kaavio-q)");
+      const balances = page.getByRole("figure", { name: "Saldojen kehitys" });
       await expect(balances).toBeVisible();
       await openChartFolds(balances);
       await expect(balances.locator("table.rt tbody tr").first()).toBeVisible();

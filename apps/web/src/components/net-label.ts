@@ -19,13 +19,6 @@ type Balances = { accounts: readonly unknown[]; holdings: Pick<Answer, "accounts
 export const showsHead = (balances: Balances): boolean => balances.accounts.length > 0 && balances.holdings.accountsCents !== null;
 
 /**
- * The line under that row links to Tarkistettavat: a debt lacks its balance and is still asked there (one answered
- * "En tiedä" is not). Lainat then leaves its own link to the same list out.
- */
-export const headAsks = (balances: Balances): boolean =>
-  showsHead(balances) && lackingDebts(balances.holdings) > 0 && (balances.holdings.unsavedLoans?.rows.some((u) => !u.asked) ?? false);
-
-/**
  * The name of `netCents`. Null when there is no debt at all, as the figure is then the accounts' total and needs no name.
  * The figure is a dash while the debt total is unknown (`debtCents` null), and then it has the plain name. The block
  * shows no net figure while a debt lacks its balance (`lackingDebts`), so the name never has to say what it lacks.

@@ -3,17 +3,15 @@ import { useState } from "react";
 import { DebtLanes, type DebtLane, DebtLanesTable } from "../charts/forms/DebtLanes.tsx";
 import { money, monthYear } from "../format.ts";
 import { QuestionChart } from "../charts/forms/parts.tsx";
-import { headAsks, lackingDebts, showsHead } from "../components/net-label.ts";
-import { LOAN_TERMS_HASH, LOANS_LIST_HASH } from "../routes.ts";
-import { t, tn } from "../text.ts";
+import { lackingDebts, showsHead } from "../components/net-label.ts";
+import { t } from "../text.ts";
 import type { SectionProps } from "./reports/types.ts";
 import "../styles/report-debts.css";
 
 /**
- * The ask of Varat ja velat, under its tiles. While a debt lacks its balance the day cannot be told, so the head is the ask for the
- * balances (a link to Tarkistettavat while one of them is still asked there, else to Lainat). Otherwise it is the plan's debt-free
- * month and one lane per debt, the plan's own order (dearest first) and dates (`loans.plan`): nothing is worked out
- * here. Nothing shows while the plan is not known or no debt owes.
+ * The debt-free month of Varat ja velat, under its tiles, and one lane per debt, the plan's own order (dearest first) and dates
+ * (`loans.plan`): nothing is worked out here. Nothing shows while a debt lacks its balance (the Lainat panel asks for it), while
+ * the plan is not known or no debt owes.
  *
  * The slider is a trial: it picks one of the server's plans for each step of extra money (`loans.planSteps`, the same
  * `payoffPlan`), keeps the axis of the plan as it stands and saves and sends nothing. It shows only when the server gives steps.
@@ -23,17 +21,7 @@ export function DebtFree({ ctx }: SectionProps) {
   const { plan, loans, planSteps } = ctx.data.loans;
   const lacking = lackingDebts(holdings);
   if (!showsHead(ctx.data.balances)) return null;
-  if (lacking > 0) {
-    const text = tn(lacking, "rpt.dl_ask_one", "rpt.dl_ask_many");
-    return (
-      <section className="card debt-free">
-        <a className="debt-ask" href={headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : LOANS_LIST_HASH}>
-          {text}
-        </a>
-      </section>
-    );
-  }
-  if (plan === null || plan.debts.length === 0) return null;
+  if (lacking > 0 || plan === null || plan.debts.length === 0) return null;
   return <DebtPlan plan={plan} steps={planSteps} loans={loans} today={ctx.meta.today} />;
 }
 

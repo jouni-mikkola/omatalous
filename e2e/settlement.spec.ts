@@ -241,7 +241,7 @@ test("the administrator adds a member without a login and takes her away", async
   await card.getByLabel("Ilman kirjautumista").check();
   await card.getByLabel("Nimi", { exact: true }).fill("Liisa Esimerkki");
   await card.getByRole("button", { name: "Lisää jäsen", exact: true }).click();
-  const row = card.getByRole("row").filter({ hasText: "Liisa Esimerkki" });
+  const row = card.getByRole("listitem").filter({ hasText: "Liisa Esimerkki" });
   await expect(row).toContainText("ei kirjautumista");
   // the same name twice is refused by the server
   await card.getByRole("button", { name: "Lisää jäsen", exact: true }).click();

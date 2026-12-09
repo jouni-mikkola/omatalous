@@ -1,13 +1,13 @@
 /**
  * Household members (admin): add, reset password, remove. A member can be added without a login: a name for a person
  * who shares an account but never signs in (with or without a bank holder name; a holder line that names them counts
- * for that person in Raportit > Yhteiset menot, the server matches the names). Those people are rows of the same table.
+ * for that person in Raportit > Yhteiset menot, the server matches the names). Those people are rows of the same list.
  */
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api } from "../../api.ts";
 import { copyText } from "../../clipboard.ts";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
-import { Table } from "../../components/table/Table.tsx";
+import { MerchantAvatar } from "../../components/MerchantAvatar.tsx";
 import { date } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import type { InstanceState, Meta, User } from "../../types.ts";
@@ -273,44 +273,28 @@ export function Members({ me, meta, onChange, onLoaded }: { me: User; meta: Meta
           <p>{t("set.mem.the_name_is_removed_from")}</p>
         </ConfirmDialog>
       )}
-      <Table
-        caption={t("set.mem.household_members")}
-        rows={rows}
-        rowKey={(r) => r.key}
-        columns={[
-          {
-            key: "name",
-            label: t("set.mem.name"),
-            kind: "text",
-            rowHead: true,
-            cell: (r) => (
-              <>
-                {r.name}
-                {r.user?.id === me.id && <span className="badge">{t("set.mem.you")}</span>}
-                {r.user?.mustChangePassword && <span className="badge warn">{t(r.user.temporaryLong ? "set.mem.temporary_password_long" : "set.mem.temporary_password")}</span>}
-              </>
-            ),
-          },
-          { key: "username", label: t("set.mem.username"), kind: "text", cell: (r) => r.user?.username ?? "" },
-          { key: "role", label: t("set.mem.role"), kind: "text", cell: (r) => (!r.user ? t("set.mem.no_sign_in") : r.user.role === "admin" ? t("set.mem.administrator_2") : t("set.mem.member_2")) },
-          { key: "added", label: t("set.mem.added"), kind: "date", cell: (r) => (r.user ? addedOn(r.user) : "") },
-          {
-            key: "actions",
-            label: t("set.mem.actions"),
-            headHidden: true,
-            kind: "count",
-            cell: (r) => {
-              const u = r.user;
-              if (!u) {
-                return (
+      <ul className="member-rows" aria-label={t("set.mem.household_members")}>
+        {rows.map((r) => {
+          const u = r.user;
+          return (
+            <li key={r.key} className="member-row">
+              <MerchantAvatar name={r.name} />
+              <span className="member-who">
+                <span className="member-name">
+                  {r.name}
+                  {u?.id === me.id && <span className="badge">{t("set.mem.you")}</span>}
+                  {u?.mustChangePassword && <span className="badge warn">{t(u.temporaryLong ? "set.mem.temporary_password_long" : "set.mem.temporary_password")}</span>}
+                </span>
+                <small className="muted">{[!u ? t("set.mem.no_sign_in") : u.role === "admin" ? t("set.mem.administrator_2") : t("set.mem.member_2"), u?.username, u ? `${t("set.mem.added")} ${addedOn(u)}` : null].filter(Boolean).join(" · ")}</small>
+              </span>
+              <span className="form-row flush end">
+                {!u && (
                   <Button variant="link" disabled={busy} aria-label={t("set.mem.remove_name_5", { name: r.name })} onClick={() => setRemovingNameless(r.nameless!)}>
                     {t("set.mem.remove")}
                   </Button>
-                );
-              }
-              return (
-                u.id !== me.id && (
-                  <div className="form-row flush end">
+                )}
+                {u && u.id !== me.id && (
+                  <>
                     <Button disabled={busy} aria-busy={(busy && doing === `reset-${u.id}`) || undefined} onClick={() => setAsking({ act: "reset", u })}>
                       {t("set.mem.reset_password")}
                     </Button>
@@ -322,13 +306,13 @@ export function Members({ me, meta, onChange, onLoaded }: { me: User; meta: Meta
                     <Button variant="link" disabled={busy} onClick={() => setAsking({ act: "remove", u })}>
                       {t("set.mem.remove")}
                     </Button>
-                  </div>
-                )
-              );
-            },
-          },
-        ]}
-      />
+                  </>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

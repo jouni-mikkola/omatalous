@@ -293,8 +293,6 @@ export const FI_REPORTS_5 = {
   "rpt.dl_slider": "Maksa velkoja kuussa enemmän",
   "rpt.dl_extra": "+{amount} / kk",
   "rpt.dl_saved": "Korkoja säästyy {amount}",
-  "rpt.dl_ask_one": "Lisää velan määrä, niin näet päivän jolloin olet velaton",
-  "rpt.dl_ask_many": "Lisää velkojen määrät, niin näet päivän jolloin olet velaton",
   "rpt.dl_q": "Velkojen päättymisaika",
   "rpt.dl_aria": "Jokaisen velan viimeinen maksu vuosiakselilla",
   "rpt.dl_own": "Pisteviiva: päättyisi omilla maksuilla",

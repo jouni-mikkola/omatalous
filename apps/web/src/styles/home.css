@@ -41,6 +41,8 @@
 
 /* the payday panel: the dark ground of the answer, the sum left large, the pay's split beside it and the next 30 days under both */
 .card.home-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "main pay" "chart chart"; gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+/* the hero's name is a heading for the page's outline, so it must beat `.card h2` to look like every other kicker */
+.home-hero h2.kicker { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; }
 .home-hero .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); color: var(--on-hero-2); }
 .home-hero .fig, .home-hero .fig-unit, .home-hero .fig-dec { color: var(--on-hero); }
 .hero-main { grid-area: main; min-inline-size: 0; }
@@ -153,7 +155,6 @@
 .agenda-name { flex: 1 1 8rem; display: grid; gap: var(--sp-4); min-inline-size: 0; }
 .agenda-text { position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agenda-pay-mark { flex: none; inline-size: var(--avatar-s); }
-.agenda-bar { display: block; block-size: var(--sp-4); border-radius: var(--radius-pill); background: var(--role-bills); }
 .agenda-sum { font-weight: var(--w-strong); white-space: nowrap; }
 .agenda-row.is-pay .agenda-sum, .agenda-row.is-pay .agenda-text { color: var(--good); }
 .agenda-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); margin-block-start: var(--sp-12); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); }
