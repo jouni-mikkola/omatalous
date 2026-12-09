@@ -97,6 +97,7 @@ describe("the shared parts and the page stylesheets", () => {
       base: ['.notice[data-tone="good"]::before: 50%', ".empty-steps li::before: 50%", ".kf-due::after: 50%"],
       charts: [".swatch: 1px", ".line-key: 0", ".tooltip: 10px"],
       banks: [".bank-logo-sm: 5px"],
+      transactions: [".tx-dot: 50%"],
     });
   });
 

@@ -18,10 +18,10 @@ test("Kumoa returns every row to its category and the message names the rule", a
     await expect(rows.first()).toBeVisible();
     const row = rows.filter({ hasNot: page.locator(".tx-chip-manual") }).filter({ hasNotText: /Omat siirrot|Luottokortin lasku|Luotonnostot|Palkka/ }).first();
     const merchant = (await row.locator(".tx-name").innerText()).trim();
-    const before = (await row.locator(".tx-category .tx-chip-label").innerText()).trim();
+    const before = (await row.locator(".tx-category .tx-cat-name").innerText()).trim();
     const categories = async () => {
       const mine = rows.filter({ has: page.locator(".tx-name", { hasText: merchant }) });
-      return [...new Set((await mine.locator(".tx-category .tx-chip-label").allInnerTexts()).map((t) => t.trim()))];
+      return [...new Set((await mine.locator(".tx-category .tx-cat-name").allInnerTexts()).map((t) => t.trim()))];
     };
     expect(await categories()).toEqual([before]);
 

@@ -368,7 +368,7 @@ test("a changed category is kept after a reload", async ({ browser }) => {
   // pick a row that was categorised by rule so that "käsin" (by hand) is new after the change
   const row = rows.filter({ hasNot: page.locator(".tx-chip-manual") }).filter({ hasNotText: /Omat siirrot|Luottokortin lasku|Luotonnostot/ }).first();
   const merchant = (await row.locator(".tx-name").innerText()).trim();
-  const before = (await row.locator(".tx-category .tx-chip-label").innerText()).trim();
+  const before = (await row.locator(".tx-category .tx-cat-name").innerText()).trim();
   // the category is changed in the opened row
   await row.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
   await openCategoryPicker(page, merchant, before);
@@ -379,7 +379,7 @@ test("a changed category is kept after a reload", async ({ browser }) => {
   await expect(page.getByText(/Siirsimme .* kategoriaan/)).toBeVisible();
 
   await page.reload();
-  const same = rows.filter({ has: page.locator(".tx-name", { hasText: merchant }) }).filter({ has: page.locator(".tx-category .tx-chip-label", { hasText: target }) });
+  const same = rows.filter({ has: page.locator(".tx-name", { hasText: merchant }) }).filter({ has: page.locator(".tx-category .tx-cat-name", { hasText: target }) });
   await expect(same.first()).toBeVisible();
   // "käsin" is the dot on the chip, its word for readers
   await expect(same.first().locator(".tx-chip-manual")).toBeAttached();

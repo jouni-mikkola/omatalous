@@ -64,6 +64,8 @@ export interface DaySum {
   date: string;
   inCents: number;
   outCents: number;
+  /** What came in less what went out. */
+  netCents: number;
   /** What the day's rows move onto savings (negative: taken out), as the strip's Säästöön siirretty counts it. */
   savedCents?: number;
 }
@@ -146,7 +148,7 @@ function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & P
   const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   return (
     <span className="tx-category">
-      {t.split ? <span className="tx-chip-label">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag category={categories.find((c) => c.id === shown)} label={labelOf(shown)} />}
+      {t.split ? <span className="tx-cat-name">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag category={categories.find((c) => c.id === shown)} label={labelOf(shown)} />}
       {account && <AccountMark look={account.look} fallback={account.account} />}
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>
@@ -300,9 +302,9 @@ export const rowChips = () => [
 ];
 
 /** A day's net in its group row, what came in less what went out as the strip counts them; nothing for a day of rows that count for neither. */
-function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents"> | undefined }) {
+function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "netCents"> | undefined }) {
   if (!sum || (sum.outCents === 0 && sum.inCents === 0)) return null;
-  const net = sum.inCents - sum.outCents;
+  const net = sum.netCents;
   return <span className={`rt-sub tx-day-net${net > 0 ? " in" : ""}`}>{signed(net)}</span>;
 }
 

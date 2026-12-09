@@ -94,7 +94,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
     const dayFlows = flowsOfDay.get(date) ?? [];
     const outCount = dayFlows.filter((f) => totalsOf([f]).expenseCents > 0).length;
     const inCount = dayFlows.filter((f) => totalsOf([f]).incomeCents > 0).length;
-    return { date, count: countOfDay.get(date) ?? 0, outCount, inCount, inCents: incomeCents, outCents: expenseCents, savedCents };
+    return { date, count: countOfDay.get(date) ?? 0, outCount, inCount, inCents: incomeCents, outCents: expenseCents, netCents: incomeCents - expenseCents, savedCents };
   });
   const { incomeCents: inCents, expenseCents: outCents, savedCents, leftCents } = totalsOf(counted.map((t) => t.flows));
   const items = stored.map((t) => ({ ...t, ...own.told.get(t.id) }));

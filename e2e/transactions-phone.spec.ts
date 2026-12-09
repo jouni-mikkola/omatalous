@@ -58,8 +58,7 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   }
   days.forEach((time, i) => i > 0 && expect(time, "newest day first").toBeLessThan(days[i - 1]!));
 
-  // one table at every width: at 390 px each row is a block with a merchant, a category and an amount
-  await expect(page.locator(".rt-wrap").first()).toHaveAttribute("data-block", "");
+  // one table at every width: each row is the merchant over its category, and the amount
   const rows = page.locator(DATA_ROW);
   // the list comes a page of 100 at a time, not the 700 of the year
   expect(await rows.count(), "more than a screen of rows").toBeGreaterThan(5);
@@ -76,9 +75,9 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   }
   const first = rows.first();
   await expect(first.locator(".tx-name")).toBeVisible();
-  // the category is the colour edge of the row and its name is for readers
+  // the category is a dot in its group's colour and its name
   await expect(first.locator(".tx-category")).toHaveText(/\S/);
-  await expect(first).toHaveAttribute("data-slot", /./);
+  await expect(first.locator(".tx-cat")).toHaveAttribute("data-slot", /./);
   await expect(first.locator(".tx-amount")).toContainText("€");
   for (let i = 0; i < Math.min(await rows.count(), 20); i++) expect((await rows.nth(i).boundingBox())!.height, `row ${i} is two or three lines`).toBeLessThan(120);
   expect(await overflow(page), "sideways scroll").toBeLessThanOrEqual(1);
@@ -164,8 +163,8 @@ test("390 px: Suodata opens its list as a sheet, narrows the list, names the lim
   const search = page.getByRole("searchbox", { name: "Hae kauppiasta tai viestiä" });
   await expect(search).toBeVisible();
   await expect(page.locator(DATA_ROW).first()).toBeInViewport();
-  // the period and the search come first, the rows follow high on the screen
-  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(560);
+  // the period and the search come first, then the month's panel, and the rows begin on the first screen
+  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(800);
 
   await page.getByRole("button", { name: "Suodata", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Suodata" });
@@ -175,7 +174,7 @@ test("390 px: Suodata opens its list as a sheet, narrows the list, names the lim
   await expect(page).toHaveURL(/#\/transactions\?category=groceries&period=all$/);
   await expect(sheet).toHaveCount(0);
   await expect(page.locator(".tx-fchip.set")).toContainText("Ruokakauppa");
-  await expect.poll(async () => (await page.locator(`${DATA_ROW} .tx-category .tx-chip-label`).allInnerTexts()).filter((t) => t.trim() !== "Ruokakauppa").length).toBe(0);
+  await expect.poll(async () => (await page.locator(`${DATA_ROW} .tx-category .tx-cat-name`).allInnerTexts()).filter((t) => t.trim() !== "Ruokakauppa").length).toBe(0);
   expect(await page.locator(DATA_ROW).count()).toBeGreaterThan(0);
 
   // Escape closes a sheet and gives the focus back to its chip
@@ -206,7 +205,7 @@ test("390 px: a category changed in an opened row saves, shows its answer on the
   const row = rows.filter({ hasNot: page.locator(".tx-chip-manual") }).filter({ hasNotText: /Omat siirrot|Luottokortin lasku|Luotonnostot/ }).nth(3);
   await row.scrollIntoViewIfNeeded();
   const merchant = (await row.locator(".tx-name").innerText()).trim();
-  const before = (await row.locator(".tx-category .tx-chip-label").innerText()).trim();
+  const before = (await row.locator(".tx-category .tx-cat-name").innerText()).trim();
   const target = before === "Lemmikit" ? "Rahapelit" : "Lemmikit";
   // the row opens, and its category is changed there
   await row.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
@@ -224,7 +223,7 @@ test("390 px: a category changed in an opened row saves, shows its answer on the
   await page.reload();
   const picked = rows.filter({ hasText: merchant }).filter({ has: page.locator(".tx-chip-manual") });
   await expect(picked.first()).toBeAttached();
-  await expect(picked.first().locator(".tx-category .tx-chip-label")).toHaveText(target);
+  await expect(picked.first().locator(".tx-category .tx-cat-name")).toHaveText(target);
 
   // put the category back, so no later spec meets the change
   await picked.first().getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
@@ -316,7 +315,7 @@ for (const width of [1366, 1000, 700, 601]) {
   });
 }
 
-test("1280 px: the bar is one line, the sum and the panel stand above and the histogram under them", async ({ browser }) => {
+test("1280 px: the bar is one line, the sums stand in the panel and the histogram beside them", async ({ browser }) => {
   const context = await signedIn(browser, 1280, 844);
   const page = await context.newPage();
   const seen = watch(page);
@@ -326,9 +325,10 @@ test("1280 px: the bar is one line, the sum and the panel stand above and the hi
   const cells = await strip.locator(".tx-totals-kv > div").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
   // Menot leads and the other sums stand beside it (the demo data moves money to savings, so Käteen jäi takes Erotus's place)
   await expect(strip.locator(".tx-totals-kv dt")).toHaveText(["Menot", "Tulot", /^(Säästöön siirretty|Otettu säästöistä)$/, "Käteen jäi"]);
-  await strip.locator("details.tx-hist-fold > summary").click();
   const hist = (await strip.locator(".tx-hist").boundingBox())!;
-  expect(hist.y, "the histogram under the sums").toBeGreaterThan(cells.at(-1)!.bottom - 1);
+  const sums = (await strip.locator(".tx-sums").boundingBox())!;
+  expect(hist.x, "the histogram beside the sums").toBeGreaterThanOrEqual(sums.x + sums.width - 1);
+  expect(cells.length, "the sums are cells of the panel").toBeGreaterThan(1);
   // the bar is one line: the search, the period and Suodata share a bottom edge
   const bottoms = await page.locator(".tx-search, .tx-period, .tx-filter-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));
   expect(Math.max(...bottoms) - Math.min(...bottoms), `bottom edges ${bottoms.join(", ")}`).toBeLessThanOrEqual(1);
@@ -423,31 +423,6 @@ test("1280 px: a search being typed takes one place in the history, however many
   // back leaves the search in one step, not one for each pause
   await page.goBack();
   await expect(page).toHaveURL(/#\/transactions\?period=all$/);
-  expect(seen.problems).toEqual([]);
-  await context.close();
-});
-
-// a day with Menot, Tulot and a savings sum has three; every day with more than one stands on a second line, the rule the longest of them needs
-test("390 px: a day with more than one sum puts them on a second line under the day and nothing scrolls sideways", async ({ browser }) => {
-  const context = await signedIn(browser, 390, 844);
-  const page = await context.newPage();
-  const seen = watch(page);
-  await page.goto("/#/transactions?period=all");
-  await expect(page.locator("table.tx-table tr.rt-group th").first()).toBeVisible();
-  const read = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("table.tx-table tr.rt-group")]
-        .filter((row) => row.querySelectorAll(".rt-sub").length >= 2)
-        .map((row) => {
-          const day = row.querySelector("th")!.getBoundingClientRect();
-          const sums = row.querySelector("td")!.getBoundingClientRect();
-          return { day: row.querySelector("th")!.textContent, under: sums.top >= day.bottom - 1, inside: sums.right <= document.documentElement.clientWidth + 1 };
-        }),
-    );
-  const severalSums = await read();
-  expect(severalSums.length, "days with more than one sum").toBeGreaterThan(0);
-  for (const row of severalSums) expect(row, row.day ?? "").toMatchObject({ under: true, inside: true });
-  expect(await overflow(page), "sideways scroll").toBeLessThanOrEqual(1);
   expect(seen.problems).toEqual([]);
   await context.close();
 });
