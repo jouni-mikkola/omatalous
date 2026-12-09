@@ -75,7 +75,7 @@ for (const width of [390, 1440] as const) {
     const headings = (await page.locator("main :is(.card, .panel) h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings).toContain("Tulossa");
     // the panel's name is its kicker when its headline is a sentence
-    expect(await page.locator(".home-categories").innerText()).toContain("Menot kategorioittain, ");
+    expect(await page.locator(".home-categories").textContent()).toContain("Menot kategorioittain, ");
     expect(headings).toContain("Viimeisimmät tapahtumat");
     expect(headings).toContain("Tulot ja menot");
     await expect(page.locator(".home-buffer")).toHaveCount(0);
