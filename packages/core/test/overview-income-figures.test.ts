@@ -36,17 +36,21 @@ describe("the overview's totals of the complete months", () => {
     expect(whole.length).toBeGreaterThan(1);
     expect(months.at(-1)!.complete).toBe(false);
     expect(completeTotals).not.toBeNull();
-    expect(completeTotals!.months).toBe(whole.length);
-    expect(completeTotals!.incomeCents).toBe(whole.reduce((sum, m) => sum + m.incomeCents!, 0));
-    expect(completeTotals!.spendCents).toBe(whole.reduce((sum, m) => sum + m.spendCents!, 0));
+    // the totals are over the twelve months before the running one, the months Raportit's 12 kk holds, so the two pages tell one usual month
+    const closed = buildReports({ ctx, range: { from: "2025-10-01", to: "2026-09-30" }, balances: [] }, ["cashflowMonths"]).cashflowMonths;
+    expect(completeTotals).toEqual(closed.completeTotals);
+    const n = completeTotals!.months;
+    expect(n).toBeGreaterThan(1);
     // one definition: the average a month over the very months the total adds up
-    expect(completeTotals!.averageIncomeCents).toBe(Math.round(completeTotals!.incomeCents / whole.length));
-    expect(completeTotals!.averageSpendCents).toBe(Math.round(completeTotals!.spendCents / whole.length));
+    expect(completeTotals!.averageIncomeCents).toBe(Math.round(completeTotals!.incomeCents / n));
+    expect(completeTotals!.averageSpendCents).toBe(Math.round(completeTotals!.spendCents / n));
     expect(completeTotals!.netCents).toBe(completeTotals!.incomeCents - completeTotals!.spendCents);
+    expect(completeTotals!.averageNetCents).toBe(Math.round(completeTotals!.netCents / n));
     // each month's own difference, which the totals add up over the complete months
     for (const m of months) expect(m.netCents).toBe(m.incomeCents === null || m.spendCents === null ? null : m.incomeCents - m.spendCents);
-    expect(whole.reduce((sum, m) => sum + m.netCents!, 0)).toBe(completeTotals!.netCents);
-    expect(completeTotals!.averageNetCents).toBe(Math.round(completeTotals!.netCents / whole.length));
+    const bars = whole.filter((m) => m.month <= "2026-09");
+    expect(bars.length).toBeGreaterThan(1);
+    expect(bars.every((m) => closed.months.some((c) => c.month === m.month && c.incomeCents === m.incomeCents && c.spendCents === m.spendCents))).toBe(true);
   });
 
   it("read the regular month's spending from the usual month, so one dear month does not drag it", () => {
