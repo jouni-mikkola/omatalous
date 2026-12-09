@@ -3,6 +3,7 @@
 
 @layer pages {
 .ms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-48); min-inline-size: 0; }
+.ms > * { min-inline-size: 0; }
 .ms-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
 .ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--sp-8) var(--sp-16); }
 .ms-panel .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
@@ -20,6 +21,9 @@
   .ms-readout { grid-template-columns: minmax(0, 1fr); }
   /* on a phone the picture has to start in the first screen: the sums sit in one row under the figure */
   .ms-panel { gap: var(--sp-16); }
+  /* the figure shrinks with the screen, so text enlarged to 200 % does not push the page sideways */
+  .ms-readout .fig-hero { font-size: min(var(--fs-hero), 20vw); }
+  .ms-readout .fig-hero .fig-unit, .ms-readout .fig-hero .fig-dec { font-size: min(var(--fs-hero-unit), 8vw); }
   .ms-rows { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); min-block-size: 0; }
   .ms-rows li { gap: var(--sp-8); }
 }
@@ -53,7 +57,14 @@
 .stk-ticks { display: flex; gap: var(--stk-gap); }
 .stk-ticks span { flex: 1 1 0; min-inline-size: 0; text-align: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
 .stk-ticks span[data-lit] { color: var(--tone-fg); }
-@media (max-width: 640px) { .stk { --stk-gap: var(--sp-4); } }
+/* twelve columns must each stay a target of 24 px wide at text enlarged to 200 %: little gap and little side padding on a phone */
+@media (max-width: 640px) {
+  .stk { --stk-gap: 2px; margin-inline: calc(-1 * var(--sp-8)); }
+  .ms-panel { padding-inline: var(--sp-16); }
+  /* twelve names do not fit under twelve columns: the first letter of each stands there, the pick names the month in full */
+  .stk-ticks span { overflow: hidden; font-size: 0; }
+  .stk-ticks span::first-letter { font-size: var(--fs-label); text-transform: uppercase; }
+}
 
 /* the picked month's list */
 .ms-list-title { margin: 0 0 var(--sp-8); font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
