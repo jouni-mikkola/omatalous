@@ -108,6 +108,12 @@ describe("GET /api/merchants", () => {
     expect(await one(admin, "Lidl")).toMatchObject({ category: "groceries", count: 3, totalCents: 7215, otherCategories: [{ category: "shopping", count: 1, totalCents: 800, inCents: 0 }] });
   });
 
+  it("names the category a merchant is paid in, not the one of a payment that came back, when the counts tie", async () => {
+    const { admin, s } = await setupApp();
+    await seedCsv(s, admin, { content: file(`2026/09/10;-157,68;${CHECKING};;;VEROHALLINTO;;EUR`, `2026/09/11;158,61;;${CHECKING};;VEROHALLINTO;;EUR`), accountName: "Käyttötili" });
+    expect(await one(admin, "Verohallinto")).toMatchObject({ category: "taxes", count: 2, inCents: 15861 });
+  });
+
   it("leaves transfers out", async () => {
     const { admin, s } = await setupApp();
     const rows = [

@@ -317,10 +317,10 @@ describe("Laskut: the months chart with paid and coming parts", () => {
   it("names every part of the resting month in the readout, with its state, and adds no total", () => {
     const { container } = kinds({ resting: "2026-10" });
     const readout = plain(container.querySelector(".readout-line")!.textContent);
-    expect(readout).toContain("Ansiotulot, maksettu 2 000 €");
-    expect(readout).toContain("Muut tulot, maksettu 300 €");
-    expect(readout).toContain("Ansiotulot, tulossa 500 €");
-    expect(readout).toContain("Muut tulot, tulossa 400 €");
+    expect(readout).toContain("Maksettu: Ansiotulot 2 000 €");
+    expect(readout).toContain("Maksettu: Muut tulot 300 €");
+    expect(readout).toContain("Tulossa: Ansiotulot 500 €");
+    expect(readout).toContain("Tulossa: Muut tulot 400 €");
     expect(readout).not.toContain("Yhteensä");
     expect(container.querySelectorAll(".readout-line .ms-key.ms-coming")).toHaveLength(2);
   });
@@ -328,8 +328,9 @@ describe("Laskut: the months chart with paid and coming parts", () => {
   it("leaves out a part that is nothing", () => {
     const { container } = kinds({ resting: "2026-11" });
     const readout = plain(container.querySelector(".readout-line")!.textContent);
-    expect(readout).toContain("Ansiotulot, tulossa 2 500 €");
-    expect(readout).not.toContain("maksettu");
+    // one series in the month: the state alone names the part
+    expect(readout).toContain("Tulossa 2 500 €");
+    expect(readout).not.toContain("Maksettu");
     expect(readout).not.toContain("Muut tulot");
   });
 
