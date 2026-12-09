@@ -174,6 +174,7 @@ describe("scripts/lib/dbcopy.sh (the copy that update.sh and the helper make in 
     for (let i = 1; i <= 7; i++) writeFileSync(join(backups, `manual-2026010${i}T000000Z.db`), "old");
     const r = run(dir, "keep:^manual-[0-9TZ]+\\.db$", join(backups, "manual-20261010T000000Z.db"));
     expect(r.status).toBe(0);
+    expect(statSync(join(backups, "manual-20261010T000000Z.db")).mode & 0o777).toBe(0o600);
     expect(names(join(backups, "manual-20261010T000000Z.db"))).toEqual(["aino"]);
     expect(readdirSync(backups).sort()).toEqual(["manual-20260104T000000Z.db", "manual-20260105T000000Z.db", "manual-20260106T000000Z.db", "manual-20260107T000000Z.db", "manual-20261010T000000Z.db"]);
   });
