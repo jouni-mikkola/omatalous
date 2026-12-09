@@ -6,10 +6,10 @@ import { expectedBillRows } from "../analysis/forecast.ts";
 import { poolOf } from "../analysis/pool.ts";
 import { rareOccurrences, rareSeries, rareYearCounted } from "../analysis/rare-bills.ts";
 import { getCategory } from "../categories.ts";
-import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, subscriptionsMonthlyCents } from "../commitments.ts";
+import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, nextAmountCents, subscriptionsMonthlyCents } from "../commitments.ts";
 import { COST_KINDS, type CostKind, costKindOf } from "../cost-kinds.ts";
 import { addDays, addMonths, monthEnd, monthOf } from "../dates.ts";
-import { loanChargeEnds, payingSeries } from "../loan-charge-ends.ts";
+import { loanChargeEnds, nextAmountBasis, payingSeries } from "../loan-charge-ends.ts";
 import { takenSeries } from "../loan-detect.ts";
 import { loanRateLine } from "../loan-schedule.ts";
 import { loanBalanceOn, loanNextPayment, loansOf, typedBill } from "../loans.ts";
@@ -196,11 +196,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
   // the keys of every saved loan, the revolving ones too, which have no plan and so no row of their own
   const namedByLoan = takenSeries({ ...inputs, marks: [] });
 
-  // the largest charge of the month a year ago: the months of one bill do not add up
-  const sameMonthLastYear = (s: RecurringSeries, month: string): number => {
-    const ago = addMonths(month, -YEAR_MONTHS);
-    return rowsOf(s).reduce((most, t) => (monthOf(t.bookingDate) === ago ? Math.max(most, Math.abs(t.amountCents)) : most), 0);
-  };
+  // the next amount of a bill is the one Tulossa and the runway read too (`nextAmountCents`)
+  const amounts = nextAmountBasis(ctx, inputs, today, nytTo);
 
   // a rare bill that is a few days late keeps its later dates, as in the year of `upcoming`: it may have stopped, so the late one is no row
   const rare = new Set(rareSeries(ctx).map((s) => s.id));
@@ -231,8 +228,7 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     for (const d of dates) {
       // a charge a few days late is expected today
       const date = d < today ? today : d;
-      const lastYear = varies && s.cadence === "monthly" && date > nytTo ? sameMonthLastYear(s, monthOf(date)) : 0;
-      rows.push({ ...base, date, cents: lastYear || s.typicalAmountCents, state: varies ? "estimate" : "known" });
+      rows.push({ ...base, date, cents: nextAmountCents(s, date, amounts), state: varies ? "estimate" : "known" });
     }
   }
 

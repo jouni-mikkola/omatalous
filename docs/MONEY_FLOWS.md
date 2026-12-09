@@ -793,7 +793,8 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   every category behind *Taulukko*. `packages/core/test/reports-totals.test.ts` holds the three to the cent for the seeded households.
   The usual month under it is the one figure that leaves rows out: the large purchases (`largePurchases`) of the
   complete months, with the money that came back for them. The bars, the totals and the categories' own sums keep them.
-  *Tavallinen kuukausi* has one source, `typicalFlowCents`: the line under the bars of *Tulot ja menot* reads it. The level of a
+  *Tavallinen kuukausi* has one source, `typicalFlowCents`: the line under the bars of *Tulot ja menot* reads it. On Yhteenveto it is
+  worked out over the twelve months before the running month, the months Raportit's 12 kk holds, so the two pages tell the same figure. The level of a
   category (the dashed line of *Kehitys* and the base of *Ero kategorian tavalliseen* in the category table) is the level of its own sums, which keep a debt paid from savings, and the line of *Tulot kuukausittain* is the
   mean of the income months under that label. The buffer's *Menot ja lainanmaksut kuukaudessa* is another figure, the
   *Odotettu* month with its loan payments, and does not carry the label. `apps/web/test/usual-month-label.test.ts` lists every reader of the label.

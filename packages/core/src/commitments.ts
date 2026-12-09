@@ -8,9 +8,10 @@ import { countingMark, covers, type MarkedSeries, marksBySubject } from "./analy
 import { completeMonthsBefore } from "./analysis/usual.ts";
 import { getCategory, SUBSCRIPTION_CATEGORIES } from "./categories.ts";
 import { hasEnded } from "./contract.ts";
-import { addMonthsToDate, daysBetween, monthIndex, monthOf } from "./dates.ts";
+import { addMonths, addMonthsToDate, daysBetween, monthIndex, monthOf } from "./dates.ts";
 import { endedPlanSubjects } from "./plan-answer.ts";
 import { isOverdue, projectDates, type RecurringSeries } from "./recurring.ts";
+import { YEAR_MONTHS } from "./thresholds.ts";
 import type { ExpectedBill, IsoDate, UserInputs, UserMark } from "./types.ts";
 
 /** What a mark can find a series by. A caller may pass less than a whole series, and then only a mark on its merchant covers it. */
@@ -244,8 +245,30 @@ export interface ExpectedCharge {
 }
 
 /**
+ * Where the next amount of a bill that varies comes from beyond the window of Nyt (`after`, the day before the payday).
+ * `rowsOf` gives a series' own rows; a series in `skip` (the one that pays a loan) keeps its typical amount.
+ */
+export interface NextAmountBasis {
+  after: IsoDate;
+  rowsOf: (s: RecurringSeries) => readonly { bookingDate: IsoDate; amountCents: number }[];
+  skip: ReadonlySet<string>;
+}
+
+/**
+ * The one definition of what a bill is expected to charge on `date` (Tulossa, the runway and Laskut's calendar and list read
+ * it). A fixed-price series charges its typical amount. A monthly one that varies charges, beyond `basis.after`, the largest
+ * charge of the same month a year ago (the winter's electricity) when it has one; until then, and for any other cadence, its typical amount.
+ */
+export function nextAmountCents(s: RecurringSeries, date: IsoDate, basis?: NextAmountBasis): number {
+  if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly" || basis.skip.has(s.id)) return s.typicalAmountCents;
+  const ago = addMonths(monthOf(date), -YEAR_MONTHS);
+  const lastYear = basis.rowsOf(s).reduce((most, t) => (monthOf(t.bookingDate) === ago ? Math.max(most, Math.abs(t.amountCents)) : most), 0);
+  return lastYear || s.typicalAmountCents;
+}
+
+/**
  * The charges the forecast expects between `from` and `until`: active subscriptions and bills that are not overdue,
- * each at its typical amount on its projected dates, which start at the series' next date: an occurrence that a
+ * each at its next amount (`nextAmountCents`) on its projected dates, which start at the series' next date: an occurrence that a
  * payment from another account settled is no charge (`settled`). A date before `from` is a charge a few days late,
  * expected on `from`. A series `cancelled` covers is left out (`isCancelled`). Savings plans leave the checking account but are not spending, so
  * they come only with `savings`. A series in `ends` (the series of a loan, by id) has no charge after its day. Date ascending, the larger first.
@@ -254,13 +277,13 @@ export function expectedCharges(
   series: readonly RecurringSeries[],
   from: IsoDate,
   until: IsoDate,
-  opts: { cancelled?: ReadonlySet<string>; savings?: boolean; ends?: ReadonlyMap<string, IsoDate> } = {},
+  opts: { cancelled?: ReadonlySet<string>; savings?: boolean; ends?: ReadonlyMap<string, IsoDate>; amounts?: NextAmountBasis } = {},
 ): ExpectedCharge[] {
   const out: ExpectedCharge[] = [];
   for (const s of series) {
     if (!s.active || s.overdue || !isBillSeries(s, opts.savings) || (opts.cancelled && isCancelled(opts.cancelled, s))) continue;
     const last = opts.ends?.get(s.id);
-    for (const d of projectDates(s, until)) if (last === undefined || d <= last) out.push({ merchant: s.merchant, category: s.category, amountCents: s.typicalAmountCents, date: d < from ? from : d });
+    for (const d of projectDates(s, until)) if (last === undefined || d <= last) out.push({ merchant: s.merchant, category: s.category, amountCents: nextAmountCents(s, d < from ? from : d, opts.amounts), date: d < from ? from : d });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || b.amountCents - a.amountCents);
 }

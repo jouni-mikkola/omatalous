@@ -30,7 +30,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.cat_less": "{sum} less than last month by this day",
   "home.agenda_more": "Show all {count}",
   "home.agenda_less": "Show fewer",
-  "home.pace_vs": "against {month}",
+  "home.pace_vs": "against {range}",
   "home.pace_previous_key": "{month}, whole month {sum}",
   "home.cat_new": "New",
   "home.pace_end": "Month end, estimated",

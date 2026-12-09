@@ -26,7 +26,7 @@ export function sparkGeometry(values: readonly (number | null)[], w: number, h: 
   let pen = false;
   let dot: { x: number; y: number } | null = null;
   values.forEach((v, i) => {
-    if (v === null) {
+    if (v === null || !Number.isFinite(v)) {
       pen = false;
       return;
     }

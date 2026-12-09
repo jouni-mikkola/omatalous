@@ -1,6 +1,6 @@
 // Decision: where the month stands so far: what came in, what went out against last month, where the spending ends and what that leaves
 import type { ReactNode } from "react";
-import { answerMoney, dayMonth, monthLong, signedMoney } from "../../format.ts";
+import { answerMoney, dateRange, dayMonth, monthLong, signedMoney } from "../../format.ts";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
@@ -41,7 +41,8 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
   const from = `${today.slice(0, 7)}-01`;
   const name = monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "");
   const { previous } = pace;
-  const previousName = previous ? monthLong(previous.month).replace(/ \d{4}$/, "") : "";
+  // the chip compares the same days of the month before, so its label names them (1.–9.11.), not the whole month
+  const sameDays = previous ? dateRange(`${previous.month}-01`, `${previous.month}-${String(previous.day).padStart(2, "0")}`, today) : "";
   const change = month.spendChangeCents;
   const pay = front.upcoming.payday;
   const payLater = pay !== null && pay.date > today && pay.date.slice(0, 7) === today.slice(0, 7);
@@ -54,7 +55,7 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
           label={t("home.months_spend")}
           figure={sumOf(month.spendCents)}
           delta={change !== null ? { text: signedMoney(change), good: change < 0 } : undefined}
-          note={change !== null ? t("home.pace_vs", { month: previousName }) : undefined}
+          note={change !== null ? t("home.pace_vs", { range: sameDays }) : undefined}
         />
         {end && <MonthFigure label={t("home.pace_end")} figure={`${answerMoney(end.low).replace(/\s*€$/, "")}–${answerMoney(end.high)}`} size="m" />}
         <MonthFigure label={t("home.months_income")} figure={sumOf(month.incomeCents)} size="m" href={incomeHref(from, today)} note={payLater ? t("home.tile_pay_coming", { date: dayMonth(pay.date) }) : undefined} />

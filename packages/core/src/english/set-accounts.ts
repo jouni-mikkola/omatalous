@@ -13,6 +13,7 @@ export const EN_SET_ACCOUNTS: Record<keyof typeof FI_SET_ACCOUNTS, string> = {
   "set.acc.type": "Type",
   "set.acc.user": "User",
   "set.acc.balance": "Balance",
+  "set.acc.balance_whole": "balance of the whole account",
   "set.acc.actions": "Actions",
   "set.acc.accounts": "Accounts",
   "set.acc.remove_the_account_name": "Remove the account {name}?",

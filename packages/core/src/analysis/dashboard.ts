@@ -170,7 +170,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const alerts = buildAlerts(ctx, range, inputs, lang);
   const settled = running ? settledTotals(ctx, range) : null;
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
-  const overview = buildOverview(ctx, lang);
+  const overview = buildOverview(ctx, range, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
   const nyt = basis && nytAnswer(ctx, basis);
   const tints = categoryTints(ctx);

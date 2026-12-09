@@ -107,6 +107,8 @@ describe("message catalogue", () => {
   it("writes sums and dates the way the language does", () => {
     expect(formatEur(123456).replace(/\s/g, " ")).toBe("1 234,56 €");
     expect(formatEur(123456, true, "en")).toBe("€1,234.56");
+    // a figure that is no number is a dash, not "epäluku €"
+    expect([Number.NaN, Number.POSITIVE_INFINITY, undefined as never].map((n) => formatEur(n))).toEqual(["–", "–", "–"]);
     expect(formatEur(-50, false, "en")).toBe("-€1");
     expect(formatFiDate("2026-08-01")).toBe("1.8.2026");
     expect(formatFiDate("2026-08-01", "en")).toBe("1/8/2026");

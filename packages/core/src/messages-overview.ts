@@ -32,7 +32,7 @@ export const FI_OVERVIEW = {
   "home.cat_less": "{sum} vähemmän kuin viime kuussa samaan päivään",
   "home.agenda_more": "Näytä kaikki {count}",
   "home.agenda_less": "Näytä vähemmän",
-  "home.pace_vs": "vs. {month}",
+  "home.pace_vs": "vs. {range}",
   "home.pace_previous_key": "{month}, koko kuu {sum}",
   "home.cat_new": "Uusi",
   "home.pace_end": "Kuun loppuun arviolta",

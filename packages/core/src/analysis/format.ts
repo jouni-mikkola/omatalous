@@ -6,6 +6,8 @@ const EUR = Object.fromEntries(
 
 /** 123456 → "1 234,56 €" (or "1 235 €" without decimals); in English "€1,234.56". */
 export function formatEur(cents: number, decimals = true, lang: Language = DEFAULT_LANGUAGE): string {
+  // a missing or broken figure is a dash: Intl would print "epäluku €" for NaN and "∞ €" for Infinity
+  if (!Number.isFinite(cents)) return "–";
   // Intl prints "−0 €" for -0 and for a negative that rounds to zero; zero has no sign.
   const euros = cents / 100;
   const shown = Math.abs(euros) < (decimals ? 0.005 : 0.5) ? 0 : euros;

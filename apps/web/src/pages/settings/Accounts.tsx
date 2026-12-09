@@ -166,7 +166,7 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
     );
   const columns: Column<Account>[] = [
     { key: "name", label: t("set.acc.account"), kind: "text", rowHead: true, cell: nameCell },
-    { key: "balance", label: t("set.acc.balance"), kind: "money", main: true, cell: (a: Account) => (a.balanceCents === null ? "–" : moneyIn(a.balanceCents, a.currency)) },
+    { key: "balance", label: t("set.acc.balance"), kind: "money", main: true, cell: (a: Account) => (a.balanceCents === null ? "–" : a.use && isJoint(a.use) ? <>{moneyIn(a.balanceCents, a.currency)} <span className="small muted">{t("set.acc.balance_whole")}</span></> : moneyIn(a.balanceCents, a.currency)) },
     { key: "edit", label: t("set.acc.actions"), headHidden: true, kind: "text", className: () => "num", cell: editOf },
   ];
 

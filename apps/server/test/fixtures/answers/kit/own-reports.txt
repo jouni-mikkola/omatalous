@@ -4468,7 +4468,7 @@
    {
     "category": "mortgage",
     "label": "Asuntolaina",
-    "tint": 3,
+    "tint": null,
     "values": [
      61240
     ],
@@ -4520,7 +4520,7 @@
    {
     "category": "kids",
     "label": "Lapset",
-    "tint": 4,
+    "tint": 3,
     "values": [
      27990
     ],
@@ -4541,7 +4541,7 @@
    {
     "category": "car",
     "label": "Auto, polttoaine ja pysäköinti",
-    "tint": 5,
+    "tint": 4,
     "values": [
      15478
     ],
@@ -4609,7 +4609,7 @@
    {
     "category": "food_delivery",
     "label": "Ruoan kotiinkuljetus",
-    "tint": 6,
+    "tint": 5,
     "values": [
      3164
     ],
@@ -4630,7 +4630,7 @@
    {
     "category": "restaurants",
     "label": "Ravintolat ja kahvilat",
-    "tint": null,
+    "tint": 6,
     "values": [
      2808
     ],
@@ -4691,7 +4691,7 @@
     {
      "category": "mortgage",
      "label": "Asuntolaina",
-     "tint": 3,
+     "tint": null,
      "shareUnits": 22
     },
     {
@@ -4703,13 +4703,13 @@
     {
      "category": "kids",
      "label": "Lapset",
-     "tint": 4,
+     "tint": 3,
      "shareUnits": 10
     },
     {
      "category": "car",
      "label": "Auto, polttoaine ja pysäköinti",
-     "tint": 5,
+     "tint": 4,
      "shareUnits": 6
     },
     {

@@ -47,7 +47,7 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   // the header's mark and the page's heading say the number the queue below does, an answer included
   const read = queue.data ? linkedFirst(queue.data.items, first) : null;
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
-  const asked = items ? openItems(items, sitting).filter((i) => !i.small).length : undefined;
+  const asked = items ? openItems(items, sitting).length : undefined;
   useEffect(() => {
     if (asked !== undefined) publishReviewCount(asked);
   }, [asked]);

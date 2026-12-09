@@ -1,8 +1,9 @@
-import { MAX_LIST_ROWS, UNKNOWN_MERCHANT, LOCALE } from "@banking/core";
+import { MAX_LIST_ROWS, UNKNOWN_MERCHANT } from "@banking/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, query } from "../api.ts";
 import { CardStatement, type SavedStatement } from "../components/cards/CardStatement.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
+import { count } from "../format.ts";
 import { navigate, useApi } from "../hooks.ts";
 import { t, tn } from "../text.ts";
 import type { CategoryUndo, Meta, Scope } from "../types.ts";
@@ -29,8 +30,6 @@ import { EmptyList } from "./transactions/EmptyList.tsx";
 import { MerchantSummary } from "./transactions/MerchantSummary.tsx";
 import { fetchSiblings, removeSiblings, type Siblings, SiblingsLine } from "./transactions/Siblings.tsx";
 import { hashOf, RULES_ANCHOR, withParams } from "../routes.ts";
-/** A count of rows with its thousands set apart, as the cut mark prints it. */
-const count = (n: number): string => n.toLocaleString(LOCALE);
 
 /**
  * Three views: the list of payments by day, which opens on the running month, the merchants (`?view=merchants`), the

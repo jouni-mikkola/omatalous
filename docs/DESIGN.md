@@ -135,8 +135,9 @@ token fails, move the colour and leave the test.
 - Charts are in `apps/web/src/charts` and read their colours from `src/design/tokens.ts`.
 - One axis per chart. A chart whose figures a reader may need to read exactly has a table view with the same numbers;
   a small chart in a panel (a sparkline, a runway) has its figures as text beside it.
-- A category's colour is its place among the six largest spending categories of the last twelve complete months
-  (`categoryTints` in core, the `tint` field of every answer that shows a category). It is the same on every page, under
+- A category's colour is its place among the six largest everyday spending categories of the last twelve complete months
+  (`categoryTints` in core, the `tint` field of every answer that shows a category). Debt service, a card bill with no
+  breakdown, transfers and large one-off purchases (a car) are not counted and have no colour. It is the same on every page, under
   every filter and in every month. A category outside the six has the grey rest colour. A merchant's disc is neutral,
   so a disc never looks like a category.
 - The heat ladder runs from the surface to a dark blue. The ink on a step reads at 7 to 1.

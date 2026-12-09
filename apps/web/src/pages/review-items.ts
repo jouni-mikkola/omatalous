@@ -238,8 +238,8 @@ export function sittingView(items: readonly ReviewItem[], sitting: Sitting): Sit
   if (seen >= SITTING) return { state: "enough", left: open.length };
   const ahead = open.filter((i) => !sitting.skipped.includes(i.id));
   if (ahead.length === 0) return { state: "skipped", left: open.length };
-  // of the large questions as the sitting met them, the number the header's mark started from; the small ones are counted apart (`smallLeft`)
-  return { state: "item", item: ahead[0]!, position: seen + 1, of: sitting.answered.length + open.filter((i) => !i.small).length, smallLeft: open.filter((i) => i.small).length };
+  // of the questions as the sitting met them, the number the header's mark started from; the small ones are told apart too (`smallLeft`)
+  return { state: "item", item: ahead[0]!, position: seen + 1, of: sitting.answered.length + open.length, smallLeft: open.filter((i) => i.small).length };
 }
 
 /** The small line over the item: what kind of thing it is. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
-import { addMonths } from "../src/dates.ts";
+import { addMonths, monthEnd } from "../src/dates.ts";
 import { buildOverview } from "../src/overview.ts";
 import { buildReports } from "../src/reports/index.ts";
 import type { Account } from "../src/types.ts";
@@ -10,15 +10,15 @@ import { dataset, monthlyOn } from "./report-dataset.ts";
 const checking: Account = { id: "acc-1", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" };
 
 describe("Tulot ja menot report", () => {
-  it("over the last twelve months it is the front page's overview", () => {
+  it("over the last twelve months it is the front page's bars, and over the twelve before the running month its usual month", () => {
     const ctx = createContext(dataset(), [checking], "2026-10-09");
-    const range = { from: `${addMonths(ctx.today.slice(0, 7), -11)}-01`, to: ctx.today };
-    const months = buildReports({ ctx, range, balances: [] }, ["cashflowMonths"]).cashflowMonths;
+    const month = ctx.today.slice(0, 7);
+    const range = { from: `${addMonths(month, -11)}-01`, to: ctx.today };
     const overview = buildOverview(ctx);
-    expect(months.months).toEqual(overview.months);
-    expect(months.usualSpendCents).toEqual(overview.usualSpendCents);
-    expect(months.completeTotals).toEqual(overview.completeTotals);
-    expect(months.gap).toEqual(overview.gap);
+    expect(buildReports({ ctx, range, balances: [] }, ["cashflowMonths"]).cashflowMonths.months).toEqual(overview.months);
+    const closed = buildReports({ ctx, range: { from: `${addMonths(month, -12)}-01`, to: monthEnd(addMonths(month, -1)) }, balances: [] }, ["cashflowMonths"]).cashflowMonths;
+    expect(closed.usualSpendCents).toEqual(overview.usualSpendCents);
+    expect(closed.completeTotals).toEqual(overview.completeTotals);
   });
 
   it("over a past year it has twelve complete months and none running", () => {

@@ -662,7 +662,7 @@
     "date": "2026-11-12",
     "name": "Helen",
     "category": "utilities",
-    "cents": -4078,
+    "cents": -11790,
     "source": "recurring"
    },
    {
@@ -765,7 +765,7 @@
     "cents": 61240,
     "barShare": 0.5832380952380952,
     "share": 0.22139154200438155,
-    "tint": 3,
+    "tint": null,
     "previousCents": 61240,
     "changeCents": 0,
     "change": "same",
@@ -789,7 +789,7 @@
     "cents": 27990,
     "barShare": 0.26657142857142857,
     "share": 0.10118793698077465,
-    "tint": 4,
+    "tint": 3,
     "previousCents": 27990,
     "changeCents": 0,
     "change": "same",
@@ -801,7 +801,7 @@
     "cents": 15478,
     "barShare": 0.1474095238095238,
     "share": 0.05595523003174098,
-    "tint": 5,
+    "tint": 4,
     "previousCents": 9638,
     "changeCents": 5840,
     "change": "more",
@@ -1159,19 +1159,19 @@
     "complete": false
    }
   ],
-  "usualSpendCents": 332798,
-  "usualMonths": 11,
+  "usualSpendCents": 330888,
+  "usualMonths": 12,
   "completeTotals": {
-   "months": 11,
-   "incomeCents": 4062300,
-   "averageIncomeCents": 369300,
-   "spendCents": 3660773,
-   "averageSpendCents": 332798,
-   "netCents": 401527,
-   "averageNetCents": 36502,
+   "months": 12,
+   "incomeCents": 4414300,
+   "averageIncomeCents": 367858,
+   "spendCents": 3970653,
+   "averageSpendCents": 330888,
+   "netCents": 443647,
+   "averageNetCents": 36971,
    "largeCents": 0,
-   "averageRegularSpendCents": 332798,
-   "averageRegularNetCents": 36502
+   "averageRegularSpendCents": 330888,
+   "averageRegularNetCents": 36970
   },
   "categories": {
    "rows": [
@@ -1283,16 +1283,16 @@
      "date": "2026-11-12",
      "name": "Helen",
      "category": "utilities",
-     "cents": -4078,
+     "cents": -11790,
      "source": "recurring"
     }
    ],
-   "dueCents": 266665,
+   "dueCents": 274377,
    "payday": {
     "date": "2026-10-23",
     "payCents": 352000,
-    "billsCents": 261385,
-    "leftCents": 90615
+    "billsCents": 269097,
+    "leftCents": 82903
    },
    "line": {
     "points": [
@@ -1346,11 +1346,11 @@
      },
      {
       "day": 28,
-      "cents": 325335
+      "cents": 317623
      },
      {
       "day": 30,
-      "cents": 325335
+      "cents": 317623
      }
     ],
     "span": 30,
@@ -1416,9 +1416,9 @@
       "day": 28,
       "date": "2026-11-12",
       "inCents": 0,
-      "outCents": -4078,
+      "outCents": -11790,
       "afterPayCents": 329413,
-      "afterCents": 325335,
+      "afterCents": 317623,
       "names": [
        "Helen"
       ]
@@ -1470,7 +1470,7 @@
     "date": "2026-10-13",
     "name": "St1",
     "category": "Auto, polttoaine ja pysäköinti",
-    "tint": 5,
+    "tint": 4,
     "cents": -7165
    },
    {

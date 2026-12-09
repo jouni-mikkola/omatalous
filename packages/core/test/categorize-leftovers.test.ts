@@ -86,6 +86,8 @@ describe("a company, a school and an association are not shaped like a person", 
     expect(paid("ESIMERKKI OY TAMPERE")).toBe("other");
     expect(paid("ESIMERKIN KOULU", "luokkaretki")).toBe("other");
     expect(paid("ESIMERKIN VPK", null)).toBe("other");
+    // an authority's refund is no person's payment
+    expect(paid("Esimerkin liikenne- ja viestintavirasto", "Pano", 158)).not.toBe("p2p_in");
     // the rules after the people get to read it
     expect(paid("ESIMERKIN URHEILUSEURA", "kausimaksu Ville")).toBe("fitness");
   });

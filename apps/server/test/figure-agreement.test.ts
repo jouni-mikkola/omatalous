@@ -71,6 +71,8 @@ interface Snap {
   runDash: Answer;
   /** The twelve months up to today: `income`, `spendingMonths` and `balances`. */
   window: Answer;
+  /** The twelve months before the running one (Raportit's 12 kk): `spendingMonths`, the months the usual month is worked out over. */
+  closed: Answer;
   /** The month's row of the cash flow table. */
   cash: CashRow | undefined;
   /** The month's own range, for the running month and the one before only. */
@@ -150,7 +152,7 @@ const PAGES: readonly Concept[] = [
     readers: {
       "MonthBars dashed line: overview.usualSpendCents": (s) => s.runDash.overview.usualSpendCents,
       // the typical month on the base of the first page's Menot (a debt paid from savings left out), the level the dashed line is drawn at, so a household that pays a debt from savings is read too
-      "SpendingMonths (Rahankäyttö) typical total: typicalFlowCents": (s) => s.window.spendingMonths.typicalFlowCents,
+      "SpendingMonths (Rahankäyttö) typical total over the twelve closed months: typicalFlowCents": (s) => s.closed.spendingMonths.typicalFlowCents,
     },
   },
 ];
@@ -217,6 +219,7 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
     const range = (month: string, to: string) => `from=${month}-01&to=${to}&scope=own`;
     const year = range(addMonths(running, -11), h.day);
     const twelve = await get(`/api/reports?${year}&reports=income,spendingMonths,balances`);
+    const closed = await get(`/api/reports?${range(addMonths(running, -12), monthEnd(addMonths(running, -1)))}&reports=spendingMonths`);
     const csv: string = await get(`/api/export/report.csv?report=cashflow&${year}`);
     const cash = new Map<string, CashRow>();
     // the first line is the heading, which starts with the byte order mark; the cells of a figure are plain numbers with a decimal comma
@@ -234,7 +237,7 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
       [running, await ownOf(running, h.day)],
     ]);
     const runDash = own.get(running)!.dash;
-    snaps = (twelve.spendingMonths.months as string[]).map((month) => ({ month, running: month === running, runDash, window: twelve, cash: cash.get(month), own: own.get(month) }));
+    snaps = (twelve.spendingMonths.months as string[]).map((month) => ({ month, running: month === running, runDash, window: twelve, closed, cash: cash.get(month), own: own.get(month) }));
   }, 180_000);
 
   const holdAll = (concepts: readonly Concept[]) => {

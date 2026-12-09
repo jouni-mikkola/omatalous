@@ -4,12 +4,25 @@
  */
 type Px = (i: number) => number;
 
+/** A datum that cannot be drawn: missing, or a figure that is not a number (NaN would write "NaN" into the path and drop the whole drawing). */
+const undrawn = (v: number | null | undefined): v is null | undefined => v === null || v === undefined || !Number.isFinite(v);
+
+/** A polyline through the points; a point with a coordinate that is not finite is skipped. */
+export function polyline(points: readonly (readonly [number, number])[]): string {
+  let d = "";
+  for (const [px, py] of points) {
+    if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+    d += `${d ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`;
+  }
+  return d;
+}
+
 export function linePath(values: readonly (number | null)[], x: Px, y: (v: number) => number, keep?: readonly number[]): string {
   let d = "";
   let pen = false;
   for (const i of keep ?? values.keys()) {
     const v = values[i];
-    if (v === null || v === undefined) {
+    if (undrawn(v)) {
       pen = false;
       continue;
     }
@@ -24,7 +37,7 @@ export function stepPath(values: readonly (number | null)[], x: Px, y: (v: numbe
   let d = "";
   let prev: number | null = null;
   values.forEach((v, i) => {
-    if (v === null) {
+    if (undrawn(v)) {
       prev = null;
       return;
     }
@@ -40,7 +53,7 @@ export function areaPath(lower: readonly (number | null)[], upper: readonly (num
   const pieces: number[][] = [];
   let run: number[] = [];
   upper.forEach((u, i) => {
-    if (u === null || lower[i] === null || lower[i] === undefined) {
+    if (undrawn(u) || undrawn(lower[i])) {
       if (run.length) pieces.push(run);
       run = [];
     } else run.push(i);
