@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { SAME_UNDER_CENTS, TINTED_CATEGORIES } from "../thresholds.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows } from "./context.ts";
 import { spendingBase } from "./data-quality.ts";
+import { largePurchases } from "./large.ts";
 import { toDayRange } from "./period.ts";
 import { isCompleteMonth } from "./usual.ts";
 
@@ -75,9 +76,13 @@ const tintsOf = new WeakMap<AnalysisContext, Map<string, number>>();
 
 /**
  * The colour (`tint`, 1 to 6, the series of tokens.css) each of the six largest spending categories has on every page:
- * its place by spending over the last twelve complete months before today, in the view the context holds. A category
- * outside them has none. The period, the filter and the running month never move it. With no complete month yet, the
- * rows of the twelve months to today rank them.
+ * its place by everyday spending over the last twelve complete months before today, in the view the context holds. A
+ * category outside them has none. The period, the filter and the running month never move it. With no complete month
+ * yet, the rows of the twelve months to today rank them.
+ *
+ * Everyday spending is what the household buys: the categories of kind "expense" without the large purchases
+ * (`largePurchases`, a car). Debt service (loans, interest, a card bill that has no breakdown, kind "debt") and transfers
+ * take no colour, so the colours mark where everyday money goes.
  */
 export function categoryTints(ctx: AnalysisContext): Map<string, number> {
   const kept = tintsOf.get(ctx);
@@ -85,9 +90,12 @@ export function categoryTints(ctx: AnalysisContext): Map<string, number> {
   const current = monthOf(ctx.today);
   const months = monthRange(addMonths(current, -12), addMonths(current, -1)).filter((m) => isCompleteMonth(ctx, m));
   const wanted = new Set(months.map(monthIndex));
-  const rows = months.length
+  const large = largePurchases(ctx);
+  const everyday = (t: AnalysisTx) => getCategory(t.category).kind === "expense" && !large.has(t.id);
+  const rows = (months.length
     ? spendRows(ctx, toDayRange({ from: `${months[0]}-01`, to: monthEnd(months[months.length - 1]!) })).filter((t) => wanted.has(t.month))
-    : spendRows(ctx, toDayRange({ from: `${addMonths(current, -12)}-01`, to: ctx.today }));
+    : spendRows(ctx, toDayRange({ from: `${addMonths(current, -12)}-01`, to: ctx.today }))
+  ).filter(everyday);
   const tints = new Map(categoryTotals(rows).filter((c) => c.cents > 0).slice(0, TINTED_CATEGORIES).map((c, i) => [c.category, i + 1]));
   tintsOf.set(ctx, tints);
   return tints;

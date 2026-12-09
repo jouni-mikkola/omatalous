@@ -104,6 +104,17 @@ describe("the month's spending is one sum", () => {
     expect(d.top.rows.map((r) => [r.category, r.tint])).toEqual([["mortgage", null], ["groceries", 1], ["hobbies", 2], ["clothing", 3], ["health", 4], ["car", 5]]);
   });
 
+  it("debt service, a card bill and a car bought take no colour: the six are everyday spending", () => {
+    const big = [
+      buy("2026-09-05", 40_000, { merchant: "Esimerkkipankki Oyj", category: "loans" }),
+      buy("2026-09-06", 30_000, { merchant: "Korttiyhtiö", category: "card_bill" }),
+      buy("2026-09-07", 900_000, { merchant: "Autokauppa", category: "vehicle_purchase" }),
+      buy("2026-09-08", 2_000, { merchant: "Kahvila", category: "restaurants" }),
+    ];
+    const tints = Object.fromEntries(categoryTints(createContext([...rows, ...big], [checking, savings], today)));
+    expect(tints).toEqual({ groceries: 1, restaurants: 2 });
+  });
+
   it("a first month has bars and no comparison", () => {
     const d = buildDashboard(createContext([buy("2026-10-03", 5_000)], [checking], today), { from: "2026-10-01", to: today });
     expect(d.top.rows).toEqual([{ category: "groceries", label: d.categories[0]!.label, cents: 5_000, barShare: 1, share: 1, tint: 1, previousCents: null, changeCents: null, change: null, previousShare: null }]);

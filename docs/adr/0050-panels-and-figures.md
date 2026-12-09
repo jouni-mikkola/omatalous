@@ -28,7 +28,9 @@ faster than a column of sections.
   the usual spending leaves out the large purchases (a car), which income has no counterpart of. Without large purchases
   the figure is the mean net, give or take a cent of rounding.
 - The figures of a panel are fields of the answer, and so is the colour of a category: `tint` is its place among the
-  six largest spending categories of the last twelve complete months (`categoryTints`), in the view asked for. Every
+  six largest everyday spending categories of the last twelve complete months (`categoryTints`), in the view asked for.
+  Everyday spending leaves out debt service, a card bill with no breakdown, transfers and the large purchases of the
+  `large` policy (a car), so the colours mark where everyday money goes and a loan never takes one. Every
   answer that shows a category carries it: the front page's categories and latest rows, Tapahtumat's rows,
   Kauppiaat's merchants and the category tiles and share bar of the spending reports. It does not depend on the page, the period or a filter, so a category keeps its colour from
   month to month; one outside the six has none. A merchant's initials disc is neutral.

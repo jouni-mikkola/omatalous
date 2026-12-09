@@ -4859,7 +4859,7 @@
    {
     "category": "loans",
     "label": "Kulutusluotot",
-    "tint": 3,
+    "tint": null,
     "values": [
      28900
     ],
@@ -4937,7 +4937,7 @@
    {
     "category": "food_delivery",
     "label": "Ruoan kotiinkuljetus",
-    "tint": 4,
+    "tint": 3,
     "values": [
      10932
     ],
@@ -5000,7 +5000,7 @@
    {
     "category": "car",
     "label": "Auto, polttoaine ja pysäköinti",
-    "tint": null,
+    "tint": 6,
     "values": [
      5784
     ],
@@ -5021,7 +5021,7 @@
    {
     "category": "subscriptions",
     "label": "Tilaukset ja suoratoisto",
-    "tint": 6,
+    "tint": 5,
     "values": [
      4198
     ],
@@ -5073,7 +5073,7 @@
    {
     "category": "restaurants",
     "label": "Ravintolat ja kahvilat",
-    "tint": 5,
+    "tint": 4,
     "values": [
      1805
     ],
@@ -5108,7 +5108,7 @@
     {
      "category": "loans",
      "label": "Kulutusluotot",
-     "tint": 3,
+     "tint": null,
      "shareUnits": 14
     },
     {
@@ -5126,7 +5126,7 @@
     {
      "category": "food_delivery",
      "label": "Ruoan kotiinkuljetus",
-     "tint": 4,
+     "tint": 3,
      "shareUnits": 6
     },
     {
