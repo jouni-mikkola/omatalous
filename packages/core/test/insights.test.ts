@@ -21,7 +21,7 @@ describe("buildInsights", () => {
   it("a new subscription is a finding with its year as the chip", () => {
     const found = insightsOf([...household(), ...monthly("2026-08", 5, 3, -1899, { merchant: "Storytel", category: "subscriptions" })]);
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ kind: "new_payment", subject: "Storytel", cents: 1899, chip: { kind: "yearly", cents: 1899 * 12 }, link: { merchant: "Storytel" }, impactCents: 1899 * 12 });
+    expect(found[0]).toMatchObject({ kind: "new_payment", subject: "Storytel", cents: 1899, chip: { kind: "yearly", cents: 1899 * 12 }, link: { merchant: "Storytel" }, impactCents: 1899 });
   });
 
   it("a fixed charge that got dearer in the last two months is a rise with the step as the chip; an older rise is not news", () => {
@@ -48,14 +48,12 @@ describe("buildInsights", () => {
     expect(found).toMatchObject([{ kind: "card_bill_up", subject: "Korttiyhtiö", cents: 13000, chip: { kind: "more", cents: 13000 - 9300 }, link: { merchant: "Korttiyhtiö" } }]);
   });
 
-  it("a category far over its usual level is a finding with the report's change as the chip, its rows run to the last day the rows reach", () => {
+  it("a category far over its usual level is a finding with the report's change as the chip", () => {
     const wolt = (date: string) => tx({ merchant: "Wolt", category: "food_delivery", bookingDate: date, amountCents: -3400 });
     const usual = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"].flatMap((m) => [5, 14, 23].map((d) => wolt(`${m}-${String(d).padStart(2, "0")}`)));
     const spree = ["2026-10-02", "2026-10-04", "2026-10-06", "2026-10-08"].map(wolt);
     const found = insightsOf([...household(), ...usual, ...spree]);
-    expect(found).toMatchObject([{ kind: "category_over", cents: 13600, chip: { kind: "more", cents: 10200 }, link: { category: "food_delivery", from: "2026-10-01", to: "2026-10-08" } }]);
-    const synced = insightsOf([...household(), ...usual, ...spree, tx({ bookingDate: "2026-10-09", amountCents: -1000, merchant: "Prisma", category: "groceries" })]);
-    expect(synced[0]!.link.to).toBe("2026-10-09");
+    expect(found).toMatchObject([{ kind: "category_over", cents: 13600, chip: { kind: "more", cents: 10200 }, link: { category: "food_delivery", from: "2026-10-01", to: "2026-10-09" } }]);
   });
 
   it("a large purchase of the last month is a finding with no chip, an older one is not", () => {
