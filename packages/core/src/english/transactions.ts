@@ -107,7 +107,6 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "tx.span_readout": "Selected {range}, Enter limits the period to it",
   "tx.span_keys": "Shift and the arrow keys pick a span, Esc returns to the previous period.",
   "tx.totals_label": "Sums of the filtered transactions",
-  "tx.against": "Against {range}",
   "tx.spending": "Spending",
   "tx.income": "Income",
   "tx.difference": "Difference",

@@ -3,8 +3,9 @@
 @layer pages {
 .review { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 /* the focused panel: one item, centred in the page's room; its width is the measure of what it says */
-.review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); inline-size: 100%; max-inline-size: 44rem; justify-self: center; padding: var(--sp-24); }
-@media (min-width: 900px) { .review-item { padding: var(--sp-32); } }
+.review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); inline-size: 100%; max-inline-size: 44rem; justify-self: center; padding: var(--sp-8) 0; }
+/* one item on the page itself: no panel around it */
+.card.review-item { background: none; border: 0; border-radius: 0; box-shadow: none; }
 .review-skeleton { min-height: 420px; }
 .review-kind { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; overflow-wrap: anywhere; }
 
@@ -113,19 +114,18 @@
 
 /* the groups: a panel a kind of question with its count, the money that rides on it and a bar; two to a row on a phone */
 .review-groups { display: grid; gap: var(--sp-12); }
-.review-group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
-.review-group { display: grid; align-content: start; gap: var(--sp-8); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-20) var(--sp-24); color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
-.review-group:hover { border-color: var(--control-edge-hover); }
+/* a hairline-ruled list: the kind on the left, its money and its count on the right, the bar under the row */
+.review-group-list { margin: 0; padding: 0; list-style: none; border-block-start: var(--hairline) solid var(--grid); }
+.review-group-list > li { border-block-end: var(--hairline) solid var(--grid); }
+.card.review-group { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-4) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-16) 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
+.review-group:hover .kicker { color: var(--text); }
+.review-group .review-group-bar { grid-column: 1 / -1; }
 .review-group:focus-visible { outline: var(--ring) solid var(--accent); outline-offset: var(--ring); }
 .review-group-count { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; letter-spacing: var(--track-fig); }
 .review-group-sum { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .review-group-bar { display: block; block-size: var(--bar-h); border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; }
 .review-group-bar i { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--accent); }
-@media (max-width: 479px) {
-  .review-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
-  .review-group { padding: var(--sp-12) var(--sp-16); gap: var(--sp-4); }
-  .review-group-count { font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); }
-}
+@media (max-width: 479px) { .review-group-count { font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); } }
 .review-back { justify-self: center; inline-size: 100%; max-inline-size: 44rem; text-align: start; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--w-strong); cursor: pointer; }
 .review-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.2em; }
 

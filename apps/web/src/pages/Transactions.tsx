@@ -345,7 +345,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       {data && data.total > 0 && !filters.chip && (
         <div className="tx-totals-wrap">
           {/* the month's own payees are of the list as it opens: a search, a limit or another period asks about other rows */}
-          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} previousRange={before} />
+          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} />
         </div>
       )}
 

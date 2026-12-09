@@ -14,6 +14,8 @@
 .stack > .tabs a[aria-current="page"] { background: var(--surface); }
 @media (max-width: 600px) { .stack > .tabs { border-radius: var(--radius-m); } .stack > .tabs a { min-height: var(--tap-phone); } }
 @media (pointer: coarse) { .stack > .tabs a { min-height: var(--tap-min); } }
+/* settings: the page tint shows through, each card is a section ruled by a hairline and not a panel */
+.stack:has(> .tabs) .card:not(.card .card, .empty) { padding-inline: 0; background: none; border: 0; border-block-start: var(--hairline) solid var(--grid); border-radius: 0; box-shadow: none; }
 /* Jäsenet: one row per person, an initials disc, the name with its role and login under it, the actions at the end */
 .member-rows { list-style: none; margin: 0; padding: 0; display: grid; }
 .member-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-12); padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); }
