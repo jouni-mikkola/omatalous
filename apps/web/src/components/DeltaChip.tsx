@@ -1,5 +1,4 @@
 import { money } from "../format.ts";
-import "../styles/trend.css";
 
 /**
  * A difference as a small chip: an arrow and the sum. `up` is the direction of the figure; `goodWhen` says which direction

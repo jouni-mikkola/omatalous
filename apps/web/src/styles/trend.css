@@ -1,12 +1,8 @@
-/* Shared small trend marks: the twelve-month bars and the delta chip. Tokens only. */
+/* The twelve-month bars of MonthSpark. Tokens only. */
 
 @layer components {
 .mspark { display: block; inline-size: 6rem; block-size: 1.5rem; overflow: visible; }
 .mspark-base { stroke: var(--grid); stroke-width: 1; }
 .mspark-bar { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
 .mspark-bar.on { fill: var(--accent); }
-
-.delta { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
-.delta-good { background: var(--good-bg); color: var(--good); }
-.delta-bad { background: var(--bad-bg); color: var(--bad); }
 }
