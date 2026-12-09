@@ -5,7 +5,7 @@ import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
-import { answerMoney, dateRange, money } from "../../../format.ts";
+import { answerMoney, money } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -80,17 +80,20 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     { label: t("rpt.mf_credit"), figure: answerMoney(shown.creditCents), note: month ? undefined : t("rpt.strip_average", { sum: answerMoney(r.creditPerMonthCents) }) },
     ...(shown.creditCoverCents < shown.creditCents ? [{ label: t("rpt.mf_cover"), figure: answerMoney(shown.creditCoverCents) }] : []),
   ];
+  // a band of one category has the colour the category has on every page; the other bands have none
+  const tints = new Map((ctx.data.spendingMonths?.categories ?? []).map((c) => [c.category, c.tint]));
+  const tintOf = (band: Band): number | null => (band.id.startsWith("category:") ? (tints.get(band.id.slice("category:".length).replace(/:returned$/, "")) ?? null) : null);
   const href = (band: Band) => {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
   return (
-    <ReportPanel id={section.id} title={section.title} datum={dateRange(shown.from, shown.to)}>
+    <ReportPanel id={section.id} title={section.title}>
       {shown.creditCents > 0 && <Tiles items={tiles} />}
       {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
       <ChartWithTable
         rows={shown.sources.length + shown.uses.length}
-        chart={<MoneyFlow sources={shown.sources} uses={shown.uses} href={href} />}
+        chart={<MoneyFlow sources={shown.sources} uses={shown.uses} href={href} tintOf={tintOf} />}
         table={
           <>
             <Side caption={t("rpt.mf_sources")} bands={shown.sources} totalCents={shown.totalCents} />
@@ -110,7 +113,7 @@ export const section: ReportSection = {
   },
   order: 15,
   page: "reports",
-  reports: ["moneyFlow"],
+  reports: ["moneyFlow", "spendingMonths"],
   // a household that drew on neither credit nor savings and paid back or put aside none has no decision here: the months of Tulot ja menot already say what came in and went out
   visible: (ctx) => [...(ctx.data.moneyFlow?.sources ?? []), ...(ctx.data.moneyFlow?.uses ?? [])].some((b) => CREDIT_OR_SAVINGS.has(b.id) && b.cents > 0),
   open: true,

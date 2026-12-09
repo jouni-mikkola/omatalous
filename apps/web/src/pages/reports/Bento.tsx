@@ -62,11 +62,12 @@ export interface ShareItem {
 
 /**
  * A whole as one bar of its parts in the category colours, each part named under it with its share (and its figure when
- * the caller gives one). `rest` is the remainder, drawn grey. The bar is the answer; the legend only names the parts.
+ * the caller gives one). `rest` is the remainder, drawn grey. `income` draws the parts in steps of the income colour instead of the category colours.
+ * The bar is the answer; the legend only names the parts.
  */
-export function ShareBar({ items, rest, restLabel, onDark }: { items: readonly ShareItem[]; rest?: number; restLabel?: string; onDark?: boolean }) {
+export function ShareBar({ items, rest, restLabel, onDark, income }: { items: readonly ShareItem[]; rest?: number; restLabel?: string; onDark?: boolean; income?: boolean }) {
   return (
-    <div className={onDark ? "q-share is-dark" : "q-share"}>
+    <div className={["q-share", onDark ? "is-dark" : "", income ? "is-income" : ""].filter(Boolean).join(" ")}>
       <div className="q-share-bar" aria-hidden="true">
         {items.map((item) => (
           <span key={item.key} data-tint={item.tint ?? undefined} ref={css({ "flex-grow": Math.max(item.share, 0.005) })} title={`${item.label} ${percent(item.share)}`} />

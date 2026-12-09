@@ -35,6 +35,8 @@ const OUTLIER_FACTOR = 2;
 const MIN_CLIP_MONTHS = 4;
 /** Under this width the axis has fewer ticks and a clipped sum loses its €. */
 const NARROW = 600;
+/** Room right of the newest bar on a phone, so the bar and the name under it are not against the card's edge. */
+const PHONE_RIGHT = 6;
 
 /** The rows of one month in Tapahtumat: its days, to today in the running month. */
 const monthRowsHref = (month: string, today: string) =>
@@ -104,8 +106,8 @@ export function MonthBars({ overview, today, incomePartial, trend, showUsual = t
   const draft = frame(width, { top: headroom, right: 4, bottom: BOTTOM, left: 48 }, options);
   const scale = (innerH: number) => linear(values, [innerH, 0], { target: monthTickTarget(innerH, narrow), clip: new Set(sums.map((s) => s.month)).size >= MIN_CLIP_MONTHS ? OUTLIER_FACTOR : undefined, include: [...(usual === null ? [] : [usual]), ...(trend ? [trend.recentAverageCents] : [])] });
   const y0 = scale(draft.innerH);
-  // on a phone the chart fills its card edge to edge, so the axis labels step in by what the right side gives up: the months keep their width
-  const f = frame(width, { top: headroom, right: narrow ? 0 : 4, bottom: BOTTOM, left: axisRoom(y0.ticks.map(monthAxisLabels(y0.ticks, narrow))) + (narrow ? 4 : 0) }, options);
+  // on a phone the chart fills its card edge to edge, so the newest bar keeps a margin of its own
+  const f = frame(width, { top: headroom, right: narrow ? PHONE_RIGHT : 4, bottom: BOTTOM, left: axisRoom(y0.ticks.map(monthAxisLabels(y0.ticks, narrow))) + (narrow ? 4 : 0) }, options);
   const y = scale(f.innerH);
   const axisLabel = monthAxisLabels(y.ticks, narrow);
   const capped = new Set(y.clipped.flatMap((k) => (y(values[k]!) < 0 || y(values[k]!) > f.innerH ? [`${sums[k]!.month}:${sums[k]!.kind}`] : [])));

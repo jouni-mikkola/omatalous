@@ -1,4 +1,4 @@
-/** Rahan lähteet ja käyttö (MoneyFlow): the two columns stand at one height whatever their bands. */
+/** Rahan lähteet ja käyttö (MoneyFlow): the blocks of a side, their names and the colour of a category band. */
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -20,26 +20,27 @@ const uses = [
 ] as const;
 
 describe("Rahan lähteet ja käyttö", () => {
-  it("draws both sides as columns of one height, a thin band kept visible", () => {
-    const { container } = render(createElement(MoneyFlow, { sources, uses }));
-    const columns = [...container.querySelectorAll("svg.mf-column")];
+  it("draws each side as a column of blocks, names a large block and colours a tinted band", () => {
+    const tintOf = (b: { id: string }) => (b.id === "category:housing" ? 3 : null);
+    const { container } = render(createElement(MoneyFlow, { sources, uses, tintOf }));
+    const columns = [...container.querySelectorAll(".mf-column")];
     expect(columns).toHaveLength(2);
-    const ends = columns.map((svg) => Math.max(...[...svg.querySelectorAll("rect")].map((r) => Number(r.getAttribute("y")) + Number(r.getAttribute("height")))));
-    expect(ends[0]).toBeCloseTo(320, 5);
-    expect(ends[1]).toBeCloseTo(320, 5);
-    const thin = [...columns[0]!.querySelectorAll("rect")].map((r) => Number(r.getAttribute("height")));
-    expect(Math.min(...thin)).toBeGreaterThanOrEqual(4);
+    expect([...columns[1]!.querySelectorAll(".mf-seg")].map((seg) => seg.getAttribute("data-tint"))).toEqual(["3", null]);
+    // the thin credit band is named by the legend only, the large ones in their block
+    expect([...columns[0]!.querySelectorAll(".mf-seg-name")].map((n) => n.textContent)).toEqual(["Palkka"]);
+    expect([...container.querySelectorAll(".mf-legend .mf-key")].map((k) => k.getAttribute("data-tint"))).toEqual([null, null, "3", null]);
   });
 
-  it("picks a month with a press and returns to the period with the same press", () => {
+  it("picks a month with a press and returns to the period with the same press or the whole-period chip", () => {
     const picks: (string | null)[] = [];
     const { container, rerender } = render(createElement(MoneyFlowMonths, { months: ["2026-02", "2026-03"], picked: null, onPick: (m) => picks.push(m) }));
     const buttons = [...container.querySelectorAll("button")];
-    expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false"]);
-    fireEvent.click(buttons[1]!);
+    expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    fireEvent.click(buttons[2]!);
     rerender(createElement(MoneyFlowMonths, { months: ["2026-02", "2026-03"], picked: "2026-03", onPick: (m) => picks.push(m) }));
-    fireEvent.click(container.querySelectorAll("button")[1]!);
-    expect(picks).toEqual(["2026-03", null]);
+    fireEvent.click(container.querySelectorAll("button")[2]!);
+    fireEvent.click(container.querySelectorAll("button")[0]!);
+    expect(picks).toEqual(["2026-03", null, null]);
   });
 
   it("links the bands the address names and no others", () => {

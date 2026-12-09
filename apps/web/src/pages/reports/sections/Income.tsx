@@ -49,7 +49,7 @@ function Income({ ctx }: SectionProps) {
   return (
     <ReportPanel id={section.id} title={section.title}>
       <ChartWithTable
-        chart={<ShareBar items={r.types.map((ty, i) => ({ key: ty.type, label: ty.label, tint: Math.min(i + 1, 7), share: ty.shareOfAll, figure: money(ty.totalCents, false) }))} />}
+        chart={<ShareBar items={r.types.map((ty, i) => ({ key: ty.type, label: ty.label, tint: Math.min(i + 1, 7), share: ty.shareOfAll, figure: money(ty.totalCents, false) }))} income />}
         table={
           <Table<Row>
             caption={t("rpt.in_types")}

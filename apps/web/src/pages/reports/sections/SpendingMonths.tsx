@@ -114,7 +114,8 @@ function SpendingMonths({ ctx }: SectionProps) {
   const tiles = (
     <ul className="q-cats">
       {shown.map((c) => {
-        const diff = usual && last && c.lastDiffCents !== null ? Math.round(c.lastDiffCents / 100) * 100 : 0;
+        const compared = usual && last !== null && c.lastDiffCents !== null;
+        const diff = compared ? Math.round(c.lastDiffCents! / 100) * 100 : 0;
         return (
           <li key={c.category} className="q-cat" data-tint={c.tint ?? undefined}>
             <span className="q-cat-name">
@@ -124,12 +125,18 @@ function SpendingMonths({ ctx }: SectionProps) {
             </span>
             <div className="q-cat-figure">
               <Figure text={eur(c.totalCents)} size="m" />
-              {diff !== 0 && (
-                <Chip tone={diff > 0 ? "bad" : "good"} title={`${t("rpt.sm_last", { month: monthLong(last!) })}: ${signedMoney(diff)}`}>
-                  <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span> {eur(Math.abs(diff))}
-                  <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last!) })}: {signedMoney(diff)}</span>
+              {/* every tile has the chip once the page has a usual level: a category with no level of its own says so */}
+              {usual && last !== null && (compared ? (
+                <Chip tone={diff > 0 ? "bad" : diff < 0 ? "good" : undefined} title={`${t("rpt.sm_last", { month: monthLong(last) })}: ${signedMoney(diff)}`}>
+                  {diff !== 0 && <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span>} {eur(Math.abs(diff))}
+                  <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last) })}: {signedMoney(diff)}</span>
                 </Chip>
-              )}
+              ) : (
+                <Chip title={t("rpt.sm_no_usual")}>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">{t("rpt.sm_no_usual")}</span>
+                </Chip>
+              ))}
             </div>
             <span className="q-cat-bar" aria-hidden="true">
               <span ref={css({ width: `${(c.totalCents / largest) * 100}%` })} />

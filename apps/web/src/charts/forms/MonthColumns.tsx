@@ -228,6 +228,18 @@ export function MonthColumns({
           <ReadoutLayer xs={months.map((_, i) => x.centre(i))} innerW={f.innerW} innerH={f.innerH} at={at} onAt={setAt} focusAt={restingAt >= 0 ? restingAt : undefined} keys={keys} onSelect={onSelect} label={label} />
         </g>
       </svg>
+      {states && (
+        <ul className="ms-legend" aria-hidden="true">
+          <li>
+            <span className="ms-key ms-s0" />
+            {states.paid}
+          </li>
+          <li>
+            <span className="ms-key ms-s0 ms-coming" />
+            {states.coming}
+          </li>
+        </ul>
+      )}
       <LiveReadout text={at === null || !months[at] ? "" : readoutText(monthLong(months[at]!.month), [...rows(months[at]!), ...[note(months[at]!)].flatMap((name) => (name ? [{ name, value: "" }] : []))])} />
     </div>
   );
