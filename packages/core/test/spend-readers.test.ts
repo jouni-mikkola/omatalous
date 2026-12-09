@@ -51,6 +51,8 @@ const BILL_WHOLE = [
   "analysis/coverage.ts",
   "analysis/data-quality.ts",
   "analysis/fees.ts",
+  // the bills and the large rows of the findings, by the bank's figure (netSpend), as alerts.ts
+  "insights.ts",
   "analysis/money-in.ts",
   "analysis/one-offs.ts",
   "analysis/person-netting.ts",
