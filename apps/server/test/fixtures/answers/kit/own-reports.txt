@@ -4447,6 +4447,7 @@
    {
     "category": "housing",
     "label": "Vuokra ja vastike",
+    "tint": 1,
     "values": [
      105000
     ],
@@ -4467,6 +4468,7 @@
    {
     "category": "mortgage",
     "label": "Asuntolaina",
+    "tint": 3,
     "values": [
      61240
     ],
@@ -4487,6 +4489,7 @@
    {
     "category": "groceries",
     "label": "Ruokakauppa",
+    "tint": 2,
     "values": [
      38829
     ],
@@ -4517,6 +4520,7 @@
    {
     "category": "kids",
     "label": "Lapset",
+    "tint": 4,
     "values": [
      27990
     ],
@@ -4537,6 +4541,7 @@
    {
     "category": "car",
     "label": "Auto, polttoaine ja pysäköinti",
+    "tint": 5,
     "values": [
      15478
     ],
@@ -4562,6 +4567,7 @@
    {
     "category": "insurance",
     "label": "Vakuutukset",
+    "tint": null,
     "values": [
      14230
     ],
@@ -4582,6 +4588,7 @@
    {
     "category": "utilities",
     "label": "Sähkö, vesi ja lämpö",
+    "tint": null,
     "values": [
      5077
     ],
@@ -4602,6 +4609,7 @@
    {
     "category": "food_delivery",
     "label": "Ruoan kotiinkuljetus",
+    "tint": 6,
     "values": [
      3164
     ],
@@ -4622,6 +4630,7 @@
    {
     "category": "restaurants",
     "label": "Ravintolat ja kahvilat",
+    "tint": null,
     "values": [
      2808
     ],
@@ -4647,6 +4656,7 @@
    {
     "category": "subscriptions",
     "label": "Tilaukset ja suoratoisto",
+    "tint": null,
     "values": [
      2798
     ],
@@ -4675,31 +4685,37 @@
     {
      "category": "housing",
      "label": "Vuokra ja vastike",
+     "tint": 1,
      "shareUnits": 38
     },
     {
      "category": "mortgage",
      "label": "Asuntolaina",
+     "tint": 3,
      "shareUnits": 22
     },
     {
      "category": "groceries",
      "label": "Ruokakauppa",
+     "tint": 2,
      "shareUnits": 14
     },
     {
      "category": "kids",
      "label": "Lapset",
+     "tint": 4,
      "shareUnits": 10
     },
     {
      "category": "car",
      "label": "Auto, polttoaine ja pysäköinti",
+     "tint": 5,
      "shareUnits": 6
     },
     {
      "category": "insurance",
      "label": "Vakuutukset",
+     "tint": null,
      "shareUnits": 5
     }
    ],

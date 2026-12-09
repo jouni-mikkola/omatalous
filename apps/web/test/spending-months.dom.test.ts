@@ -20,6 +20,7 @@ const MONTHS = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"
 const category = (id: string, label: string, values: number[], typicalCents: number | null, lastDiffCents: number | null) => ({
   category: id,
   label,
+  tint: id === "groceries" ? 1 : null,
   values,
   totalCents: values.reduce((a, b) => a + b, 0),
   typicalCents,
@@ -76,6 +77,8 @@ describe("Menot kategorioittain: a category's average beside a card connected la
     expect(table.querySelector("tfoot")).toBeNull();
     expect(screen.getAllByRole("table", { hidden: true })).toHaveLength(1);
     expect(document.querySelector("g.ms-month")).toBeNull();
+    // a tile has the colour the server gives its category, and none for a category outside the six largest
+    expect([...document.querySelectorAll(".q-cat")].map((tile) => tile.getAttribute("data-tint"))).toEqual([null, "1"]);
   });
 
   it("with too few such months the categories have no average column, and no link sends to an import that would not help", () => {

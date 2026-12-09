@@ -62,7 +62,7 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     expect(list.daySums).toEqual([{ date: "2026-09-03", inCents: 0, outCents: 1000, netCents: -6000 }]);
   });
 
-  it("gives a category one colour on the first page, in the list under a filter and among the merchants", async () => {
+  it("gives a category one colour on the first page, in the list under a filter, among the merchants and in the reports", async () => {
     const { s, admin } = await setupApp();
     expect((await seedCsv(s, admin, { content: csv, accountName: "Käyttötili", accountType: "checking" })).status).toBe(200);
     const top = (await admin.call("GET", "/api/dashboard?from=2026-09-01&to=2026-09-30")).body.top.rows.find((r: { category: string }) => r.category === "groceries");
@@ -73,6 +73,9 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     expect(older.tints.groceries).toBe(top.tint);
     const merchants = (await admin.call("GET", "/api/merchants?category=groceries")).body.items;
     expect(merchants[0].tint).toBe(top.tint);
+    const spending = (await admin.call("GET", "/api/reports?from=2026-08-01&to=2026-09-30&reports=spendingMonths")).body.spendingMonths;
+    expect(spending.categories.find((c: { category: string }) => c.category === "groceries").tint).toBe(top.tint);
+    expect(spending.shares.leading.find((c: { category: string }) => c.category === "groceries").tint).toBe(top.tint);
   });
 
   it("builds the context's row map once and leaves it to the review queue", async () => {

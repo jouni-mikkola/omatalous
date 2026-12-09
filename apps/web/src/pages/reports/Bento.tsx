@@ -54,12 +54,11 @@ export interface ShareItem {
   key: string;
   label: string;
   share: number;
+  /** The part's colour (the series of tokens.css, 1 to 7); null is the grey of the rest. */
+  tint: number | null;
   /** The part's own figure, written as the answer wrote it. */
   figure?: string;
 }
-
-/** The series colours run 1 to 7; a part past them and the remainder read as the rest. */
-const TINTS = 7;
 
 /**
  * A whole as one bar of its parts in the category colours, each part named under it with its share (and its figure when
@@ -69,14 +68,14 @@ export function ShareBar({ items, rest, restLabel, onDark }: { items: readonly S
   return (
     <div className={onDark ? "q-share is-dark" : "q-share"}>
       <div className="q-share-bar" aria-hidden="true">
-        {items.map((item, i) => (
-          <span key={item.key} data-tint={Math.min(i + 1, TINTS)} ref={css({ "flex-grow": Math.max(item.share, 0.005) })} title={`${item.label} ${percent(item.share)}`} />
+        {items.map((item) => (
+          <span key={item.key} data-tint={item.tint ?? undefined} ref={css({ "flex-grow": Math.max(item.share, 0.005) })} title={`${item.label} ${percent(item.share)}`} />
         ))}
         {rest !== undefined && rest > 0 && <span className="q-share-rest" ref={css({ "flex-grow": rest })} />}
       </div>
       <ul className="q-share-legend">
-        {items.map((item, i) => (
-          <li key={item.key} data-tint={Math.min(i + 1, TINTS)}>
+        {items.map((item) => (
+          <li key={item.key} data-tint={item.tint ?? undefined}>
             <span className="q-share-dot" aria-hidden="true" />
             <span className="q-share-name">{item.label}</span>
             <span className="q-share-pct">{item.figure ?? percent(item.share)}</span>

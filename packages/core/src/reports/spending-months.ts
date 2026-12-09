@@ -3,6 +3,7 @@ import { spendingLabel } from "../category-names.ts";
 import { getCategory } from "../categories.ts";
 import { flowSpendOf } from "../analysis/counted.ts";
 import { type AnalysisContext, spendRows } from "../analysis/context.ts";
+import { categoryTints } from "../analysis/category-totals.ts";
 import { type DateRange, toDayRange } from "../analysis/period.ts";
 import { fromMonthIndex } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
@@ -22,6 +23,8 @@ interface SpendingPayee {
 interface SpendingCategory {
   category: string;
   label: string;
+  /** The colour of the category on every page (`categoryTints`); null outside the six largest of the last twelve complete months. */
+  tint: number | null;
   /** One per month of `months`; null in a month the data does not reach (`knownMonths`). */
   values: (number | null)[];
   /** The sum of the category's rows over the range, those of a month the data does not reach too. */
@@ -50,7 +53,7 @@ interface SpendingCategory {
 /** The largest categories and the rest of the spending as whole percents of `SpendingMonthsReport.totalCents`, rounded together to 100. */
 interface SpendingShares {
   /** The categories with spending above zero, largest first. */
-  leading: { category: string; label: string; shareUnits: number }[];
+  leading: { category: string; label: string; tint: number | null; shareUnits: number }[];
   /** Every other category together; 0 when the leading ones are all of it. */
   restShareUnits: number;
 }
@@ -158,6 +161,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   // only a category that holds the card's purchases or its bill is short of months before the card: the rent and the
   // other categories of the accounts that were there all along keep every complete month
   const typicalCents = expectedLevel(completeAt.map((i) => totals[i]! - largeTotals[i]!));
+  const tints = categoryTints(ctx);
   const categories = [...byCategory.entries()]
     .map(([category, { values, largeValues, payees, statementCents, cardLinked }]) => {
       const totalCents = values.reduce((s, v) => s + v, 0);
@@ -167,6 +171,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       return {
         category,
         label: spendingLabel(getCategory(category), lang),
+        tint: tints.get(category) ?? null,
         values: whereKnown(values, known),
         totalCents,
         typicalCents,
@@ -184,7 +189,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   // money back in a category can leave the leading ones above the total: the whole is then what they add up to
   const whole = Math.max(totalCents, leadingCents);
   const units = roundedShares([...leading.map((c) => c.totalCents), whole - leadingCents], whole, 0, 100);
-  const shares: SpendingShares = whole > 0 ? { leading: leading.map((c, i) => ({ category: c.category, label: c.label, shareUnits: units[i] ?? 0 })), restShareUnits: units[leading.length] ?? 0 } : { leading: [], restShareUnits: 0 };
+  const shares: SpendingShares = whole > 0 ? { leading: leading.map((c, i) => ({ category: c.category, label: c.label, tint: c.tint, shareUnits: units[i] ?? 0 })), restShareUnits: units[leading.length] ?? 0 } : { leading: [], restShareUnits: 0 };
   const typicalFlowCents = expectedLevel(completeAt.map((i) => totals[i]! - fromSavings[i]! - largeFlowTotals[i]!));
   return {
     months,

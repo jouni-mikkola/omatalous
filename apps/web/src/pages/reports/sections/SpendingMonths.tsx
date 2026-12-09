@@ -116,7 +116,7 @@ function SpendingMonths({ ctx }: SectionProps) {
       {shown.map((c) => {
         const diff = usual && last && c.lastDiffCents !== null ? Math.round(c.lastDiffCents / 100) * 100 : 0;
         return (
-          <li key={c.category} className="q-cat">
+          <li key={c.category} className="q-cat" data-tint={c.tint ?? undefined}>
             <span className="q-cat-name">
               <a href={rowsHref(ctx, c.category, undefined, undefined, r.from)} title={c.label}>
                 {c.label}

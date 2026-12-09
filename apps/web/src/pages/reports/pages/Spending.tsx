@@ -10,11 +10,11 @@ import { section as Targets } from "../sections/Targets.tsx";
 import { section as YearOverYear } from "../sections/YearOverYear.tsx";
 import { t } from "../../../text.ts";
 
-/** The server's shares (`spendingMonths.shares`, whole percents that add up to 100) as the bar's parts; nothing is counted here. */
+/** The server's shares (`spendingMonths.shares`, whole percents that add up to 100) as the bar's parts, each in its category's colour; nothing is counted here. */
 function categoryShares(ctx: SectionProps["ctx"]): { items: ShareItem[]; rest: number } {
   const shares = ctx.data.spendingMonths?.shares;
   if (!shares) return { items: [], rest: 0 };
-  return { items: shares.leading.map((s) => ({ key: s.category, label: s.label, share: s.shareUnits / 100 })), rest: shares.restShareUnits / 100 };
+  return { items: shares.leading.map((s) => ({ key: s.category, label: s.label, tint: s.tint, share: s.shareUnits / 100 })), rest: shares.restShareUnits / 100 };
 }
 
 /**
