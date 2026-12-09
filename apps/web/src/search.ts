@@ -46,8 +46,8 @@ const TRANSACTIONS = {
   habit: flag,
 } satisfies Record<string, Field>;
 
-/** Raportit: the question page (`q`); the comparison and the period are on every page. */
-const REPORTS = { q: oneOf(QUESTIONS) } satisfies Record<string, Field>;
+/** Raportit: the question page (`q`) or the year's cards (`story`); the comparison and the period are on every page. */
+const REPORTS = { q: oneOf(QUESTIONS), story: flag } satisfies Record<string, Field>;
 
 const SETTINGS = { add: flag, connected: text, error: text } satisfies Record<string, Field>;
 

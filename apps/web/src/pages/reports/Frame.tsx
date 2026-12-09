@@ -15,7 +15,7 @@ type Listed = Pick<ReportPage, "id" | "title">;
  * The reports that have something to show, on every report page, as tabs above the page with the open one marked. The
  * period switch shares their row on a wide screen and sits under them on a phone, which scrolls the tabs sideways.
  */
-function QuestionList({ pages, current, params }: { pages: readonly Listed[]; current: QuestionId; params: URLSearchParams }) {
+function QuestionList({ pages, current, params, year }: { pages: readonly Listed[]; current: QuestionId; params: URLSearchParams; year?: string }) {
   return (
     <nav className="q-tabs" aria-label={t("nav.reports")}>
       <ol className="q-list">
@@ -26,17 +26,22 @@ function QuestionList({ pages, current, params }: { pages: readonly Listed[]; cu
             </a>
           </li>
         ))}
+        {year && (
+          <li>
+            <a href="#/reports?story=1">{t("story.year_name", { year })}</a>
+          </li>
+        )}
       </ol>
     </nav>
   );
 }
 
 /** The frame of every report page: the tabs of the reports with the period switch (when the report has one), and the open report under them, its name as a heading for screen readers only (the open tab shows it) and its lead sentence under it. */
-export function Frame({ current, title, lead, pages, params, period, children }: { current: QuestionId; title: string; lead?: ReactNode; pages: readonly Listed[]; params: URLSearchParams; period?: ReactNode; children: ReactNode }) {
+export function Frame({ current, title, lead, pages, params, period, year, children }: { current: QuestionId; title: string; lead?: ReactNode; pages: readonly Listed[]; params: URLSearchParams; period?: ReactNode; year?: string; children: ReactNode }) {
   return (
     <div className="q-frame">
       <div className="q-bar">
-        <QuestionList pages={pages} current={current} params={params} />
+        <QuestionList pages={pages} current={current} params={params} year={year} />
         {period}
       </div>
       <div className="q-page stack">
