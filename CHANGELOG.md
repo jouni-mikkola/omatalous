@@ -3,6 +3,40 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.9.2
+
+- A new income category, Bonukset, for the bonus money of the S group co-ops.
+- Credit cards show what their own rows did to the debt, and money moved off a card to an unconnected account is asked about.
+- Person-shaped names, merchant spellings, gambling services and the amount of an upcoming bill are read more exactly.
+
+Money and reports
+
+- Money in from the S group's co-ops (bonus, surplus refund, share interest) is its own category, Bonukset, instead of Muut tulot.
+- Varat ja velat and the first page tell, under each credit card, whether its debt grew or shrank in the last 90 days and what made it: purchases, payments, money moved off the card, interest and credit costs.
+- The answer for a credit card tells what its own rows did to its debt in the last 90 days: purchases, money moved off the card, payments in, interest and fees, and whether the debt grew.
+- Tarkistettavat asks what money moved off a credit card to an account that is not connected was: a move to an own account or spending.
+- A card purchase no longer pairs with money in from a person as a transfer, so it counts as spending.
+- The parts of a category show up to seven named parts, with the deposits and the unitemised rows beside them. "Muut" is never larger than the smallest named part, and the unitemised rows say they have no itemised source.
+- One payee written in several ways is one merchant: a person's name cut by the bank or in another word order, a name with ae and oe for ä and ö, and a name cut short at 14 characters or more.
+- Tori purchases, McDonald's, Hesburger, Jula and Jysk rows with the town or the item title glued to the name keep one name each.
+- A joint payer written "A/B" is a person when each side is.
+- A transfer out to a person with a free-text note and no payee account is money between people.
+- A tax refund that names its interest stays a tax refund, not investment income.
+- A marketplace's payouts of own sales are Muut tulot, with no question.
+- A Trustly or Zimpler payout counts as gambling when the same service carried a deposit to an operator; Thril is a gambling operator.
+- Gambling winnings no longer form a recurring income series.
+- An upcoming bill whose latest charges are one price is expected at that price, not at the sum of the same month a year ago.
+- A category tile in Menot kategorioittain shows no change chip when the newest month is at its usual level.
+
+Look
+
+- Yhteenveto shows its panels on full-bleed tones (ink, deep teal, sand, lime) on a warm paper background, with headlines and the main figure in a condensed display face.
+- Change chips are rounded pills with a tinted fill.
+
+Reliability
+
+- A notice from a module can name the page where it is mended and count for the dot on the user menu.
+
 ## 1.9.1
 
 Money and reports
