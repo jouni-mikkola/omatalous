@@ -106,6 +106,11 @@ export function RecurringList({
       setEndedOpen(true);
       setOpen(s.id);
     },
+    // an undone row goes back among the live ones closed, as it was before it was marked
+    clear: (mark) => {
+      controls.clear(mark);
+      setOpen(null);
+    },
   };
 
   const columns: Column<Item>[] = [

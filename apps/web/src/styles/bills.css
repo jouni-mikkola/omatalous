@@ -41,7 +41,11 @@ dialog.bill-dialog .bill-form p { color: var(--text-2); }
 .bills-tiles .strip-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 @media (max-width: 640px) {
   .bills-tiles .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
-  .bills-tiles .strip > .strip-item { display: block; padding: var(--sp-12); }
+  /* a tile is one low row: its label and note beside its figure */
+  .bills-tiles .strip > .strip-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label figure" "note figure"; align-items: center; column-gap: var(--sp-12); padding: var(--sp-8) var(--sp-12); }
+  .bills-tiles .strip-label { grid-area: label; }
+  .bills-tiles .strip-figure { grid-area: figure; }
+  .bills-tiles .strip-note { grid-area: note; }
 }
 .bills-unknown { display: block; margin-block-start: var(--sp-4); color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: var(--w-strong); }
 }

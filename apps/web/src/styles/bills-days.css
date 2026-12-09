@@ -39,6 +39,6 @@
   .mday.is-today, .mday.is-pay { border: 0; box-shadow: none; background: none; }
   .mday-wd { display: inline; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
   .mday-bills { margin-block-start: var(--sp-4); }
-  .mbill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark name sum"; padding: var(--sp-8); }
+  .mbill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark name sum"; padding: var(--sp-4) var(--sp-8); }
 }
 }

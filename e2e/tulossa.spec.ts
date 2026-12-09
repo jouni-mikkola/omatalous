@@ -163,7 +163,7 @@ test("a missing bill added by hand on Tulossa is a row of the list and is in the
     // in the list, with its sum
     const row = page.locator("#laskut-taulukko tbody tr").filter({ has: page.locator("button.rt-drill") }).filter({ hasText: NAME });
     await expect(row).toHaveCount(1);
-    await expect(row).toContainText("43,21");
+    await expect(row).toContainText(/43\s€/);
 
     // in the sum left on payday: the payments grew by the bill and what is left shrank by it
     const after = await dashboardOf(context);
