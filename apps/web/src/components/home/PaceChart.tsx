@@ -70,7 +70,7 @@ export function PaceChart({ pace, today }: { pace: DashboardData["pace"]; today:
           ))}
         </div>
       </div>
-      <ul className="pace-key" aria-hidden="true">
+      <ul className="pace-key">
         <li className="is-now">{monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "")}</li>
         {previous.length > 1 && <li className="is-prev">{t("home.pace_previous_key", { month: previousName, sum: answerMoney(previous.at(-1) ?? 0) })}</li>}
         {band && <li className="is-band">{t("home.pace_band")}</li>}

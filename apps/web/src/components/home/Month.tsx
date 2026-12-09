@@ -29,7 +29,7 @@ function MonthFigure({ label, figure, href, tone, delta, note, size = "l" }: { l
 }
 
 /**
- * The running month in one panel: the spending so far with last month's by the same day as a chip, where the month
+ * The running month in one panel: the spending so far with its change against the same day of last month as a chip (`month.spendChangeCents`), where the month
  * ends if it goes on so (`pace.projection`), the income and what it leaves (`front.month`), and the month's spending
  * day by day under them (PaceChart). The income and the difference say when the pay is still to come this month
  * (`front.upcoming.payday`), so a low figure before the payday does not read as a loss.
@@ -42,9 +42,7 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
   const name = monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "");
   const { previous } = pace;
   const previousName = previous ? monthLong(previous.month).replace(/ \d{4}$/, "") : "";
-  // a chip only on the same days, or it would compare a part of a month with a whole one
-  const sameDay = previous !== null && previous.day === Number(today.slice(8));
-  const change = sameDay && month.spendCents !== null ? month.spendCents - previous.toToday : null;
+  const change = month.spendChangeCents;
   const pay = front.upcoming.payday;
   const payLater = pay !== null && pay.date > today && pay.date.slice(0, 7) === today.slice(0, 7);
   const difference = month.differenceCents;
@@ -55,8 +53,8 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
         <MonthFigure
           label={t("home.months_spend")}
           figure={sumOf(month.spendCents)}
-          delta={change !== null && Math.abs(change) >= 100 ? { text: signedMoney(change), good: change < 0 } : undefined}
-          note={change !== null && Math.abs(change) >= 100 ? t("home.pace_vs", { month: previousName }) : undefined}
+          delta={change !== null ? { text: signedMoney(change), good: change < 0 } : undefined}
+          note={change !== null ? t("home.pace_vs", { month: previousName }) : undefined}
         />
         {end && <MonthFigure label={t("home.pace_end")} figure={`${answerMoney(end.low).replace(/\s*€$/, "")}–${answerMoney(end.high)}`} size="m" />}
         <MonthFigure label={t("home.months_income")} figure={sumOf(month.incomeCents)} size="m" href={incomeHref(from, today)} note={payLater ? t("home.tile_pay_coming", { date: dayMonth(pay.date) }) : undefined} />

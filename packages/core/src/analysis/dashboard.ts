@@ -163,6 +163,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const overview = buildOverview(ctx, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
   const nyt = basis && nytAnswer(ctx, basis);
+  const top = topCategories(categories, comparable, lang);
   const home = buildHome(ctx, { basis, pace, balances, inputs });
 
   return {
@@ -178,12 +179,12 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     pace,
     ahead: basis?.ahead ?? null,
     nyt,
-    top: topCategories(categories, comparable, lang),
+    top,
     alerts,
     home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
-    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left)),
+    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), new Map(top.rows.map((c) => [c.category, c.tint]))),
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }

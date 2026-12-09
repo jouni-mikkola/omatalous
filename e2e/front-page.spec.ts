@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
+import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_HERO, plain, watch } from "./helpers.ts";
 
 // Yhteenveto is a dashboard: the month's tiles, Tulossa (the coming payments and, in a fold under them, what is left on payday with its parts), the categories, the latest rows and the months.
 // The demo household of the administrator (e2e/run.mjs made it) has pay, rent and everyday spending, so every figure is
@@ -13,7 +13,7 @@ const MAX_JUMP = 0.25;
 async function open(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   return page;
 }
@@ -66,6 +66,7 @@ for (const width of [390, 1440] as const) {
     if (parts.saving.count > 0) expect(await rowCents("saving"), "the regular saving before the payday").toBe(parts.saving.cents);
     expect(parts.balanceCents + parts.bills.cents + parts.saving.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
     // the link of Tulossa leads to Laskut' table
+    await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
     await expect(page.locator(".home-coming").getByRole("link", { name: "Kaikki maksut Laskuissa" })).toHaveAttribute("href", "#/bills#laskut-taulukko");
     // the twelve months are one chart, and the old balance-low line is gone
     await expect(page.locator("main .month-bars")).toHaveCount(1);
@@ -108,7 +109,7 @@ test("with the answer 3 s late the page keeps its place: its height changes less
   await expect(page.locator(".home-skeleton")).toBeVisible();
   const before = await heightOf(page);
   await expect(page.locator(".home-skeleton")).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible();
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   const after = await heightOf(page);
   expect(Math.abs(after - before) / after, `the page was ${before} px high loading and ${after} px loaded`).toBeLessThan(MAX_JUMP);
   await context.close();

@@ -69,7 +69,10 @@ interface OverviewCompleteTotals {
   averageNetCents: number;
   /** The large purchases (`largePurchases`) in `spendCents`: a car is bought once, not every month. */
   largeCents: number;
-  /** The regular month's spending: the usual month's level (`usualSpendCents`, which one dear month does not drag), else `spendCents` less `largeCents` over `months`. */
+  /**
+   * The regular month's spending: the usual month's level (`usualSpendCents`, which one dear month does not drag), else `spendCents` less `largeCents` over `months`.
+   * Both are means over the complete months, as `averageIncomeCents` is; only the large purchases are left out of the spending, so the regular month and the mean differ by them (and by the rounding of a cent).
+   */
   averageRegularSpendCents: number;
   /** `averageIncomeCents` less `averageRegularSpendCents`: what a regular month leaves. */
   averageRegularNetCents: number;

@@ -752,6 +752,8 @@
     "label": "Vuokra ja vastike",
     "cents": 105000,
     "barShare": 1,
+    "share": 0.3795903316534955,
+    "tint": 1,
     "previousCents": 105000,
     "changeCents": 0,
     "change": "same",
@@ -762,6 +764,8 @@
     "label": "Asuntolaina",
     "cents": 61240,
     "barShare": 0.5832380952380952,
+    "share": 0.22139154200438155,
+    "tint": 2,
     "previousCents": 61240,
     "changeCents": 0,
     "change": "same",
@@ -772,6 +776,8 @@
     "label": "Ruokakauppa",
     "cents": 38829,
     "barShare": 0.3698,
+    "share": 0.14037250464546264,
+    "tint": 3,
     "previousCents": 33652,
     "changeCents": 5177,
     "change": "more",
@@ -782,6 +788,8 @@
     "label": "Lapset",
     "cents": 27990,
     "barShare": 0.26657142857142857,
+    "share": 0.10118793698077465,
+    "tint": 4,
     "previousCents": 27990,
     "changeCents": 0,
     "change": "same",
@@ -792,6 +800,8 @@
     "label": "Auto, polttoaine ja pysäköinti",
     "cents": 15478,
     "barShare": 0.1474095238095238,
+    "share": 0.05595523003174098,
+    "tint": 5,
     "previousCents": 9638,
     "changeCents": 5840,
     "change": "more",
@@ -802,6 +812,8 @@
     "label": "Vakuutukset",
     "cents": 14230,
     "barShare": 0.13552380952380952,
+    "share": 0.05144352780408801,
+    "tint": 6,
     "previousCents": 0,
     "changeCents": 14230,
     "change": "new",
@@ -810,6 +822,7 @@
   ],
   "otherCount": 4,
   "otherCents": 13847,
+  "otherShare": 0.050058926880056684,
   "totalCents": 276614
  },
  "alerts": [
@@ -1197,7 +1210,8 @@
   "month": {
    "incomeCents": 0,
    "spendCents": 276614,
-   "differenceCents": -276614
+   "differenceCents": -276614,
+   "spendChangeCents": 22393
   },
   "upcoming": {
    "rows": [
@@ -1419,6 +1433,7 @@
     "date": "2026-10-14",
     "name": "S-Market",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -3289
    },
    {
@@ -1426,6 +1441,7 @@
     "date": "2026-10-14",
     "name": "Netflix",
     "category": "Tilaukset ja suoratoisto",
+    "tint": null,
     "cents": -1599
    },
    {
@@ -1433,6 +1449,7 @@
     "date": "2026-10-13",
     "name": "K-Citymarket",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -5481
    },
    {
@@ -1440,6 +1457,7 @@
     "date": "2026-10-13",
     "name": "St1",
     "category": "Auto, polttoaine ja pysäköinti",
+    "tint": 5,
     "cents": -7165
    },
    {
@@ -1447,6 +1465,7 @@
     "date": "2026-10-12",
     "name": "Helen",
     "category": "Sähkö, vesi ja lämpö",
+    "tint": null,
     "cents": -5077
    },
    {
@@ -1454,6 +1473,7 @@
     "date": "2026-10-12",
     "name": "Spotify",
     "category": "Tilaukset ja suoratoisto",
+    "tint": null,
     "cents": -1199
    }
   ]

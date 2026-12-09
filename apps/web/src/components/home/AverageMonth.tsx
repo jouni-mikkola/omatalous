@@ -9,17 +9,14 @@ import { Figure } from "../Figure.tsx";
 /**
  * Tavallinen kuukausi: the complete months' regular month (`overview.completeTotals`): the average income, the usual
  * month's spending (the level the months keep, which one dear month does not drag) and what that leaves as the figure.
+ * Both are means over the same complete months; the large purchases are left out of the spending only.
  * The large purchases (a car) are named apart with what they made of the average, so one purchase does not read as every
  * month's overspend. The bars' lengths are the ratio of the two sums.
  */
 export function AverageMonth({ data }: { data: DashboardData }) {
-  const { completeTotals: totals, usualSpendCents } = data.overview;
+  const totals = data.overview.completeTotals;
   if (!totals || totals.months < 2) return null;
-  const { averageIncomeCents: income, averageNetCents } = totals;
-  // a server older than the web sends no regular month: then the usual month of the chart stands in for it
-  const largeCents = totals.largeCents ?? 0;
-  const spend = totals.averageRegularSpendCents ?? usualSpendCents ?? totals.averageSpendCents;
-  const net = totals.averageRegularNetCents ?? income - spend;
+  const { averageIncomeCents: income, averageNetCents, largeCents, averageRegularSpendCents: spend, averageRegularNetCents: net } = totals;
   const scale = Math.max(1, income, spend);
   const short = net < 0;
   return (

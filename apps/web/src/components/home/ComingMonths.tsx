@@ -36,10 +36,13 @@ export function ComingMonths({ data }: { data: DashboardData }) {
                 <span className="cm-label">{t("home.ahead_bills")}</span>
                 <span className="cm-track" aria-hidden="true">
                   <span className="cm-bar cm-bar-out" ref={css({ width: share(m.billsCents) })}>
-                    {m.estimateCents > 0 && <span className="cm-bar-est" title={t("home.ahead_estimate", { sum: answerMoney(m.estimateCents) })} ref={css({ width: `${(m.estimateCents / m.billsCents) * 100}%` })} />}
+                    {m.estimateCents > 0 && <span className="cm-bar-est" ref={css({ width: `${(m.estimateCents / m.billsCents) * 100}%` })} />}
                   </span>
                 </span>
-                <span className="cm-sum num">{answerMoney(m.billsCents)}</span>
+                <span className="cm-sum num">
+                  {answerMoney(m.billsCents)}
+                  {m.estimateCents > 0 && <span className="sr-only">{`, ${t("home.ahead_estimate", { sum: answerMoney(m.estimateCents) })}`}</span>}
+                </span>
               </div>
             </li>
           );

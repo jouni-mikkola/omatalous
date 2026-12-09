@@ -13,7 +13,7 @@ const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: 
 /** The change against the same days of last month as a chip: up is worse, down better. Nothing when the months do not compare. */
 function Change({ c }: { c: Category }) {
   if (c.changeCents === null || c.change === null || c.change === "same") return null;
-  if (c.change === "new") return <span className="delta delta-bad">{t("home.cat_new")}</span>;
+  if (c.change === "new") return <span className="delta delta-new">{t("home.cat_new")}</span>;
   const more = c.change === "more";
   const sum = answerMoney(Math.abs(c.changeCents));
   return (
@@ -27,28 +27,27 @@ function Change({ c }: { c: Category }) {
 /**
  * Menot kategorioittain: the month's spending so far as one bar of its categories' shares, then the largest categories
  * (`top`), each with its sum, its bar against last month's mark and the change as a chip, and a link to the spending
- * report. The shares are the categories' sums over `top.totalCents`.
+ * report. The shares and the colours come with the rows (`share`, `tint`).
  */
 export function Categories({ data, today }: { data: DashboardData; today: string }) {
-  const { rows, totalCents, otherCents } = data.top;
+  const { rows, otherCents, otherShare } = data.top;
   if (rows.length === 0) return null;
   const title = t("home.categories_title", { month: monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "") });
-  const share = (cents: number) => (totalCents > 0 ? Math.max(0, cents) / totalCents : 0);
   return (
     <Card className="home-categories" title={title} action={<a href={spendingHref}>{t("home.categories_link")}</a>}>
       <div className="cat-share" aria-hidden="true">
-        {rows.map((c, i) => (
-          <span key={c.category} data-tint={i + 1} ref={css({ width: `${share(c.cents) * 100}%` })} title={`${c.label} ${percent(share(c.cents))}`} />
+        {rows.map((c) => (
+          <span key={c.category} data-tint={c.tint} ref={css({ width: `${c.share * 100}%` })} title={`${c.label} ${percent(c.share)}`} />
         ))}
-        {otherCents > 0 && <span className="cat-share-rest" ref={css({ width: `${share(otherCents) * 100}%` })} />}
+        {otherCents > 0 && <span className="cat-share-rest" ref={css({ width: `${otherShare * 100}%` })} />}
       </div>
       <ul className="cat-list">
-        {rows.map((c, i) => (
-          <li key={c.category} className="cat-row" data-tint={i + 1}>
+        {rows.map((c) => (
+          <li key={c.category} className="cat-row" data-tint={c.tint}>
             <span className="cat-name">
               <span className="cat-dot" />
-              {c.label}
-              <span className="cat-pct">{percent(share(c.cents))}</span>
+              <span className="cat-label">{c.label}</span>
+              <span className="cat-pct">{percent(c.share)}</span>
             </span>
             <span className="cat-bar" aria-hidden="true">
               <span className="cat-bar-fill" ref={css({ width: `${c.barShare * 100}%` })} />

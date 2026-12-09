@@ -59,7 +59,7 @@ What there is:
   `--fs-fig-m` or `--fs-fig-s`; the cents of a figure are smaller (`--fs-dec`).
 - The kicker is the small upper-case name over a figure (`.kicker`, `--track-name`): two to four words.
 - Weights are 400 and 600. Sums and tables use `font-variant-numeric: tabular-nums`.
-- The font is Inter Variable.
+- The font is IBM Plex Sans Variable.
 - Space is in steps of 4 px, `--sp-4` to `--sp-48`. A test holds every step to a multiple of 4. `--pad` and `--gap`
   change with the width of the page.
 - Radii are `--radius` (a control, a disc), `--radius-s`, `--radius-m` (a panel) and `--radius-pill` (a chip, a bar).

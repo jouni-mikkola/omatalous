@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { join } from "node:path";
-import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
+import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_HERO, watch } from "./helpers.ts";
 
 // Yhteenveto on a phone, at 320, 360 and 390 px wide: the blocks (the month's tiles, the accounts, Tulossa, the categories, the latest rows and the months) under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than 1500 px.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
@@ -8,7 +8,7 @@ const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 async function open(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   return page;
 }
@@ -36,7 +36,7 @@ for (const width of [320, 360, 390]) {
     const page = await open(context);
     const seen = watch(page);
     // the tiles of the month in one column: none is beside another
-    const blocks = page.locator(OVERVIEW_TILES);
+    const blocks = page.locator(OVERVIEW_HERO);
     await expect(blocks).toHaveCount(1);
     let bottom = 0;
     for (const block of await blocks.all()) {

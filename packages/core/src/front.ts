@@ -12,6 +12,7 @@ import { categoryLabel } from "./category-names.ts";
 import { addDays, monthOf } from "./dates.ts";
 import { type RunwayLine, runwayLine, type RunwayStart } from "./runway-line.ts";
 import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
+import { SAME_UNDER_CENTS } from "./thresholds.ts";
 import type { Overview } from "./overview.ts";
 import type { IsoDate } from "./types.ts";
 
@@ -26,12 +27,20 @@ interface FrontLatest {
   name: string;
   /** The category in the reader's language. */
   category: string;
+  /** The colour the category has among the month's largest (`TopCategory.tint`); null for a category outside them. */
+  tint: number | null;
   cents: number;
 }
 
 export interface Front {
   /** The running month so far: Tulot, Menot as the chart's bar has it, and Erotus (income less spending). Null where the data does not reach the month. */
-  month: { incomeCents: number | null; spendCents: number | null; differenceCents: number | null };
+  month: {
+    incomeCents: number | null;
+    spendCents: number | null;
+    differenceCents: number | null;
+    /** `spendCents` less the month before's spending by the same day (`pace.previous`); null when the months do not compare day by day, or the change is under `SAME_UNDER_CENTS`. */
+    spendChangeCents: number | null;
+  };
   upcoming: {
     /**
      * The next 30 days in date order: the payments (negative cents; a subscription a card is charged for is left out, the
@@ -51,7 +60,7 @@ export interface Front {
 }
 
 /** The front page's figures; null when the range does not include today (`ahead` is null then). */
-export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, lang: Language = DEFAULT_LANGUAGE, start: RunwayStart | null = null): Front | null {
+export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, lang: Language = DEFAULT_LANGUAGE, start: RunwayStart | null = null, tints: ReadonlyMap<string, number> = new Map()): Front | null {
   if (!ahead) return null;
   const month = overview.months.find((m) => m.month === monthOf(ctx.today));
   const incomeCents = month?.incomeCents ?? null;
@@ -65,13 +74,15 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
   const due = (list: AheadRow[]) => list.reduce((sum, r) => sum + (r.source === "income" ? 0 : Math.abs(r.cents ?? 0)), 0);
   const payCents = pay[0]?.cents ?? null;
   const billsCents = pay[0] ? due(payments.filter((r) => r.date >= pay[0]!.date)) : 0;
+  const sameDay = pace.previous !== null && pace.previous.day === Number(ctx.today.slice(8));
+  const change = sameDay && spendCents !== null ? spendCents - pace.previous!.toToday : null;
   const latest = ctx.txs
     .filter((t) => t.status === "booked" && !t.isTransfer && !ctx.loanAccounts.has(t.accountId))
     .slice(-LATEST_ROWS)
     .reverse()
-    .map((t): FrontLatest => ({ id: t.id, date: t.bookingDate, name: t.merchant, category: categoryLabel(getCategory(t.category), lang), cents: t.amountCents }));
+    .map((t): FrontLatest => ({ id: t.id, date: t.bookingDate, name: t.merchant, category: categoryLabel(getCategory(t.category), lang), tint: tints.get(t.category) ?? null, cents: t.amountCents }));
   return {
-    month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents },
+    month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents, spendChangeCents: change !== null && Math.abs(change) >= SAME_UNDER_CENTS ? change : null },
     upcoming: {
       rows,
       dueCents: due(payments),

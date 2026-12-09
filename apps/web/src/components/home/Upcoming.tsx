@@ -51,7 +51,7 @@ export function Upcoming({ data, today }: { data: DashboardData; today: string }
               <ul className="agenda-rows">
                 {day.rows.map((r, i) => (
                   <li key={`${i}:${r.source}:${r.name}:${r.cents}`} className={r.source === "income" ? "agenda-row is-pay" : "agenda-row"}>
-                    <MerchantAvatar name={r.name} size="s" />
+                    {r.source === "income" ? <span className="agenda-pay-mark" aria-hidden="true" /> : <MerchantAvatar name={r.name} size="s" />}
                     <span className="agenda-name">
                       <span className="agenda-text">
                         {r.source === "income" ? t("home.coming_pay") : r.name}
@@ -68,7 +68,7 @@ export function Upcoming({ data, today }: { data: DashboardData; today: string }
         })}
       </ol>
       <div className="agenda-foot">
-        {rows.length > FIRST ? <Button onClick={() => setAll(!all)}>{all ? t("home.agenda_less") : t("home.agenda_more", { count: rows.length })}</Button> : <span />}
+        {rows.length > FIRST ? <Button aria-expanded={all} onClick={() => setAll(!all)}>{all ? t("home.agenda_less") : t("home.agenda_more", { count: rows.length })}</Button> : <span />}
         <span className="agenda-total">
           {t("home.coming_total")} <b className="num">{rowMoney(-dueCents)}</b>
         </span>

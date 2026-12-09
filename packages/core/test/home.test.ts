@@ -146,6 +146,19 @@ describe("front", () => {
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
   });
 
+  it("gives the spending's change against the same day of the month before, nothing under a euro or when the months do not compare", () => {
+    const dearRows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000, 6000)];
+    const data = buildDashboard(createContext(dearRows, [own], TODAY), RANGE, [bal(200_000)], NO_INPUTS);
+    const { previous } = data.pace;
+    expect(previous).not.toBeNull();
+    const { spendCents, spendChangeCents } = data.front!.month;
+    expect(spendChangeCents).toBe(spendCents! - previous!.toToday);
+    expect(spendChangeCents!).toBeGreaterThan(100);
+    const front = (change: Partial<NonNullable<typeof previous>>) => buildFront(createContext(dearRows, [own], TODAY), data.ahead, data.overview, { ...data.pace, previous: { ...previous!, ...change } })!.month.spendChangeCents;
+    expect(front({ toToday: spendCents! - 99 })).toBeNull();
+    expect(front({ day: previous!.day - 1 })).toBeNull();
+  });
+
   it("lists the payments of the next 30 days with the pay among them and the payments' sum", () => {
     const { upcoming } = dashboard().front!;
     const payments = upcoming.rows.filter((r) => r.source !== "income");
@@ -172,6 +185,8 @@ describe("front", () => {
     const { latest } = dashboard().front!;
     expect(latest).toHaveLength(6);
     expect(latest[0]).toMatchObject({ date: TODAY, name: "Ruokakauppa", cents: -4000 });
+    // the colour is the category's place among the month's largest, the same as in the categories panel
+    expect(latest[0]!.tint).toBe(dashboard().top.rows.find((r) => r.category === "groceries")!.tint);
     expect(latest.map((r) => r.date)).toEqual([...latest.map((r) => r.date)].sort().reverse());
   });
 

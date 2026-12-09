@@ -1,7 +1,7 @@
 # 0050 The look: panels, one figure each, and a dark sidebar
 
 Supersedes the direction "Grafiitti" of [ADR 0022](0022-look-tokens-and-font.md): the sections without a box, the radii
-of 0 to 4 px, the single popup shadow and IBM Plex Sans. The tokens, the one light theme, the layers and rule 40 of 0022
+of 0 to 4 px, the single popup shadow. The font, the tokens, the one light theme, the layers and rule 40 of 0022
 stay.
 
 ## Context
@@ -23,8 +23,12 @@ faster than a column of sections.
   Colour is for meaning: in, out, the category series, the estimate hatch and one accent.
 - Radii are 6, 8 and 14 px and a pill. Two shadows: `--panel-shadow` and `--pop-shadow`. Strokes, gaps and the sidebar
   width are tokens too, so rule 40 stays at zero for new code.
-- Font: Inter Variable (`@fontsource-variable/inter`), weight axis, latin and latin-ext. Its digits are tabular with
-  `font-variant-numeric: tabular-nums`.
+- Font: IBM Plex Sans Variable stays (ADR 0022).
+- Tavallinen kuukausi sets the mean income against the usual spending. Both are means over the same complete months;
+  the usual spending leaves out the large purchases (a car), which income has no counterpart of. Without large purchases
+  the figure is the mean net, give or take a cent of rounding.
+- The figures of a panel are fields of the answer, and so is the colour of a category: `top.rows[].tint` is its place
+  among the month's largest, and the rows of Viimeisimmät tapahtumat carry the same `tint` (none outside them).
 - A chart no longer needs a table view. A chart whose exact figures a reader may need keeps it; a small chart in a panel
   has its figures as text. The legend stays where a chart has more than one series.
 - The repo rules that held the old look are removed or rewritten: the list of files that may import `Card` (rule 41) is

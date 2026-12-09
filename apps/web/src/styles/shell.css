@@ -119,19 +119,18 @@
 main:focus { outline: none; }
 /* the name of the open page, on every page, the one the menu gives it */
 .page-title { margin: var(--sp-16) 0 var(--sp-8); font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
-/* under 400 px the switch, the word, a count of three digits and the user need a tighter row: less room at the edges and between the parts */
-@media (max-width: 399px) {
+/* under 390 px the switch, the word, a count of three digits and the user need a tighter row: less room at the edges and between the parts */
+@media (max-width: 389px) {
   .topbar-in:has(.scope-toggle) { padding: 0 max(var(--sp-8), env(safe-area-inset-right)) 0 max(var(--sp-8), env(safe-area-inset-left)); gap: 0 var(--sp-4); }
   .topbar-in:has(.scope-toggle) .user-menu summary { padding: 0; }
   .topbar-in:has(.scope-toggle) .review-link { padding: 0; gap: var(--sp-4); }
   .topbar-in:has(.scope-toggle) .nav-count { padding: 0 var(--sp-4); }
   .topbar-in:has(.scope-toggle) .segmented button { padding: 0 var(--sp-4); }
 }
-/* under 380 px the user's button is what a finger needs and no wider (the name has what is left), and the count has less room round its digits, so that the row keeps one line with a count of three digits */
-@media (max-width: 379px) {
+/* under 360 px the user's button is what a finger needs and no wider (the name has what is left), and the count has less room round its digits, so that the row keeps one line with a count of three digits */
+@media (max-width: 359px) {
   .topbar-in:has(.scope-toggle) .user-menu { flex-basis: var(--tap-phone); }
-  .topbar-in:has(.scope-toggle) .nav-count { padding: 0; }
-  .topbar-in:has(.scope-toggle) .segmented button { padding: 0; }
+  .topbar-in:has(.scope-toggle) .nav-count { padding: 0 1px; }
 }
 /* at 320 px the tabs get the whole width: no padding of their own */
 @media (max-width: 340px) {
@@ -148,7 +147,7 @@ main:focus { outline: none; }
   .topbar .nav { flex-direction: column; gap: var(--gap-hair); }
   .topbar .nav a, .topbar .review-link { block-size: auto; min-block-size: 2.5rem; gap: var(--sp-12); padding: 0 var(--sp-12); border-radius: var(--radius); font-size: var(--fs-body); font-weight: var(--w-strong); }
   .topbar .nav-icon { display: block; flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
-  .topbar .nav a[aria-current="page"], .topbar .review-link[aria-current="page"] { background: var(--ink-2); box-shadow: inset var(--stroke-l) 0 0 var(--on-hero-good); }
+  .topbar .nav a[aria-current="page"], .topbar .review-link[aria-current="page"] { background: var(--ink-2); box-shadow: inset var(--stroke-l) 0 0 var(--on-ink); }
   .topbar .spacer { flex: 1; }
   .topbar .scope-toggle { align-self: stretch; display: flex; margin: 0 0 var(--sp-8); }
   .topbar .scope-toggle button { flex: 1; }
