@@ -189,14 +189,16 @@ const cardBalances: Source = async (s, _userId, { ctx, balances }) => {
 // account has the other leg: a paired one is `transfer`-sourced), per card and payee, until the household has a rule for the payee
 const movedOff: Source = async (s, userId, { ctx, balances }) => {
   const from = addDays(s.today(), -364);
-  const rules = await s.finance(userId).listRules();
   const cards = new Map(balances.filter((b) => b.type === "credit_card" && !b.ownerName).map((b) => [b.id, b.name]));
+  const sent = ctx.txs.filter((t) => cards.has(t.accountId) && t.bookingDate >= from && t.status === "booked" && t.amountCents < 0 && t.category === "transfer" && t.categorySource === "rule");
+  // the rules are read only when a row asks for them: a household with no such row costs the queue no statement
+  if (!sent.length) return [];
+  const rules = await s.finance(userId).listRules();
   // Omat siirrot first: the rule that moved the rows said so, and the household is asked whether it was right
   const picks = ["transfer", ...usedMost(ctx.txs, addDays(s.today(), -365)).out.slice(0, PICKS - 1)];
   const groups = new Map<string, Sourced & { kind: "moved_off" }>();
-  for (const t of ctx.txs) {
-    const name = cards.get(t.accountId);
-    if (name === undefined || t.bookingDate < from || t.status !== "booked" || t.amountCents >= 0 || t.category !== "transfer" || t.categorySource !== "rule") continue;
+  for (const t of sent) {
+    const name = cards.get(t.accountId)!;
     if (rules.some((r) => r.field === "merchant_exact" && r.pattern === t.merchant)) continue;
     const id = `moved_off:${t.accountId}:${t.merchant}`;
     const g = groups.get(id) ?? { kind: "moved_off", id, cents: 0, accountId: t.accountId, accountName: name, merchant: t.merchant, count: 0, lastDate: t.bookingDate, picks, rowIds: [] as string[] };
