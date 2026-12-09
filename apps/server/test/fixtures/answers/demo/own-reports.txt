@@ -620,6 +620,15 @@
    ]
   },
   "netChange": null,
+  "owed": [
+   285586
+  ],
+  "owedChange": {
+   "from": "2026-10-01",
+   "startCents": 253979,
+   "nowCents": 285586,
+   "cents": 31607
+  },
   "change": {
    "from": "2026-09-30",
    "to": "2026-10-09",
