@@ -88,7 +88,7 @@ export function LoanChanges({ id, meta, say }: { id: string; meta: Pick<Meta, "a
       <div className="loan-wi">
         <div className="form-row">
           {/* the form starts from the loan as read: while a save's answer is being read again it would start from the old one */}
-          <Button disabled={list.loading} onClick={() => setEditing({ account: "" })} aria-label={t("set.loans.edit_loan_name", { name: loan.name })}>
+          <Button busy={list.loading} onClick={() => setEditing({ account: "" })} aria-label={t("set.loans.edit_loan_name", { name: loan.name })}>
             {t("set.loans.edit")}
           </Button>
           <Button onClick={() => setRemoving(true)} aria-label={t("set.loans.remove_loan_name", { name: loan.name })}>
