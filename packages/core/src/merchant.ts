@@ -32,7 +32,7 @@ const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^STARK\b/, "Stark"],
   [/^PUUILO\b/, "Puuilo"],
   [/^POWER\b/, "Power"],
-  [/^JYSK\b/, "Jysk"],
+  [/^JYSKA?\b/, "Jysk"],
   [/^STADIUM\b/, "Stadium"],
   [/^XXL\b/, "XXL"],
   [/^INTERSPORT\b/, "Intersport"],
@@ -90,8 +90,10 @@ const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^EASYPARK/, "EasyPark"],
   [/^PARKMAN/, "ParkMan"],
   [/^AIMO\s*PARK/, "Aimo Park"],
-  [/^HESBURGER/, "Hesburger"],
-  [/^MCDONALD/, "McDonald's"],
+  [/^HESB(?:URGER|\b)/, "Hesburger"],
+  // a card account writes the restaurant's own town into the name ("MCDJYVASKYLAPALOKKA")
+  [/^MCD(?:ONALD|[A-Z]*?(?:JYVASKYLA|HELSINKI|ESPOO|VANTAA|TAMPERE|TURKU|OULU|LAHTI|KUOPIO))/, "McDonald's"],
+  [/^JULA(?:\b|JYV)/, "Jula"],
   [/^BURGER KING/, "Burger King"],
   [/^KOTIPIZZA/, "Kotipizza"],
   [/^ESPRESSO HOUSE/, "Espresso House"],
@@ -134,6 +136,9 @@ const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^TORI(?:\.FI\b|$)/, "Tori"],
   [/^ENEBA\b/, "Eneba"],
 ];
+
+/** The terminal text a Tori purchase carries as its description: an order number of 12 digits and the seat of the service. */
+const TORI_ORDER = /^\d{12}\s+HELSINKI$/;
 
 /** A folded service name as a pattern: a space is one or more spaces. */
 const spelled = (name: string) => name.replace(/ /g, String.raw`\s+`);
@@ -416,6 +421,8 @@ export function isCardEnvelopeOnly(counterparty: string | null, description: str
  */
 export function normalizeMerchant(counterparty: string | null, description: string | null): string {
   [counterparty, description] = [counterparty && capBankText(counterparty), description && capBankText(description)];
+  // a Tori purchase is named by the item's title, glued to the word ("ToriIltalaukku"): the order number tells it is Tori's
+  if (counterparty && description && /^TORI/i.test(counterparty.trim()) && TORI_ORDER.test(description.trim().toUpperCase())) return "Tori";
   for (const candidate of [counterparty, description]) {
     if (!candidate?.trim()) continue;
     const cleaned = withoutDomainPrefix(cardEnvelope(cleanDescription(candidate)).text);

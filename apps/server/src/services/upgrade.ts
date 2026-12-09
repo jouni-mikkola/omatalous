@@ -11,7 +11,7 @@
  * a dead process leaves is cleared at start (services/recovery.ts), each finished user is remembered under
  * `app_build:<user id>`, and the hourly tick calls this again while the build differs.
  */
-import { fillEnvelopeMerchants, isLookupName, normalizeMerchant } from "@banking/core";
+import { fillEnvelopeMerchants, isLookupName, mergeMerchantVariants, normalizeMerchant } from "@banking/core";
 import { atOrAbove } from "../db/migrate.ts";
 import type { FinanceRepo } from "../db/finance-repo.ts";
 import { bankTxnCode } from "../connectors/enable-banking/mapper.ts";
@@ -179,8 +179,11 @@ export async function runUpgradeTasks(s: Services, buildId: string, steps: reado
         }
         // a row of only a card's currency, country and city takes the merchant of the same card's row of the same sum
         const filled = fillEnvelopeMerchants(rows.map((t, i) => ({ ...t, merchant: derivedNames[i]! })));
+        // names of one merchant written differently (a cut or reordered person's name, AE for Ä) take one name
+        const named = rows.map((t, i) => ({ id: t.id, merchant: filled.get(t.id) ?? derivedNames[i]! }));
+        const variants = mergeMerchantVariants(named);
         for (const [i, t] of rows.entries()) {
-          const merchant = filled.get(t.id) ?? derivedNames[i]!;
+          const merchant = variants.get(t.id) ?? named[i]!.merchant;
           // unchanged rows count too: if some rows keep the old name, the rule must stay on it
           const set = names.get(t.merchant);
           if (set) set.add(merchant);

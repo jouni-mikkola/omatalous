@@ -34,6 +34,7 @@ export * from "./transaction-parts.ts";
 export * from "./category-names.ts";
 
 export * from "./merchant.ts";
+export * from "./merchant-variants.ts";
 export * from "./card-envelope.ts";
 export * from "./foreign-rows.ts";
 export * from "./reconcile.ts";

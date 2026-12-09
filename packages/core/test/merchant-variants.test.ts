@@ -1,0 +1,45 @@
+/** One payee written differently by the bank is one merchant. Every name here is made up. */
+import { describe, expect, it } from "vitest";
+import { normalizeMerchant } from "../src/merchant.ts";
+import { mergeMerchantVariants } from "../src/merchant-variants.ts";
+
+const rowsOf = (...names: string[]) => names.map((merchant, i) => ({ id: `r${i}`, merchant }));
+const merged = (...names: string[]) => {
+  const out = mergeMerchantVariants(rowsOf(...names));
+  return names.map((n, i) => out.get(`r${i}`) ?? n);
+};
+
+describe("mergeMerchantVariants", () => {
+  it("joins a cut, a reordered and a fuller person's name", () => {
+    expect(merged("Sonja Elisa Ma", "Sonja Elisa Maria", "Wesa Sonja Elisa Maria")).toEqual(Array(3).fill("Wesa Sonja Elisa Maria"));
+    expect(merged("Ossi Tuomas Su", "Surma-Aho Ossi Tuomas", "Ossi Tuomas Surma-Aho")).toEqual(Array(3).fill("Ossi Tuomas Surma-Aho"));
+    expect(merged("Simo-Santeri Oyst", "Öysti Simo-Santeri")).toEqual(Array(2).fill("Öysti Simo-Santeri"));
+  });
+
+  it("joins the spellings of one public body and its cut name", () => {
+    const names = ["Jyvaskylan Kaupunki", "Jyväskylän Kaupunki", "Jyvaskylan Kaupun", "Liikenne- Ja Viestintävirasto", "Liikenne Ja Viestintavirasto"];
+    expect(merged(...names)).toEqual(["Jyväskylän Kaupunki", "Jyväskylän Kaupunki", "Jyväskylän Kaupunki", "Liikenne- Ja Viestintävirasto", "Liikenne- Ja Viestintävirasto"]);
+  });
+
+  it("leaves apart names that only share a first word, and a cut name with two fuller names that disagree", () => {
+    expect(merged("Kahvila Ilo", "Kahvila Ilmari")).toEqual(["Kahvila Ilo", "Kahvila Ilmari"]);
+    expect(merged("Anna Virtanen", "Anna Korhonen")).toEqual(["Anna Virtanen", "Anna Korhonen"]);
+    expect(merged("Pekka Matti Ma", "Pekka Matti Maki", "Pekka Matti Mattila")).toEqual(["Pekka Matti Ma", "Pekka Matti Maki", "Pekka Matti Mattila"]);
+  });
+
+  it("leaves a single name and the placeholder alone", () => {
+    expect(mergeMerchantVariants(rowsOf("Mikkola", "Jouni Mikkola", "Tuntematon")).size).toBe(0);
+  });
+});
+
+describe("brands a card account writes with the town glued on", () => {
+  it.each([
+    [null, "Osto FIN JYVASKYLA MCDJYVASKYLAPALOKKA", "McDonald's"],
+    [null, "Osto FIN JYVASKYLA HESB KAUPPAKATU", "Hesburger"],
+    [null, "Osto FIN Jyvaeskylae JulaJyvaeskylae Seppae", "Jula"],
+    [null, "Osto FIN JYSKA TOKMANNI JYVASKYLA JYS", "Jysk"],
+    ["ToriIltalaukku/Juhlal", "260930002782 HELSINKI", "Tori"],
+    ["Tori ASUS RT-AC2900 wi", "251019001269 HELSINKI", "Tori"],
+    ["Tori Kebab", "Kortti 1234", "Tori Kebab"],
+  ])("%s %s → %s", (counterparty, description, expected) => expect(normalizeMerchant(counterparty, description)).toBe(expected));
+});
