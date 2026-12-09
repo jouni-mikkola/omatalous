@@ -23,6 +23,7 @@ describe("mergeMerchantVariants", () => {
 
   it("leaves apart names that only share a first word, and a cut name with two fuller names that disagree", () => {
     expect(merged("Kahvila Ilo", "Kahvila Ilmari")).toEqual(["Kahvila Ilo", "Kahvila Ilmari"]);
+    expect(merged("Matti Meikäläinen", "Mobilepay Matti Meikäläinen")).toEqual(["Matti Meikäläinen", "Mobilepay Matti Meikäläinen"]);
     expect(merged("Anna Virtanen", "Anna Korhonen")).toEqual(["Anna Virtanen", "Anna Korhonen"]);
     expect(merged("Pekka Matti Ma", "Pekka Matti Maki", "Pekka Matti Mattila")).toEqual(["Pekka Matti Ma", "Pekka Matti Maki", "Pekka Matti Mattila"]);
   });

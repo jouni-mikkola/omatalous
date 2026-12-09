@@ -1,4 +1,4 @@
-import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
+import { fold, serviceOf, UNKNOWN_MERCHANT } from "./merchant.ts";
 import { isPersonShaped } from "./wording.ts";
 
 type Named = { id: string; merchant: string };
@@ -44,7 +44,8 @@ function cutOf(a: readonly string[], aLength: number, b: readonly string[]): boo
  * Spellings that differ only in Ä and Ö (written AE, OE or A, O) and a hyphen at the end of a word are one name, the
  * one with the letters of the language, else the one with most rows. A name that the bank cut at 14 characters or more is
  * the fuller name of the same household that begins with it. A person's name is the fuller name that holds all its words
- * in any order ("Mikkola Jouni Sakari" holds "Jouni Mikkola"). A name with two fuller names that do not agree is left as it is.
+ * in any order ("Mikkola Jouni Sakari" holds "Jouni Mikkola"); a name with a payment service's word in front ("Mobilepay
+ * Matti Meikalainen") is another merchant than the person. A name with two fuller names that do not agree is left as it is.
  */
 export function mergeMerchantVariants(rows: readonly Named[]): Map<string, string> {
   const counts = new Map<string, number>();
@@ -67,7 +68,7 @@ export function mergeMerchantVariants(rows: readonly Named[]): Map<string, strin
 
   // fuller names: from the names that remain, A goes to the one B that holds it and outranks it
   const names = [...counts.keys()].filter((name) => !target.has(name));
-  const info = new Map(names.map((name) => [name, { words: keyWords(name), person: isPersonShaped(fold(name)) }]));
+  const info = new Map(names.map((name) => [name, { words: keyWords(name), person: isPersonShaped(fold(name)) && serviceOf(name, null) === null }]));
   const rank = (name: string) => [info.get(name)!.words.length, name.length, counts.get(name)!] as const;
   const outranks = (b: string, a: string) => {
     const [rb, ra] = [rank(b), rank(a)];
