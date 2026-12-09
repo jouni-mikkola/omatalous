@@ -94,6 +94,7 @@ export const THRESHOLDS = {
   insightsMax: threshold(5, "count", "A judgement: five findings fit the panel of the first page on a phone without a scroll of their own; the rest are in the reports."),
   insightsPerKind: threshold(2, "count", "A judgement: two findings of a kind at most, so a run of price rises does not hide a new payment or a spike."),
   insightDays: threshold(30, "days", "A judgement: a bill, a card bill or a large purchase is news for a month from its booking day."),
+  cardFlowDays: threshold(90, "days", "A judgement: three months of a card's own rows tell whether its debt grows; one month is a swing of the pay cycle."),
   insightRiseDays: threshold(60, "days", "A judgement: a price rise is news for two billing months from the first dearer charge, the time to ask the seller for the old price."),
   billUpShare: threshold(0.25, "share", "A judgement: a bill a quarter over the mean of its last six charges is more than the swing of a month; the gate of the usual level (2 %, at least 10 €) comes with it."),
   billSeasonShare: threshold(0.9, "share", "A judgement: a charge within a tenth of the same bill a year before is the season, a winter's electricity, not news."),
@@ -175,6 +176,7 @@ export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;
 export const INSIGHTS_MAX = THRESHOLDS.insightsMax.value;
 export const INSIGHTS_PER_KIND = THRESHOLDS.insightsPerKind.value;
 export const INSIGHT_DAYS = THRESHOLDS.insightDays.value;
+export const CARD_FLOW_DAYS = THRESHOLDS.cardFlowDays.value;
 export const INSIGHT_RISE_DAYS = THRESHOLDS.insightRiseDays.value;
 export const BILL_UP_SHARE = THRESHOLDS.billUpShare.value;
 export const BILL_SEASON_SHARE = THRESHOLDS.billSeasonShare.value;
