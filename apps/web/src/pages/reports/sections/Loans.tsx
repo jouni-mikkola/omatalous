@@ -286,7 +286,7 @@ function pathAnswer(path: NonNullable<LoansReport["path"]>): string {
  * Whether Lainat lists the household's debts: it saved a loan, or a loan or card it has not told the balance of is
  * paid. Saldot leaves its own loan rows out then, so no debt is listed twice or none.
  */
-export const listsLoans = (r: Pick<LoansReport, "saved" | "unsaved">): boolean => r.saved > 0 || r.unsaved.length > 0;
+const listsLoans = (r: Pick<LoansReport, "saved" | "unsaved">): boolean => r.saved > 0 || r.unsaved.length > 0;
 
 function Loans({ ctx }: SectionProps) {
   const r = ctx.data.loans;
