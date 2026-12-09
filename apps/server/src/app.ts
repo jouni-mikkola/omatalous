@@ -12,7 +12,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
-import { csrfGuard, requireAdmin, requireUser, sessionMiddleware } from "./auth/middleware.ts";
+import { csrfGuard, hostGuard, requireAdmin, requireUser, sessionMiddleware } from "./auth/middleware.ts";
 import { isHttps } from "./auth/session.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { authRoutes } from "./routes/auth.ts";
@@ -104,6 +104,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> & { services: Services } 
     if (sizeLimit.kb !== kb) sizeLimit = { kb, run: bodyLimit({ maxSize: kb * 1024, onError: (c) => c.json(codedFor(c, "app.too_large"), 413) }) };
     return sizeLimit.run(c, next);
   });
+  app.use("/api/*", hostGuard(s));
   app.use("/api/*", sessionMiddleware(s)); // static files need no session lookup
   app.use("/api/*", csrfGuard(s));
 
