@@ -69,11 +69,13 @@ describe("GET /api/merchants", () => {
     const { admin } = await withData();
     const items = await list(admin);
     expect(await months(admin)).toBe(1);
+    // twelve months to the clock's month (Nov 2025 to Oct 2026): the September rows are the eleventh
+    const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents, 0];
     expect(items).toEqual([
-      { merchant: "Lidl", category: "groceries", count: 3, totalCents: 7215, inCents: 0, monthlyCents: null, lastDate: "2026-09-14", rule: null, otherCategories: [] },
-      { merchant: "Qwerty Puoti", category: "other", count: 1, totalCents: 5550, inCents: 0, monthlyCents: null, lastDate: "2026-09-10", rule: null, otherCategories: [] },
-      { merchant: "Xyzzy Tuntematon", category: "other", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "income", count: 1, totalCents: 0, inCents: 3500 }] },
-      { merchant: "Kärkkäinen", category: "other", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, lastDate: "2026-09-15", rule: null, otherCategories: [] },
+      { merchant: "Lidl", category: "groceries", count: 3, totalCents: 7215, inCents: 0, monthlyCents: null, trendCents: sept(7215), lastDate: "2026-09-14", rule: null, otherCategories: [] },
+      { merchant: "Qwerty Puoti", category: "other", count: 1, totalCents: 5550, inCents: 0, monthlyCents: null, trendCents: sept(5550), lastDate: "2026-09-10", rule: null, otherCategories: [] },
+      { merchant: "Xyzzy Tuntematon", category: "other", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, trendCents: sept(4200), lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "income", count: 1, totalCents: 0, inCents: 3500 }] },
+      { merchant: "Kärkkäinen", category: "other", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, trendCents: sept(700), lastDate: "2026-09-15", rule: null, otherCategories: [] },
     ]);
   });
 

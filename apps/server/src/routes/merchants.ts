@@ -47,6 +47,7 @@ export function merchantRoutes(s: Services) {
         to: to ? parseIsoDate(to, "check.date_range") : undefined,
         only,
         limit: Math.min(Math.max(queryInt(limit) ?? DEFAULT_LIMIT, 1), MAX_LIMIT),
+        through: s.today(),
         basis: merchantBasis(ctx),
         own,
         household,

@@ -2,10 +2,19 @@
 
 @layer pages {
 .merchant-table td select, .merchant-table td .select-lite { max-width: 17rem; }
-.m-category { white-space: nowrap; }
-.m-category .badge { margin-left: 8px; }
 .m-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .m-name a { overflow-wrap: anywhere; }
+/* a merchant: the disc, the name with its category under it, the twelve months and their change beside the sum */
+.mer-who { display: flex; align-items: center; gap: var(--sp-12); min-inline-size: 0; }
+.mer-text { display: grid; min-inline-size: 0; }
+.mer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-8); }
+.mer-line .badge { margin-left: 0; }
+.mer-line a { font-weight: var(--w-strong); color: var(--text); text-decoration: none; }
+.mer-line a:hover { text-decoration: underline; }
+.mer-text .sub { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.mer-trend-cell { display: inline-flex; align-items: center; gap: var(--sp-12); }
+.merchant-table td.mer-trend { white-space: nowrap; }
+.merchant-table tbody td[data-rt="main"], .merchant-table tbody td.num { font-weight: var(--w-strong); }
 /* Säännöt: the search word takes the room left, so its placeholder reads whole */
 .rule-form .rule-pattern { flex: 1 1 18rem; max-width: 24rem; min-width: 0; }
 /* a phone: the fields of the rule stand in one column on one measure, the key under them */

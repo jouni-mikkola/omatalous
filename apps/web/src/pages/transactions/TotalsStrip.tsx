@@ -1,30 +1,17 @@
 /**
- * What the filtered rows add up to, above the list: the money out (or in under an income limit) as the first figure, the other sums
- * beside it, the count and the days quiet beside them. Decision: is this filter's money what the household expected, and
- * when did it move. Every figure is a server field (`/api/transactions`); the web draws them and adds nothing up. The
- * histogram of the period waits behind its title at every width, so the list starts right under the figures. It shows
- * money out or in as the reader chooses, and a tap on a bar limits the period to that day, week or month. Dragging across bars,
- * or Shift with the arrow keys and Enter, limits it to the span; Escape returns to the period before (ADR 0023).
+ * What the filtered rows add up to, above the list, as one panel: the money out (or in under an income limit) as the
+ * first figure, the other sums beside it, each with its change against the period before (`previous`), and the bars of
+ * the period by day beside them. Decision: is this filter's money what the household expected, and when did it move.
+ * Every figure is a server field (`/api/transactions`); the web draws them and takes the difference of two of them for a chip.
  */
-import { addDays } from "@banking/core";
 import { useEffect, useRef, useState } from "react";
+import { DeltaChip } from "../../components/DeltaChip.tsx";
 import { Figure } from "../../components/Figure.tsx";
-import type { Fact } from "../../components/table/KeyValue.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
-import { date, dateRange, dayHeading, money, monthLong } from "../../format.ts";
+import { dateRange, money } from "../../format.ts";
 import { t, tn } from "../../text.ts";
+import { Histogram, type MoneyBin, type Unit, unitTitle } from "./Histogram.tsx";
 import type { Period } from "./DateRange.tsx";
-import { css } from "../../css.ts";
-import { indexAtX, useSpan } from "../../charts/kit/span.ts";
-
-interface MoneyBin {
-  start: string;
-  count: number;
-  outCount: number;
-  inCount: number;
-  inCents: number;
-  outCents: number;
-}
 
 export interface Totals {
   total: number;
@@ -37,118 +24,15 @@ export interface Totals {
   /** Tulos of the rows (`totalsOf`): `netCents` less what moved to savings, with the credit the rows draw. */
   leftCents?: number | null;
   span?: Period | null;
-  histogram?: { unit: "day" | "week" | "month"; bins: MoneyBin[] } | null;
-}
-
-const binEnd = (start: string, unit: "day" | "week" | "month"): string => {
-  if (unit === "day") return start;
-  if (unit === "week") return addDays(start, 6);
-  const [y, m] = [Number(start.slice(0, 4)), Number(start.slice(5, 7))];
-  return addDays(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`, -1);
-};
-
-const binName = (b: MoneyBin, unit: "day" | "week" | "month", today: string): string =>
-  unit === "day" ? dayHeading(b.start, today) : unit === "week" ? t("tx.week", { range: dateRange(b.start, binEnd(b.start, unit)) }) : monthLong(b.start.slice(0, 7));
-
-const unitTitle = (unit: "day" | "week" | "month"): string => t(`tx.unit_${unit}`);
-
-/**
- * Where the peak's sum is tied to an edge of the plot instead of its bar: centred on a bar near an edge it would stick
- * out. The share is a rule of thumb for a sum of about 70 px over a plot of a phone's width.
- */
-export function peakEdge(peak: number, bins: number): "start" | "end" | undefined {
-  const at = (peak + 0.5) / bins;
-  return at < 0.15 ? "start" : at > 0.85 ? "end" : undefined;
+  histogram?: { unit: Unit; bins: MoneyBin[] } | null;
 }
 
 type Series = "out" | "in";
 
-function Histogram({ unit, bins, today, last, income, onPick, restore }: { unit: "day" | "week" | "month"; bins: MoneyBin[]; today: string; last: string; income: boolean; onPick: (p: Period) => void; restore: (() => void) | null }) {
-  const [at, setAt] = useState<number | null>(null);
-  const [focused, setFocused] = useState(false);
-  const spanOf = (lo: number, hi: number): Period => ({ from: bins[lo]!.start, to: binEnd(bins[hi]!.start, unit) });
-  const drag = useSpan({
-    n: bins.length,
-    indexOf: (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      return indexAtX(e.clientX, r.left, r.width, bins.length);
-    },
-    onSpan: (lo, hi) => onPick(spanOf(lo, hi)),
-    onRelease: restore ?? undefined,
-    taken: restore !== null,
-  });
-  const value = (b: MoneyBin) => (income ? b.inCents : b.outCents);
-  const max = Math.max(0, ...bins.map(value));
-  const peak = bins.findIndex((b) => value(b) === max && max > 0);
-  const n = bins.length;
-  const edge = peakEdge(peak, n);
-  const W = 100;
-  const H = 40;
-  const gap = n > 60 ? 0.15 : 0.3;
-  const shown = at ?? peak;
-  const b = shown >= 0 ? bins[shown] : undefined;
-  // at rest the peak's sum above its bar says the picture; the line under it is of the bar the pointer or the keyboard is on
-  const readout = drag.bounds ? t("tx.span_readout", { range: dateRange(spanOf(...drag.bounds).from, spanOf(...drag.bounds).to) }) : b && (at !== null || focused) ? t(income ? "tx.readout_in" : "tx.readout_out", { bin: binName(b, unit, today), amount: money(value(b)), events: tn(income ? b.inCount : b.outCount, "tx.event_one", "tx.event_many") }) : "";
-  const histTitle = t(income ? "tx.hist_in" : "tx.hist_out", { unit: unitTitle(unit) });
-  return (
-    <>
-      <div className="tx-hist-plot">
-        {peak >= 0 && (
-          <span className="tx-hist-peak" data-edge={edge} ref={css({ left: edge ? undefined : `${((peak + 0.5) / n) * 100}%` })} aria-hidden="true">
-            {money(max)}
-          </span>
-        )}
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={t("tx.hist_aria", { title: histTitle, max: money(max) })}
-          tabIndex={0}
-          aria-description={t("tx.span_keys")}
-          onPointerDown={drag.handlers.onPointerDown}
-          onPointerUp={drag.handlers.onPointerUp}
-          onPointerCancel={drag.handlers.onPointerCancel}
-          onPointerMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setAt(indexAtX(e.clientX, r.left, r.width, n));
-            drag.handlers.onPointerMove(e);
-          }}
-          onPointerLeave={() => setAt(null)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={(e) => {
-            if (drag.keys(e, at ?? Math.max(0, peak), setAt)) return;
-            if (e.key === "ArrowRight") setAt(Math.min(n - 1, (at ?? peak) + 1));
-            else if (e.key === "ArrowLeft") setAt(Math.max(0, (at ?? peak) - 1));
-            else if (e.key === "Enter" && b) onPick({ from: b.start, to: binEnd(b.start, unit) });
-          }}
-        >
-          <line className="tx-hist-base" x1={0} x2={W} y1={H - 0.5} y2={H - 0.5} vectorEffect="non-scaling-stroke" />
-          {drag.bounds && <rect className="tx-hist-span" x={(drag.bounds[0] * W) / n} width={((drag.bounds[1] - drag.bounds[0] + 1) * W) / n} y={0} height={H} />}
-          {bins.map((x, i) => {
-            const h = max ? (value(x) / max) * (H - 4) : 0;
-            const w = W / n;
-            return (
-              <g key={x.start}>
-                {h > 0 && <rect className={`tx-hist-bar${i === shown ? " on" : ""}`} x={i * w + (w * gap) / 2} width={w * (1 - gap)} y={H - 1 - h} height={h} />}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <div className="tx-hist-axis" aria-hidden="true">
-        <span>{bins[0] ? date(bins[0].start) : ""}</span>
-        <span>{date(last)}</span>
-      </div>
-      <p className="tx-hist-readout" aria-live="polite">
-        {readout}
-      </p>
-    </>
-  );
-}
+const signedFigure = (cents: number): string => `${cents > 0 ? "+" : ""}${money(cents, false)}`;
 
-/** `income`: the limit is income only, so the histogram starts on money in. The period is the bar's chip; the sums are of what it and the other limits leave. The strip leads with Menot (Tulot under an income limit) and shows the other sums beside it. */
-export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void }) {
+/** `income`: the limit is income only, so the histogram starts on money in. `previous` is the answer for the period before, `previousRange` its days; without them there are no chips. */
+export function TotalsStrip({ totals, income, today, onPick, previous, previousRange }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void; previous?: Totals | null; previousRange?: Period | null }) {
   const span = totals.span;
   const hist = totals.histogram;
   const [series, setSeries] = useState<Series>(income ? "in" : "out");
@@ -175,16 +59,24 @@ export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals;
   const histTitle = t(inSeries ? "tx.hist_in" : "tx.hist_out", { unit: hist ? unitTitle(hist.unit) : "" });
   // Käteen jäi says nearly what Erotus says, so it takes Erotus's place when it differs from it
   const shownResult = totals.leftCents !== undefined && totals.leftCents !== null && totals.leftCents !== totals.netCents;
-  const signedFigure = (cents: number): string => `${cents > 0 ? "+" : ""}${money(cents, false)}`;
-  const panelFacts: Fact[] =
-    totals.inCents === null || totals.outCents === null
-      ? []
-      : [
-          income ? [t("tx.spending"), money(-totals.outCents, false)] : [t("tx.income"), signedFigure(totals.inCents)],
-          ...(totals.netCents != null && !shownResult ? [[t("tx.difference"), signedFigure(totals.netCents)] as const] : []),
-          ...(totals.savedCents != null && totals.savedCents !== 0 ? [[t(totals.savedCents > 0 ? "tx.saved" : "tx.savings_drawn"), money(Math.abs(totals.savedCents), false)] as const] : []),
-          ...(shownResult && totals.leftCents != null ? [[t("tx.result"), signedFigure(totals.leftCents)] as const] : []),
-        ];
+  const known = totals.inCents !== null && totals.outCents !== null;
+  const before = previous && previous.inCents !== null && previous.outCents !== null ? previous : null;
+  const change = (now: number | null | undefined, then: number | null | undefined): number | null => (now != null && then != null && before ? now - then : null);
+  const chip = (cents: number | null, goodWhen: "up" | "down") => cents !== null && <DeltaChip cents={cents} goodWhen={goodWhen} />;
+  // the first figure leads; each of the rest is a name, its sum and its change
+  const figures: { name: string; text: string; delta: number | null; goodWhen: "up" | "down"; income?: boolean }[] = known
+    ? [
+        income
+          ? { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: change(totals.inCents, before?.inCents), goodWhen: "up", income: true }
+          : { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: change(totals.outCents, before?.outCents), goodWhen: "down" },
+        income
+          ? { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: change(totals.outCents, before?.outCents), goodWhen: "down" }
+          : { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: change(totals.inCents, before?.inCents), goodWhen: "up", income: true },
+        ...(totals.netCents != null && !shownResult ? [{ name: t("tx.difference"), text: signedFigure(totals.netCents), delta: change(totals.netCents, before?.netCents), goodWhen: "up" as const }] : []),
+        ...(totals.savedCents != null && totals.savedCents !== 0 ? [{ name: t(totals.savedCents > 0 ? "tx.saved" : "tx.savings_drawn"), text: money(Math.abs(totals.savedCents), false), delta: null, goodWhen: "up" as const }] : []),
+        ...(shownResult && totals.leftCents != null ? [{ name: t("tx.result"), text: signedFigure(totals.leftCents), delta: change(totals.leftCents, before?.leftCents), goodWhen: "up" as const }] : []),
+      ]
+    : [];
   const picture = hist && hist.bins.length > 1 && (
     <figure className="tx-hist">
       <figcaption className="tx-hist-head">
@@ -206,43 +98,31 @@ export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals;
     <section className="tx-totals" aria-label={t("tx.totals_label")}>
       <div className="tx-sums">
         <p className="tx-totals-meta">
-          <span className="tx-totals-count">{tn(totals.total, "tx.event_one", "tx.event_many")}</span>
           {span && <span className="tx-totals-span">{dateRange(span.from, span.to)}</span>}
-          {(totals.inCents === null || totals.outCents === null) && <span className="tx-totals-span">{t("tx.updating")}</span>}
+          <span className="tx-totals-count">{tn(totals.total, "tx.event_one", "tx.event_many")}</span>
+          {!known && <span className="tx-totals-span">{t("tx.updating")}</span>}
         </p>
-        {totals.inCents !== null && totals.outCents !== null && (
-        <dl className="tx-totals-kv">
-          <div>
-            <dt>{t(income ? "tx.income" : "tx.spending")}</dt>
-            <dd className={income ? "tx-in" : undefined}>
-              <Figure text={income ? signedFigure(totals.inCents) : money(-totals.outCents, false)} size="m" />
-            </dd>
-          </div>
-          {panelFacts.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd className={name === t("tx.income") ? "tx-in" : undefined}>
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {known && (
+          <dl className="tx-totals-kv">
+            {figures.map((f, i) => (
+              <div key={f.name} className={i === 0 ? "lead" : undefined}>
+                <dt>{f.name}</dt>
+                <dd className={f.income ? "tx-in" : undefined}>
+                  {i === 0 ? <Figure text={f.text} size="l" /> : f.text}
+                  {chip(f.delta, f.goodWhen)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
+        {before && previousRange && <p className="tx-totals-against">{t("tx.against", { range: dateRange(previousRange.from, previousRange.to, today) })}</p>}
       </div>
-      {/* the list is what the page is for: the picture waits behind its title until it is asked for */}
-      {picture && (
-        <details className="tx-hist-fold">
-          <summary>{histTitle}</summary>
-          <div className="tx-hist-body">
-            {picture}
-          </div>
-        </details>
-      )}
+      {picture}
     </section>
   );
 }
 
-/** The strip before the first answer: its own frame at its final size, grey bars where the figures, the count and the histogram's title will stand. */
+/** The strip before the first answer: its own frame at its final size, grey bars where the figures and the bars will stand. */
 export function StripSkeleton() {
   return (
     <section className="tx-totals tx-skel" aria-hidden="true">

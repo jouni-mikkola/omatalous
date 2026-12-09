@@ -93,6 +93,16 @@ const GROUP_FIRST: Record<string, string> = {
   Siirrot: "transfer",
 };
 
+/** The category as a coloured dot and its name: the dot is the group's slot colour, the name carries the meaning. */
+export function CategoryTag({ category, label }: { category: Pick<Category, "group"> | undefined; label: string }) {
+  return (
+    <span className="tx-cat" data-slot={slotOf(category)}>
+      <span className="tx-dot" aria-hidden="true" />
+      <span className="tx-cat-name">{label}</span>
+    </span>
+  );
+}
+
 export function CategoryIcon({ category }: { category: Pick<Category, "id" | "group"> | undefined }) {
   const d = (category && (CATEGORY_ICON[category.id] ?? CATEGORY_ICON[GROUP_FIRST[category.group] ?? "other"])) ?? CATEGORY_ICON.other;
   return (

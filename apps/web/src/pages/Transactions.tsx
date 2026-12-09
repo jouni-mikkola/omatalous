@@ -13,6 +13,7 @@ import { listPeriodOf, periodOf, periodParams } from "./transactions/DateRange.t
 import { accountLooks } from "./transactions/Marks.tsx";
 import { type Filters, hidesTransfers } from "./transactions/FilterChips.tsx";
 import { AccountCard } from "./transactions/AccountCard.tsx";
+import { previousPeriod } from "./transactions/previous-period.ts";
 import { StripSkeleton, type Totals, TotalsStrip } from "./transactions/TotalsStrip.tsx";
 import { FilterShortcut, TxBar } from "./transactions/TxBar.tsx";
 import "../styles/transactions.css";
@@ -106,6 +107,9 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: hidesTransfers(filters, meta.categories) ? "1" : undefined };
   const listPath = (offset: number) => `/api/transactions${query({ ...serverFilters, scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS));
+  // the sums of the period before, for the strip's chips: the same limits, one row asked for
+  const before = previousPeriod({ from: filters.from, to: filters.to });
+  const previous = useApi<Totals>(before && !whole ? `/api/transactions${query({ ...serverFilters, ...before, scope, limit: 1 })}` : null);
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's
   const answered = useRef<{ data: ListAnswer | null; page: number }>({ data: null, page: pageNo });
   if (answered.current.data !== data) answered.current = { data, page: pageNo };
@@ -338,7 +342,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       {data && data.total > 0 && !filters.chip && (
         <div className="tx-totals-wrap">
           {/* the month's own payees are of the list as it opens: a search, a limit or another period asks about other rows */}
-          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} />
+          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} previous={previous.data} previousRange={before} />
         </div>
       )}
 
