@@ -15,6 +15,7 @@ const FI = {
   "app.too_large": "Pyyntö on liian suuri.",
   "app.not_found": "Ei löydy",
   "app.bad_request": "Virheellinen pyyntö. Lataa sivu uudelleen.",
+  "app.bad_host": "Osoite ei ole tämän palvelimen osoite. Avaa sivu Asetuksissa annetulla osoitteella.",
   "app.unreachable": "Palvelimeen ei saada yhteyttä. Yritä hetken kuluttua uudelleen.",
   "app.server_status": "Palvelin ei vastannut oikein. Yritä hetken kuluttua uudelleen.",
   "app.request_failed": "Emme saaneet pyyntöä tehtyä. Yritä uudelleen.",

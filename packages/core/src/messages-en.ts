@@ -64,6 +64,7 @@ const EN: Record<BaseCodes, string> = {
   "app.too_large": "The request is too large.",
   "app.not_found": "Not found",
   "app.bad_request": "Invalid request. Reload the page.",
+  "app.bad_host": "This is not the address of this server. Open the page with the address set in Settings.",
   "app.unreachable": "Cannot reach the server. Try again in a moment.",
   "app.server_status": "The server did not answer correctly. Try again in a moment.",
   "app.request_failed": "We could not make the request. Try again.",

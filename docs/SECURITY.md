@@ -181,6 +181,9 @@ listens on `127.0.0.1` only.
   must be the app's configured address or the host the request was sent to. A request without an `Origin` is let
   through on the header alone. A request with an add-on module's device token is not compared by `Origin`: it carries
   no cookie of the browser to misuse, and the header is still needed.
+- Host: once the first user exists, an API request whose `Host` is not the configured address, `localhost` or an IP
+  address is refused with 421 (the health check is exempt). A page on another name that was pointed at the server
+  (DNS rebinding) therefore reaches no route, the sign-in included.
 
 ## Keys and secrets
 
