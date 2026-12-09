@@ -127,7 +127,7 @@ describe("the money of an unknown month", () => {
   ];
   const withOld = createContext([...rows, ...old], [checking, savings], TODAY);
 
-  it("has no cell, but the totals, the types and the tax year still add its rows", () => {
+  it("has no cell, and the spending leaves it out, but the income, the types and the tax year still add its rows", () => {
     expect(monthKnown(withOld, "2025-02")).toBe(false);
     const r = incomeReport(withOld, RANGE, balances);
     expect(r.months.find((m) => m.month === "2025-02")!.totalCents).toBeNull();
@@ -137,10 +137,11 @@ describe("the money of an unknown month", () => {
     expect(year.income.totalCents).toBe(9 * 250_000 + 50_000 + 4 * 100);
     const s = spendingMonthsReport(withOld, RANGE);
     expect(s.totals[s.months.indexOf("2025-02")]).toBeNull();
-    expect(s.totalCents).toBe(9 * 130_000 + 5_000);
-    // the groceries of February are in the category's total and in no cell
+    // the window is the complete months: the unknown month is named as left out, and its rows are in no figure of the spending
+    expect(s.window.left).toContainEqual({ month: "2025-02", running: false });
+    expect(s.totalCents).toBe(9 * 130_000);
     const groceries = s.categories.find((c) => c.category === "groceries")!;
-    expect(groceries.totalCents).toBe(9 * 40_000 + 5_000);
+    expect(groceries.totalCents).toBe(9 * 40_000);
     expect(groceries.values.reduce<number>((a, v) => a + (v ?? 0), 0)).toBe(9 * 40_000);
   });
 

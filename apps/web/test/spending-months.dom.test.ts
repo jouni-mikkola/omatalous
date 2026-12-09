@@ -44,6 +44,7 @@ const report = (typical: boolean): Report => {
     totalCents: totals.reduce((a, b) => a + b, 0),
     fromSavings: MONTHS.map(() => 0),
     fromSavingsCents: 0,
+    window: { months: MONTHS.slice(0, 5), fallback: false, left: [{ month: MONTHS[5]!, running: true }], runningCents: totals[5]!, from: "2026-05-01", to: "2026-09-30" },
     typicalCents: 44800,
     typicalFlowCents: 44800,
     largeFlowCompleteCents: 0,

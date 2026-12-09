@@ -13,6 +13,7 @@ a.q-chip:hover { text-decoration: underline; }
 .q-hero-main { display: grid; gap: var(--sp-8); align-content: start; }
 .q-hero .kicker { color: var(--on-hero-2); }
 .q-hero .q-hero-fig { margin: 0; }
+.q-hero .q-hero-note { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
 .q-hero .fig, .q-hero .fig-unit, .q-hero .fig-dec { color: var(--on-hero); }
 .q-hero.is-bad .fig, .q-hero.is-bad .fig-unit, .q-hero.is-bad .fig-dec { color: var(--on-hero-bad); }
 .q-hero.is-good .fig, .q-hero.is-good .fig-unit, .q-hero.is-good .fig-dec { color: var(--on-hero-good); }

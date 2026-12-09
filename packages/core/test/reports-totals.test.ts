@@ -6,6 +6,8 @@ import { enrichTransactions } from "../src/pipeline.ts";
 import { cashflowReport } from "../src/reports/cashflow.ts";
 import { categoryReport } from "../src/reports/categories.ts";
 import { pivotReport } from "../src/reports/pivot.ts";
+import { reportWindow } from "../src/reports/shared.ts";
+import { monthEnd } from "../src/dates.ts";
 import type { Account } from "../src/types.ts";
 import { randomHistory } from "./gen.ts";
 import { tx } from "./helpers.ts";
@@ -13,6 +15,12 @@ import { tx } from "./helpers.ts";
 const checking: Account = { id: "acc-1", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" };
 const expenseOf = (ctx: ReturnType<typeof createContext>, range: DateRange) => cashflowReport(ctx, range).totals.expenseCents;
 const row = (bookingDate: string, amountCents: number, category: string, merchant: string) => tx({ bookingDate, amountCents, category, merchant });
+
+/** The cashflow expense of the window's months, month by month (the whole range when it has no complete month): the cashflow report takes a range, which cannot skip a month in the middle. */
+const windowExpense = (ctx: ReturnType<typeof createContext>, range: DateRange) => {
+  const window = reportWindow(ctx, range);
+  return window.fallback ? expenseOf(ctx, range) : window.months.reduce((s, m) => s + expenseOf(ctx, { from: `${m}-01`, to: monthEnd(m) }), 0);
+};
 
 describe("the spending of a period is one figure on Raportit", () => {
   const today = "2025-11-15";
@@ -27,26 +35,33 @@ describe("the spending of a period is one figure on Raportit", () => {
     ...Array.from({ length: 4 }, (_, i) => randomHistory(i + 1, 1500, { months: 30, settled: true })),
   ];
 
-  it("pivot total, categories total and cashflow expense agree to the cent", () => {
+  it("pivot total, categories total and cashflow expense agree to the cent over the same complete months", () => {
     for (const [i, h] of households.entries()) {
       const ctx = createContext(enrichTransactions(h.txs, h.accounts, h.rules), h.accounts, today);
       for (const range of ranges) {
         const name = `household ${i} from ${range.from} to ${range.to}`;
-        const expense = expenseOf(ctx, range);
-        const pivot = pivotReport(ctx, range);
+        const window = reportWindow(ctx, range);
+        const expense = windowExpense(ctx, range);
+        const pivot = pivotReport(ctx, range, "fi", Infinity);
         const categories = categoryReport(ctx, range);
-        expect(pivot.totalCents, name).toBe(expense);
+        // the pivot has a column for every month of the range: the window's columns are its figure, the running month stands beside it
+        const pivotWindow = window.fallback ? pivot.totalCents : pivot.months.reduce((s, m, i) => (window.months.includes(m) ? s + (pivot.monthTotals[i] ?? 0) : s), 0);
+        expect(pivotWindow, name).toBe(expense);
         expect(categories.totalCents, name).toBe(expense);
         expect(categories.groups.reduce((s, g) => s + g.totalCents, 0), name).toBe(expense);
         // one printed euro per category: the rows of a group add to the euros the group prints, the groups to Yhteensä, and
         // Menot kuukausittain prints the figure Kategoriat does
         const printedSum = (xs: readonly { printedCents: number }[]) => xs.reduce((s, x) => s + x.printedCents, 0);
+        if (window.fallback || window.left.length === 0) {
+          expect(pivot.totalCents, name).toBe(expense);
+        }
         if (Math.abs(categories.totalCents - Math.round(categories.totalCents / 100) * 100) < 100) {
           for (const g of categories.groups) expect(printedSum(g.categories), name).toBe(g.printedCents);
           expect(printedSum(categories.groups), name).toBe(Math.sign(categories.totalCents) * Math.round(Math.abs(categories.totalCents) / 100) * 100 || 0);
         }
         const printedAt = new Map(categories.groups.flatMap((g) => g.categories.map((c) => [`${c.group}/${c.category}`, c.printedCents] as const)));
-        for (const r of pivot.rows) {
+        // a pivot row is over every month of the range, so its printed euros are the categories' only when no month is left out
+        for (const r of window.left.length === 0 ? pivot.rows : []) {
           const there = printedAt.get(`${r.group}/${r.category}`);
           if (there !== undefined) expect(r.printedCents, `${name} ${r.category}`).toBe(there);
         }

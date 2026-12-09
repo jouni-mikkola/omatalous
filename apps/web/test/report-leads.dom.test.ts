@@ -33,6 +33,22 @@ describe("Menot kategorioittain: the tiles", () => {
   it("shows nothing when nothing was spent", () => {
     expect(say({ totalCents: 0 })).toBe("");
   });
+
+  describe("the window of complete months", () => {
+    const window = (more: Record<string, unknown>) => ({ spendingMonths: { window: { months: Array.from({ length: 11 }, (_, i) => `2026-${i}`), fallback: false, left: [], runningCents: null, from: "2025-12-01", to: "2026-11-30", ...more } } });
+    const withWindow = (more: Record<string, unknown>) => lead(spending.Lead!, { ...categories({}), ...window(more) });
+
+    it("names the months left out once, and the running month as its own figure", () => {
+      expect(withWindow({ left: [{ month: "2026-09", running: false }] })).toBe("Kaikki menot, päättyneet kuukaudet 2 500 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä)");
+      expect(withWindow({ left: [{ month: "2026-09", running: false }, { month: "2026-12", running: true }], runningCents: 123_400 })).toBe(
+        "Kaikki menot, päättyneet kuukaudet 2 500 € joulukuu 2026, kesken 1 234 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä), joulukuu 2026 (kesken)",
+      );
+    });
+
+    it("says nothing of a window when the period has no complete month and every row counts", () => {
+      expect(withWindow({ months: [], fallback: true })).toBe("Kaikki menot 2 500 €");
+    });
+  });
 });
 
 describe("Varat ja velat: the debt-free head", () => {

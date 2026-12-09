@@ -5,10 +5,11 @@ import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
-import { answerMoney, money, monthLong } from "../../../format.ts";
+import { answerMoney, money } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t, tn } from "../../../text.ts";
+import { windowNote } from "../window-note.ts";
 
 type Band = ReportsData["moneyFlow"]["sources"][number];
 
@@ -87,11 +88,8 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
-  // the picture covers the complete months only, so the months of the period it leaves out are named (the category list of Menot kategorioittain counts every month)
-  const spending = ctx.data.spendingMonths;
-  const left = spending ? spending.months.filter((_, i) => !spending.complete[i]) : [];
-  const counted = tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many");
-  const base = left.length > 0 ? t("rpt.mf_base_left", { base: counted, months: left.map((m) => monthLong(m)).join(", ") }) : counted;
+  // the picture covers the complete months, the window every spending figure of Raportit counts (`spendingMonths.window`); the months it leaves out are named
+  const base = windowNote(ctx.data.spendingMonths?.window) ?? tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many");
   return (
     <ReportPanel id={section.id} title={section.title} datum={month ? undefined : base}>
       {shown.creditCents > 0 && <Tiles items={tiles} />}

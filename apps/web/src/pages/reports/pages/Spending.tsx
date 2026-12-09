@@ -1,6 +1,7 @@
 // Decision: what the money goes on and which category to trim first
 import "../../../styles/report-spending.css";
-import { answerMoney } from "../../../format.ts";
+import { answerMoney, monthLong } from "../../../format.ts";
+import { windowNote } from "../window-note.ts";
 import type { ReportPage, SectionProps } from "../types.ts";
 import { BentoFigure, Chip, Hero, type ShareItem, ShareBar } from "../Bento.tsx";
 import { categorySpendPanel } from "../MenotPanels.tsx";
@@ -26,9 +27,14 @@ function SpendingLead({ ctx }: SectionProps) {
   const r = ctx.data.categories;
   if (!r || r.totalCents <= 0) return null;
   const shares = categoryShares(ctx);
+  // every figure counts the period's complete months; the month that has not ended stands beside them, and the months left out are named once
+  const window = ctx.data.spendingMonths?.window;
+  const counted = window !== undefined && !window.fallback;
+  const running = counted ? window.left.find((m) => m.running) : undefined;
   return (
     <Hero
-      kicker={t("rpt.tile_spend")}
+      kicker={t(counted ? "rpt.tile_spend_window" : "rpt.tile_spend")}
+      note={windowNote(window)}
       figure={<BentoFigure text={answerMoney(r.totalCents)} panel={categorySpendPanel(ctx)} />}
       chips={
         <>
@@ -45,6 +51,11 @@ function SpendingLead({ ctx }: SectionProps) {
           {r.feesCents > 0 && (
             <Chip>
               {t("rpt.leaks")} {answerMoney(r.feesCents)}
+            </Chip>
+          )}
+          {running && window.runningCents !== null && (
+            <Chip>
+              {t("rpt.tile_spend_running", { month: monthLong(running.month) })} {answerMoney(window.runningCents)}
             </Chip>
           )}
         </>

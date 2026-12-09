@@ -16,7 +16,7 @@ import { type CategoryPart, categoryParts } from "../analysis/row-parts.ts";
 import { spendingLabel } from "../category-names.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { themeName, THEMES } from "../themes.ts";
-import { carsOf, fullMonths, knownMonths, placeLabel, placeOf, rangeMonthIndexes, themeHeading } from "./shared.ts";
+import { carsOf, fullMonths, knownMonths, placeLabel, placeOf, rangeMonthIndexes, reportWindow, themeHeading } from "./shared.ts";
 
 interface CategoryStat {
   category: string;
@@ -121,7 +121,12 @@ export function categoryReport(ctx: AnalysisContext, range: DateRange, lang: Lan
   const firstMonth = months[0]!;
   const known = knownMonths(ctx, months.map(fromMonthIndex));
   // the rows `spendRows` gives (context.ts), and the ones that count: the select `explain` lists
-  const { rows: current, counted } = spendSelect(ctx, toDayRange(range));
+  // only the complete months count (`reportWindow`): the running month is shown beside the figures, not in them
+  const window = reportWindow(ctx, range);
+  const inWindow = (t: AnalysisTx) => window.has(t.month);
+  const selected = spendSelect(ctx, toDayRange(range));
+  const current = selected.rows.filter(inWindow);
+  const counted = selected.counted.filter(inWindow);
   // a running period is compared with the same days of the previous one
   const [pf, pt] = previousRange(range.from, range.from <= ctx.today && ctx.today <= range.to ? ctx.today : range.to);
   // the accounts both periods have the whole of: a change is told on those on both sides, and none without any
@@ -131,7 +136,9 @@ export function categoryReport(ctx: AnalysisContext, range: DateRange, lang: Lan
   const monthsOf = (from: string, to: string) => Array.from({ length: monthIndex(to) - monthIndex(from) + 1 }, (_, i) => fromMonthIndex(monthIndex(from) + i));
   const previousMonths = monthsOf(pf, pt);
   const currentMonths = monthsOf(range.from, range.from <= ctx.today && ctx.today <= range.to ? ctx.today : range.to);
-  const previous = shared ? onShared(spendSelect(ctx, toDayRange({ from: pf, to: pt })).counted) : [];
+  // the previous period the same way: its own complete months
+  const previousWindow = reportWindow(ctx, { from: pf, to: pt });
+  const previous = shared ? onShared(spendSelect(ctx, toDayRange({ from: pf, to: pt })).counted.filter((t) => previousWindow.has(t.month))) : [];
 
   // each row in the group Menot kuukausittain places it in, so a group is its theme to the cent
   const cars = carsOf(ctx, counted);
