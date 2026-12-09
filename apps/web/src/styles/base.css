@@ -123,6 +123,8 @@ input[type="checkbox"], input[type="radio"], progress { accent-color: var(--fill
 .card { position: relative; min-width: 0; padding: var(--sp-20) var(--sp-24); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); scroll-margin-top: calc(var(--rail-h) + 16px); }
 /* a panel inside a panel is a part of it, not a second box */
 .card .card { padding: 0; border: 0; border-radius: var(--radius-s); box-shadow: none; background: none; }
+/* a narrower window gives a panel less at its sides: a table or a row of figures in it needs the room */
+@media (max-width: 900px) { .card { padding-inline: var(--sp-16); } }
 /* the sides take no more of a phone than 4 % of its width each, however large the text is set: a panel must not squeeze its content at 200 % text */
 @media (max-width: 640px) { .card { padding: var(--sp-16) min(var(--sp-16), 4vw); } }
 /* the small upper-case name over a figure: two to four words, never a sentence */

@@ -127,8 +127,8 @@ main:focus { outline: none; }
   .topbar-in:has(.scope-toggle) .nav-count { padding: 0 var(--sp-4); }
   .topbar-in:has(.scope-toggle) .segmented button { padding: 0 var(--sp-4); }
 }
-/* under 360 px the user's button is what a finger needs and no wider (the name has what is left), and the count has less room round its digits, so that the row keeps one line with a count of three digits */
-@media (max-width: 359px) {
+/* under 380 px the user's button is what a finger needs and no wider (the name has what is left), and the count has less room round its digits, so that the row keeps one line with a count of three digits */
+@media (max-width: 379px) {
   .topbar-in:has(.scope-toggle) .user-menu { flex-basis: var(--tap-phone); }
   .topbar-in:has(.scope-toggle) .nav-count { padding: 0; }
   .topbar-in:has(.scope-toggle) .segmented button { padding: 0; }
