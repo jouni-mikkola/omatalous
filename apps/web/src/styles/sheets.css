@@ -19,6 +19,7 @@
 #verovuosi .card-tool .form-row { gap: var(--sp-8); }
 #verovuosi .sheet-sep { color: var(--text-2); }
 @media (max-width: 640px) {
+  #verovuosi .card-head.tb { flex-wrap: wrap; }
   #verovuosi .card-head.tb > .card-datum { text-align: left; }
   #verovuosi .card-head.tb > .card-tool { padding-block: 0; min-height: 0; }
 }
