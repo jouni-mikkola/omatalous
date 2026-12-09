@@ -320,7 +320,7 @@ for (const width of [1366, 1000, 700, 601]) {
   });
 }
 
-test("1280 px: the bar is one line, the sums stand in the panel and the histogram beside them", async ({ browser }) => {
+test("1280 px: the bar is one line, the histogram is the dark panel and the sums stand under it", async ({ browser }) => {
   const context = await signedIn(browser, 1280, 844);
   const page = await context.newPage();
   const seen = watch(page);
@@ -332,7 +332,7 @@ test("1280 px: the bar is one line, the sums stand in the panel and the histogra
   await expect(strip.locator(".tx-totals-kv dt")).toHaveText(["Menot", "Tulot", /^(Säästöön siirretty|Otettu säästöistä)$/, "Käteen jäi"]);
   const hist = (await strip.locator(".tx-hist").boundingBox())!;
   const sums = (await strip.locator(".tx-sums").boundingBox())!;
-  expect(hist.x, "the histogram beside the sums").toBeGreaterThanOrEqual(sums.x + sums.width - 1);
+  expect(sums.y, "the sums under the histogram").toBeGreaterThanOrEqual(hist.y + hist.height - 1);
   expect(cells.length, "the sums are cells of the panel").toBeGreaterThan(1);
   // the bar is one line: the search, the period and Suodata share a bottom edge
   const bottoms = await page.locator(".tx-search, .tx-period, .tx-filter-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));

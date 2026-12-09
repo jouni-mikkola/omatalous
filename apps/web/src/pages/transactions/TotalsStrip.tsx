@@ -1,17 +1,20 @@
 /**
- * What the filtered rows add up to, above the list, as one panel: the money out (or in under an income limit) as the
- * first figure, the other sums beside it, each with its change against the period before (`against`), and the bars of
- * the period by day beside them. Decision: is this filter's money what the household expected, and when did it move.
+ * What the filtered rows add up to, above the list. The page's one picture: the bars of the period by day, week or month in
+ * a dark panel, with a fixed readout over them (the sum of the bar the pointer, a touch or the keys are on, the period's
+ * own at rest, and that bar's biggest rows). Under it the sums as figures, each with its change against the period before
+ * (`against`). Decision: is this filter's money what the household expected, and when did it move.
  * Every figure, the changes of the chips too, is a server field (`/api/transactions`); the web only draws them.
  */
 import { useEffect, useRef, useState } from "react";
 import { DeltaChip } from "../../components/DeltaChip.tsx";
 import { Figure } from "../../components/Figure.tsx";
+import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
-import { dateRange, money } from "../../format.ts";
+import { dateRange, money, rowMoney } from "../../format.ts";
 import { t, tn } from "../../text.ts";
-import { Histogram, type MoneyBin, type Unit, unitTitle } from "./Histogram.tsx";
+import { binEnd, binName, Histogram, type MoneyBin, type Unit, unitTitle } from "./Histogram.tsx";
 import type { Period } from "./DateRange.tsx";
+import "../../styles/home.css";
 
 export interface Totals {
   total: number;
@@ -31,14 +34,26 @@ export interface Totals {
 
 type Series = "out" | "in";
 
+/** The part of a listed row the readout names: what the page of the list has of the bar's days. */
+export interface ReadoutRow {
+  bookingDate: string;
+  merchant: string;
+  amountCents: number;
+  isTransfer?: boolean;
+}
+
+/** The rows the readout names under a bar: the biggest of the chosen direction, the rest as a count. */
+const ROWS_SHOWN = 3;
+
 const signedFigure = (cents: number): string => `${cents > 0 ? "+" : ""}${money(cents, false)}`;
 
 /** `income`: the limit is income only, so the histogram starts on money in. */
-export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void }) {
+export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void; rows?: ReadoutRow[] }) {
   const span = totals.span;
   const hist = totals.histogram;
   const [series, setSeries] = useState<Series>(income ? "in" : "out");
   const [seenIncome, setSeenIncome] = useState(income);
+  const [at, setAt] = useState<number | null>(null);
   if (seenIncome !== income) {
     setSeenIncome(income);
     setSeries(income ? "in" : "out");
@@ -78,46 +93,75 @@ export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals;
         ...(shownResult && totals.leftCents != null ? [{ name: t("tx.result"), text: signedFigure(totals.leftCents), delta: before?.leftCents ?? null, goodWhen: "up" as const }] : []),
       ]
     : [];
-  const picture = hist && hist.bins.length > 1 && (
-    <figure className="tx-hist">
-      <figcaption className="tx-hist-head">
-        <span className="sr-only">{histTitle}</span>
-        <Segmented<Series>
-          label={t("tx.series")}
-          value={series}
-          options={[
-            { value: "out", label: t("tx.spending") },
-            { value: "in", label: t("tx.income") },
-          ]}
-          onChange={setSeries}
-        />
-      </figcaption>
-      <Histogram key={series} unit={hist.unit} bins={hist.bins} income={inSeries} today={today} last={span?.to ?? today} onPick={pickPeriod} restore={pickShown ? () => { if (window.location.hash === pickedHash.current) window.history.back(); } : null} />
-    </figure>
-  );
+  const bars = hist && hist.bins.length > 1 ? hist.bins : null;
+  const bar = bars && at !== null && at < bars.length ? bars[at]! : null;
+  const seriesName = t(inSeries ? "tx.income" : "tx.spending");
+  const barCents = bar ? (inSeries ? bar.inCents : bar.outCents) : inSeries ? totals.inCents : totals.outCents;
+  const labelOf = bar && hist ? binName(bar, hist.unit, today) : span ? dateRange(span.from, span.to) : "";
+  // the bar's own rows that the page of the list has, the biggest first; the rest is told as a count and a sum
+  const inBar = bar && hist ? rows.filter((r) => !r.isTransfer && r.bookingDate >= bar.start && r.bookingDate <= binEnd(bar.start, hist.unit) && (inSeries ? r.amountCents > 0 : r.amountCents < 0)).sort((a, b) => Math.abs(b.amountCents) - Math.abs(a.amountCents)) : [];
+  const named = inBar.slice(0, ROWS_SHOWN);
+  const restCount = bar ? (inSeries ? bar.inCount : bar.outCount) - named.length : 0;
+  const restCents = (inSeries ? bar?.inCents ?? 0 : -(bar?.outCents ?? 0)) - named.reduce((sum, r) => sum + r.amountCents, 0);
   return (
     <section className="tx-totals" aria-label={t("tx.totals_label")}>
+      {bars && hist && known && (
+        <figure className="panel panel-ink timeline tx-hist">
+          <figcaption className="tl-head">
+            <span className="sr-only">{histTitle}</span>
+            <p className="tl-label">{seriesName} <span className="tx-totals-span">{labelOf}</span></p>
+            <Segmented<Series>
+              label={t("tx.series")}
+              value={series}
+              options={[
+                { value: "out", label: t("tx.spending") },
+                { value: "in", label: t("tx.income") },
+              ]}
+              onChange={(next) => {
+                setAt(null);
+                setSeries(next);
+              }}
+            />
+          </figcaption>
+          <div className="tl-readout">
+            <div className="tl-balance">
+              <HeroFigure text={money(barCents ?? 0, false)} />
+              <p className="tl-label tx-totals-count">{tn(bar ? (inSeries ? bar.inCount : bar.outCount) : totals.total, "tx.event_one", "tx.event_many")}</p>
+            </div>
+            <ul className="tl-rows">
+              {named.map((r, i) => (
+                <li key={`${i}:${r.merchant}`} className={r.amountCents > 0 ? "is-in" : undefined}>
+                  <span>{r.merchant}</span>
+                  <b className="num">{rowMoney(r.amountCents)}</b>
+                </li>
+              ))}
+              {named.length > 0 && restCount > 0 && (
+                <li>
+                  <span>{tn(restCount, "home.tl_more_one", "home.tl_more_many")}</span>
+                  <b className="num">{rowMoney(restCents)}</b>
+                </li>
+              )}
+            </ul>
+          </div>
+          <Histogram key={series} unit={hist.unit} bins={hist.bins} income={inSeries} today={today} last={span?.to ?? today} onAt={setAt} onPick={pickPeriod} restore={pickShown ? () => { if (window.location.hash === pickedHash.current) window.history.back(); } : null} />
+        </figure>
+      )}
       <div className="tx-sums">
-        <p className="tx-totals-meta">
-          {span && <span className="tx-totals-span">{dateRange(span.from, span.to)}</span>}
-          <span className="tx-totals-count">{tn(totals.total, "tx.event_one", "tx.event_many")}</span>
-          {!known && <span className="tx-totals-span">{t("tx.updating")}</span>}
-        </p>
+        {!known && <p className="tx-totals-meta">{t("tx.updating")}</p>}
         {known && (
-          <dl className="tx-totals-kv">
-            {figures.map((f, i) => (
-              <div key={f.name} className={i === 0 ? "lead" : undefined}>
-                <dt>{f.name}</dt>
+          <dl className="numbers tx-totals-kv">
+            {figures.map((f) => (
+              <div key={f.name}>
                 <dd className={f.income ? "tx-in" : undefined}>
-                  {i === 0 ? <Figure text={f.text} size="l" /> : f.text}
+                  <Figure text={f.text} size="l" />
                   {chip(f.delta, f.goodWhen)}
                 </dd>
+                <dt>{f.name}</dt>
               </div>
             ))}
           </dl>
         )}
       </div>
-      {picture}
     </section>
   );
 }
@@ -126,12 +170,12 @@ export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals;
 export function StripSkeleton() {
   return (
     <section className="tx-totals tx-skel" aria-hidden="true">
+      <div className="panel panel-ink tx-skel-panel" />
       <div className="tx-sums">
         <span className="tx-skel-figs">
           <span className="sk-bar sk-fig" />
         </span>
       </div>
-      <span className="sk-bar sk-label" />
     </section>
   );
 }
