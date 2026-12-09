@@ -10,6 +10,9 @@ export const TAX_REFUND_WORDS = alternation("TAX_REFUND_WORDS");
 /** Payers of money in that is Muut tulot by name: a co-op's bonus and the marketplaces that pay out the household's own sales. */
 export const OTHER_INCOME_PAYER_WORDS = alternation("OTHER_INCOME_PAYER_WORDS");
 
+/** Co-ops of the S group that pay a member's bonus, surplus refund and share interest: money in from them is Bonukset. */
+export const BONUS_PAYER_WORDS = alternation("BONUS_PAYER_WORDS");
+
 /** Interest the bank adds to an account or pays into it ("Koron pääomitus"): money in that is investment income, Osingot ja korot. */
 export const INTEREST_CREDIT_WORDS = alternation("INTEREST_CREDIT_WORDS");
 

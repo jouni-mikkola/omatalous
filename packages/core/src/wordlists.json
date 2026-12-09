@@ -286,16 +286,31 @@
       ]
     },
     "OTHER_INCOME_PAYER_WORDS": {
-      "about": "Payers of money in that is neither pay nor a refund: a co-op's bonus and the marketplaces that pay out a household's own sales. They are Muut tulot by name, so no question follows.",
+      "about": "Payers of money in that is neither pay nor a refund: the marketplaces that pay out a household's own sales. They are Muut tulot by name, so no question follows.",
       "alternatives": [
-        "KESKIMAA",
         "SCHIBSTED",
         "VEND MARKETPLACES"
       ],
       "sources": {
-        "KESKIMAA": "keskimaa.fi, the co-op that pays S-Bonus",
         "SCHIBSTED": "schibsted.fi, the company behind Tori",
         "VEND MARKETPLACES": "vend.com, the company behind Tori after Schibsted"
+      }
+    },
+    "BONUS_PAYER_WORDS": {
+      "about": "Co-ops of the S group that pay a member's bonus, the surplus refund and the interest on the member share. Money in from them is Bonukset by name, also when the text says interest.",
+      "alternatives": [
+        "KESKIMAA",
+        "HAMEENMAA",
+        "PIRKANMAAN OSUUSKAUPPA",
+        "ETELA-KARJALAN OSUUSKAUPPA",
+        "SUUR-SAVON OSUUSKAUPPA"
+      ],
+      "sources": {
+        "KESKIMAA": "keskimaa.fi, an S group co-op",
+        "HAMEENMAA": "hameenmaa.fi, an S group co-op",
+        "PIRKANMAAN OSUUSKAUPPA": "pirkanmaanosuuskauppa.fi, an S group co-op",
+        "ETELA-KARJALAN OSUUSKAUPPA": "ekos.fi, an S group co-op",
+        "SUUR-SAVON OSUUSKAUPPA": "sso.fi, an S group co-op"
       }
     },
     "INTEREST_CREDIT_WORDS": {

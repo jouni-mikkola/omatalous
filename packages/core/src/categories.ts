@@ -73,6 +73,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "sales", label: "Myyntitulot", kind: "income", group: "Tulot" },
   { id: "reimbursements", label: "Hyvitykset", kind: "income", group: "Tulot" },
   { id: "p2p_in", label: "Maksut yksityishenkilöiltä", kind: "income", group: "Tulot" },
+  { id: "bonus", label: "Bonukset", kind: "income", group: "Tulot" },
   { id: "income", label: "Muut tulot", kind: "income", group: "Tulot" },
   // ── neutral ──
   { id: "transfer", label: "Omat siirrot", kind: "transfer", group: "Siirrot" },

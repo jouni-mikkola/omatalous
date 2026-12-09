@@ -163,6 +163,7 @@ export const FI_TRANSACTIONS = {
   "category.salary": "Palkka",
   "category.benefits": "Etuudet ja eläke",
   "category.tax_refund": "Veronpalautukset",
+  "category.bonus": "Bonukset",
   "category.investment_income": "Osingot ja korot",
   "category.sales": "Myyntitulot",
   "category.reimbursements": "Hyvitykset",
