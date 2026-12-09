@@ -32,6 +32,7 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "table.csv_group": "Group",
   "table.csv_name": "table",
   "table.folded": "As a table",
+  "table.folded_months": "Months as a table",
   "table.rows_one": "row",
   "table.rows_many": "rows",
   "table.only_row": "Selected row",

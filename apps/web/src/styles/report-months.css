@@ -2,8 +2,8 @@
    picked month stands on the page's own ground, hairline rows and no boxes. A group has the same colour in every column. */
 
 @layer pages {
-.ms { display: grid; gap: var(--sp-48); min-inline-size: 0; }
-.ms-panel { display: grid; gap: var(--sp-24); }
+.ms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-48); min-inline-size: 0; }
+.ms-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); }
 .ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--sp-8) var(--sp-16); }
 .ms-panel .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .ms-panel .segmented button { color: var(--tone-fg2); }
@@ -16,10 +16,16 @@
 .ms-rows { display: grid; align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(3 * var(--lh-body) + 2 * var(--sp-4)); }
 .ms-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
 .ms-rows b { color: var(--tone-fg); font-weight: var(--w-strong); }
-@media (max-width: 640px) { .ms-readout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .ms-readout { grid-template-columns: minmax(0, 1fr); }
+  /* on a phone the picture has to start in the first screen: the sums sit in one row under the figure */
+  .ms-panel { gap: var(--sp-16); }
+  .ms-rows { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); min-block-size: 0; }
+  .ms-rows li { gap: var(--sp-8); }
+}
 
 /* the stacked months: the columns are the page's one picture; each segment is a group, the line is the income */
-.stk { --stk-gap: var(--sp-8); display: grid; gap: var(--sp-8); min-inline-size: 0; }
+.stk { --stk-gap: var(--sp-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); min-inline-size: 0; }
 .stk-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); }
 .stk-cols { display: flex; gap: var(--stk-gap); block-size: 100%; }
 .stk-col { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }

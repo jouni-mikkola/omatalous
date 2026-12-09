@@ -32,5 +32,6 @@ export function useTween(target: readonly number[], ms = 260): number[] {
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `target` is a new array on each render; its numbers are the dependency
   }, [target.join(","), ms]);
-  return shown;
+  // for the one render before the effect runs on a change of length, the old values do not fit: the target is what shows
+  return shown.length === target.length ? shown : [...target];
 }

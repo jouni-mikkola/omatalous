@@ -3,6 +3,9 @@ import { monthEnd } from "@banking/core";
 import { useState } from "react";
 import { MonthStack, type StackMonth, type StackPart } from "../../../charts/forms/MonthStack.tsx";
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
+import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
+import { ChartWithTable } from "../../../components/table/selection.tsx";
+import { Table } from "../../../components/table/Table.tsx";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
 import { answerMoney, monthLabel, monthLong, percent, signedMoney } from "../../../format.ts";
@@ -121,6 +124,12 @@ function Months({ ctx }: SectionProps) {
         />
         <LiveReadout text={`${kicker} ${answerMoney(total)}`} />
       </section>
+      <ChartWithTable
+        chart={null}
+        title={t("table.folded_months")}
+        rows={cashflow.months.length}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
+      />
       <section className="ms-list" aria-label={monthLong(own.month)}>
         <h3 className="ms-list-title">{monthLong(own.month)}</h3>
         <ul className="ms-groups">

@@ -34,6 +34,9 @@ export const FI_OVERVIEW = {
   "home.no_own_accounts": "Ei omia tilejä",
   "home.shared_see_household": "Sinulle jaetut tilit näkyvät kohdassa Koko talous.",
   "home.show_household": "Näytä koko talous",
+  "home.fig_spent": "Menot ilman säästöistä maksettua",
+  "home.months_income": "Tulot",
+  "home.months_spend": "Menot",
   // Nyt: the sum left before payday, what it is a day, the month's pace and the two figures the sum is made of
   "home.months_running": "kesken",
   "home.months_partial": "vajaa kuukausi",

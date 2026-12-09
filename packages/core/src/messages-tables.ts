@@ -34,6 +34,7 @@ export const FI_TABLES = {
   "table.csv_group": "Ryhmä",
   "table.csv_name": "taulukko",
   "table.folded": "Taulukkona",
+  "table.folded_months": "Kuukaudet taulukkona",
   "table.rows_one": "rivi",
   "table.rows_many": "riviä",
   "table.only_row": "Valittu rivi",

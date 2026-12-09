@@ -112,14 +112,15 @@ for (const width of [390, 1440]) {
 // that no control sits inside an image). Here the stop is in the accessibility tree: named, and its focus shows its sums.
 test("a chart's keyboard stop is in the accessibility tree", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 }, bypassCSP: true });
-  const page = await visit(context, "/#/reports?q=tulot", ".month-bars");
-  // Raportit > Tulot ja menot: each month is a link beside the image, named by its sums, and its focus shows them
-  const months = page.locator(".month-bars").getByRole("link", { name: /Avaa kuukauden tapahtumat$/ });
+  const page = await visit(context, "/#/reports?q=tulot", ".stk");
+  // Raportit > Tulot ja menot: each month is a button of a named group, named by its month and spending, and the pick says so
+  const months = page.locator(".stk").getByRole("button");
   await expect(months).toHaveCount(12);
   await months.first().focus();
   await expect(months.first()).toBeFocused();
-  const picked = ((await months.first().getAttribute("aria-label")) ?? "").split(":")[0];
-  await expect(page.locator(".month-bars .readout-line .readout-title")).toHaveText(picked!);
+  expect(((await months.first().getAttribute("aria-label")) ?? "").length).toBeGreaterThan(0);
+  await months.first().press("Enter");
+  await expect(months.first()).toHaveAttribute("aria-pressed", "true");
   await context.close();
 });
 
