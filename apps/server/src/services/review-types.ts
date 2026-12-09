@@ -117,6 +117,22 @@ interface CardBalanceItem extends Base {
 }
 
 /**
+ * Money a connected card sent to somewhere no connected account explains ("Siirto kortilta ... Revolut"), which a rule
+ * took for a move to the household's own account: one item for each card and payee, `cents` the money of the last 365
+ * days. The answer is a rule for the payee (POST /api/rules), the category Omat siirrot or a spending category; a rule
+ * of the household on the payee closes the item.
+ */
+interface MovedOffItem extends Base {
+  kind: "moved_off";
+  accountId: string;
+  accountName: string;
+  merchant: string;
+  count: number;
+  lastDate: string;
+  picks: string[];
+}
+
+/**
  * A bank consent that ended or ends within core's `WARN_DAYS` (`dueConsents`): connect the bank again (POST
  * /api/connections/start). `daysLeft` is null for one that ended. `cents` is the money that moved on its accounts in the
  * last 365 days, which is what the app stops seeing.
@@ -174,7 +190,7 @@ interface TemporaryPasswordItem extends Base {
 }
 
 /** `small`: money rides on the item but under `SMALL_QUESTION_CENTS`, so it comes after the others and the header's mark and the page's count leave it out. */
-export type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | FetchItem | SyncFailingItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
+export type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | FetchItem | SyncFailingItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
 
 /** An item as a source gives it: the ids of its rows, which the queue turns into rows. */
 /** `whole`: the rows are shown as the bank charged them, the basis of the item's figure (a loan's payment), also where the view counts them at a part. */

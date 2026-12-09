@@ -185,6 +185,32 @@ const cardBalances: Source = async (s, _userId, { ctx, balances }) => {
   });
 };
 
+// money the member's own cards sent off (a rule took it for a move to the household's own account, and no connected
+// account has the other leg: a paired one is `transfer`-sourced), per card and payee, until the household has a rule for the payee
+const movedOff: Source = async (s, userId, { ctx, balances }) => {
+  const from = addDays(s.today(), -364);
+  const cards = new Map(balances.filter((b) => b.type === "credit_card" && !b.ownerName).map((b) => [b.id, b.name]));
+  const sent = ctx.txs.filter((t) => cards.has(t.accountId) && t.bookingDate >= from && t.status === "booked" && t.amountCents < 0 && t.category === "transfer" && t.categorySource === "rule");
+  // the rules are read only when a row asks for them: a household with no such row costs the queue no statement
+  if (!sent.length) return [];
+  const rules = await s.finance(userId).listRules();
+  // Omat siirrot first: the rule that moved the rows said so, and the household is asked whether it was right
+  const picks = ["transfer", ...usedMost(ctx.txs, addDays(s.today(), -365)).out.slice(0, PICKS - 1)];
+  const groups = new Map<string, Sourced & { kind: "moved_off" }>();
+  for (const t of sent) {
+    const name = cards.get(t.accountId)!;
+    if (rules.some((r) => r.field === "merchant_exact" && r.pattern === t.merchant)) continue;
+    const id = `moved_off:${t.accountId}:${t.merchant}`;
+    const g = groups.get(id) ?? { kind: "moved_off", id, cents: 0, accountId: t.accountId, accountName: name, merchant: t.merchant, count: 0, lastDate: t.bookingDate, picks, rowIds: [] as string[] };
+    g.cents -= t.amountCents;
+    g.count++;
+    if (t.bookingDate > g.lastDate) g.lastDate = t.bookingDate;
+    (g.rowIds as string[]).push(t.id);
+    groups.set(id, g);
+  }
+  return [...groups.values()];
+};
+
 // every consent that is due, whether or not its bank can be started by id: the round of Asetukset renews those that can
 const consents: Source = async (s, userId, { ctx, reads }) => {
   const [{ own: accounts }, connections] = await Promise.all([visibleTo(s, userId, reads), connectionsOnce(s, userId, reads)]);
@@ -284,7 +310,7 @@ const loanQuestions: Source = async (s, userId, own) => {
 };
 
 // the unexplained money in from another member: a payer the front's source asked already is kept once (`reviewQueue`)
-const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, consents, fetchItems, (s, userId) => syncFailingItems(s, userId), bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
+const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, movedOff, consents, fetchItems, (s, userId) => syncFailingItems(s, userId), bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
 
 /** Old bank data first, then Täydennä lainat, as every debt figure waits on it; the small questions after all others; then the most money first. The page caps a sitting. */
 const first = (item: ReviewItem): number => (item.kind === "fetch" || item.kind === "sync_failing" ? 2 : item.kind === "loan_terms_list" ? 1 : 0);

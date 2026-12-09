@@ -452,3 +452,17 @@ describe("what is wrong, in the same queue", () => {
     expect(await bills()).toEqual([]);
   });
 });
+
+describe("money moved off a card", () => {
+  it("is asked once for each card and payee, and a rule for the payee answers it", async () => {
+    const t = await setupApp();
+    const repo = t.s.finance(t.adminId);
+    await repo.upsertAccount({ id: "card", connectionId: null, provider: "csv", externalId: null, identity: null, name: "Esimerkkikortti", iban: null, currency: "EUR", type: "credit_card" });
+    await ingestTransactions(repo, "card", [raw("2026-10-01", -65, "Siirto kortilta IRL Dublin Revolut**1234*", ""), raw("2026-10-05", -10, "Siirto kortilta IRL Dublin Revolut**1234*", "")], "csv");
+    await reprocess(repo, t.s.settings);
+    const moved = async () => (await queue(t.admin)).filter((i) => i.kind === "moved_off");
+    expect(await moved()).toEqual([expect.objectContaining({ id: "moved_off:card:Revolut", cents: 7500, count: 2, accountName: "Esimerkkikortti", lastDate: "2026-10-05", picks: expect.arrayContaining(["transfer"]), rowCount: 2 })]);
+    expect((await t.admin.call("POST", "/api/rules", { field: "merchant_exact", pattern: "Revolut", category: "transfer" })).status).toBe(200);
+    expect(await moved()).toEqual([]);
+  });
+});
