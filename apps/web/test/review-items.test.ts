@@ -157,10 +157,10 @@ describe("the choices", () => {
 });
 
 describe("the kinds the page has a card for", () => {
-  const KINDS = ["payee_out", "payee_in", "payer", "loan_terms_list", "split", "subscription", "mortgage", "loan_drift", "money_back", "balance", "card_balance", "consent", "bill", "row"];
+  const KINDS = ["payee_out", "payee_in", "payer", "loan_terms_list", "split", "subscription", "mortgage", "loan_drift", "money_back", "balance", "card_balance", "moved_off", "consent", "bill", "row"];
   const of = (kind: string) => ({ kind, id: kind, cents: 0 }) as unknown as ReviewItem;
 
-  it("are the fourteen that stay: a number for the removed tips page is not one of them", () => {
+  it("are the fifteen that stay: a number for the removed tips page is not one of them", () => {
     expect(openItems(KINDS.map(of), NEW_SITTING).map((i) => i.kind)).toEqual(KINDS);
     // an older server may still send the question: it gets no card and is not counted
     expect(openItems([of("input"), of("mortgage")], NEW_SITTING).map((i) => i.kind)).toEqual(["mortgage"]);

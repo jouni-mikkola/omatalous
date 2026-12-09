@@ -9,6 +9,7 @@ import { date, dateTime, money } from "../format.ts";
 import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
+import type { MovedOffItem } from "./review-moved-off-item.ts";
 import type { SyncFailingItem } from "./review-sync-item.ts";
 
 export interface Base {
@@ -183,7 +184,7 @@ interface FetchItem extends Base {
   bankAsks: boolean;
 }
 
-export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem;
+export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem;
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
@@ -221,7 +222,7 @@ export type SittingView =
  * The kinds this page has a card for. An item of a kind that is not here (the `input` an older server asked a tip's
  * number with, or a newer server's) is left out, since the words below have nothing to say of it.
  */
-const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true };
+const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, moved_off: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
 /** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
@@ -271,6 +272,8 @@ export function eyebrow(item: ReviewItem): string {
       return t("set.ri.balance");
     case "card_balance":
       return t("set.ri.card_balance");
+    case "moved_off":
+      return t("set.ri.moved_off_eyebrow");
     case "consent":
     case "fetch":
     case "sync_failing":
@@ -292,6 +295,7 @@ export function nameOf(item: ReviewItem): string {
     case "payee_in":
     case "subscription":
     case "money_back":
+    case "moved_off":
       return item.merchant;
     case "payer":
       return item.wallet ? "MobilePay" : item.merchant;
@@ -353,6 +357,8 @@ export function questionOf(item: ReviewItem): string {
       return t("set.ri.do_you_have_a_home");
     case "balance":
       return t("set.ri.is_a_row_missing");
+    case "moved_off":
+      return t("set.ri.moved_off_question", { name: item.merchant });
     case "card_balance":
       return t(item.currency ? "set.ri.card_balance_other_currency" : "set.ri.card_balance_missing");
     case "consent":
@@ -408,6 +414,8 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
       return { text: "", line: t("set.ri.temporary_password_gain") };
     case "balance":
       return { text: money(item.cents), unit: t("set.ri.difference"), line: t("set.ri.balance_changed_rows_add_up", { from: date(item.fromDay), to: date(item.toDay), bank: money(item.bankCents), rows: money(item.rowsCents) }) };
+    case "moved_off":
+      return { text: money(item.cents), unit: t("set.ri.in_total"), line: tn(item.count, "set.ri.moved_off_one", "set.ri.moved_off_many", { card: item.accountName, last: date(item.lastDate) }) };
     case "card_balance":
       return { text: money(item.cents), unit: t("set.ri.in_total"), line: item.currency ? t("set.ri.card_balance_other_currency_needed", { name: item.accountName, currency: item.currency }) : t("set.ri.card_balance_needed") };
     case "consent":

@@ -29,6 +29,8 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }
   // the name is the text the button shows, the badge included, so a voice command that reads it finds the button
   const named = (c: { label: string; guess: boolean }) => (c.guess ? `${c.label} ${t("set.rc.suggestion")}` : c.label);
   switch (item.kind) {
+    case "moved_off":
+      return <CategoryChoices item={item} income={false} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(() => api("/api/rules", { method: "POST", body: { field: "merchant_exact", pattern: item.merchant, category } }))} />;
     case "payee_out":
     case "payee_in":
       return (
