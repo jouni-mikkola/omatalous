@@ -2682,7 +2682,7 @@
    },
    {
     "date": "2026-10-10",
-    "cents": 390768,
+    "cents": 390043,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2699,7 +2699,7 @@
    },
    {
     "date": "2026-10-11",
-    "cents": 385679,
+    "cents": 384229,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2711,7 +2711,7 @@
    },
    {
     "date": "2026-10-12",
-    "cents": 380590,
+    "cents": 378415,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2723,7 +2723,7 @@
    },
    {
     "date": "2026-10-13",
-    "cents": 375501,
+    "cents": 372601,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2735,7 +2735,7 @@
    },
    {
     "date": "2026-10-14",
-    "cents": 370412,
+    "cents": 366787,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2747,7 +2747,7 @@
    },
    {
     "date": "2026-10-15",
-    "cents": 360702,
+    "cents": 356352,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2764,7 +2764,7 @@
    },
    {
     "date": "2026-10-16",
-    "cents": 355613,
+    "cents": 350538,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2776,7 +2776,7 @@
    },
    {
     "date": "2026-10-17",
-    "cents": 350524,
+    "cents": 344724,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2788,7 +2788,7 @@
    },
    {
     "date": "2026-10-18",
-    "cents": 345435,
+    "cents": 338910,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2800,7 +2800,7 @@
    },
    {
     "date": "2026-10-19",
-    "cents": 340346,
+    "cents": 333096,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2812,7 +2812,7 @@
    },
    {
     "date": "2026-10-20",
-    "cents": 332267,
+    "cents": 324292,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2829,7 +2829,7 @@
    },
    {
     "date": "2026-10-21",
-    "cents": 327178,
+    "cents": 318478,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2841,7 +2841,7 @@
    },
    {
     "date": "2026-10-22",
-    "cents": 322089,
+    "cents": 312664,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2853,7 +2853,7 @@
    },
    {
     "date": "2026-10-23",
-    "cents": 712000,
+    "cents": 701850,
     "forecast": true,
     "pay": true,
     "bill": false,
@@ -2870,7 +2870,7 @@
    },
    {
     "date": "2026-10-24",
-    "cents": 706911,
+    "cents": 696036,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2882,7 +2882,7 @@
    },
    {
     "date": "2026-10-25",
-    "cents": 701822,
+    "cents": 690222,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2894,7 +2894,7 @@
    },
    {
     "date": "2026-10-26",
-    "cents": 696733,
+    "cents": 684408,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2906,7 +2906,7 @@
    },
    {
     "date": "2026-10-27",
-    "cents": 691644,
+    "cents": 678594,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2918,7 +2918,7 @@
    },
    {
     "date": "2026-10-28",
-    "cents": 686555,
+    "cents": 672780,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2930,7 +2930,7 @@
    },
    {
     "date": "2026-10-29",
-    "cents": 681466,
+    "cents": 666966,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2942,7 +2942,7 @@
    },
    {
     "date": "2026-10-30",
-    "cents": 676377,
+    "cents": 661152,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2954,7 +2954,7 @@
    },
    {
     "date": "2026-10-31",
-    "cents": 671288,
+    "cents": 655338,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2966,7 +2966,7 @@
    },
    {
     "date": "2026-11-01",
-    "cents": 666199,
+    "cents": 649524,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2978,7 +2978,7 @@
    },
    {
     "date": "2026-11-02",
-    "cents": 556110,
+    "cents": 538710,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2995,7 +2995,7 @@
    },
    {
     "date": "2026-11-03",
-    "cents": 551021,
+    "cents": 532896,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3007,7 +3007,7 @@
    },
    {
     "date": "2026-11-04",
-    "cents": 545932,
+    "cents": 527082,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3019,7 +3019,7 @@
    },
    {
     "date": "2026-11-05",
-    "cents": 511943,
+    "cents": 492368,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -3036,7 +3036,7 @@
    },
    {
     "date": "2026-11-06",
-    "cents": 491854,
+    "cents": 471554,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -3053,7 +3053,7 @@
    },
    {
     "date": "2026-11-07",
-    "cents": 486765,
+    "cents": 465740,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3065,11 +3065,249 @@
    },
    {
     "date": "2026-11-08",
-    "cents": 481676,
+    "cents": 459926,
     "forecast": true,
     "pay": false,
     "bill": false,
     "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-09",
+    "cents": 454112,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-10",
+    "cents": 448298,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-11",
+    "cents": 442484,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-12",
+    "cents": 435471,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Spotify",
+      "cents": -1199
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-13",
+    "cents": 429657,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-14",
+    "cents": 416344,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Adobe",
+      "cents": -7499
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-15",
+    "cents": 405909,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helen",
+      "cents": -4621
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-16",
+    "cents": 400095,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-17",
+    "cents": 394281,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-18",
+    "cents": 387168,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Apple",
+      "cents": -1299
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-19",
+    "cents": 381354,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-20",
+    "cents": 371351,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Elisa",
+      "cents": -2990
+     },
+     {
+      "name": "Max",
+      "cents": -1199
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-21",
+    "cents": 365537,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-22",
+    "cents": 359723,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-23",
+    "cents": 353909,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-24",
+    "cents": 348095,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-25",
+    "cents": 737281,
+    "forecast": true,
+    "pay": true,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Acme",
+      "cents": 395000
+     }
+    ],
     "more": {
      "count": 0,
      "cents": 0

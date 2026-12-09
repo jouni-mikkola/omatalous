@@ -1,11 +1,18 @@
-// Decision: what the checking accounts held each day of the last 90 days and what they will hold in the next 30, with the pays and bills as marks
+// Decision: what the checking accounts held each day of the last 90 days and what they will hold until the pay after the next one, with the pays and bills as marks
 import { dayNumber, fromDayNumber } from "../dates.ts";
 import type { BalanceInput, IsoDate } from "../types.ts";
-import type { AheadRow } from "./ahead.ts";
 import { balanceWalk } from "./balance-walk.ts";
 import type { AnalysisContext } from "./context.ts";
 import { isEarnedIncome } from "./income.ts";
 import { AHEAD_DAYS, TIMELINE_DAYS, TIMELINE_ROWS } from "../thresholds.ts";
+
+/** A coming row: a pay, a bill or a payment, dated, money in positive. */
+export interface ComingMove {
+  date: IsoDate;
+  name: string;
+  cents: number | null;
+  source: string;
+}
 
 interface TimelineRow {
   name: string;
@@ -31,9 +38,9 @@ interface TimelineDay {
 
 /**
  * The checking accounts' balance as one line a day: the banks' balances walked back over the booked rows (`balanceWalk`)
- * and, after today, the same start moved by the coming rows of Tulossa and the everyday spending of a day (`ahead`), so the
- * line ends where the window's figures say. `days` runs oldest first from the first day every account's balance is known
- * (at most 90 days back) to 30 days ahead.
+ * and, after today, the same start moved by the coming rows on their dates and the everyday spending of a day (the median
+ * of the last complete months without one-offs and fixed bills, which stand on their own dates). `days` runs oldest first
+ * from the first day every account's balance is known (at most 90 days back) to `until`, the pay after the next one.
  */
 export interface BalanceTimeline {
   days: TimelineDay[];
@@ -52,13 +59,15 @@ function flagsOf(entry: DayRows | undefined): Pick<TimelineDay, "pay" | "bill" |
 }
 
 /**
- * `counted` are the balances of the checking accounts the window counts, `coming` the rows of Tulossa (`front.upcoming.rows`;
- * those after today move the line). null without a known balance on every counted account or without a day before today.
+ * `counted` are the balances of the checking accounts the window counts, `coming` the rows after today (Tulossa's 30 days and
+ * the second payday period's rows) and `until` the last day drawn (at least `AHEAD_DAYS` after today). null without a known
+ * balance on every counted account or without a day before today.
  */
-export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly BalanceInput[], coming: readonly AheadRow[], everydayPerDayCents: number): BalanceTimeline | null {
+export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly BalanceInput[], coming: readonly ComingMove[], everydayPerDayCents: number, until: IsoDate): BalanceTimeline | null {
   const walks = counted.map((b) => balanceWalk(ctx, b));
   if (walks.length === 0 || walks.some((w) => w === null)) return null;
   const today = ctx.todayDay;
+  const last = Math.max(today + AHEAD_DAYS, dayNumber(until));
   const sum = (day: number): number | null => {
     let total = 0;
     for (const w of walks) {
@@ -93,7 +102,7 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   }
   for (const r of coming) {
     const day = dayNumber(r.date);
-    if (day <= today || day > today + AHEAD_DAYS) continue;
+    if (day <= today || day > last) continue;
     const entry = dayOf(day);
     entry.rows.push({ name: r.name, cents: r.cents });
     if (r.source === "income") entry.pay = true;
@@ -102,7 +111,7 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
 
   const days: TimelineDay[] = past.map(({ day, cents }) => ({ date: fromDayNumber(day), cents, forecast: false, ...flagsOf(rowsOf.get(day)) }));
   let level = past.at(-1)!.cents;
-  for (let day = today + 1; day <= today + AHEAD_DAYS; day++) {
+  for (let day = today + 1; day <= last; day++) {
     const entry = rowsOf.get(day);
     level += (entry?.rows.reduce((total, r) => total + (r.cents ?? 0), 0) ?? 0) - everydayPerDayCents;
     days.push({ date: fromDayNumber(day), cents: Math.round(level), forecast: true, ...flagsOf(entry) });
