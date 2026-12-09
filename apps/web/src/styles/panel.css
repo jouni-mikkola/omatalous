@@ -5,7 +5,7 @@
 
 @layer components {
 .panel { position: relative; min-inline-size: 0; padding: var(--sp-32) var(--sp-24) var(--sp-32); border-radius: var(--radius-panel); background: var(--tone-bg); color: var(--tone-fg); }
-@media (max-width: 640px) { .panel { padding: var(--sp-24) var(--pad); } }
+@media (max-width: 640px) { .panel { padding: var(--sp-20) var(--pad); } }
 .panel-ink { --tone-bg: var(--panel-ink); --tone-lo: var(--lo-ink); }
 .panel-teal { --tone-bg: var(--panel-teal); --tone-lo: var(--lo-teal); }
 .panel-ink, .panel-teal { --tone-fg: var(--on-dark); --tone-fg2: var(--on-dark-2); --tone-hi: var(--lit-dark); --tone-bad: var(--bad-dark); --tone-good: var(--lit-dark); }
@@ -14,7 +14,7 @@
 .panel-sand, .panel-lime { --tone-fg: var(--panel-ink); --tone-fg2: var(--on-light-2); --tone-hi: var(--panel-teal); --tone-bad: var(--bad-light); --tone-good: var(--panel-teal); }
 
 .panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin-block-end: var(--sp-12); }
-.finding { margin: 0 0 var(--sp-16); font-family: var(--font-display); font-weight: var(--w-display); font-size: var(--fs-find); line-height: var(--lh-find); letter-spacing: 0; text-wrap: balance; color: var(--tone-fg); }
+.finding { margin: 0 0 var(--sp-12); font-family: var(--font-display); font-weight: var(--w-display); font-size: var(--fs-find); line-height: var(--lh-find); letter-spacing: 0; text-wrap: balance; color: var(--tone-fg); }
 .finding .accent { font-style: normal; color: var(--tone-hi); }
 .panel-foot { display: flex; justify-content: flex-end; margin-block-start: var(--sp-24); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
 .panel a { color: var(--tone-fg); }

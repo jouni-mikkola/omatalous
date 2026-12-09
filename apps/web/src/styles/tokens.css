@@ -34,7 +34,7 @@
   --on-light-2: oklch(0.38 0.04 100);
   --lo-sand: oklch(0.74 0.06 82);
   --lo-lime: oklch(0.76 0.1 124);
-  --bad-light: oklch(0.5 0.16 35);
+  --bad-light: oklch(0.44 0.15 35);
   --hero: oklch(0.27 0.065 262);
   --on-hero: oklch(0.975 0.004 258);
   --on-hero-2: oklch(0.84 0.03 262);
@@ -153,13 +153,11 @@
   --lh-fig-l: 2.25rem;
   --fs-display: 3.25rem;
   --lh-display: 3.5rem;
-  --fs-find: 2.375rem;
-  --lh-find: 0.96;
-  --fs-hero: 5.5rem;
-  --lh-hero: 0.85;
-  --fs-stat: 2.125rem;
-  --lh-stat: 0.95;
-  --fs-hero-unit: 0.4em;
+  --fs-find: 2.125rem;
+  --lh-find: 2rem;
+  --fs-hero: 4.75rem;
+  --lh-hero: 4rem;
+  --fs-hero-unit: 1.875rem;
   --lh-prose: 1.5rem;
   --fs-input: 1rem;
   --fs-dec: 0.75em;
@@ -210,7 +208,10 @@
 @media (min-width: 700px) {
   :root {
     --fs-find: 2.875rem;
+    --lh-find: 2.75rem;
     --fs-hero: 7rem;
+    --lh-hero: 6rem;
+    --fs-hero-unit: 2.875rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
