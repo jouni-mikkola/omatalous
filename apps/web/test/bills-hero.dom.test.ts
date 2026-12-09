@@ -26,7 +26,7 @@ const before = (over: Partial<BillsBeforePayday> = {}): BillsBeforePayday => ({
   leftOverCount: 1,
   ...over,
 });
-const plain = (text: string | null) => (text ?? "").replace(/[  ]/g, " ");
+const plain = (text: string | null) => (text ?? "").replace(/[  ]/g, " ");
 const hero = (b: BillsBeforePayday | null) => render(createElement(BillsHero, { calendar: calendar([december]), month: december, before: b, today: TODAY, action: null }));
 
 describe("Laskut: the hero", () => {

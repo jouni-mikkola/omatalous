@@ -3,6 +3,7 @@
 
 @layer pages {
 .card.bills-hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+.bills-hero-main, .bills-hero-next { min-inline-size: 0; }
 .bills-hero .kicker { margin: 0; color: var(--on-hero-2); }
 .bills-hero .fig, .bills-hero .fig-unit, .bills-hero .fig-dec { color: var(--on-hero); }
 .bills-hero-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-12); margin: var(--sp-8) 0 var(--sp-16); }
@@ -37,6 +38,7 @@
 @media (max-width: 700px) {
   .card.bills-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
   .bills-hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+  .bills-hero-next-name { white-space: normal; overflow-wrap: anywhere; }
   .bills-hero-next { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: 1px solid var(--hero-edge); }
 }
 @media (prefers-reduced-motion: reduce) { .bills-hero-paid { animation: none; } }

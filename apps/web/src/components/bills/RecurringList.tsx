@@ -7,7 +7,7 @@
  */
 import { addMonthsToDate } from "@banking/core";
 import type { ReportsData } from "../../types.ts";
-import { answerMoney, date, signedMoney } from "../../format.ts";
+import { answerMoney, date, percent } from "../../format.ts";
 import { t } from "../../text.ts";
 import { type Column, Table } from "../table/Table.tsx";
 import { DeltaChip, MarkCell, SparkCell } from "../table/Cells.tsx";
@@ -17,6 +17,8 @@ import "../../styles/bills-recurring.css";
 type Row = Item & { series: NonNullable<Item["series"]> };
 
 const MONTHS = 12;
+/** A last charge within this share of the usual one is no change worth a chip. */
+const MIN_CHANGE = 0.03;
 
 /** The calendar months of the line, oldest first, ending in today's month. */
 function lineMonths(today: string): string[] {
@@ -58,11 +60,12 @@ export function RecurringList({ items, fixed, today }: { items: readonly Item[];
       kind: "money",
       main: true,
       cell: (r) => {
-        const diff = r.series.lastAmountCents - r.series.typicalAmountCents;
+        // the last charge against the usual one, as a share: no sum of money is made here
+        const change = r.series.typicalAmountCents > 0 ? r.series.lastAmountCents / r.series.typicalAmountCents - 1 : 0;
         return (
           <span className="rec-last">
             {answerMoney(r.series.lastAmountCents)}
-            {Math.abs(diff) >= 100 && <DeltaChip delta={diff} text={signedMoney(diff)} meaning="spend" />}
+            {Math.abs(change) >= MIN_CHANGE && <DeltaChip delta={change} text={`${change > 0 ? "+" : ""}${percent(change)}`} meaning="spend" />}
           </span>
         );
       },

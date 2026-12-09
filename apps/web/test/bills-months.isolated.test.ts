@@ -21,25 +21,22 @@ describe("Laskut: the picture of the months", () => {
     const pay = bill({ date: "2026-10-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
     reports = answer(calendar([month("2026-10", [pay], { incomeCents: 300_000 }), month("2026-11", []), month("2026-12", [])]));
     const out = html();
-    // the months to come with no bill are one line, not columns
-    expect(out).toContain("Ei laskuja: marraskuu–joulukuu 2026");
     expect(out).toContain("Laskut kuukausittain</h2>");
     expect(out).toContain('aria-label="Laskut kuukausittain"');
-    expect(out).not.toContain("Kallein kuukausi");
     expect(out).not.toContain("Tulevat maksut");
-    // "Lisää lasku" is in the head of the picture's card while no bar card is there
+    // "Lisää lasku" is in the hero
     expect(out).toContain("Lisää lasku");
   });
 
-  it("names only the months after the last bill and keeps an empty month between bills", () => {
+  it("says nothing of the months after the last bill", () => {
     const power = bill({ date: "2026-12-05", cents: 5_000 });
     reports = answer(calendar([month("2026-10", [], { wholeBillsCents: 1_000 }), month("2026-11", []), month("2026-12", [power], { wholeBillsCents: 5_000 }), month("2027-01", []), month("2027-02", [])]));
     const out = html();
-    expect(out).toContain("Ei laskuja: tammikuu–helmikuu 2027");
+    expect(out).not.toContain("Ei laskuja");
     expect(out).not.toContain("marraskuu 2026–");
   });
 
-  it("tells the year's bills, the next month, the dearest month, what is left after the next month and the reserve, and draws the picked month by day", () => {
+  it("tells the year's bills, what is left after the next month and the reserve, and draws the picked month by day", () => {
     const power = bill({ date: "2026-10-20", cents: 5_000 });
     const rent = bill({ date: "2026-12-05", payee: "Vuokra", cents: 90_000 });
     const pay = bill({ date: "2026-11-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
@@ -54,8 +51,8 @@ describe("Laskut: the picture of the months", () => {
       ),
     );
     const out = html().replace(/[  ]/g, " ");
-    expect(out).toContain("erääntyy 200 €, josta lainat ja kortit 80 €.");
-    expect(out).toContain("Kallein kuukausi on joulukuu 2026, 900 €.");
+    expect(out).toContain("Laskut lokakuu 2026");
+    expect(out).not.toContain("Kallein kuukausi");
     expect(out).toContain("Laskut 12 kuukaudessa");
     expect(out).toContain("Noin 96 € kuussa");
     expect(out).toContain(">2 800<");
