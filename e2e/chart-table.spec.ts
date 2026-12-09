@@ -7,7 +7,7 @@ import { startServer } from "./server.mjs";
 // mark's row, and the arrow keys move the readout, which a screen reader hears through aria-live.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
-// Laskut: the chart's paid and coming parts of the month the table opens on are the two totals that close that month's rows.
+// Laskut: the chart's paid and coming parts of the month the calendar opens on are core's paid and still-to-come sums of that month.
 // The demo's bills are dated from today, so the check runs on a server whose clock starts on the 15th of the month of the run
 // (e2e/clock.mjs): the running month is the open one, with some bills paid and some still to come, whatever day the run is.
 test.describe("the bills chart on the 15th", () => {
@@ -38,29 +38,27 @@ test.describe("the bills chart on the 15th", () => {
   });
   test.afterAll(() => app?.stop());
 
-  test("names the paid and the coming parts of the opened month as its table's two totals", async ({ browser }) => {
+  test("names the paid and the coming parts of the opened month as core's two sums of it", async ({ browser }) => {
     const context = await browser.newContext({ baseURL: app.base, storageState: state, viewport: { width: 1280, height: 900 } });
     await context.clock.setFixedTime(new Date(`${today}T10:00:00Z`));
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/bills");
     await expect(page.locator(".month-columns .readout-part").first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("#laskut-taulukko .bill-month-name")).toHaveCount(1);
+    await expect(page.locator(".mdays")).toBeVisible();
+    const { billCalendar } = (await (await context.request.get("/api/reports?scope=own&reports=billCalendar")).json()) as { billCalendar: { months: { paidCents: number; billsCents: number }[] } };
     const parts = (await page.locator(".month-columns .readout-part").allInnerTexts()).map(plain);
     // a part reads "<kind>, <state> <sum>"
     const ofState = (word: string) => {
       const own = parts.filter((p) => p.includes(`, ${word} `));
       return { count: own.length, cents: own.reduce((total, p) => total + cents(p.slice(p.lastIndexOf(` ${word} `) + word.length + 2)), 0) };
     };
-    const total = async (kind: "paid" | "coming") => {
-      const cell = page.locator(`#laskut-taulukko td.bill-total-${kind}`);
-      return (await cell.count()) === 0 ? 0 : cents(await cell.first().innerText());
-    };
-    // the chart's parts are whole euros, the table's total has cents: each part of a state may be off by half a euro
+    const total = (kind: "paid" | "coming") => (kind === "paid" ? billCalendar.months[0]!.paidCents : billCalendar.months[0]!.billsCents);
+    // the chart's parts are whole euros, the sums of core have cents: each part of a state may be off by half a euro
     for (const [word, kind] of [["maksettu", "paid"], ["maksamatta", "coming"]] as const) {
       const chart = ofState(word);
       expect(chart.count, `${word} parts of the chart`).toBeGreaterThan(0);
-      expect(Math.abs(chart.cents - (await total(kind))), `${word} parts of the chart against the table's total`).toBeLessThanOrEqual(50 * chart.count);
+      expect(Math.abs(chart.cents - total(kind)), `${word} parts of the chart against core's sum`).toBeLessThanOrEqual(50 * chart.count);
     }
     expect(ofState("maksettu").cents, "the paid side is not empty").toBeGreaterThan(0);
     expect(await page.locator(".month-columns rect.ms-coming").count(), "hatched parts: every month ahead has some").toBeGreaterThan(0);

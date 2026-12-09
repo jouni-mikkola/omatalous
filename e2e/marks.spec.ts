@@ -1,7 +1,7 @@
 import { type Browser, type BrowserContext, expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { openBillFolds, overflow, watch } from "./helpers.ts";
+import { overflow, watch } from "./helpers.ts";
 
 // A mark belongs to one subscription: a merchant with two of them has a row and a mark for each. The demo household
 // has two from one merchant on its card, Apple at 12,99 and at 0,99 a month. The rows are the demo data of a household
@@ -47,19 +47,17 @@ test("a mark is on one subscription: of a merchant's two, Merkitse lopetetuksi t
     const subs = page.locator("#laskut-taulukko");
     const drill = (price: string) => page.getByRole("button", { name: new RegExp(`^Tiedot: Apple ${price}\\s€$`) }).first();
     const row = (price: string) => subs.locator("tr", { has: drill(price) });
-    // the rows of the group of what has ended, which carry a drill door and the status Päättynyt
-    const stopped = subs.locator("tbody tr").filter({ has: page.locator("button.rt-drill") }).filter({ hasText: "Päättynyt" });
+    // the rows of the group of what has ended, which carry a drill door and the day they ended (Päättyi)
+    const stopped = subs.locator("tbody tr").filter({ has: page.locator("button.rt-drill") }).filter({ hasText: "Päättyi" });
     // a stopped subscription waits in the folded Päättyneet
     const unfold = async () => {
       const head = subs.getByRole("button", { name: /^Päättyneet/ });
       if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
     };
-    // the paid rows of the open month are folded, and the card's Apple rows paid this month are among them
-    const showPaid = async () => {
-      await expect(subs.locator(".bill-month-name")).toBeVisible();
-      await openBillFolds(subs);
+    const showList = async () => {
+      await expect(subs.locator("tbody tr").first()).toBeVisible();
     };
-    await showPaid();
+    await showList();
     // the month's fixed costs are the fixed costs report's figure, in whole euros
     const total = async () => {
       const { fixedCosts } = (await (await context.request.get("/api/reports?reports=fixedCosts")).json()) as { fixedCosts: { monthlyCents: number } };
@@ -85,14 +83,14 @@ test("a mark is on one subscription: of a merchant's two, Merkitse lopetetuksi t
     // after a reload the same, and Tarkistettavat no longer asks about the one that was answered
     await page.reload();
     await unfold();
-    await showPaid();
+    await showList();
     await expect(stopped.filter({ has: drill("12,99") })).toHaveCount(1);
     expect(await asked()).toEqual([]);
 
     // the rows and an open drill fit a phone
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/bills");
-    await showPaid();
+    await showList();
     await drill("12,99").click();
     await expect(page.getByRole("button", { name: /^Kumoa: Apple 12,99\s€$/ })).toBeVisible();
     await page.waitForLoadState("networkidle");
@@ -110,7 +108,7 @@ test("a mark is on one subscription: of a merchant's two, Merkitse lopetetuksi t
     expect((await context.request.put("/api/marks", { headers: FETCH, data: { subject: "merchant:Apple", mark: "cancelled" } })).status()).toBe(200);
     await page.reload();
     await unfold();
-    await showPaid();
+    await showList();
     await expect(stopped.filter({ has: drill("12,99") })).toHaveCount(1);
     await expect(stopped.filter({ has: drill("0,99") })).toHaveCount(1);
     await drill("0,99").click();
@@ -130,7 +128,7 @@ test("a mark is on one subscription: of a merchant's two, Merkitse lopetetuksi t
     expect((await context.request.put("/api/marks", { headers: FETCH, data: { subject: question!.subject, mark: "in_use" } })).status()).toBe(200);
     expect(await asked()).toEqual([]);
     await page.goto("/#/bills");
-    await showPaid();
+    await showList();
     await expect(row("12,99").first()).toBeVisible();
     await expect(subs.getByRole("button", { name: /^Käytössä/ })).toHaveCount(0);
     await expect(stopped.filter({ hasText: "Apple" })).toHaveCount(0);

@@ -5,10 +5,10 @@
  * the accounts and the next bill (BillsHero, core's `billCalendar` and `billsBeforePayday`). Under it three figures of the year
  * (the year's bills, what the next month leaves after them, what to set aside a month for the bills that come less often),
  * then the twelve months in one low picture (MonthColumns: the bills that come every month and the rest, the months to come
- * marked as estimates), the picked month as a calendar (MonthDays), one table for that month (the running month, or the next,
- * until one is picked): the bills, the pays and the regular saving of the month and what is left after the bills (BillsTable),
- * and the recurring bills with their last charge and the line of their payments (RecurringList, the `fixedCosts` report).
- * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the hero, and is a row of the table. Every figure
+ * marked as estimates), the picked month as a calendar (MonthDays: the running month, or the next, until one is picked),
+ * and the one list of the bills, subscriptions and contracts with their last charge and the line of their payments, where a
+ * row opens to its history and its mark or removal (RecurringList, the `fixedCosts` report).
+ * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the hero, and is a row of the list. Every figure
  * comes from core's bill calendar and `upcoming` report (`billCalendar`, `isSubscription`, `isContract`, `isSavingsPlan`);
  * the page adds up nothing. A subscription marked as cancelled is out of every total. A mark is on one series
  * (`seriesMarkSubject`); an old one on a merchant still covers every series of it. Instalment plans and loans are asked
@@ -20,10 +20,10 @@ import { api, query } from "../api.ts";
 import { MonthColumns } from "../charts/forms/MonthColumns.tsx";
 import { BillForm } from "../components/bills/BillForm.tsx";
 import { BillsHero } from "../components/bills/BillsHero.tsx";
-import { BillsTable, type MarkControls } from "../components/bills/BillsTable.tsx";
 import { monthsWithBills, nothingToCome, startOpenMonth } from "../components/bills/calendar-rows.ts";
 import { billItems } from "../components/bills/items.ts";
 import { MonthDays } from "../components/bills/MonthDays.tsx";
+import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
 import { RecurringList } from "../components/bills/RecurringList.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
 import { Tiles, type TileItem } from "../components/Tiles.tsx";
@@ -66,12 +66,12 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
 
   const { series } = recurring.data;
   const { billCalendar: calendar, upcoming, fixedCosts } = reports.data;
-  const label = (id: string) => meta.categories.find((c) => c.id === id)?.label ?? id;
   const markList = saved ?? recurring.data.marks;
   const marks = marksBySubject(markList);
   const cancelled = cancelledSubjects({ ...NO_INPUTS, marks: markList });
   // a typed-in bill or a mark changes what the calendar holds
   const refresh = () => {
+    recurring.reload();
     reports.reload();
     ahead.reload();
   };
@@ -190,13 +190,6 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                     <MonthDays month={shown} today={meta.today} before={ahead.data?.ahead.beforePayday ?? null} />
                   </section>
                 )}
-                <div className="span-12">
-                  {/* the pick replaces the whole table, so its month is said once, when it changes */}
-                  <p className="sr-only" role="status">
-                    {t("bills.table_month", { month: monthLong(shown.month) })}
-                  </p>
-                  <BillsTable calendar={calendar} items={items} controls={controls} label={label} scope={scope} month={shown.month} onRemoved={removed} />
-                </div>
               </>
             );
           }}
@@ -209,7 +202,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
           </div>
         </div>
       )}
-      <RecurringList items={items} fixed={fixedCosts} today={meta.today} />
+      <RecurringList items={items} calendar={calendar} fixed={fixedCosts} today={meta.today} controls={controls} scope={scope} onRemoved={removed} />
     </div>
   );
 }

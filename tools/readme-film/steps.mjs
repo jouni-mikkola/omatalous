@@ -257,19 +257,13 @@ class Film {
 /** A tab of the main navigation. */
 const tab = (/** @type {Page} */ page, /** @type {string} */ name) => page.getByRole("navigation", { name: "Päävalikko" }).getByRole("link", { name, exact: true });
 
-/**
- * The first month of the Laskut table with bills in it: a group head carries core's sum of the month's bills, and once a
- * bill of a month is still to pay, "Maksamatta": a closed month says it in its head, an open one in the total that ends its rows.
- * A month with nothing to pay is passed.
- */
-async function billsMonth(/** @type {Locator} */ list) {
-  for (const group of await list.locator("tr.rt-group").all()) {
-    const open = (await group.locator("button[aria-expanded=true]").count()) > 0;
-    const text = open ? await group.locator("xpath=following-sibling::tr[contains(@class,'bill-total')][1]").textContent() : await group.textContent();
-    const head = /Maksamatta ([\d ,]+ €)/.exec(plain(text ?? ""));
-    if (head && cents(/** @type {string} */ (head[1])) > 0) return { month: group, head };
-  }
-  throw new Error("Laskut: no month has a sum of bills still to pay");
+/** The hero of Laskut and the sum of this month's bills still to pay ("Maksamatta"), core's figure. */
+async function billsHero(/** @type {Page} */ page) {
+  const hero = page.locator(".bills-hero");
+  await hero.waitFor({ state: "visible" });
+  await hero.scrollIntoViewIfNeeded();
+  const sum = plain(await hero.locator(".bills-hero-fig .fig").textContent());
+  return { hero, sum };
 }
 
 /** The computer's screen: from the empty first page to Raportit. */
@@ -373,20 +367,12 @@ async function desk(/** @type {Film} */ film) {
   // 5. from the figure to the bills behind it: Tulossa's link to the bills
   film.marks = [];
   await film.click(page.locator('[data-tile="bills"]'));
-  const list = page.locator("#laskut-taulukko");
-  await list.waitFor({ state: "visible" });
-  const { month, head } = await billsMonth(list);
-  // the page above the table is long: the table scrolls up to the top, and the page back after it
-  const monthTop = await month.boundingBox();
-  const toTable = monthTop && monthTop.y > SIZE.page - 200 ? Math.round(monthTop.y - 200) : 0;
-  if (toTable) await film.scroll(toTable);
-  const sum = /** @type {string} */ (head[1]);
-  film.marks = [await film.box(month)];
-  await film.say(`Laskut (bills): the first month with bills lists them by day, ${shown(sum)} still to pay.`);
+  const { hero, sum } = await billsHero(page);
+  film.marks = [await film.box(hero)];
+  await film.say(`Laskut (bills): this month's bills, ${shown(sum)} still to pay.`);
   await film.glide(film.beside(/** @type {Box} */ (film.marks[0])));
   await film.read();
   film.marks = [];
-  if (toTable) await film.scroll(-toTable);
 
   // 6. Raportit opens on Tulot ja menot: the complete months' income and spending, and what a usual month costs
   await film.click(tab(page, "Raportit"));
@@ -417,17 +403,15 @@ async function phone(/** @type {Film} */ film) {
   const bills = page.locator('[data-tile="bills"]');
   await bills.scrollIntoViewIfNeeded();
   await film.click(bills);
-  const list = page.locator("#laskut-taulukko");
-  await list.waitFor({ state: "visible" });
   await film.shoot(700);
-  // the head of the month of today below the header that scrolls away
-  const { month } = await billsMonth(list);
-  const top = await month.boundingBox();
+  // the hero of the month below the header that scrolls away
+  const { hero } = await billsHero(page);
+  const top = await hero.boundingBox();
   const header = await page.locator("header.topbar").boundingBox();
-  if (!top) throw new Error("Laskut on the phone has no month");
+  if (!top) throw new Error("Laskut on the phone has no hero");
   const dy = Math.round(top.y - (header ? Math.max(header.y + header.height, 0) : 0) - 16);
   if (dy > 0) await film.scroll(dy);
-  film.marks = [await film.box(month)];
+  film.marks = [await film.box(hero)];
   await film.shoot(1800);
   film.marks = [];
 }

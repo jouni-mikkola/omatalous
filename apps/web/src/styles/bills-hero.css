@@ -7,7 +7,6 @@
 .bills-hero .kicker { margin: 0; color: var(--on-hero-2); }
 .bills-hero .fig, .bills-hero .fig-unit, .bills-hero .fig-dec { color: var(--on-hero); }
 .bills-hero-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-12); margin: var(--sp-8) 0 var(--sp-16); }
-.bills-hero-fig .fig { font-size: var(--fs-display); line-height: var(--lh-display); }
 .bills-hero-fig-label { color: var(--on-hero-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
 .bills-hero-bar { display: flex; block-size: 0.75rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--hero-track); }

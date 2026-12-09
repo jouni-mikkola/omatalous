@@ -40,6 +40,13 @@ describe("Laskut: the hero", () => {
     expect(plain(container.textContent)).toContain("Katettu 50 €, puuttuu 80 €");
   });
 
+  it("draws no bar and no paid sum while nothing is paid", () => {
+    const none = month("2026-12", rows, { paidCents: 0, billsCents: 13_000, wholeBillsCents: 13_000 });
+    const { container } = render(createElement(BillsHero, { calendar: calendar([none]), month: none, before: before(), today: TODAY, action: null }));
+    expect(container.querySelector(".bills-hero-bar")).toBeNull();
+    expect(container.querySelector(".bills-hero-key-paid")).toBeNull();
+  });
+
   it("asks for a balance when there is none", () => {
     hero(before({ moneyCents: null, coveredCents: null, missingCents: null, leftOverCount: null }));
     expect(screen.getByText("Lisää saldo, niin näet, mitkä laskut rahat kattavat").getAttribute("href")).toBe("#/settings/banks");

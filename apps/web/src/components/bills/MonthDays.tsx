@@ -1,7 +1,7 @@
 /**
  * Decision: on which day of the picked month each bill falls, and whether it comes before or after the pay.
  *
- * The month as a calendar: each bill on its day with its payee's mark and sum, today and the days of a pay marked. On a
+ * The month as a calendar: each bill on its day with its payee's mark and sum (an estimated sum under the dotted line), today and the days of a pay marked. On a
  * phone the same days are a vertical timeline of the days that hold a bill or a pay, and today. A bill's sum and day are
  * core's (`rows` of the bill calendar); a bill the money does not pay whole is marked from `billsBeforePayday`.
  */
@@ -10,6 +10,7 @@ import { daysInMonth } from "@banking/core";
 import { css } from "../../css.ts";
 import { answerMoney, mondayFirstWeekdays } from "../../format.ts";
 import { t } from "../../text.ts";
+import { Estimate } from "../Estimate.tsx";
 import { MerchantAvatar } from "../MerchantAvatar.tsx";
 import type { CalBill, CalMonth } from "./calendar-rows.ts";
 import "../../styles/bills-days.css";
@@ -56,10 +57,14 @@ export function MonthDays({ month, today, before }: { month: CalMonth; today: st
                   {list.map((b, k) => {
                     const state = cover.get(`${b.date}|${b.payee}`);
                     return (
-                      <li key={`${b.payee}|${k}`} className={`mbill${b.state === "paid" ? " is-paid" : b.state === "estimate" ? " is-estimate" : ""}${state === "short" || state === "split" ? " is-short" : ""}`}>
+                      <li key={`${b.payee}|${k}`} title={b.payee} className={`mbill${b.state === "paid" ? " is-paid" : b.state === "estimate" ? " is-estimate" : ""}${state === "short" || state === "split" ? " is-short" : ""}`}>
                         <MerchantAvatar name={b.payee} size="s" />
                         <span className="mbill-name">{b.payee}</span>
-                        <span className="mbill-sum">{answerMoney(b.cents)}</span>
+                        <span className="mbill-sum">
+                          <Estimate when={b.state === "estimate"} mark="line">
+                            {answerMoney(b.cents)}
+                          </Estimate>
+                        </span>
                       </li>
                     );
                   })}

@@ -6,8 +6,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { marksBySubject } from "@banking/core";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { BillsTable } from "../src/components/bills/BillsTable.tsx";
 import { billItems } from "../src/components/bills/items.ts";
+import { RecurringList } from "../src/components/bills/RecurringList.tsx";
 import type { Recurring } from "../src/types.ts";
 import { bill, calendar, month } from "./bill-calendar-fixture.ts";
 import { stubApi } from "./dom-kit.ts";
@@ -42,7 +42,7 @@ function open(over: Parameters<typeof bill>[0]) {
   const items = billItems({ series: [credit], typed: [], cancelled: new Set(), marks: marksBySubject([]), today: TODAY });
   const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
   const cal = calendar([month("2026-11", [bill({ date: "2026-11-03", payee: credit.merchant, category: "loans", cents: 15000, seriesId: credit.id, ...over })])]);
-  render(createElement(BillsTable, { calendar: cal, items, controls, label: (id: string) => id, scope: "own", onRemoved: () => {} }));
+  render(createElement(RecurringList, { items, calendar: cal, fixed: { rows: [] } as never, today: TODAY, controls, scope: "own", onRemoved: () => {} }));
   const row = screen.getByRole("row", { name: /Esimerkki Rahoitus/ });
   fireEvent.click(within(row).getByRole("button", { name: /Tiedot: Esimerkki Rahoitus/ }));
 }

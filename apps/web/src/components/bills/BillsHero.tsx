@@ -42,17 +42,22 @@ export function BillsHero({ calendar, month, before, today, action }: { calendar
           <Figure text={answerMoney(month.billsCents)} size="l" />
           <span className="bills-hero-fig-label">{t("bills.total_coming")}</span>
         </p>
-        <div className="bills-hero-bar" aria-hidden="true">
-          <span className="bills-hero-paid" ref={css({ width: `${whole > 0 ? (month.paidCents / whole) * 100 : 0}%` })} />
-        </div>
-        <dl className="bills-hero-stats">
-          <div>
-            <dt>
-              <span className="bills-hero-key bills-hero-key-paid" aria-hidden="true" />
-              {t("bills.total_paid")}
-            </dt>
-            <dd>{answerMoney(month.paidCents)}</dd>
+        {/* a bar with nothing paid in it is an empty track that reads as broken: it appears with the first payment */}
+        {month.paidCents > 0 && (
+          <div className="bills-hero-bar" aria-hidden="true">
+            <span className="bills-hero-paid" ref={css({ width: `${whole > 0 ? (month.paidCents / whole) * 100 : 0}%` })} />
           </div>
+        )}
+        <dl className="bills-hero-stats">
+          {month.paidCents > 0 && (
+            <div>
+              <dt>
+                <span className="bills-hero-key bills-hero-key-paid" aria-hidden="true" />
+                {t("bills.total_paid")}
+              </dt>
+              <dd>{answerMoney(month.paidCents)}</dd>
+            </div>
+          )}
           {before && before.bills.length > 0 && (
             <div>
               <dt>{before.payday ? t("bills.hero_payday", { date: date(before.payday, today) }) : t("bills.hero_30")}</dt>
