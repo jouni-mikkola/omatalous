@@ -32,6 +32,13 @@ describe("the notices of Asetukset > Turvallisuus and the dot on the user menu",
     expect(noticeRows([lookup])[0]!.href).toBe("#/settings/server#palvelin");
   });
 
+  it("links a state of a module to its own page and counts it for the dot when it asks for an action", () => {
+    const renew = signIn({ id: "x:renew", kind: "receipts_renew", at: null, text: "Kirjaudu uudelleen.", seen: undefined, href: "#/receipts", action: true });
+    const push = signIn({ id: "x:push", kind: "receipts_push", at: null, text: "Avaa selain.", seen: undefined });
+    expect(noticeRows([renew, push]).map((r) => [r.id, r.href, r.news])).toEqual([["x:renew", "#/receipts", true], ["x:push", "#/settings/security#turvallisuusloki", false]]);
+    expect(newsCount([renew, push])).toBe(1);
+  });
+
   it("writes the time of a sentence as the app does: klo and no zero before the hour", () => {
     // 22.10 UTC on 11.11. is 0.10 on 12.11. in Helsinki, the year of today
     vi.useFakeTimers({ now: new Date("2026-11-12T10:00:00Z"), toFake: ["Date"] });

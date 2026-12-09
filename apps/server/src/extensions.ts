@@ -132,7 +132,10 @@ export async function extensionNotices(s: Services, user: { id: string; role: st
   for (const e of EXTENSIONS) {
     if (!e.notices) continue;
     try {
-      for (const n of await e.notices(s, user)) out.push({ ...n, id: `${e.id}:${n.id}` });
+      for (const n of await e.notices(s, user)) {
+        const { href, ...rest } = n;
+        out.push({ ...rest, ...(href !== undefined && APP_LINK.test(href) ? { href } : {}), id: `${e.id}:${n.id}` });
+      }
     } catch (err) {
       console.error(`notices of ${e.id} failed:`, (err as Error).name);
     }

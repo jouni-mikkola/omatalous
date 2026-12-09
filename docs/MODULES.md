@@ -204,7 +204,7 @@ makes, stores (hashed), ends and removes its tokens and writes their security ev
 
 `notices(s, user)` gives the module's notices of now for the user. They join the end of the list of
 `GET /api/security/notices`, with `<id>:` in front of each id. A notice with no `seen` is a state and lasts while the
-module returns it. A failure is logged with the module's id and adds none.
+module returns it. A state may carry an `href` (an address of the app, `#/` and a route) where it is mended, shown as its link on Asetukset > Turvallisuus, and `action`, which makes it count for the dot on the user menu until the module stops returning it. A failure is logged with the module's id and adds none.
 
 `reviewQuestions(s, user)` gives the module's questions of now for the user. They join the queue of Tarkistettavat
 (`GET /api/review`) after the app's own, with `<id>:` in front of each id, and go when the module stops returning them.
