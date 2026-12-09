@@ -14,6 +14,7 @@ import { coverOf, totalsOf } from "../analysis/flows.ts";
 import { type DateRange, previousRange, toDayRange } from "../analysis/period.ts";
 import { type CategoryPart, categoryParts } from "../analysis/row-parts.ts";
 import { spendingLabel } from "../category-names.ts";
+import { type Finding, spendGroupFinding, topThreeFinding } from "../panel-findings.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { themeName, THEMES } from "../themes.ts";
 import { carsOf, fullMonths, knownMonths, placeLabel, placeOf, rangeMonthIndexes, reportWindow, themeHeading } from "./shared.ts";
@@ -113,6 +114,8 @@ interface CategoryReport {
   /** What bank prices and late fees cost in the range (`isBankFee`, `isLateFeeAlone`): a late fee paid together with its bill is not in it, and interest is not, since `debtPaidCents` holds it. */
   feesCents: number;
   groups: GroupStat[];
+  /** The headlines of the panels (`panel-findings.ts`): the group that took the most, and the three largest rows. null shows the plain name. */
+  findings: { spend: Finding | null; topThree: Finding | null };
 }
 
 /** Spending (consumption + debt) per group and category with monthly statistics. */
@@ -275,5 +278,5 @@ export function categoryReport(ctx: AnalysisContext, range: DateRange, lang: Lan
   });
   const previousTotalCents = stats.reduce((s, c) => s + c.previousCents, 0);
   const comparedTotalCents = stats.reduce((s, c) => s + c.comparedCents, 0);
-  return { comparable, totalCents: total, previousTotalCents, comparedTotalCents, changeCents: comparable ? comparedTotalCents - previousTotalCents : null, incomeCents: income, creditDrawnCents: coverOf(flowTotals).creditDrawnCents, debtPaidCents: flowTotals.debtCents, feesCents, groups: printedGroups };
+  return { comparable, totalCents: total, previousTotalCents, comparedTotalCents, changeCents: comparable ? comparedTotalCents - previousTotalCents : null, incomeCents: income, creditDrawnCents: coverOf(flowTotals).creditDrawnCents, debtPaidCents: flowTotals.debtCents, feesCents, groups: printedGroups, findings: { spend: spendGroupFinding({ totalCents: total, groups: printedGroups }), topThree: topThreeFinding({ totalCents: total, groups: printedGroups }) } };
 }

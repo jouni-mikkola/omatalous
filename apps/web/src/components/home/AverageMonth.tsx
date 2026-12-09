@@ -20,7 +20,7 @@ export function AverageMonth({ data }: { data: DashboardData }) {
   const scale = Math.max(1, income, spend);
   const short = net < 0;
   return (
-    <Panel tone="lime" className="home-average" title={t("home.avg_title")}>
+    <Panel tone="lime" className="home-average" title={t("home.avg_title")} finding={data.overview.findings.usual}>
       <p className={`avg-fig${short ? " is-short" : " is-ok"}`}>
         <span className="kicker">{t("home.avg_net")}</span>
         <Figure text={signedMoney(net)} size="l" />

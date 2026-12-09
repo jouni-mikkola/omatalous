@@ -17,7 +17,7 @@ export function ComingMonths({ data }: { data: DashboardData }) {
   const scale = Math.max(1, ...coming.flatMap((m) => [m.incomeCents, m.billsCents]));
   const share = (cents: number) => `${(cents / scale) * 100}%`;
   return (
-    <Panel tone="sand" className="home-coming-months" title={t("home.ahead_title")}>
+    <Panel tone="sand" className="home-coming-months" title={t("home.ahead_title")} finding={data.home.findings.coming}>
       <ul className="cm-list">
         {coming.map((m) => {
           const name = monthLong(m.month).replace(/ \d{4}$/, "");

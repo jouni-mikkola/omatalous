@@ -1085,7 +1085,39 @@
     "afterCents": 221345,
     "estimateCents": 7535
    }
-  ]
+  ],
+  "findings": {
+   "payday": {
+    "key": "finding.payday_enough",
+    "values": {
+     "dateDate": "2026-10-23"
+    },
+    "accent": "date"
+   },
+   "month": {
+    "key": "finding.pace_less",
+    "values": {
+     "monthMonth": "2026-10",
+     "sumCents": 21865
+    },
+    "accent": "sum"
+   },
+   "categories": {
+    "key": "finding.category_one_buy",
+    "values": {
+     "shareShare": 0.5195139328689043
+    },
+    "accent": "share"
+   },
+   "coming": {
+    "key": "finding.coming_range",
+    "values": {
+     "lowCents": 221345,
+     "highCents": 235952
+    },
+    "accent": "range"
+   }
+  }
  },
  "holdings": {
   "accounts": [
@@ -1338,6 +1370,31 @@
    "largeCents": 0,
    "averageRegularSpendCents": 324481,
    "averageRegularNetCents": 74970
+  },
+  "findings": {
+   "priciest": {
+    "key": "finding.month_priciest",
+    "values": {
+     "monthMonth": "2026-09",
+     "sumCents": 388983
+    },
+    "accent": "sum"
+   },
+   "cheapest": {
+    "key": "finding.month_cheapest",
+    "values": {
+     "monthMonth": "2025-11",
+     "sumCents": 258543
+    },
+    "accent": "sum"
+   },
+   "usual": {
+    "key": "finding.usual_surplus",
+    "values": {
+     "sumCents": 74970
+    },
+    "accent": "sum"
+   }
   },
   "categories": {
    "rows": [
