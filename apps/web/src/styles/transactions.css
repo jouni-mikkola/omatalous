@@ -287,8 +287,10 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
   .tx-hist-head { position: absolute; inset-block-start: var(--sp-8); inset-inline-end: var(--sp-16); margin: 0; }
   .tx-hist-plot { height: 3rem; }
   /* the line that names a bar takes the place of the dates under the bars while it has words, so it holds no room of its own */
-  .tx-hist { position: relative; }
-  .tx-hist-readout { position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0; background: var(--surface); }
+  .tx-hist { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .tx-hist-plot { grid-row: 2; }
+  .tx-hist-axis, .tx-hist-readout { grid-row: 3; grid-column: 1; }
+  .tx-hist-readout { margin: 0; background: var(--surface); }
   .tx-hist-readout:empty { display: none; }
   /* a row is two lines with the sum: the payee takes the room, a mark under it where it does not fit, and the day rows stay tight */
   .tx-table tbody :is(th, td) { padding-block: var(--sp-4); }
