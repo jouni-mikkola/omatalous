@@ -4,7 +4,7 @@
    ground is so near the page's own that the generic text, line and track tokens still read on it. */
 
 @layer components {
-.panel { position: relative; min-inline-size: 0; padding: var(--sp-32) var(--sp-24) var(--sp-32); border-radius: var(--radius-panel); background: var(--tone-bg); color: var(--tone-fg); }
+.panel { position: relative; min-inline-size: 0; padding: var(--sp-24); border-radius: var(--radius-panel); background: var(--tone-bg); color: var(--tone-fg); }
 @media (max-width: 640px) { .panel { padding: var(--sp-20) var(--pad); } }
 .panel-ink { --tone-bg: var(--panel-ink); --tone-lo: var(--lo-ink); }
 .panel-teal { --tone-bg: var(--panel-teal); --tone-lo: var(--lo-teal); }

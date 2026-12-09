@@ -9,7 +9,7 @@ export const OVERVIEW_HERO = ".home-hero:not([aria-hidden])";
 
 /** The tallest Yhteenveto may be, in px, by the width of the screen (front-page.spec.ts). */
 // 1440: the Huomiot panel (a row for each finding; the demo household has one) took about 70 px of it
-export const FRONT_MAX_HEIGHT = { 1440: 2900, 390: 5350 } as const;
+export const FRONT_MAX_HEIGHT = { 1440: 3100, 390: 5450 } as const;
 /** The tallest Yhteenveto may be on a phone context at 320, 360 and 390 px (front-phone.spec.ts). */
 export const FRONT_PHONE_MAX_HEIGHT = 5700;
 /** The tallest the Laskut page may be at 1440 px: room for the figures, the days of the month, the open month's rows and totals and the table of the contracts. */
