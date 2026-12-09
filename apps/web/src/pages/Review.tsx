@@ -203,7 +203,12 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
   return (
     <section className="card review-item" aria-labelledby="review-q" aria-busy={waiting || undefined}>
       {/* the place is said once, in the heading; the line only shows it */}
-      {!item.small && <progress className="review-progress" value={position} max={of} aria-hidden="true" />}
+      {!item.small && (
+        <div className="review-track" aria-hidden="true">
+          <progress className="review-progress" value={position} max={of} />
+          <span className="review-count">{`${position} / ${of}`}</span>
+        </div>
+      )}
       <span className="review-kind">{item.small ? `${t("set.rv.small_question")}: ${eyebrow(item)}` : eyebrow(item)}</span>
       <div className="review-who">
         <MarkCell name={name} person={personOf(item)} size="l">

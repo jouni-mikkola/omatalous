@@ -47,6 +47,7 @@ describe("Versio: up to date only when nothing waits", () => {
     expect(html).toContain("Palautus");
     expect(html).toContain("onnistui");
     expect(html).not.toContain('class="bad"');
+    expect(html).toContain("Palvelin toimii");
   });
 
   it("offers the update and lists the commits when update_available is true", () => {

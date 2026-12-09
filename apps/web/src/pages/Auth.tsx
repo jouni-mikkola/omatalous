@@ -17,13 +17,13 @@ import { version } from "../../package.json";
 function AuthCard({ title, intro, device = true, children }: { title: string; intro?: ReactNode; device?: boolean; children: ReactNode }) {
   return (
     <main className="auth-wrap">
+      <div className="auth-brand">
+        <span className="auth-mark" aria-hidden="true">
+          <Mark />
+        </span>
+        Omatalous
+      </div>
       <div className="card auth-card">
-        <div className="auth-brand">
-          <span className="auth-mark" aria-hidden="true">
-            <Mark />
-          </span>
-          Omatalous
-        </div>
         <h1 className="auth-title">{title}</h1>
         {intro && <p className="muted">{intro}</p>}
         {children}

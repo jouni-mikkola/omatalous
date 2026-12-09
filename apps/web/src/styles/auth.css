@@ -1,18 +1,18 @@
 /* Setup, login and change password: the bench with one panel, its name strip holding the mark and the name. */
 
 @layer pages {
-.auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-16); padding: 24px 16px; }
-/* the panel the form sits in: the page's surface on its ground, an edge, no shadow */
-.auth-card { width: 100%; max-width: 420px; padding: var(--sp-32) var(--sp-24) var(--sp-24); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-m); }
-.auth-brand { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); margin-bottom: var(--sp-16); font-weight: 600; font-size: var(--fs-h2); letter-spacing: -0.02em; }
-.auth-mark { display: inline-flex; box-sizing: border-box; width: var(--sp-48); height: var(--sp-48); padding: var(--sp-8); border-radius: var(--radius-m); background: var(--fill); color: var(--on-fill); }
+/* the ink ground with the name, and one white panel for the form */
+.auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-16); padding: var(--sp-24) var(--sp-16); background: var(--ink); color: var(--on-ink); }
+.auth-card { width: 100%; max-width: 420px; padding: var(--sp-32) var(--sp-24) var(--sp-24); background: var(--surface); color: var(--text); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--pop-shadow); }
+.auth-brand { display: flex; flex-direction: column; align-items: center; gap: var(--sp-12); margin-bottom: var(--sp-8); font-weight: 600; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); letter-spacing: -0.02em; color: var(--on-ink); }
+.auth-mark { display: inline-flex; box-sizing: border-box; width: var(--sp-48); height: var(--sp-48); padding: var(--sp-8); border-radius: var(--radius-m); background: var(--ink-2); color: var(--on-ink); }
 .auth-mark svg { width: 100%; height: 100%; }
 .auth-card > .muted { text-align: center; }
 /* a block of its own: .field is styled in settings.css, which the sign-in page has not loaded, and an inline label drops its margin; the choice is quiet: no edge until the pointer is on it */
 .auth-language { display: flex; justify-content: center; margin-top: var(--sp-16); }
-.auth-language select { min-height: var(--tap-floor); padding: 0 var(--sp-4); border-color: transparent; background: transparent; color: var(--text-2); font-size: var(--fs-small); }
+.auth-language select { min-height: var(--tap-floor); padding: 0 var(--sp-4); border-color: transparent; color: var(--text-2); background: transparent; color: var(--text-2); font-size: var(--fs-small); }
 .auth-language select:hover { border-color: var(--control-edge-hover); }
-.auth-foot { margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-small); }
+.auth-foot { margin: 0; color: var(--on-ink-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .auth-title { font-size: var(--fs-fig-m); line-height: 28px; margin: 0 0 4px; font-weight: 600; letter-spacing: 0; text-align: center; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: var(--sp-16); }
 .auth-form label { display: flex; flex-direction: column; gap: 4px; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }

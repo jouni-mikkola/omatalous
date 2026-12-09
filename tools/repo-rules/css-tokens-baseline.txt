@@ -1,4 +1,4 @@
-apps/web/src/styles/auth.css  px=10
+apps/web/src/styles/auth.css  px=8
 apps/web/src/styles/bank-picker.css  px=10
 apps/web/src/styles/banks.css  px=16
 apps/web/src/styles/base.css  px=86
@@ -23,4 +23,4 @@ apps/web/src/styles/shell.css  px=29
 apps/web/src/styles/statement.css  px=4
 apps/web/src/styles/table.css  px=49
 apps/web/src/styles/transactions.css  px=27
-apps/web/src/styles/wizard.css  px=14 fontSize=1
+apps/web/src/styles/wizard.css  px=12 fontSize=1

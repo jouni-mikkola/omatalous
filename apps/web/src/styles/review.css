@@ -4,15 +4,21 @@
 .review { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 /* the card has the page's width, what it says has a measure: a row's sum stays near its payee and a line stays readable (as .lead in base.css) */
 .review-line, .review-row-list, .review-q, .review-choices, .review-plan, .review-note, .review-later { max-inline-size: 62ch; }
-.review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-12); }
+/* the focused panel: one item, centred in the page's room */
+.review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); inline-size: 100%; max-inline-size: 44rem; justify-self: center; padding: var(--sp-24); }
+@media (min-width: 900px) { .review-item { padding: var(--sp-32); } }
 .review-skeleton { min-height: 420px; }
-.review-kind { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-weight: var(--w-strong); letter-spacing: var(--track-name); overflow-wrap: anywhere; }
+.review-kind { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; overflow-wrap: anywhere; }
 
 .review-who { display: flex; align-items: center; gap: var(--sp-12); min-width: 0; }
-.review-who .tc-mark { gap: var(--sp-12); }
+.review-who .tc-mark { gap: var(--sp-16); }
+.review-who .mk-plate { --mk-disc: var(--sp-48); }
+.review-who .mk-disc { font-size: var(--fs-h2); }
 .review-who .tc-name { white-space: normal; }
 .review-name { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); color: var(--text); overflow-wrap: anywhere; }
 .review-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-8); justify-self: start; text-align: left; }
+.review-figure .fig-l { font-size: var(--fs-display); line-height: var(--lh-display); }
+@media (max-width: 640px) { .review-figure .fig-l { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); } }
 .review-unit { font-size: var(--fs-body); color: var(--text-2); }
 .review-line { margin: calc(-1 * var(--sp-8)) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
 
@@ -26,11 +32,13 @@
 .review-row-text { color: var(--muted); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review-row-sum { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.review-q { margin: var(--sp-8) 0 0; padding-top: var(--sp-16); border-top: var(--hairline) solid var(--grid); font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); font-weight: var(--w-strong); color: var(--text); }
+.review-q { margin: var(--sp-8) 0 0; padding-top: var(--sp-16); border-top: var(--hairline) solid var(--grid); font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); color: var(--text); }
 /* the place in the sitting: a quiet line of its own over the question, inside its heading */
-.review-place { display: block; margin-bottom: var(--sp-4); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.review-place { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* the sitting's progress: a thin line over the card, filled to the item's place */
-.review-progress { appearance: none; display: block; inline-size: 100%; block-size: var(--sp-4); border: 0; border-radius: var(--radius-s); background: var(--grid); color: var(--accent); overflow: hidden; }
+.review-track { display: flex; align-items: center; gap: var(--sp-12); }
+.review-count { flex: none; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.review-progress { appearance: none; display: block; flex: 1; min-inline-size: 0; inline-size: 100%; block-size: var(--bar-h); border: 0; border-radius: var(--radius-pill); background: var(--grid); color: var(--accent); overflow: hidden; }
 .review-progress::-webkit-progress-bar { background: var(--grid); }
 .review-progress::-webkit-progress-value { background: var(--accent); }
 .review-progress::-moz-progress-bar { background: var(--accent); }
@@ -39,9 +47,10 @@
 
 /* the choices: large, a column on a phone, two to a row from 480 px; the guess first and filled */
 /* a wrapped grid: two to a row on a phone, as many as fit on a wide card, so a list of kinds or categories stays short */
-.review-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.375rem, 100%), 1fr)); gap: var(--sp-8); }
+.review-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.375rem, 100%), 1fr)); gap: var(--sp-12); }
+@media (max-width: 479px) { .review-choices { grid-template-columns: minmax(0, 1fr); } }
 /* a word longer than its choice breaks rather than push the page wide */
-.review-choice { min-width: 0; overflow-wrap: anywhere; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4) var(--sp-8); min-height: 48px; padding: var(--sp-4) var(--sp-16); font-size: var(--fs-body); text-align: left; white-space: normal; }
+.review-choice { min-width: 0; overflow-wrap: anywhere; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4) var(--sp-8); min-height: 56px; padding: var(--sp-8) var(--sp-16); border-radius: var(--radius-m); font-size: var(--fs-body); font-weight: var(--w-strong); text-align: left; white-space: normal; }
 /* the guess is framed, never filled: a fill would read as already chosen. A choice fills only while it is pressed */
 .review-choice.is-guess { border: 2px solid var(--accent); }
 /* the badge keeps its width: where the label leaves no room it goes on a line of its own under it */
@@ -108,13 +117,16 @@
 .review-done-mark::after { content: ""; position: absolute; left: 14px; top: 9px; inline-size: 9px; block-size: 16px; border: solid var(--good); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* the list of groups: a row a kind of question, its count in the name and its money at the right; under 600 px the sum goes under the name */
-.review-group-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.review-group { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-8) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-8) 0; border: 0; border-block-end: var(--hairline) solid var(--grid); background: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
-.review-group:hover .review-group-name { text-decoration: underline; text-underline-offset: 0.2em; }
-.review-group-name { font-weight: var(--w-strong); }
-.review-group-sum { color: var(--text-2); font-variant-numeric: tabular-nums; }
-.review-back { justify-self: start; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--w-strong); cursor: pointer; }
+.review-groups { display: grid; gap: var(--sp-12); }
+.review-group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.review-group { display: grid; align-content: start; gap: var(--sp-8); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-20) var(--sp-24); color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
+.review-group:hover { border-color: var(--control-edge-hover); }
+.review-group:focus-visible { outline: var(--ring) solid var(--accent); outline-offset: var(--ring); }
+.review-group-count { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; letter-spacing: var(--track-fig); }
+.review-group-sum { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.review-group-bar { display: block; block-size: var(--bar-h); border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; }
+.review-group-bar i { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+.review-back { justify-self: center; inline-size: 100%; max-inline-size: 44rem; text-align: start; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--w-strong); cursor: pointer; }
 .review-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.2em; }
-@media (max-width: 599px) { .review-group { flex-direction: column; align-items: flex-start; } }
 
 }

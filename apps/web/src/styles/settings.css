@@ -10,6 +10,17 @@
 :where(.stack:has(> .tabs)) p:not([class]) { font-size: var(--fs-body); margin: 0 0 var(--sp-8); }
 /* settings: the targets are six or seven, more than a phone's width holds: the row wraps there so each one is in sight, where wider rooms scroll it with a fade */
 @media (max-width: 600px) { .stack > .tabs { flex-wrap: wrap; overflow: visible; mask-image: none; } }
+/* settings: from 900 px the targets are a section nav in a column of its own, the open target's cards beside it */
+@media (min-width: 900px) {
+  .stack:has(> .tabs) { display: grid; grid-template-columns: 13rem minmax(0, 1fr); align-items: start; column-gap: var(--sp-24); }
+  .stack:has(> .tabs) > :not(.tabs) { grid-column: 2; grid-row: 1; min-inline-size: 0; }
+  .stack > .tabs { grid-column: 1; grid-row: 1; position: sticky; top: var(--sp-24); flex-direction: column; gap: var(--gap-hair); margin: 0; padding: var(--sp-8); overflow: visible; mask-image: none; background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); }
+  .stack > .tabs a { min-height: var(--tap-min); padding: 0 var(--sp-12); border-radius: var(--radius); box-shadow: none; white-space: normal; }
+  .stack > .tabs a:hover { background: var(--row-hover); }
+  .stack > .tabs a[aria-current="page"] { background: var(--fill); color: var(--on-fill); box-shadow: none; }
+}
+/* settings: on a phone the targets are chips that wrap */
+@media (max-width: 899px) { .stack > .tabs a { border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--grid); min-height: var(--tap-min); } .stack > .tabs a[aria-current="page"] { background: var(--fill); color: var(--on-fill); box-shadow: none; } }
 /* settings: an account's own edit row */
 .edit-row td { background: var(--surface-2); }
 @media (max-width: 600px) { .account-form label { max-width: none; } }
