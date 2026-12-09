@@ -1,0 +1,3 @@
+- A new income category, Bonukset, for the bonus money of the S group co-ops.
+- Credit cards show what their own rows did to the debt, and money moved off a card to an unconnected account is asked about.
+- Person-shaped names, merchant spellings, gambling services and the amount of an upcoming bill are read more exactly.
