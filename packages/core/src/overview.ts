@@ -200,11 +200,13 @@ export function cashflowMonthsReport(ctx: AnalysisContext, range: DateRange, lan
 }
 
 /**
- * The twelve months that end with the page's period (`range.to`, or today when the period runs on): Yhteenveto's usual month and the complete months' sums are
- * worked out over them. They are the months Raportit's 12 kk holds for the same period (`periodRange`), so the two pages tell one usual month.
+ * The twelve months that end with the page's period, or with the month before the running one when the period runs on:
+ * Yhteenveto's usual month and the complete months' sums are worked out over them. They are the months Raportit's 12 kk
+ * holds (`periodRange`), so the two pages tell one usual month. The running month is never complete, so it adds nothing.
  */
 function usualWindow(ctx: AnalysisContext, range: DateRange): DateRange {
-  const to = range.to < ctx.today ? range.to : ctx.today;
+  const lastClosed = monthEnd(addMonths(monthOf(ctx.today), -1));
+  const to = range.to < lastClosed ? range.to : lastClosed;
   return { from: `${addMonths(monthOf(to), 1 - OVERVIEW_MONTHS)}-01`, to };
 }
 
@@ -213,8 +215,7 @@ export function buildOverview(ctx: AnalysisContext, range: DateRange = { from: c
   // one report, so a month's bar, the usual line and the categories are the sums Raportit shows for the same months
   const spending = spendingMonthsReport(ctx, { from: `${addMonths(month, 1 - OVERVIEW_MONTHS)}-01`, to: ctx.today }, lang);
   const bars = cashflowOf(ctx, spending);
-  const window = usualWindow(ctx, range);
-  const usual = monthOf(window.to) === month ? bars : cashflowOf(ctx, spendingMonthsReport(ctx, window, lang));
+  const usual = cashflowOf(ctx, spendingMonthsReport(ctx, usualWindow(ctx, range), lang));
   const at = spending.months.length - 1;
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const totalCents = spent[at] ?? 0;

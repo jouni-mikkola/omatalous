@@ -1159,19 +1159,19 @@
     "complete": false
    }
   ],
-  "usualSpendCents": 332798,
-  "usualMonths": 11,
+  "usualSpendCents": 330888,
+  "usualMonths": 12,
   "completeTotals": {
-   "months": 11,
-   "incomeCents": 4062300,
-   "averageIncomeCents": 369300,
-   "spendCents": 3660773,
-   "averageSpendCents": 332798,
-   "netCents": 401527,
-   "averageNetCents": 36502,
+   "months": 12,
+   "incomeCents": 4414300,
+   "averageIncomeCents": 367858,
+   "spendCents": 3970653,
+   "averageSpendCents": 330888,
+   "netCents": 443647,
+   "averageNetCents": 36971,
    "largeCents": 0,
-   "averageRegularSpendCents": 332798,
-   "averageRegularNetCents": 36502
+   "averageRegularSpendCents": 330888,
+   "averageRegularNetCents": 36970
   },
   "categories": {
    "rows": [
