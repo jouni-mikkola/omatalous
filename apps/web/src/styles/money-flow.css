@@ -1,29 +1,39 @@
-/* Where the money came from and went (charts/forms/MoneyFlow.tsx): two stacked columns of equal height side by side, each with a legend. A band's colour is its kind. */
+/* Where the money came from and went (charts/forms/MoneyFlow.tsx): two stacked columns of equal height side by side, each with a legend. A band has the colour of its category (`data-tint`, the one rule of every page), else of its kind. */
 
 @layer components {
 .money-flow { inline-size: 100%; margin-block: var(--sp-16); container-type: inline-size; }
-.mf-seg.mf-income, .mf-key.mf-income { background: var(--role-income); fill: var(--role-income); }
-.mf-seg.mf-drawn, .mf-key.mf-drawn { background: var(--warn); fill: var(--warn); }
-.mf-seg.mf-spending, .mf-key.mf-spending { background: var(--role-spending); fill: var(--role-spending); }
-.mf-seg.mf-debt, .mf-key.mf-debt { background: var(--role-debt); fill: var(--role-debt); }
-.mf-seg.mf-kept, .mf-key.mf-kept { background: var(--role-kept); fill: var(--role-kept); }
+.mf-seg.mf-income, .mf-key.mf-income { background: var(--role-income); }
+.mf-seg.mf-drawn, .mf-key.mf-drawn { background: var(--warn); }
+.mf-seg.mf-spending, .mf-key.mf-spending { background: var(--series-rest); }
+.mf-seg.mf-debt, .mf-key.mf-debt { background: var(--role-debt); }
+.mf-seg.mf-kept, .mf-key.mf-kept { background: var(--role-kept); }
+.mf-seg[data-tint="1"], .mf-key[data-tint="1"] { background: var(--series-1); }
+.mf-seg[data-tint="2"], .mf-key[data-tint="2"] { background: var(--series-2); }
+.mf-seg[data-tint="3"], .mf-key[data-tint="3"] { background: var(--series-3); }
+.mf-seg[data-tint="4"], .mf-key[data-tint="4"] { background: var(--series-4); }
+.mf-seg[data-tint="5"], .mf-key[data-tint="5"] { background: var(--series-5); }
+.mf-seg[data-tint="6"], .mf-key[data-tint="6"] { background: var(--series-6); }
 
-.mf-months { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin-block: var(--sp-16) 0; }
-.mf-month { min-block-size: 2.75rem; min-inline-size: 2.75rem; padding-inline: var(--sp-12); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-2); font-size: var(--fs-small); font-weight: var(--w-strong); cursor: pointer; }
+.mf-months { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin-block: var(--sp-16) 0; }
+.mf-months-name { margin-inline-end: var(--sp-4); color: var(--text-2); font-size: var(--fs-small); font-weight: var(--w-strong); }
+.mf-month { min-block-size: 2rem; padding-inline: var(--sp-12); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-2); font-size: var(--fs-small); font-weight: var(--w-strong); cursor: pointer; }
 .mf-month[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .mf-stacked { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-24); align-items: start; }
 .mf-side { display: grid; gap: var(--sp-8); }
 .mf-side-name { margin: 0; font-size: var(--fs-body); font-weight: var(--w-strong); }
-.mf-column { display: block; inline-size: 100%; block-size: 20rem; }
-.mf-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); }
-.mf-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-8); align-items: baseline; }
+.mf-column { display: flex; flex-direction: column; gap: var(--sp-4); inline-size: 100%; block-size: 20rem; }
+.mf-seg { display: flex; align-items: center; flex-basis: 0; min-block-size: var(--sp-4); padding-inline: var(--sp-12); border-radius: var(--radius-s); overflow: hidden; color: var(--surface); transition: flex-grow var(--t-open) var(--ease-out); }
+.mf-seg-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: var(--w-strong); }
+.mf-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); font-size: var(--fs-small); line-height: var(--lh-small); }
+.mf-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--sp-8); align-items: baseline; }
 .mf-key { inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: var(--radius-s); }
 .mf-name { overflow-wrap: anywhere; }
 /* the link is the whole name and a target of its own size */
-.mf-name a { display: flex; align-items: center; min-block-size: 2.75rem; }
-.mf-sum { grid-column: 2; font-variant-numeric: tabular-nums lining-nums; font-weight: var(--w-strong); }
-/* in em, so large text stacks the two sides before their sums run out of room */
-@container (max-width: 16em) {
+.mf-name a { display: flex; align-items: center; min-block-size: 1.5rem; }
+.mf-sum { font-variant-numeric: tabular-nums lining-nums; font-weight: var(--w-strong); }
+/* in em, so large text stacks the two sides before their names and sums run out of room */
+@container (max-width: 40em) {
   .mf-stacked { grid-template-columns: minmax(0, 1fr); }
+  .mf-column { block-size: 14rem; }
 }
 }

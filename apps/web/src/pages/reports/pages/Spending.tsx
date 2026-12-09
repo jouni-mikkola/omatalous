@@ -61,6 +61,5 @@ export const page: ReportPage = {
     return t("rpt.page_spending");
   },
   Lead: SpendingLead,
-  fold: true,
   sections: [SpendingMonths, Targets, CategoryParts, YearOverYear],
 };

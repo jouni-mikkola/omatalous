@@ -35,6 +35,11 @@
 .mbill.is-short { background: var(--bad-bg); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--bad) 50%, transparent); }
 
 @media (min-width: 701px) {
+  /* a day cell is narrow: the payee takes the chip's width over two lines and the sum stands under it, so no name is cut to a stub */
+  .mbill { grid-template-columns: auto minmax(0, 1fr); align-items: start; row-gap: 0; }
+  .mbill > :first-child { grid-row: 1 / span 2; }
+  .mbill-name { grid-column: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+  .mbill-sum { grid-column: 2; }
   .mday-bills:not([data-open]) > .mbill-extra { display: none; }
   .mbill-more { display: block; }
 }

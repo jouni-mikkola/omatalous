@@ -76,10 +76,18 @@ a.q-chip:hover { text-decoration: underline; }
 .q-share-bar > [data-tint="6"], .q-share-legend > [data-tint="6"] { --tint: var(--series-6); }
 .q-share-bar > [data-tint="7"], .q-share-legend > [data-tint="7"] { --tint: var(--series-7); }
 .q-share-bar > [data-tint] { background: var(--tint); }
-.q-share-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); }
+.q-share-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: var(--sp-4) var(--sp-24); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); }
 .q-share-legend > li { display: flex; align-items: baseline; gap: var(--sp-8); min-inline-size: 0; }
+/* a kind of income is in steps of the income colour, so it never has the colour of an expense category */
+.q-share.is-income [data-tint] { --tint: color-mix(in srgb, var(--role-income) var(--mix, 100%), var(--surface)); }
+.q-share.is-income [data-tint="2"] { --mix: 80%; }
+.q-share.is-income [data-tint="3"] { --mix: 64%; }
+.q-share.is-income [data-tint="4"] { --mix: 52%; }
+.q-share.is-income [data-tint="5"] { --mix: 42%; }
+.q-share.is-income [data-tint="6"] { --mix: 34%; }
+.q-share.is-income [data-tint="7"] { --mix: 28%; }
 .q-share-dot { flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--tint, var(--series-rest)); }
-.q-share-name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-share-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .q-share-pct { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 .q-share.is-dark .q-share-name { color: var(--on-hero-2); }
 .q-share.is-dark .q-share-pct { color: var(--on-hero); }
@@ -95,7 +103,8 @@ a.q-chip:hover { text-decoration: underline; }
 }
 .q-cat-name { min-inline-size: 0; font-weight: var(--w-strong); }
 /* the link is the box that clips and the box that is touched: a target of a finger's height, as wide as the tile */
-.q-cat-name a { display: block; block-size: var(--tap-min); line-height: var(--tap-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+/* a long name wraps to a second line, never cut; every tile keeps the room of two lines */
+.q-cat-name a { display: flex; align-items: center; min-block-size: var(--tap-min); line-height: var(--lh-small); overflow-wrap: anywhere; color: inherit; text-decoration: none; }
 .q-cat-name a:hover { text-decoration: underline; }
 .q-cat .fig-m { display: block; }
 .q-cat .rt-spark { display: block; inline-size: 100%; block-size: auto; }
