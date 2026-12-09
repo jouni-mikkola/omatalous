@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { join } from "node:path";
-import { watch } from "./helpers.ts";
+import { unfold, watch } from "./helpers.ts";
 
 // A drill stored in the address and a period chip change the address without changing the page: the reader stays where
 // they are. The router put such a change at the top of the page, so the opened row ended up far below the view.
@@ -18,6 +18,7 @@ for (const width of [1440, 390]) {
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/reports?q=menot");
+    await unfold(page);
     const table = page.getByRole("table", { name: "Kategoriat" });
     await expect(table).toBeVisible();
     const last = table.locator('button.rt-drill[aria-expanded="false"]:visible').last();

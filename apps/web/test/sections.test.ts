@@ -33,7 +33,7 @@ describe("Raportit > Menot kategorioittain: the tiles the page opens with", () =
   it("with no debt paid, no draw and no fees the spending stands alone", () => {
     const alone = lead(flow(0, 0, 0));
     expect(alone).toContain("Kaikki menot");
-    expect(alone.match(/strip-item/g)).toHaveLength(1);
+    expect(alone).not.toContain("q-chip");
   });
 });
 

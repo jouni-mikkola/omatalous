@@ -40,7 +40,7 @@ const TILES = 12;
 const TILE_SPARK = { width: 160, height: 36 };
 
 /** Under a category: its months, each a link to its rows, and the payees that got the most. Every figure is the server's. */
-function Detail({ row, r, ctx }: { row: Row; r: Report; ctx: ReportContext }) {
+function Detail({ row, r, ctx, tiled }: { row: Row; r: Report; ctx: ReportContext; tiled: boolean }) {
   const months: MonthRow[] = r.months.map((month, i) => ({ month, cents: row.values[i] ?? null, complete: r.complete[i]! }));
   const monthText = (m: MonthRow) => monthName({ ...m, unknown: m.cents === null }, ctx.running);
   const monthColumns: Column<MonthRow>[] = [
@@ -66,7 +66,8 @@ function Detail({ row, r, ctx }: { row: Row; r: Report; ctx: ReportContext }) {
         toolbar={false}
         csv={false}
       />
-      <a href={rowsHref(ctx, row.category, undefined, undefined, r.from)}>{t("rpt.sm_all_rows")}</a>
+      {/* a category with a tile has this link in its tile's name */}
+      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.from)}>{t("rpt.sm_all_rows")}</a>}
     </div>
   );
 }
@@ -109,6 +110,7 @@ function SpendingMonths({ ctx }: SectionProps) {
   ];
   const shown = r.categories.filter((c) => c.totalCents > 0).slice(0, TILES);
   const largest = Math.max(1, ...shown.map((c) => c.totalCents));
+  const tiled = new Set(shown.map((c) => c.category));
   const tiles = (
     <ul className="q-cats">
       {shown.map((c) => {
@@ -148,7 +150,7 @@ function SpendingMonths({ ctx }: SectionProps) {
             rows={r.categories}
             rowKey={(c) => c.category}
             columns={columns}
-            drill={(c) => <Detail row={c} r={r} ctx={ctx} />}
+            drill={(c) => <Detail row={c} r={r} ctx={ctx} tiled={tiled.has(c.category)} />}
             drillLabel={(c) => c.label}
             search={false}
           />

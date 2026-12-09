@@ -21,6 +21,8 @@ const MONTHS = monthsOf(12).map((month, i) => ({ month, incomeCents: 400000 + i 
 const completeTotals = { months: 10, incomeCents: 4005000, averageIncomeCents: 400500, spendCents: 3005500, netCents: 999500, averageNetCents: 99950 };
 const overview = (more: Record<string, unknown> = {}) => ({ months: MONTHS, usualSpendCents: 214900, usualMonths: 10, completeTotals, ...more });
 const stripItems = () => [...document.querySelectorAll(".strip-item")].map((li) => [...li.children].map((c) => flat(c.textContent)).join(" "));
+// the answer is the dark panel, the income and the spending are the tiles beside it
+const leadItems = () => [[...document.querySelector(".q-hero-main")!.children].map((c) => flat(c.textContent)).join(" "), ...stripItems()];
 
 const incomeOf = (complete: (i: number) => boolean) => ({ monthlyCents: 396000, months: MONTHS.map((m, i) => ({ month: m.month, complete: complete(i) })) });
 // the page's answer holds `cashflowMonths` for the chosen period: the section asks for nothing of its own
@@ -93,14 +95,14 @@ describe("Tulot ja menot", () => {
     expect(sixth.querySelector(".mb-spend-part")).not.toBeNull();
   });
 
-  it("draws the trend as a line over the recent months with its sentence, and nothing without one", async () => {
+  it("draws the trend as a line over the recent months with its chips, and nothing without one", async () => {
     const trend = { recentMonths: ["2026-08", "2026-09", "2026-10"], recentAverageCents: 214000, baseMonths: 10, baseAverageCents: 238000, diffCents: -24000 };
     const drawn = await show({ overview: overview({ trend }) });
     expect(drawn.querySelector(".mb-trend")).not.toBeNull();
-    expect(flat(drawn.querySelector(".mb-trend-text")?.textContent)).toBe("Viimeiset 3 kuukautta keskimäärin 2 140 € kuussa, 10 kuukautta 2 380 € kuussa: 240 € vähemmän.");
+    expect([...drawn.querySelectorAll(".q-trend .q-chip")].map((c) => flat(c.textContent))).toEqual(["Viim. 3 kk 2 140 €/kk", "▼ 240 € vähemmän", "10 kk 2 380 €/kk"]);
     const none = await show({ overview: overview({ trend: null }) });
     expect(none.querySelector(".mb-trend")).toBeNull();
-    expect(none.querySelector(".mb-trend-text")).toBeNull();
+    expect(none.querySelector(".q-trend")).toBeNull();
   });
 
   it("leaves a complete month solid when the income report does not cover it", async () => {
@@ -171,29 +173,30 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
 
   it("gives the gap of the complete months as a tile and does not restate it as where the money came from", () => {
     const text = gapShown({ gapCents: 123400, creditCents: 50000, savingsCents: 73400, accountsCents: 0 });
-    expect(stripItems()[0]).toBe("Menot yli tulojen 1 234 €");
+    expect(leadItems()[0]).toBe("Menot yli tulojen 1 234 €");
     expect(text).not.toContain("Rahat tulivat");
     expect(text).not.toContain("Katettu luotolla");
-    expect(document.querySelector(".strip-item .strip-figure")!.classList.contains("bad")).toBe(true);
+    expect(document.querySelector(".q-hero")!.classList.contains("is-bad")).toBe(true);
   });
 
   it("leads with the difference of the complete months in the colour of good news when they have no gap, and gives each figure once, with no sentence", () => {
     // the ten complete months of MONTHS
     const container = lead({ overview: overview() });
-    expect(container.querySelector("p")).toBeNull();
-    expect(stripItems()).toEqual(["Erotus +9 995 € +1 000 €/kk", "Tulot 40 050 € 4 005 €/kk", "Menot, päättyneet kuukaudet 30 055 €"]);
-    expect([...container.querySelectorAll(".strip-figure")].map((f) => f.className)).toEqual(["strip-figure good", "strip-figure", "strip-figure"]);
+    expect(container.querySelectorAll("p:not(.kicker):not(.q-hero-fig)")).toHaveLength(0);
+    expect(leadItems()).toEqual(["Erotus +9 995 € +1 000 €/kk", "Tulot 40 050 € 4 005 €/kk", "Menot, päättyneet kuukaudet 30 055 €"]);
+    expect(container.querySelector(".q-hero")!.classList.contains("is-good")).toBe(true);
+    expect([...container.querySelectorAll(".strip-figure")].map((f) => f.className)).toEqual(["strip-figure", "strip-figure"]);
   });
 
   it("prints the server's totals as they are, whatever the months of the answer hold", () => {
     lead({ overview: overview({ completeTotals: { months: 3, incomeCents: 1234500, averageIncomeCents: 411500, spendCents: 987600, netCents: -50000, averageNetCents: -16667 } }) });
-    expect(stripItems().slice(0, 2)).toEqual(["Erotus −500 € −167 €/kk", "Tulot 12 345 € 4 115 €/kk"]);
-    expect(document.querySelector(".strip-figure")!.classList.contains("bad")).toBe(true);
+    expect(leadItems().slice(0, 2)).toEqual(["Erotus −500 € −167 €/kk", "Tulot 12 345 € 4 115 €/kk"]);
+    expect(document.querySelector(".q-hero")!.classList.contains("is-bad")).toBe(true);
   });
 
   // each tile opens a panel that names the base: the complete months
   const openedPanel = (tile: number) => {
-    fireEvent.click(document.querySelectorAll(".strip-item")[tile]!.querySelector(".fig-open")!);
+    fireEvent.click(document.querySelectorAll(".fig-open")[tile]!);
     return screen.getByRole("dialog");
   };
 
@@ -214,14 +217,14 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
 
   it("draws the gap tile in place of the difference, then the income and the spending", () => {
     gapShown({ gapCents: 20000, creditCents: 0, savingsCents: 0, accountsCents: 0 });
-    expect(stripItems()).toHaveLength(3);
-    expect(stripItems().join(" ")).not.toContain("Erotus");
-    expect(stripItems()[1]).toBe("Tulot 40 050 € 4 005 €/kk");
+    expect(leadItems()).toHaveLength(3);
+    expect(leadItems().join(" ")).not.toContain("Erotus");
+    expect(leadItems()[1]).toBe("Tulot 40 050 € 4 005 €/kk");
   });
 
   it("leaves the usual month out of the spending tile when there is none", () => {
     lead({ overview: overview({ usualSpendCents: null, usualMonths: 0, completeTotals: { months: 1, incomeCents: 400100, averageIncomeCents: 400100, spendCents: 300100, netCents: 100000, averageNetCents: 100000 } }) });
-    expect(stripItems()).toEqual(["Erotus +1 000 € +1 000 €/kk", "Tulot 4 001 € 4 001 €/kk", "Menot, päättyneet kuukaudet 3 001 €"]);
+    expect(leadItems()).toEqual(["Erotus +1 000 € +1 000 €/kk", "Tulot 4 001 € 4 001 €/kk", "Menot, päättyneet kuukaudet 3 001 €"]);
   });
 
   it("is nothing when no month is complete", () => {
