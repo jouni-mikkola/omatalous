@@ -55,7 +55,7 @@ test("linking the fake bank brings four accounts: the joint one with both holder
   const bank = fakeBank();
   const balances = await (await context.request.get(`${bank.url}/accounts/fb-chk/balances`, { headers: { Authorization: "Bearer test" } })).json();
   await page.goto("/#/reports?q=saldot");
-  const holdings = page.getByRole("region", { name: "Varat ja velat", exact: true });
+  const holdings = page.locator(".bal-grid");
   const amount = holdings.locator(".bal-account", { hasText: "Käyttötili" }).locator(".bal-account-sum");
   await expect(amount).toBeVisible();
   expect(cents(await amount.innerText())).toBe(cents(balances.balances[0].balance_amount.amount.replace(".", ",")));

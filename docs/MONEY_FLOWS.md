@@ -811,11 +811,13 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   gave its balance (that day in the app's time zone).
   Its line, its month table and its rows are the accounts that hold money (`isHeldAccount`: no card and no loan
   account), so the line ends on *Tilien saldo*; the line of *Varat velkojen jälkeen* is the same days with the cards'
-  and loan accounts' balances and the saved loans taken off. The page starts with the figures of `holdings` in one row,
-  *Tilien saldo* (`accountsCents`), *Velat yhteensä* (`debtCents`) and *Varat velkojen jälkeen* (`netCents`), the same
-  names and figures the groups under the chart have. While a debt has no balance the row tells the known debts
-  (`knownDebtCents`) with the count of those without a balance as a link to their question, and no net figure is shown.
-  Lainat lists those debts as one short list under its table.
+  and loan accounts' balances and the saved loans taken off. The page starts with a head: one figure, *Varat velkojen
+  jälkeen* (`netCents`) with its change over `netChangeDays` (none for a range that ends before today, "0 €" without an
+  arrow for no change), or *Tilien saldo* (`accountsCents`) when the net is not known; beside it *Säästössä*, *Velat
+  yhteensä* (`debtCents`) and the buffer. While a debt has no balance the head tells the known debts (`knownDebtCents`)
+  with the count of those without a balance, a link to Lainat only where no question of the page asks for the balance
+  already, and no net figure is shown. Under the head the accounts, the cards and the loans stand as panels; the loans
+  panel is left out when Lainat lists them. Lainat lists the debts without a balance as one short list under its table.
   Its change (*Saldomuutos*) runs from the close of the day before the range starts to the close of its last known day,
   so the rows of the first day are in it. When an account has no known balance on that day before, it runs from the
   close of the first month end at which every account is known (the first known day when no month end in the range is

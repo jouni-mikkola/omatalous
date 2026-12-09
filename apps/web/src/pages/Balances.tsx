@@ -16,6 +16,7 @@ import { BalancesHero } from "./reports/holdings/BalancesHero.tsx";
 import { HoldingPanels } from "./reports/holdings/HoldingPanels.tsx";
 import { DebtFree } from "./DebtFree.tsx";
 import { REPORT_SECTIONS, visibleSections } from "./reports/registry.ts";
+import { listsLoans } from "./reports/sections/Loans.tsx";
 import "../styles/reports.css";
 import "../styles/report-balances.css";
 import "../styles/report-debts.css";
@@ -49,7 +50,7 @@ export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; s
         </header>
         {start}
         <BalancesHero ctx={ctx} />
-        <HoldingPanels holdings={data.balances.holdings} meta={meta} scope={scope} />
+        <HoldingPanels holdings={data.balances.holdings} meta={meta} scope={scope} loansListed={listsLoans(data.loans)} />
         <DebtFree ctx={ctx} />
         {visibleSections(ctx, "balances").map((s) => (
           <s.Component key={s.id} ctx={ctx} />

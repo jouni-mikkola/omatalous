@@ -146,6 +146,15 @@ describe("Varat ja velat: the head", () => {
     expect(text({ from: "2026-10-12", cents: -25_500 })).toContain("▼ −255 € 12.10. jälkeen");
   });
 
+  it("shows a change of nothing as plain zero, and no change for a range that ends before today or when the net is not known", () => {
+    const netChange = { from: "2026-10-12", cents: 0 };
+    expect(flat(markup(owing, { netChange }).replace(/<[^>]*>/g, " "))).toContain("0 € 12.10. jälkeen");
+    expect(markup(owing, { netChange })).not.toMatch(/▲|▼|bal-chip good|bal-chip bad/);
+    const spanned = renderToStaticMarkup(createElement(BalancesHero as never, { ctx: { spanned: true, data: { balances: answer(owing, { netChange: { from: "2026-10-12", cents: 25_500 } }) }, meta: { today: "2026-11-11", accounts: [], sharedAccounts: [] } } } as never));
+    expect(spanned).not.toContain("bal-chip");
+    expect(markup(held, { change: { from: "2026-10-12", cents: 25_500 } })).not.toContain("bal-chip");
+  });
+
   it("says nothing without an account or a known balance", () => {
     expect(say(held, { accounts: [] })).toBe("");
     expect(say({ ...held, accountsCents: null })).toBe("");

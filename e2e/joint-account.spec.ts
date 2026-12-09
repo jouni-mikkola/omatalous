@@ -51,8 +51,8 @@ async function open(browser: Browser, who: Member, path: string, options: { widt
 /** A notice under the header that says how joint accounts are counted: no page, in neither view, has one. */
 const jointNotice = (page: Page) => page.locator(".notice").filter({ hasText: /osuutesi|Yhteiset tilit/ });
 
-/** The holdings card of Varat ja velat: a region of that name, with no heading of its own under the page title. */
-const holdingsOf = (page: Page) => page.getByRole("region", { name: "Varat ja velat", exact: true });
+/** The panels of Varat ja velat: the accounts, the cards and the loans. */
+const holdingsOf = (page: Page) => page.locator(".bal-grid");
 const accountRow = (page: Page, name: string) => holdingsOf(page).locator(".bal-account", { hasText: name });
 const jointRow = (page: Page) => accountRow(page, "Yhteistili");
 /** What the page shows for the joint account: the amount in its row, in cents. */

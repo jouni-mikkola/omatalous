@@ -5,36 +5,21 @@ import { query } from "../../../api.ts";
 import { AccountMark, cardBankOf } from "../../../components/BankLogo.tsx";
 import { Figure } from "../../../components/Figure.tsx";
 import { css } from "../../../css.ts";
-import { date, money, moneyIn, percent } from "../../../format.ts";
+import { date, money, percent } from "../../../format.ts";
 import { useApi } from "../../../hooks.ts";
 import { partText, typedByText } from "../../../part.ts";
 import { periodRange } from "../../../period.ts";
 import { loanHash } from "../../../routes.ts";
 import { t } from "../../../text.ts";
-import type { DashboardData, Meta, ReconcileState, Scope } from "../../../types.ts";
-import { CardTile } from "./CardTile.tsx";
+import type { DashboardData, Meta, Scope } from "../../../types.ts";
+import { CardFace } from "./CardFace.tsx";
 import { CreditArc } from "./CreditArc.tsx";
-import { dearWord, maskedNames, reconcileTitle } from "./holding-rows.ts";
+import { ACCOUNT_TYPES, accountRows, dearWord, figure, maskedNames } from "./holding-rows.ts";
+import { Tick } from "./Tick.tsx";
 import "../../../styles/balances-page.css";
 import "../../../styles/holdings.css";
 
 type Answer = DashboardData["holdings"];
-
-const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
-
-/** A figure of the answer, or the dash for one the bank did not give. */
-const figure = (cents: number | null, foreign?: { currency: string; cents: number } | null): string =>
-  foreign ? moneyIn(foreign.cents, foreign.currency) : cents === null ? "–" : money(cents);
-
-/** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
-const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;
-
-/** The small mark before a balance: ✓ when the bank's balances are the sum of the rows, ! when they differ; nothing where it cannot be told. */
-function Tick({ state }: { state: ReconcileState | undefined }) {
-  const title = state ? reconcileTitle(state) : null;
-  if (!title) return null;
-  return <span className={`holding-tick holding-tick-${state}`} role="img" aria-label={title} title={title} />;
-}
 
 /** The share of a whole as a bar; `percent` is a whole percent of the answer's and no figure is made here. */
 function ShareBar({ percent: share }: { percent: number }) {
@@ -120,7 +105,7 @@ function Cards({ holdings, meta, scope }: { holdings: Answer; meta: Meta; scope:
           const lines = [dearWord(c.costClass), partText(c.part, "debt"), c.balanceAt ? t("holdings.balance_on", { date: date(c.balanceAt, meta.today) }) : null].filter(Boolean);
           return (
             <li key={c.id} className="bal-card">
-              <CardTile name={name} mask={c.mask} bank={cardBankOf(c.name, c.bank, banks)} href={href} />
+              <CardFace card={{ name, mask: c.mask }} bank={cardBankOf(c.name, c.bank, banks)} href={href} />
               <div className="bal-card-body">
                 <p className="kicker">{over ? t("holdings.over") : t("holdings.used")}</p>
                 <div className="bal-card-figure">
@@ -184,13 +169,15 @@ function Loans({ holdings, today }: { holdings: Answer; today: string }) {
 /**
  * The accounts, the credit cards and the loans of `holdings` as panels side by side, each with the sum of its group in
  * its head: every figure is the answer's own, shown as given. A group with nothing in it is left out. The name of an
- * account, a card or a loan is a link: to the account's rows in Tapahtumat, to the loan in Lainat.
+ * account, a card or a loan is a link: to the account's rows in Tapahtumat, to the loan in Lainat. `loansListed`: the
+ * report Lainat lists the loans (and the debts that lack a balance) under the panels, so no loan is listed twice.
  */
-export function HoldingPanels({ holdings, meta, scope }: { holdings: Answer; meta: Meta; scope: Scope }) {
-  const { accounts, cards, loans } = holdings;
+export function HoldingPanels({ holdings, meta, scope, loansListed }: { holdings: Answer; meta: Meta; scope: Scope; loansListed: boolean }) {
+  const { accounts, cards } = holdings;
+  const loans = loansListed ? [] : holdings.loans;
   if (accounts.length + cards.length + loans.length === 0) return null;
   return (
-    <div className="bal-grid" role="region" aria-label={t("rpt.page_balances")}>
+    <div className="bal-grid">
       {accounts.length > 0 && <Accounts holdings={holdings} meta={meta} />}
       {cards.length > 0 && <Cards holdings={holdings} meta={meta} scope={scope} />}
       {loans.length > 0 && <Loans holdings={holdings} today={meta.today} />}

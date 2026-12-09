@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { overflow, plain, watch } from "./helpers.ts";
 
 // Varat ja velat: the names of accounts, cards and loans are links, the sums of the accounts stand on one right edge, the
-// panels stand side by side on a wide screen, a card is a tile with its arc beside what is used. The demo household of the
+// panels stand side by side on a wide screen, a card is a face row with its arc beside what is used. The demo household of the
 // administrator (e2e/run.mjs) has a checking and a savings account and a card with no limit and no last digits.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 test.describe.configure({ mode: "serial" });
 
-const holdingsOf = (page: Page) => page.getByRole("region", { name: "Varat ja velat", exact: true });
+const holdingsOf = (page: Page) => page.locator(".bal-grid");
 const panelOf = (page: Page, heading: string) => holdingsOf(page).locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) });
 /** Where the right edges of the elements are, to a tenth of a pixel. */
 const rights = (els: Locator) => els.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().right * 10) / 10));
@@ -90,7 +90,7 @@ test("the balances of the accounts end on one right edge, two weights only, and 
   await context.close();
 });
 
-test("every card is a tile with its name as the one link, its arc shows what is used, and nothing scrolls sideways", async ({ browser }) => {
+test("every card is a face row with its name as the one link, its arc shows what is used, and nothing scrolls sideways", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -112,11 +112,11 @@ test("every card is a tile with its name as the one link, its arc shows what is 
   const units = panel.locator(".bal-card");
   await expect(units).toHaveCount(5);
 
-  // one tile for each card, with its last four digits as text and its name as the one link
-  await expect(panel.locator(".bal-tile")).toHaveCount(5);
-  for (let i = 0; i < 5; i++) await expect(units.nth(i).locator(".bal-tile-mask")).toHaveText(`•••• ${1000 + i}`);
+  // one face for each card, with its last four digits as text and its name as the one link
+  await expect(panel.locator(".card-face")).toHaveCount(5);
+  for (let i = 0; i < 5; i++) await expect(units.nth(i).locator(".card-face-mask")).toHaveText(`•••• ${1000 + i}`);
   await expect(units.nth(1).getByRole("link", { name: "Esimerkkipankki Platinum", exact: true })).toBeVisible();
-  await expect(units.nth(1).locator(".bal-tile a")).toHaveCount(1);
+  await expect(units.nth(1).locator(".card-face a")).toHaveCount(1);
 
   // each card has the arc of what is used, named by its two figures; the card over its limit has it in the colour of what is wrong
   await expect(panel.locator(".credit-arc")).toHaveCount(5);
@@ -129,9 +129,9 @@ test("every card is a tile with its name as the one link, its arc shows what is 
   for (const width of [1280, 1000, 700, 390, 360]) {
     await page.setViewportSize({ width, height: 900 });
     for (let i = 0; i < 5; i++) {
-      const [tile, unit] = await Promise.all([units.nth(i).locator(".bal-tile").boundingBox(), units.nth(i).boundingBox()]);
-      expect(tile!.x, "inside the card").toBeGreaterThanOrEqual(unit!.x);
-      expect(tile!.x + tile!.width, "inside the card").toBeLessThanOrEqual(unit!.x + unit!.width + 0.5);
+      const [face, unit] = await Promise.all([units.nth(i).locator(".card-face").boundingBox(), units.nth(i).boundingBox()]);
+      expect(face!.x, "inside the card").toBeGreaterThanOrEqual(unit!.x);
+      expect(face!.x + face!.width, "inside the card").toBeLessThanOrEqual(unit!.x + unit!.width + 0.5);
     }
     expect(await overflow(page), `Varat ja velat scrolls sideways at ${width} px`).toBeLessThanOrEqual(1);
   }

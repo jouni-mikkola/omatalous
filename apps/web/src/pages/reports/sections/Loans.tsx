@@ -17,6 +17,7 @@ import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "..
 import { dearWord } from "../holdings/holding-rows.ts";
 import { MissingBalances } from "../holdings/MissingBalances.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
+import "../../../styles/statement.css";
 import "../../../styles/loans.css";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
@@ -281,9 +282,10 @@ function pathAnswer(path: NonNullable<LoansReport["path"]>): string {
 
 /**
  * Whether Lainat lists the household's debts: it saved a loan, or a loan or card it has not told the balance of is
- * paid. Saldot leaves its own loan rows out then, so no debt is listed twice or none.
+ * paid. The loans panel of Varat ja velat is left out then, so no loan is listed twice or none; the cards panel stays,
+ * as the card face is the one place a card is drawn.
  */
-const listsLoans = (r: Pick<LoansReport, "saved" | "unsaved">): boolean => r.saved > 0 || r.unsaved.length > 0;
+export const listsLoans = (r: Pick<LoansReport, "saved" | "unsaved">): boolean => r.saved > 0 || r.unsaved.length > 0;
 
 function Loans({ ctx }: SectionProps) {
   const r = ctx.data.loans;

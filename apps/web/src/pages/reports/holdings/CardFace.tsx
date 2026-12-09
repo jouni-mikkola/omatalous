@@ -1,5 +1,5 @@
 /**
- * Decision: which card of the household is which, at a glance. A flat row on Yhteenveto, as every other row of the page is:
+ * Decision: which card of the household is which, at a glance. A flat row on Yhteenveto, Varat ja velat and the account view, as every other row of those pages is:
  * the bank (its logo when the app has one, else its name), the card's name as the link to the card's rows, and its last
  * four digits, all as text in the page's own size and colours. No picture, gradient, shadow or chip (design section 3,
  * Avoid). The row is the card's name for the unit: the unit's head holds only the lines under it. The last four digits
@@ -7,6 +7,8 @@
  */
 import type { DashboardData } from "../../../types.ts";
 import { BankLogo } from "../../../components/BankLogo.tsx";
+import "../../../styles/statement.css";
+import "../../../styles/holdings.css";
 
 type Card = DashboardData["holdings"]["cards"][number];
 

@@ -39,25 +39,21 @@
 .bal-account > .bal-share { grid-column: 2 / -1; }
 .bal-account-name { min-inline-size: 0; }
 .bal-account-name a, .bal-loan-name { font-weight: var(--w-strong); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.bal-account-name a:hover, .bal-account-name a:focus-visible, .bal-loan-name:hover, .bal-loan-name:focus-visible, .bal-tile-name:hover, .bal-tile-name:focus-visible { text-decoration: underline; }
+.bal-account-name a:hover, .bal-account-name a:focus-visible, .bal-loan-name:hover, .bal-loan-name:focus-visible { text-decoration: underline; }
 .bal-account-sum { display: inline-flex; align-items: baseline; }
 .bal-account-name a, .bal-loan-name { display: inline-block; }
-@media (pointer: coarse) { .bal-account-name a, .bal-loan-name, .bal-tile-name { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
+@media (pointer: coarse) { .bal-account-name a, .bal-loan-name { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
 
-/* a card: its tile, then what is used of the limit with the arc, the room left and the next bill */
-.bal-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--sp-12) var(--sp-16); align-items: center; padding-block: var(--sp-12); border-block-start: 1px solid var(--grid); }
+/* a card: its face, then what is used of the limit with the arc, the room left and the next bill */
+.bal-card { display: grid; gap: var(--sp-4); padding-block: var(--sp-12); border-block-start: 1px solid var(--grid); }
+.bal-card .card-face { padding: 0; }
+.bal-card .holding-name a { text-decoration: none; }
+.bal-card .holding-name a:hover, .bal-card .holding-name a:focus-visible { text-decoration: underline; }
 .bal-card:first-child { border-block-start: 0; padding-block-start: 0; }
 .bal-card-body { display: grid; gap: var(--sp-4); min-inline-size: 0; }
 .bal-card-body .kicker { margin: 0; }
 .bal-card-figure { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-12); }
 .bal-bill { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
-.bal-tile { display: grid; align-content: space-between; gap: var(--sp-8); max-inline-size: 14rem; aspect-ratio: 1.586; padding: var(--sp-12); border-radius: var(--radius-m); background: var(--ink-2); color: var(--on-ink); box-shadow: var(--panel-shadow); }
-.bal-tile[data-tone="black"] { background: var(--bar-edge); }
-.bal-tile[data-tone="gold"] { background: var(--role-bills); }
-.bal-tile[data-tone="platinum"], .bal-tile[data-tone="silver"] { background: var(--series-rest); }
-.bal-tile-bank { min-block-size: var(--avatar); font-size: var(--fs-small); font-weight: var(--w-strong); }
-.bal-tile-name { font-weight: var(--w-strong); color: inherit; text-decoration: none; overflow-wrap: anywhere; }
-.bal-tile-mask { font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--on-ink); }
 
 /* a loan: what is left, how far it is paid as a bar, then the payment and the end */
 .bal-loan { display: grid; gap: var(--sp-4); padding-block: var(--sp-12); border-block-start: 1px solid var(--grid); }

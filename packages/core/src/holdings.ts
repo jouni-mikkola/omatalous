@@ -351,6 +351,7 @@ export function heldLoans(balances: readonly BalanceInput[], debts: ReturnType<t
   const accountOf = new Map(balances.map((b) => [b.id, b]));
   const held = (loan: Debt, source: "account" | "typed", account: BalanceInput | undefined, flagged: boolean) => {
     const monthly = debtPaymentsPerMonth([loan], day);
+    const leftCents = loanBalanceOn(loan, day).cents;
     const row: Omit<Holdings["loans"][number], keyof Dearness> = {
       id: loan.id,
       name: loan.name,
@@ -359,10 +360,10 @@ export function heldLoans(balances: readonly BalanceInput[], debts: ReturnType<t
       // a typed loan has no owner's account behind it, whoever linked the one its payments leave: `typedBy` says whose it is
       ownerName: source === "account" ? (account?.ownerName ?? null) : null,
       ...(loan.typedBy ? { typedBy: loan.typedBy } : {}),
-      leftCents: loanBalanceOn(loan, day).cents,
+      leftCents,
       monthlyPaymentCents: monthly.counted ? monthly.monthlyCents : null,
       endDate: loanPayoffDate(loan).date,
-      paidPercent: paidPercentOf(loan.grantedCents, loanBalanceOn(loan, day).cents),
+      paidPercent: paidPercentOf(loan.grantedCents, leftCents),
       source,
       maybeTwice: flagged,
       paidOff: false,

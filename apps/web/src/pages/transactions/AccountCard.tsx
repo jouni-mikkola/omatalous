@@ -1,5 +1,5 @@
 /**
- * The account the filters name, above the sums, as the page of a card or an account opens in a bank's app: the card's tile
+ * The account the filters name, above the sums, as the page of a card or an account opens in a bank's app: the card's face
  * or the account's name with its mark, the one figure that matters large (what is left to use, or the balance) and under
  * it the used credit against the limit and the next bill. Decision: where does this account stand while the household
  * reads its rows. Every figure is a field of the dashboard answer, the one Yhteenveto reads (`holdings`, and the card's
@@ -14,7 +14,7 @@ import { useApi } from "../../hooks.ts";
 import { periodRange } from "../../period.ts";
 import { t } from "../../text.ts";
 import type { DashboardData, Meta, Scope } from "../../types.ts";
-import { CardTile } from "../reports/holdings/CardTile.tsx";
+import { CardFace } from "../reports/holdings/CardFace.tsx";
 import { CreditArc } from "../reports/holdings/CreditArc.tsx";
 import "../../styles/statement.css";
 import "../../styles/balances-page.css";
@@ -43,7 +43,7 @@ export function AccountCard({ accountId, meta, scope }: { accountId: string; met
   return (
     <section className="card tx-account" aria-label={name}>
       {card ? (
-        <CardTile name={name} mask={card.mask} bank={bank} />
+        <CardFace card={{ name, mask: card.mask }} bank={bank} />
       ) : (
         <div className="tx-account-id">
           <AccountMark name={found.name} institution={found.bank} banks={meta.bank?.banks ?? []} size="s" />

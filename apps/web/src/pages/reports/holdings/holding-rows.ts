@@ -1,13 +1,25 @@
 /**
- * The choices Holdings makes about its rows: which accounts and which cards need their number to be told apart, how a
- * card is named and which tone its picture has. The name of the figure the block sums up is `components/net-label.ts`.
+ * The choices Holdings and HoldingPanels make about their rows: which accounts and which cards need their number to be told apart, how a
+ * card is named and which tone its picture has, and the figure and address of a row. The name of the figure the block sums up is `components/net-label.ts`.
  * No sum is made here: every total is core's.
  */
 import { cardName } from "@banking/core";
+import { query } from "../../../api.ts";
+import { money, moneyIn } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import type { DashboardData } from "../../../types.ts";
 
 type Answer = DashboardData["holdings"];
+
+/** The types an account has, in the order the groups of the accounts stand. */
+export const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
+
+/** A figure of the answer, or the dash for one the bank did not give. */
+export const figure = (cents: number | null, foreign?: { currency: string; cents: number } | null): string =>
+  foreign ? moneyIn(foreign.cents, foreign.currency) : cents === null ? "–" : money(cents);
+
+/** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
+export const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;
 
 /**
  * The accounts that share their name with another, by the last four characters of their number: account id to mask.

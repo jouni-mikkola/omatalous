@@ -1,9 +1,9 @@
 // Decision: what the household has net of its debts, and which way that is moving
 import { Figure } from "../../../components/Figure.tsx";
 import { debtsWithoutBalance, lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { answerMoney, date, oneDecimal, signedMoney } from "../../../format.ts";
+import { answerMoney, date, money, oneDecimal, signedMoney } from "../../../format.ts";
 import { LOANS_LIST_HASH } from "../../../routes.ts";
-import { figureName, t } from "../../../text.ts";
+import { t } from "../../../text.ts";
 import type { SectionProps } from "../types.ts";
 import "../../../styles/balances-page.css";
 
@@ -16,8 +16,9 @@ interface Fact {
 
 /**
  * The head of Varat ja velat: one figure that answers the page, what is left of the accounts after the debts when
- * that is known and the accounts' sum when it is not, with its change, and the other figures of `holdings` beside it.
- * The line of the balance is the chart of Saldot right below, drawn once. While a debt lacks its amount the net is left
+ * that is known and the accounts' sum when it is not, and the other figures of `holdings` beside it. The net has its change
+ * since a month back, as the line of `netWorth` ends today: a range that ends before today shows no change, as the figure is today's.
+ * The accounts' own change is the chart's strip of Saldot right below, drawn once. While a debt lacks its amount the net is left
  * out and the debts are the known part with the count of the ones without a balance as a link to where the amounts are
  * added. Every figure is the answer's own.
  */
@@ -36,8 +37,8 @@ export function BalancesHero({ ctx }: SectionProps) {
 
   const accounts: Fact = { label: t("holdings.accounts_total"), figure: answerMoney(h.accountsCents!) };
   const lead = netKnown
-    ? { label: netLabel, figure: answerMoney(h.netCents!), change: r.netChange }
-    : { ...accounts, change: r.change !== null && Math.abs(r.change.cents) >= 100 ? { from: r.change.from, cents: r.change.cents } : null };
+    ? { label: netLabel, figure: answerMoney(h.netCents!), change: ctx.spanned ? null : r.netChange }
+    : { ...accounts, change: null };
   const facts: Fact[] = [
     ...(netKnown ? [accounts] : []),
     // the savings accounts' own figure, when other accounts make the total more than it
@@ -48,7 +49,7 @@ export function BalancesHero({ ctx }: SectionProps) {
     ...(buffer !== null ? [{ label: t("rpt.sec_buffer"), figure: t("holdings.buffer_months", { months: oneDecimal(buffer) }) }] : []),
   ];
   return (
-    <section id="varat" className="card bal-hero" aria-label={figureName("netWorth")}>
+    <section id="varat" className="card bal-hero" aria-label={lead.label}>
       <div className="bal-hero-main">
         <p className="kicker">{lead.label}</p>
         <p className="bal-hero-fig">
@@ -56,9 +57,13 @@ export function BalancesHero({ ctx }: SectionProps) {
         </p>
         {lead.change && (
           <p className="bal-chip-line">
-            <span className={lead.change.cents >= 0 ? "bal-chip good" : "bal-chip bad"}>
-              {lead.change.cents >= 0 ? "▲" : "▼"} {signedMoney(lead.change.cents)}
-            </span>
+            {lead.change.cents === 0 ? (
+              <span className="bal-chip">{money(0, false)}</span>
+            ) : (
+              <span className={lead.change.cents > 0 ? "bal-chip good" : "bal-chip bad"}>
+                {lead.change.cents > 0 ? "▲" : "▼"} {signedMoney(lead.change.cents)}
+              </span>
+            )}
             <span className="bal-chip-since">{t("rpt.bal_since", { date: date(lead.change.from, today) })}</span>
           </p>
         )}

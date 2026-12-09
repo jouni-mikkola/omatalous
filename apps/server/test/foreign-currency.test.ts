@@ -18,11 +18,15 @@ const inCurrency = (currency: string, ref: string | null, date: string, amount: 
 const unnoticed = (body: unknown): unknown => JSON.parse(JSON.stringify(body, (key, value) => (key === "notices" ? undefined : value)));
 
 /**
- * The reports without the line Saldot draws day by day and what is read off it: a dollar row makes the days it touches
- * unknown there (the account's euros are not told for them), which is the one way the line is meant to move.
+ * The reports without the line Saldot draws day by day and what is read off it (under `balances` only): a dollar row
+ * makes the days it touches unknown there (the account's euros are not told for them), which is the one way the line is
+ * meant to move.
  */
-const withoutLine = (body: unknown): unknown =>
-  JSON.parse(JSON.stringify(body, (key, value) => (["daily", "change", "peak", "changeCents"].includes(key) ? undefined : value)));
+const withoutLine = (body: unknown): unknown => {
+  const reports = body as { balances: unknown };
+  const line = JSON.parse(JSON.stringify(reports.balances, (key, value) => (["daily", "change", "peak", "changeCents"].includes(key) ? undefined : value)));
+  return { ...reports, balances: line };
+};
 
 async function kept(f: Awaited<ReturnType<typeof connectedFeed>>) {
   return (await f.repo.foreignRowsOf([accountKey(f.chk)])).map((r) => `${r.bookingDate} ${r.currency} ${r.amountMinor}/${r.scale}`).sort();
