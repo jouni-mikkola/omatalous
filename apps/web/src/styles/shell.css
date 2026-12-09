@@ -141,6 +141,8 @@ main:focus { outline: none; }
    switch, Tarkistettavat and the user at its foot. The page takes the rest of the window. */
 @media (min-width: 1100px) {
   body:has(> #root .topbar), body:has(.topbar) { padding-inline-start: var(--side-w); }
+  /* the page's own ground carries the rail's colour too, so a picture of the whole page (taller than the window) has it to the bottom */
+  body:has(.topbar) { background: linear-gradient(to right, var(--ink) var(--side-w), var(--page) var(--side-w)); }
   .topbar.topbar { position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: var(--side-w); margin: 0; overflow-y: auto; box-shadow: inset -1px 0 0 var(--bar-edge); }
   .topbar .topbar-in { flex-direction: column; align-items: stretch; flex-wrap: nowrap; block-size: 100%; max-inline-size: none; margin: 0; padding: var(--sp-20) var(--sp-12); gap: var(--sp-4); }
   .topbar .brand { display: flex; align-items: center; gap: var(--sp-12); padding: 0 var(--sp-12); margin-block-end: var(--sp-24); font-size: var(--fs-h2); font-weight: var(--w-strong); }
