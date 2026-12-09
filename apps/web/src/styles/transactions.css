@@ -288,7 +288,7 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
   .tx-name { max-width: 100%; line-height: var(--lh-small); }
   .tx-totals-kv dd { font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); }
 
-  .tx-card { padding: var(--sp-12) var(--sp-16); }
+  .tx-card { padding: var(--sp-12) var(--sp-8); }
   /* twelve month names do not fit side by side: every third and the peak keep theirs (MerchantDrill phoneMonthLabels) */
   .tx-drill-minor { visibility: hidden; }
   .tx-drill-body { padding: var(--sp-16); grid-template-columns: 1fr; }

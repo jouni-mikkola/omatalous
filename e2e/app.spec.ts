@@ -244,7 +244,7 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   await page.getByRole("button", { name: "Kauppiaat", exact: true }).click();
   await expect(rows.first()).toBeVisible();
   await expect(rules).toHaveCount(0);
-  await expect(page.locator("table.merchant-table thead th")).toHaveText(["Kauppias", "Kategoria", "Tapahtumia", "Yhteensä", "Tavallisesti kuussa", "Viimeksi"]);
+  await expect(page.locator("table.merchant-table thead th")).toHaveText(["Kauppias", "12 kk", "Tapahtumia", "Yhteensä", "Tavallisesti kuussa"]);
   for (const cell of await page.locator("table.merchant-table td[data-label='Tavallisesti kuussa']").allInnerTexts()) expect(cell.trim(), "the monthly figure is euros or a dash").toMatch(/€|–/);
   const all = await rows.count();
 
