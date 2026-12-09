@@ -200,15 +200,6 @@ export async function openCategoryPicker(page: Page, merchant: string, now: stri
   await page.getByRole("menuitem", { name: `Kategoria: ${merchant}, nyt ${now}` }).click();
 }
 
-/**
- * Laskut folds rows of its open months under toggles (a card's rows, the paid ones): opens every closed one in `table`. The
- * first closed one each time, as an opened one leaves the list the locator matches.
- */
-export async function openBillFolds(table: Locator): Promise<void> {
-  const closed = table.locator(".bill-subfold[aria-expanded=false]");
-  while ((await closed.count()) > 0) await closed.first().click();
-}
-
 /** Opens the tables folded under charts (ChartWithTable) inside `scope`. */
 export async function openChartFolds(scope: Locator | Page): Promise<void> {
   const closed = scope.locator("details.chart-fold:not([open]) > summary");

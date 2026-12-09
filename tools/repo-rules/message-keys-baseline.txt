@@ -2,7 +2,6 @@ bills.contract.started
 bills.contract.first
 bills.contract.monthly
 bills.contract.last
-bills.contract.ended
 bills.contract.refund
 bills.contract.after_refund
 bills.step_up

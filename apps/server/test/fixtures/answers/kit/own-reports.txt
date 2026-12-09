@@ -4790,7 +4790,21 @@
       "amountCents": 105000
      }
     ],
-    "paidCents": 1260000
+    "paidCents": 1260000,
+    "monthlyPaidCents": [
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000
+    ]
    },
    {
     "id": "out:chk:Nordea Bank Abp",
@@ -4864,7 +4878,21 @@
       "amountCents": 61240
      }
     ],
-    "paidCents": 734880
+    "paidCents": 734880,
+    "monthlyPaidCents": [
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240,
+     61240
+    ]
    },
    {
     "id": "out:chk:Helsingin Kaupunki",
@@ -4933,7 +4961,21 @@
       "amountCents": 27990
      }
     ],
-    "paidCents": 307890
+    "paidCents": 307890,
+    "monthlyPaidCents": [
+     27990,
+     27990,
+     27990,
+     27990,
+     27990,
+     27990,
+     27990,
+     27990,
+     null,
+     27990,
+     27990,
+     27990
+    ]
    },
    {
     "id": "out:chk:Helen",
@@ -5007,7 +5049,21 @@
       "amountCents": 11790
      }
     ],
-    "paidCents": 88997
+    "paidCents": 88997,
+    "monthlyPaidCents": [
+     11790,
+     10637,
+     10929,
+     10994,
+     12666,
+     5147,
+     4289,
+     4487,
+     4861,
+     4042,
+     4078,
+     5077
+    ]
    },
    {
     "id": "out:chk:If Vahinkovakuutus Oy",
@@ -5041,7 +5097,21 @@
       "amountCents": 14230
      }
     ],
-    "paidCents": 56920
+    "paidCents": 56920,
+    "monthlyPaidCents": [
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230
+    ]
    },
    {
     "id": "out:chk:Sanoma Media Finland",
@@ -5115,7 +5185,21 @@
       "amountCents": 3290
      }
     ],
-    "paidCents": 39480
+    "paidCents": 39480,
+    "monthlyPaidCents": [
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     3290,
+     null
+    ]
    },
    {
     "id": "out:chk:Elisa",
@@ -5189,7 +5273,21 @@
       "amountCents": 1990
      }
     ],
-    "paidCents": 23880
+    "paidCents": 23880,
+    "monthlyPaidCents": [
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     1990,
+     null
+    ]
    },
    {
     "id": "out:card:Netflix",
@@ -5263,7 +5361,21 @@
       "amountCents": 1599
      }
     ],
-    "paidCents": 19188
+    "paidCents": 19188,
+    "monthlyPaidCents": [
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599
+    ]
    },
    {
     "id": "out:card:Spotify",
@@ -5337,7 +5449,21 @@
       "amountCents": 1199
      }
     ],
-    "paidCents": 14388
+    "paidCents": 14388,
+    "monthlyPaidCents": [
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199
+    ]
    }
   ],
   "monthlyCents": 212135,

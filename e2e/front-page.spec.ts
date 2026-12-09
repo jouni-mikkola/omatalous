@@ -66,8 +66,8 @@ for (const width of [390, 1440] as const) {
     if (parts.saving.count > 0) expect(await rowCents("saving"), "the regular saving before the payday").toBe(parts.saving.cents);
     expect(parts.balanceCents + parts.bills.cents + parts.saving.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
     // the link of Tulossa leads to Laskut' table
-    await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
-    await expect(page.locator(".home-coming").getByRole("link", { name: "Kaikki maksut Laskuissa" })).toHaveAttribute("href", "#/bills#laskut-taulukko");
+    await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-kalenteri");
+    await expect(page.locator(".home-coming").getByRole("link", { name: "Kaikki maksut Laskuissa" })).toHaveAttribute("href", "#/bills#laskut-kalenteri");
     // the twelve months are one chart, and the old balance-low line is gone
     await expect(page.locator("main .month-bars")).toHaveCount(1);
     await expect(page.locator("main .where-row, .home-low, .home-verdict")).toHaveCount(0);

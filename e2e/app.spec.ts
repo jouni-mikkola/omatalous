@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page, test as base } from "@playwright/test";
 import { join } from "node:path";
-import { BILLS_MAX_HEIGHT_1440, openBillFolds, openCategoryPicker, overflow, unfold, watch } from "./helpers.ts";
+import { BILLS_MAX_HEIGHT_1440, openCategoryPicker, overflow, unfold, watch } from "./helpers.ts";
 import { startServer } from "./server.mjs";
 
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
@@ -426,8 +426,7 @@ test(`the Laskut page at 1440 px is at most ${BILLS_MAX_HEIGHT_1440} px tall and
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => document.documentElement.scrollHeight), "page height at 1440 px").toBeLessThanOrEqual(BILLS_MAX_HEIGHT_1440);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  // the openers of the rows stand one under the other with no box over a neighbour's, the folded rows opened too
-  await openBillFolds(page.locator("#laskut-taulukko"));
+  // the openers of the rows stand one under the other with no box over a neighbour's
   const drills = await page.locator("#laskut-taulukko .rt-drill").evaluateAll((els) =>
     els.map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0).map((b) => ({ top: b.top, bottom: b.bottom })).sort((a, b) => a.top - b.top),
   );
@@ -437,7 +436,7 @@ test(`the Laskut page at 1440 px is at most ${BILLS_MAX_HEIGHT_1440} px tall and
   await context.close();
 });
 
-test("an expected bill is added from Laskut, shows in its one table, is still there after a reload and can be removed", async ({ browser }) => {
+test("an expected bill is added from Laskut, shows in its list, is still there after a reload and can be removed", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -465,29 +464,13 @@ test("an expected bill is added from Laskut, shows in its one table, is still th
 
   await expect(page.getByRole("dialog", { name: "Lisää lasku" })).toHaveCount(0);
   await expect(page.getByText("Lasku E2E-ajoneuvovero lisätty.")).toBeVisible();
-  // the table shows one month: the bill's month is picked on the picture of the months when it is another one
-  const FI_MONTHS = ["Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu", "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu", "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"];
-  const dueName = `${FI_MONTHS[Number(due.slice(5, 7)) - 1]} ${due.slice(0, 4)}`;
-  const showDueMonth = async (p: Page) => {
-    const name = p.locator("#laskut-taulukko .bill-month-name");
-    const months = p.getByRole("group", { name: /Laskut kuukausittain/ });
-    for (let i = 0; i < 12 && (await name.innerText()).trim() !== dueName; i++) {
-      await months.focus();
-      await p.keyboard.press("Home");
-      for (let k = 0; k < i; k++) await p.keyboard.press("ArrowRight");
-      await p.keyboard.press("Enter");
-    }
-    await expect(name).toHaveText(dueName);
-  };
-  await showDueMonth(page);
-  await expect(table.locator("tbody tr").filter({ has: page.locator("button.rt-drill") }).filter({ hasText: "E2E-ajoneuvovero" }).locator(".fig-est")).toHaveCount(0);
+  // a bill typed in stands in the list whatever its month
   const remove = (p: Page) => p.locator("#laskut-taulukko").getByRole("button", { name: "Poista lasku E2E-ajoneuvovero" });
   const open = (p: Page) => p.locator("#laskut-taulukko").getByRole("button", { name: "Tiedot: E2E-ajoneuvovero" });
   await open(page).click();
   await expect(remove(page)).toBeVisible();
 
   await page.reload();
-  await showDueMonth(page);
   await expect(open(page)).toBeVisible();
 
   await open(page).click();

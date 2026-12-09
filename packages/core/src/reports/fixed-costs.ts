@@ -36,6 +36,8 @@ interface FixedCostRow {
   payments: FixedPayment[];
   /** Their sum. */
   paidCents: number;
+  /** The payments summed by calendar month, the last `FIXED_PAYMENT_MONTHS` ending with today's month, oldest first; null in a month with none. */
+  monthlyPaidCents: (number | null)[];
 }
 
 interface FixedCostsReport {
@@ -62,6 +64,8 @@ export function fixedCostsReport(ctx: AnalysisContext, inputs: UserInputs = NO_I
   const cancelled = cancelledSubjects(inputs, ctx.today);
   const running = fixedSeriesAt(ctx, ctx.today).filter((s) => isFixedSpending(s, cancelled));
   const since = addMonthsToDate(ctx.today, -FIXED_PAYMENT_MONTHS);
+  const thisMonth = `${ctx.today.slice(0, 7)}-01`;
+  const months = Array.from({ length: FIXED_PAYMENT_MONTHS }, (_, i) => addMonthsToDate(thisMonth, i + 1 - FIXED_PAYMENT_MONTHS).slice(0, 7));
   // a series' rows are those of the standing context: in the cut one a row can be missing
   const byId = standingById(ctx);
   const rows = running
@@ -83,6 +87,10 @@ export function fixedCostsReport(ctx: AnalysisContext, inputs: UserInputs = NO_I
         nextDate: s.nextDate,
         payments,
         paidCents: payments.reduce((sum, p) => sum + p.amountCents, 0),
+        monthlyPaidCents: months.map((m) => {
+          const inMonth = payments.filter((p) => p.date.startsWith(m));
+          return inMonth.length > 0 ? inMonth.reduce((sum, p) => sum + p.amountCents, 0) : null;
+        }),
       };
     })
     .sort((a, b) => b.monthlyCents - a.monthlyCents || a.merchant.localeCompare(b.merchant, "fi") || a.id.localeCompare(b.id));
