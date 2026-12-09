@@ -8,7 +8,7 @@
 
 /* the page: two columns of panels from 1280 px, each as tall as its panels; under that one column, the panels in the order
    the page asks (order), the two columns dissolved */
-.front { align-items: start; }
+.front { align-items: start; overflow-x: clip; overflow-clip-margin: var(--sp-8); }
 .front > .front-head, .front > .home-hero, .front > .home-hero-sk { grid-column: 1 / -1; }
 .front-col { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
 @media (min-width: 1280px) {
@@ -55,7 +55,6 @@
 .hero-fold .fig, .hero-fold .fig-unit, .hero-fold .fig-dec { color: inherit; }
 .hero-pay { grid-template-columns: minmax(0, 1fr); grid-area: pay; display: grid; align-content: start; gap: var(--sp-8); min-inline-size: 0; padding-inline-start: var(--sp-32); border-inline-start: var(--hairline) solid var(--hero-edge); }
 .hero-pay-fig { margin: 0; }
-.hero-pay-fig .fig { font-size: min(var(--fs-fig-m), 9vw); }
 .home-hero .home-pay-sum .fig, .home-hero .home-pay-sum .fig-unit, .home-hero .home-pay-sum .fig-dec { color: var(--on-hero-good); }
 .hero-split { display: flex; block-size: var(--sp-12); overflow: hidden; border-radius: var(--radius-pill); background: var(--hero-track); }
 .hero-split > span { display: block; }
@@ -96,6 +95,7 @@
   .card.home-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "chart" "pay"; padding: var(--sp-16); gap: var(--sp-16); }
   .hero-pay { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: var(--hairline) solid var(--hero-edge); }
   .hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+  .hero-pay-fig .fig { font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); }
   .runway-plot { block-size: 9rem; }
 }
 
@@ -134,7 +134,7 @@
   .pace-chart { block-size: 11rem; margin-inline-start: 3.5rem; }
   .pace-y { inline-size: 3.5rem; }
   /* the chart's legend stays inside the padding (the chart itself runs to the panel's edges, month-bars.css) */
-  .home-months .readout-line { padding-inline: calc(var(--sp-16) + var(--hairline)); }
+  .home-months .readout-line { padding-inline: calc(min(var(--sp-16), 4vw) + var(--hairline)); }
   /* a latest row: date and sum on the first line, then the payee and the category, each without its label */
   .home-latest .rt-wrap[data-block] .rt td[data-label] { justify-content: flex-start; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
   .home-latest .rt-wrap[data-block] .rt td[data-label]::before { content: none; }

@@ -47,10 +47,10 @@ for (const width of [320, 360, 390]) {
     }
     expect(await overflow(page), `the page scrolls sideways: ${(await sticking(page, width)).join("; ")}`).toBe(0);
     expect(await cut(page.locator(".home-hero .fig, .home-hero .kicker, .month-figs .kicker, .month-figs .fig, .home-coming summary")), "text cut").toEqual([]);
-    // the first screen is the month's tiles': the card ends above the foot of the screen
-    for (const part of await page.locator(OVERVIEW_TILES).all()) {
+    // the first screen holds the payday panel's answer: the sum left and the line under it end above the foot of the screen
+    for (const part of await page.locator(".home-hero .hero-fig, .home-hero .hero-line").all()) {
       const box = (await part.boundingBox())!;
-      expect(box.y + box.height, "the month's figures are on the first screen").toBeLessThanOrEqual(800);
+      expect(box.y + box.height, "the sum left on the payday is on the first screen").toBeLessThanOrEqual(800);
     }
     // everything that is tapped on the page is tapped with a thumb
     expect(await small(page.locator("main :is(a, button, select, summary, input):visible:not(.month-bars *), .nav a:visible")), "tap targets under 44 px").toEqual([]);

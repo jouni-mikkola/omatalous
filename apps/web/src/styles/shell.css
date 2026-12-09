@@ -130,7 +130,8 @@ main:focus { outline: none; }
 /* under 360 px the user's button is what a finger needs and no wider (the name has what is left), and the count has less room round its digits, so that the row keeps one line with a count of three digits */
 @media (max-width: 359px) {
   .topbar-in:has(.scope-toggle) .user-menu { flex-basis: var(--tap-phone); }
-  .topbar-in:has(.scope-toggle) .nav-count { padding: 0 1px; }
+  .topbar-in:has(.scope-toggle) .nav-count { padding: 0; }
+  .topbar-in:has(.scope-toggle) .segmented button { padding: 0; }
 }
 /* at 320 px the tabs get the whole width: no padding of their own */
 @media (max-width: 340px) {
