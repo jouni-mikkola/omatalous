@@ -303,7 +303,7 @@ export const FI_REPORTS_5 = {
   "story.year_name": "Vuosi {year}",
   "story.name": "Vuosi {year}, kortit",
   "story.income": "Tulot",
-  "story.spend": "Menot",
+  "story.spent": "Menot",
   "story.net": "Erotus",
   "story.largest": "Suurin kategoria",
   "story.months_of": "{name} kuukausittain",

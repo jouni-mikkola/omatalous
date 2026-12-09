@@ -300,7 +300,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "story.year_name": "Year {year}",
   "story.name": "Year {year}, cards",
   "story.income": "Income",
-  "story.spend": "Spending",
+  "story.spent": "Spending",
   "story.net": "Difference",
   "story.largest": "Largest category",
   "story.months_of": "{name} by month",
