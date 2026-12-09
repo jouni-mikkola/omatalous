@@ -114,8 +114,8 @@ function matchedPrevious(ctx: AnalysisContext, range: DateRange, inputs: UserInp
  */
 export function matchedPreviousTotals(ctx: AnalysisContext, range: DateRange, inputs: UserInputs): PeriodTotals | null {
   const [from, to] = previousRange(range.from, ctx.today);
-  const { matched, previousRows } = matchedPrevious(ctx, range, inputs, spendRows(ctx, toDayRange(range)), spendRows(ctx, toDayRange({ from, to })), to);
-  return matched ? totalsOf(previousRows.map((t) => t.flows)) : null;
+  const { matched, previousRows: rows } = matchedPrevious(ctx, range, inputs, spendRows(ctx, toDayRange(range)), spendRows(ctx, toDayRange({ from, to })), to);
+  return matched ? totalsOf(rows.map((t) => t.flows)) : null;
 }
 
 /** How an account's bank balances stand against its rows, the tick beside its balance: they add up, they do not, or it cannot be told. */

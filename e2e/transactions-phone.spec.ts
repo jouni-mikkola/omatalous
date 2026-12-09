@@ -58,8 +58,8 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   }
   days.forEach((time, i) => i > 0 && expect(time, "newest day first").toBeLessThan(days[i - 1]!));
 
-  // one table at every width: at 390 px each row is a block with a merchant, a category and an amount
-  await expect(page.locator(".rt-wrap").first()).toHaveAttribute("data-block", "");
+  // a table of three columns or fewer keeps its columns while they fit, so at 390 px this one, the payee over its category and the amount, is no block
+  expect(await page.locator("table.tx-table thead th").count(), "columns").toBeLessThanOrEqual(3);
   const rows = page.locator(DATA_ROW);
   // the list comes a page of 100 at a time, not the 700 of the year
   expect(await rows.count(), "more than a screen of rows").toBeGreaterThan(5);
@@ -80,7 +80,11 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   await expect(first.locator(".tx-category")).toHaveText(/\S/);
   await expect(first.locator(".tx-cat .home-dot")).toBeVisible();
   await expect(first.locator(".tx-amount")).toContainText("€");
-  for (let i = 0; i < Math.min(await rows.count(), 20); i++) expect((await rows.nth(i).boundingBox())!.height, `row ${i} is two or three lines`).toBeLessThan(120);
+  for (let i = 0; i < Math.min(await rows.count(), 20); i++) {
+    const box = (await rows.nth(i).boundingBox())!;
+    expect(box.height, `row ${i} is two or three lines`).toBeLessThan(120);
+    expect(box.x + box.width, `row ${i} stays inside the screen`).toBeLessThanOrEqual(391);
+  }
   expect(await overflow(page), "sideways scroll").toBeLessThanOrEqual(1);
   expect(seen.problems).toEqual([]);
   await context.close();
@@ -164,8 +168,8 @@ test("390 px: Suodata opens its list as a sheet, narrows the list, names the lim
   const search = page.getByRole("searchbox", { name: "Hae kauppiasta tai viestiä" });
   await expect(search).toBeVisible();
   await expect(page.locator(DATA_ROW).first()).toBeInViewport();
-  // the period and the search come first, the rows follow high on the screen
-  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(560);
+  // the period and the search come first, then the month's panel with its bars (they stay on the phone by design), and the rows follow on the first screen
+  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(630);
 
   await page.getByRole("button", { name: "Suodata", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Suodata" });
