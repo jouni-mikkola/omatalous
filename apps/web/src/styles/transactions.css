@@ -108,7 +108,7 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-totals-count::before { content: "·"; margin-inline-end: var(--sp-8); }
 .tx-totals-against { margin: auto 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .tx-no-match { margin: var(--sp-8) 0 0; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.tx-totals-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; min-width: 0; }
+.tx-totals-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; min-width: 0; }
 .tx-totals-kv > div { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 .tx-totals-kv > div.lead { grid-column: 1 / -1; }
 .tx-totals-kv dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); white-space: nowrap; }

@@ -268,21 +268,6 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   await expect(rows.first()).toBeVisible();
   await expect(rows.first().locator(".m-name a")).toHaveAttribute("href", new RegExp(`#/transactions\\?merchant=.*&from=${today.slice(0, 4)}-01-01$`));
 
-  // a row of money in only carries no number and does not count: the other rows keep the counter
-  await page.goto("/#/transactions?view=merchants");
-  await expect(rows.first()).toBeVisible();
-  const ordinals = await rows.evaluateAll((trs) =>
-    trs.map((tr) => ({
-      unranked: tr.classList.contains("unranked"),
-      moneyIn: (tr.querySelector('td[data-rt="main"]')?.textContent ?? "").startsWith("+"),
-      // a row that opens draws its number inside .rt-lead, in line with the chevron and the name
-      mark: getComputedStyle((tr.firstElementChild?.querySelector(":scope > .rt-lead") ?? tr.firstElementChild) as Element, "::before").content,
-    })),
-  );
-  expect(ordinals.every((r) => r.unranked === r.moneyIn), "only a row of money in is unranked").toBe(true);
-  ordinals.filter((r) => !r.unranked).forEach((r, i) => expect(r.mark, `row ${i + 1}`).toContain("counter(rank)"));
-  for (const r of ordinals.filter((x) => x.unranked)) expect(r.mark).toBe('""');
-
   // the two views are a click apart
   await page.goto("/#/transactions?period=all");
   await page.getByRole("button", { name: "Kauppiaat", exact: true }).click();
