@@ -235,6 +235,14 @@
 .ins-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .ins-fig { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
 .ins-chip { display: flex; justify-content: flex-end; }
+.ins-chip:empty { display: none; }
+/* a phone: the chip goes under the sum, so the payee and the kind keep the width */
+@media (max-width: 640px) {
+  .ins-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: var(--sp-4); padding-block: var(--sp-8); }
+  .ins-disc, .ins-text { grid-row: 1 / span 2; }
+  .ins-fig { grid-row: 1; }
+  .ins-chip { grid-column: 3; grid-row: 2; }
+}
 
 /* the dots and marks of the category and payee cells */
 .home-dot { display: inline-block; flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
