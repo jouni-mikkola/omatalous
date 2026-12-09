@@ -147,7 +147,6 @@ rpt.fc_last
 rpt.fv_partial
 rpt.fv_fixed_share
 rpt.fv_caption
-rpt.period_total
 rpt.fv_datum
 rpt.fv_question
 rpt.fv_buffer_low

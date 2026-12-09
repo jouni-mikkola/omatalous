@@ -591,6 +591,22 @@
         "HUUTO\\.NET",
         "HUUTONET"
       ]
+    },
+    "EATING_BAR_WORDS": {
+      "about": "A payee of Ravintolat ja kahvilat that is a bar: the kind Baari of eating out.",
+      "alternatives": ["BAR", "BAARI", "PUB", "TAPROOM", "PANIMO[A-Z]*", "OLUT[A-Z]*", "YOKERHO", "NIGHTCLUB"]
+    },
+    "EATING_FAST_FOOD_WORDS": {
+      "about": "A payee of Ravintolat ja kahvilat that sells fast food: the kind Pikaruoka of eating out.",
+      "alternatives": ["MCDONALD'?S?", "MCD", "HESBURGER", "[A-Z]*BURGER[A-Z]*", "KOTIPIZZA", "PIZZ[A-Z]*", "SUBWAY", "[A-Z]*KEBAB[A-Z]*", "TACO BELL", "KFC", "[A-Z]*GRILLI[A-Z]*", "FAST FOOD", "STREET FOOD", "RAX"]
+    },
+    "EATING_CAFE_WORDS": {
+      "about": "A payee of Ravintolat ja kahvilat that is a cafe or a bakery: the kind Kahvila of eating out.",
+      "alternatives": ["CAFE", "[A-Z]*KAHVILA", "COFFEE", "ESPRESSO HOUSE", "STARBUCKS", "LEIPOMO", "[A-Z]*KONDITORIA", "BAKERY", "[A-Z]*JAATELO[A-Z]*", "KAHVIO"]
+    },
+    "EATING_LUNCH_WORDS": {
+      "about": "A payee of Ravintolat ja kahvilat that serves lunch or a buffet, staff restaurants among them: the kind Lounas of eating out.",
+      "alternatives": ["LOUNAS[A-Z]*", "BUFFA", "BUFFET", "LUNCH[A-Z]*", "FAZER FOOD", "COMPASS GROUP", "SODEXO", "AMICA", "JUVENES", "SEMMA", "UNICAFE", "ANTELL"]
     }
   },
   "companyForms": {

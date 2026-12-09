@@ -8,6 +8,7 @@ import { categorySpendPanel } from "../MenotPanels.tsx";
 import { section as SpendingMonths } from "../sections/SpendingMonths.tsx";
 import { section as CategoryParts } from "../sections/CategoryParts.tsx";
 import { section as Targets } from "../sections/Targets.tsx";
+import { section as EatingOut } from "../sections/EatingOut.tsx";
 import { section as YearOverYear } from "../sections/YearOverYear.tsx";
 import { t } from "../../../text.ts";
 
@@ -72,5 +73,5 @@ export const page: ReportPage = {
     return t("rpt.page_spending");
   },
   Lead: SpendingLead,
-  sections: [SpendingMonths, Targets, CategoryParts, YearOverYear],
+  sections: [SpendingMonths, Targets, CategoryParts, EatingOut, YearOverYear],
 };

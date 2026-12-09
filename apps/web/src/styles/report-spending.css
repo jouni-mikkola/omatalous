@@ -1,5 +1,13 @@
 /* Spending of Raportit (pages/reports/pages/Spending.tsx): the styles of its own sections, which no other page reads. */
 @layer pages {
+/* Ulkona syöminen: the kinds under the columns are switches in the panel's own tone, each with its colour and its sum */
+.eo-kinds { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
+.eo-kinds button { display: inline-flex; align-items: center; gap: var(--sp-8); min-block-size: var(--control-h); padding: 0 var(--sp-12); border: var(--hairline) solid var(--tone-lo); border-radius: var(--radius-pill); background: none; color: var(--tone-fg2); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.eo-kinds button b { color: var(--tone-fg); font-weight: var(--w-strong); }
+.eo-kinds button[aria-pressed="true"] { background: var(--tone-fg); border-color: var(--tone-fg); color: var(--tone-bg); }
+.eo-kinds button[aria-pressed="true"] b { color: var(--tone-bg); }
+.eo-kinds button:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
+.eo-kind { display: inline-flex; align-items: center; gap: var(--sp-8); }
 /* Kategoriat: on a phone the line stands under the sum it draws, without its column's name; a category's two tables stand apart */
 .rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label] { justify-content: flex-end; }
 .rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label]::before { display: none; }
