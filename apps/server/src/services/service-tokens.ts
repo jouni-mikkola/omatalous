@@ -122,6 +122,16 @@ export async function revokeServiceToken(s: Services, id: string, by: string, re
 }
 
 /**
+ * Ends every service token of a user and, through `deviceTokens.revokeAll`, every device token of the add-on modules.
+ * Called where the user's sessions end everywhere, so no token outlives a sign-out, a password reset or a lost factor.
+ */
+export async function revokeAllOfUser(s: Services, userId: string, by: string, req: { ip?: string | null; userAgent?: string | null } = {}): Promise<void> {
+  const n = await s.serviceTokens.removeAllOf(userId);
+  if (n > 0) await recordEvent(s, { kind: "service_token_removed", userId, ip: req.ip ?? null, userAgent: req.userAgent ?? null, detail: by });
+  for (const e of EXTENSIONS) await e.deviceTokens?.revokeAll?.(s, userId);
+}
+
+/**
  * The user a token reads as, with a member's role, or null for a token that is malformed, unknown or ended. The first
  * use in an hour is written down with the address, as a security event of the token's user.
  */

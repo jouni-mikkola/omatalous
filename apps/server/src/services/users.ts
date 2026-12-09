@@ -10,6 +10,7 @@ import type { Services } from "./context.ts";
 import { OWN_IBANS, reprocess } from "./enrich.ts";
 import { randomToken } from "../platform/ids.ts";
 import { revokeAllConnections } from "../connectors/registry.ts";
+import { revokeAllOfUser } from "./service-tokens.ts";
 import { NOTICES_SEEN, recordEvent } from "./security.ts";
 import { hashBusy, tooMany } from "../platform/errors.ts";
 
@@ -282,6 +283,7 @@ export async function resetPassword(s: Services, userId: string, actor: { userna
   const temporary = generatePassword();
   await s.users.setPassword(userId, await hashed(s, temporary), true);
   await s.users.deleteSessionsOf(userId);
+  await revokeAllOfUser(s, userId, "salasanan palautus", req);
   await recordEvent(s, { kind: "password_reset_by_admin", userId, ...req, detail: actor ? `ylläpitäjä ${actor.username}` : "komentorivi", notify: true });
   return temporary;
 }

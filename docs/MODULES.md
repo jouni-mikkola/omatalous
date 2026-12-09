@@ -188,7 +188,7 @@ signed-in user), `tokenReads?`, `deviceTokens?`, `notices?`, `reviewQuestions?`,
 an entry's own value is ignored. A registered extension is on: the code is the switch, and there is no flag of its own to
 turn off.
 
-`deviceTokens` (`{ prefix, resolve(s, token) }`) lets a device the module paired, such as a browser add-on working in the
+`deviceTokens` (`{ prefix, resolve(s, token), revokeAll?(s, userId) }`) lets a device the module paired, such as a browser add-on working in the
 background, call the module without a session. A request with `Authorization: Bearer <prefix>…` is answered by that
 token alone, and a cookie beside it is not read. The host asks `resolve` for the user (`{ userId }`, or null), and then:
 

@@ -1,6 +1,7 @@
 /** Service tokens (services/service-tokens.ts): read-only, a member's rights, an allowlist of routes, hashed, ending, counted. */
 import { describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli.ts";
+import { removeFactorOf } from "../src/services/second-factor.ts";
 import { createServiceToken, serviceMayRead } from "../src/services/service-tokens.ts";
 import { NOW, setupApp } from "./helpers.ts";
 
@@ -107,6 +108,27 @@ describe("service tokens", () => {
     expect((await admin.call("DELETE", `/api/admin/service-tokens/${made.id}`)).status).toBe(200);
     expect((await client().call("GET", "/api/meta", undefined, bearer(made.token))).status).toBe(401);
     expect((await admin.call("DELETE", `/api/admin/service-tokens/${made.id}`)).status).toBe(400);
+  });
+
+  it("ends when the user signs out everywhere, an admin resets the password or takes the factor away; keepCurrent keeps it", async () => {
+    const { s, admin, member, client } = await setupApp();
+    const bob = await member("bob");
+    const alive = async (token: string) => (await client().call("GET", "/api/meta", undefined, bearer(token))).status;
+    const make = async () => (await createServiceToken(s, { username: "bob", name: "agent" })).token;
+
+    let token = await make();
+    expect((await bob.call("POST", "/api/security/sessions/revoke-all", { keepCurrent: true })).status).toBe(200);
+    expect(await alive(token)).toBe(200);
+    expect((await bob.call("POST", "/api/security/sessions/revoke-all", {})).status).toBe(200);
+    expect(await alive(token)).toBe(401);
+
+    token = await make();
+    expect((await admin.call("POST", `/api/users/${bob.id}/reset-password`)).status).toBe(200);
+    expect(await alive(token)).toBe(401);
+
+    token = await make();
+    await removeFactorOf(s, bob.id, "ylläpitäjä aino");
+    expect(await alive(token)).toBe(401);
   });
 
   it("goes with its user", async () => {
