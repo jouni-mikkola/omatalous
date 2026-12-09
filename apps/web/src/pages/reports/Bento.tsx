@@ -39,7 +39,7 @@ export function Hero({ kicker, figure, chips, tone, children }: { kicker: string
     <section className={tone ? `card q-hero is-${tone}` : "card q-hero"}>
       <div className="q-hero-main">
         <p className="kicker">{kicker}</p>
-        <p className="q-hero-fig">{figure}</p>
+        <p className="q-hero-fig hero-fig">{figure}</p>
         {chips && <div className="q-chips">{chips}</div>}
       </div>
       {children && <div className="q-hero-side">{children}</div>}

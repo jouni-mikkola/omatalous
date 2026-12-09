@@ -12,9 +12,8 @@ a.q-chip:hover { text-decoration: underline; }
 .card.q-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
 .q-hero-main { display: grid; gap: var(--sp-8); align-content: start; }
 .q-hero .kicker { color: var(--on-hero-2); }
-.q-hero-fig { margin: 0; }
+.q-hero .q-hero-fig { margin: 0; }
 .q-hero .fig, .q-hero .fig-unit, .q-hero .fig-dec { color: var(--on-hero); }
-.q-hero .fig-l { font-size: var(--fs-display); line-height: var(--lh-display); }
 .q-hero.is-bad .fig, .q-hero.is-bad .fig-unit, .q-hero.is-bad .fig-dec { color: var(--on-hero-bad); }
 .q-hero.is-good .fig, .q-hero.is-good .fig-unit, .q-hero.is-good .fig-dec { color: var(--on-hero-good); }
 .q-hero .q-chip { background: var(--hero-track); color: var(--on-hero); }
@@ -23,7 +22,7 @@ a.q-chip:hover { text-decoration: underline; }
 .q-hero .fig-open { color: inherit; }
 @media (max-width: 900px) {
   .card.q-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
-  .q-hero .fig-l { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+  .q-hero .hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
 }
 
 /* the lead of a page: the dark panel and beside it the two key figures as panels of their own */
@@ -55,8 +54,8 @@ a.q-chip:hover { text-decoration: underline; }
 @media (max-width: 1100px) { .q-tiles .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   /* the months' chart keeps the width it has without a box: twelve links must stay a target wide */
-  .q-page .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-16) - 1px); }
-  .q-page .readout-line { padding-inline: calc(var(--sp-16) + 1px); }
+  .q-page .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-16) - var(--hairline)); }
+  .q-page .readout-line { padding-inline: calc(var(--sp-16) + var(--hairline)); }
   .q-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .q-tiles .strip > .strip-item { padding: var(--sp-12); container-type: inline-size; --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
   .q-tiles .fig-l { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-s); }
@@ -92,8 +91,9 @@ a.q-chip:hover { text-decoration: underline; }
   .q-cat { padding: var(--sp-12); }
   .q-cat-figure { flex-wrap: wrap; }
 }
-.q-cat-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-strong); }
-.q-cat-name a { color: inherit; text-decoration: none; }
+.q-cat-name { min-inline-size: 0; font-weight: var(--w-strong); }
+/* the link is the box that clips and the box that is touched: a target of a finger's height, as wide as the tile */
+.q-cat-name a { display: block; block-size: var(--tap-min); line-height: var(--tap-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
 .q-cat-name a:hover { text-decoration: underline; }
 .q-cat .fig-m { display: block; }
 .q-cat .rt-spark { display: block; inline-size: 100%; block-size: auto; }
