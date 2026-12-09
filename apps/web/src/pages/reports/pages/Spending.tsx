@@ -15,9 +15,10 @@ const NAMED = 6;
 
 /** The largest categories as shares of what the list holds, and the remainder's share. Empty without a category that cost something. */
 function categoryShares(ctx: SectionProps["ctx"]): { items: ShareItem[]; rest: number } {
-  const rows = (ctx.data.spendingMonths?.categories ?? []).filter((c) => c.totalCents > 0);
-  const whole = rows.reduce((sum, c) => sum + c.totalCents, 0);
-  if (whole <= 0) return { items: [], rest: 0 };
+  const report = ctx.data.spendingMonths;
+  const whole = report?.totalCents ?? 0;
+  if (!report || whole <= 0) return { items: [], rest: 0 };
+  const rows = report.categories.filter((c) => c.totalCents > 0);
   const items = rows.slice(0, NAMED).map((c) => ({ key: c.category, label: c.label, share: c.totalCents / whole }));
   return { items, rest: Math.max(0, 1 - items.reduce((sum, i) => sum + i.share, 0)) };
 }
