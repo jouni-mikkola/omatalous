@@ -16,6 +16,10 @@ export interface SecurityNotice {
   detail?: string;
   /** On a notice of an event: whether the user has opened its line or the security log since. A notice of a state has none. */
   seen?: boolean;
+  /** Where a state of a module is mended (an address of the app). */
+  href?: string;
+  /** A state that needs the user's action: it counts for the dot until it is mended. */
+  action?: boolean;
 }
 
 /** A line of Asetukset > Turvallisuus: a notice's text, where it is mended (a state's only), and whether it is news to the user. */
@@ -24,7 +28,7 @@ export interface NoticeRow {
   title: string;
   /** Where a state is mended; an event is read in the log on the same page, so it has none. */
   href: string | null;
-  /** An event the user has not seen: the dot on the user menu counts these. A state lasts until it is mended, so it is never news (it would hold the dot however often the page is read). */
+  /** An event the user has not seen: the dot on the user menu counts these. A state lasts until it is mended, so it is news only when it asks for an action of the user (`action`), and then it holds the dot until its cause ends. */
   news: boolean;
 }
 
@@ -46,7 +50,7 @@ const titleOf = (n: SecurityNotice): string => (n.kind === "new_device" && n.at 
  */
 export function noticeRows(notices: readonly SecurityNotice[]): NoticeRow[] {
   const rows = notices;
-  const states = rows.filter((n) => n.seen === undefined).map((n) => ({ id: n.id, title: titleOf(n), href: settingsCardHash(n.kind === "industry_lookup_off" ? SETTINGS_ANCHOR.server : MAINTENANCE.has(n.kind) ? SETTINGS_ANCHOR.maintenance : SETTINGS_ANCHOR.securityLog), news: false }));
+  const states = rows.filter((n) => n.seen === undefined).map((n) => ({ id: n.id, title: titleOf(n), href: n.href ?? settingsCardHash(n.kind === "industry_lookup_off" ? SETTINGS_ANCHOR.server : MAINTENANCE.has(n.kind) ? SETTINGS_ANCHOR.maintenance : SETTINGS_ANCHOR.securityLog), news: n.action === true }));
   const events = rows.filter((n) => n.seen !== undefined).map((n) => ({ id: n.id, title: titleOf(n), href: null, news: n.seen === false }));
   return [...states, ...events];
 }

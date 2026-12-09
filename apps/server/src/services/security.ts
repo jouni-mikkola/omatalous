@@ -150,6 +150,10 @@ export interface Notice {
    * while its cause does.
    */
   seen?: boolean;
+  /** Where the notice is mended: an address of the app (`#/` and a route). A notice of a module sets it; one with none sends the reader to the security log. */
+  href?: `#/${string}`;
+  /** A state that needs the user's action: it counts for the dot on the user menu until its cause ends. */
+  action?: boolean;
 }
 
 /**

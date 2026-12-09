@@ -32,6 +32,19 @@ describe("an add-on module's notices", () => {
     expect((await listed(bob)).some((n) => n.kind === "example_renew")).toBe(false);
   });
 
+  it("keep the page they are mended on and whether they ask for an action, and drop an address outside the app", async () => {
+    const { admin } = await setupApp();
+    EXTENSIONS.push(
+      noticeModule("example", async () => [
+        { id: "a", kind: "example_renew", at: null, text: "Kirjaudu uudelleen.", href: "#/example", action: true },
+        { id: "b", kind: "example_renew", at: null, text: "Toinen.", href: "https://example.org/x" as `#/${string}` },
+      ]),
+    );
+    const own = (await admin.call("GET", "/api/security/notices")).body.notices as (Listed & { href?: string; action?: boolean })[];
+    expect(own.find((n) => n.id === "example:a")).toMatchObject({ href: "#/example", action: true });
+    expect(own.find((n) => n.id === "example:b")).not.toHaveProperty("href");
+  });
+
   it("are left out when the module fails, and the app's own notices and another module's stay", async () => {
     const { admin, client } = await setupApp();
     // three failed sign-ins make the app's own notice
