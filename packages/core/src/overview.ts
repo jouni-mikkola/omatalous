@@ -28,6 +28,8 @@ interface OverviewMonth {
   spendCents: number | null;
   /** What the month's rows of Raportit's Menot kuukausittain hold beyond `spendCents`: debt paid from a savings account (`fromSavings` of `spendingMonthsReport`). */
   fromSavingsCents: number | null;
+  /** The large purchases (`largePurchases`) in `spendCents`: a car or a sofa, which the usual month leaves out. */
+  largeCents: number;
   /** Ended, and the accounts were in the data from its 1st (`isCompleteMonth`). The running month never is. */
   complete: boolean;
   /** `spendCents` against `usualSpendCents`, both on the base of the bars; null in a month that is not complete or within the euro of the level. */
@@ -65,6 +67,12 @@ interface OverviewCompleteTotals {
   netCents: number;
   /** `netCents` over `months`, in whole cents. */
   averageNetCents: number;
+  /** The large purchases (`largePurchases`) in `spendCents`: a car is bought once, not every month. */
+  largeCents: number;
+  /** `spendCents` less `largeCents` over `months`: the regular month's spending. */
+  averageRegularSpendCents: number;
+  /** `netCents` with `largeCents` added back, over `months`: what a regular month leaves. */
+  averageRegularNetCents: number;
 }
 
 /** What Tulot ja menot says of a window of months: the bars, the usual month, the complete months' sums and their gap. Yhteenveto's overview holds the last twelve months of it, Raportit the period. */
@@ -105,7 +113,7 @@ export interface Overview extends CashflowMonths {
 
 /** The complete months that have both sums, oldest first: the one set the complete months' totals and the trend read. */
 function wholeMonthsOf(months: readonly OverviewMonth[]) {
-  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents }] : []));
+  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents, largeCents: m.largeCents }] : []));
 }
 
 /** The last complete months the trend averages as the recent level. */
@@ -143,6 +151,7 @@ function completeTotalsOf(months: readonly OverviewMonth[]): OverviewCompleteTot
   if (whole.length === 0) return null;
   const incomeCents = whole.reduce((sum, m) => sum + m.incomeCents, 0);
   const spendCents = whole.reduce((sum, m) => sum + m.spendCents, 0);
+  const largeCents = whole.reduce((sum, m) => sum + m.largeCents, 0);
   return {
     months: whole.length,
     incomeCents,
@@ -151,6 +160,9 @@ function completeTotalsOf(months: readonly OverviewMonth[]): OverviewCompleteTot
     averageSpendCents: Math.round(spendCents / whole.length),
     netCents: incomeCents - spendCents,
     averageNetCents: Math.round((incomeCents - spendCents) / whole.length),
+    largeCents,
+    averageRegularSpendCents: Math.round((spendCents - largeCents) / whole.length),
+    averageRegularNetCents: Math.round((incomeCents - spendCents + largeCents) / whole.length),
   };
 }
 
@@ -173,7 +185,7 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const known = knownMonths(ctx, spending.months);
   const cover = coverOf(totalsOf(completeMonthRows(ctx, spending).rows.map((x) => x.flows)));
-  const months: OverviewMonth[] = spending.months.map((m, i) => ({ month: m, incomeCents: known[i] ? monthIncome(ctx, m) : null, spendCents: spent[i] ?? null, fromSavingsCents: spending.fromSavings[i] ?? null, complete: spending.complete[i]! }));
+  const months: OverviewMonth[] = spending.months.map((m, i) => ({ month: m, incomeCents: known[i] ? monthIncome(ctx, m) : null, spendCents: spent[i] ?? null, fromSavingsCents: spending.fromSavings[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, complete: spending.complete[i]! }));
   return {
     months,
     usualSpendCents: spending.typicalFlowCents,

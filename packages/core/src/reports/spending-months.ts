@@ -74,6 +74,8 @@ export interface SpendingMonthsReport {
   typicalFlowCents: number | null;
   /** The large purchases (`largePurchases`) in the spending of the flows of the complete months, which `typicalFlowCents` leaves out: those months' `totals` less `fromSavings` less this, over their number, is the usual month. */
   largeFlowCompleteCents: number;
+  /** Per month, the large purchases (`largePurchases`) in the spending of the flows: what `largeFlowCompleteCents` adds up over the complete months. */
+  largeFlow: number[];
   /** How many months `typicalCents` is the level of. */
   typicalMonths: number;
   /**
@@ -178,6 +180,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     typicalCents,
     typicalFlowCents,
     largeFlowCompleteCents: completeAt.reduce((s, i) => s + largeFlowTotals[i]!, 0),
+    largeFlow: largeFlowTotals,
     typicalMonths: completeAt.length,
     categoryMonths: categoryAt.length,
     cardGap: categoryAt.length < completeAt.length,

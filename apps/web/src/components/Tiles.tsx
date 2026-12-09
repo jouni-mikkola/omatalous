@@ -18,6 +18,8 @@ export interface TileItem {
   tone?: "good" | "bad";
   delta?: TileDelta;
   note?: string;
+  /** A small picture of the figure under its note (a sparkline); decorative, the figure and note say it in words. */
+  visual?: ReactNode;
   /** A figure that is not known: the tile reads muted. */
   unknown?: true;
   /** Where the figure's rows are; the figure is then a link. */
@@ -58,7 +60,12 @@ export function Tiles({ items }: { items: readonly TileItem[] }) {
             )}
             {item.delta && <span className={`strip-delta ${item.delta.good ? "good" : "bad"}`}>{item.delta.text}</span>}
           </div>
-          {item.note && <span className="strip-note">{item.note}</span>}
+          {(item.note || item.visual) && (
+            <span className="strip-note">
+              {item.note}
+              {item.visual}
+            </span>
+          )}
         </li>
       ))}
     </ul>

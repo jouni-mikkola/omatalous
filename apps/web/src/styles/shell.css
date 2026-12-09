@@ -136,4 +136,25 @@ main:focus { outline: none; }
 @media (max-width: 340px) {
   .nav a { padding: 0; }
 }
+
+/* from 1100 px the band is a sidebar on the left: the mark at its top, the pages as a column with their icons, the view
+   switch, Tarkistettavat and the user at its foot. The page takes the rest of the window. */
+@media (min-width: 1100px) {
+  body:has(> #root .topbar), body:has(.topbar) { padding-inline-start: var(--side-w); }
+  .topbar.topbar { position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: var(--side-w); margin: 0; overflow-y: auto; box-shadow: inset -1px 0 0 var(--bar-edge); }
+  .topbar .topbar-in { flex-direction: column; align-items: stretch; flex-wrap: nowrap; block-size: 100%; max-inline-size: none; margin: 0; padding: var(--sp-20) var(--sp-12); gap: var(--sp-4); }
+  .topbar .brand { display: flex; align-items: center; gap: var(--sp-12); padding: 0 var(--sp-12); margin-block-end: var(--sp-24); font-size: var(--fs-h2); font-weight: var(--w-strong); }
+  .topbar .nav { flex-direction: column; gap: 2px; }
+  .topbar .nav a, .topbar .review-link { block-size: auto; min-block-size: 2.5rem; gap: var(--sp-12); padding: 0 var(--sp-12); border-radius: var(--radius); font-size: var(--fs-body); font-weight: var(--w-strong); }
+  .topbar .nav-icon { display: block; flex: none; inline-size: 1.25rem; block-size: 1.25rem; }
+  .topbar .nav a[aria-current="page"], .topbar .review-link[aria-current="page"] { background: var(--ink-2); box-shadow: inset 3px 0 0 var(--on-hero-good); }
+  .topbar .spacer { flex: 1; }
+  .topbar .scope-toggle { align-self: stretch; display: flex; margin: 0 0 var(--sp-8); }
+  .topbar .scope-toggle button { flex: 1; }
+  .topbar .review-link { justify-content: space-between; }
+  .topbar .user-menu { max-inline-size: none; margin-block-start: var(--sp-8); padding-block-start: var(--sp-12); border-block-start: 1px solid var(--bar-edge); }
+  .topbar .user-menu summary { inline-size: 100%; padding: var(--sp-8) var(--sp-12); }
+  .topbar .user-menu .menu { inset-block: auto calc(100% + 6px); inset-inline: 0 auto; }
+  .app { padding-block-start: var(--sp-16); }
+}
 }

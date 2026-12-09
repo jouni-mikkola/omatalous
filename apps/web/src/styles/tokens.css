@@ -21,6 +21,13 @@
   --on-ink: oklch(0.966 0.005 258.3);
   --ink-2: oklch(0.381 0.086 263.2);
   --on-ink-2: oklch(0.88 0.024 262.1);
+  --hero: oklch(0.27 0.065 262);
+  --on-hero: oklch(0.975 0.004 258);
+  --on-hero-2: oklch(0.84 0.03 262);
+  --on-hero-good: oklch(0.86 0.13 160);
+  --on-hero-bad: oklch(0.82 0.1 25);
+  --hero-track: oklch(0.4 0.07 262);
+  --hero-edge: oklch(0.36 0.07 262);
   --bar-edge: oklch(0.221 0.046 264.5);
   --accent: oklch(0.465 0.14 259.5);
   --accent-ink: oklch(0.4 0.1 258);
@@ -92,6 +99,7 @@
   --tap-phone: 40px;
   --tap-floor: 24px;
   --rail-h: 3rem;
+  --side-w: 15rem;
   --tabbar-h: 3.5rem;
   --control-h: 2rem;
   --row-h: 2rem;
@@ -105,7 +113,7 @@
   --avatar-s: 20px;
   --hairline: 1px;
   --ring: 2px;
-  --font-body: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", "Roboto Mono", monospace;
   --w-regular: 400;
   --w-strong: 600;
@@ -132,10 +140,11 @@
   --track-name: 0.08em;
   --track-fig: -0.01em;
   --fig-fit: 18;
-  --radius: 0;
-  --radius-m: 4px;
-  --radius-s: 2px;
-  --radius-pill: 2px;
+  --radius: 8px;
+  --radius-m: 14px;
+  --radius-s: 6px;
+  --radius-pill: 999px;
+  --panel-shadow: 0 1px 2px 0 oklch(0.222 0.03 261.3 / 0.05), 0 6px 20px -8px oklch(0.222 0.03 261.3 / 0.08);
   --pop-shadow: 0 2px 6px 0 oklch(0.222 0.03 261.3 / 0.1), 0 12px 28px -10px oklch(0.222 0.03 261.3 / 0.25);
   --t-press: 80ms;
   --t-state: 140ms;
