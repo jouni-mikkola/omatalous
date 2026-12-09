@@ -93,8 +93,8 @@ describe("Yhteenveto's sum left to the payday", () => {
 
     it("tells the sum left in one figure and line, with the parts in a fold under it", () => {
       const container = upcoming(runway());
-      expect(container.querySelector(".home-hero.home-short")).toBeNull();
-      expect(flat(container.querySelector(".hero-fig .fig")?.textContent)).toMatch(/^2 711/);
+      expect(container.querySelector(".hero-figure.is-bad")).toBeNull();
+      expect(flat(container.querySelector(".hero-figure .fig")?.textContent)).toMatch(/^2 711/);
       expect(line(container)).toBe("jää palkkapäivänä 25.11.");
       expect(flat(container.querySelector("details > summary")?.textContent)).toBe("Mistä summa tulee");
       expect(container.querySelectorAll("details .home-rows > div").length).toBeGreaterThan(2);
@@ -102,21 +102,21 @@ describe("Yhteenveto's sum left to the payday", () => {
 
     it("below zero is the problem colour and the line tells it is missing", () => {
       const container = upcoming(runway({ leftCents: -213761 }));
-      expect(container.querySelector(".home-hero.home-short")).not.toBeNull();
+      expect(container.querySelector(".hero-figure.is-bad")).not.toBeNull();
       expect(line(container)).toBe("puuttuu ennen palkkapäivää 25.11.");
-      expect(flat(container.querySelector(".hero-fig .fig")?.textContent)).toMatch(/^2 138/);
+      expect(flat(container.querySelector(".hero-figure .fig")?.textContent)).toMatch(/^2 138/);
       expect(flat(container.querySelector("[data-tile=left] .fig")?.textContent)).toBe("−2 137,61 €");
     });
 
     it("under 50 cents short is told to the cent, not as 0 €", () => {
       const container = upcoming(runway({ leftCents: -30 }));
-      expect(flat(container.querySelector(".hero-fig")?.textContent)).toMatch(/^0,30/);
+      expect(flat(container.querySelector(".hero-figure")?.textContent)).toMatch(/^0,30/);
     });
 
     it("short only by the spending while a card is in use tells the two figures, not a shortfall", () => {
       const parts = { ...runway().parts, balanceCents: 9832, bills: { cents: 0, count: 0 }, cardBills: { cents: 0, count: 1 }, spending: { cents: -23960, lowCents: -37965, highCents: -10057 } };
       const container = upcoming(runway({ leftCents: -14128, parts }));
-      expect(container.querySelector(".home-hero.home-short")).toBeNull();
+      expect(container.querySelector(".hero-figure.is-bad")).toBeNull();
       expect(flat(container.querySelector(".hero-note")?.textContent)).toBe("Ennen palkkapäivää 25.11. kulutus arviolta 240 €, käyttötileillä 98 €");
     });
 
@@ -130,7 +130,7 @@ describe("Yhteenveto's sum left to the payday", () => {
       const nyt = { left: { known: true, payday: { date: "2026-11-25", name: "Esimerkki Oy" }, leftCents: 150_000, balanceCents: 400_000, days: 14 } };
       const container = hero({ front: { upcoming: { rows: [], dueCents: 0, payday: null } }, home: { runway: { leftOnPayday: { known: false } } }, nyt });
       expect(container.querySelector("details")).toBeNull();
-      expect(flat(container.querySelector(".hero-fig .fig")?.textContent)).toMatch(/^1 500/);
+      expect(flat(container.querySelector(".hero-figure .fig")?.textContent)).toMatch(/^1 500/);
       expect(line(container)).toBe("jää palkkapäivänä 25.11.");
     });
   });

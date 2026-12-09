@@ -1,4 +1,5 @@
 import { money } from "../format.ts";
+import { Chip } from "./ui/Chip.tsx";
 
 /**
  * A difference as a small chip: an arrow and the sum. `up` is the direction of the figure; `goodWhen` says which direction
@@ -9,13 +10,13 @@ import { money } from "../format.ts";
 export function DeltaChip({ cents, goodWhen, title }: { cents: number; goodWhen: "up" | "down" | "neutral"; title?: string }) {
   if (cents === 0) return null;
   const up = cents > 0;
-  const tone = goodWhen === "neutral" ? "delta-new" : up === (goodWhen === "up") ? "delta-good" : "delta-bad";
+  const tone = goodWhen === "neutral" ? "neutral" : up === (goodWhen === "up") ? "good" : "bad";
   return (
-    <span className={`delta ${tone}`} title={title}>
+    <Chip tone={tone} title={title}>
       <span aria-hidden="true">{up ? "▲" : "▼"}</span>
       <span className="sr-only">{up ? "+" : "−"}</span>
       {money(Math.abs(cents), false)}
       {title && <span className="sr-only"> {title}</span>}
-    </span>
+    </Chip>
   );
 }

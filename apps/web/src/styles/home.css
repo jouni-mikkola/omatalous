@@ -36,19 +36,13 @@
 
 /* the page's name on the left, when the bank figures were fetched on the right */
 .front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); }
-.front-head .front-title { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
+.front-head .front-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); letter-spacing: 0; }
 .front-head .sync-stamp { margin: 0; }
 
 /* the payday panel: the dark ground of the answer, the sum left large, the pay's split beside it and the next 30 days under both */
-.card.home-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "main pay" "chart chart"; gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
-/* the hero's name is a heading for the page's outline, so it must beat `.card h2` to look like every other kicker */
-.home-hero h2.kicker { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; }
-.home-hero .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); color: var(--on-hero-2); }
-.home-hero .fig, .home-hero .fig-unit, .home-hero .fig-dec { color: var(--on-hero); }
+.hero-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "main pay" "chart chart"; gap: var(--sp-24) var(--sp-32); }
+.home-hero .kicker { color: var(--on-hero-2); }
 .hero-main { grid-area: main; min-inline-size: 0; }
-.hero-chip { padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); color: var(--on-hero); letter-spacing: 0; text-transform: none; }
-.hero-fig { margin: var(--sp-8) 0 0; }
-.home-hero.home-short .hero-fig .fig, .home-hero.home-short .hero-fig .fig-unit { color: var(--on-hero-bad); }
 .hero-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); }
 .hero-note { margin: var(--sp-4) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
 .hero-fold { margin-block-start: var(--sp-16); }
@@ -95,9 +89,8 @@
 .runway-key span::before { content: ""; inline-size: var(--sp-20); block-size: 0; border-block-start: var(--stroke-l) solid var(--on-hero); }
 .runway-key .is-estimate::before { border-block-start-style: dashed; border-block-start-color: var(--on-hero-2); }
 @media (max-width: 900px) {
-  .card.home-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "chart" "pay"; padding: var(--sp-16); gap: var(--sp-16); }
+  .hero-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "chart" "pay"; gap: var(--sp-16); }
   .hero-pay { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: var(--hairline) solid var(--hero-edge); }
-  .hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
   .hero-pay-fig .fig { font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); }
   .runway-plot { block-size: 9rem; }
 }
@@ -111,6 +104,21 @@
 .month-fig-row.bad .fig, .month-fig-row.bad .fig-unit { color: var(--bad); }
 .month-fig-row a { color: inherit; text-decoration: none; }
 .month-fig-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+/* the month sits on the teal tone: its lines, labels and figures take the tone's light colours */
+.home-month .month-fig { border-inline-start-color: var(--tone-lo); }
+.home-month .month-fig:first-child { border-inline-start-color: var(--tone-hi); }
+.home-month .month-fig-note, .home-month .pace-y > span, .home-month .pace-x > span, .home-month .pace-key { color: var(--tone-fg2); }
+.home-month .month-fig-row.good :is(.fig, .fig-unit) { color: var(--tone-good); }
+.home-month .month-fig-row.bad :is(.fig, .fig-unit) { color: var(--tone-bad); }
+.home-month .pace-grid { stroke: var(--tone-lo); }
+.home-month .pace-band, .home-month .pace-area { fill: color-mix(in oklch, var(--tone-hi) var(--mix-chip), transparent); }
+.home-month .pace-prev { stroke: var(--tone-fg2); }
+.home-month .pace-now { stroke: var(--tone-hi); }
+.home-month .pace-today { stroke: var(--tone-fg2); }
+.home-month .pace-dot { background: var(--tone-hi); box-shadow: 0 0 0 var(--stroke-l) var(--tone-bg); }
+.home-month .pace-key .is-now::before { background: var(--tone-hi); }
+.home-month .pace-key .is-prev::before { background: repeating-linear-gradient(90deg, var(--tone-fg2) 0 var(--tick), transparent var(--tick) var(--tick-l)); }
+.home-month .pace-key .is-band::before { background: color-mix(in oklch, var(--tone-hi) var(--mix-chip), transparent); }
 .pace-chart { position: relative; block-size: 14rem; margin-inline-start: 4rem; margin-block-end: var(--sp-24); }
 .pace-chart svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
 .pace-chart path, .pace-chart line { vector-effect: non-scaling-stroke; }

@@ -1,5 +1,4 @@
 // Decision: how much money there is to live on until the pay comes, and what the pay leaves once its bills are paid
-import { useId } from "react";
 import { cardCovers } from "@banking/core";
 import { css } from "../../css.ts";
 import { answerMoney, dayMonth, rowMoney } from "../../format.ts";
@@ -7,6 +6,9 @@ import { rangeText } from "../../format-range.ts";
 import { t, tn } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Figure } from "../Figure.tsx";
+import { HeroFigure } from "../HeroFigure.tsx";
+import { Chip } from "../ui/Chip.tsx";
+import { Panel } from "../ui/Panel.tsx";
 import { Runway } from "./Runway.tsx";
 import { type KnownRunway, RunwayParts } from "./RunwayParts.tsx";
 
@@ -96,21 +98,15 @@ function PaySplit({ payday }: { payday: PayBlock }) {
  * 30 days as a line (Runway). Every figure is a field of the answer; nothing is added up here.
  */
 export function Payday({ data, today }: { data: DashboardData; today: string }) {
-  const titleId = useId();
   const { front } = data;
   const answer = answerOf(data);
   if (!front || !answer) return null;
   const { payday, line } = front.upcoming;
   return (
-    <section className={`card home-hero${answer.short ? " home-short" : ""}`} aria-labelledby={titleId}>
+    <Panel tone="ink" className="home-hero" title={t("home.hero_kicker")} kicker={answer.days !== null && <Chip>{answer.days === 0 ? t("home.hero_today") : tn(answer.days, "home.hero_days_one", "home.hero_days_many")}</Chip>}>
+      <div className="hero-body">
       <div className="hero-main">
-        <h2 id={titleId} className="kicker">
-          {t("home.hero_kicker")}
-          {answer.days !== null && <span className="hero-chip">{answer.days === 0 ? t("home.hero_today") : tn(answer.days, "home.hero_days_one", "home.hero_days_many")}</span>}
-        </h2>
-        <p className="hero-fig">
-          <Figure text={answer.figure} size="l" />
-        </p>
+        <HeroFigure text={answer.figure} bad={answer.short} />
         <p className="hero-line">{answer.line}</p>
         {answer.note && <p className="hero-note">{answer.note}</p>}
         {answer.runway && (
@@ -127,6 +123,7 @@ export function Payday({ data, today }: { data: DashboardData; today: string }) 
           <Runway line={line} today={today} />
         </div>
       )}
-    </section>
+      </div>
+    </Panel>
   );
 }

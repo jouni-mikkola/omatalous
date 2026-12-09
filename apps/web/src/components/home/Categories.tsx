@@ -4,7 +4,8 @@ import { answerMoney, monthLong, percent } from "../../format.ts";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
-import { Card } from "../ui/Card.tsx";
+import { Chip } from "../ui/Chip.tsx";
+import { Panel } from "../ui/Panel.tsx";
 
 type Category = DashboardData["top"]["rows"][number];
 
@@ -13,14 +14,14 @@ const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: 
 /** The change against the same days of last month as a chip: up is worse, down better. Nothing when the months do not compare. */
 function Change({ c }: { c: Category }) {
   if (c.changeCents === null || c.change === null || c.change === "same") return null;
-  if (c.change === "new") return <span className="delta delta-new">{t("home.cat_new")}</span>;
+  if (c.change === "new") return <Chip>{t("home.cat_new")}</Chip>;
   const more = c.change === "more";
   const sum = answerMoney(Math.abs(c.changeCents));
   return (
-    <span className={`delta ${more ? "delta-bad" : "delta-good"}`} title={t(more ? "home.cat_more" : "home.cat_less", { sum })}>
+    <Chip tone={more ? "bad" : "good"} title={t(more ? "home.cat_more" : "home.cat_less", { sum })}>
       <span aria-hidden="true">{more ? "▲" : "▼"}</span> {sum}
       <span className="sr-only">{t(more ? "home.cat_more" : "home.cat_less", { sum })}</span>
-    </span>
+    </Chip>
   );
 }
 
@@ -34,7 +35,7 @@ export function Categories({ data, today }: { data: DashboardData; today: string
   if (rows.length === 0) return null;
   const title = t("home.categories_title", { month: monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "") });
   return (
-    <Card className="home-categories" title={title} action={<a href={spendingHref}>{t("home.categories_link")}</a>}>
+    <Panel tone="sand" className="home-categories" title={title} action={<a href={spendingHref}>{t("home.categories_link")}</a>}>
       <div className="cat-share" aria-hidden="true">
         {rows.map((c) => (
           <span key={c.category} data-tint={c.tint} ref={css({ width: `${c.share * 100}%` })} title={`${c.label} ${percent(c.share)}`} />
@@ -60,6 +61,6 @@ export function Categories({ data, today }: { data: DashboardData; today: string
           </li>
         ))}
       </ul>
-    </Card>
+    </Panel>
   );
 }

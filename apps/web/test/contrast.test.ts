@@ -85,6 +85,19 @@ describe("tokens.css contrast, the one look, light", () => {
     expect([...below(7, ["on-ink", "on-ink-2"], ["ink"]), ...below(7, ["on-ink"], ["ink-2"])]).toEqual([]);
   });
 
+  it("the tinted panels: dark tones carry --on-dark and --on-dark-2 at 7 to 1 and --lit-dark and --bad-dark at 4.5 to 1; light tones carry --panel-ink and --on-light-2 at 7 to 1 and --panel-teal and --bad-light at 4.5 to 1; the muted marks (--lo-*) stand 3 to 1 off their ground", () => {
+    expect([
+      ...below(7, ["on-dark", "on-dark-2"], ["panel-ink", "panel-teal"]),
+      ...below(4.5, ["lit-dark", "bad-dark"], ["panel-ink", "panel-teal"]),
+      ...below(7, ["panel-ink", "on-light-2"], ["panel-sand", "panel-lime"]),
+      ...below(4.5, ["panel-teal", "bad-light"], ["panel-sand", "panel-lime"]),
+      ...below(3, ["lo-ink"], ["panel-ink"]),
+      ...below(3, ["lo-teal"], ["panel-teal"]),
+      ...below(1.5, ["panel-sand"], ["lo-sand"]),
+      ...below(1.5, ["panel-lime"], ["lo-lime"]),
+    ]).toEqual([]);
+  });
+
   it("the hero panel: its text reads on --hero at 7 to 1, its in and out colours at 4.5 to 1, and its chips on --hero-track at 4.5 to 1", () => {
     expect([...below(7, ["on-hero", "on-hero-2"], ["hero"]), ...below(4.5, ["on-hero-good", "on-hero-bad"], ["hero"]), ...below(4.5, ["on-hero", "on-hero-good", "on-hero-bad"], ["hero-track"])]).toEqual([]);
   });

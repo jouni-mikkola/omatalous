@@ -7,7 +7,7 @@
 @layer tokens {
 :root {
   color-scheme: light;
-  --page: oklch(0.965 0.004 258);
+  --page: oklch(0.972 0.01 85);
   --surface: oklch(1 0 0);
   --surface-2: oklch(0.941 0.008 253.9);
   --well: oklch(0.972 0.005 258.3);
@@ -21,6 +21,20 @@
   --on-ink: oklch(0.966 0.005 258.3);
   --ink-2: oklch(0.381 0.086 263.2);
   --on-ink-2: oklch(0.88 0.024 262.1);
+  --panel-ink: oklch(0.235 0.055 262);
+  --panel-teal: oklch(0.36 0.06 197);
+  --panel-sand: oklch(0.905 0.05 82);
+  --panel-lime: oklch(0.95 0.085 122);
+  --on-dark: oklch(0.975 0.005 258);
+  --on-dark-2: oklch(0.88 0.025 230);
+  --lit-dark: oklch(0.88 0.2 126);
+  --bad-dark: oklch(0.78 0.12 45);
+  --lo-ink: oklch(0.54 0.05 262);
+  --lo-teal: oklch(0.64 0.06 197);
+  --on-light-2: oklch(0.38 0.04 100);
+  --lo-sand: oklch(0.74 0.06 82);
+  --lo-lime: oklch(0.76 0.1 124);
+  --bad-light: oklch(0.5 0.16 35);
   --hero: oklch(0.27 0.065 262);
   --on-hero: oklch(0.975 0.004 258);
   --on-hero-2: oklch(0.84 0.03 262);
@@ -118,6 +132,8 @@
   --gap-hair: 0.125rem;
   --font-body: "IBM Plex Sans Variable", system-ui, sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", "Roboto Mono", monospace;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --w-display: 700;
   --w-regular: 400;
   --w-strong: 600;
   --stretch: 100;
@@ -137,6 +153,13 @@
   --lh-fig-l: 2.25rem;
   --fs-display: 3.25rem;
   --lh-display: 3.5rem;
+  --fs-find: 2.375rem;
+  --lh-find: 0.96;
+  --fs-hero: 5.5rem;
+  --lh-hero: 0.85;
+  --fs-stat: 2.125rem;
+  --lh-stat: 0.95;
+  --fs-hero-unit: 0.4em;
   --lh-prose: 1.5rem;
   --fs-input: 1rem;
   --fs-dec: 0.75em;
@@ -147,6 +170,7 @@
   --radius-m: 14px;
   --radius-s: 6px;
   --radius-pill: 999px;
+  --radius-panel: 1.75rem;
   --panel-shadow: 0 1px 2px 0 oklch(0.222 0.03 261.3 / 0.05), 0 6px 20px -8px oklch(0.222 0.03 261.3 / 0.08);
   --pop-shadow: 0 2px 6px 0 oklch(0.222 0.03 261.3 / 0.1), 0 12px 28px -10px oklch(0.222 0.03 261.3 / 0.25);
   --t-press: 80ms;
@@ -169,6 +193,7 @@
     --pad: 1rem;
     --gap: 0.75rem;
     --stretch: 94;
+    --radius-panel: 1.375rem;
   }
 }
 @media (min-width: 1600px) {
@@ -180,6 +205,12 @@
   :root {
     --tap-phone: 44px;
     --control-h: max(44px, 2rem);
+  }
+}
+@media (min-width: 700px) {
+  :root {
+    --fs-find: 2.875rem;
+    --fs-hero: 7rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

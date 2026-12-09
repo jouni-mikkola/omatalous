@@ -4,7 +4,8 @@ import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { DeltaChip } from "../DeltaChip.tsx";
-import { Card } from "../ui/Card.tsx";
+import { Chip } from "../ui/Chip.tsx";
+import { Panel } from "../ui/Panel.tsx";
 
 type Insight = NonNullable<DashboardData["front"]>["insights"][number];
 
@@ -24,12 +25,10 @@ const rowsHref = (link: Insight["link"]): string => {
   return hashOf({ page: "transactions", params });
 };
 
-function Chip({ chip }: { chip: NonNullable<Insight["chip"]> }) {
+function InsightChip({ chip }: { chip: NonNullable<Insight["chip"]> }) {
   if (chip.kind === "more") return <DeltaChip cents={chip.cents} goodWhen="down" title={chip.against} />;
   return (
-    <span className="delta delta-new" title={chip.against}>
-      {t("home.insight_year", { sum: answerMoney(chip.cents) })}
-    </span>
+    <Chip title={chip.against}>{t("home.insight_year", { sum: answerMoney(chip.cents) })}</Chip>
   );
 }
 
@@ -42,7 +41,7 @@ export function Insights({ data }: { data: DashboardData }) {
   const rows = data.front?.insights ?? [];
   if (rows.length === 0) return null;
   return (
-    <Card className="home-insights" title={t("home.insights_title")}>
+    <Panel tone="lime" className="home-insights" title={t("home.insights_title")}>
       <ul className="ins-list">
         {rows.map((i) => (
           <li key={`${i.kind}:${i.subject}:${i.link.from ?? ""}`} className="ins-row" data-tint={i.tint ?? undefined}>
@@ -58,10 +57,10 @@ export function Insights({ data }: { data: DashboardData }) {
               </a>
             </span>
             <span className="ins-fig num">{rowMoney(i.cents)}</span>
-            <span className="ins-chip">{i.chip && <Chip chip={i.chip} />}</span>
+            <span className="ins-chip">{i.chip && <InsightChip chip={i.chip} />}</span>
           </li>
         ))}
       </ul>
-    </Card>
+    </Panel>
   );
 }
