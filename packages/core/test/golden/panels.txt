@@ -1,0 +1,818 @@
+# panels: 195 statements on demo, kit:base, bank:op-couple, bank:s-pankki-single, bank:danske-family, plain:1, plain:2, plain:3, plain:4, plain:5, settled:1, settled:2, settled:3, settled:4, settled:5. Rewrite with pnpm findings --golden.
+
+panels · demo · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 44 % tuloista
+  | Fixed costs take 44% of income
+  | accent share
+
+panels · demo · panel:bills:month (quiet)
+  Tämän kuun laskuista on maksettu 1 481 €, maksettavana vielä 2 932 €
+  | €1,481 of this month's bills is paid, €2,932 still to pay
+  | accent left
+
+panels · demo · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 47 € kuussa
+  | Set aside €47 a month for the bills that come seldom
+  | accent sum
+
+panels · demo · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · demo · panel:home:categories (quiet)
+  Yksi osto vei 52 % kuun menoista
+  | One purchase took 52% of the month's spending
+  | accent share
+
+panels · demo · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 2 213 €–2 360 €
+  | After the bills, the coming months leave €2,213–€2,360
+  | accent range
+
+panels · demo · panel:home:month (quiet)
+  Lokakuu on alkanut 219 € edullisemmin kuin edellinen kuukausi
+  | October has started €219 cheaper than the month before
+  | accent sum
+
+panels · demo · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 23.10. asti
+  | The money lasts until payday 23/10
+  | accent date
+
+panels · demo · panel:home:priciest (quiet)
+  Syyskuu oli kallein kuukausi: menoja 3 890 €
+  | September was the dearest month: spending €3,890
+  | accent sum
+
+panels · demo · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 750 € käteen
+  | In a usual month €750 is left over
+  | accent sum
+
+panels · demo · panel:spending:cheapest (quiet)
+  Marraskuu oli halvin kuukausi: menoja 2 585 €
+  | November was the cheapest month: spending €2,585
+  | accent sum
+
+panels · demo · panel:spending:group (quiet)
+  Asuminen vie 52 % menoista
+  | Asuminen takes 52% of spending
+  | accent share
+
+panels · demo · panel:spending:top-three (quiet)
+  Kolme suurinta riviä vie 74 % menoista
+  | The three largest rows take 74% of spending
+  | accent share
+
+panels · kit:base · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 56 % tuloista
+  | Fixed costs take 56% of income
+  | accent share
+
+panels · kit:base · panel:bills:month (quiet)
+  Tämän kuun laskuista on maksettu 2 135 €, maksettavana vielä 53 €
+  | €2,135 of this month's bills is paid, €53 still to pay
+  | accent left
+
+panels · kit:base · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 47 € kuussa
+  | Set aside €47 a month for the bills that come seldom
+  | accent sum
+
+panels · kit:base · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · kit:base · panel:home:categories (quiet)
+  Vuokra ja vastike vie 38 % kuun menoista
+  | Vuokra ja vastike takes 38% of the month's spending
+  | accent share
+
+panels · kit:base · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 776 €–1 419 €
+  | After the bills, the coming months leave €776–€1,419
+  | accent range
+
+panels · kit:base · panel:home:month (quiet)
+  Lokakuu on alkanut 224 € kalliimmin kuin edellinen kuukausi
+  | October has started €224 dearer than the month before
+  | accent sum
+
+panels · kit:base · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 23.10. asti
+  | The money lasts until payday 23/10
+  | accent date
+
+panels · kit:base · panel:home:priciest (quiet)
+  Huhtikuu oli kallein kuukausi: menoja 4 076 €
+  | April was the dearest month: spending €4,076
+  | accent sum
+
+panels · kit:base · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 370 € käteen
+  | In a usual month €370 is left over
+  | accent sum
+
+panels · kit:base · panel:spending:cheapest (quiet)
+  Syyskuu oli halvin kuukausi: menoja 2 931 €
+  | September was the cheapest month: spending €2,931
+  | accent sum
+
+panels · kit:base · panel:spending:group (quiet)
+  Asuminen vie 40 % menoista
+  | Asuminen takes 40% of spending
+  | accent share
+
+panels · kit:base · panel:spending:top-three (quiet)
+  Kolme suurinta riviä vie 74 % menoista
+  | The three largest rows take 74% of spending
+  | accent share
+
+panels · bank:op-couple · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 18 % tuloista
+  | Fixed costs take 18% of income
+  | accent share
+
+panels · bank:op-couple · panel:bills:month (quiet)
+  Tämän kuun laskut on maksettu: 950 €
+  | This month's bills are paid: €950
+  | accent paid
+
+panels · bank:op-couple · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:op-couple · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:op-couple · panel:home:categories (quiet)
+  Yksi osto vei 68 % kuun menoista
+  | One purchase took 68% of the month's spending
+  | accent share
+
+panels · bank:op-couple · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 3 961 €–4 320 €
+  | After the bills, the coming months leave €3,961–€4,320
+  | accent range
+
+panels · bank:op-couple · panel:home:month (quiet)
+  Lokakuu on alkanut 64 € kalliimmin kuin edellinen kuukausi
+  | October has started €64 dearer than the month before
+  | accent sum
+
+panels · bank:op-couple · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 28.10. asti
+  | The money lasts until payday 28/10
+  | accent date
+
+panels · bank:op-couple · panel:home:priciest (quiet)
+  Elokuu oli kallein kuukausi: menoja 2 237 €
+  | August was the dearest month: spending €2,237
+  | accent sum
+
+panels · bank:op-couple · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 3 430 € käteen
+  | In a usual month €3,430 is left over
+  | accent sum
+
+panels · bank:op-couple · panel:spending:cheapest (quiet)
+  Heinäkuu oli halvin kuukausi: menoja 1 629 €
+  | July was the cheapest month: spending €1,629
+  | accent sum
+
+panels · bank:op-couple · panel:spending:group (quiet)
+  Asuminen vie 71 % menoista
+  | Asuminen takes 71% of spending
+  | accent share
+
+panels · bank:op-couple · panel:spending:top-three (quiet)
+  Kolme suurinta riviä vie 94 % menoista
+  | The three largest rows take 94% of spending
+  | accent share
+
+panels · bank:s-pankki-single · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:s-pankki-single · panel:bills:month (quiet)
+  Tämän kuun laskuista on maksettu 613 €, maksettavana vielä 13 €
+  | €613 of this month's bills is paid, €13 still to pay
+  | accent left
+
+panels · bank:s-pankki-single · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:s-pankki-single · panel:bills:short-months (quiet)
+  Laskut ylittävät palkat 1 kuukautena, yhteensä 13 €
+  | Bills exceed pay in 1 months, €13 in all
+  | accent sum
+
+panels · bank:s-pankki-single · panel:home:categories (quiet)
+  Yksi osto vei 57 % kuun menoista
+  | One purchase took 57% of the month's spending
+  | accent share
+
+panels · bank:s-pankki-single · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 355 €
+  | After the bills, the coming months leave €355
+  | accent range
+
+panels · bank:s-pankki-single · panel:home:month (quiet)
+  Lokakuu on alkanut 105 € edullisemmin kuin edellinen kuukausi
+  | October has started €105 cheaper than the month before
+  | accent sum
+
+panels · bank:s-pankki-single · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 13.11. asti
+  | The money lasts until payday 13/11
+  | accent date
+
+panels · bank:s-pankki-single · panel:home:priciest (quiet)
+  Helmikuu oli kallein kuukausi: menoja 1 239 €
+  | February was the dearest month: spending €1,239
+  | accent sum
+
+panels · bank:s-pankki-single · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 1 029 € käteen
+  | In a usual month €1,029 is left over
+  | accent sum
+
+panels · bank:s-pankki-single · panel:spending:cheapest (quiet)
+  Joulukuu oli halvin kuukausi: menoja 975 €
+  | December was the cheapest month: spending €975
+  | accent sum
+
+panels · bank:s-pankki-single · panel:spending:group (quiet)
+  Asuminen vie 57 % menoista
+  | Asuminen takes 57% of spending
+  | accent share
+
+panels · bank:s-pankki-single · panel:spending:top-three (quiet)
+  Kolme suurinta riviä vie 90 % menoista
+  | The three largest rows take 90% of spending
+  | accent share
+
+panels · bank:danske-family · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 19 % tuloista
+  | Fixed costs take 19% of income
+  | accent share
+
+panels · bank:danske-family · panel:bills:month (quiet)
+  Tämän kuun laskuista on maksettu 1 338 €, maksettavana vielä 5 €
+  | €1,338 of this month's bills is paid, €5 still to pay
+  | accent left
+
+panels · bank:danske-family · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:danske-family · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · bank:danske-family · panel:home:categories (quiet)
+  Asuntolaina vie 40 % kuun menoista
+  | Asuntolaina takes 40% of the month's spending
+  | accent share
+
+panels · bank:danske-family · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 5 667 €
+  | After the bills, the coming months leave €5,667
+  | accent range
+
+panels · bank:danske-family · panel:home:month (quiet)
+  Lokakuu on alkanut 691 € kalliimmin kuin edellinen kuukausi
+  | October has started €691 dearer than the month before
+  | accent sum
+
+panels · bank:danske-family · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 20.10. asti
+  | The money lasts until payday 20/10
+  | accent date
+
+panels · bank:danske-family · panel:home:priciest (quiet)
+  Marraskuu oli kallein kuukausi: menoja 2 917 €
+  | November was the dearest month: spending €2,917
+  | accent sum
+
+panels · bank:danske-family · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 4 533 € käteen
+  | In a usual month €4,533 is left over
+  | accent sum
+
+panels · bank:danske-family · panel:spending:cheapest (quiet)
+  Heinäkuu oli halvin kuukausi: menoja 2 168 €
+  | July was the cheapest month: spending €2,168
+  | accent sum
+
+panels · bank:danske-family · panel:spending:group (quiet)
+  Ruoka vie 42 % menoista
+  | Ruoka takes 42% of spending
+  | accent share
+
+panels · bank:danske-family · panel:spending:top-three (quiet)
+  Kolme suurinta riviä vie 88 % menoista
+  | The three largest rows take 88% of spending
+  | accent share
+
+panels · plain:1 · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:bills:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:home:coming (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:home:payday (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:home:priciest (quiet)
+  Heinäkuu oli kallein kuukausi: menoja 2 821 €
+  | July was the dearest month: spending €2,821
+  | accent sum
+
+panels · plain:1 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 2 455 € käteen
+  | In a usual month €2,455 is left over
+  | accent sum
+
+panels · plain:1 · panel:spending:cheapest (quiet)
+  Helmikuu oli halvin kuukausi: menoja 1 258 €
+  | February was the cheapest month: spending €1,258
+  | accent sum
+
+panels · plain:1 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:1 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 49 €
+  | None of this month's bills is paid yet: €49 to pay
+  | accent left
+
+panels · plain:2 · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:home:coming (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:home:payday (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:home:priciest (quiet)
+  Toukokuu oli kallein kuukausi: menoja 2 974 €
+  | May was the dearest month: spending €2,974
+  | accent sum
+
+panels · plain:2 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 3 437 € käteen
+  | In a usual month €3,437 is left over
+  | accent sum
+
+panels · plain:2 · panel:spending:cheapest (quiet)
+  Helmikuu oli halvin kuukausi: menoja 1 077 €
+  | February was the cheapest month: spending €1,077
+  | accent sum
+
+panels · plain:2 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:2 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:bills:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:home:coming (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:home:payday (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:home:priciest (quiet)
+  Huhtikuu oli kallein kuukausi: menoja 3 208 €
+  | April was the dearest month: spending €3,208
+  | accent sum
+
+panels · plain:3 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 2 039 € käteen
+  | In a usual month €2,039 is left over
+  | accent sum
+
+panels · plain:3 · panel:spending:cheapest (quiet)
+  Toukokuu oli halvin kuukausi: menoja 1 548 €
+  | May was the cheapest month: spending €1,548
+  | accent sum
+
+panels · plain:3 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:3 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 10 €
+  | None of this month's bills is paid yet: €10 to pay
+  | accent left
+
+panels · plain:4 · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:home:coming (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:home:payday (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:home:priciest (quiet)
+  Elokuu oli kallein kuukausi: menoja 3 591 €
+  | August was the dearest month: spending €3,591
+  | accent sum
+
+panels · plain:4 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 3 788 € käteen
+  | In a usual month €3,788 is left over
+  | accent sum
+
+panels · plain:4 · panel:spending:cheapest (quiet)
+  Huhtikuu oli halvin kuukausi: menoja 1 831 €
+  | April was the cheapest month: spending €1,831
+  | accent sum
+
+panels · plain:4 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:4 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:bills:fixed (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:bills:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:bills:reserve (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:home:coming (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:home:payday (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:home:priciest (quiet)
+  Toukokuu oli kallein kuukausi: menoja 3 040 €
+  | May was the dearest month: spending €3,040
+  | accent sum
+
+panels · plain:5 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 3 243 € käteen
+  | In a usual month €3,243 is left over
+  | accent sum
+
+panels · plain:5 · panel:spending:cheapest (quiet)
+  Kesäkuu oli halvin kuukausi: menoja 1 500 €
+  | June was the cheapest month: spending €1,500
+  | accent sum
+
+panels · plain:5 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · plain:5 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:1 · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 15 % tuloista
+  | Fixed costs take 15% of income
+  | accent share
+
+panels · settled:1 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 480 €
+  | None of this month's bills is paid yet: €480 to pay
+  | accent left
+
+panels · settled:1 · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 18 € kuussa
+  | Set aside €18 a month for the bills that come seldom
+  | accent sum
+
+panels · settled:1 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:1 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:1 · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 2 873 €–2 917 €
+  | After the bills, the coming months leave €2,873–€2,917
+  | accent range
+
+panels · settled:1 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:1 · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 25.11. asti
+  | The money lasts until payday 25/11
+  | accent date
+
+panels · settled:1 · panel:home:priciest (quiet)
+  Elokuu oli kallein kuukausi: menoja 3 907 €
+  | August was the dearest month: spending €3,907
+  | accent sum
+
+panels · settled:1 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 715 € käteen
+  | In a usual month €715 is left over
+  | accent sum
+
+panels · settled:1 · panel:spending:cheapest (quiet)
+  Lokakuu oli halvin kuukausi: menoja 2 324 €
+  | October was the cheapest month: spending €2,324
+  | accent sum
+
+panels · settled:1 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:1 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:2 · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 14 % tuloista
+  | Fixed costs take 14% of income
+  | accent share
+
+panels · settled:2 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 384 €
+  | None of this month's bills is paid yet: €384 to pay
+  | accent left
+
+panels · settled:2 · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 19 € kuussa
+  | Set aside €19 a month for the bills that come seldom
+  | accent sum
+
+panels · settled:2 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:2 · panel:home:categories (quiet)
+  Sähkö, vesi ja lämpö vie 50 % kuun menoista
+  | Sähkö, vesi ja lämpö takes 50% of the month's spending
+  | accent share
+
+panels · settled:2 · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 2 767 €–2 773 €
+  | After the bills, the coming months leave €2,767–€2,773
+  | accent range
+
+panels · settled:2 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:2 · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 24.11. asti
+  | The money lasts until payday 24/11
+  | accent date
+
+panels · settled:2 · panel:home:priciest (quiet)
+  Heinäkuu oli kallein kuukausi: menoja 3 334 €
+  | July was the dearest month: spending €3,334
+  | accent sum
+
+panels · settled:2 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 510 € käteen
+  | In a usual month €510 is left over
+  | accent sum
+
+panels · settled:2 · panel:spending:cheapest (quiet)
+  Lokakuu oli halvin kuukausi: menoja 2 380 €
+  | October was the cheapest month: spending €2,380
+  | accent sum
+
+panels · settled:2 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:2 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:3 · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 13 % tuloista
+  | Fixed costs take 13% of income
+  | accent share
+
+panels · settled:3 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 441 €
+  | None of this month's bills is paid yet: €441 to pay
+  | accent left
+
+panels · settled:3 · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 17 € kuussa
+  | Set aside €17 a month for the bills that come seldom
+  | accent sum
+
+panels · settled:3 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:3 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:3 · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 3 010 €–3 108 €
+  | After the bills, the coming months leave €3,010–€3,108
+  | accent range
+
+panels · settled:3 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:3 · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 25.11. asti
+  | The money lasts until payday 25/11
+  | accent date
+
+panels · settled:3 · panel:home:priciest (quiet)
+  Huhtikuu oli kallein kuukausi: menoja 3 058 €
+  | April was the dearest month: spending €3,058
+  | accent sum
+
+panels · settled:3 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 1 088 € käteen
+  | In a usual month €1,088 is left over
+  | accent sum
+
+panels · settled:3 · panel:spending:cheapest (quiet)
+  Lokakuu oli halvin kuukausi: menoja 2 090 €
+  | October was the cheapest month: spending €2,090
+  | accent sum
+
+panels · settled:3 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:3 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:4 · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 14 % tuloista
+  | Fixed costs take 14% of income
+  | accent share
+
+panels · settled:4 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 367 €
+  | None of this month's bills is paid yet: €367 to pay
+  | accent left
+
+panels · settled:4 · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 19 € kuussa
+  | Set aside €19 a month for the bills that come seldom
+  | accent sum
+
+panels · settled:4 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:4 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:4 · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 2 325 €–2 482 €
+  | After the bills, the coming months leave €2,325–€2,482
+  | accent range
+
+panels · settled:4 · panel:home:month (quiet)
+  Marraskuu on alkanut 1 398 € edullisemmin kuin edellinen kuukausi
+  | November has started €1,398 cheaper than the month before
+  | accent sum
+
+panels · settled:4 · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 25.11. asti
+  | The money lasts until payday 25/11
+  | accent date
+
+panels · settled:4 · panel:home:priciest (quiet)
+  Joulukuu oli kallein kuukausi: menoja 3 648 €
+  | December was the dearest month: spending €3,648
+  | accent sum
+
+panels · settled:4 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 281 € käteen
+  | In a usual month €281 is left over
+  | accent sum
+
+panels · settled:4 · panel:spending:cheapest (quiet)
+  Huhtikuu oli halvin kuukausi: menoja 2 208 €
+  | April was the cheapest month: spending €2,208
+  | accent sum
+
+panels · settled:4 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:4 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:5 · panel:bills:fixed (quiet)
+  Kiinteät menot vievät 16 % tuloista
+  | Fixed costs take 16% of income
+  | accent share
+
+panels · settled:5 · panel:bills:month (quiet)
+  Tämän kuun laskuista ei ole maksettu vielä mitään: maksettavana 457 €
+  | None of this month's bills is paid yet: €457 to pay
+  | accent left
+
+panels · settled:5 · panel:bills:reserve (quiet)
+  Harvoin tulevat laskut kannattaa varata 21 € kuussa
+  | Set aside €21 a month for the bills that come seldom
+  | accent sum
+
+panels · settled:5 · panel:bills:short-months (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:5 · panel:home:categories (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:5 · panel:home:coming (quiet)
+  Seuraavina kuukausina laskujen jälkeen jää 2 637 €–2 640 €
+  | After the bills, the coming months leave €2,637–€2,640
+  | accent range
+
+panels · settled:5 · panel:home:month (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:5 · panel:home:payday (quiet)
+  Raha riittää palkkapäivään 25.11. asti
+  | The money lasts until payday 25/11
+  | accent date
+
+panels · settled:5 · panel:home:priciest (quiet)
+  Toukokuu oli kallein kuukausi: menoja 3 278 €
+  | May was the dearest month: spending €3,278
+  | accent sum
+
+panels · settled:5 · panel:home:usual (quiet)
+  Tavallisena kuukautena jää 667 € käteen
+  | In a usual month €667 is left over
+  | accent sum
+
+panels · settled:5 · panel:spending:cheapest (quiet)
+  Syyskuu oli halvin kuukausi: menoja 2 014 €
+  | September was the cheapest month: spending €2,014
+  | accent sum
+
+panels · settled:5 · panel:spending:group (quiet)
+  no finding: the panel shows its plain name
+
+panels · settled:5 · panel:spending:top-three (quiet)
+  no finding: the panel shows its plain name

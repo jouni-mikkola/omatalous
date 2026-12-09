@@ -5,6 +5,7 @@ import { cancelledSubjects, isFixedSpending } from "../commitments.ts";
 import { addMonthsToDate } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import type { Cadence } from "../recurring.ts";
+import { type Finding, fixedShareFinding } from "../panel-findings.ts";
 import { FIXED_PAYMENT_MONTHS } from "../thresholds.ts";
 import { type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
 
@@ -52,6 +53,8 @@ interface FixedCostsReport {
   fixedShare: number | null;
   /** What the share is of, with the months the income is the mean of: "Kiinteät menot tavallisista tuloista, viimeiset 4 kuukautta". */
   fixedShareLabel: string;
+  /** The headline of the panel (`panel-findings.ts`); null shows the plain name. */
+  finding: Finding | null;
 }
 
 /**
@@ -96,5 +99,5 @@ export function fixedCostsReport(ctx: AnalysisContext, inputs: UserInputs = NO_I
     .sort((a, b) => b.monthlyCents - a.monthlyCents || a.merchant.localeCompare(b.merchant, "fi") || a.id.localeCompare(b.id));
   const monthlyCents = rows.reduce((sum, r) => sum + r.monthlyCents, 0);
   const share = fixedShareOn(ctx, ctx.today, inputs, lang);
-  return { rows, monthlyCents, yearlyCents: monthlyCents * 12, incomeMonthlyCents: share.incomeMonthlyCents, fixedShare: share.fixedShare, fixedShareLabel: share.fixedShareLabel };
+  return { rows, monthlyCents, yearlyCents: monthlyCents * 12, incomeMonthlyCents: share.incomeMonthlyCents, fixedShare: share.fixedShare, fixedShareLabel: share.fixedShareLabel, finding: fixedShareFinding(share.fixedShare) };
 }

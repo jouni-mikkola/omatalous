@@ -103,7 +103,7 @@ export function Payday({ data, today }: { data: DashboardData; today: string }) 
   if (!front || !answer) return null;
   const { payday, line } = front.upcoming;
   return (
-    <Panel tone="ink" className="home-hero" title={t("home.hero_kicker")} kicker={answer.days !== null && <Chip>{answer.days === 0 ? t("home.hero_today") : tn(answer.days, "home.hero_days_one", "home.hero_days_many")}</Chip>}>
+    <Panel tone="ink" className="home-hero" title={t("home.hero_kicker")} finding={data.home.findings.payday} kicker={answer.days !== null && <Chip>{answer.days === 0 ? t("home.hero_today") : tn(answer.days, "home.hero_days_one", "home.hero_days_many")}</Chip>}>
       <div className="hero-body">
       <div className="hero-main">
         <HeroFigure text={answer.figure} bad={answer.short} />

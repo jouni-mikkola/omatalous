@@ -7,6 +7,7 @@ import { earnedIncome, monthIncome } from "./analysis/usual.ts";
 import { type AnalysisContext, inDays } from "./analysis/context.ts";
 import { type DateRange, toDayRange } from "./analysis/period.ts";
 import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
+import { cheapestMonthFinding, type Finding, priciestMonthFinding, usualMonthFinding } from "./panel-findings.ts";
 import { knownMonths } from "./reports/shared.ts";
 import { type SpendingMonthsReport, spendingMonthsReport } from "./reports/spending-months.ts";
 
@@ -80,6 +81,8 @@ interface CashflowMonths {
   usualMonths: number;
   /** The complete months' income and spending added up and their difference; null without a complete month that has both sums. */
   completeTotals: OverviewCompleteTotals | null;
+  /** The headlines of the panels that show the window (`panel-findings.ts`); null shows the panel's plain name. */
+  findings: { priciest: Finding | null; cheapest: Finding | null; usual: Finding | null };
 }
 
 /** `CashflowMonths` of Raportit's period with the trend of its spending. */
@@ -185,11 +188,13 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
     const spendCents = spent[i] ?? null;
     return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, complete: spending.complete[i]! };
   });
+  const completeTotals = completeTotalsOf(months, spending.typicalFlowCents);
   return {
     months,
     usualSpendCents: spending.typicalFlowCents,
     usualMonths: spending.typicalMonths,
-    completeTotals: completeTotalsOf(months, spending.typicalFlowCents),
+    completeTotals,
+    findings: { priciest: priciestMonthFinding(months), cheapest: cheapestMonthFinding(months), usual: usualMonthFinding(completeTotals) },
   };
 }
 
@@ -230,6 +235,8 @@ export function buildOverview(ctx: AnalysisContext, range: DateRange = { from: c
     usualSpendCents: usual.usualSpendCents,
     usualMonths: usual.usualMonths,
     completeTotals: usual.completeTotals,
+    // the bars' months pick the dearest and the cheapest, the usual window's totals tell the usual month
+    findings: { ...bars.findings, usual: usual.findings.usual },
     categories: {
       rows: top,
       otherCents: (spending.totals[at] ?? 0) - top.reduce((sum, c) => sum + c.cents, 0),

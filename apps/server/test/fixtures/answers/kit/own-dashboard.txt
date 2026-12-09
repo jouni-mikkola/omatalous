@@ -937,7 +937,40 @@
     "afterCents": 127331,
     "estimateCents": 10929
    }
-  ]
+  ],
+  "findings": {
+   "payday": {
+    "key": "finding.payday_enough",
+    "values": {
+     "dateDate": "2026-10-23"
+    },
+    "accent": "date"
+   },
+   "month": {
+    "key": "finding.pace_more",
+    "values": {
+     "monthMonth": "2026-10",
+     "sumCents": 22393
+    },
+    "accent": "sum"
+   },
+   "categories": {
+    "key": "finding.category_top",
+    "values": {
+     "label": "Vuokra ja vastike",
+     "shareShare": 0.3795903316534955
+    },
+    "accent": "share"
+   },
+   "coming": {
+    "key": "finding.coming_range",
+    "values": {
+     "lowCents": 77623,
+     "highCents": 141853
+    },
+    "accent": "range"
+   }
+  }
  },
  "holdings": {
   "accounts": [
@@ -1190,6 +1223,31 @@
    "largeCents": 0,
    "averageRegularSpendCents": 330888,
    "averageRegularNetCents": 36970
+  },
+  "findings": {
+   "priciest": {
+    "key": "finding.month_priciest",
+    "values": {
+     "monthMonth": "2026-04",
+     "sumCents": 407585
+    },
+    "accent": "sum"
+   },
+   "cheapest": {
+    "key": "finding.month_cheapest",
+    "values": {
+     "monthMonth": "2026-09",
+     "sumCents": 293067
+    },
+    "accent": "sum"
+   },
+   "usual": {
+    "key": "finding.usual_surplus",
+    "values": {
+     "sumCents": 36970
+    },
+    "accent": "sum"
+   }
   },
   "categories": {
    "rows": [

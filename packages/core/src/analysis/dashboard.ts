@@ -175,7 +175,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const nyt = basis && nytAnswer(ctx, basis);
   const tints = categoryTints(ctx);
   const top = topCategories(categories, comparable, lang, tints);
-  const home = buildHome(ctx, { basis, pace, balances, inputs });
+  const home = buildHome(ctx, { basis, pace, categories, balances, inputs });
 
   return {
     range: { from: range.from, to: range.to, previousFrom },

@@ -15,10 +15,16 @@ import { themesReport } from "../../packages/core/src/analysis/themes-report.ts"
 import { creditStack } from "../../packages/core/src/behaviour/credit-stack.ts";
 import { paydayEffect } from "../../packages/core/src/behaviour/payday.ts";
 import { splitCandidates } from "../../packages/core/src/behaviour/split.ts";
+import { buildDashboard } from "../../packages/core/src/analysis/dashboard.ts";
+import { findingText, type Finding } from "../../packages/core/src/panel-findings.ts";
+import { billCalendar } from "../../packages/core/src/reports/bill-calendar.ts";
+import { categoryReport } from "../../packages/core/src/reports/categories.ts";
+import { fixedCostsReport } from "../../packages/core/src/reports/fixed-costs.ts";
 import { spendingChangeReport } from "../../packages/core/src/reports/spending-change.ts";
+import { upcomingReport } from "../../packages/core/src/reports/upcoming.ts";
 import { contextOf, type Household } from "./households.ts";
 
-export const SOURCE_IDS = ["alerts", "income", "change", "large", "themes", "behaviour"] as const;
+export const SOURCE_IDS = ["alerts", "income", "change", "large", "themes", "behaviour", "panels"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export interface Statement {
@@ -116,6 +122,35 @@ const MAKERS: Record<SourceId, Maker> = {
       },
       ...r.themes.map((t) => ({ id: `themes:${t.id}`, kind: "theme", title: t.heading, figure: figures(t), calc: t.lines.map((l) => `${l.heading}: ${figures(l)}`), rows: null, loud: false })),
     ];
+  },
+  panels: ({ h, ctx, range }) => {
+    const dashboard = buildDashboard(ctx, range, h.balances, h.inputs);
+    const calendar = billCalendar(ctx, h.inputs, h.balances);
+    const category = categoryReport(ctx, range);
+    const named: [string, Finding | null][] = [
+      ["home:payday", dashboard.home.findings.payday],
+      ["home:month", dashboard.home.findings.month],
+      ["home:categories", dashboard.home.findings.categories],
+      ["home:coming", dashboard.home.findings.coming],
+      ["home:priciest", dashboard.overview.findings.priciest],
+      ["home:usual", dashboard.overview.findings.usual],
+      ["spending:cheapest", dashboard.overview.findings.cheapest],
+      ["spending:group", category.findings.spend],
+      ["spending:top-three", category.findings.topThree],
+      ["bills:month", calendar.findings.bills],
+      ["bills:short-months", calendar.findings.shortMonths],
+      ["bills:fixed", fixedCostsReport(ctx, h.inputs).finding],
+      ["bills:reserve", upcomingReport(ctx, h.inputs, h.balances).finding],
+    ];
+    return named.map(([id, f]) => ({
+      id: `panel:${id}`,
+      kind: f?.key ?? "plain name",
+      title: f ? findingText(f, "fi") : "no finding: the panel shows its plain name",
+      figure: "",
+      calc: f ? [findingText(f, "en"), `accent ${f.accent}`] : [],
+      rows: null,
+      loud: false,
+    }));
   },
   behaviour: ({ ctx }) => {
     const credit = creditStack(ctx);

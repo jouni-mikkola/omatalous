@@ -50,7 +50,7 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
   const difference = month.differenceCents;
   const end = pace.projection ? { low: pace.projection.low.at(-1)!, high: pace.projection.high.at(-1)! } : null;
   return (
-    <Panel tone="teal" className="home-month" title={name.replace(/^./u, (c) => c.toLocaleUpperCase())}>
+    <Panel tone="teal" className="home-month" title={name.replace(/^./u, (c) => c.toLocaleUpperCase())} finding={data.home.findings.month}>
       <div className="month-figs">
         <MonthFigure
           label={t("home.months_spend")}

@@ -14,6 +14,7 @@ import { takenSeries } from "../loan-detect.ts";
 import { loanRateLine } from "../loan-schedule.ts";
 import { loanBalanceOn, loanNextPayment, loansOf, typedBill } from "../loans.ts";
 import { parseSeriesId, projectDates, type RecurringSeries } from "../recurring.ts";
+import { billsMonthFinding, type Finding, shortMonthsFinding } from "../panel-findings.ts";
 import { AHEAD_DAYS, YEAR_MONTHS } from "../thresholds.ts";
 import { type BalanceInput, type IsoDate, isRevolving, NO_INPUTS, type UserInputs } from "../types.ts";
 import { type UnknownSum, unknownsIn } from "../unknown-sums.ts";
@@ -137,6 +138,8 @@ interface BillCalendar {
   /** The bills and loans whose sum or date is not known, so they have no row: `unknowns` counted. */
   unknownCount: number;
   unknowns: UnknownSum[];
+  /** The headlines of Laskut's panels (`panel-findings.ts`): this month's bills, and the months the bills exceed the pays. null shows the plain name. */
+  findings: { bills: Finding | null; shortMonths: Finding | null };
 }
 
 /**
@@ -390,5 +393,6 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     ...rareYearCounted(occurrences, today, balances),
     unknownCount: unknowns.length,
     unknowns,
+    findings: { bills: billsMonthFinding(months[0]), shortMonths: shortMonthsFinding(months) },
   };
 }

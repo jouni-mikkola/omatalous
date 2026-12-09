@@ -35,7 +35,7 @@ export function Categories({ data, today }: { data: DashboardData; today: string
   if (rows.length === 0) return null;
   const title = t("home.categories_title", { month: monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "") });
   return (
-    <Panel tone="sand" className="home-categories" title={title} action={<a href={spendingHref}>{t("home.categories_link")}</a>}>
+    <Panel tone="sand" className="home-categories" title={title} finding={data.home.findings.categories} action={<a href={spendingHref}>{t("home.categories_link")}</a>}>
       <div className="cat-share" aria-hidden="true">
         {rows.map((c) => (
           <span key={c.category} data-tint={c.tint} ref={css({ width: `${c.share * 100}%` })} title={`${c.label} ${percent(c.share)}`} />

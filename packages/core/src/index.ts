@@ -22,6 +22,7 @@ export * from "./card-file.ts";
 export * from "./csv.ts";
 export * from "./locale.ts";
 export * from "./messages.ts";
+export { type Finding, findingAccent, findingText } from "./panel-findings.ts";
 export * from "./password-strength.ts";
 export * from "./dates.ts";
 export { cardCovers } from "./runway-line.ts";

@@ -74,7 +74,8 @@ for (const width of [390, 1440] as const) {
     // the page has the month's tiles, Tulossa, the categories, the latest rows and the months; none of the blocks that belong to other pages
     const headings = (await page.locator("main :is(.card, .panel) h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings).toContain("Tulossa");
-    expect(headings.some((h) => h.startsWith("Menot kategorioittain, "))).toBe(true);
+    // the panel's name is its kicker when its headline is a sentence
+    expect(await page.locator(".home-categories").textContent()).toContain("Menot kategorioittain, ");
     expect(headings).toContain("Viimeisimmät tapahtumat");
     expect(headings).toContain("Tulot ja menot");
     await expect(page.locator(".home-buffer")).toHaveCount(0);
