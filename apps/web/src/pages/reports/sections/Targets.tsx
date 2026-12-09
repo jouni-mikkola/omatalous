@@ -3,6 +3,7 @@ import { type FormEvent, useId, useState } from "react";
 import type { CategoryTarget } from "@banking/core";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
+import { css } from "../../../css.ts";
 import { Button } from "../../../components/ui/Button.tsx";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { api } from "../../../api.ts";
@@ -109,10 +110,32 @@ function Targets({ ctx }: SectionProps) {
     ...(toDay
       ? ([
           { key: "spent", label: t("rpt.tg_so_far"), kind: "money", precision: "euros", cents: (x) => x.spentCents },
-          { key: "usual", label: t("rpt.tg_usual"), kind: "money", precision: "euros", phone: "hide", cents: (x) => x.usualCents },
+          { key: "usual", label: t("rpt.tg_usual"), kind: "money", precision: "euros", cents: (x) => x.usualCents },
         ] satisfies Column<Row>[])
       : []),
     { key: "target", label: t("rpt.tg_target"), kind: "money", main: true, precision: "euros", cents: (x) => x.targetCents },
+    // the figures of the columns drawn on one scale: the sum so far as the bar, the target as the dark tick, the usual month's as the light one
+    ...(toDay
+      ? ([
+          {
+            key: "bar",
+            label: "",
+            kind: "text",
+            csv: false,
+            cell: (x) => {
+              if (x.spentCents === null) return "";
+              const scale = Math.max(1, x.targetCents, x.spentCents, x.usualCents ?? 0);
+              return (
+                <span className="q-goal-bar" aria-hidden="true">
+                  <span className={x.overCents > 0 ? "q-goal-fill is-over" : "q-goal-fill"} ref={css({ width: `${(x.spentCents / scale) * 100}%` })} />
+                  <span className="q-goal-tick" title={t("rpt.tg_target")} ref={css({ left: `${(x.targetCents / scale) * 100}%` })} />
+                  {x.usualCents !== null && <span className="q-goal-usual" title={t("rpt.tg_usual")} ref={css({ left: `${(x.usualCents / scale) * 100}%` })} />}
+                </span>
+              );
+            },
+          },
+        ] satisfies Column<Row>[])
+      : []),
     ...(toDay
       ? ([{ key: "over", label: t("rpt.tg_over"), kind: "text", cell: (x) => (x.overCents > 0 ? <strong className="tg-over">{t("rpt.tg_over_by", { sum: eur(x.overCents) })}</strong> : "") }] satisfies Column<Row>[])
       : []),

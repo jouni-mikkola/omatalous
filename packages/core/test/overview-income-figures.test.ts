@@ -43,6 +43,9 @@ describe("the overview's totals of the complete months", () => {
     expect(completeTotals!.averageIncomeCents).toBe(Math.round(completeTotals!.incomeCents / whole.length));
     expect(completeTotals!.averageSpendCents).toBe(Math.round(completeTotals!.spendCents / whole.length));
     expect(completeTotals!.netCents).toBe(completeTotals!.incomeCents - completeTotals!.spendCents);
+    // each month's own difference, which the totals add up over the complete months
+    for (const m of months) expect(m.netCents).toBe(m.incomeCents === null || m.spendCents === null ? null : m.incomeCents - m.spendCents);
+    expect(whole.reduce((sum, m) => sum + m.netCents!, 0)).toBe(completeTotals!.netCents);
     expect(completeTotals!.averageNetCents).toBe(Math.round(completeTotals!.netCents / whole.length));
   });
 

@@ -30,6 +30,8 @@ interface OverviewMonth {
   fromSavingsCents: number | null;
   /** The large purchases (`largePurchases`) in `spendCents`: a car or a sofa, which the usual month leaves out. */
   largeCents: number;
+  /** `incomeCents` less `spendCents`; null when either is, as in a month the data does not reach. */
+  netCents: number | null;
   /** Ended, and the accounts were in the data from its 1st (`isCompleteMonth`). The running month never is. */
   complete: boolean;
   /** `spendCents` against `usualSpendCents`, both on the base of the bars; null in a month that is not complete or within the euro of the level. */
@@ -191,7 +193,11 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const known = knownMonths(ctx, spending.months);
   const cover = coverOf(totalsOf(completeMonthRows(ctx, spending).rows.map((x) => x.flows)));
-  const months: OverviewMonth[] = spending.months.map((m, i) => ({ month: m, incomeCents: known[i] ? monthIncome(ctx, m) : null, spendCents: spent[i] ?? null, fromSavingsCents: spending.fromSavings[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, complete: spending.complete[i]! }));
+  const months: OverviewMonth[] = spending.months.map((m, i) => {
+    const incomeCents = known[i] ? monthIncome(ctx, m) : null;
+    const spendCents = spent[i] ?? null;
+    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, complete: spending.complete[i]! };
+  });
   return {
     months,
     usualSpendCents: spending.typicalFlowCents,

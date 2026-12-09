@@ -51,13 +51,19 @@ const report = (typical: boolean): Report => {
     categoryMonths: typical ? 3 : 1,
     cardGap: true,
     last: 4,
+    shares: { leading: [], restShareUnits: 0 },
     categories: [category("card_bill", "Luottokortin lasku", bills, typical ? 0 : null, typical ? 0 : null), category("groceries", "Ruokakauppa", groceries, typical ? 40000 : null, typical ? 0 : null)],
   };
 };
 
 const context = (spendingMonths: Report): ReportContext =>
   ({ data: { spendingMonths }, meta: { today: "2026-10-09", accounts: [{ id: "acc-1" }], sharedAccounts: [] }, range: { from: "2026-05-01", to: "2026-10-09" }, scope: "own", running: "2026-10", label: (id: string) => id, exportHref: () => "/export.csv" }) as unknown as ReportContext;
-const show = (r: Report) => render(createElement(section.Component, { ctx: context(r) }));
+// the table stands in a fold under the category tiles: open it, as a reader does
+const show = (r: Report) => {
+  const view = render(createElement(section.Component, { ctx: context(r) }));
+  document.querySelectorAll<HTMLDetailsElement>("details.chart-fold").forEach((d) => (d.open = true));
+  return view;
+};
 const plain = (s: string | null) => (s ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
 
 describe("Menot kategorioittain: a category's average beside a card connected late", () => {
@@ -91,11 +97,11 @@ describe("Menot kategorioittain: the line of a category's months", () => {
   it("draws a line with the level dashed for a category that has one, and marks the dot only where the report says the month is off and above the level", () => {
     const base = report(true);
     // a near miss: the card bills are off their level too, but below it
-    const { container } = show({ ...base, categories: base.categories.map((c) => (c.category === "groceries" ? { ...c, lastOff: true, lastDiffCents: 150_00 } : { ...c, lastOff: true, lastDiffCents: -150_00 })) });
+    show({ ...base, categories: base.categories.map((c) => (c.category === "groceries" ? { ...c, lastOff: true, lastDiffCents: 150_00 } : { ...c, lastOff: true, lastDiffCents: -150_00 })) });
     const table = screen.getByRole("table", { name: "Kategoriat" });
     const lines = Array.from(table.querySelectorAll("svg.rt-spark"));
     expect(lines).toHaveLength(2);
-    expect(container.querySelectorAll("line.rt-spark-usual")).toHaveLength(2);
+    expect(table.querySelectorAll("line.rt-spark-usual")).toHaveLength(2);
     expect(lines.map((l) => l.hasAttribute("data-off"))).toEqual([false, true]);
     expect(plain(lines[1]!.getAttribute("aria-label")!)).toBe("Ruokakauppa: viimeisin kuukausi 400 €, keskimäärin 400 €");
   });

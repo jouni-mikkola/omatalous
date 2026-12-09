@@ -56,6 +56,10 @@ describe("reports", () => {
       expect(c.payees.reduce((sum, p) => sum + p.cents, 0) + c.otherPayeesCents).toBe(c.totalCents);
       expect(c.totalCents).toBe(r.categories.groups.flatMap((g) => g.categories).find((x) => x.category === c.category)?.totalCents);
     }
+    // the shares are of that same total, the leading ones largest first, and with the rest they print as 100 %
+    expect(s.shares.leading.length).toBeGreaterThan(0);
+    expect(s.shares.leading.map((x) => x.category)).toEqual(s.categories.filter((c) => c.totalCents > 0).slice(0, s.shares.leading.length).map((c) => c.category));
+    expect(s.shares.leading.reduce((sum, x) => sum + x.shareUnits, s.shares.restShareUnits)).toBe(100);
     // the average month is the mean of the complete months, which a running month is not among, so the categories' averages add up to it
     const whole = s.totals.filter((_, i) => s.complete[i]) as number[];
     expect(s.typicalMonths).toBe(whole.length);

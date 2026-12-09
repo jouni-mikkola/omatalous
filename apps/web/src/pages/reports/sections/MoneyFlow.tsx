@@ -4,7 +4,8 @@ import { MoneyFlow, MoneyFlowMonths } from "../../../charts/forms/MoneyFlow.tsx"
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
-import { answerMoney, dateRange, money, monthLongIn, plural } from "../../../format.ts";
+import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
+import { answerMoney, dateRange, money } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -74,19 +75,18 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   const [pickedMonth, pick] = useState<string | null>(null);
   const month = r.months.find((m) => m.month === pickedMonth) ?? null;
   const shown = month ?? { ...r, from: r.months[0]?.from ?? ctx.range.from, to: r.months.at(-1)?.to ?? ctx.range.to, creditCents: r.sources.find((b) => b.id === "credit")?.cents ?? 0, creditCoverCents: r.creditCoverCents };
-  const heroBase = month
-    ? t("rpt.mf_hero_month", { month: monthLongIn(month.month).replace(/^./, (c) => c.toUpperCase()), credit: answerMoney(month.creditCents) })
-    : t("rpt.mf_hero", { span: dateRange(shown.from, shown.to), months: plural(r.monthCount, t("rpt.mf_ended_month"), t("rpt.mf_ended_months")), credit: answerMoney(shown.creditCents), perMonth: answerMoney(r.creditPerMonthCents) });
-  // the cover is added only when the credit drawn paid for less than it came to
-  const coverText = shown.creditCoverCents === 0 ? t("rpt.mf_hero_cover_none") : t("rpt.mf_hero_cover", { cover: answerMoney(shown.creditCoverCents) });
-  const hero = shown.creditCoverCents < shown.creditCents ? `${heroBase} ${coverText}` : heroBase;
+  // the cover is a tile only when the credit drawn paid for less than it came to
+  const tiles: TileItem[] = [
+    { label: t("rpt.mf_credit"), figure: answerMoney(shown.creditCents), note: month ? undefined : t("rpt.strip_average", { sum: answerMoney(r.creditPerMonthCents) }) },
+    ...(shown.creditCoverCents < shown.creditCents ? [{ label: t("rpt.mf_cover"), figure: answerMoney(shown.creditCoverCents) }] : []),
+  ];
   const href = (band: Band) => {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
   return (
-    <ReportPanel id={section.id} title={section.title}>
-      {shown.creditCents > 0 && <p className="mf-hero">{hero}</p>}
+    <ReportPanel id={section.id} title={section.title} datum={dateRange(shown.from, shown.to)}>
+      {shown.creditCents > 0 && <Tiles items={tiles} />}
       {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
       <ChartWithTable
         rows={shown.sources.length + shown.uses.length}

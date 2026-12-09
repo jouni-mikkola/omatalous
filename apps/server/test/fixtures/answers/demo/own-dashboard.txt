@@ -1203,6 +1203,7 @@
     "spendCents": 258543,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 139346,
     "complete": true
    },
    {
@@ -1211,6 +1212,7 @@
     "spendCents": 295514,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 101180,
     "complete": true
    },
    {
@@ -1219,6 +1221,7 @@
     "spendCents": 337560,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 59044,
     "complete": true
    },
    {
@@ -1227,6 +1230,7 @@
     "spendCents": 296893,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 98107,
     "complete": true
    },
    {
@@ -1235,6 +1239,7 @@
     "spendCents": 295275,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 100954,
     "complete": true
    },
    {
@@ -1243,6 +1248,7 @@
     "spendCents": 306054,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 130196,
     "complete": true
    },
    {
@@ -1251,6 +1257,7 @@
     "spendCents": 321071,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 75789,
     "complete": true
    },
    {
@@ -1259,6 +1266,7 @@
     "spendCents": 345637,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 49363,
     "complete": true
    },
    {
@@ -1267,6 +1275,7 @@
     "spendCents": 342516,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 55375,
     "complete": true
    },
    {
@@ -1275,6 +1284,7 @@
     "spendCents": 350121,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 44879,
     "complete": true
    },
    {
@@ -1283,6 +1293,7 @@
     "spendCents": 388983,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": 6017,
     "complete": true
    },
    {
@@ -1291,6 +1302,7 @@
     "spendCents": 202112,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": -202112,
     "complete": false
    }
   ],

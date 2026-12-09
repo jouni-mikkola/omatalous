@@ -7,5 +7,6 @@
 }
 .tg-over { color: var(--bad); }
 .tg-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-12); margin-block-start: var(--sp-12); }
-.tg-form label { display: flex; flex-direction: column; gap: var(--sp-4); }
+.tg-form label { display: flex; flex: 1 1 12rem; flex-direction: column; gap: var(--sp-4); min-inline-size: 0; }
+.tg-form :is(select, input) { inline-size: 100%; min-inline-size: 0; }
 .tg-form .notice { flex-basis: 100%; }

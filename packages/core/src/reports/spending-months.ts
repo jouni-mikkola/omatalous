@@ -9,7 +9,8 @@ import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { expectedLevel } from "../analysis/expected.ts";
 import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
-import { SPENDING_PAYEES } from "../thresholds.ts";
+import { roundedShares } from "../analysis/bridge-view.ts";
+import { SHARE_CATEGORIES, SPENDING_PAYEES } from "../thresholds.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
@@ -44,6 +45,14 @@ interface SpendingCategory {
    * in the sum and not in its list. 0 without statements.
    */
   statementCents: number;
+}
+
+/** The largest categories and the rest of the spending as whole percents of `SpendingMonthsReport.totalCents`, rounded together to 100. */
+interface SpendingShares {
+  /** The categories with spending above zero, largest first. */
+  leading: { category: string; label: string; shareUnits: number }[];
+  /** Every other category together; 0 when the leading ones are all of it. */
+  restShareUnits: number;
 }
 
 export interface SpendingMonthsReport {
@@ -89,6 +98,8 @@ export interface SpendingMonthsReport {
   last: number | null;
   /** Every category with a row in the months shown, largest first. In every month their values add up to the month's total. */
   categories: SpendingCategory[];
+  /** The largest categories as printed shares of `totalCents`, which the whole they are parts of. Empty without spending. */
+  shares: SpendingShares;
 }
 
 /**
@@ -167,6 +178,13 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       };
     })
     .sort((a, b) => b.totalCents - a.totalCents || a.category.localeCompare(b.category));
+  const totalCents = totals.reduce((s, v) => s + v, 0);
+  const leading = categories.filter((c) => c.totalCents > 0).slice(0, SHARE_CATEGORIES);
+  const leadingCents = leading.reduce((s, c) => s + c.totalCents, 0);
+  // money back in a category can leave the leading ones above the total: the whole is then what they add up to
+  const whole = Math.max(totalCents, leadingCents);
+  const units = roundedShares([...leading.map((c) => c.totalCents), whole - leadingCents], whole, 0, 100);
+  const shares: SpendingShares = whole > 0 ? { leading: leading.map((c, i) => ({ category: c.category, label: c.label, shareUnits: units[i] ?? 0 })), restShareUnits: units[leading.length] ?? 0 } : { leading: [], restShareUnits: 0 };
   const typicalFlowCents = expectedLevel(completeAt.map((i) => totals[i]! - fromSavings[i]! - largeFlowTotals[i]!));
   return {
     months,
@@ -174,7 +192,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     complete,
     // the cells of an unknown month are null, the sums still hold every row: money spent is money spent
     totals: whereKnown(totals, known),
-    totalCents: totals.reduce((s, v) => s + v, 0),
+    totalCents,
     fromSavings: whereKnown(fromSavings, known),
     fromSavingsCents: fromSavings.reduce((s, v) => s + v, 0),
     typicalCents,
@@ -186,5 +204,6 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     cardGap: categoryAt.length < completeAt.length,
     last,
     categories,
+    shares,
   };
 }

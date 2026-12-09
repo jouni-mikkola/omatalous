@@ -2,7 +2,9 @@
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
-import { date, percent } from "../../../format.ts";
+import { ChartWithTable } from "../../../components/table/selection.tsx";
+import { date, money, percent } from "../../../format.ts";
+import { ShareBar } from "../Bento.tsx";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -46,17 +48,22 @@ function Income({ ctx }: SectionProps) {
   ];
   return (
     <ReportPanel id={section.id} title={section.title}>
-      <Table<Row>
-        caption={t("rpt.in_types")}
-        className="in-types"
-        rows={r.types}
-        rowKey={(ty) => ty.type}
-        columns={columns}
-        drill={(ty) => <Payers row={ty} />}
-        drillLabel={(ty) => ty.label}
-        search={false}
-        toolbar={false}
-        csv={false}
+      <ChartWithTable
+        chart={<ShareBar items={r.types.map((ty) => ({ key: ty.type, label: ty.label, share: ty.shareOfAll, figure: money(ty.totalCents, false) }))} />}
+        table={
+          <Table<Row>
+            caption={t("rpt.in_types")}
+            className="in-types"
+            rows={r.types}
+            rowKey={(ty) => ty.type}
+            columns={columns}
+            drill={(ty) => <Payers row={ty} />}
+            drillLabel={(ty) => ty.label}
+            search={false}
+            toolbar={false}
+            csv={false}
+          />
+        }
       />
     </ReportPanel>
   );

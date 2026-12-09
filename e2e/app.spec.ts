@@ -393,7 +393,7 @@ test("Kategoriat is a table under its name that keeps the CSV, and 390 px does n
   const seen = watch(page);
   await page.goto("/#/reports?q=menot");
   await unfold(page);
-  const card = page.locator("details#kategoriat");
+  const card = page.locator("#kategoriat");
   await expect(card.getByRole("table", { name: "Kategoriat" }).locator("tbody tr").first()).toBeVisible();
   await expect(card.getByRole("button", { name: "Lataa CSV" })).toBeVisible();
   expect(await card.evaluate((c) => c.scrollWidth <= c.clientWidth + 1), "the table fits its card at 390px").toBe(true);

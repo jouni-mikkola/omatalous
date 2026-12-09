@@ -3,9 +3,13 @@ import { monthEnd, YEAR_MONTHS } from "@banking/core";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { KeyValue } from "../../../components/table/KeyValue.tsx";
 import { SparkCell } from "../../../components/table/Cells.tsx";
+import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
+import { css } from "../../../css.ts";
+import { Figure } from "../../../components/Figure.tsx";
 import { money, monthLong, signedMoney } from "../../../format.ts";
+import { Chip } from "../Bento.tsx";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportContext, ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -29,8 +33,14 @@ export function rowsHref(ctx: Pick<ReportContext, "range">, category: string, mo
   return `#/transactions${query({ category, merchant, from, to })}`;
 }
 
+/** The categories drawn as tiles; the table under them lists every one. */
+const TILES = 12;
+
+/** A tile's line of months: the same twelve months as the table's, drawn larger. */
+const TILE_SPARK = { width: 160, height: 36 };
+
 /** Under a category: its months, each a link to its rows, and the payees that got the most. Every figure is the server's. */
-function Detail({ row, r, ctx }: { row: Row; r: Report; ctx: ReportContext }) {
+function Detail({ row, r, ctx, tiled }: { row: Row; r: Report; ctx: ReportContext; tiled: boolean }) {
   const months: MonthRow[] = r.months.map((month, i) => ({ month, cents: row.values[i] ?? null, complete: r.complete[i]! }));
   const monthText = (m: MonthRow) => monthName({ ...m, unknown: m.cents === null }, ctx.running);
   const monthColumns: Column<MonthRow>[] = [
@@ -56,7 +66,8 @@ function Detail({ row, r, ctx }: { row: Row; r: Report; ctx: ReportContext }) {
         toolbar={false}
         csv={false}
       />
-      <a href={rowsHref(ctx, row.category, undefined, undefined, r.from)}>{t("rpt.sm_all_rows")}</a>
+      {/* a category with a tile has this link in its tile's name */}
+      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.from)}>{t("rpt.sm_all_rows")}</a>}
     </div>
   );
 }
@@ -71,51 +82,81 @@ function SpendingMonths({ ctx }: SectionProps) {
   const last = r.last !== null ? r.months[r.last]! : null;
   // a line of the newest twelve months up to the newest complete one, so its dot is the month the level is read against
   const from = r.last === null ? 0 : Math.max(0, r.last + 1 - YEAR_MONTHS);
+  // the dashed line is the category's own level, not the sum of the usual month
+  const spark = (c: Row, size?: { width: number; height: number }) => {
+    const values = c.values.slice(from, r.last! + 1);
+    if (values.filter((v) => v !== null).length < MIN_SPARK_MONTHS) return null;
+    // a line that never moves says what its figure says
+    if (new Set(values.filter((v) => v !== null)).size < 2) return null;
+    const level = c.typicalCents;
+    return (
+      <SparkCell
+        values={values}
+        usual={level}
+        off={risen(c)}
+        {...size}
+        label={level === null ? t("rpt.sm_spark_plain", { name: c.label, sum: eur(c.values[r.last!] ?? 0) }) : t("rpt.sm_spark_of", { name: c.label, sum: eur(c.values[r.last!] ?? 0), usual: eur(level) })}
+      />
+    );
+  };
   const columns: Column<Row>[] = [
     { key: "label", label: t("rpt.sm_category"), kind: "text", rowHead: true, cell: (c) => c.label, csv: (c) => c.label },
-    ...(usual && r.last !== null
-      ? ([
-          {
-            key: "spark",
-            label: t("rpt.sm_spark"),
-            kind: "text",
-            csv: false,
-            // the dashed line is the category's own level, not the sum of the usual month
-            cell: (c) => {
-              const values = c.values.slice(from, r.last! + 1);
-              if (values.filter((v) => v !== null).length < MIN_SPARK_MONTHS) return null;
-              // a line that never moves says what its figure says
-              if (new Set(values.filter((v) => v !== null)).size < 2) return null;
-              const level = c.typicalCents;
-              return (
-                <SparkCell
-                  values={values}
-                  usual={level}
-                  off={risen(c)}
-                  label={level === null ? t("rpt.sm_spark_plain", { name: c.label, sum: eur(c.values[r.last!] ?? 0) }) : t("rpt.sm_spark_of", { name: c.label, sum: eur(c.values[r.last!] ?? 0), usual: eur(level) })}
-                />
-              );
-            },
-          },
-        ] satisfies Column<Row>[])
-      : []),
+    ...(usual && r.last !== null ? ([{ key: "spark", label: t("rpt.sm_spark"), kind: "text", csv: false, cell: (c) => spark(c) }] satisfies Column<Row>[]) : []),
     { key: "total", label: t("rpt.total"), kind: "money", main: true, sort: true, precision: "euros", cents: (c) => c.totalCents, bar: { tone: "spending", value: (c) => c.totalCents, max: Math.max(1, ...r.categories.map((c) => c.totalCents)) } },
     ...(usual ? ([{ key: "typical", label: t("rpt.sm_typical"), kind: "money", sort: true, precision: "euros", cents: (c) => c.typicalCents }] satisfies Column<Row>[]) : []),
     ...(usual && last
       ? ([{ key: "last", label: t("rpt.sm_last", { month: monthLong(last) }), kind: "money", phone: "hide", sort: (c) => c.lastDiffCents, cell: (c) => (c.lastDiffCents === null || Math.round(c.lastDiffCents / 100) === 0 ? "–" : signedMoney(Math.round(c.lastDiffCents / 100) * 100)), csv: (c) => (c.lastDiffCents === null ? null : c.lastDiffCents / 100) }] satisfies Column<Row>[])
       : []),
   ];
+  const shown = r.categories.filter((c) => c.totalCents > 0).slice(0, TILES);
+  const largest = Math.max(1, ...shown.map((c) => c.totalCents));
+  const tiled = new Set(shown.map((c) => c.category));
+  const tiles = (
+    <ul className="q-cats">
+      {shown.map((c) => {
+        const diff = usual && last && c.lastDiffCents !== null ? Math.round(c.lastDiffCents / 100) * 100 : 0;
+        return (
+          <li key={c.category} className="q-cat">
+            <span className="q-cat-name">
+              <a href={rowsHref(ctx, c.category, undefined, undefined, r.from)} title={c.label}>
+                {c.label}
+              </a>
+            </span>
+            <div className="q-cat-figure">
+              <Figure text={eur(c.totalCents)} size="m" />
+              {diff !== 0 && (
+                <Chip tone={diff > 0 ? "bad" : "good"} title={`${t("rpt.sm_last", { month: monthLong(last!) })}: ${signedMoney(diff)}`}>
+                  <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span> {eur(Math.abs(diff))}
+                  <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last!) })}: {signedMoney(diff)}</span>
+                </Chip>
+              )}
+            </div>
+            <span className="q-cat-bar" aria-hidden="true">
+              <span ref={css({ width: `${(c.totalCents / largest) * 100}%` })} />
+            </span>
+            {usual && r.last !== null && spark(c, TILE_SPARK)}
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <ReportPanel id={section.id} title={section.title}>
-      <Table<Row>
-        className="sm-table"
-        caption={section.title}
-        rows={r.categories}
-        rowKey={(c) => c.category}
-        columns={columns}
-        drill={(c) => <Detail row={c} r={r} ctx={ctx} />}
-        drillLabel={(c) => c.label}
-        search={false}
+      <ChartWithTable
+        chart={tiles}
+        rows={r.categories.length}
+        table={
+          <Table<Row>
+            className="sm-table"
+            caption={section.title}
+            rows={r.categories}
+            rowKey={(c) => c.category}
+            columns={columns}
+            drill={(c) => <Detail row={c} r={r} ctx={ctx} tiled={tiled.has(c.category)} />}
+            drillLabel={(c) => c.label}
+            search={false}
+          />
+        }
       />
     </ReportPanel>
   );

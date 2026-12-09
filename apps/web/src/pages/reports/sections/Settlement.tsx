@@ -87,7 +87,11 @@ function Pool({ pool, month, holder }: { pool: Answer["pools"][number]; month: s
         {pool.name}
         {!s.status.open && s.status.closedOn && <span className="badge">{` ${t("rpt.se_closed", { date: date(s.status.closedOn) })}`}</span>}
       </h3>
-      {!noSplit && transfers.length > 0 && <Tiles items={transfers.map((x) => ({ label: `${nameOf(x.from)} → ${nameOf(x.to)}`, figure: money(x.cents) }))} />}
+      {!noSplit && transfers.length > 0 && (
+        <div className="q-tiles q-tiles-row">
+          <Tiles items={transfers.map((x) => ({ label: `${nameOf(x.from)} → ${nameOf(x.to)}`, figure: money(x.cents) }))} />
+        </div>
+      )}
       {!noSplit && (even || transfers.length > 1) && (
         <div className="st-rows" role="group" aria-label={t("rpt.se_who")}>
           {even && (

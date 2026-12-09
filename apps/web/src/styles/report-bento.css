@@ -1,0 +1,113 @@
+/* The pieces of the question pages of Raportit (pages/reports/Bento.tsx): the dark answer panel, chips, the share bar, the
+   category tiles, the lead's tiles and the bullet rows of the targets. */
+
+@layer pages {
+.q-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
+.q-chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; min-inline-size: 0; max-inline-size: 100%; text-decoration: none; }
+.q-chip-good { background: var(--good-bg); color: var(--good); }
+.q-chip-bad { background: var(--bad-bg); color: var(--bad); }
+a.q-chip:hover { text-decoration: underline; }
+
+/* the dark panel: the figure left, the share bar or chart right */
+.card.q-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+.q-hero-main { display: grid; gap: var(--sp-8); align-content: start; }
+.q-hero .kicker { color: var(--on-hero-2); }
+.q-hero .q-hero-fig { margin: 0; }
+.q-hero .fig, .q-hero .fig-unit, .q-hero .fig-dec { color: var(--on-hero); }
+.q-hero.is-bad .fig, .q-hero.is-bad .fig-unit, .q-hero.is-bad .fig-dec { color: var(--on-hero-bad); }
+.q-hero.is-good .fig, .q-hero.is-good .fig-unit, .q-hero.is-good .fig-dec { color: var(--on-hero-good); }
+.q-hero .q-chip { background: var(--hero-track); color: var(--on-hero); }
+.q-hero .q-chip-bad { color: var(--on-hero-bad); }
+.q-hero .q-chip-good { color: var(--on-hero-good); }
+.q-hero .fig-open { color: inherit; }
+@media (max-width: 900px) {
+  .card.q-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
+  /* the figure shrinks with its box, so a doubled text size keeps it on the screen */
+  .q-hero-main { container-type: inline-size; }
+  .q-hero-fig { --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
+  .q-hero .hero-fig .fig { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-l); }
+}
+
+/* the lead of a page: the dark panel and beside it the two key figures as panels of their own */
+.q-lead { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
+.q-trend { margin-block-start: var(--sp-12); }
+
+/* the months' difference: bars up from a zero line when more came in, down when less */
+.q-net { display: grid; gap: var(--sp-4); }
+.q-net-bars { display: flex; gap: var(--sp-4); block-size: 7rem; }
+.q-net-col { flex: 1 1 0; display: grid; grid-template-rows: 1fr 1fr; min-inline-size: 0; }
+.q-net-up, .q-net-down { display: flex; min-block-size: 0; }
+.q-net-up { align-items: flex-end; border-block-end: var(--hairline) solid var(--axis); }
+.q-net-up > span, .q-net-down > span { display: block; inline-size: 100%; }
+.q-net-up > span { background: var(--good); border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.q-net-down > span { background: var(--bad); border-radius: 0 0 var(--radius-s) var(--radius-s); }
+.q-net.is-dark .q-net-up { border-block-end-color: var(--hero-edge); }
+.q-net.is-dark .q-net-up > span { background: var(--on-hero-good); }
+.q-net.is-dark .q-net-down > span { background: var(--on-hero-bad); }
+.q-net-col.is-partial { opacity: 0.45; }
+.q-net-ends { display: flex; justify-content: space-between; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.q-net.is-dark .q-net-ends { color: var(--on-hero-2); }
+@media (max-width: 1100px) { .q-lead { grid-template-columns: minmax(0, 1fr); } }
+.q-tiles .strip { grid-template-columns: minmax(0, 1fr); gap: var(--gap); block-size: 100%; }
+.q-tiles .strip > .strip-item { display: block; grid-row: auto; padding: var(--sp-16); border: 1px solid var(--grid); border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--panel-shadow); }
+.q-tiles .strip-label { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); }
+.q-tiles .strip-note { display: block; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.q-tiles .strip-delta { border-radius: var(--radius-pill); font-weight: var(--w-strong); }
+.q-tiles-row .strip { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); block-size: auto; }
+@media (max-width: 1100px) { .q-tiles .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  /* the months' chart runs to the panel's edges (month-bars.css): its legend stays inside the padding */
+  .q-page .readout-line { padding-inline: calc(min(var(--sp-16), 4vw) + var(--hairline)); }
+  .q-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q-tiles .strip-label { overflow-wrap: anywhere; }
+  .q-tiles .strip > .strip-item { padding: var(--sp-12); container-type: inline-size; --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
+  .q-tiles .strip-item .fig-l { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-s); }
+}
+
+/* a whole as one bar of its parts, its legend under it */
+.q-share { display: grid; gap: var(--sp-12); }
+.q-share-bar { display: flex; gap: var(--hairline); block-size: 1rem; overflow: hidden; border-radius: var(--radius-pill); }
+.q-share-bar > span { display: block; flex-basis: 0; min-inline-size: var(--ring); background: var(--series-rest); }
+.q-share-bar > [data-tint="1"], .q-share-legend > [data-tint="1"] { --tint: var(--series-1); }
+.q-share-bar > [data-tint="2"], .q-share-legend > [data-tint="2"] { --tint: var(--series-2); }
+.q-share-bar > [data-tint="3"], .q-share-legend > [data-tint="3"] { --tint: var(--series-3); }
+.q-share-bar > [data-tint="4"], .q-share-legend > [data-tint="4"] { --tint: var(--series-4); }
+.q-share-bar > [data-tint="5"], .q-share-legend > [data-tint="5"] { --tint: var(--series-5); }
+.q-share-bar > [data-tint="6"], .q-share-legend > [data-tint="6"] { --tint: var(--series-6); }
+.q-share-bar > [data-tint="7"], .q-share-legend > [data-tint="7"] { --tint: var(--series-7); }
+.q-share-bar > [data-tint] { background: var(--tint); }
+.q-share-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); }
+.q-share-legend > li { display: flex; align-items: baseline; gap: var(--sp-8); min-inline-size: 0; }
+.q-share-dot { flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--tint, var(--series-rest)); }
+.q-share-name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-share-pct { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.q-share.is-dark .q-share-name { color: var(--on-hero-2); }
+.q-share.is-dark .q-share-pct { color: var(--on-hero); }
+
+/* Kategoriat: a tile per category, its figure, its months as a line with the usual level and its share of the largest */
+.q-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
+.q-cat { display: grid; gap: var(--sp-8); align-content: start; padding: var(--sp-12) var(--sp-16); border: 1px solid var(--grid); border-radius: var(--radius-m); background: var(--surface); }
+@media (max-width: 640px) {
+  .q-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+  .q-cat { padding: var(--sp-12); container-type: inline-size; }
+  .q-cat { --fs-fig-fit: min(var(--fs-fig-m), var(--fig-fit) * 1cqi); }
+  .q-cat .fig-m { font-size: var(--fs-fig-fit); }
+}
+.q-cat-name { min-inline-size: 0; font-weight: var(--w-strong); }
+/* the link is the box that clips and the box that is touched: a target of a finger's height, as wide as the tile */
+.q-cat-name a { display: block; block-size: var(--tap-min); line-height: var(--tap-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+.q-cat-name a:hover { text-decoration: underline; }
+.q-cat .fig-m { display: block; }
+.q-cat .rt-spark { display: block; inline-size: 100%; block-size: auto; }
+.q-cat .rt-spark path { vector-effect: non-scaling-stroke; }
+.q-cat-bar { block-size: 0.375rem; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.q-cat-bar > span { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--role-spending); }
+.q-cat-figure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8); min-inline-size: 0; }
+
+/* Tavoitteet: the month so far as a bar in a cell of the table, the target's tick and the usual month's */
+.q-goal-bar { display: block; position: relative; inline-size: 100%; min-inline-size: 6rem; block-size: 0.5rem; border-radius: var(--radius-pill); background: var(--surface-2); }
+.q-goal-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-pill); background: var(--role-spending); }
+.q-goal-fill.is-over { background: var(--bad); }
+.q-goal-tick { position: absolute; inset-block: -0.25rem; inline-size: var(--ring); translate: -1px 0; background: var(--text); }
+.q-goal-usual { position: absolute; inset-block: 0; inline-size: var(--ring); translate: -1px 0; background: var(--axis); }
+}

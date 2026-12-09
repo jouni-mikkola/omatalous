@@ -37,7 +37,7 @@ export function BarFigure({ value, max, color, tone, figureCh, children }: { val
 export function SparkCell({ values, usual, label, scale, off, width = 72, height = 22 }: { values: readonly (number | null)[]; usual?: number | null; label: string; scale?: { lo: number; hi: number }; off?: boolean; width?: number; height?: number }) {
   const g = sparkGeometry(values, width, height, usual, scale);
   return (
-    <svg className="rt-spark" width={width} height={height} role="img" aria-label={label} data-off={off ? "" : undefined}>
+    <svg className="rt-spark" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} data-off={off ? "" : undefined}>
       {g.usualY !== null && <line className="rt-spark-usual" x1={0} x2={width} y1={g.usualY} y2={g.usualY} />}
       <path d={g.d} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {g.dot && <circle cx={g.dot.x} cy={g.dot.y} r={2.5} />}
