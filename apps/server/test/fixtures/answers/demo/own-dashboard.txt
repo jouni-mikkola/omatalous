@@ -1613,7 +1613,7 @@
     "link": {
      "merchant": "OpenAI"
     },
-    "impactCents": 27600
+    "impactCents": 2300
    }
   ]
  },

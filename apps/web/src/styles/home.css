@@ -230,7 +230,8 @@
 .ins-disc { display: inline-grid; place-items: center; inline-size: calc(var(--avatar) + var(--sp-8)); block-size: calc(var(--avatar) + var(--sp-8)); border-radius: 50%; background: var(--cat, var(--series-rest)); color: var(--on-fill); }
 .ins-disc svg { inline-size: var(--sp-16); block-size: var(--sp-16); }
 .ins-text { display: grid; min-inline-size: 0; }
-.ins-open { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-strong); color: var(--text); text-decoration: none; }
+.ins-open { display: grid; min-inline-size: 0; color: var(--text); text-decoration: none; }
+.ins-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-strong); }
 .ins-open::after { content: ""; position: absolute; inset: 0; }
 .ins-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .ins-fig { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }

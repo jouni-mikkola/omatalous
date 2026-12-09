@@ -51,13 +51,13 @@ const BILL_WHOLE = [
   "analysis/coverage.ts",
   "analysis/data-quality.ts",
   "analysis/fees.ts",
-  // the bills and the large rows of the findings, by the bank's figure (netSpend), as alerts.ts
-  "insights.ts",
   "analysis/money-in.ts",
   "analysis/one-offs.ts",
   "analysis/person-netting.ts",
   "analysis/statement-explain.ts",
   "reports/year-over-year.ts",
+  // the bills and the large rows of the findings, by the bank's figure (netSpend), as alerts.ts
+  "insights.ts",
 ];
 
 describe("every reader of spend is classified", () => {

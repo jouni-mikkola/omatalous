@@ -533,17 +533,17 @@ Alerts only read the data, so fixing a category or a transfer can remove one.
 
 ## Highlights
 
-Yhteenveto's *Huomiot* panel lists at most five findings of the running month, the most costly first and at most two of a
+Yhteenveto's *Huomiot* panel lists at most five findings of the running month, the most costly in a month first and at most two of a
 kind (`insights.ts`, limits in `thresholds.ts`). Each is read from an answer that exists already, so a finding and the
 report behind it agree. A finding opens the rows behind it. The panel is not drawn when nothing stands out.
 
 | Finding | When it shows | Ranked by |
 |---|---|---|
-| Category above usual | A category spike of the alerts above, same filter | The rise over the usual level |
-| Bill above usual | A bill of varying amount whose latest charge, booked in the last 30 days, is at least a quarter and the gate over the mean of its last six charges (three at least). A charge as high as the same bill a year before is the season and is left out | The excess over the mean |
-| Card bill above usual | The same for a card bill series | The excess over the mean |
-| New recurring payment | A new regular charge the household has not answered (`newCharges`) | Its cost in a year |
-| Price rise | An unanswered rise of a fixed charge (`openPriceRises`) whose first dearer charge is at most 60 days old | The rise in a year |
+| Category above usual | A category spike of the alerts above, same filter. The chip is the category row's change, as the category panel shows it | The rise in ordinary purchases over the usual level |
+| Bill above usual | A bill of varying amount whose latest charge, booked in the last 30 days, is at least a quarter and the gate over the bill's usual amount (`typicalAmountCents`, the figure the bill pages use). A charge as high as the same bill a year before is the season and is left out | The excess over the usual amount |
+| Card bill above usual | The same for a card bill series | The excess over the usual amount |
+| New recurring payment | A new regular charge the household has not answered (`newCharges`) | Its cost in a year over twelve |
+| Price rise | An unanswered rise of a fixed charge (`openPriceRises`) whose first dearer charge is at most 60 days old | The rise in a year over twelve |
 | Large purchase | A purchase of the `large` policy booked in the last 30 days | Its sum |
 
 ## Periods and fixed costs

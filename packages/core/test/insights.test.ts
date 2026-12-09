@@ -10,7 +10,8 @@ const kindsOf = (txs: Transaction[]) => insightsOf(txs).map((i) => `${i.kind}:${
 
 /** An electricity bill of 74 to 93 €; the last of `count` is `last` cents. */
 const USUAL = [7400, 8800, 8100, 9300, 7800, 8500];
-const electricity = (start: string, count: number, last: number) => monthly(start, 15, count, (i) => (i === count - 1 ? -last : -USUAL[i % USUAL.length]!), { merchant: "Sähköyhtiö", category: "utilities" });
+const varying = (start: string, count: number, last: number, partial: Partial<Transaction>) => monthly(start, 15, count, (i) => (i === count - 1 ? -last : -USUAL[i % USUAL.length]!), partial);
+const electricity = (start: string, count: number, last: number) => varying(start, count, last, { merchant: "Sähköyhtiö", category: "utilities" });
 
 describe("buildInsights", () => {
   it("an ordinary household has none", () => {
@@ -31,16 +32,30 @@ describe("buildInsights", () => {
     expect(kindsOf([...household(), ...rise(8)])).toEqual([]);
   });
 
-  it("a bill a quarter over the mean of its last charges is a finding; a smaller step and the season are not", () => {
+  it("a bill a quarter over its usual amount is a finding; a smaller step and the season are not", () => {
     const found = insightsOf([...household(), ...electricity("2025-10", 12, 13000)]);
     expect(found.map((i) => i.kind)).toEqual(["bill_up"]);
-    // the mean of the six charges before: months 5 to 10
-    const usual = Math.round([7800, 8500, 7400, 8800, 8100, 9300].reduce((a, b) => a + b, 0) / 6);
-    expect(found[0]).toMatchObject({ subject: "Sähköyhtiö", cents: 13000, chip: { kind: "more", cents: 13000 - usual } });
+    // the usual amount is the one the bill pages show: the median of the latest charges (9300, 7800 and the new one)
+    expect(found[0]).toMatchObject({ subject: "Sähköyhtiö", cents: 13000, chip: { kind: "more", cents: 13000 - 9300 } });
     expect(kindsOf([...household(), ...electricity("2025-10", 12, 9500)])).toEqual([]);
     // the same month a year before was as high: a winter's bill is the season
     const season = [...electricity("2025-04", 18, 13000).filter((t) => t.bookingDate !== "2025-09-15"), tx({ bookingDate: "2025-09-15", amountCents: -13000, merchant: "Sähköyhtiö", category: "utilities" })];
     expect(kindsOf([...household(), ...season])).toEqual([]);
+  });
+
+  it("a card bill over its usual amount is a finding of its own kind", () => {
+    const found = insightsOf([...household(), ...varying("2025-10", 12, 13000, { merchant: "Korttiyhtiö", category: "card_bill" })]);
+    expect(found).toMatchObject([{ kind: "card_bill_up", subject: "Korttiyhtiö", cents: 13000, chip: { kind: "more", cents: 13000 - 9300 }, link: { merchant: "Korttiyhtiö" } }]);
+  });
+
+  it("a category far over its usual level is a finding with the report's change as the chip, its rows run to the last day the rows reach", () => {
+    const wolt = (date: string) => tx({ merchant: "Wolt", category: "food_delivery", bookingDate: date, amountCents: -3400 });
+    const usual = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"].flatMap((m) => [5, 14, 23].map((d) => wolt(`${m}-${String(d).padStart(2, "0")}`)));
+    const spree = ["2026-10-02", "2026-10-04", "2026-10-06", "2026-10-08"].map(wolt);
+    const found = insightsOf([...household(), ...usual, ...spree]);
+    expect(found).toMatchObject([{ kind: "category_over", cents: 13600, chip: { kind: "more", cents: 10200 }, link: { category: "food_delivery", from: "2026-10-01", to: "2026-10-08" } }]);
+    const synced = insightsOf([...household(), ...usual, ...spree, tx({ bookingDate: "2026-10-09", amountCents: -1000, merchant: "Prisma", category: "groceries" })]);
+    expect(synced[0]!.link.to).toBe("2026-10-09");
   });
 
   it("a large purchase of the last month is a finding with no chip, an older one is not", () => {

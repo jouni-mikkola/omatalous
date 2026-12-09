@@ -26,11 +26,9 @@ const rowsHref = (link: Insight["link"]): string => {
 
 function Chip({ chip }: { chip: NonNullable<Insight["chip"]> }) {
   if (chip.kind === "more") return <DeltaChip cents={chip.cents} goodWhen="down" title={chip.against} />;
-  const sum = t("home.insight_year", { sum: answerMoney(chip.cents) });
   return (
     <span className="delta delta-new" title={chip.against}>
-      {sum}
-      <span className="sr-only"> {chip.against}</span>
+      {t("home.insight_year", { sum: answerMoney(chip.cents) })}
     </span>
   );
 }
@@ -47,7 +45,7 @@ export function Insights({ data }: { data: DashboardData }) {
     <Card className="home-insights" title={t("home.insights_title")}>
       <ul className="ins-list">
         {rows.map((i) => (
-          <li key={`${i.kind}:${i.subject}`} className="ins-row" data-tint={i.tint ?? undefined}>
+          <li key={`${i.kind}:${i.subject}:${i.link.from ?? ""}`} className="ins-row" data-tint={i.tint ?? undefined}>
             <span className="ins-disc" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d={DRAWINGS[i.kind]} />
@@ -55,9 +53,9 @@ export function Insights({ data }: { data: DashboardData }) {
             </span>
             <span className="ins-text">
               <a className="ins-open" href={rowsHref(i.link)}>
-                {i.subject}
+                <span className="ins-subject">{i.subject}</span>
+                <span className="ins-title">{i.title}</span>
               </a>
-              <span className="ins-title">{i.title}</span>
             </span>
             <span className="ins-fig num">{rowMoney(i.cents)}</span>
             <span className="ins-chip">{i.chip && <Chip chip={i.chip} />}</span>

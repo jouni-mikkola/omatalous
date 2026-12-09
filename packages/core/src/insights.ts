@@ -1,9 +1,9 @@
 /**
  * What stands out on the first page: at most five findings that the household may want to look at, each a line of
- * the panel Huomiot. A category far over its usual level this month, a bill or a card bill over the mean of its last
- * charges, a new regular payment, a subscription that got dearer, a large purchase. Each finding is read from an
+ * the panel Huomiot. A category far over its usual level this month, a bill or a card bill over its usual amount,
+ * a new regular payment, a subscription that got dearer, a large purchase. Each finding is read from an
  * answer that already exists (`categorySpikes`, `newCharges`, `openPriceRises`, `largePurchases`, the recurring
- * series), so a finding and the report behind it never disagree. Ranked by what it costs.
+ * series), so a finding and the report behind it never disagree. Ranked by what it costs in a month.
  */
 // Decision: which few things of the last month to open first, before the household reads a whole list
 import { getCategory } from "./categories.ts";
@@ -13,11 +13,10 @@ import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
 import { fold } from "./merchant.ts";
 import { messageIn } from "./messages.ts";
 import type { RecurringSeries } from "./recurring.ts";
-import { BILL_SEASON_DAYS, BILL_SEASON_SHARE, BILL_UP_SHARE, INSIGHT_DAYS, INSIGHT_RISE_DAYS, INSIGHTS_MAX, INSIGHTS_PER_KIND, USUAL_MONTHS } from "./thresholds.ts";
+import { BILL_SEASON_DAYS, BILL_SEASON_SHARE, BILL_UP_SHARE, INSIGHT_DAYS, INSIGHT_RISE_DAYS, INSIGHTS_MAX, INSIGHTS_PER_KIND } from "./thresholds.ts";
 import { type IsoDate, NO_INPUTS, type UserInputs } from "./types.ts";
 import { isLenderName } from "./wording.ts";
 import { type AnalysisContext, type AnalysisTx, netSpend, recurringAt } from "./analysis/context.ts";
-import { expectedLevel } from "./analysis/expected.ts";
 import { largePurchases } from "./analysis/large.ts";
 import { newCharges } from "./analysis/new-charges.ts";
 import { openPriceRises } from "./analysis/price-rises.ts";
@@ -37,13 +36,13 @@ export interface Insight {
   /** The sum of the finding in positive cents: the category's spending so far, the charge, the new price, the purchase. */
   cents: number;
   /**
-   * `more`: the sum is this much over what it is set against, drawn as a rise. `yearly`: what the new payment costs in a
+   * `more`: the sum is this much over what it is set against (the category's usual level, the bill's usual amount, the old price), drawn as a rise. `yearly`: what the new payment costs in a
    * year, drawn as a plain chip. `against` is the chip's words for a screen reader. null for a single purchase.
    */
   chip: { kind: "more" | "yearly"; cents: number; against: string } | null;
   /** The rows behind it, as the filters of Tapahtumat. */
   link: { merchant?: string; category?: string; from?: IsoDate; to?: IsoDate };
-  /** What the finding costs, in cents: the excess over the usual, a new payment's or a rise's year, a purchase's sum. The order of the list. */
+  /** What the finding costs in a month, in cents: the excess over the usual, a new payment's or a rise's yearly cost over twelve, a purchase's sum. The order of the list. */
   impactCents: number;
 }
 
@@ -54,24 +53,31 @@ function rowsOf(s: RecurringSeries, byId: ReadonlyMap<string, AnalysisTx>): Anal
   return s.transactionIds.map((id) => byId.get(id)).filter((t): t is AnalysisTx => t !== undefined && t.status === "booked");
 }
 
-/** A category far over its usual level in the running month: the spikes of the spending change, set against the same days of the usual month. */
+/**
+ * A category far over its usual level in the running month: the spikes of the spending change, set against the same days
+ * of the usual month. The chip is the report's change (the figure less the usual level), as the category panel shows it;
+ * the rise in ordinary purchases ranks it.
+ */
 function categoryOver(ctx: AnalysisContext, lang: Language, tints: ReadonlyMap<string, number>): Insight[] {
   const month = monthOf(ctx.today);
-  return (categorySpikes(ctx, month)?.spikes ?? []).map((r) => ({
+  const spiked = categorySpikes(ctx, month);
+  if (!spiked) return [];
+  const { found, spikes } = spiked;
+  return spikes.map((r): Insight => ({
     kind: "category_over",
     title: messageIn(lang, "ins.category_over"),
     subject: spendingLabel(getCategory(r.category), lang),
     tint: tints.get(r.category) ?? null,
     cents: r.nowCents,
-    chip: { kind: "more", cents: r.moreCents, against: messageIn(lang, "ins.against_usual") },
-    link: { category: r.category, from: `${month}-01`, to: ctx.today },
+    chip: { kind: "more", cents: r.changeCents, against: messageIn(lang, "ins.against_usual") },
+    link: { category: r.category, from: `${month}-01`, to: found.through },
     impactCents: r.moreCents,
   }));
 }
 
 /**
- * A bill of varying amount, or a card bill, whose latest charge is within `INSIGHT_DAYS` and a quarter over the mean of its
- * last six charges (and over the gate of that level), unless the same bill a year before was as high: a winter's
+ * A bill of varying amount, or a card bill, whose latest charge is within `INSIGHT_DAYS` and a quarter over its usual amount
+ * (`typicalAmountCents`, the figure the bill pages use) and over the gate of that level, unless the same bill a year before was as high: a winter's
  * electricity is the season.
  */
 function billsUp(ctx: AnalysisContext, byId: ReadonlyMap<string, AnalysisTx>, lang: Language, tints: ReadonlyMap<string, number>): Insight[] {
@@ -84,8 +90,8 @@ function billsUp(ctx: AnalysisContext, byId: ReadonlyMap<string, AnalysisTx>, la
     const last = rows.at(-1);
     if (!last || last.bookingDate < since) continue;
     const cents = netSpend(last);
-    const usual = expectedLevel(rows.slice(-1 - USUAL_MONTHS, -1).map(netSpend).filter((c) => c > 0));
-    if (usual === null || cents - usual < Math.max(gateFor(usual), BILL_UP_SHARE * usual)) continue;
+    const usual = s.typicalAmountCents;
+    if (usual <= 0 || cents - usual < Math.max(gateFor(usual), BILL_UP_SHARE * usual)) continue;
     const yearAgo = addDays(last.bookingDate, -365);
     if (rows.some((t) => Math.abs(daysBetween(t.bookingDate, yearAgo)) <= BILL_SEASON_DAYS && netSpend(t) >= BILL_SEASON_SHARE * cents)) continue;
     found.push({
@@ -113,7 +119,7 @@ function recurringNews(ctx: AnalysisContext, inputs: UserInputs, lang: Language,
     cents: s.typicalAmountCents,
     chip: { kind: "yearly", cents: s.yearlyCents, against: messageIn(lang, "ins.per_year") },
     link: { merchant: s.merchant },
-    impactCents: s.yearlyCents,
+    impactCents: Math.round(s.yearlyCents / 12),
   }));
   const rises = openPriceRises(ctx, ctx.today, inputs)
     .filter(({ series: s }) => s.priceChange!.date >= risen)
@@ -125,7 +131,7 @@ function recurringNews(ctx: AnalysisContext, inputs: UserInputs, lang: Language,
       cents: s.priceChange!.toCents,
       chip: { kind: "more", cents: s.priceChange!.toCents - s.priceChange!.fromCents, against: messageIn(lang, "ins.against_price") },
       link: { merchant: s.merchant },
-      impactCents: yearlyCents,
+      impactCents: Math.round(yearlyCents / 12),
     }));
   return [...fresh, ...rises];
 }
