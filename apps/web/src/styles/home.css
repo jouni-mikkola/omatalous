@@ -45,7 +45,6 @@
 .hero-main { grid-area: main; min-inline-size: 0; }
 .hero-chip { padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); color: var(--on-hero); letter-spacing: 0; text-transform: none; }
 .hero-fig { margin: var(--sp-8) 0 0; }
-.hero-fig .fig { font-size: var(--fs-display); line-height: var(--lh-display); }
 .home-hero.home-short .hero-fig .fig, .home-hero.home-short .hero-fig .fig-unit { color: var(--on-hero-bad); }
 .hero-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); }
 .hero-note { margin: var(--sp-4) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
@@ -69,7 +68,7 @@
 .home-payday .home-short dd { color: var(--on-hero-bad); }
 
 /* the next 30 days: the balance as a line that slopes to the payday, jumps by the pay and drops by each bill */
-.hero-runway { grid-area: chart; display: grid; gap: var(--sp-12); min-inline-size: 0; padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--hero-edge); }
+.hero-runway { overflow-x: clip; grid-area: chart; display: grid; gap: var(--sp-12); min-inline-size: 0; padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--hero-edge); }
 .runway { display: grid; gap: var(--sp-8); }
 .runway-plot { position: relative; block-size: 11rem; }
 .runway-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }

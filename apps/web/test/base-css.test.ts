@@ -52,9 +52,9 @@ describe("base.css", () => {
     expect(twice).toEqual([]);
   });
 
-  it("sets a section as a hairline, 16, the heading, 16, the content, 32", () => {
+  it("sets a panel as a box with 20 above and 24 beside its content, the heading 16 above the content", () => {
     const css = rules(readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8"));
-    expect(css.find((r) => r.selector === ".card")?.body).toMatch(/padding: var\(--sp-16\) 0 var\(--sp-32\)/);
+    expect(css.find((r) => r.selector === ".card")?.body).toMatch(/padding: var\(--sp-20\) var\(--sp-24\)/);
     expect(css.find((r) => r.selector === ".card-head")?.body).toMatch(/margin: 0 0 var\(--sp-16\)/);
   });
 

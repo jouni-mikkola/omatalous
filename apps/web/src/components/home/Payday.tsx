@@ -1,5 +1,6 @@
 // Decision: how much money there is to live on until the pay comes, and what the pay leaves once its bills are paid
 import { useId } from "react";
+import { cardCovers } from "@banking/core";
 import { css } from "../../css.ts";
 import { answerMoney, dayMonth, rowMoney } from "../../format.ts";
 import { rangeText } from "../../format-range.ts";
@@ -21,14 +22,6 @@ function leftUnknown(left: Extract<Left, { known: false }>): string {
   return t("home.tile_no_payday");
 }
 
-/** A list that runs short only because the everyday spending is expected on the checking accounts while a card is in use: told as the two figures, not as a shortfall. */
-export function cardCovers(runway: KnownRunway): boolean {
-  const { parts } = runway;
-  // the sum is its parts, so a sum no lower than the accounts' own everyday spending means the balance holds every payment before
-  // the payday, a card's bill and the purchases it holds included (`billedCents` leaves the accounts and stays a shortfall)
-  return runway.leftCents < 0 && runway.leftCents >= -runway.everydayCents && (parts.cardBills.count > 0 || parts.pacedCards.count > 0 || parts.laterCards.count > 0);
-}
-
 /** The headline: the figure, the words under it and whether it is a shortfall. Every figure is a field of the answer. */
 interface Answer {
   figure: string;
@@ -37,8 +30,6 @@ interface Answer {
   note: string | null;
   runway: KnownRunway | null;
   days: number | null;
-  /** What the line of the next 30 days starts from and where the pay meets it; null while the sum is unknown. */
-  chart: { balanceCents: number; leftCents: number; paydayDate: string } | null;
 }
 
 /** A shortfall under 50 cents is told to the cent so it never reads as 0 €. */
@@ -49,20 +40,20 @@ function answerOf(data: DashboardData): Answer | null {
   if (runway?.known) {
     const date = dayMonth(runway.payday.date);
     if (cardCovers(runway)) {
-      return { figure: answerMoney(runway.parts.balanceCents), line: t("home.hero_free", { date }), short: false, note: t("home.coming_card", { date, spend: answerMoney(-runway.parts.spending.cents), balance: answerMoney(runway.parts.balanceCents) }), runway, days: runway.days, chart: { balanceCents: runway.parts.balanceCents, leftCents: runway.parts.balanceCents, paydayDate: runway.payday.date } };
+      return { figure: answerMoney(runway.parts.balanceCents), line: t("home.hero_free", { date }), short: false, note: t("home.coming_card", { date, spend: answerMoney(-runway.parts.spending.cents), balance: answerMoney(runway.parts.balanceCents) }), runway, days: runway.days };
     }
     const short = runway.leftCents < 0;
     const range = Math.round(runway.lowCents / 100) === Math.round(runway.highCents / 100) ? null : rangeText(runway.lowCents, runway.highCents);
-    return { figure: short ? shortSum(runway.leftCents) : answerMoney(runway.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date }), short, note: range ? t("home.hero_range", { range }) : null, runway, days: runway.days, chart: { balanceCents: runway.balanceCents, leftCents: runway.leftCents, paydayDate: runway.payday.date } };
+    return { figure: short ? shortSum(runway.leftCents) : answerMoney(runway.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date }), short, note: range ? t("home.hero_range", { range }) : null, runway, days: runway.days };
   }
   const left = data.nyt?.left;
   if (!left) return null;
   // no range (a short history, a card connected later) but Käytettävissä is known: the sum left without the everyday spending
   if (left.known) {
     const short = left.leftCents < 0;
-    return { figure: short ? shortSum(left.leftCents) : answerMoney(left.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date: dayMonth(left.payday.date) }), short, note: null, runway: null, days: left.days, chart: { balanceCents: left.balanceCents, leftCents: left.leftCents, paydayDate: left.payday.date } };
+    return { figure: short ? shortSum(left.leftCents) : answerMoney(left.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date: dayMonth(left.payday.date) }), short, note: null, runway: null, days: left.days };
   }
-  return { figure: "–", line: leftUnknown(left), short: false, note: null, runway: null, days: null, chart: null };
+  return { figure: "–", line: leftUnknown(left), short: false, note: null, runway: null, days: null};
 }
 
 /** The pay and what its bills take of it, as one bar split in two. */
@@ -109,7 +100,7 @@ export function Payday({ data, today }: { data: DashboardData; today: string }) 
   const { front } = data;
   const answer = answerOf(data);
   if (!front || !answer) return null;
-  const { payday, rows } = front.upcoming;
+  const { payday, line } = front.upcoming;
   return (
     <section className={`card home-hero${answer.short ? " home-short" : ""}`} aria-labelledby={titleId}>
       <div className="hero-main">
@@ -130,10 +121,10 @@ export function Payday({ data, today }: { data: DashboardData; today: string }) 
         )}
       </div>
       {payday && <PaySplit payday={payday} />}
-      {answer.chart && (
+      {line && (
         <div className="hero-runway">
           <p className="kicker">{t("home.hero_timeline")}</p>
-          <Runway input={{ today, ...answer.chart, rows }} />
+          <Runway line={line} today={today} />
         </div>
       )}
     </section>

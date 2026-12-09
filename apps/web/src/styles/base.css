@@ -122,7 +122,7 @@ input[type="checkbox"], input[type="radio"], progress { accent-color: var(--fill
 /* a section is a panel: white on the pale page, a soft edge, a round corner and a low lift (ADR 0034, docs/DESIGN.md) */
 .card { position: relative; min-width: 0; padding: var(--sp-20) var(--sp-24); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); scroll-margin-top: calc(var(--rail-h) + 16px); }
 /* a panel inside a panel is a part of it, not a second box */
-.card .card { padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.card .card { padding: 0; border: 0; border-radius: var(--radius-s); box-shadow: none; background: none; }
 @media (max-width: 640px) { .card { padding: var(--sp-16); } }
 /* the small upper-case name over a figure: two to four words, never a sentence */
 .kicker { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); }
@@ -244,7 +244,7 @@ a.btn-primary { color: var(--on-fill); }
 .kf { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; padding: var(--sp-4) var(--sp-16) var(--sp-8) 0; }
 .kf + .kf { padding-left: var(--sp-16); border-left: 1px solid var(--grid); }
 /* the display size, 3.25 rem, is for one number: the first figure of a page, the answer it was opened for (Yhteenveto's sum left on the payday) */
-.key-figures > .kf:first-child .fig-l, .bills-bar-sum { font-size: var(--fs-display); line-height: var(--lh-display); }
+.key-figures > .kf:first-child .fig-l, .bills-bar-sum, .hero-fig .fig { font-size: var(--fs-display); line-height: var(--lh-display); }
 @media (max-width: 640px) {
   .key-figures { grid-template-columns: 1fr 1fr; }
   .kf { padding: var(--sp-12) var(--sp-12) var(--sp-8) 0; }
