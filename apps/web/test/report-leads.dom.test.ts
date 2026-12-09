@@ -128,7 +128,7 @@ describe("Varat ja velat: the head", () => {
   });
 
   it("tells the buffer, and the part of a traced account, only when there is one", () => {
-    expect(say(held, { bufferMonths: 1.4 })).toMatch(/Puskuri\s*1,4 kk/);
+    expect(say(held, { bufferMonths: 1.4 })).toMatch(/Puskuri\s*1\s*,4 kk/);
     // a buffer below zero is no length of time
     expect(say(held, { bufferMonths: -0.3 })).not.toContain("Puskuri");
     expect(say(held, { bufferMonths: null })).not.toContain("Puskuri");

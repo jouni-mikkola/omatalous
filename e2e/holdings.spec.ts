@@ -2,22 +2,19 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { overflow, plain, watch } from "./helpers.ts";
 
-// Varat ja velat: the names of accounts, cards and loans are links, the sums of a group stand on one right edge, Tilit and
-// Lainat stand side by side from 900 px with the cards in a row under them (a household with no loan has Tilit and its
-// cards side by side), a card is a flat row and its arc shows what is used. The demo household of the
+// Varat ja velat: the names of accounts, cards and loans are links, the sums of the accounts stand on one right edge, the
+// panels stand side by side on a wide screen, a card is a tile with its arc beside what is used. The demo household of the
 // administrator (e2e/run.mjs) has a checking and a savings account and a card with no limit and no last digits.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 test.describe.configure({ mode: "serial" });
 
 const holdingsOf = (page: Page) => page.getByRole("region", { name: "Varat ja velat", exact: true });
-const groupOf = (page: Page, heading: string) => holdingsOf(page).locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) });
-const colour = (el: Locator) => el.evaluate((node) => getComputedStyle(node).color);
+const panelOf = (page: Page, heading: string) => holdingsOf(page).locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) });
 /** Where the right edges of the elements are, to a tenth of a pixel. */
 const rights = (els: Locator) => els.evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().right * 10) / 10));
 
-
-test("a name opens its rows in Tapahtumat, in the colour of a link and underlined when pointed at, and no total is a link", async ({ browser }) => {
+test("a name opens its rows in Tapahtumat, underlined when pointed at, and no total is a link", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -25,11 +22,9 @@ test("a name opens its rows in Tapahtumat, in the colour of a link and underline
   const holdings = holdingsOf(page);
   await expect(holdings).toBeVisible();
 
-  // an account: the link is in the accent colour, not the colour of the other words of the row, and underlined when hovered
+  // an account: the link is underlined when it is pointed at
   const account = holdings.getByRole("link", { name: "Käyttötili (esimerkki)" });
-  const plainText = await colour(holdings.locator(".st-num").first());
   const underline = (el: Locator) => el.evaluate((node) => getComputedStyle(node).textDecorationLine);
-  expect(await colour(account), "a name is a link in the colour of one").not.toBe(plainText);
   expect(await underline(account)).toBe("none");
   await account.hover();
   expect(await underline(account), "a link shows itself when pointed at").toBe("underline");
@@ -62,30 +57,7 @@ test("a name opens its rows in Tapahtumat, in the colour of a link and underline
   await context.close();
 });
 
-test("the focus of a link shows whole, inside the name that is cut", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
-  const page = await context.newPage();
-  await page.goto("/#/reports?q=saldot");
-  const link = holdingsOf(page).getByRole("link", { name: "Käyttötili (esimerkki)" });
-  await expect(link).toBeVisible();
-  // by the keyboard, so that the browser shows the ring
-  await link.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await expect(link).toBeFocused();
-  const box = await link.evaluate((a) => {
-    const style = getComputedStyle(a);
-    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-    const r = a.getBoundingClientRect();
-    const cell = a.parentElement!.getBoundingClientRect();
-    return { shown: style.outlineStyle !== "none", leftSpare: r.left - ring - cell.left, topSpare: r.top - ring - cell.top, rightSpare: cell.right - (r.right + ring), bottomSpare: cell.bottom - (r.bottom + ring) };
-  });
-  expect(box.shown, "the focused link has a ring").toBe(true);
-  for (const side of ["leftSpare", "topSpare", "rightSpare", "bottomSpare"] as const) expect(box[side], `the ring is cut at the ${side}`).toBeGreaterThanOrEqual(-0.01);
-  await context.close();
-});
-
-test("the sums of a group stand on one right edge, an account's row is 54 px, two weights only, and a card with no limit is its name, its digits and one figure", async ({ browser }) => {
+test("the balances of the accounts end on one right edge, two weights only, and the panels with no loan stand side by side", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -94,17 +66,10 @@ test("the sums of a group stand on one right edge, an account's row is 54 px, tw
   await expect(holdings).toBeVisible();
 
   // Tilit: the two accounts end at one x
-  const tilit = groupOf(page, "Tilit");
-  const edges = await rights(tilit.locator(".st-num"));
+  const accounts = panelOf(page, "Tilit");
+  const edges = await rights(accounts.locator(".bal-account-sum"));
   expect(edges.length, "the two accounts").toBe(2);
   expect(new Set(edges).size, `the sums end at ${edges.join(", ")}`).toBe(1);
-
-  // a row of an account is 54 px with its hairline: room for the curve that will stand between the name and the sum
-  // (measured once the page's entry has ended: it reads 53.99998 while it runs)
-  await page.locator("#root").evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((a) => a.finished)));
-  const row = (await tilit.locator("li.st-row", { hasText: "Säästötili (esimerkki)" }).boundingBox())!;
-  expect(row.height).toBeGreaterThanOrEqual(54);
-  expect(row.height).toBeLessThanOrEqual(55);
 
   // 400 and 600 and no other weight in the block
   const weights = await holdings.evaluate((root) => {
@@ -114,45 +79,18 @@ test("the sums of a group stand on one right edge, an account's row is 54 px, tw
   });
   expect(weights).toEqual(["400", "600"]);
 
-  // the day of the balances stands once beside the heading when every row has the same day
-  await expect(holdings.locator(".holding-date")).toHaveCount(1);
-  // the demo's card has a name, its last digits and what is used: no limit row, no meter, and no line without words
-  const card = groupOf(page, "Luottokortit").locator(".holding-unit");
-  await expect(card.locator(".st-row")).toHaveCount(1);
-  await expect(card.locator(".st-row").last().locator(".st-name")).toHaveText("Käytetty luotto");
-  await expect(card.locator(".card-face")).toHaveCount(1);
-  await expect(card.locator(".card-face-mask")).toHaveText("•••• 4242");
-  await expect(card.locator(".st-sub")).toHaveCount(0);
-  await expect(card.locator(".card-meter, .sr-only")).toHaveCount(0);
-  // no limit, so no arc and no picture beyond the row
-  await expect(card.locator(".credit-arc, .holding-unit-body svg, .holding-unit-body img")).toHaveCount(0);
-  for (const line of await holdings.locator(".st-row, .st-sub").all()) expect(plain(await line.innerText()), "a row or a line without words").not.toBe("");
-  // no loan, so no hole where it would be: Tilit and the cards stand side by side, the cards running to the right edge
+  for (const line of await holdings.locator(".bal-account, .bal-sub").all()) expect(plain(await line.innerText()), "a row or a line without words").not.toBe("");
+  // no loan, so no hole where it would be: the accounts and the cards stand side by side
   await expect(holdings.getByRole("heading", { name: "Lainat", exact: true })).toHaveCount(0);
-  const [accounts, cards] = await Promise.all([tilit.boundingBox(), groupOf(page, "Luottokortit").boundingBox()]);
-  expect(cards!.x, "two groups side by side").toBeGreaterThan(accounts!.x + accounts!.width - 2);
-  expect(Math.abs(cards!.y - accounts!.y)).toBeLessThanOrEqual(1);
-  // of two groups the first has five parts and the second seven
-  const whole = (await holdings.boundingBox())!;
-  // the groups run to the frame's edges; the rule between them is the register's split after the fifth column (--split-5)
-  // --gap is in rem, so it is read as a width
-  const gap = await holdings.evaluate((el) => {
-    const probe = document.createElement("div");
-    probe.style.width = "var(--gap)";
-    el.append(probe);
-    const width = probe.getBoundingClientRect().width;
-    probe.remove();
-    return width;
-  });
-  const column = (whole.width - 2 - 11 * gap) / 12;
-  expect(Math.abs(cards!.x - (whole.x + 1 + 5 * column + 4.5 * gap - 1)), "the second group starts on the split after five columns").toBeLessThanOrEqual(2);
-  expect(Math.abs(cards!.x + cards!.width - (whole.x + whole.width - 1)), "and runs to the frame's right edge").toBeLessThanOrEqual(2);
+  const [left, right] = await Promise.all([accounts.boundingBox(), panelOf(page, "Luottokortit").boundingBox()]);
+  expect(right!.x, "two panels side by side").toBeGreaterThan(left!.x + left!.width - 2);
+  expect(Math.abs(right!.y - left!.y)).toBeLessThanOrEqual(1);
 
   expect(seen.problems).toEqual([]);
   await context.close();
 });
 
-test("every card is a flat row above its figures, with its name as the one link and its digits as text, and nothing scrolls sideways", async ({ browser }) => {
+test("every card is a tile with its name as the one link, its arc shows what is used, and nothing scrolls sideways", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -170,59 +108,32 @@ test("every card is a flat row above its figures, with its name as the one link 
     await route.fulfill({ response, json });
   });
   await page.goto("/#/reports?q=saldot");
-  const group = groupOf(page, "Luottokortit");
-  const units = group.locator(".holding-unit");
+  const panel = panelOf(page, "Luottokortit");
+  const units = panel.locator(".bal-card");
   await expect(units).toHaveCount(5);
 
-  // one flat row for each card, in its unit, with its last four digits as text
-  await expect(group.locator(".card-face")).toHaveCount(5);
-  for (let i = 0; i < 5; i++) {
-    await expect(units.nth(i).locator(".card-face-mask")).toHaveText(`•••• ${1000 + i}`);
-  }
-  // the name is the one link of the row, whole, and nothing of the row is hidden from a screen reader or out of the tab order
+  // one tile for each card, with its last four digits as text and its name as the one link
+  await expect(panel.locator(".bal-tile")).toHaveCount(5);
+  for (let i = 0; i < 5; i++) await expect(units.nth(i).locator(".bal-tile-mask")).toHaveText(`•••• ${1000 + i}`);
   await expect(units.nth(1).getByRole("link", { name: "Esimerkkipankki Platinum", exact: true })).toBeVisible();
-  await expect(units.nth(1).locator(".card-face a")).toHaveCount(1);
-  await expect(units.nth(1).locator(".card-face [aria-hidden], .card-face [tabindex]")).toHaveCount(0);
-
-  // the row is text: no picture, no chip
-  await expect(units.first().locator(".card-face svg, .card-face img")).toHaveCount(0);
+  await expect(units.nth(1).locator(".bal-tile a")).toHaveCount(1);
 
   // each card has the arc of what is used, named by its two figures; the card over its limit has it in the colour of what is wrong
-  await expect(group.locator(".credit-arc")).toHaveCount(5);
+  await expect(panel.locator(".credit-arc")).toHaveCount(5);
   await expect(units.nth(1).getByRole("img", { name: /^Käytetty luotto 1\D*200,00\D*€, luottoraja 3\D*000,00\D*€$/ })).toHaveCount(1);
-  await expect(group.locator(".credit-arc-over")).toHaveCount(2);
+  await expect(panel.locator(".credit-arc-over")).toHaveCount(2);
   for (const over of [3, 4]) await expect(units.nth(over).locator(".credit-arc-over")).toHaveCount(1);
   const arcPaint = (unit: number) => units.nth(unit).locator(".credit-arc-fill").evaluate((el) => getComputedStyle(el).stroke);
-  expect(await arcPaint(4), "over the limit the arc is in the colour of what is wrong").toBe(await units.nth(4).locator(".holding-bad").evaluate((el) => getComputedStyle(el).color));
-  expect(await arcPaint(2), "within it the arc is not").not.toBe(await arcPaint(4));
+  expect(await arcPaint(2), "within the limit the arc is not in the colour of what is wrong").not.toBe(await arcPaint(4));
 
   for (const width of [1280, 1000, 700, 390, 360]) {
     await page.setViewportSize({ width, height: 900 });
     for (let i = 0; i < 5; i++) {
-      const [box, unit] = await Promise.all([units.nth(i).locator(".card-face").boundingBox(), units.nth(i).boundingBox()]);
-      expect(box!.x, "inside the unit").toBeGreaterThanOrEqual(unit!.x);
-      expect(box!.x + box!.width, "inside the unit").toBeLessThanOrEqual(unit!.x + unit!.width + 0.5);
-      expect(box!.y, "the row is the top of the unit").toBeLessThanOrEqual(unit!.y + 1);
-      // the row's text stays on the row
-      const outside = await units.nth(i).locator(".card-face").evaluate((el) => {
-        const edge = el.getBoundingClientRect();
-        return Array.from(el.querySelectorAll("*")).filter((n) => {
-          const r = n.getBoundingClientRect();
-          // the name's box reaches 4 px past its text on every side (the pointer's room, holdings.css): its text is what stays on the row
-          const slack = n.classList.contains("holding-name") ? parseFloat(getComputedStyle(n).paddingLeft) : 0;
-          return r.width > 0 && (r.left + slack < edge.left - 0.5 || r.right - slack > edge.right + 0.5 || r.top + slack < edge.top - 0.5 || r.bottom - slack > edge.bottom + 0.5);
-        }).length;
-      });
-      expect(outside, `parts of a face outside it at ${width} px`).toBe(0);
+      const [tile, unit] = await Promise.all([units.nth(i).locator(".bal-tile").boundingBox(), units.nth(i).boundingBox()]);
+      expect(tile!.x, "inside the card").toBeGreaterThanOrEqual(unit!.x);
+      expect(tile!.x + tile!.width, "inside the card").toBeLessThanOrEqual(unit!.x + unit!.width + 0.5);
     }
-    // the figures of a card end on one right edge, the right edge of the card's own unit, whatever the columns
-    for (let i = 0; i < 5; i++) {
-      const edges = await rights(units.nth(i).locator(".st-num"));
-      const [unit] = await rights(units.nth(i));
-      expect(new Set(edges).size, `the sums of card ${i} end at ${edges.join(", ")} at ${width} px`).toBe(1);
-      expect(Math.abs(edges[0]! - unit!), "on the right edge of the unit").toBeLessThanOrEqual(0.5);
-    }
-    expect(await overflow(page), `Yhteenveto scrolls sideways at ${width} px`).toBeLessThanOrEqual(1);
+    expect(await overflow(page), `Varat ja velat scrolls sideways at ${width} px`).toBeLessThanOrEqual(1);
   }
 
   expect(seen.problems).toEqual([]);

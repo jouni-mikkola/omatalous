@@ -53,10 +53,10 @@ const jointNotice = (page: Page) => page.locator(".notice").filter({ hasText: /o
 
 /** The holdings card of Varat ja velat: a region of that name, with no heading of its own under the page title. */
 const holdingsOf = (page: Page) => page.getByRole("region", { name: "Varat ja velat", exact: true });
-const accountRow = (page: Page, name: string) => holdingsOf(page).locator(".st-row.holding-account", { hasText: name });
+const accountRow = (page: Page, name: string) => holdingsOf(page).locator(".bal-account", { hasText: name });
 const jointRow = (page: Page) => accountRow(page, "Yhteistili");
 /** What the page shows for the joint account: the amount in its row, in cents. */
-const jointCents = async (page: Page) => cents(await jointRow(page).locator(".st-num").innerText());
+const jointCents = async (page: Page) => cents(await jointRow(page).locator(".bal-account-sum").innerText());
 
 test("the switch offers Koko talous, and no page has a notice about the joint accounts in either view: the rows say the part", async ({ browser }) => {
   const { context, page, seen } = await open(browser, members[0]!, "/#/reports?q=saldot");

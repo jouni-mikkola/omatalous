@@ -182,8 +182,9 @@ test("every address of Asetukset lands on the card it names, on the target that 
     ["/#/settings", "#/settings/banks", null],
     ["/#/settings/banks#tilit", "#/settings/banks#tilit", "tilit"],
     // the loans were a card of Asetukset > Talous, and are kept in Varat ja velat, under Saldot and its Lisää laina
-    ["/#/settings/household#lainat", "#/balances", "saldot"],
-    ["/#/settings/household", "#/balances", "saldot"],
+    // the page opens with its head and panels, so no card is scrolled to
+    ["/#/settings/household#lainat", "#/balances", null],
+    ["/#/settings/household", "#/balances", null],
     ["/#/settings/security#salasana", "#/settings/security#salasana", "salasana"],
     ["/#/settings/security#kirjautuminen", "#/settings/security#kirjautuminen", "kirjautuminen"],
     ["/#/settings/security#turvallisuusloki", "#/settings/security#turvallisuusloki", "turvallisuusloki"],

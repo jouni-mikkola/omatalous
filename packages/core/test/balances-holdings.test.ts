@@ -172,7 +172,7 @@ describe("holdings of the balance report", () => {
   });
 
   it("puts the net worth change over thirty days on the report, from the same line the chart draws", () => {
-    const { report } = household([input("acc-1", "Käyttötili", "checking", 500_000)], [loan({ id: "owed", balanceCents: 200_000, balanceDate: "2026-05-01" })]);
+    const { report } = household([input("acc-1", "Käyttötili", "checking", 500_000)], [loan({ id: "owed", balanceCents: 200_000, balanceDate: "2026-05-01" })], [tx({ bookingDate: "2026-06-02", amountCents: -1_000 })]);
     const line = report.netWorth.cents;
     const last = line.length - 1;
     expect(report.netChange).toEqual({ from: fromDayNumber(dayNumber(report.netWorth.from) + last - 30), cents: line[last]! - line[last - 30]! });

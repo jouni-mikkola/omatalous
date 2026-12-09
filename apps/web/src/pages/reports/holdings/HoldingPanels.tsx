@@ -190,7 +190,7 @@ export function HoldingPanels({ holdings, meta, scope }: { holdings: Answer; met
   const { accounts, cards, loans } = holdings;
   if (accounts.length + cards.length + loans.length === 0) return null;
   return (
-    <div className="bal-grid">
+    <div className="bal-grid" role="region" aria-label={t("rpt.page_balances")}>
       {accounts.length > 0 && <Accounts holdings={holdings} meta={meta} />}
       {cards.length > 0 && <Cards holdings={holdings} meta={meta} scope={scope} />}
       {loans.length > 0 && <Loans holdings={holdings} today={meta.today} />}
