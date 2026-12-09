@@ -87,7 +87,7 @@ export function BalancesHero({ ctx }: SectionProps) {
     }),
   ];
   return (
-    <section className="card bal-hero" aria-label={t("rpt.page_balances")}>
+    <section id="varat" className="card bal-hero" aria-label={figureName("netWorth")}>
       <div className="bal-hero-main">
         <p className="kicker">{lead.label}</p>
         <p className="bal-hero-fig">
