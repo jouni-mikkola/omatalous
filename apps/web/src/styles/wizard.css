@@ -1,7 +1,7 @@
 /* First-run wizard: one panel, its name strip holding the name and the step list, a body, a foot. */
 
 @layer pages {
-.wizard-wrap { min-height: 100vh; display: grid; place-items: start center; padding: var(--sp-32) var(--sp-16); background: var(--ink); }
+.wizard-wrap { min-height: 100vh; display: grid; place-items: start center; padding: var(--sp-32) var(--sp-16); background: var(--hero); }
 .wizard { width: 100%; max-width: 760px; box-shadow: var(--pop-shadow); }
 .wizard-head { gap: 8px 24px; }
 .wizard-head > .brand { padding-bottom: 0; }

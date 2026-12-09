@@ -20,9 +20,13 @@ export function ReviewGroups({ groups, heading, onOpen }: { groups: { id: GroupI
       <ul className="review-group-list">
         {groups.map((g) => (
           <li key={g.id}>
-            <button className="card review-group" type="button" aria-label={`${title(g.id)} (${g.count})${g.cents > 0 ? `, ${t("set.rv.group_a_year", { sum: money(g.cents) })}` : ""}`} onClick={() => onOpen(g.id)}>
+            <button className="card review-group" type="button" onClick={() => onOpen(g.id)}>
               <span className="kicker review-group-name">{title(g.id)}</span>
-              <span className="review-group-count">{g.count}</span>
+              <span className="review-group-count">
+                <span className="sr-only">(</span>
+                {g.count}
+                <span className="sr-only">)</span>
+              </span>
               {g.cents > 0 && (
                 <>
                   <span className="review-group-sum">{t("set.rv.group_a_year", { sum: money(g.cents) })}</span>
