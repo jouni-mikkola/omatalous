@@ -21,7 +21,9 @@ const category = (id: string, label: string, values: number[], typicalCents: num
   category: id,
   label,
   tint: id === "groceries" ? 1 : null,
+  group: "Muut",
   values,
+  large: values.map(() => 0),
   totalCents: values.reduce((a, b) => a + b, 0),
   typicalCents,
   lastDiffCents,
@@ -53,6 +55,7 @@ const report = (typical: boolean): Report => {
     categoryMonths: typical ? 3 : 1,
     cardGap: true,
     last: 4,
+    groups: [],
     shares: { leading: [], restShareUnits: 0 },
     categories: [category("card_bill", "Luottokortin lasku", bills, typical ? 0 : null, typical ? 0 : null), category("groceries", "Ruokakauppa", groceries, typical ? 40000 : null, typical ? 0 : null)],
   };

@@ -1,5 +1,5 @@
 /**
- * The two monthly charts (MonthColumns, MonthBars) at a phone's and a desktop's width: the name of the dashed usual level
+ * The monthly chart (MonthColumns) at a phone's and a desktop's width: the name of the dashed usual level
  * stands where no column or clipped sum can cover it, and the month the readout names keeps its name on the axis.
  * jsdom lays nothing out, so the boxes are the ones the chart draws: a text's x and y, and its width from LABEL_CHAR_W.
  */
@@ -8,7 +8,6 @@ import { createElement } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import "@banking/core/late";
 import { LABEL_CHAR_W } from "../src/charts/draw.ts";
-import { MonthBars } from "../src/charts/MonthBars.tsx";
 import { MonthColumns } from "../src/charts/forms/MonthColumns.tsx";
 import "./fixed-clock.ts";
 
@@ -68,12 +67,6 @@ function columns() {
   ).container;
 }
 
-function bars() {
-  const rows = MONTHS.map((month) => ({ month, incomeCents: month === "2026-10" ? 2_500_000 : 400_000, spendCents: month === "2026-10" ? 2_100_000 : 300_000, complete: month !== "2026-11" }));
-  const overview = { months: rows, usualSpendCents: 310_000, usualMonths: 10 } as unknown as Parameters<typeof MonthBars>[0]["overview"];
-  return render(createElement(MonthBars, { overview, today: "2026-11-11" })).container;
-}
-
 /** Points at month `i` the way the chart is pointed at: the columns' layer takes the arrow keys, each bar pair is a link. */
 const CHARTS = [
   {
@@ -86,15 +79,6 @@ const CHARTS = [
       fireEvent.focus(layer);
       // focus lands on the newest month, each arrow left goes one month back
       for (let step = 0; step < MONTHS.length - 1 - i; step += 1) fireEvent.keyDown(layer, { key: "ArrowLeft" });
-    },
-  },
-  {
-    name: "MonthBars",
-    draw: bars,
-    marks: ".mb-month rect",
-    pick: "mb-pick",
-    point: (container: Element, i: number) => {
-      fireEvent.focus(container.querySelectorAll("a.mb-link")[i]!);
     },
   },
 ];

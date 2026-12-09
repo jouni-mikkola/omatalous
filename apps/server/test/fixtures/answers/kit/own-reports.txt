@@ -4474,8 +4474,12 @@
     "category": "housing",
     "label": "Vuokra ja vastike",
     "tint": 1,
+    "group": "Asuminen",
     "values": [
      105000
+    ],
+    "large": [
+     0
     ],
     "totalCents": 105000,
     "typicalCents": null,
@@ -4495,8 +4499,12 @@
     "category": "mortgage",
     "label": "Asuntolaina",
     "tint": null,
+    "group": "Velanhoito",
     "values": [
      61240
+    ],
+    "large": [
+     0
     ],
     "totalCents": 61240,
     "typicalCents": null,
@@ -4516,8 +4524,12 @@
     "category": "groceries",
     "label": "Ruokakauppa",
     "tint": 2,
+    "group": "Ruoka",
     "values": [
      38829
+    ],
+    "large": [
+     0
     ],
     "totalCents": 38829,
     "typicalCents": null,
@@ -4547,8 +4559,12 @@
     "category": "kids",
     "label": "Lapset",
     "tint": 3,
+    "group": "Perhe ja lemmikit",
     "values": [
      27990
+    ],
+    "large": [
+     0
     ],
     "totalCents": 27990,
     "typicalCents": null,
@@ -4568,8 +4584,12 @@
     "category": "car",
     "label": "Auto, polttoaine ja pysäköinti",
     "tint": 4,
+    "group": "Liikkuminen",
     "values": [
      15478
+    ],
+    "large": [
+     0
     ],
     "totalCents": 15478,
     "typicalCents": null,
@@ -4594,8 +4614,12 @@
     "category": "insurance",
     "label": "Vakuutukset",
     "tint": null,
+    "group": "Vakuutukset ja verot",
     "values": [
      14230
+    ],
+    "large": [
+     0
     ],
     "totalCents": 14230,
     "typicalCents": null,
@@ -4615,8 +4639,12 @@
     "category": "utilities",
     "label": "Sähkö, vesi ja lämpö",
     "tint": null,
+    "group": "Asuminen",
     "values": [
      5077
+    ],
+    "large": [
+     0
     ],
     "totalCents": 5077,
     "typicalCents": null,
@@ -4636,8 +4664,12 @@
     "category": "food_delivery",
     "label": "Ruoan kotiinkuljetus",
     "tint": 5,
+    "group": "Ruoka",
     "values": [
      3164
+    ],
+    "large": [
+     0
     ],
     "totalCents": 3164,
     "typicalCents": null,
@@ -4657,8 +4689,12 @@
     "category": "restaurants",
     "label": "Ravintolat ja kahvilat",
     "tint": 6,
+    "group": "Ruoka",
     "values": [
      2808
+    ],
+    "large": [
+     0
     ],
     "totalCents": 2808,
     "typicalCents": null,
@@ -4683,8 +4719,12 @@
     "category": "subscriptions",
     "label": "Tilaukset ja suoratoisto",
     "tint": null,
+    "group": "Muut",
     "values": [
      2798
+    ],
+    "large": [
+     0
     ],
     "totalCents": 2798,
     "typicalCents": null,
@@ -4704,6 +4744,85 @@
     ],
     "otherPayeesCents": 0,
     "statementCents": 0
+   }
+  ],
+  "groups": [
+   {
+    "group": "Asuminen",
+    "label": "Asuminen",
+    "tint": 1,
+    "values": [
+     110077
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Velanhoito",
+    "label": "Velanhoito",
+    "tint": 2,
+    "values": [
+     61240
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Ruoka",
+    "label": "Ruoka",
+    "tint": 3,
+    "values": [
+     44801
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Perhe ja lemmikit",
+    "label": "Perhe ja lemmikit",
+    "tint": 4,
+    "values": [
+     27990
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Liikkuminen",
+    "label": "Liikkuminen",
+    "tint": 5,
+    "values": [
+     15478
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Vakuutukset ja verot",
+    "label": "Vakuutukset ja verot",
+    "tint": 6,
+    "values": [
+     14230
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Muut",
+    "label": "Muut",
+    "tint": null,
+    "values": [
+     2798
+    ],
+    "large": [
+     0
+    ]
    }
   ],
   "shares": {
@@ -5510,7 +5629,6 @@
   "totalCents": 0,
   "unsplitBy": [],
   "monthCount": 0,
-  "creditPerMonthCents": 0,
   "creditCoverCents": 0,
   "months": []
  },

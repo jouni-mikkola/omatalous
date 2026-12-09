@@ -1,125 +1,166 @@
-// Decision: is the household spending more than it earns, month after month, and is this month on its usual course
-import { MonthBars } from "../../../charts/MonthBars.tsx";
-import { answerMoney, rowMoney, signedMoney } from "../../../format.ts";
-import { t } from "../../../text.ts";
-import type { ReportsData } from "../../../types.ts";
-import type { ReactNode } from "react";
-import { ReportPanel } from "../../../charts/forms/parts.tsx";
+// Decision: is the household spending more than it earns, month after month, and what did a month's money go to
+import { monthEnd } from "@banking/core";
+import { useState } from "react";
+import { MonthStack, type StackMonth, type StackPart } from "../../../charts/forms/MonthStack.tsx";
+import { LiveReadout } from "../../../charts/kit/Readout.tsx";
+import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { Table } from "../../../components/table/Table.tsx";
-import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
+import { HeroFigure } from "../../../components/HeroFigure.tsx";
+import { Segmented } from "../../../components/ui/Segmented.tsx";
+import { answerMoney, monthLabel, monthLong, percent, signedMoney } from "../../../format.ts";
 import { monthName } from "../../../month-name.ts";
-import { KeyValue } from "../../../components/table/KeyValue.tsx";
-import { cashflowSpendPanel } from "../MenotPanels.tsx";
-import { partialMonths } from "../partial-months.ts";
-import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
-import { BentoFigure, Chip, Hero, NetBars } from "../Bento.tsx";
+import { t } from "../../../text.ts";
+import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
+import "../../../styles/report-months.css";
 
-type Overview = ReportsData["cashflowMonths"];
+type Mode = "all" | "regular";
+type Spending = NonNullable<ReportsData["spendingMonths"]>;
 
-/** The panel of Tulot: the complete months' income as the server counted it, and its total. Names the base the tile averages over. */
-function incomePanel(overview: Overview, ctx: SectionProps["ctx"]): TileItem["panel"] {
-  const complete = overview.completeTotals;
-  if (!complete) return undefined;
-  const whole = overview.months.filter((m) => m.complete && m.incomeCents !== null && m.spendCents !== null);
-  return {
-    label: t("rpt.fp_income_title"),
-    content: <KeyValue items={[...whole.map((m) => [monthName(m, ctx.running), rowMoney(m.incomeCents ?? 0)] as const), [t("rpt.fp_total"), rowMoney(complete.incomeCents), "total"]]} />,
-  };
-}
+/** Tapahtumat's list of one category in one month. */
+const categoryHref = (category: string, month: string): string => `#/transactions?category=${category}&from=${month}-01&to=${monthEnd(month)}`;
+
+/** The hundred or so ticks of a long period would run into each other: from 14 months on, every other one is named. */
+const tickOf = (month: string, i: number, n: number): string => (n > 13 && (n - 1 - i) % 2 === 1 ? "" : monthLabel(month));
 
 /**
- * What the complete months of the period came to. The first figure is the answer, as the dark panel with its colour: the
- * income less the spending (Tulot less Menot as the tiles beside it show them), in the colour of what it means. Beside it the income with its average
- * month and the spending as tiles. Nothing without a complete month.
- */
-export function CashflowLead({ ctx }: SectionProps) {
-  const overview = ctx.data.cashflowMonths;
-  if (!overview) return null;
-  const { completeTotals: complete } = overview;
-  // the months that have both sums, whole or not: the bars say which are whole
-  const net = overview.months.filter((m) => m.netCents !== null);
-  const answer = (item: TileItem) => (
-    <Hero kicker={item.label} figure={<BentoFigure text={item.figure} panel={item.panel} />} tone={item.tone} chips={item.note && <Chip>{item.note}</Chip>}>
-      {net.length > 1 && <NetBars months={net} onDark />}
-    </Hero>
-  );
-  // the hero alone, so it takes the whole row and no empty column stands beside it
-  if (complete === null) return null;
-  const netPanel = {
-    label: t("rpt.fp_net_title"),
-    content: <KeyValue items={[[t("rpt.strip_income"), rowMoney(complete.incomeCents)], [t("rpt.strip_spent"), rowMoney(-complete.spendCents)], [t("rpt.strip_net"), rowMoney(complete.netCents), "total"]]} />,
-  };
-  const netTile: TileItem = { label: t("rpt.strip_net"), figure: signedMoney(complete.netCents), tone: complete.netCents < 0 ? "bad" : "good", panel: netPanel, note: t("rpt.strip_average", { sum: signedMoney(complete.averageNetCents) }) };
-  const items: TileItem[] = [
-    { label: t("rpt.strip_income"), figure: answerMoney(complete.incomeCents), panel: incomePanel(overview, ctx), note: t("rpt.strip_average", { sum: answerMoney(complete.averageIncomeCents) }) },
-    { label: t("rpt.strip_spent"), figure: answerMoney(complete.spendCents), panel: cashflowSpendPanel(ctx) },
-  ];
-  return (
-    <div className="q-lead">
-      {answer(netTile)}
-      <div className="q-tiles">
-        <Tiles items={items} />
-      </div>
-    </div>
-  );
-}
-
-type Trend = NonNullable<ReportsData["cashflowMonths"]["trend"]>;
-
-/** Under the bars: the recent months' mean spending, the change against the base's and the base's, as the server counted them. Less spending is good news. */
-function TrendChips({ trend }: { trend: Trend }) {
-  const diff = Math.abs(trend.diffCents);
-  const flat = Math.round(diff / 100) === 0;
-  const key = flat ? "rpt.trend_same" : trend.diffCents < 0 ? "rpt.trend_less" : "rpt.trend_more";
-  return (
-    <div className="q-chips q-trend">
-      <Chip>{t("rpt.trend_recent", { months: trend.recentMonths.length, sum: answerMoney(trend.recentAverageCents) })}</Chip>
-      <Chip tone={flat ? undefined : trend.diffCents < 0 ? "good" : "bad"}>
-        {!flat && <span aria-hidden="true">{trend.diffCents < 0 ? "▼" : "▲"} </span>}
-        {t(key, { diff: answerMoney(diff) })}
-      </Chip>
-      <Chip>{t("rpt.trend_base", { months: trend.baseMonths, sum: answerMoney(trend.baseAverageCents) })}</Chip>
-    </div>
-  );
-}
-
-function Panel({ children }: { children: ReactNode }) {
-  return (
-    <ReportPanel id={section.id} title={section.title}>
-      {children}
-    </ReportPanel>
-  );
-}
-
-/**
- * Tulot ja menot: the months of the chosen period as bars of income and spending (MonthBars), the running month marked
- * as not whole and the usual month's spending as a line. A month opens its rows. The months come from `cashflowMonths`,
- * which Yhteenveto's twelve months are built from too, so a month has one sum in both places. The tiles above it
- * (`CashflowLead`) say what the complete months came to.
+ * Tulot ja menot: the months of the period as columns of spending stacked by group, the income as a line over them. One month is
+ * lit; the readout above the chart names its spending, income and difference, and the list under it divides the month by group
+ * and, opened, by category. A click on a column picks the month, a click on a part or a row of the list picks the group, and the switch
+ * leaves the large purchases (a car, a sofa) out of the columns. Every figure is the answer's: the switch and the difference
+ * subtract whole cents of it.
  */
 function Months({ ctx }: SectionProps) {
-  const overview = ctx.data.cashflowMonths;
-  if (!overview || overview.months.length === 0) return null;
-  // a month's two bars have one look, and the other charts of the page draw the month the same way (`partialMonths`)
-  const partial = partialMonths(ctx);
-  const columns = monthColumns(overview.months, ctx.running);
-  const { trend } = overview;
+  const spending = ctx.data.spendingMonths;
+  const cashflow = ctx.data.cashflowMonths;
+  const [mode, setMode] = useState<Mode>("all");
+  const [month, setMonth] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [part, setPart] = useState<string | null>(null);
+  if (!spending || !cashflow || spending.months.length === 0) return null;
+  const sm: Spending = spending;
+  const n = sm.months.length;
+  const incomeOf = new Map(cashflow.months.map((m) => [m.month, m.incomeCents]));
+  const lastWhole = sm.complete.lastIndexOf(true);
+  const picked = Math.max(0, month !== null && sm.months.includes(month) ? sm.months.indexOf(month) : lastWhole >= 0 ? lastWhole : n - 1);
+  const cut = (i: number, k: number) => (sm.groups[k]!.values[i] ?? 0) - (mode === "regular" ? (sm.groups[k]!.large[i] ?? 0) : 0);
+  const parts: StackPart[] = sm.groups.map((g) => ({ key: g.group, tint: g.tint, label: g.label }));
+  const months: StackMonth[] = sm.months.map((m, i) => ({
+    month: m,
+    tick: tickOf(m, i, n),
+    name: `${monthName({ month: m, complete: sm.complete[i]!, unknown: sm.totals[i] === null }, ctx.running)}, ${answerMoney(sm.groups.reduce((s, _, k) => s + cut(i, k), 0))}`,
+    partial: !sm.complete[i],
+    cents: sm.groups.map((_, k) => cut(i, k)),
+    income: incomeOf.get(m) ?? null,
+  }));
+  const shown = hovered ?? picked;
+  const lit = months[shown]!;
+  const total = lit.cents.reduce((s, v) => s + v, 0);
+  const groupRow = part === null ? undefined : { label: parts.find((p) => p.key === part)!.label, cents: lit.cents[parts.findIndex((p) => p.key === part)]! };
+  const kicker = t("rpt.ms_spend", { month: monthLong(lit.month) });
+
+  // the list under the chart is the picked month's, not the previewed one
+  const own = months[picked]!;
+  const ownTotal = own.cents.reduce((s, v) => s + v, 0);
+  const rows = parts
+    .map((p, k) => ({ ...p, cents: own.cents[k]! }))
+    .filter((r) => r.cents > 0)
+    .sort((a, b) => Number(a.tint === null) - Number(b.tint === null) || b.cents - a.cents);
+  const categories = (key: string) =>
+    sm.categories
+      .filter((c) => c.group === key)
+      .map((c) => ({ id: c.category, label: c.label, cents: (c.values[picked] ?? 0) - (mode === "regular" ? (c.large[picked] ?? 0) : 0) }))
+      .filter((c) => c.cents > 0)
+      .sort((a, b) => b.cents - a.cents);
+
   return (
-    <Panel>
+    <div className="ms" id={section.id}>
+      <section className="panel panel-lime ms-panel" aria-label={section.title}>
+        <header className="ms-head">
+          <h2 className="finding">{t("rpt.page_income")}</h2>
+          <Segmented
+            label={t("rpt.ms_mode")}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "all", label: t("rpt.ms_all") },
+              { value: "regular", label: t("rpt.ms_regular") },
+            ]}
+          />
+        </header>
+        <div className="ms-readout">
+          <div>
+            <p className="kicker ms-label">{kicker}</p>
+            <HeroFigure text={answerMoney(total)} />
+          </div>
+          <ul className="ms-rows">
+            <li>
+              <span>{t("rpt.strip_income")}</span>
+              <b className="num">{lit.income === null ? "–" : answerMoney(lit.income)}</b>
+            </li>
+            <li>
+              <span>{t("rpt.strip_net")}</span>
+              <b className="num">{lit.income === null ? "–" : signedMoney(lit.income - total)}</b>
+            </li>
+            {groupRow && (
+              <li className="is-group">
+                <span>{groupRow.label}</span>
+                <b className="num">{answerMoney(groupRow.cents)}</b>
+              </li>
+            )}
+          </ul>
+        </div>
+        <MonthStack
+          months={months}
+          parts={parts}
+          picked={picked}
+          hovered={hovered}
+          part={part}
+          onHover={setHovered}
+          onPick={(i) => setMonth(sm.months[i]!)}
+          onPart={(key) => setPart((was) => (was === key ? null : key))}
+          label={t("rpt.ms_chart")}
+        />
+        <LiveReadout text={`${kicker} ${answerMoney(total)}`} />
+      </section>
       <ChartWithTable
+        chart={null}
         title={t("table.folded_months")}
-        rows={overview.months.length}
-        chart={
-          <>
-            <MonthBars overview={overview} today={ctx.meta.today} incomePartial={partial} trend={trend} />
-            {trend && <TrendChips trend={trend} />}
-          </>
-        }
-        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={overview.months} rowKey={(m) => m.month} columns={columns} search={false} />}
+        rows={cashflow.months.length}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
       />
-    </Panel>
+      <section className="ms-list" aria-label={monthLong(own.month)}>
+        <h3 className="ms-list-title">{monthLong(own.month)}</h3>
+        <ul className="ms-groups">
+          {rows.map((r) => {
+            const open = part === r.key;
+            return (
+              <li key={r.key}>
+                <button type="button" className="ms-group" aria-expanded={open} onClick={() => setPart(open ? null : r.key)}>
+                  <span className="ms-name">
+                    <i className="ms-dot" data-tint={r.tint ?? undefined} aria-hidden="true" />
+                    {r.label}
+                  </span>
+                  <span className="ms-share">{percent(r.cents / ownTotal)}</span>
+                  <b className="num">{answerMoney(r.cents)}</b>
+                </button>
+                {open && (
+                  <ul className="ms-cats">
+                    {categories(r.key).map((c) => (
+                      <li key={c.id}>
+                        <a href={categoryHref(c.id, own.month)}>{c.label}</a>
+                        <b className="num">{answerMoney(c.cents)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -130,8 +171,8 @@ export const section: ReportSection = {
   },
   order: 10,
   page: "reports",
-  // the income report is read for the months it counts incomplete (`partialMonths`), which hatch the bars
-  reports: ["income", "cashflowMonths", "figureParts"],
+  // the income report is read for the months it counts incomplete, which the line leaves without a point
+  reports: ["income", "cashflowMonths", "figureParts", "spendingMonths"],
   visible: (ctx) => ctx.meta.accounts.length > 0,
   open: true,
   Component: Months,

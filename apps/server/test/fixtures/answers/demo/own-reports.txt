@@ -4865,8 +4865,12 @@
     "category": "housing",
     "label": "Vuokra ja vastike",
     "tint": 1,
+    "group": "Asuminen",
     "values": [
      105000
+    ],
+    "large": [
+     0
     ],
     "totalCents": 105000,
     "typicalCents": null,
@@ -4886,8 +4890,12 @@
     "category": "loans",
     "label": "Kulutusluotot",
     "tint": null,
+    "group": "Velanhoito",
     "values": [
      28900
+    ],
+    "large": [
+     0
     ],
     "totalCents": 28900,
     "typicalCents": null,
@@ -4907,8 +4915,12 @@
     "category": "groceries",
     "label": "Ruokakauppa",
     "tint": 2,
+    "group": "Ruoka",
     "values": [
      15605
+    ],
+    "large": [
+     0
     ],
     "totalCents": 15605,
     "typicalCents": null,
@@ -4943,8 +4955,12 @@
     "category": "insurance",
     "label": "Vakuutukset",
     "tint": null,
+    "group": "Vakuutukset ja verot",
     "values": [
      14230
+    ],
+    "large": [
+     0
     ],
     "totalCents": 14230,
     "typicalCents": null,
@@ -4964,8 +4980,12 @@
     "category": "food_delivery",
     "label": "Ruoan kotiinkuljetus",
     "tint": 3,
+    "group": "Ruoka",
     "values": [
      10932
+    ],
+    "large": [
+     0
     ],
     "totalCents": 10932,
     "typicalCents": null,
@@ -4985,8 +5005,12 @@
     "category": "transport",
     "label": "Joukkoliikenne ja taksit",
     "tint": null,
+    "group": "Liikkuminen",
     "values": [
      6470
+    ],
+    "large": [
+     0
     ],
     "totalCents": 6470,
     "typicalCents": null,
@@ -5006,8 +5030,12 @@
     "category": "fitness",
     "label": "Liikunta",
     "tint": null,
+    "group": "Terveys ja hyvinvointi",
     "values": [
      5900
+    ],
+    "large": [
+     0
     ],
     "totalCents": 5900,
     "typicalCents": null,
@@ -5027,8 +5055,12 @@
     "category": "car",
     "label": "Auto, polttoaine ja pysäköinti",
     "tint": 6,
+    "group": "Liikkuminen",
     "values": [
      5784
+    ],
+    "large": [
+     0
     ],
     "totalCents": 5784,
     "typicalCents": null,
@@ -5048,8 +5080,12 @@
     "category": "subscriptions",
     "label": "Tilaukset ja suoratoisto",
     "tint": 5,
+    "group": "Muut",
     "values": [
      4198
+    ],
+    "large": [
+     0
     ],
     "totalCents": 4198,
     "typicalCents": null,
@@ -5079,8 +5115,12 @@
     "category": "alcohol",
     "label": "Alko",
     "tint": null,
+    "group": "Ruoka",
     "values": [
      3288
+    ],
+    "large": [
+     0
     ],
     "totalCents": 3288,
     "typicalCents": null,
@@ -5100,8 +5140,12 @@
     "category": "restaurants",
     "label": "Ravintolat ja kahvilat",
     "tint": 4,
+    "group": "Ruoka",
     "values": [
      1805
+    ],
+    "large": [
+     0
     ],
     "totalCents": 1805,
     "typicalCents": null,
@@ -5121,6 +5165,85 @@
     ],
     "otherPayeesCents": 0,
     "statementCents": 0
+   }
+  ],
+  "groups": [
+   {
+    "group": "Asuminen",
+    "label": "Asuminen",
+    "tint": 1,
+    "values": [
+     105000
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Ruoka",
+    "label": "Ruoka",
+    "tint": 2,
+    "values": [
+     31630
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Velanhoito",
+    "label": "Velanhoito",
+    "tint": 3,
+    "values": [
+     28900
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Vakuutukset ja verot",
+    "label": "Vakuutukset ja verot",
+    "tint": 4,
+    "values": [
+     14230
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Liikkuminen",
+    "label": "Liikkuminen",
+    "tint": 5,
+    "values": [
+     12254
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Terveys ja hyvinvointi",
+    "label": "Terveys ja hyvinvointi",
+    "tint": 6,
+    "values": [
+     5900
+    ],
+    "large": [
+     0
+    ]
+   },
+   {
+    "group": "Muut",
+    "label": "Muut",
+    "tint": null,
+    "values": [
+     4198
+    ],
+    "large": [
+     0
+    ]
    }
   ],
   "shares": {
@@ -6327,7 +6450,6 @@
   "totalCents": 0,
   "unsplitBy": [],
   "monthCount": 0,
-  "creditPerMonthCents": 0,
   "creditCoverCents": 0,
   "months": []
  },

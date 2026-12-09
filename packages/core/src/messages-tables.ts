@@ -47,7 +47,6 @@ export const FI_TABLES = {
   "chart.pick_hint": "{label} Enter näyttää merkin rivin taulukossa.",
   "chart.slope_keys": "{label}. Nuolinäppäimet siirtävät viivasta toiseen, Enter näyttää rivin taulukossa.",
   "chart.slope_change": "Muutos",
-  "chart.span_keys": "Vaihto ja nuolinäppäimet valitsevat jakson, Esc päästää irti.",
   // Rows
   "row.whole": "koko summa {amount}",
   "row.card_bill": "Korttilasku: ostot eivät näy",

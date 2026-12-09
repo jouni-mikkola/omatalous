@@ -50,7 +50,7 @@ describe("Rahan lähteet ja käyttö", () => {
 
   it("tells what the credit covered only when that is less than the credit drawn", () => {
     const shown = (creditCoverCents: number) => {
-      const moneyFlow = { from: "2026-01-01", to: "2026-03-31", totalCents: 301_000, sources, uses, months: [], unsplitBy: [], creditPerMonthCents: 333, creditCoverCents };
+      const moneyFlow = { from: "2026-01-01", to: "2026-03-31", totalCents: 301_000, sources, uses, months: [], unsplitBy: [], creditCoverCents };
       const ctx = { data: { moneyFlow }, range: { from: "2026-01-01", to: "2026-03-31" } } as unknown as ReportContext;
       cleanup();
       return [...render(createElement(section.Component, { ctx })).container.querySelectorAll(".strip-label")].map((e) => e.textContent);

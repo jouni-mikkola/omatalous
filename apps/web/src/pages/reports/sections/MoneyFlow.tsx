@@ -78,7 +78,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   const shown = month ?? { ...r, from: r.months[0]?.from ?? ctx.range.from, to: r.months.at(-1)?.to ?? ctx.range.to, creditCents: r.sources.find((b) => b.id === "credit")?.cents ?? 0, creditCoverCents: r.creditCoverCents };
   // the cover is a tile only when the credit drawn paid for less than it came to
   const tiles: TileItem[] = [
-    { label: t("rpt.mf_credit"), figure: answerMoney(shown.creditCents), note: month ? undefined : t("rpt.strip_average", { sum: answerMoney(r.creditPerMonthCents) }) },
+    { label: t("rpt.mf_credit"), figure: answerMoney(shown.creditCents) },
     ...(shown.creditCoverCents < shown.creditCents ? [{ label: t("rpt.mf_cover"), figure: answerMoney(shown.creditCoverCents) }] : []),
   ];
   // a band of one category has the colour the category has on every page; the other bands have none

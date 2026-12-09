@@ -4,7 +4,7 @@ import { Figure } from "../../components/Figure.tsx";
 import { FigurePanel } from "../../components/FigurePanel.tsx";
 import { BasisDoor } from "../../components/Why.tsx";
 import { css } from "../../css.ts";
-import { monthLabel, monthLong, percent, signedMoney } from "../../format.ts";
+import { percent } from "../../format.ts";
 import "../../styles/report-bento.css";
 
 /** A small pill beside a figure: a comparison, a part of it or a link to its rows. `bad` and `good` colour it, plain is neutral. */
@@ -91,41 +91,6 @@ export function ShareBar({ items, rest, restLabel, onDark, income }: { items: re
           </li>
         )}
       </ul>
-    </div>
-  );
-}
-
-/** One month of `NetBars`: what came in less what went out (null when the month has no both sums) and whether the month is whole. */
-export interface NetMonth {
-  month: string;
-  netCents: number | null;
-  complete: boolean;
-}
-
-/**
- * The months' difference as bars on one zero line: up (good) when more came in than went out, down (bad) when less. The
- * bars share one scale, a month that is not whole is drawn lighter, and the first and the last month are named under the
- * line. Every bar names its month and sum for a pointer and a reader.
- */
-export function NetBars({ months, onDark }: { months: readonly NetMonth[]; onDark?: boolean }) {
-  const reach = Math.max(1, ...months.map((m) => Math.abs(m.netCents ?? 0)));
-  return (
-    <div className={onDark ? "q-net is-dark" : "q-net"} role="img" aria-label={months.map((m) => `${monthLong(m.month)} ${m.netCents === null ? "–" : signedMoney(m.netCents)}`).join(", ")}>
-      <div className="q-net-bars" aria-hidden="true">
-        {months.map((m) => {
-          const net = m.netCents ?? 0;
-          return (
-            <span key={m.month} className={m.complete ? "q-net-col" : "q-net-col is-partial"} title={`${monthLong(m.month)} ${m.netCents === null ? "–" : signedMoney(m.netCents)}`}>
-              <span className="q-net-up">{net > 0 && <span ref={css({ height: `${(net / reach) * 100}%` })} />}</span>
-              <span className="q-net-down">{net < 0 && <span ref={css({ height: `${(-net / reach) * 100}%` })} />}</span>
-            </span>
-          );
-        })}
-      </div>
-      <div className="q-net-ends" aria-hidden="true">
-        <span>{monthLabel(months[0]?.month ?? "")}</span>
-        <span>{monthLabel(months.at(-1)?.month ?? "")}</span>
-      </div>
     </div>
   );
 }

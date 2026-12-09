@@ -69,14 +69,14 @@ test("a month of the chart on Tulot ja menot is a column as high as a thumb and 
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/reports?q=tulot");
-  const months = page.locator("a.mb-link");
+  const months = page.locator("button.stk-col");
   await expect(months.first()).toBeAttached();
   const { tapMin, tapFloor } = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     return { tapMin: Number.parseFloat(style.getPropertyValue("--tap-min")), tapFloor: Number.parseFloat(style.getPropertyValue("--tap-floor")) };
   });
   expect([tapMin, tapFloor], "the tokens of the target rule").toEqual([44, 24]);
-  const columns = await page.locator("a.mb-link rect").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+  const columns = await page.locator("button.stk-col").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
   expect(columns.length, "the months of the chart").toBeGreaterThan(0);
   for (const box of columns) {
     expect(box.height, "a month's column is as high as a thumb (--tap-min)").toBeGreaterThanOrEqual(tapMin);
