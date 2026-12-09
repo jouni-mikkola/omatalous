@@ -3,7 +3,7 @@
 
 @layer pages {
 .q-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-.q-chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
+.q-chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; min-inline-size: 0; max-inline-size: 100%; text-decoration: none; }
 .q-chip-good { background: var(--good-bg); color: var(--good); }
 .q-chip-bad { background: var(--bad-bg); color: var(--bad); }
 a.q-chip:hover { text-decoration: underline; }
@@ -22,7 +22,10 @@ a.q-chip:hover { text-decoration: underline; }
 .q-hero .fig-open { color: inherit; }
 @media (max-width: 900px) {
   .card.q-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
-  .q-hero .hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+  /* the figure shrinks with its box, so a doubled text size keeps it on the screen */
+  .q-hero-main { container-type: inline-size; }
+  .q-hero-fig { --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
+  .q-hero .hero-fig .fig { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-l); }
 }
 
 /* the lead of a page: the dark panel and beside it the two key figures as panels of their own */
@@ -58,7 +61,7 @@ a.q-chip:hover { text-decoration: underline; }
   .q-page .readout-line { padding-inline: calc(var(--sp-16) + var(--hairline)); }
   .q-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .q-tiles .strip > .strip-item { padding: var(--sp-12); container-type: inline-size; --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
-  .q-tiles .fig-l { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-s); }
+  .q-tiles .strip-item .fig-l { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-s); }
 }
 
 /* a whole as one bar of its parts, its legend under it */
@@ -88,7 +91,9 @@ a.q-chip:hover { text-decoration: underline; }
 .q-cat { display: grid; gap: var(--sp-8); align-content: start; padding: var(--sp-12) var(--sp-16); border: 1px solid var(--grid); border-radius: var(--radius-m); background: var(--surface); }
 @media (max-width: 640px) {
   .q-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
-  .q-cat { padding: var(--sp-12); }
+  .q-cat { padding: var(--sp-12); container-type: inline-size; }
+  .q-cat { --fs-fig-fit: min(var(--fs-fig-m), var(--fig-fit) * 1cqi); }
+  .q-cat .fig-m { font-size: var(--fs-fig-fit); }
   .q-cat-figure { flex-wrap: wrap; }
 }
 .q-cat-name { min-inline-size: 0; font-weight: var(--w-strong); }
