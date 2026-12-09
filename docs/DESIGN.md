@@ -47,7 +47,7 @@ What there is:
 - Role colours are `--role-income`, `--role-spending`, `--role-bills`, `--role-kept`, `--role-debt` and `--role-neutral`.
   A sum has the colour of its role in every chart and table (`bar.tone` of a table column). Each reads at 4.5 to 1 on the
   page and both surfaces.
-- Category colours are `--series-1` to `--series-7`, always in that order. The heat ladder has four steps and an ink for
+- Category colours are `--series-1` to `--series-7`, always in that order. None is the green of `--role-income` or the blue of `--role-spending`. The heat ladder has four steps and an ink for
   each.
 - The type scale is 12 px, 14 px, 16 px, 20 px, 24 px and 32 px at the browser's default size. Body text is 16 px,
   `--fs-small` (14 px) is the largest secondary size, and `--fs-label` (12 px) is for chart axis ticks and chart labels
