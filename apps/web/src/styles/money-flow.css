@@ -31,6 +31,11 @@
 /* the link is the whole name and a target of its own size */
 .mf-name a { display: flex; align-items: center; min-block-size: 1.5rem; }
 .mf-sum { font-variant-numeric: tabular-nums lining-nums; font-weight: var(--w-strong); }
+/* a finger needs the full target: the rows and chips grow on a phone and under a coarse pointer */
+@media (max-width: 640px), (pointer: coarse) {
+  .mf-month { min-block-size: var(--tap-min); }
+  .mf-name a { min-block-size: var(--tap-min); }
+}
 /* in em, so large text stacks the two sides before their names and sums run out of room */
 @container (max-width: 40em) {
   .mf-stacked { grid-template-columns: minmax(0, 1fr); }

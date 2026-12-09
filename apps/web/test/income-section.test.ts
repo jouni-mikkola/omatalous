@@ -13,7 +13,7 @@ describe("Raportit: Tulot ja menot", () => {
   it("is named Tulot ja menot and has the months, the income types, the picture of sources and uses and the tax year", () => {
     expect(page.title).toBe("Tulot ja menot");
     expect(page.sections.map((s) => s.id)).toEqual(["tulot-ja-menot", "tulot", "rahan-kulku", "verovuosi"]);
-    expect(page.sections[2]!.reports).toEqual(["moneyFlow"]);
+    expect(page.sections[2]!.reports).toEqual(["moneyFlow", "spendingMonths"]);
   });
   it("lists each income type with its share and sum, and no total row of another range", () => {
     const payer = { payer: "Testi Oy", totalCents: 300_000, payments: 1, usualCents: 300_000, lastDate: "2026-08-25", nextDate: null, rows: [{ id: "a", date: "2026-08-25", amountCents: 300_000 }] };
