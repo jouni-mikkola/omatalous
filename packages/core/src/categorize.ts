@@ -8,7 +8,7 @@ import { fold, namesUnknownMerchant } from "./merchant.ts";
 import { payeeRules } from "./payees.ts";
 import { tradeWordCategory } from "./trade-words.ts";
 import type { Account, CategoryRule, CategorySource, RuleField } from "./types.ts";
-import { CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OWN_ACCOUNT_TRANSFER_WORDS, TAX_REFUND_WORDS } from "./wording-moves.ts";
+import { CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OTHER_INCOME_PAYER_WORDS, OWN_ACCOUNT_TRANSFER_WORDS, TAX_REFUND_WORDS } from "./wording-moves.ts";
 import { GAMBLING_NAME, isGamblingMcc, isGamblingOperator } from "./wording-gambling.ts";
 import { dealerCategory, isCarBrandDealer, isCarBrandName, isCarDealerName, isCarTradeName } from "./wording-car.ts";
 import { HOME_LOAN_WORDS, STUDENT_LOAN_WORDS } from "./wording-loan-pages.ts";
@@ -69,18 +69,15 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
   { category: "salary", direction: "in", re: SWEDISH_SALARY_FIELD },
   // a peer-lending service pays back the loan given, interest and all: money that was saved comes home
   { category: "investments", direction: "in", re: w(PEER_LENDING_WORDS), when: (text) => !namesLoanOrCredit(text) },
+  // before the interest rules: a refund's text names the interest the tax office paid with it ("palautus 100 euroa, korko 1 euroa")
+  { category: "tax_refund", direction: "in", re: w(TAX_REFUND_WORDS) },
   { category: "investment_income", direction: "in", re: w(String.raw`OSINKO|OSINGOT|OSINGONMAKSU|DIVIDEND|DIVIDENDI|KORKOTULO|TALLETUSKORKO|HYVITYSKORKO`) },
   // interest the bank adds to a deposit; on a card or a loan the same words give back interest it charged
   { category: "investment_income", direction: "in", re: w(String.raw`${INTEREST_CREDIT_WORDS}|KORKO|KORKOHYVITYS`), when: (_text, input) => !input.onDebtAccount },
-  { category: "tax_refund", direction: "in", re: w(TAX_REFUND_WORDS) },
-  {
-    category: "benefits",
-    direction: "in",
-    re: w(
-      String.raw`KELA|FPA|[A-Z]*ELAKE[A-Z]*|ELAKKEET|${PENSION_PAYER_WORDS}|TYOTTOMYYSKASSA|ERILLISKASSA|YTK|ASUMISTUKI|LAPSILISA|OPINTOTUKI|KOTIHOIDONTUKI|VANHEMPAINRAHA|[A-Z]*PAIVARAHA|TYOMARKKINATUKI|TOIMEENTULOTUKI|ELATUSTUKI|ELATUSAPU|VAMMAISTUKI|HOITOTUKI|KUNTOUTUSRAHA`,
-    ),
-  },
+  { category: "benefits", direction: "in", re: w(String.raw`KELA|FPA|[A-Z]*ELAKE[A-Z]*|ELAKKEET|${PENSION_PAYER_WORDS}|TYOTTOMYYSKASSA|ERILLISKASSA|YTK|ASUMISTUKI|LAPSILISA|OPINTOTUKI|KOTIHOIDONTUKI|VANHEMPAINRAHA|[A-Z]*PAIVARAHA|TYOMARKKINATUKI|TOIMEENTULOTUKI|ELATUSTUKI|ELATUSAPU|VAMMAISTUKI|HOITOTUKI|KUNTOUTUSRAHA`) },
   { category: "sales", direction: "in", re: w(String.raw`TORI\.FI|TORI|VINTED|HUUTO\.NET|HUUTONET|RECOMMERCE|EBAY`) },
+  // a co-op's bonus and the marketplaces' payouts of the household's own sales: Muut tulot by name, nothing to ask
+  { category: "income", direction: "in", re: w(OTHER_INCOME_PAYER_WORDS) },
   // rent received: the user lets out a flat or a room
   { category: "income", direction: "in", re: w(String.raw`VUOKRA(?:T|TULO[A-Z]*|TILITYS|NMAKSU)?`) },
 

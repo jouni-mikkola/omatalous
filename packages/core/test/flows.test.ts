@@ -237,6 +237,54 @@ describe("everyday money", () => {
   });
 });
 
+describe("money in that names its payer", () => {
+  it("a tax refund whose text names interest is still a tax refund, a deposit's interest is investment income", () => {
+    const { byDesc } = run(
+      [
+        row("chk", "2026-08-03", 101, "Henkilön tulovero 2025, palautus 100,00 euroa, korko 1,00 euroa", "VEROHALLINTO"),
+        row("chk", "2026-08-04", 2, "Talletuskorko", "NORDEA PANKKI"),
+      ],
+      [checking],
+    );
+    expect(byDesc("Henkilön tulovero 2025, palautus 100,00 euroa, korko 1,00 euroa").category).toBe("tax_refund");
+    expect(byDesc("Talletuskorko").category).toBe("investment_income");
+  });
+
+  it.each([
+    ["KESKIMAA", "OTHR-OTHR"],
+    ["SCHIBSTED SUOMI OY", "Tilitys"],
+    ["VEND MARKETPLACES AS", "Tilitys"],
+  ])("%s is Muut tulot by a rule, no default left to ask", (payer, description) => {
+    const { byDesc } = run([row("chk", "2026-09-15", 12, description, payer)], [checking]);
+    expect(byDesc(description)).toMatchObject({ category: "income", categorySource: "rule" });
+  });
+});
+
+describe("payment services that carry gambling money", () => {
+  const trustly = (day: string, euros: number, description: string) => row("chk", day, euros, description, "TRUSTLY GROUP AB");
+
+  it("a payout with only a reference is gambling when the same service carried a deposit to an operator", () => {
+    const { byDesc, totals } = run(
+      [trustly("2026-09-10", -50, "Prozone 123"), trustly("2026-09-12", 100, "Viite 456789"), row("chk", "2026-09-13", -20, "Viite 99", "ZIMPLER LTD")],
+      [checking],
+    );
+    expect(byDesc("Prozone 123").category).toBe("gambling");
+    expect(byDesc("Viite 456789").category).toBe("gambling");
+    expect(byDesc("Viite 99").category).not.toBe("gambling");
+    expect(totals.incomeCents).toBe(0);
+  });
+
+  it("with no gambling row from the service its payout stays income", () => {
+    const { byDesc } = run([trustly("2026-09-12", 100, "Viite 456789"), trustly("2026-09-14", -50, "Vinn 77")], [checking]);
+    expect(byDesc("Viite 456789").category).toBe("income");
+  });
+
+  it("Thril is a gambling operator by name", () => {
+    const { byDesc } = run([row("chk", "2026-09-12", -20, "THRIL")], [checking]);
+    expect(byDesc("THRIL").category).toBe("gambling");
+  });
+});
+
 describe("local businesses by their trade", () => {
   it.each([
     ["TIKKURILAN KIOSKI", "groceries"],

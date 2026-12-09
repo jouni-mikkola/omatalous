@@ -250,6 +250,8 @@ export function detectRecurring(txs: readonly SeriesInput[], today: IsoDate): Re
     if (NEVER_RECURRING.has(t.category) || getCategory(t.category).kind === "transfer") continue;
     if (t.bookingDate > today || daysBetween(t.bookingDate, today) > LOOKBACK_DAYS) continue;
     const direction = t.amountCents < 0 ? "out" : "in";
+    // winnings are no regular income, however steady the draw
+    if (direction === "in" && t.category === "gambling") continue;
     const key = seriesId({ direction, accountId: t.accountId, merchant: t.merchant, product: null });
     const g = groups.get(key) ?? { id: key, merchant: t.merchant, direction, txs: [] };
     g.txs.push(t);
