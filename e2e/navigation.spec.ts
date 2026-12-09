@@ -95,9 +95,8 @@ for (const width of [390, 1440]) {
     await expect(page.locator('nav.nav [aria-current="page"]')).toHaveCount(0);
     await expect(review(page)).toHaveAttribute("aria-current", "page");
     // on its own page the count is the queue's; on the others it is the count the header asked for
-    // the mark and the place line on the page leave the small questions out
-    const items = ((await (await context.request.get("/api/review")).json()) as { items: { small?: true }[] }).items;
-    const queue = items.filter((i) => !i.small).length;
+    // the mark and the place line on the page count every open question, the small ones too
+    const queue = ((await (await context.request.get("/api/review")).json()) as { items: unknown[] }).items.length;
     expect(queue, "the demo household has open questions").toBeGreaterThan(0);
     await expect(review(page).locator(".nav-count")).toHaveText(new RegExp(`^${queue}(\\D|$)`));
     // the page opens as the list of groups when more than one kind waits, else at the one group's first question

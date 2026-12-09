@@ -159,8 +159,8 @@ test("every page reads the count and none but Tarkistettavat the queue; the mark
     if (pathname.startsWith("/api/review")) called.push(pathname);
   });
 
-  // what the server holds: the count is the length of the queue without its small questions
-  const queue = ((await (await context.request.get("/api/review")).json()) as { items: { small?: true }[] }).items.filter((i) => !i.small);
+  // what the server holds: the count is the length of the queue
+  const queue = ((await (await context.request.get("/api/review")).json()) as { items: unknown[] }).items;
   expect(await (await context.request.get("/api/review/count")).json()).toEqual({ count: queue.length });
   called.length = 0;
 

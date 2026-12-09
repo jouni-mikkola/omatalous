@@ -132,7 +132,7 @@ describe("Tulot ja menot", () => {
   });
 
   it("leaves the sentence to the page's lead: the section draws only the bars", async () => {
-    const container = await show({ overview: overview({ gap: { gapCents: 123400, creditCents: 50000, savingsCents: 73400, accountsCents: 0 } }) });
+    const container = await show({ overview: overview() });
     expect(flat(container.textContent)).not.toContain("Menot yli tulojen");
     expect(container.querySelector(".strip")).toBeNull();
   });
@@ -165,21 +165,7 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
     return render(createElement(CashflowLead, { ctx: ctxOf(answer.overview) })).container;
   }
 
-  function gapShown(gap: Record<string, number>, more: Record<string, unknown> = {}) {
-    fresh();
-    const view = render(createElement(CashflowLead, { ctx: ctxOf(overview({ gap, ...more })) }));
-    return flat([...view.container.querySelectorAll("dt, dd, .strip-note, .strip-item")].map((e) => e.textContent).join(" "));
-  }
-
-  it("gives the gap of the complete months as a tile and does not restate it as where the money came from", () => {
-    const text = gapShown({ gapCents: 123400, creditCents: 50000, savingsCents: 73400, accountsCents: 0 });
-    expect(leadItems()[0]).toBe("Menot yli tulojen 1 234 €");
-    expect(text).not.toContain("Rahat tulivat");
-    expect(text).not.toContain("Katettu luotolla");
-    expect(document.querySelector(".q-hero")!.classList.contains("is-bad")).toBe(true);
-  });
-
-  it("leads with the difference of the complete months in the colour of good news when they have no gap, and gives each figure once, with no sentence", () => {
+  it("leads with the difference of the complete months in the colour of good news, and gives each figure once, with no sentence", () => {
     // the ten complete months of MONTHS
     const container = lead({ overview: overview() });
     expect(container.querySelectorAll("p:not(.kicker):not(.q-hero-fig)")).toHaveLength(0);
@@ -214,20 +200,6 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
     cleanup();
     lead({ overview: overview() });
     expect(openedPanel(1).getAttribute("aria-label")).toBe("Tulot, päättyneet kuukaudet");
-  });
-
-  it("names the complete months as the base of the gap and says what the gap holds", () => {
-    gapShown({ gapCents: 20000, creditCents: 0, savingsCents: 0, accountsCents: 0 });
-    const panel = openedPanel(0);
-    expect(panel.getAttribute("aria-label")).toBe("Menot yli tulojen, päättyneet kuukaudet");
-    expect(flat(panel.textContent)).toContain("Päättyneiden kuukausien menot ja säästöön siirretty raha");
-  });
-
-  it("draws the gap tile in place of the difference, then the income and the spending", () => {
-    gapShown({ gapCents: 20000, creditCents: 0, savingsCents: 0, accountsCents: 0 });
-    expect(leadItems()).toHaveLength(3);
-    expect(leadItems().join(" ")).not.toContain("Erotus");
-    expect(leadItems()[1]).toBe("Tulot 40 050 € 4 005 €/kk");
   });
 
   it("leaves the usual month out of the spending tile when there is none", () => {
