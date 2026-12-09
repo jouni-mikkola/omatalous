@@ -1,6 +1,6 @@
 // Decision: which of the two Menot figures to plan with, and why they differ
 import type { ReactNode } from "react";
-import { answerMoney, rowMoney } from "../../format.ts";
+import { answerMoney, dateRange, rowMoney } from "../../format.ts";
 import { type Fact, KeyValue } from "../../components/table/KeyValue.tsx";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
@@ -86,11 +86,16 @@ export function categorySpendPanel(ctx: ReportContext): Panel | undefined {
   const parts = ctx.data.figureParts;
   if (!parts) return undefined;
   const c = parts.categorySpend;
+  // the rows of the window's span include a month left out in the middle, so the total is no link and the link says what it opens
+  const span = ctx.data.spendingMonths?.window ?? ctx.range;
   return {
     label: t("rpt.tile_spend"),
     content: (
       <>
-        <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.fp_total"), rowsLink(c.cents, ctx.range.from, ctx.range.to), "total"]]} />
+        <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.fp_total"), rowMoney(c.cents), "total"]]} />
+        <p className="fig-pop-text">
+          <a href={rowsHref(span.from, span.to)}>{t("rpt.sm_all_rows", { range: dateRange(span.from, span.to, ctx.meta.today) })}</a>
+        </p>
         {parts.cashflowSpend && differs(c) && (
           <>
             <p className="fig-pop-heading">{t("rpt.fp_why", { name: t("rpt.page_income"), sum: answerMoney(parts.cashflowSpend.cents) })}</p>

@@ -193,7 +193,7 @@ export const FI_REPORTS_5 = {
   "rpt.sm_payees_of": "{name}: suurimmat saajat",
   "rpt.sm_other_payees": "Muut saajat",
   "rpt.sm_share_rest": "Loput",
-  "rpt.sm_all_rows": "Näytä kaikki rivit",
+  "rpt.sm_all_rows": "Kaikki rivit {range}",
   "rpt.sm_spark": "Kehitys",
   "rpt.sm_spark_plain": "{name}: viimeisin kuukausi {sum}",
   "rpt.sm_spark_of": "{name}: viimeisin kuukausi {sum}, keskimäärin {usual}",

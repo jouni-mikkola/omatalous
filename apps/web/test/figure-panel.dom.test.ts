@@ -84,6 +84,11 @@ describe("Menot panel of Tulot ja menot", () => {
     expect(text).toContain("500,00 €");
     expect(text).not.toContain("3 500,00 €");
     expect(text).not.toContain("Muut rivit");
+    // the link names the days it opens (the window's, not the period's running month) and the total is no link
+    const { container } = render(createElement("div", null, categorySpendPanel({ ...ctx(null), data: { ...ctx(null).data, spendingMonths: { window: { from: "2026-08-01", to: "2026-09-30" } } } } as unknown as ReportContext)!.content as never));
+    const link = [...container.querySelectorAll("a")].find((a) => a.textContent!.startsWith("Kaikki rivit"))!;
+    expect(link.textContent).toContain("1.8.–30.9.");
+    expect(link.getAttribute("href")).toContain("from=2026-08-01&to=2026-09-30");
   });
 
   it("has no usual month block when core gave none", () => {

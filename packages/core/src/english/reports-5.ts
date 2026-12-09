@@ -190,7 +190,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.sm_payees_of": "{name}: largest payees",
   "rpt.sm_other_payees": "Other payees",
   "rpt.sm_share_rest": "The rest",
-  "rpt.sm_all_rows": "Show all rows",
+  "rpt.sm_all_rows": "All rows {range}",
   "rpt.sm_spark": "Trend",
   "rpt.sm_spark_plain": "{name}: latest month {sum}",
   "rpt.sm_spark_of": "{name}: latest month {sum}, average {usual}",

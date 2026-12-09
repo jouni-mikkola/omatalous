@@ -8,7 +8,7 @@ import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
 import { css } from "../../../css.ts";
 import { Figure } from "../../../components/Figure.tsx";
-import { money, monthLong, signedMoney } from "../../../format.ts";
+import { dateRange, money, monthLong, signedMoney } from "../../../format.ts";
 import { Chip } from "../Bento.tsx";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportContext, ReportSection, SectionProps } from "../types.ts";
@@ -68,7 +68,7 @@ function Detail({ row, r, ctx, tiled }: { row: Row; r: Report; ctx: ReportContex
         csv={false}
       />
       {/* a category with a tile has this link in its tile's name */}
-      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.window.from, r.window.to)}>{t("rpt.sm_all_rows")}</a>}
+      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.window.from, r.window.to)}>{t("rpt.sm_all_rows", { range: dateRange(r.window.from, r.window.to, ctx.meta.today) })}</a>}
     </div>
   );
 }
