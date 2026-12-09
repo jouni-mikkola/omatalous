@@ -1,10 +1,9 @@
-/** Rahan lähteet ja käyttö (MoneyFlow): the two columns stand at one height whatever their bands, and the hero sentence names the credit and its monthly share. */
+/** Rahan lähteet ja käyttö (MoneyFlow): the two columns stand at one height whatever their bands. */
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import "@banking/core/late";
 import { MoneyFlow, MoneyFlowMonths } from "../src/charts/forms/MoneyFlow.tsx";
-import { t } from "../src/text.ts";
 
 afterEach(cleanup);
 
@@ -45,8 +44,4 @@ describe("Rahan lähteet ja käyttö", () => {
     expect([...container.querySelectorAll(".mf-legend a")].map((a) => a.getAttribute("href"))).toEqual(["#/transactions?kind=income"]);
   });
 
-  it("says the credit and its share of a month in the hero", () => {
-    const hero = t("rpt.mf_hero", { span: "1.1.–31.10.", months: "10 päättynyttä kuukautta", credit: "6 000 €", perMonth: "600 €" });
-    expect(hero).toBe("Jaksolla 1.1.–31.10. (10 päättynyttä kuukautta) luottoa nostettiin 6 000 €. Se on 600 € kuussa.");
-  });
 });

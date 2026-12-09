@@ -13,5 +13,6 @@ export const page: ReportPage = {
     return t("rpt.page_income");
   },
   Lead: CashflowLead,
+  fold: true,
   sections: [Months, Income, MoneyFlow, TaxYear],
 };

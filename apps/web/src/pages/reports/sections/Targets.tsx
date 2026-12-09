@@ -2,7 +2,8 @@
 import { type FormEvent, useId, useState } from "react";
 import type { CategoryTarget } from "@banking/core";
 import { ReportPanel } from "../../../charts/forms/parts.tsx";
-import { type Column, Table } from "../../../components/table/Table.tsx";
+import { css } from "../../../css.ts";
+import { Chip } from "../Bento.tsx";
 import { Button } from "../../../components/ui/Button.tsx";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { api } from "../../../api.ts";
@@ -104,33 +105,46 @@ function Targets({ ctx }: SectionProps) {
     }
   };
   const toDay = ctx.data.targets?.figures != null;
-  const columns: Column<Row>[] = [
-    { key: "category", label: t("rpt.sm_category"), kind: "text", rowHead: true, cell: (x) => ctx.label(x.category) },
-    ...(toDay
-      ? ([
-          { key: "spent", label: t("rpt.tg_so_far"), kind: "money", precision: "euros", cents: (x) => x.spentCents },
-          { key: "usual", label: t("rpt.tg_usual"), kind: "money", precision: "euros", phone: "hide", cents: (x) => x.usualCents },
-        ] satisfies Column<Row>[])
-      : []),
-    { key: "target", label: t("rpt.tg_target"), kind: "money", main: true, precision: "euros", cents: (x) => x.targetCents },
-    ...(toDay
-      ? ([{ key: "over", label: t("rpt.tg_over"), kind: "text", cell: (x) => (x.overCents > 0 ? <strong className="tg-over">{t("rpt.tg_over_by", { sum: eur(x.overCents) })}</strong> : "") }] satisfies Column<Row>[])
-      : []),
-    {
-      key: "remove",
-      label: "",
-      kind: "text",
-      csv: false,
-      cell: (x) => (
-        <Button variant="link" aria-label={t("rpt.tg_remove_of", { name: ctx.label(x.category) })} onClick={() => remove(x.category)}>
-          {t("rpt.tg_remove")}
-        </Button>
-      ),
-    },
-  ];
+  // one scale per row: the bar runs to the largest of the target, the sum so far and the usual month
+  const rowOf = (x: Row) => {
+    const spent = toDay ? x.spentCents : null;
+    const scale = Math.max(1, x.targetCents, spent ?? 0, x.usualCents ?? 0);
+    return (
+      <li key={x.category} className={x.overCents > 0 ? "q-goal is-over" : "q-goal"}>
+        <span className="q-goal-name">{ctx.label(x.category)}</span>
+        <span className="q-goal-side">
+          <span className="q-goal-figs">
+            {spent !== null && (
+              <>
+                <span className="sr-only">{t("rpt.tg_so_far")} </span>
+                {eur(spent)} /{" "}
+              </>
+            )}
+            <span className="sr-only">{t("rpt.tg_target")} </span>
+            {eur(x.targetCents)}
+          </span>
+          {x.overCents > 0 && (
+            <Chip tone="bad">
+              <span className="tg-over">{t("rpt.tg_over_by", { sum: eur(x.overCents) })}</span>
+            </Chip>
+          )}
+          <Button variant="link" aria-label={t("rpt.tg_remove_of", { name: ctx.label(x.category) })} onClick={() => remove(x.category)}>
+            {t("rpt.tg_remove")}
+          </Button>
+        </span>
+        {spent !== null && (
+          <span className="q-goal-bar" aria-hidden="true">
+            <span className="q-goal-fill" ref={css({ width: `${(spent / scale) * 100}%` })} />
+            <span className="q-goal-tick" ref={css({ left: `${(x.targetCents / scale) * 100}%` })} />
+            {x.usualCents !== null && <span className="q-goal-usual" title={t("rpt.tg_usual")} ref={css({ left: `${(x.usualCents / scale) * 100}%` })} />}
+          </span>
+        )}
+      </li>
+    );
+  };
   return (
     <ReportPanel id={section.id} title={section.title}>
-      {rows.length > 0 && <Table<Row> caption={section.title} rows={rows} rowKey={(x) => x.category} columns={columns} toolbar={false} csv={false} />}
+      {rows.length > 0 && <ul className="q-goals">{rows.map(rowOf)}</ul>}
       {problem && (
         <Notice tone="error" role="alert">
           {problem}
@@ -149,6 +163,7 @@ export const section: ReportSection = {
   },
   order: 35,
   page: "reports",
+  open: true,
   reports: ["targets"],
   Component: Targets,
 };
