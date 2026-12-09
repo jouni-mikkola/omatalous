@@ -3,7 +3,7 @@
 
 @layer pages {
 .ys { display: grid; justify-items: center; min-inline-size: 0; }
-.ys-card { display: flex; flex-direction: column; gap: var(--sp-12); inline-size: min(100%, 32rem); min-block-size: min(46rem, calc(100dvh - 11rem)); touch-action: pan-y; animation: enter var(--t-open) var(--ease-out) backwards; }
+.ys-card { display: flex; flex-direction: column; gap: var(--sp-12); inline-size: min(100%, 55rem); min-block-size: min(46rem, calc(100dvh - 11rem)); touch-action: pan-y; animation: enter var(--t-open) var(--ease-out) backwards; }
 @media (max-width: 640px) { .ys-card { min-block-size: calc(100dvh - 9rem); } }
 .ys-top { display: flex; align-items: center; gap: var(--sp-16); margin-block-end: var(--sp-12); }
 .ys-progress { flex: 1; display: flex; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
