@@ -99,7 +99,9 @@ token fails, move the colour and leave the test.
   `panel-sand` or `panel-lime`, `--radius-panel`. A kicker, the headline (`FindingHeadline`, a plain name or a sentence with its key
   figure in `Accent`), the body and the one action in the foot. The tone's text colours are `--tone-fg` and `--tone-fg2`, its accent
   `--tone-hi`, which `.fig`, `.kicker` and the chip (`Chip`, `.pill`) read, so a figure inside needs no colour of its own. The
-  one figure a panel is about is `HeroFigure` (`.fig-hero`).
+  one figure a panel is about is `HeroFigure` (`.fig-hero`). The sentence comes from core (`panel-findings.ts`, one function per panel:
+  a key of `messages-findings.ts` and raw values, read from the same answer as the figure under it) and arrives as `finding` of the
+  answer; `null` shows the plain name, which then becomes the kicker. The web writes it with `findingText` and lights `findingAccent`.
 - Panel (`.card`, `components/ui/Card.tsx`): white on the pale page, `--radius-m`, `--panel-shadow`, a hairline edge. It holds a kicker or a name,
   one figure and its visual. A panel inside a panel is a part of it and has no box of its own. The hero panel is `--hero`
   and is the one dark panel of a page.
