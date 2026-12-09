@@ -294,9 +294,9 @@ describe("a payment to a payee the account pays the same sum every month", () =>
     expect(final.find((t) => t.id === "single")!.category).toBe("p2p");
   });
 
-  it("money in from the same person stays between people whatever the history", () => {
+  it("money in from the same person is income whatever the history", () => {
     const { final } = rows(payments("own", 850, null));
-    expect(final.map((t) => t.category)).toEqual(Array(6).fill("p2p_in"));
+    expect(final.map((t) => t.category)).toEqual(Array(6).fill("income"));
   });
 
   it("a single gift, a share of a bill and money paid back stay payments between people", () => {

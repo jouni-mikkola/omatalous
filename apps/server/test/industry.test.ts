@@ -88,9 +88,9 @@ describe("industry lookup", () => {
     const byMerchant = new Map((await repo.allTransactions()).map((t) => [t.merchant, t]));
     expect(byMerchant.get("Pikku Puoti")).toMatchObject({ category: "restaurants", categorySource: "industry" });
     expect(byMerchant.get("Saumaus Nieminen Oy")).toMatchObject({ category: "home", categorySource: "industry" });
-    // people are never asked about: a transfer to a person's account with no reference number is a payment between people, and a row with no account is read as before
+    // people are never asked about: a transfer to a person's account with no reference number is a payment between people, and so is one with no account and a free-text note
     expect(byMerchant.get("Liisa Virtanen")).toMatchObject({ category: "p2p", categorySource: "rule" });
-    expect(byMerchant.get("Maija Nieminen")).toMatchObject({ category: "other", categorySource: "default" });
+    expect(byMerchant.get("Maija Nieminen")).toMatchObject({ category: "p2p", categorySource: "rule" });
 
     // the list says where the category came from
     const list = await admin.call("GET", "/api/transactions?merchant=Pikku%20Puoti");
