@@ -76,8 +76,6 @@ a.q-chip:hover { text-decoration: underline; }
 .q-share-bar > [data-tint="6"], .q-share-legend > [data-tint="6"] { --tint: var(--series-6); }
 .q-share-bar > [data-tint="7"], .q-share-legend > [data-tint="7"] { --tint: var(--series-7); }
 .q-share-bar > [data-tint] { background: var(--tint); }
-.q-share-bar > .q-share-rest { background: var(--grid); }
-.q-share.is-dark .q-share-bar > .q-share-rest { background: var(--hero-track); }
 .q-share-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); }
 .q-share-legend > li { display: flex; align-items: baseline; gap: var(--sp-8); min-inline-size: 0; }
 .q-share-dot { flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 50%; background: var(--tint, var(--series-rest)); }
@@ -94,7 +92,6 @@ a.q-chip:hover { text-decoration: underline; }
   .q-cat { padding: var(--sp-12); container-type: inline-size; }
   .q-cat { --fs-fig-fit: min(var(--fs-fig-m), var(--fig-fit) * 1cqi); }
   .q-cat .fig-m { font-size: var(--fs-fig-fit); }
-  .q-cat-figure { flex-wrap: wrap; }
 }
 .q-cat-name { min-inline-size: 0; font-weight: var(--w-strong); }
 /* the link is the box that clips and the box that is touched: a target of a finger's height, as wide as the tile */
@@ -105,17 +102,12 @@ a.q-chip:hover { text-decoration: underline; }
 .q-cat .rt-spark path { vector-effect: non-scaling-stroke; }
 .q-cat-bar { block-size: 0.375rem; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
 .q-cat-bar > span { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--role-spending); }
-.q-cat-figure { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); min-inline-size: 0; }
+.q-cat-figure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8); min-inline-size: 0; }
 
-/* Tavoitteet: a row per target, the month so far as a bar against the target's tick */
-.q-goals { display: grid; gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
-.q-goal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-4) var(--sp-12); align-items: center; }
-.q-goal-name { font-weight: var(--w-strong); min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.q-goal-side { display: flex; align-items: center; gap: var(--sp-8); }
-.q-goal-bar { grid-column: 1 / -1; position: relative; block-size: 0.5rem; border-radius: var(--radius-pill); background: var(--surface-2); }
+/* Tavoitteet: the month so far as a bar in a cell of the table, the target's tick and the usual month's */
+.q-goal-bar { display: block; position: relative; inline-size: 100%; min-inline-size: 6rem; block-size: 0.5rem; border-radius: var(--radius-pill); background: var(--surface-2); }
 .q-goal-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-pill); background: var(--role-spending); }
-.q-goal.is-over .q-goal-fill { background: var(--bad); }
+.q-goal-fill.is-over { background: var(--bad); }
 .q-goal-tick { position: absolute; inset-block: -0.25rem; inline-size: var(--ring); translate: -1px 0; background: var(--text); }
 .q-goal-usual { position: absolute; inset-block: 0; inline-size: var(--ring); translate: -1px 0; background: var(--axis); }
-.q-goal-figs { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
 }

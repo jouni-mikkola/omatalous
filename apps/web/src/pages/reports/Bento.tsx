@@ -8,14 +8,16 @@ import { monthLabel, monthLong, percent, signedMoney } from "../../format.ts";
 import "../../styles/report-bento.css";
 
 /** A small pill beside a figure: a comparison, a part of it or a link to its rows. `bad` and `good` colour it, plain is neutral. */
-export function Chip({ tone, href, children }: { tone?: "good" | "bad"; href?: string; children: ReactNode }) {
+export function Chip({ tone, href, title, children }: { tone?: "good" | "bad"; href?: string; title?: string; children: ReactNode }) {
   const className = tone ? `q-chip q-chip-${tone}` : "q-chip";
   return href ? (
-    <a className={className} href={href}>
+    <a className={className} href={href} title={title}>
       {children}
     </a>
   ) : (
-    <span className={className}>{children}</span>
+    <span className={className} title={title}>
+      {children}
+    </span>
   );
 }
 

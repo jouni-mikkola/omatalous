@@ -16,7 +16,7 @@ const monthsOf = (n: number) =>
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
   });
 
-const MONTHS = monthsOf(12).map((month, i) => ({ month, incomeCents: 400000 + i * 100, spendCents: 300000 + i * 100, complete: i > 0 && i < 11 }));
+const MONTHS = monthsOf(12).map((month, i) => ({ month, incomeCents: 400000 + i * 100, spendCents: 300000 + i * 100, netCents: 100000, complete: i > 0 && i < 11 }));
 // what the server adds up over the ten complete months of MONTHS: the page prints these and sums nothing
 const completeTotals = { months: 10, incomeCents: 4005000, averageIncomeCents: 400500, spendCents: 3005500, netCents: 999500, averageNetCents: 99950 };
 const overview = (more: Record<string, unknown> = {}) => ({ months: MONTHS, usualSpendCents: 214900, usualMonths: 10, completeTotals, ...more });
@@ -144,7 +144,7 @@ describe("Tulot ja menot", () => {
   });
 
   it("draws the months of the chosen period and asks for nothing of its own", async () => {
-    const year = Array.from({ length: 12 }, (_, i) => ({ month: `2025-${String(i + 1).padStart(2, "0")}`, incomeCents: 400000, spendCents: 350000, fromSavingsCents: 0, complete: true }));
+    const year = Array.from({ length: 12 }, (_, i) => ({ month: `2025-${String(i + 1).padStart(2, "0")}`, incomeCents: 400000, spendCents: 350000, fromSavingsCents: 0, netCents: 50000, complete: true }));
     const container = await show({ overview: overview({ months: year, completeTotals: { ...completeTotals, months: 12 } }) });
     const links = [...container.querySelectorAll("svg a")];
     expect(links.map((a) => a.getAttribute("href"))).toEqual(year.map((m) => `#/transactions?from=${m.month}-01&to=${m.month}-${m.month === "2025-02" ? "28" : ["04", "06", "09", "11"].includes(m.month.slice(5)) ? "30" : "31"}`));
@@ -192,6 +192,14 @@ describe("Tulot ja menot: the tiles the page opens with", () => {
     lead({ overview: overview({ completeTotals: { months: 3, incomeCents: 1234500, averageIncomeCents: 411500, spendCents: 987600, netCents: -50000, averageNetCents: -16667 } }) });
     expect(leadItems().slice(0, 2)).toEqual(["Erotus −500 € −167 €/kk", "Tulot 12 345 € 4 115 €/kk"]);
     expect(document.querySelector(".q-hero")!.classList.contains("is-bad")).toBe(true);
+  });
+
+  it("names each month's difference in the bars as the server gave it, and none for a month without one", () => {
+    const months = MONTHS.map((m, i) => (i === 0 ? { ...m, netCents: null } : i === 1 ? { ...m, netCents: 123400 } : m));
+    const container = lead({ overview: overview({ months }) });
+    const label = flat(container.querySelector(".q-net")!.getAttribute("aria-label"));
+    expect(label).toContain("+1 234 €");
+    expect(container.querySelectorAll(".q-net-col")).toHaveLength(11);
   });
 
   // each tile opens a panel that names the base: the complete months

@@ -54,7 +54,7 @@ export interface ReportSection {
   ofToday?: readonly ReportId[];
   /** Hidden when false: a section that has nothing to say leaves no card and no nav link. */
   visible?: (ctx: ReportContext) => boolean;
-  /** On a page that folds its sections: starts open. */
+  /** On a page that folds its sections: never folded. */
   open?: boolean;
   Component: (props: SectionProps) => ReactNode;
 }

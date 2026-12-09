@@ -4679,7 +4679,42 @@
     "otherPayeesCents": 0,
     "statementCents": 0
    }
-  ]
+  ],
+  "shares": {
+   "leading": [
+    {
+     "category": "housing",
+     "label": "Vuokra ja vastike",
+     "shareUnits": 38
+    },
+    {
+     "category": "mortgage",
+     "label": "Asuntolaina",
+     "shareUnits": 22
+    },
+    {
+     "category": "groceries",
+     "label": "Ruokakauppa",
+     "shareUnits": 14
+    },
+    {
+     "category": "kids",
+     "label": "Lapset",
+     "shareUnits": 10
+    },
+    {
+     "category": "car",
+     "label": "Auto, polttoaine ja pysäköinti",
+     "shareUnits": 6
+    },
+    {
+     "category": "insurance",
+     "label": "Vakuutukset",
+     "shareUnits": 5
+    }
+   ],
+   "restShareUnits": 5
+  }
  },
  "fixedCosts": {
   "rows": [
@@ -5329,6 +5364,7 @@
     "spendCents": 276614,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": -276614,
     "complete": false
    }
   ],

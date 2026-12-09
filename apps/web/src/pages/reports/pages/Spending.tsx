@@ -10,17 +10,11 @@ import { section as Targets } from "../sections/Targets.tsx";
 import { section as YearOverYear } from "../sections/YearOverYear.tsx";
 import { t } from "../../../text.ts";
 
-/** The categories named in the share bar; the rest stand together as the remainder. */
-const NAMED = 6;
-
-/** The largest categories as shares of what the list holds, and the remainder's share. Empty without a category that cost something. */
+/** The server's shares (`spendingMonths.shares`, whole percents that add up to 100) as the bar's parts; nothing is counted here. */
 function categoryShares(ctx: SectionProps["ctx"]): { items: ShareItem[]; rest: number } {
-  const report = ctx.data.spendingMonths;
-  const whole = report?.totalCents ?? 0;
-  if (!report || whole <= 0) return { items: [], rest: 0 };
-  const rows = report.categories.filter((c) => c.totalCents > 0);
-  const items = rows.slice(0, NAMED).map((c) => ({ key: c.category, label: c.label, share: c.totalCents / whole }));
-  return { items, rest: Math.max(0, 1 - items.reduce((sum, i) => sum + i.share, 0)) };
+  const shares = ctx.data.spendingMonths?.shares;
+  if (!shares) return { items: [], rest: 0 };
+  return { items: shares.leading.map((s) => ({ key: s.category, label: s.label, share: s.shareUnits / 100 })), rest: shares.restShareUnits / 100 };
 }
 
 /**
@@ -56,7 +50,7 @@ function SpendingLead({ ctx }: SectionProps) {
         </>
       }
     >
-      {shares.items.length > 0 && <ShareBar items={shares.items} rest={shares.rest} restLabel={t("rpt.fd_other")} onDark />}
+      {shares.items.length > 0 && <ShareBar items={shares.items} rest={shares.rest} restLabel={t("rpt.sm_share_rest")} onDark />}
     </Hero>
   );
 }

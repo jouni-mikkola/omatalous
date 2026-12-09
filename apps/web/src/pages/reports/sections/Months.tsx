@@ -45,13 +45,14 @@ export function CashflowLead({ ctx }: SectionProps) {
   const { completeTotals: complete, gap } = overview;
   const gapParts = gap ? gapTile(gap) : null;
   // the months that have both sums, whole or not: the bars say which are whole
-  const net = overview.months.filter((m) => m.incomeCents !== null && m.spendCents !== null).map((m) => ({ month: m.month, netCents: (m.incomeCents ?? 0) - (m.spendCents ?? 0), complete: m.complete }));
+  const net = overview.months.filter((m) => m.netCents !== null);
   const answer = (item: TileItem) => (
     <Hero kicker={item.label} figure={<BentoFigure text={item.figure} panel={item.panel} />} tone={item.tone} chips={item.note && <Chip>{item.note}</Chip>}>
       {net.length > 1 && <NetBars months={net} onDark />}
     </Hero>
   );
-  if (complete === null) return gapParts ? <div className="q-lead">{answer(gapParts)}</div> : null;
+  // the hero alone, so it takes the whole row and no empty column stands beside it
+  if (complete === null) return gapParts ? answer(gapParts) : null;
   const netPanel = {
     label: t("rpt.fp_net_title"),
     content: <KeyValue items={[[t("rpt.strip_income"), rowMoney(complete.incomeCents)], [t("rpt.strip_spent"), rowMoney(-complete.spendCents)], [t("rpt.strip_net"), rowMoney(complete.netCents), "total"]]} />,

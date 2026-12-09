@@ -118,12 +118,14 @@ function SpendingMonths({ ctx }: SectionProps) {
         return (
           <li key={c.category} className="q-cat">
             <span className="q-cat-name">
-              <a href={rowsHref(ctx, c.category, undefined, undefined, r.from)}>{c.label}</a>
+              <a href={rowsHref(ctx, c.category, undefined, undefined, r.from)} title={c.label}>
+                {c.label}
+              </a>
             </span>
             <div className="q-cat-figure">
               <Figure text={eur(c.totalCents)} size="m" />
               {diff !== 0 && (
-                <Chip tone={diff > 0 ? "bad" : "good"}>
+                <Chip tone={diff > 0 ? "bad" : "good"} title={`${t("rpt.sm_last", { month: monthLong(last!) })}: ${signedMoney(diff)}`}>
                   <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span> {eur(Math.abs(diff))}
                   <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last!) })}: {signedMoney(diff)}</span>
                 </Chip>

@@ -5095,7 +5095,42 @@
     "otherPayeesCents": 0,
     "statementCents": 0
    }
-  ]
+  ],
+  "shares": {
+   "leading": [
+    {
+     "category": "housing",
+     "label": "Vuokra ja vastike",
+     "shareUnits": 52
+    },
+    {
+     "category": "loans",
+     "label": "Kulutusluotot",
+     "shareUnits": 14
+    },
+    {
+     "category": "groceries",
+     "label": "Ruokakauppa",
+     "shareUnits": 8
+    },
+    {
+     "category": "insurance",
+     "label": "Vakuutukset",
+     "shareUnits": 7
+    },
+    {
+     "category": "food_delivery",
+     "label": "Ruoan kotiinkuljetus",
+     "shareUnits": 6
+    },
+    {
+     "category": "transport",
+     "label": "Joukkoliikenne ja taksit",
+     "shareUnits": 3
+    }
+   ],
+   "restShareUnits": 10
+  }
  },
  "fixedCosts": {
   "rows": [
@@ -6075,6 +6110,7 @@
     "spendCents": 202112,
     "fromSavingsCents": 0,
     "largeCents": 0,
+    "netCents": -202112,
     "complete": false
    }
   ],
