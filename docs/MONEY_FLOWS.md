@@ -665,6 +665,8 @@ accounts*).
   `analysis/card-flow.ts`; `cardFlow` of the holdings adds the cards): purchases net of refunds, money moved off the card, payments in,
   interest and fees booked on the card, and the change, which is the first three less the payments and is positive when the debt grew.
   It reads rows already counted elsewhere and adds nothing to spending: a purchase is spending on the card, a payment is a transfer.
+  Under each card, in Varat ja velat and on the first page, a line tells the change (*Velka kasvanut 2 186 € 90 päivässä*, *Velka pienentynyt*, *Velka ennallaan*)
+  and a second one what made it (*Ostot*, *Maksut*, *Kortilta siirretty*, *Korot ja luottokulut*, the last two only when above zero).
 - **Lainat.** Every debt of `householdDebts` that is no connected card's: a saved loan, a loan account, and a saved loan
   linked to its account once. *Velkaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
   known shows a dash and is left out of the debt total. *Kuukausierä* is the next payment spread over a month, and only a

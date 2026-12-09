@@ -28,7 +28,7 @@ import { CardFace } from "./CardFace.tsx";
 import { CreditArc } from "./CreditArc.tsx";
 import { FigureRow } from "./FigureRow.tsx";
 import { lackingDebts, netLabelOf } from "../../../components/net-label.ts";
-import { ACCOUNT_TYPES, accountRows, cardMasks, dearWord, figure, maskedNames } from "./holding-rows.ts";
+import { ACCOUNT_TYPES, accountRows, cardFlowLines, cardMasks, dearWord, figure, maskedNames } from "./holding-rows.ts";
 import { Tick } from "./Tick.tsx";
 import "../../../styles/statement.css";
 import "../../../styles/holdings.css";
@@ -148,7 +148,7 @@ function Accounts({ holdings, meta, common, stamp }: { holdings: Answer; meta: M
 }
 
 function Cards({ holdings, meta, common, stamp }: { holdings: Answer; meta: Meta; common: string | null; stamp: ReactNode }) {
-  const { cards, cardsCents } = holdings;
+  const { cards, cardsCents, cardFlow } = holdings;
   const masks = cardMasks(cards);
   return (
     <section className="holding-cards">
@@ -164,6 +164,7 @@ function Cards({ holdings, meta, common, stamp }: { holdings: Answer; meta: Meta
           </dl>
         )}
       </header>
+      {cards.length > 1 && cardFlowLines(cardFlow).map((line) => <p key={line} className="st-sub">{line}</p>)}
       <ul className="holding-units holding-card-list">
         {cards.map((c) => {
           const { usedCents: used, limitCents: limit, freeCents: free, overCents } = c;
@@ -175,7 +176,7 @@ function Cards({ holdings, meta, common, stamp }: { holdings: Answer; meta: Meta
               name={cardName(c.name)}
               href={href}
               mask={masks.get(c.id)}
-              lines={[dearWord(c.costClass), partText(c.part, "debt"), sinceLine(c.balanceAt, meta.today, common)]}
+              lines={[dearWord(c.costClass), partText(c.part, "debt"), sinceLine(c.balanceAt, meta.today, common), ...cardFlowLines(c.flow)]}
               face={<CardFace card={{ name: cardName(c.name), mask: c.mask }} bank={cardBankOf(c.name, c.bank, meta.bank?.banks ?? [])} href={href} />}
               arc={<CreditArc usedCents={used} limitCents={limit} />}
             >
