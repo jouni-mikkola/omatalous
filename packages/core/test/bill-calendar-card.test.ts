@@ -79,7 +79,7 @@ describe("the bill calendar with a connected card", () => {
   });
 
   it("lists the next three months of the calendar as the home answer's coming months", () => {
-    const home = buildHome(ctx, { basis: aheadBasis(ctx, BALANCES, NO_INPUTS), pace: monthPace(ctx, "2026-10", TODAY), categories: [], balances: BALANCES, inputs: NO_INPUTS });
+    const home = buildHome(ctx, { basis: aheadBasis(ctx, BALANCES, NO_INPUTS), pace: monthPace(ctx, "2026-10", TODAY), balances: BALANCES, inputs: NO_INPUTS });
     expect(home.coming!.map((m) => m.month)).toEqual(cal.months.slice(1, 4).map((m) => m.month));
     expect(home.coming![0]).toEqual({ month: november.month, incomeCents: november.incomeCents, billsCents: november.billsCents, afterCents: november.afterCents, estimateCents: november.estimateCents });
   });

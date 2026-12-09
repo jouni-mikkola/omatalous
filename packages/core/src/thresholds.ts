@@ -32,6 +32,8 @@ export const THRESHOLDS = {
   steadySpread: threshold(0.03, "share", "A judgement: a median change under 3 % from one month to the next reads as steady income."),
   yearMonths: threshold(12, "months", "A year: the last-twelve-months column of the spending table reads at most this many whole months, and the rare bills and the bill calendar count the twelve calendar months from this one."),
   aheadDays: threshold(30, "days", "A month: the bills of Laskut and the window of Yhteenveto look this far when no payday sets the end."),
+  timelineDays: threshold(90, "days", "A judgement: three months of the balance show where it has been through a pay and its bills, the longest the switch of Yhteenveto offers."),
+  timelineRows: threshold(3, "count", "A judgement: three rows of a day fit beside the figure of Yhteenveto on a phone; the rest are one count and sum."),
   cardPaceDays: threshold(90, "days", "Three months: the payments to a card paid in several parts a month are read this far back to say the pace at which the pool pays it down."),
   cardPaceMinPayments: threshold(2, "count", "A judgement: one payment is no pace, two are the least that say how often and how much the pool pays a card."),
   netChangeDays: threshold(30, "days", "A judgement: a month back is the span a household reads a change of what is left of its accounts after the debts over, and a line of 12 months has it twelve times."),
@@ -91,14 +93,7 @@ export const THRESHOLDS = {
   spikeRatio: threshold(1.5, "times", "A judgement: a category's rise in purchases lifts it half as much again over its usual level before a spike is told."),
   spikeMinCents: threshold(5000, "cents", "A judgement: a rise under 50 € is worth a line in the report, not a warning."),
   spikeMinPurchases: threshold(3, "count", "A judgement: a spike is more of the same, so at least three purchases make it."),
-  insightsMax: threshold(5, "count", "A judgement: five findings fit the panel of the first page on a phone without a scroll of their own; the rest are in the reports."),
-  insightsPerKind: threshold(2, "count", "A judgement: two findings of a kind at most, so a run of price rises does not hide a new payment or a spike."),
-  insightDays: threshold(30, "days", "A judgement: a bill, a card bill or a large purchase is news for a month from its booking day."),
   cardFlowDays: threshold(90, "days", "A judgement: three months of a card's own rows tell whether its debt grows; one month is a swing of the pay cycle."),
-  insightRiseDays: threshold(60, "days", "A judgement: a price rise is news for two billing months from the first dearer charge, the time to ask the seller for the old price."),
-  billUpShare: threshold(0.25, "share", "A judgement: a bill a quarter over the mean of its last six charges is more than the swing of a month; the gate of the usual level (2 %, at least 10 €) comes with it."),
-  billSeasonShare: threshold(0.9, "share", "A judgement: a charge within a tenth of the same bill a year before is the season, a winter's electricity, not news."),
-  billSeasonDays: threshold(20, "days", "A judgement: the charge a year before is the one within three weeks of the same day then."),
   quietPaymentCents: threshold(5000, "cents", "A judgement: one payment under 50 € to a payee nothing recognised stays in Muut menot and is not asked about, since the answer moves too little to be worth a question. A second payment or one of 50 € or more asks it."),
 } as const;
 
@@ -123,6 +118,8 @@ export const PERIODIC_MONTHS = THRESHOLDS.periodicMonths.value;
 export const RANGE_LOW = THRESHOLDS.rangeLow.value;
 export const RANGE_HIGH = THRESHOLDS.rangeHigh.value;
 export const AHEAD_DAYS = THRESHOLDS.aheadDays.value;
+export const TIMELINE_DAYS = THRESHOLDS.timelineDays.value;
+export const TIMELINE_ROWS = THRESHOLDS.timelineRows.value;
 export const CARD_PACE_DAYS = THRESHOLDS.cardPaceDays.value;
 export const CARD_PACE_MIN_PAYMENTS = THRESHOLDS.cardPaceMinPayments.value;
 export const NET_CHANGE_DAYS = THRESHOLDS.netChangeDays.value;
@@ -173,11 +170,4 @@ export const QUIET_PAYMENT_CENTS = THRESHOLDS.quietPaymentCents.value;
 export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;
 export const SPIKE_MIN_CENTS = THRESHOLDS.spikeMinCents.value;
 export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;
-export const INSIGHTS_MAX = THRESHOLDS.insightsMax.value;
-export const INSIGHTS_PER_KIND = THRESHOLDS.insightsPerKind.value;
-export const INSIGHT_DAYS = THRESHOLDS.insightDays.value;
 export const CARD_FLOW_DAYS = THRESHOLDS.cardFlowDays.value;
-export const INSIGHT_RISE_DAYS = THRESHOLDS.insightRiseDays.value;
-export const BILL_UP_SHARE = THRESHOLDS.billUpShare.value;
-export const BILL_SEASON_SHARE = THRESHOLDS.billSeasonShare.value;
-export const BILL_SEASON_DAYS = THRESHOLDS.billSeasonDays.value;

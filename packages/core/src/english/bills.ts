@@ -88,8 +88,6 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.total_paid": "Paid",
   "bills.total_coming": "Unpaid",
   "bills.after_unknown": "Not known",
-  "bills.u_bill": "bill",
-  "bills.u_bills": "bills",
   "bills.subscriptions_total": "Subscriptions in all {month} a month, {year} a year",
   "bills.month_estimate": "estimate",
   "bills.fig_year": "Bills in 12 months",

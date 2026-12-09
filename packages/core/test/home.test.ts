@@ -146,17 +146,20 @@ describe("front", () => {
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
   });
 
-  it("gives the spending's change against the same day of the month before, nothing under a euro or when the months do not compare", () => {
-    const dearRows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000, 6000)];
-    const data = buildDashboard(createContext(dearRows, [own], TODAY), RANGE, [bal(200_000)], NO_INPUTS);
-    const { previous } = data.pace;
-    expect(previous).not.toBeNull();
-    const { spendCents, spendChangeCents } = data.front!.month;
-    expect(spendChangeCents).toBe(spendCents! - previous!.toToday);
-    expect(spendChangeCents!).toBeGreaterThan(100);
-    const front = (change: Partial<NonNullable<typeof previous>>) => buildFront(createContext(dearRows, [own], TODAY), data.ahead, data.overview, { ...data.pace, previous: { ...previous!, ...change } })!.month.spendChangeCents;
-    expect(front({ toToday: spendCents! - 99 })).toBeNull();
-    expect(front({ day: previous!.day - 1 })).toBeNull();
+  it("draws the balance as a line a day: walked back to today's balance, then moved by the coming rows and the day's everyday spending", () => {
+    const data = dashboard();
+    const days = data.timeline!.days;
+    const today = days.findIndex((d) => d.date === TODAY);
+    expect(days[today]).toMatchObject({ forecast: false, cents: data.ahead!.balance!.startCents });
+    expect(days.slice(0, today + 1).every((d) => !d.forecast)).toBe(true);
+    expect(days.slice(today + 1)).toHaveLength(30);
+    expect(days.slice(today + 1).every((d) => d.forecast)).toBe(true);
+    // the coming pay is a mark on its day and moves the line up by its sum less that day's everyday spending
+    const payIndex = days.findIndex((d) => d.date === PAYDAY);
+    expect(days[payIndex]).toMatchObject({ pay: true, forecast: true });
+    expect(days[payIndex]!.rows[0]).toMatchObject({ cents: 300_000 });
+    expect(days[payIndex]!.cents).toBeGreaterThan(days[payIndex - 1]!.cents + 200_000);
+    expect(days.map((d) => d.date)).toEqual([...days.map((d) => d.date)].sort());
   });
 
   it("lists the payments of the next 30 days with the pay among them and the payments' sum", () => {
@@ -167,8 +170,6 @@ describe("front", () => {
     expect(upcoming.dueCents).toBe(payments.reduce((sum, r) => sum - (r.cents ?? 0), 0));
     expect(upcoming.rows.filter((r) => r.source === "income")).toMatchObject([{ date: PAYDAY, cents: 300_000 }]);
     expect(upcoming.rows.map((r) => r.date)).toEqual(upcoming.rows.map((r) => r.date).sort());
-    const fromPay = payments.filter((r) => r.date >= PAYDAY).reduce((sum, r) => sum - (r.cents ?? 0), 0);
-    expect(upcoming.payday).toEqual({ date: PAYDAY, payCents: 300_000, billsCents: fromPay, leftCents: 300_000 - fromPay });
   });
 
   it("leaves out what a card is charged for, and a pay after the 30 days or behind its day", () => {
@@ -179,15 +180,6 @@ describe("front", () => {
     expect(front([{ ...row, onCard: true }, { ...row, name: "Esimerkki Vuokra" }], null).rows.map((r) => r.name)).toEqual(["Esimerkki Vuokra"]);
     expect(front([row], { ...ahead.payday!, date: "2026-12-10" }).rows.map((r) => r.source)).toEqual(["recurring"]);
     expect(front([row], { ...ahead.payday!, date: "2026-10-20" }).rows.map((r) => r.source)).toEqual(["recurring"]);
-  });
-
-  it("lists the latest six rows, newest first", () => {
-    const { latest } = dashboard().front!;
-    expect(latest).toHaveLength(6);
-    expect(latest[0]).toMatchObject({ date: TODAY, name: "Ruokakauppa", cents: -4000 });
-    // the colour is the category's place among the month's largest, the same as in the categories panel
-    expect(latest[0]!.tint).toBe(dashboard().top.rows.find((r) => r.category === "groceries")!.tint);
-    expect(latest.map((r) => r.date)).toEqual([...latest.map((r) => r.date)].sort().reverse());
   });
 
   it("is null when the range does not include today", () => {
