@@ -10,9 +10,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SEARCH_DELAY_MS } from "../../components/FilterInputs.tsx";
 import { t } from "../../text.ts";
-import type { Category } from "../../types.ts";
 import { AccountMark, type AccountLook } from "./Marks.tsx";
-import { CategoryIcon } from "./category-look.tsx";
+import { CategoryIcon, type CategoryChoice } from "./category-look.tsx";
 import { CategoryMenu } from "./CategoryChip.tsx";
 import { DateRange, type Period, periodLabel } from "./DateRange.tsx";
 import { type Filters } from "./FilterChips.tsx";
@@ -111,6 +110,10 @@ function SearchBox({ q, onSearch }: { q: string; onSearch: (q: string, settled: 
         settle();
       }}
     >
+      <svg className="tx-search-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="M10.5 10.5L14 14" />
+      </svg>
       <input type="search" value={draft} placeholder={t("tx.search")} aria-label={t("tx.search")} onChange={(e) => setDraft(e.target.value)} onBlur={settle} />
       {draft && (
         <button
@@ -180,7 +183,7 @@ function Options({ label, items }: { label: string; items: Option[] }) {
 
 interface PanelProps {
   filters: Filters;
-  categories: Category[];
+  categories: CategoryChoice[];
   accounts: { id: string; name: string }[];
   severalAccounts: boolean;
   looks: Map<string, AccountLook>;

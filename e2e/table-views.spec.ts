@@ -35,11 +35,12 @@ test("Tapahtumat pages by 100: the next link reaches the last row, the page is i
     isTransfer: false,
     categorySource: "rule",
   }));
-  const sums = new Map<string, { date: string; inCents: number; outCents: number }>();
+  const sums = new Map<string, { date: string; inCents: number; outCents: number; netCents: number }>();
   for (const row of made) {
-    const sum = sums.get(row.bookingDate) ?? { date: row.bookingDate, inCents: 0, outCents: 0 };
+    const sum = sums.get(row.bookingDate) ?? { date: row.bookingDate, inCents: 0, outCents: 0, netCents: 0 };
     if (row.amountCents > 0) sum.inCents += row.amountCents;
     else sum.outCents -= row.amountCents;
+    sum.netCents = sum.inCents - sum.outCents;
     sums.set(row.bookingDate, sum);
   }
   const asked: { limit: number; offset: number }[] = [];
@@ -62,8 +63,7 @@ test("Tapahtumat pages by 100: the next link reaches the last row, the page is i
       const sum = sums.get(day)!;
       const head = heads.nth(i);
       await expect(head.locator(".rt-group-count"), `${day}: no row count`).toHaveCount(0);
-      expect(digits(await head.locator(".rt-sub:not(.rt-sub-in)").textContent()), `${day}: out`).toBe(sum.outCents);
-      if (sum.inCents > 0) expect(digits(await head.locator(".rt-sub-in").textContent()), `${day}: in`).toBe(sum.inCents);
+      expect(digits(await head.locator(".tx-day-net").textContent()), `${day}: net`).toBe(Math.abs(sum.netCents));
     }
   };
 

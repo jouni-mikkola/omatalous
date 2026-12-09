@@ -170,12 +170,12 @@ describe("the part of a joint account's row", () => {
   it("makes a day's rows add up to the day's sum the server gives, with a joint row among them", () => {
     // Pe 18.9 of the report: the joint row's bank amount is −36,24 €, the viewer's part −21,74 €, the head −167,73 €
     const items = [row({ id: "j", bookingDate: "2026-09-18", amountCents: -3_624, partCents: -2_174 }), row({ id: "o", accountId: "a/2", bookingDate: "2026-09-18", amountCents: -14_599 })];
-    const daySums = new Map<string, DaySum>([["2026-09-18", { date: "2026-09-18", inCents: 0, outCents: 16_773 }]]);
+    const daySums = new Map<string, DaySum>([["2026-09-18", { date: "2026-09-18", inCents: 0, outCents: 16_773, netCents: -16_773 }]]);
     const rowProps = (t: ListedRow) => ({ t, ...props });
     const lists = [renderToStaticMarkup(createElement(TxTable, { items, today: "2026-10-05", daySums, rowProps, scope: "own", open: null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }))];
     for (const html of lists) {
       expect(figures(html, "rt-sub")).toEqual([-16_773]);
-      expect(html).toContain(">Menot ");
+      expect(html).toContain("tx-day-net");
       expect(html).not.toContain("rt-group-count");
       expect(figures(html, "tx-amount").reduce((a, b) => a + b, 0)).toBe(-16_773);
     }
@@ -191,20 +191,19 @@ describe("an own transfer in a day", () => {
 });
 
 describe("the category of a row", () => {
-  const categories = [{ id: "groceries", label: "Ruokakauppa", group: "Ruoka" }] as never;
+  const categories = [{ id: "groceries", label: "Ruokakauppa", group: "Ruoka", tint: 2 }] as never;
   const withCategories = (t: ListedRow, open: boolean) =>
     renderToStaticMarkup(createElement(TxTable, { items: [t], today: "2026-10-05", daySums: new Map(), rowProps: (r: ListedRow) => ({ t: r, ...props, categories }), scope: "own", open: open ? t.id : null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }));
 
-  it("is the colour edge of the closed row with its name in words under the payee, and no column", () => {
-    const html = withCategories(row({ own: true, category: "groceries" }), false);
-    expect(html).toContain('data-slot="2"');
-    expect(html).toContain('<span class="tx-category"><span class="tx-chip-label">Ruokakauppa</span>');
+  it("is a dot in the colour the server gave it and its name under the payee of the closed row, and no column", () => {
+    const html = withCategories(row({ own: true, category: "groceries", tint: 2 }), false);
+    expect(html).toContain('<span class="tx-category"><span class="tx-cat"><span class="home-dot" data-tint="2" aria-hidden="true"></span><span class="tx-cat-name">Ruokakauppa</span>');
     expect(html).not.toContain("Kategoria</th>");
     expect(html).not.toContain('class="tx-chip"');
   });
 
-  it("is a chip in the opened row", () => {
-    expect(withCategories(row({ own: true, category: "groceries" }), true)).toContain('class="tx-chip" data-slot="2"');
+  it("is a chip in the opened row, in the colour the dot has", () => {
+    expect(withCategories(row({ own: true, category: "groceries", tint: 2 }), true)).toContain('class="tx-chip" data-tint="2"');
   });
 });
 

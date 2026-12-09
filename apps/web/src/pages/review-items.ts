@@ -325,21 +325,6 @@ export function nameOf(item: ReviewItem): string {
   }
 }
 
-/** A person's money gets the plain disc of a person, not a brand's tint: a payer the app would offer "Omaa rahaa", a shared account's payer. */
-function isPerson(item: ReviewItem): boolean {
-  return (item.kind === "payer" && !item.wallet && item.options.includes("own_money")) || item.kind === "split";
-}
-
-/**
- * What the item's mark takes as `person`: true for a person's money, false for a debt, card, account or bank, whose
- * name is an institution's or the household's own and never a person's, and undefined for every other name (a payee, a
- * member, a bill's merchant), which the mark's own check reads so a person is never shown as a brand.
- */
-export function personOf(item: ReviewItem): boolean | undefined {
-  if (isPerson(item)) return true;
-  return ["loan_terms_list", "loan_drift", "mortgage", "balance", "card_balance", "consent", "fetch", "sync_failing"].includes(item.kind) ? false : undefined;
-}
-
 /** The question itself, the page's heading for the item. */
 export function questionOf(item: ReviewItem): string {
   switch (item.kind) {

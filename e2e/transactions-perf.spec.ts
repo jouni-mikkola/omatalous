@@ -87,7 +87,7 @@ test("a filter and the search stay in the address and come back after a reload",
   await expect(page).toHaveURL(/category=groceries/);
   await page.getByRole("searchbox", { name: "Hae kauppiasta tai viestiä" }).fill("k-");
   await expect(page).toHaveURL(/q=k-/);
-  const shown = async () => (await page.locator(`${DATA_ROW} .tx-category .tx-chip-label`).allInnerTexts()).map((t) => t.trim());
+  const shown = async () => (await page.locator(`${DATA_ROW} .tx-category .tx-cat-name`).allInnerTexts()).map((t) => t.trim());
   await expect(page.locator(".tx-fchips .tx-fchip.set")).toContainText("Ruokakauppa");
   const before = await shown();
   expect(before.length).toBeGreaterThan(0);

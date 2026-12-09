@@ -73,9 +73,9 @@ describe("a delta chip", () => {
 });
 
 describe("a payee's avatar", () => {
-  it("gives a name the same series whatever its case or accents, and two letters of its first words", () => {
+  it("gives a name the same disc whatever its case or accents, and two letters of its first words, on no series colour", () => {
     const html = (name: string) => renderToStaticMarkup(createElement(MerchantAvatar, { name }));
-    expect(html("K-Market")).toMatch(/data-tint="[1-7]"/);
+    expect(html("K-Market")).not.toContain("data-tint");
     expect(html("K-Market")).toBe(html("K-MARKET"));
     expect(html("K-Market")).toContain(">KM<");
     expect(html("Lidl")).toContain(">LI<");
@@ -84,8 +84,8 @@ describe("a payee's avatar", () => {
 });
 
 describe("a payee's mark", () => {
-  it("gives a person initials on the plain disc", () => {
-    const html = renderToStaticMarkup(createElement(MarkCell, { name: "Matti Meikäläinen", person: true }));
+  it("gives a name its initials on a neutral disc", () => {
+    const html = renderToStaticMarkup(createElement(MarkCell, { name: "Matti Meikäläinen" }));
     expect(html).toContain(">MM<");
     expect(html).not.toContain("data-tint");
     expect(html).not.toContain("<svg");

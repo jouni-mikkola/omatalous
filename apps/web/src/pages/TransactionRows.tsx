@@ -10,17 +10,17 @@ import { LONG_LIST_ROWS } from "../components/table/view.ts";
 import { type Fact, KeyValue } from "../components/table/KeyValue.tsx";
 import { partAnchor } from "../part.ts";
 import { settingsCardHash } from "../routes.ts";
-import type { Category, Scope, TransactionItem } from "../types.ts";
+import type { Scope, TransactionItem } from "../types.ts";
 import { CategoryLabel, CategoryMenu, SharedCategory } from "./transactions/CategoryChip.tsx";
-import { slotOf } from "./transactions/category-look.tsx";
+import { type CategoryChoice, CategoryTag } from "./transactions/category-look.tsx";
+import { MerchantAvatar } from "../components/MerchantAvatar.tsx";
 import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
 import { RememberLine } from "./transactions/RememberLine.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
 import { RowNote } from "./transactions/RowNote.tsx";
 import { RowParts, RowSplit, splittable } from "./transactions/RowSplit.tsx";
-// The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much; the category is the
-// colour edge of the row, its name is read by screen readers, stands in the opened row and in the CSV. The one control is the chevron: it opens the row, which holds the row's one menu
+// The rows of Tapahtumat: the shared table with a group for each day. A row says who and how much, with the category as a dot and its name under the payee. The one control is the chevron: it opens the row, which holds the row's one menu
 // (the category and whether it becomes a rule, the payee's rows, the card bill's statement, whose share it is) and the payee's twelve months. The page, its filters and its saving are in Transactions.tsx.
 
 /** The width under which the page floats its answers above the list (the width of the table's block layout). */
@@ -64,8 +64,8 @@ export interface DaySum {
   date: string;
   inCents: number;
   outCents: number;
-  /** What the day's rows move onto savings (negative: taken out), as the strip's Säästöön siirretty counts it. */
-  savedCents?: number;
+  /** What came in less what went out and what moved onto savings (negative: taken out), so it adds up with the day's rows. */
+  netCents: number;
 }
 
 /** A row as /api/transactions gives it. In the own view a row of a joint account also carries the viewer's part of the bank's amount. */
@@ -114,7 +114,7 @@ function Tags({ t, explained }: { t: ListedRow } & Pick<StatementProps, "explain
 
 export interface RowProps extends StatementProps {
   t: ListedRow;
-  categories: Category[];
+  categories: CategoryChoice[];
   pending: string | null;
   onCategory: (id: string, category: string) => void;
   /** The reader's note or split on a row was saved: the list is read again. */
@@ -128,7 +128,7 @@ export interface RowProps extends StatementProps {
 
 /** The row's figure is plain text; its basis belongs to the opened detail. An own transfer is outside the day's sums, so its figure is quiet. */
 function Amount({ t }: { t: ListedRow }) {
-  return <span className={`tx-amount${t.isTransfer ? " moved" : t.amountCents > 0 ? " in" : ""}`}>{signed(shownCents(t))}</span>;
+  return <span className={`tx-amount${t.isTransfer ? " moved" : t.amountCents > 0 ? " in" : ""}${t.status === "pending" ? " pending" : ""}`}>{signed(shownCents(t))}</span>;
 }
 
 /** The bank's amount under the viewer's part; the way to name the payer is in the detail. */
@@ -140,14 +140,14 @@ function Part({ t }: { t: ListedRow }) {
 /** The payee's name as the reader sees it: a row with no payee is stored under one fixed word, shown in the reader's language. */
 const nameOf = (t: Pick<ListedRow, "merchant">): string => (t.merchant === UNKNOWN_MERCHANT ? msg("tx.unknown_merchant") : t.merchant);
 
-/** The category's name under the payee on a closed row, so the colour edge is not the only way to read it; the opened row shows it as a chip. With several accounts the row's account stands beside it. */
+/** The category under the payee on a closed row, a dot in its group's colour and its name; the opened row shows it as a chip. With several accounts the row's account stands beside it. */
 function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
   const shown = pending ?? t.category;
   const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   return (
     <span className="tx-category">
+      {t.split ? <span className="tx-cat-name">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag tint={t.tint} label={labelOf(shown)} />}
       {account && <AccountMark look={account.look} fallback={account.account} />}
-      <span className="tx-chip-label">{t.split ? [...new Set(t.split.map((p) => labelOf(p.category)))].join(", ") : labelOf(shown)}</span>
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>
         </span>}
@@ -159,12 +159,15 @@ function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & P
 function Who({ t, explained, categories, pending, account }: { t: ListedRow } & Pick<StatementProps, "explained"> & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
   return (
     <span className="tx-who">
-      <span className="tx-line">
-        <span className="tx-name">{nameOf(t)}</span>
-        <Tags t={t} explained={explained} />
-        <ExtensionRowParts row={t} mark />
+      <MerchantAvatar name={nameOf(t)} />
+      <span className="tx-main">
+        <span className="tx-line">
+          <span className="tx-name">{nameOf(t)}</span>
+          <Tags t={t} explained={explained} />
+          <ExtensionRowParts row={t} mark />
+        </span>
+        <CategoryWords t={t} categories={categories} pending={pending} account={account} />
       </span>
-      <CategoryWords t={t} categories={categories} pending={pending} account={account} />
     </span>
   );
 }
@@ -296,17 +299,11 @@ export const rowChips = () => [
   { key: "pending", label: msg("row.chip_pending"), test: (t: ListedRow) => t.status === "pending" },
 ];
 
-/** A day's sums in its group row: what went out, what came in and what moved to or from savings, as the strip counts them; nothing for a day of rows that count for none of them. */
-function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "savedCents"> | undefined }) {
-  if (!sum) return null;
-  const saved = sum.savedCents ?? 0;
-  return (
-    <>
-      {sum.outCents !== 0 && <span className="rt-sub">{`${msg("tx.spending")} ${sum.outCents < 0 ? "+" : ""}${money(-sum.outCents)}`}</span>}
-      {sum.inCents !== 0 && <span className="rt-sub rt-sub-in">{`${msg("tx.income")} ${sum.inCents > 0 ? "+" : ""}${money(sum.inCents)}`}</span>}
-      {saved !== 0 && <span className="rt-sub">{msg(saved > 0 ? "tx.saved" : "tx.savings_drawn")} {money(Math.abs(saved))}</span>}
-    </>
-  );
+/** A day's net in its group row, what came in less what went out and what moved onto savings; nothing for a day of rows that count for none of them. */
+function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "netCents"> | undefined }) {
+  if (!sum || sum.netCents === 0) return null;
+  const net = sum.netCents;
+  return <span className={`rt-sub tx-day-net${net > 0 ? " in" : ""}`}>{signed(net)}</span>;
 }
 
 /**
@@ -370,8 +367,6 @@ export function TxTable({ items, whole = true, allRows, severalAccounts = false,
       })}
       // on a phone the whole row opens it (the chevron stays as the keyboard's and the screen reader's control); a control in the row keeps its own click
       rowProps={(t) => ({
-        // the colour edge of the row: its category's group slot (transactions.css)
-        "data-slot": String(slotOf(rowProps(t).categories.find((c) => c.id === (rowProps(t).pending ?? t.category)))),
         onClick: (e) => {
           if (!window.matchMedia(PHONE).matches || (e.target as HTMLElement).closest("a, button, input, select, [role=menuitem]")) return;
           onOpen(open === t.id ? null : t.id);

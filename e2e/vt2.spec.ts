@@ -18,14 +18,14 @@ async function open(browser: Browser, path: string, width = 1280, height = 900) 
 const rows = (page: Page) => page.locator("table.tx-table tbody tr:not(.rt-group):not(.rt-detail):not(.rt-spacer)");
 const heights = (page: Page, n: number) => rows(page).evaluateAll((els, n) => els.slice(0, n).map((el) => Math.round(el.getBoundingClientRect().height)), n);
 
-test("a row is one line of 33 px, a day's row about 29 px", async ({ browser }) => {
+test("a row is two lines of 65 px, a day's row about 41 px", async ({ browser }) => {
   const { context, page, seen } = await open(browser, "/#/transactions?period=all");
   await expect(rows(page).first()).toBeVisible();
-  // a linked document (private build) or a joint part adds a line; the plain rows of the demo are one line each
+  // a linked document (private build) or a joint part adds a line; the plain rows of the demo are the payee over its category
   const roomy = await heights(page, 20);
-  expect(roomy.filter((h) => Math.abs(h - 33) <= 1.5).length, `heights ${roomy.join(", ")}`).toBeGreaterThanOrEqual(18);
+  expect(roomy.filter((h) => Math.abs(h - 65) <= 2).length, `heights ${roomy.join(", ")}`).toBeGreaterThanOrEqual(18);
   const groups = await page.locator("table.tx-table tr.rt-group").evaluateAll((els) => els.slice(0, 3).map((el) => Math.round(el.getBoundingClientRect().height)));
-  expect(groups.every((h) => h >= 23 && h <= 30), `day rows ${groups.join(", ")}`).toBe(true);
+  expect(groups.every((h) => h >= 36 && h <= 46), `day rows ${groups.join(", ")}`).toBe(true);
   // the density has no switch
   await expect(page.getByRole("group", { name: "Rivien tiheys" })).toHaveCount(0);
   expect(await overflow(page)).toBe(0);
@@ -96,8 +96,7 @@ test("the period is a named one or two days on our own calendar, never a browser
 test("Enter on the histogram narrows the list to its tallest bin, and a filter that matches nothing can be cleared", async ({ browser }) => {
   const { context, page, seen } = await open(browser, "/#/transactions");
   const hist = page.getByRole("img", { name: /^Menot (päivittäin|viikoittain|kuukausittain), suurin / });
-  // the picture waits behind its title; the line under it names a bar once the keyboard is on the picture
-  await page.locator("details.tx-hist-fold > summary").click();
+  // the line under the picture names a bar once the keyboard is on the picture
   await expect(hist).toBeVisible();
   await expect(page.locator(".tx-hist-readout")).toHaveText("");
   await hist.focus();
@@ -135,6 +134,7 @@ test("390 px: a row keeps its chevron before the name, and the drill opens under
   const { context, page, seen } = await open(browser, "/#/transactions?period=all", 390, 844);
   const row = rows(page).first();
   await expect(row).toBeVisible();
+  await row.scrollIntoViewIfNeeded();
   const box = (await row.boundingBox())!;
   expect(box.height, "two or three lines").toBeLessThan(120);
   await row.getByRole("button", { name: /^Avaa .*: 12 kuukautta$/ }).click();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
+import { categoryTints } from "../src/analysis/category-totals.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
 import type { Account, IsoDate, Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
@@ -83,9 +84,24 @@ describe("the month's spending is one sum", () => {
     // the longest bar is the largest sum drawn, and every mark is on its bar
     expect(Math.max(...d.top.rows.map((r) => r.barShare))).toBe(1);
     for (const r of d.top.rows) expect(r.previousShare!).toBeLessThanOrEqual(1);
-    // the shares of the rows and of the rest fill the whole, and a row's colour is its place in the list
+    // the shares of the rows and of the rest fill the whole
     expect(d.top.rows.reduce((sum, r) => sum + r.share, 0) + d.top.otherShare).toBeCloseTo(1, 10);
-    expect(d.top.rows.map((r) => r.tint)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("a category's colour is its place among the largest of the twelve complete months, not of the month shown", () => {
+    const many = [
+      ...rows,
+      ...["restaurants", "car", "health", "clothing", "hobbies"].flatMap((category, i) => [
+        buy("2026-09-04", 3_000 + 500 * i, { merchant: `Kauppa ${i}`, category }),
+        buy("2026-10-04", 2_000 + 900 * i, { merchant: `Kauppa ${i}`, category }),
+      ]),
+    ];
+    const manyCtx = createContext(many, [checking, savings], today);
+    // September alone ranks them; October's rows do not move the order
+    expect(Object.fromEntries(categoryTints(manyCtx))).toEqual({ groceries: 1, hobbies: 2, clothing: 3, health: 4, car: 5, restaurants: 6 });
+    const d = buildDashboard(manyCtx, { from: "2026-10-01", to: today });
+    // the rows keep the month's order; the mortgage, with no complete month yet, has no colour
+    expect(d.top.rows.map((r) => [r.category, r.tint])).toEqual([["mortgage", null], ["groceries", 1], ["hobbies", 2], ["clothing", 3], ["health", 4], ["car", 5]]);
   });
 
   it("a first month has bars and no comparison", () => {

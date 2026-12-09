@@ -5,7 +5,11 @@ import { CategoryPicker } from "../components/CategorySelect.tsx";
 import { SEARCH_DELAY_MS } from "../components/FilterInputs.tsx";
 import type { Sort } from "../components/table/sort.ts";
 import { MerchantFilters } from "./transactions/FilterChips.tsx";
-import { date, money } from "../format.ts";
+import { money } from "../format.ts";
+import { DeltaChip } from "../components/DeltaChip.tsx";
+import { MerchantAvatar } from "../components/MerchantAvatar.tsx";
+import { MonthSpark } from "../components/MonthSpark.tsx";
+import { CategoryTag } from "./transactions/category-look.tsx";
 import { t, tn } from "../text.ts";
 import { navigate } from "../hooks.ts";
 import type { Meta, Scope } from "../types.ts";
@@ -14,7 +18,6 @@ import "../styles/categories.css";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { Empty } from "../components/ui/Empty.tsx";
-import { periodLabel } from "./transactions/DateRange.tsx";
 interface MerchantItem {
   merchant: string;
   category: string;
@@ -23,6 +26,12 @@ interface MerchantItem {
   inCents: number;
   /** Money out per month whatever the period: an active series' own figure, else the last complete months over their number. */
   monthlyCents: number | null;
+  /** Money out per month for the twelve months to today, oldest first, whatever the period. */
+  trendCents: number[];
+  /** What the last six of those months came to, less the six before; null where there is nothing to say. */
+  trendChangeCents: number | null;
+  /** The colour the category keeps among the period's rows (1 to 6); null for a category outside the largest. */
+  tint: number | null;
   lastDate: string;
   rule: { id: number; category: string } | null;
   /** Rows in other categories, most rows first. */
@@ -119,7 +128,8 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
     edit(m, "rule", () => api<{ changed: number }>("/api/merchants/rule", { method: "DELETE", body: { merchant: m.merchant } }), { rule: null });
 
   const err = error ?? loadError;
-  const categoryLabel = (id: string) => meta.categories.find((c) => c.id === id)?.label ?? id;
+  const categoryOf = (id: string) => meta.categories.find((c) => c.id === id);
+  const categoryLabel = (id: string) => categoryOf(id)?.label ?? id;
   const columns: Column<MerchantItem>[] = [
     {
       key: "merchant",
@@ -129,40 +139,46 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       className: () => "m-name",
       sort: (m) => m.merchant,
       cell: (m) => (
-        <>
-          {/* the rows open for the period the figures add up */}
-          <a href={`#/transactions${query({ merchant: m.merchant, from, to })}`}>{m.merchant}</a>
-          {LOAN_CATEGORIES.has(m.category) && <span className="badge">{t("mer.loan_badge")}</span>}
-          {/* a bank takes loan instalments and fees: the total is not all in the category shown */}
-          {!!m.otherCategories?.length && (
-            <div className="sub">
-              {t("mer.also", {
-                list:
-                  m.otherCategories
-                    .slice(0, 2)
-                    .map((o) => `${categoryLabel(o.category)} ${o.totalCents || !o.inCents ? money(o.totalCents, false) : `+${money(o.inCents, false)}`}`)
-                    .join(", ") + (m.otherCategories.length > 2 ? ` ${t("mer.and_more", { count: m.otherCategories.length - 2 })}` : ""),
-              })}
-            </div>
-          )}
-        </>
+        <span className="mer-who">
+          <MerchantAvatar name={m.merchant} />
+          <span className="mer-text">
+            <span className="mer-line">
+              {/* the rows open for the period the figures add up */}
+              <a href={`#/transactions${query({ merchant: m.merchant, from, to })}`}>{m.merchant}</a>
+              {LOAN_CATEGORIES.has(m.category) && <span className="badge">{t("mer.loan_badge")}</span>}
+              {m.rule && <span className="badge">{t("mer.rule_badge")}</span>}
+            </span>
+            {/* the category is only read on a closed row: the picker and the rule's removal are in the opened one */}
+            {m.merchant === UNKNOWN_MERCHANT ? <span className="small muted">{t("mer.unknown_hint")}</span> : <CategoryTag tint={m.tint} label={categoryLabel(m.category)} />}
+            {/* a bank takes loan instalments and fees: the total is not all in the category shown */}
+            {!!m.otherCategories?.length && (
+              <span className="sub">
+                {t("mer.also", {
+                  list:
+                    m.otherCategories
+                      .slice(0, 2)
+                      .map((o) => `${categoryLabel(o.category)} ${o.totalCents || !o.inCents ? money(o.totalCents, false) : `+${money(o.inCents, false)}`}`)
+                      .join(", ") + (m.otherCategories.length > 2 ? ` ${t("mer.and_more", { count: m.otherCategories.length - 2 })}` : ""),
+                })}
+              </span>
+            )}
+          </span>
+        </span>
       ),
     },
     {
-      key: "category",
-      label: t("mer.category"),
+      key: "trend",
+      label: t("mer.trend"),
       kind: "text",
-      className: () => "m-category",
-      cell: (m) =>
-        /* the category is only read on a closed row: the picker and the rule's removal are in the opened one */
-        m.merchant === UNKNOWN_MERCHANT ? (
-          <span className="small muted">{t("mer.unknown_hint")}</span>
-        ) : (
-          <>
-            <span>{categoryLabel(m.category)}</span>
-            {m.rule && <span className="badge">{t("mer.rule_badge")}</span>}
-          </>
-        ),
+      className: () => "mer-trend",
+      cell: (m) => {
+        return (
+          <span className="mer-trend-cell">
+            <MonthSpark values={m.trendCents} />
+            {m.trendChangeCents !== null && <DeltaChip cents={m.trendChangeCents} goodWhen="down" title={t("mer.delta_title")} />}
+          </span>
+        );
+      },
     },
     {
       key: "count",
@@ -187,7 +203,6 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       sort: (m) => m.monthlyCents ?? null,
       cell: (m) => (m.monthlyCents ? money(m.monthlyCents, false) : "–"),
     },
-    { key: "last", label: t("mer.last"), kind: "date", sort: (m) => m.lastDate, cell: (m) => date(m.lastDate) },
   ];
   const narrowed = !!(q || category || from || to);
   return (
@@ -199,9 +214,6 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
             {tn(changed, "mer.changed_one", "mer.changed_many")}
           </Notice>
         )}
-        <p className="small muted">{t("mer.period", { range: periodLabel({ from, to }, meta.today) })}</p>
-        {/* the server sends the merchants largest money out first and an edit keeps the rows where they are: a ranking, so `ranked`.
-            A row that shows only money in (`unranked`) is not in that ranking and carries no number. */}
         <Table
           caption={t("mer.heading")}
           rowsSearched
@@ -235,8 +247,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
           }
           drillLabel={(m) => t("mer.open", { merchant: m.merchant })}
           page={50}
-          className="merchant-table ranked"
-          rowClassName={(m) => (!m.totalCents && m.inCents ? "unranked" : undefined)}
+          className="merchant-table"
           columns={columns}
         />
         {items && !items.length && <Empty art="coins">{narrowed ? t("mer.empty_narrowed") : t("mer.empty")}</Empty>}

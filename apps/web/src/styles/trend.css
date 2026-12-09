@@ -1,0 +1,8 @@
+/* The twelve-month bars of MonthSpark. Tokens only. */
+
+@layer components {
+.mspark { display: block; inline-size: 6rem; block-size: 1.5rem; overflow: visible; }
+.mspark-base { stroke: var(--grid); stroke-width: 1; }
+.mspark-bar { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
+.mspark-bar.on { fill: var(--accent); }
+}

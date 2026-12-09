@@ -244,7 +244,7 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   await page.getByRole("button", { name: "Kauppiaat", exact: true }).click();
   await expect(rows.first()).toBeVisible();
   await expect(rules).toHaveCount(0);
-  await expect(page.locator("table.merchant-table thead th")).toHaveText(["Kauppias", "Kategoria", "Tapahtumia", "Yhteensä", "Tavallisesti kuussa", "Viimeksi"]);
+  await expect(page.locator("table.merchant-table thead th")).toHaveText(["Kauppias", "12 kk", "Tapahtumia", "Yhteensä", "Tavallisesti kuussa"]);
   for (const cell of await page.locator("table.merchant-table td[data-label='Tavallisesti kuussa']").allInnerTexts()) expect(cell.trim(), "the monthly figure is euros or a dash").toMatch(/€|–/);
   const all = await rows.count();
 
@@ -267,21 +267,6 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   await page.goto(`/#/transactions?view=merchants&from=${today.slice(0, 4)}-01-01`);
   await expect(rows.first()).toBeVisible();
   await expect(rows.first().locator(".m-name a")).toHaveAttribute("href", new RegExp(`#/transactions\\?merchant=.*&from=${today.slice(0, 4)}-01-01$`));
-
-  // a row of money in only carries no number and does not count: the other rows keep the counter
-  await page.goto("/#/transactions?view=merchants");
-  await expect(rows.first()).toBeVisible();
-  const ordinals = await rows.evaluateAll((trs) =>
-    trs.map((tr) => ({
-      unranked: tr.classList.contains("unranked"),
-      moneyIn: (tr.querySelector('td[data-rt="main"]')?.textContent ?? "").startsWith("+"),
-      // a row that opens draws its number inside .rt-lead, in line with the chevron and the name
-      mark: getComputedStyle((tr.firstElementChild?.querySelector(":scope > .rt-lead") ?? tr.firstElementChild) as Element, "::before").content,
-    })),
-  );
-  expect(ordinals.every((r) => r.unranked === r.moneyIn), "only a row of money in is unranked").toBe(true);
-  ordinals.filter((r) => !r.unranked).forEach((r, i) => expect(r.mark, `row ${i + 1}`).toContain("counter(rank)"));
-  for (const r of ordinals.filter((x) => x.unranked)) expect(r.mark).toBe('""');
 
   // the two views are a click apart
   await page.goto("/#/transactions?period=all");
@@ -368,7 +353,7 @@ test("a changed category is kept after a reload", async ({ browser }) => {
   // pick a row that was categorised by rule so that "käsin" (by hand) is new after the change
   const row = rows.filter({ hasNot: page.locator(".tx-chip-manual") }).filter({ hasNotText: /Omat siirrot|Luottokortin lasku|Luotonnostot/ }).first();
   const merchant = (await row.locator(".tx-name").innerText()).trim();
-  const before = (await row.locator(".tx-category .tx-chip-label").innerText()).trim();
+  const before = (await row.locator(".tx-category .tx-cat-name").innerText()).trim();
   // the category is changed in the opened row
   await row.getByRole("button", { name: `Avaa ${merchant}: 12 kuukautta` }).click();
   await openCategoryPicker(page, merchant, before);
@@ -379,7 +364,7 @@ test("a changed category is kept after a reload", async ({ browser }) => {
   await expect(page.getByText(/Siirsimme .* kategoriaan/)).toBeVisible();
 
   await page.reload();
-  const same = rows.filter({ has: page.locator(".tx-name", { hasText: merchant }) }).filter({ has: page.locator(".tx-category .tx-chip-label", { hasText: target }) });
+  const same = rows.filter({ has: page.locator(".tx-name", { hasText: merchant }) }).filter({ has: page.locator(".tx-category .tx-cat-name", { hasText: target }) });
   await expect(same.first()).toBeVisible();
   // "käsin" is the dot on the chip, its word for readers
   await expect(same.first().locator(".tx-chip-manual")).toBeAttached();

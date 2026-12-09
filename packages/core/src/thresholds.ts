@@ -23,6 +23,7 @@ export const THRESHOLDS = {
   moneyFlowCategoryBands: threshold(6, "count", "A judgement: six consumption categories keep a band of their own in the picture of sources and uses; the rest are one band, so the picture fits a screen."),
   shareCategories: threshold(6, "count", "A judgement: six categories keep a part of their own in a bar of shares and its legend, which fit a line on a phone; the rest are one part."),
   leadPayees: threshold(3, "count", "A judgement: three payees fit on a line of the lead of Tapahtumat, also on a phone; the rest are in the list under it."),
+  tintedCategories: threshold(6, "count", "The series of tokens.css: six categories have a colour of their own, every other is the grey of the rest (ADR 0050)."),
   gateShare: threshold(0.02, "share", "A judgement: a cause under 2 % of its base a month is noise beside the base."),
   gateFloorCents: threshold(1000, "cents", "A judgement: under 10 € a month is too little to act on, however small the base."),
   incomeGateFloorCents: threshold(3000, "cents", "A judgement: the income findings use a floor of 30 €, three times the floor of the spending findings."),
@@ -96,6 +97,7 @@ export const SPENDING_PAYEES = THRESHOLDS.spendingPayees.value;
 export const MONEY_FLOW_CATEGORY_BANDS = THRESHOLDS.moneyFlowCategoryBands.value;
 export const SHARE_CATEGORIES = THRESHOLDS.shareCategories.value;
 export const LEAD_PAYEES = THRESHOLDS.leadPayees.value;
+export const TINTED_CATEGORIES = THRESHOLDS.tintedCategories.value;
 export const SAME_UNDER_CENTS = THRESHOLDS.sameUnderCents.value;
 export const FIXED_PAYMENT_MONTHS = THRESHOLDS.fixedPaymentMonths.value;
 export const GATE_SHARE = THRESHOLDS.gateShare.value;

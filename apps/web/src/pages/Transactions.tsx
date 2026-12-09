@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, query } from "../api.ts";
 import { CardStatement, type SavedStatement } from "../components/cards/CardStatement.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
-import { CADENCE_LABEL, date, money } from "../format.ts";
 import { navigate, useApi } from "../hooks.ts";
 import { t, tn } from "../text.ts";
 import type { CategoryUndo, Meta, Scope } from "../types.ts";
@@ -14,6 +13,7 @@ import { listPeriodOf, periodOf, periodParams } from "./transactions/DateRange.t
 import { accountLooks } from "./transactions/Marks.tsx";
 import { type Filters, hidesTransfers } from "./transactions/FilterChips.tsx";
 import { AccountCard } from "./transactions/AccountCard.tsx";
+import { previousPeriod } from "./transactions/previous-period.ts";
 import { StripSkeleton, type Totals, TotalsStrip } from "./transactions/TotalsStrip.tsx";
 import { FilterShortcut, TxBar } from "./transactions/TxBar.tsx";
 import "../styles/transactions.css";
@@ -26,75 +26,9 @@ import { Notice } from "../components/ui/Notice.tsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
 import { EmptyList } from "./transactions/EmptyList.tsx";
+import { MerchantSummary } from "./transactions/MerchantSummary.tsx";
 import { fetchSiblings, removeSiblings, type Siblings, SiblingsLine } from "./transactions/Siblings.tsx";
 import { hashOf, RULES_ANCHOR, withParams } from "../routes.ts";
-interface MerchantHistory {
-  merchant: string;
-  count: number;
-  outCents: number;
-  inCents: number;
-  firstDate: string;
-  lastDate: string;
-  category: string;
-  /** The figure Kauppiaat shows: an active series' own, else the last complete months (`months`) and their average. */
-  monthly: { monthlyCents: number | null; yearCents: number; months: number; fromSeries: boolean };
-  recurring: { cadence: string; active: boolean; nextDate: string | null; typicalAmountCents: number } | null;
-}
-
-/**
- * The whole history of the merchant the list is filtered to, whatever period or account the filters below
- * pick. It loads on its own, so a slow history never holds the list back. `alone`: the merchant is the only filter,
- * so the strip above already says what was paid, received and how many rows: the card does not say it again.
- */
-function MerchantSummary({ merchant, scope, refresh, alone, categoryLabel }: { merchant: string; scope: Scope; refresh: number; alone: boolean; categoryLabel: (id: string) => string }) {
-  const { data, reload } = useApi<{ summary: MerchantHistory | null }>(`/api/merchants/summary${query({ merchant, scope })}`);
-  // a category changed in the list below moves the category shown here
-  useEffect(() => {
-    if (refresh > 0) reload();
-  }, [refresh, reload]);
-  const s = data?.summary;
-  if (!s || s.merchant !== merchant) return null;
-  const facts: [string, string][] = [];
-  if (!alone) {
-    if (s.outCents > 0) facts.push([t("tx.sum_out"), money(s.outCents)]);
-    if (s.inCents > 0) facts.push([t("tx.sum_in"), money(s.inCents)]);
-    facts.push([t("tx.payments"), String(s.count)]);
-  }
-  const m = s.monthly;
-  if (m.fromSeries) facts.push([t("tx.per_month"), m.monthlyCents === null ? "–" : money(m.monthlyCents)], [t("tx.per_year"), money(m.yearCents)]);
-  else if (m.monthlyCents) facts.push([m.months === 1 ? t("tx.last_full_month") : t("tx.last_months", { months: m.months }), money(m.yearCents)], [t("tx.per_month"), money(m.monthlyCents)]);
-  facts.push([t("tx.first"), date(s.firstDate)], [t("tx.latest"), date(s.lastDate)]);
-  if (s.recurring?.active) {
-    facts.push([t("tx.repeats"), CADENCE_LABEL[s.recurring.cadence] ?? s.recurring.cadence]);
-    if (s.recurring.nextDate) facts.push([t("tx.next_expected"), date(s.recurring.nextDate)]);
-  }
-  return (
-    <section className="card" aria-label={t("tx.summary_of", { merchant: s.merchant })}>
-      <div className="card-head">
-        <div>
-          <h2>{s.merchant}</h2>
-          <div className="card-sub">{categoryLabel(s.category)}</div>
-        </div>
-      </div>
-      <Facts facts={facts} />
-    </section>
-  );
-}
-
-/** Labelled figures, a label with its value: the merchant's card and the head of the list show them alike. */
-function Facts({ facts }: { facts: [string, string][] }) {
-  return (
-    <dl className="kv">
-      {facts.map(([k, v]) => (
-        <div key={k}>
-          <dt className="k">{k}</dt>
-          <dd className="v">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /** A count of rows with its thousands set apart, as the cut mark prints it. */
 const count = (n: number): string => n.toLocaleString(LOCALE);
 
@@ -127,6 +61,8 @@ export function Transactions({ meta, params, scope }: { meta: Meta; params: URLS
 interface ListAnswer extends Totals {
   /** Rows the filter names that the list leaves out as transfers. */
   hidden?: number;
+  /** The colour (1 to 6) of each category that has one, by id: the same on every page. */
+  tints?: Record<string, number>;
   items: ListedRow[];
   daySums?: DaySum[];
 }
@@ -171,8 +107,13 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const [opened, setOpened] = useState<string | null>(null);
   // the chip narrows the rows the table has; the server does not know it
   const serverFilters = { ...filters, chip: undefined, transfers: undefined, hideTransfers: hidesTransfers(filters, meta.categories) ? "1" : undefined };
-  const listPath = (offset: number) => `/api/transactions${query({ ...serverFilters, scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
-  const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS));
+  // the period before, for the strip's chips: the server answers with the change of each sum against those days
+  const before = previousPeriod({ from: filters.from, to: filters.to });
+  const against = before && !whole ? { againstFrom: before.from, againstTo: before.to } : {};
+  const listPath = (offset: number, withAgainst = false) => `/api/transactions${query({ ...serverFilters, ...(withAgainst ? against : {}), scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
+  const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS, true));
+  // the catalogue with the colour the server gives each category (the same on every page), for the chip and the picker
+  const categories = useMemo(() => meta.categories.map((c) => ({ ...c, tint: data?.tints?.[c.id] ?? null })), [meta.categories, data?.tints]);
   // the page the answer on screen is of: while the next page is on its way the rows are still the page before's
   const answered = useRef<{ data: ListAnswer | null; page: number }>({ data: null, page: pageNo });
   if (answered.current.data !== data) answered.current = { data, page: pageNo };
@@ -345,7 +286,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   const nothingAsked = !Object.values(filters).some(Boolean);
   const rowProps = (t: ListedRow) => ({
     t,
-    categories: meta.categories,
+    categories,
     pending: saving?.id === t.id ? saving.category : null,
     onCategory: recategorize,
     onNoteSaved: reload,
@@ -388,7 +329,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       )}
       <TxBar
         filters={filters}
-        categories={meta.categories}
+        categories={categories}
         accounts={accounts}
         severalAccounts={accounts.length > 1}
         looks={looks}
@@ -405,7 +346,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
       {data && data.total > 0 && !filters.chip && (
         <div className="tx-totals-wrap">
           {/* the month's own payees are of the list as it opens: a search, a limit or another period asks about other rows */}
-          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} />
+          <TotalsStrip totals={data} income={filters.kind === "income"} today={meta.today} onPick={(p) => set(p)} previousRange={before} />
         </div>
       )}
 

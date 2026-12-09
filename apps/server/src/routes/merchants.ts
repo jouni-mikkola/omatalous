@@ -4,7 +4,7 @@
  * a joint account at the user's part and nothing of an account somebody else uses alone, the household view has every
  * row whole.
  */
-import { householdWords, isKnownCategory, merchantBasis, merchantMonthly, merchantMonths, totalsOf } from "@banking/core";
+import { addMonths, categoryTints, householdWords, isKnownCategory, merchantBasis, merchantMonthly, merchantMonths, monthOf, sixMonthChange, totalsOf } from "@banking/core";
 import { Hono } from "hono";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
@@ -39,19 +39,21 @@ export function merchantRoutes(s: Services) {
     const { ctx, own } = await rowsInView(s, user.id, scope);
     const household = [user.displayName, ...(await s.finance(user.id).listAccounts()).map((a) => a.holder), ...(await s.agreements.members()).map((m) => m.name)].map((line) => householdWords([line]));
     const only = habit ? new Set(ctx.recurring.filter((r) => r.kind === "habit" && r.active).map((r) => r.merchant)) : undefined;
-    return c.json(
-      await s.finance(user.id).merchantSummaries({
-        q: q?.slice(0, 100),
-        category: category || undefined,
-        from: from ? parseIsoDate(from, "check.date_range") : undefined,
-        to: to ? parseIsoDate(to, "check.date_range") : undefined,
-        only,
-        limit: Math.min(Math.max(queryInt(limit) ?? DEFAULT_LIMIT, 1), MAX_LIMIT),
-        basis: merchantBasis(ctx),
-        own,
-        household,
-      }),
-    );
+    // the colour of a category is the same on every page and under every filter (`categoryTints`)
+    const tints = categoryTints(ctx);
+    const summaries = await s.finance(user.id).merchantSummaries({
+      q: q?.slice(0, 100),
+      category: category || undefined,
+      from: from ? parseIsoDate(from, "check.date_range") : undefined,
+      to: to ? parseIsoDate(to, "check.date_range") : undefined,
+      only,
+      limit: Math.min(Math.max(queryInt(limit) ?? DEFAULT_LIMIT, 1), MAX_LIMIT),
+      lastMonth: addMonths(monthOf(s.today()), -1),
+      basis: merchantBasis(ctx),
+      own,
+      household,
+    });
+    return c.json({ ...summaries, items: summaries.items.map((m) => ({ ...m, tint: tints.get(m.category) ?? null, trendChangeCents: sixMonthChange(m.trendCents) })) });
   });
 
   /**

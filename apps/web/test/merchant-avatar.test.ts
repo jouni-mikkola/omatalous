@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MarkCell } from "../src/components/table/Cells.tsx";
-import { MerchantAvatar, initialsOf, tintOf } from "../src/components/MerchantAvatar.tsx";
+import { MerchantAvatar, initialsOf } from "../src/components/MerchantAvatar.tsx";
 
 describe("MerchantAvatar", () => {
   it("has two initials, without a company form or a word in brackets", () => {
@@ -15,20 +15,18 @@ describe("MerchantAvatar", () => {
     expect(initialsOf("123 456")).toBe("?");
   });
 
-  it("gives a name one tint on every page: MarkCell draws MerchantAvatar", () => {
-    expect(tintOf("Wolt")).toBe(tintOf("WOLT"));
+  it("draws MerchantAvatar in MarkCell", () => {
     for (const n of ["Wolt", "Alko", "Apple"]) {
       const mark = renderToStaticMarkup(createElement(MerchantAvatar, { name: n }));
       expect(renderToStaticMarkup(createElement(MarkCell, { name: n }))).toContain(mark);
     }
   });
 
-  it("gives the name of a person initials on the plain disc and a business a tinted one", () => {
-    const person = renderToStaticMarkup(createElement(MerchantAvatar, { name: "Matti Meikäläinen" }));
-    expect(person).toContain(">MM<");
-    expect(person).not.toContain("<svg");
-    expect(person).not.toContain("data-tint");
-    expect(renderToStaticMarkup(createElement(MerchantAvatar, { name: "Wolt" }))).toContain("data-tint");
-    expect(renderToStaticMarkup(createElement(MerchantAvatar, { name: "Wolt", person: true }))).not.toContain("data-tint");
+  it("gives every name its initials on a neutral disc: the series colours are the categories'", () => {
+    for (const name of ["Matti Meikäläinen", "Wolt"]) {
+      const mark = renderToStaticMarkup(createElement(MerchantAvatar, { name }));
+      expect(mark).toContain(`<span class="mk-disc">${initialsOf(name)}</span>`);
+      expect(mark).not.toContain("data-tint");
+    }
   });
 });

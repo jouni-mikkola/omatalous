@@ -77,7 +77,7 @@ export function AccountMark({ name, institution, banks, size = "m" }: { name: st
   return (
     <span className="acc-mark" aria-hidden="true">
       {!logo || failed === logo.src ? (
-        <MerchantAvatar name={name} person={NAMES_A_BANK.test(name) ? false : undefined} size={size} wide />
+        <MerchantAvatar name={name} size={size} wide />
       ) : (
         <span className={`mk-plate mk-${size} mk-wide`}>
           <img className="mk-logo" src={logo.src} alt="" onError={() => setFailed(logo.src)} />

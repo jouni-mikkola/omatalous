@@ -27,7 +27,7 @@ interface FrontLatest {
   name: string;
   /** The category in the reader's language. */
   category: string;
-  /** The colour the category has among the month's largest (`TopCategory.tint`); null for a category outside them. */
+  /** The colour the category has on every page (`categoryTints`); null for a category outside the six largest. */
   tint: number | null;
   cents: number;
 }

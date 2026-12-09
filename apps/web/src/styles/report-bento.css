@@ -101,7 +101,13 @@ a.q-chip:hover { text-decoration: underline; }
 .q-cat .rt-spark { display: block; inline-size: 100%; block-size: auto; }
 .q-cat .rt-spark path { vector-effect: non-scaling-stroke; }
 .q-cat-bar { block-size: 0.375rem; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
-.q-cat-bar > span { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--role-spending); }
+.q-cat[data-tint="1"] { --tint: var(--series-1); }
+.q-cat[data-tint="2"] { --tint: var(--series-2); }
+.q-cat[data-tint="3"] { --tint: var(--series-3); }
+.q-cat[data-tint="4"] { --tint: var(--series-4); }
+.q-cat[data-tint="5"] { --tint: var(--series-5); }
+.q-cat[data-tint="6"] { --tint: var(--series-6); }
+.q-cat-bar > span { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--tint, var(--series-rest)); }
 .q-cat-figure { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8); min-inline-size: 0; }
 
 /* Tavoitteet: the month so far as a bar in a cell of the table, the target's tick and the usual month's */

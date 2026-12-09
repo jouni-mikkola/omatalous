@@ -896,7 +896,7 @@
     "cents": 28900,
     "barShare": 0.2752380952380952,
     "share": 0.14299002533248892,
-    "tint": 2,
+    "tint": 3,
     "previousCents": 28900,
     "changeCents": 0,
     "change": "same",
@@ -908,7 +908,7 @@
     "cents": 15605,
     "barShare": 0.14861904761904762,
     "share": 0.0772096659278024,
-    "tint": 3,
+    "tint": 2,
     "previousCents": 29300,
     "changeCents": -13695,
     "change": "less",
@@ -920,7 +920,7 @@
     "cents": 14230,
     "barShare": 0.13552380952380952,
     "share": 0.07040650728309056,
-    "tint": 4,
+    "tint": null,
     "previousCents": 0,
     "changeCents": 14230,
     "change": "new",
@@ -932,7 +932,7 @@
     "cents": 10932,
     "barShare": 0.10411428571428571,
     "share": 0.05408882203926536,
-    "tint": 5,
+    "tint": 4,
     "previousCents": 6274,
     "changeCents": 4658,
     "change": "more",
@@ -944,7 +944,7 @@
     "cents": 6470,
     "barShare": 0.06161904761904762,
     "share": 0.03201195376820773,
-    "tint": 6,
+    "tint": null,
     "previousCents": 6470,
     "changeCents": 0,
     "change": "same",
@@ -1554,7 +1554,7 @@
     "date": "2026-10-07",
     "name": "Netflix",
     "category": "Tilaukset ja suoratoisto",
-    "tint": null,
+    "tint": 6,
     "cents": -1799
    },
    {
@@ -1562,7 +1562,7 @@
     "date": "2026-10-07",
     "name": "K-Market",
     "category": "Ruokakauppa",
-    "tint": 3,
+    "tint": 2,
     "cents": -3217
    },
    {
@@ -1570,7 +1570,7 @@
     "date": "2026-10-06",
     "name": "Lidl",
     "category": "Ruokakauppa",
-    "tint": 3,
+    "tint": 2,
     "cents": -1785
    },
    {
@@ -1586,7 +1586,7 @@
     "date": "2026-10-05",
     "name": "Wolt",
     "category": "Ruoan kotiinkuljetus",
-    "tint": 5,
+    "tint": 4,
     "cents": -3160
    },
    {
@@ -1594,7 +1594,7 @@
     "date": "2026-10-05",
     "name": "If Vahinkovakuutus Oy",
     "category": "Vakuutukset",
-    "tint": 4,
+    "tint": null,
     "cents": -14230
    }
   ]

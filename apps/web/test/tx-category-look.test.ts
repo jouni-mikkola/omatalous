@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CategoryLabel, SharedCategory } from "../src/pages/transactions/CategoryChip.tsx";
-import { CATEGORY_ICON, CategoryIcon, slotOf } from "../src/pages/transactions/category-look.tsx";
+import { CATEGORY_ICON, CategoryIcon } from "../src/pages/transactions/category-look.tsx";
 
 describe("the category look of Tapahtumat", () => {
   it("has an icon of its own for every category of the catalogue, none shared inside a group, and no stray one", () => {
@@ -15,18 +15,17 @@ describe("the category look of Tapahtumat", () => {
     for (const [group, icons] of groups) expect(new Set(icons).size, group).toBe(icons.length);
   });
 
-  it("draws a group's icon for a category it does not know, and gives the eighth group on the rest hue", () => {
+  it("draws a group's icon for a category it does not know", () => {
     const html = renderToStaticMarkup(createElement(CategoryIcon, { category: { id: "unknown", group: "Ruoka" } }));
     expect(html).toContain(CATEGORY_ICON.groceries);
-    expect(slotOf({ group: "Asuminen" })).toBe(1);
-    expect(slotOf({ group: "Tulot" })).toBe("rest");
   });
 
   it("tells a row's category as text with no icon, on an own account and on a shared one", () => {
     const groceries = CATEGORIES.find((c) => c.id === "groceries")!;
     for (const Label of [CategoryLabel, SharedCategory]) {
-      const html = renderToStaticMarkup(createElement(Label, { categories: [...CATEGORIES], value: groceries.id, manual: true }));
+      const html = renderToStaticMarkup(createElement(Label, { categories: CATEGORIES.map((c) => ({ ...c, tint: c.id === groceries.id ? 3 : null })), value: groceries.id, manual: true }));
       expect(html, Label.name).toContain(groceries.label);
+      expect(html, Label.name).toContain('data-tint="3"');
       expect(html, Label.name).not.toContain("<svg");
     }
   });

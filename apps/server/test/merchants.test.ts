@@ -18,7 +18,7 @@ const content = file(
   `2026/09/15;-7,00;${CHECKING};;KÄRKKÄINEN TMI;LASKU;;EUR`,
 );
 
-type Item = { merchant: string; category: string; count: number; totalCents: number; inCents: number; monthlyCents: number | null; lastDate: string; rule: { id: number; category: string } | null };
+type Item = { merchant: string; category: string; count: number; totalCents: number; inCents: number; monthlyCents: number | null; trendChangeCents: number | null; tint: number | null; lastDate: string; rule: { id: number; category: string } | null };
 type Client = Awaited<ReturnType<typeof setupApp>>["admin"];
 
 const names = (items: Item[]) => items.map((i) => i.merchant);
@@ -69,11 +69,18 @@ describe("GET /api/merchants", () => {
     const { admin } = await withData();
     const items = await list(admin);
     expect(await months(admin)).toBe(1);
-    expect(items).toEqual([
-      { merchant: "Lidl", category: "groceries", count: 3, totalCents: 7215, inCents: 0, monthlyCents: null, lastDate: "2026-09-14", rule: null, otherCategories: [] },
-      { merchant: "Qwerty Puoti", category: "other", count: 1, totalCents: 5550, inCents: 0, monthlyCents: null, lastDate: "2026-09-10", rule: null, otherCategories: [] },
-      { merchant: "Xyzzy Tuntematon", category: "other", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "income", count: 1, totalCents: 0, inCents: 3500 }] },
-      { merchant: "Kärkkäinen", category: "other", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, lastDate: "2026-09-15", rule: null, otherCategories: [] },
+    // twelve months to the last complete month before the clock's (Oct 2025 to Sep 2026): September is the last, the running October is not in them
+    const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents];
+    // the six months to September against the six before: all of September's money out is in the later half; the colour is the category's place by spending
+    expect(items.map((m) => m.trendChangeCents)).toEqual([7215, 5550, 4200, 700]);
+    const tints = items.map((m) => m.tint);
+    expect(tints.every((n) => n !== null && n >= 1 && n <= 6)).toBe(true);
+    expect(new Set([tints[1], tints[2], tints[3]]).size).toBe(1);
+    expect(items.map(({ tint: _tint, trendChangeCents: _change, ...m }: Record<string, unknown>) => m)).toEqual([
+      { merchant: "Lidl", category: "groceries", count: 3, totalCents: 7215, inCents: 0, monthlyCents: null, trendCents: sept(7215), lastDate: "2026-09-14", rule: null, otherCategories: [] },
+      { merchant: "Qwerty Puoti", category: "other", count: 1, totalCents: 5550, inCents: 0, monthlyCents: null, trendCents: sept(5550), lastDate: "2026-09-10", rule: null, otherCategories: [] },
+      { merchant: "Xyzzy Tuntematon", category: "other", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, trendCents: sept(4200), lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "income", count: 1, totalCents: 0, inCents: 3500 }] },
+      { merchant: "Kärkkäinen", category: "other", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, trendCents: sept(700), lastDate: "2026-09-15", rule: null, otherCategories: [] },
     ]);
   });
 

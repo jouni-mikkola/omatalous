@@ -50,20 +50,6 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
 .adds-up { --mark-gutter: var(--mark-gap); }
 /* a table draws the bracket on its cells (table.css) */
 
-/* M15 the ordinal: the browser counts the rows that are there; only on a table sorted by its own figure column.
-   A row marked .unranked, and the opened detail of a row, is outside that ranking: it takes no number and does not count (the indent stays). */
-.ranked { counter-reset: rank; }
-.ranked tbody tr { counter-increment: rank; }
-.ranked tbody tr > :first-child::before { content: counter(rank) "."; display: inline-block; min-width: 24px; margin-right: var(--sp-8); text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; }
-.ranked tbody tr.unranked { counter-increment: none; }
-.ranked tbody tr.rt-detail { counter-increment: none; }
-.ranked tbody tr.unranked > :first-child::before { content: ""; }
-.ranked tbody tr.rt-detail > :first-child::before { content: ""; }
-/* a row that opens has its chevron and name in one flex line (.rt-lead): the number stands in that line, not above it */
-.ranked tbody tr > :first-child:has(> .rt-lead)::before { content: none; }
-.ranked tbody tr > :first-child > .rt-lead::before { content: counter(rank) "."; content: counter(rank) "." / ""; flex: none; min-width: 1.5rem; margin-right: var(--sp-8); text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; line-height: 1.5rem; }
-.ranked tbody tr.unranked > :first-child > .rt-lead::before { content: ""; }
-
 /* M16 the source shape: a disc when the bank or the user gave the day and sum, a ring when the app estimates them */
 .src { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-8); border-radius: 50%; background: var(--text-2); }
 
@@ -71,8 +57,8 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
 
 /* M18 the payee mark: the plate of the bank logos and chain marks (--plate*) with the initials disc inside. The plate is the
    disc and --tick of room (m, the size of a chain mark), a dense row is s and the item a page is about l; an account line
-   takes the wide plate, which a bank logo fills, so its name starts at one place. A series tint at --mix-chip-edge over
-   the plate, so the disc reads in both looks */
+   takes the wide plate, which a bank logo fills, so its name starts at one place. The disc is neutral: the
+   series colours belong to categories alone */
 .mk-plate { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; --mk-disc: var(--avatar); inline-size: calc(var(--mk-disc) + var(--tick)); block-size: calc(var(--mk-disc) + var(--tick));
   border-radius: var(--radius-m); background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); overflow: hidden; }
 .mk-s { --mk-disc: var(--avatar-s); }
@@ -81,13 +67,6 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
 .mk-logo { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; padding: var(--sp-4); box-sizing: border-box; }
 .mk-disc { display: inline-grid; place-items: center; inline-size: var(--mk-disc); block-size: var(--mk-disc); border-radius: 50%; font-size: var(--fs-label); font-weight: var(--w-strong); letter-spacing: 0.02em; color: var(--plate-ink); background: color-mix(in srgb, var(--plate-ink) var(--mix-chip), var(--plate)); }
 .mk-l .mk-disc { font-size: var(--fs-body); }
-.mk-disc[data-tint="1"] { background: color-mix(in srgb, var(--series-1) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="2"] { background: color-mix(in srgb, var(--series-2) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="3"] { background: color-mix(in srgb, var(--series-3) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="4"] { background: color-mix(in srgb, var(--series-4) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="5"] { background: color-mix(in srgb, var(--series-5) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="6"] { background: color-mix(in srgb, var(--series-6) var(--mix-chip-edge), var(--plate)); }
-.mk-disc[data-tint="7"] { background: color-mix(in srgb, var(--series-7) var(--mix-chip-edge), var(--plate)); }
 /* the line of an account: the mark beside its name */
 .acc-name { display: flex; align-items: flex-start; gap: var(--sp-8); }
 .acc-name > :first-child { margin-top: var(--sp-4); }
