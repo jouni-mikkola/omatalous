@@ -5,7 +5,7 @@
 /* the focused panel: one item, centred in the page's room; its width is the measure of what it says */
 .review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); inline-size: 100%; max-inline-size: 44rem; justify-self: center; padding: var(--sp-8) 0; }
 /* one item on the page itself: no panel around it */
-.card.review-item { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.card.review-item { background: none; border: 0; border-block-start: var(--hairline) solid var(--grid); box-shadow: none; }
 .review-skeleton { min-height: 420px; }
 .review-kind { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; overflow-wrap: anywhere; }
 
@@ -115,9 +115,8 @@
 /* the groups: a panel a kind of question with its count, the money that rides on it and a bar; two to a row on a phone */
 .review-groups { display: grid; gap: var(--sp-12); }
 /* a hairline-ruled list: the kind on the left, its money and its count on the right, the bar under the row */
-.review-group-list { margin: 0; padding: 0; list-style: none; border-block-start: var(--hairline) solid var(--grid); }
-.review-group-list > li { border-block-end: var(--hairline) solid var(--grid); }
-.card.review-group { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-4) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-16) 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
+.review-group-list { margin: 0; padding: 0; list-style: none; border-block-end: var(--hairline) solid var(--grid); }
+.card.review-group { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-4) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-16) 0; background: none; border: 0; border-block-start: var(--hairline) solid var(--grid); box-shadow: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
 .review-group:hover .kicker { color: var(--text); }
 .review-group .review-group-bar { grid-column: 1 / -1; }
 .review-group:focus-visible { outline: var(--ring) solid var(--accent); outline-offset: var(--ring); }

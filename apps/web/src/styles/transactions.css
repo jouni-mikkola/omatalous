@@ -2,8 +2,8 @@
 
 @layer pages {
 .tx-page { gap: var(--sp-8); }
-/* the list is the page itself: no panel around it, the table rules the rows */
-.card.tx-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+/* the list is the page itself: no panel around it, one hairline over it and the table rules the rows */
+.card.tx-card { padding: 0; background: none; border: 0; border-block-start: var(--hairline) solid var(--grid); box-shadow: none; }
 .view-tabs { align-self: flex-start; }
 
 /* ── the filter chips in the table's toolbar: a chip per filter the server applies ───────── */
