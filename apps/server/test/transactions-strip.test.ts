@@ -44,6 +44,12 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     const filtered = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30")).body;
     expect(filtered.span).toEqual({ from: "2026-09-01", to: "2026-09-30" });
     expect(filtered.histogram.bins).toHaveLength(30);
+
+    // the change of each sum from the days before: the server takes the difference, the page only draws it
+    const against = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30&againstFrom=2026-08-01&againstTo=2026-08-31&limit=1")).body;
+    const august = (await admin.call("GET", "/api/transactions?from=2026-08-01&to=2026-08-31&limit=1")).body;
+    expect(against.against).toEqual({ inCents: filtered.inCents - august.inCents, outCents: filtered.outCents - august.outCents, netCents: filtered.netCents - august.netCents, leftCents: filtered.leftCents - august.leftCents });
+    expect(filtered.against).toBeNull();
   });
 
   it("builds the context's row map once and leaves it to the review queue", async () => {

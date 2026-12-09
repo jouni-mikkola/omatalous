@@ -154,6 +154,13 @@ export interface MerchantMonthly {
   fromSeries: boolean;
 }
 
+/** What the last six of twelve months came to, less the six before: null where neither half has money out or the two differ by under a euro. */
+export function sixMonthChange(monthly: readonly number[]): number | null {
+  const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+  const [before, last] = [sum(monthly.slice(0, 6)), sum(monthly.slice(6))];
+  return before + last === 0 || Math.abs(last - before) < 100 ? null : last - before;
+}
+
 /**
  * A merchant's figure per month, one definition for Laskut, Kauppiaat and the merchant summary: an active series gives
  * its own cost; any other merchant the money out of the basis months (`outInMonths`, own transfers left out) over their

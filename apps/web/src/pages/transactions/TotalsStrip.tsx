@@ -1,8 +1,8 @@
 /**
  * What the filtered rows add up to, above the list, as one panel: the money out (or in under an income limit) as the
- * first figure, the other sums beside it, each with its change against the period before (`previous`), and the bars of
+ * first figure, the other sums beside it, each with its change against the period before (`against`), and the bars of
  * the period by day beside them. Decision: is this filter's money what the household expected, and when did it move.
- * Every figure is a server field (`/api/transactions`); the web draws them and takes the difference of two of them for a chip.
+ * Every figure, the changes of the chips too, is a server field (`/api/transactions`); the web only draws them.
  */
 import { useEffect, useRef, useState } from "react";
 import { DeltaChip } from "../../components/DeltaChip.tsx";
@@ -23,6 +23,8 @@ export interface Totals {
   savedCents?: number | null;
   /** Tulos of the rows (`totalsOf`): `netCents` less what moved to savings, with the credit the rows draw. */
   leftCents?: number | null;
+  /** The change of each sum from the period before to this one; null without a period before or while either answer is older than the rows. */
+  against?: { inCents: number; outCents: number; netCents: number | null; leftCents: number | null } | null;
   span?: Period | null;
   histogram?: { unit: Unit; bins: MoneyBin[] } | null;
 }
@@ -31,8 +33,8 @@ type Series = "out" | "in";
 
 const signedFigure = (cents: number): string => `${cents > 0 ? "+" : ""}${money(cents, false)}`;
 
-/** `income`: the limit is income only, so the histogram starts on money in. `previous` is the answer for the period before, `previousRange` its days; without them there are no chips. */
-export function TotalsStrip({ totals, income, today, onPick, previous, previousRange }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void; previous?: Totals | null; previousRange?: Period | null }) {
+/** `income`: the limit is income only, so the histogram starts on money in. `previousRange` is the days the chips are against; without it there are no chips. */
+export function TotalsStrip({ totals, income, today, onPick, previousRange }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void; previousRange?: Period | null }) {
   const span = totals.span;
   const hist = totals.histogram;
   const [series, setSeries] = useState<Series>(income ? "in" : "out");
@@ -60,21 +62,20 @@ export function TotalsStrip({ totals, income, today, onPick, previous, previousR
   // Käteen jäi says nearly what Erotus says, so it takes Erotus's place when it differs from it
   const shownResult = totals.leftCents !== undefined && totals.leftCents !== null && totals.leftCents !== totals.netCents;
   const known = totals.inCents !== null && totals.outCents !== null;
-  const before = previous && previous.inCents !== null && previous.outCents !== null ? previous : null;
-  const change = (now: number | null | undefined, then: number | null | undefined): number | null => (now != null && then != null && before ? now - then : null);
+  const before = totals.against ?? null;
   const chip = (cents: number | null, goodWhen: "up" | "down") => cents !== null && <DeltaChip cents={cents} goodWhen={goodWhen} />;
   // the first figure leads; each of the rest is a name, its sum and its change
   const figures: { name: string; text: string; delta: number | null; goodWhen: "up" | "down"; income?: boolean }[] = known
     ? [
         income
-          ? { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: change(totals.inCents, before?.inCents), goodWhen: "up", income: true }
-          : { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: change(totals.outCents, before?.outCents), goodWhen: "down" },
+          ? { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: before?.inCents ?? null, goodWhen: "up", income: true }
+          : { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" },
         income
-          ? { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: change(totals.outCents, before?.outCents), goodWhen: "down" }
-          : { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: change(totals.inCents, before?.inCents), goodWhen: "up", income: true },
-        ...(totals.netCents != null && !shownResult ? [{ name: t("tx.difference"), text: signedFigure(totals.netCents), delta: change(totals.netCents, before?.netCents), goodWhen: "up" as const }] : []),
+          ? { name: t("tx.spending"), text: money(-totals.outCents!, false), delta: before?.outCents ?? null, goodWhen: "down" }
+          : { name: t("tx.income"), text: signedFigure(totals.inCents!), delta: before?.inCents ?? null, goodWhen: "up", income: true },
+        ...(totals.netCents != null && !shownResult ? [{ name: t("tx.difference"), text: signedFigure(totals.netCents), delta: before?.netCents ?? null, goodWhen: "up" as const }] : []),
         ...(totals.savedCents != null && totals.savedCents !== 0 ? [{ name: t(totals.savedCents > 0 ? "tx.saved" : "tx.savings_drawn"), text: money(Math.abs(totals.savedCents), false), delta: null, goodWhen: "up" as const }] : []),
-        ...(shownResult && totals.leftCents != null ? [{ name: t("tx.result"), text: signedFigure(totals.leftCents), delta: change(totals.leftCents, before?.leftCents), goodWhen: "up" as const }] : []),
+        ...(shownResult && totals.leftCents != null ? [{ name: t("tx.result"), text: signedFigure(totals.leftCents), delta: before?.leftCents ?? null, goodWhen: "up" as const }] : []),
       ]
     : [];
   const picture = hist && hist.bins.length > 1 && (

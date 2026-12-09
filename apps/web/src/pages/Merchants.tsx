@@ -28,6 +28,10 @@ interface MerchantItem {
   monthlyCents: number | null;
   /** Money out per month for the twelve months to today, oldest first, whatever the period. */
   trendCents: number[];
+  /** What the last six of those months came to, less the six before; null where there is nothing to say. */
+  trendChangeCents: number | null;
+  /** The colour the category keeps among the period's rows (1 to 6); null for a category outside the largest. */
+  tint: number | null;
   lastDate: string;
   rule: { id: number; category: string } | null;
   /** Rows in other categories, most rows first. */
@@ -35,12 +39,6 @@ interface MerchantItem {
 }
 
 const LIMIT = 200;
-/** What the last six months came to, less the six before: null where neither half has money out or the two differ by under a euro. */
-export function sixMonthChange(trend: readonly number[]): number | null {
-  const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
-  const [before, last] = [sum(trend.slice(0, 6)), sum(trend.slice(6))];
-  return before + last === 0 || Math.abs(last - before) < 100 ? null : last - before;
-}
 /** A payee whose rows are a loan's payments carries the mark, so a lender does not read as a shop. */
 const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["loans", "mortgage", "student_loan"]);
 
@@ -151,7 +149,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
               {m.rule && <span className="badge">{t("mer.rule_badge")}</span>}
             </span>
             {/* the category is only read on a closed row: the picker and the rule's removal are in the opened one */}
-            {m.merchant === UNKNOWN_MERCHANT ? <span className="small muted">{t("mer.unknown_hint")}</span> : <CategoryTag category={categoryOf(m.category)} label={categoryLabel(m.category)} />}
+            {m.merchant === UNKNOWN_MERCHANT ? <span className="small muted">{t("mer.unknown_hint")}</span> : <CategoryTag tint={m.tint} label={categoryLabel(m.category)} />}
             {/* a bank takes loan instalments and fees: the total is not all in the category shown */}
             {!!m.otherCategories?.length && (
               <span className="sub">
@@ -174,11 +172,10 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       kind: "text",
       className: () => "mer-trend",
       cell: (m) => {
-        const change = sixMonthChange(m.trendCents);
         return (
           <span className="mer-trend-cell">
             <MonthSpark values={m.trendCents} />
-            {change !== null && <DeltaChip cents={change} goodWhen="down" title={t("mer.delta_title")} />}
+            {m.trendChangeCents !== null && <DeltaChip cents={m.trendChangeCents} goodWhen="down" title={t("mer.delta_title")} />}
           </span>
         );
       },

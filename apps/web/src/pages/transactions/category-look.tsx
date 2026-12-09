@@ -3,6 +3,7 @@
  * Presentation, not data. The slot is a stand-in until core sends `colorSlot` per category (ENGINE.md 2.5): it follows
  * the group, fixed in the catalogue's order, so a filter never repaints a chip.
  */
+import { Dot } from "../../components/home/Dot.tsx";
 import type { Category } from "../../types.ts";
 
 /** The seven largest everyday groups get a series hue; every other group the rest hue (VD0's answer). */
@@ -93,11 +94,11 @@ const GROUP_FIRST: Record<string, string> = {
   Siirrot: "transfer",
 };
 
-/** The category as a coloured dot and its name: the dot is the group's slot colour, the name carries the meaning. */
-export function CategoryTag({ category, label }: { category: Pick<Category, "group"> | undefined; label: string }) {
+/** The category as a coloured dot and its name: the dot has the colour the server gave the category (`tint`), the name carries the meaning. */
+export function CategoryTag({ tint, label }: { tint: number | null; label: string }) {
   return (
-    <span className="tx-cat" data-slot={slotOf(category)}>
-      <span className="tx-dot" aria-hidden="true" />
+    <span className="tx-cat">
+      <Dot tint={tint} />
       <span className="tx-cat-name">{label}</span>
     </span>
   );

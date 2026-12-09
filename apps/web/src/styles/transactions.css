@@ -57,8 +57,7 @@
 [data-slot="7"] { --chip: var(--series-7); }
 [data-slot="rest"] { --chip: var(--series-rest); }
 /* the category as a dot and its name */
-.tx-cat { display: inline-flex; align-items: center; gap: var(--sp-8); min-inline-size: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.tx-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--chip, var(--series-rest)); }
+.tx-cat { display: inline-flex; align-items: center; min-inline-size: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .tx-cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tx-icon { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--chip, var(--text-2)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .tx-chip { display: inline-flex; align-items: center; gap: var(--sp-4); max-width: 15rem; height: var(--avatar); padding: 0 var(--sp-8) 0 var(--sp-4); border: 1px solid color-mix(in srgb, var(--chip) var(--mix-chip-edge), var(--surface)); border-radius: var(--radius-m); background: color-mix(in srgb, var(--chip) var(--mix-chip), var(--surface)); color: var(--text); font: inherit; font-size: var(--fs-body); line-height: var(--lh-body); white-space: nowrap; box-sizing: border-box; }

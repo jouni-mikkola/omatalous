@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sixMonthChange } from "../src/pages/Merchants.tsx";
+import { sixMonthChange } from "../src/commitments.ts";
 
 describe("sixMonthChange: the merchant's last six months against the six before", () => {
   it("is the difference of the two halves in cents", () => {

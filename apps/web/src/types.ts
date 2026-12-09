@@ -232,6 +232,8 @@ export interface TransactionItem extends Transaction {
   source: string;
   /** false for rows of an account another member shared (read-only). */
   own: boolean;
+  /** The colour the row's category keeps among the listed rows (1 to 6, the series of tokens.css); null for a category outside the largest. */
+  tint: number | null;
   /** The viewer's own note on the row; left out when there is none. */
   note?: string;
   /** The parts the household split the row into (ADR 0032), as they count; left out for a row read whole. */

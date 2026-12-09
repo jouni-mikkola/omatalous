@@ -50,20 +50,6 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
 .adds-up { --mark-gutter: var(--mark-gap); }
 /* a table draws the bracket on its cells (table.css) */
 
-/* M15 the ordinal: the browser counts the rows that are there; only on a table sorted by its own figure column.
-   A row marked .unranked, and the opened detail of a row, is outside that ranking: it takes no number and does not count (the indent stays). */
-.ranked { counter-reset: rank; }
-.ranked tbody tr { counter-increment: rank; }
-.ranked tbody tr > :first-child::before { content: counter(rank) "."; display: inline-block; min-width: 24px; margin-right: var(--sp-8); text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; }
-.ranked tbody tr.unranked { counter-increment: none; }
-.ranked tbody tr.rt-detail { counter-increment: none; }
-.ranked tbody tr.unranked > :first-child::before { content: ""; }
-.ranked tbody tr.rt-detail > :first-child::before { content: ""; }
-/* a row that opens has its chevron and name in one flex line (.rt-lead): the number stands in that line, not above it */
-.ranked tbody tr > :first-child:has(> .rt-lead)::before { content: none; }
-.ranked tbody tr > :first-child > .rt-lead::before { content: counter(rank) "."; content: counter(rank) "." / ""; flex: none; min-width: 1.5rem; margin-right: var(--sp-8); text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; line-height: 1.5rem; }
-.ranked tbody tr.unranked > :first-child > .rt-lead::before { content: ""; }
-
 /* M16 the source shape: a disc when the bank or the user gave the day and sum, a ring when the app estimates them */
 .src { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-8); border-radius: 50%; background: var(--text-2); }
 

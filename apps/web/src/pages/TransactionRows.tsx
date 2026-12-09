@@ -148,7 +148,7 @@ function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & P
   const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   return (
     <span className="tx-category">
-      {t.split ? <span className="tx-cat-name">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag category={categories.find((c) => c.id === shown)} label={labelOf(shown)} />}
+      {t.split ? <span className="tx-cat-name">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag tint={t.tint} label={labelOf(shown)} />}
       {account && <AccountMark look={account.look} fallback={account.account} />}
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>

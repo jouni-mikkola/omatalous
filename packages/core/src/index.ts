@@ -101,6 +101,7 @@ export { openPriceRises } from "./analysis/price-rises.ts";
 export { newCharges } from "./analysis/new-charges.ts";
 
 export * from "./analysis/dashboard.ts";
+export { categoryTints } from "./analysis/category-totals.ts";
 export * from "./analysis/spending-goal.ts";
 export { GOAL_CATEGORIES } from "./analysis/category-goals.ts";
 

@@ -77,7 +77,7 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   await expect(first.locator(".tx-name")).toBeVisible();
   // the category is a dot in its group's colour and its name
   await expect(first.locator(".tx-category")).toHaveText(/\S/);
-  await expect(first.locator(".tx-cat")).toHaveAttribute("data-slot", /./);
+  await expect(first.locator(".tx-cat .home-dot")).toBeVisible();
   await expect(first.locator(".tx-amount")).toContainText("€");
   for (let i = 0; i < Math.min(await rows.count(), 20); i++) expect((await rows.nth(i).boundingBox())!.height, `row ${i} is two or three lines`).toBeLessThan(120);
   expect(await overflow(page), "sideways scroll").toBeLessThanOrEqual(1);

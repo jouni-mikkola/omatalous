@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { type AnalysisContext, type AnalysisTx, type Flows, loweredRows, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { type AnalysisContext, type AnalysisTx, categoryTints, type Flows, loweredRows, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, rowsInView } from "./analysis.ts";
@@ -38,9 +38,27 @@ export interface TransactionsQuery {
   scope?: string;
   limit?: number;
   offset?: number;
+  /** The days the strip's figures are set against: with both, the answer has `against`, the change of each sum from those days to the listed ones. */
+  againstFrom?: string;
+  againstTo?: string;
 }
 
 export async function transactionsView(s: Services, userId: string, q: TransactionsQuery) {
+  const { againstFrom, againstTo, ...base } = q;
+  const now = await listedView(s, userId, base);
+  // the same filter over the days before, one row asked for: only its sums count
+  const range = againstFrom && againstTo ? parseDateRange(againstFrom, againstTo) : null;
+  const then = range ? await listedView(s, userId, { ...base, ...range, limit: 1, offset: undefined }) : null;
+  const change = (a: number | null, b: number | null): number | null => (a !== null && b !== null ? a - b : null);
+  return {
+    ...now,
+    against: then && now.inCents !== null && now.outCents !== null && then.inCents !== null && then.outCents !== null
+      ? { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) }
+      : null,
+  };
+}
+
+async function listedView(s: Services, userId: string, q: TransactionsQuery) {
   const repo = s.finance(userId);
   const range = parseDateRange(q.from || undefined, q.to || undefined);
   const { shared, own, ctx } = await rowsInView(s, userId, parseScope(q.scope));
@@ -98,6 +116,8 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
   });
   const { incomeCents: inCents, expenseCents: outCents, savedCents, leftCents } = totalsOf(counted.map((t) => t.flows));
   const items = stored.map((t) => ({ ...t, ...own.told.get(t.id) }));
+  // the colour a category keeps among the listed rows, as the first page gives it for the month
+  const tints = categoryTints(listed);
   // which company and industry an "industry" category came from, shown on hover; a shared row's category came from its
   // owner's lookups, so the owners' requests count too. The extensions' fields and the viewer's own rule a row's category
   // came from (named by the row's detail) read the rows only, so the three run together.
@@ -136,6 +156,7 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
       return {
         ...publicTx(t),
         own: t.userId === userId,
+        tint: tints.get(t.category) ?? null,
         // a payment that arrived short is listed whole, as a transfer, and counts as its fee: the figure the row's part shows
         ...(fee ? { partCents: -fee } : share ? { partCents: share.cents, ...(share.openCents !== 0 ? { openCents: share.openCents } : {}) } : part ? { partCents: partCents(t.amountCents, part) } : {}),
         ...(industry.has(t.merchant) && t.categorySource === "industry" ? { industry: industry.get(t.merchant) } : {}),

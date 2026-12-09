@@ -68,6 +68,12 @@ interface TopCategory {
 }
 
 
+/** The colour (`tint`) each of the largest categories of `rows` keeps, as the first page's list gives it: its place by spending, 1 to 6. A category outside them has none. */
+export function categoryTints(rows: readonly AnalysisTx[]): Map<string, number> {
+  const totals = categoryTotals(rows).map((c) => ({ ...c, comparedCents: c.cents }));
+  return new Map(topCategories(totals, false).rows.map((c) => [c.category, c.tint]));
+}
+
 /** The largest categories of the period and the sum of the others, which with the bars add up to the period's spending. */
 export interface TopCategories {
   rows: TopCategory[];

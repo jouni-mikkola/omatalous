@@ -44,13 +44,7 @@ describe("the page that did not come", () => {
     expect(css("marks.css")).not.toMatch(/\.sheet::before/);
   });
 
-  it("numbers no row of money in, and puts the number in the line of the chevron and the name", () => {
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr\.unranked \{ counter-increment: none; \}/);
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr\.unranked > :first-child::before \{ content: ""; \}/);
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr\.rt-detail \{ counter-increment: none; \}/);
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr\.rt-detail > :first-child::before \{ content: ""; \}/);
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr > :first-child:has\(> \.rt-lead\)::before \{ content: none; \}/);
-    expect(css("marks.css")).toMatch(/\.ranked tbody tr\.unranked > :first-child > \.rt-lead::before \{ content: ""; \}/);
+  it("keeps the merchant's category line out of an indented sub rule", () => {
     expect(css("categories.css")).not.toMatch(/\.m-name \.sub \{ padding-left/);
   });
 
