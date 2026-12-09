@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { endSession } from "../auth/session.ts";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
+import { revokeAllOfUser } from "../services/service-tokens.ts";
 import { deviceLabel, EVENT_KINDS, markNoticesSeen, noticesFor, recordEvent, validKind } from "../services/security.ts";
 import { parseOptionalBoolean, strictObject } from "../platform/validate.ts";
 import { body, queryInt, requestInfo } from "./shared.ts";
@@ -21,6 +22,7 @@ export function securityRoutes(s: Services) {
     const raw = strictObject(await body(c), ["keepCurrent"] as const);
     const keepCurrent = parseOptionalBoolean(raw.keepCurrent);
     await s.users.deleteSessionsOf(user.id, keepCurrent ? c.get("sessionId") : undefined);
+    if (!keepCurrent) await revokeAllOfUser(s, user.id, "uloskirjautuminen kaikkialta", requestInfo(c, s));
     await recordEvent(s, { kind: "session_revoked", userId: user.id, ...requestInfo(c, s), detail: keepCurrent ? "kaikki muut" : "kaikki" });
     if (!keepCurrent) await endSession(c, s, c.get("sessionId"));
     return c.json({ ok: true });

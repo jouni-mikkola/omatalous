@@ -9,6 +9,7 @@ import { readWords, type Takes } from "./cli-args.ts";
 import { refuseUnknown } from "./cli-usage.ts";
 import type { Services } from "./services/context.ts";
 import { deviceLabel, recordEvent } from "./services/security.ts";
+import { revokeAllOfUser } from "./services/service-tokens.ts";
 
 /** The words each `sessions` command takes after its name. */
 const SESSIONS_TAKES = new Map<string, Takes>([
@@ -53,6 +54,7 @@ export async function runSessionsCli(s: Services, args: string[]): Promise<numbe
   }
   const n = (await s.users.listSessions(record.id, undefined, s.now())).length;
   await s.users.deleteSessionsOf(record.id);
+  await revokeAllOfUser(s, record.id, "komentorivi");
   await recordEvent(s, { kind: "session_revoked", userId: record.id, detail: "kaikki (komentorivi). Kirjaudu uudelleen käyttäjätunnuksella ja salasanalla." });
   console.log(`Signed out ${n} sessions of ${username}. They sign in again with their username and password.`);
   return 0;

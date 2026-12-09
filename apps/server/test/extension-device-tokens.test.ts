@@ -11,8 +11,12 @@ import type { AppEnv } from "../src/services/context.ts";
 import { createServiceToken, deviceMayReach, devicePrefixValid } from "../src/services/service-tokens.ts";
 import { setupApp } from "./helpers.ts";
 
+/** The users whose device tokens the made-up modules were told to end. */
+const revoked: string[] = [];
+
 afterEach(() => {
   EXTENSIONS.splice(0);
+  revoked.splice(0);
 });
 
 const bearer = (token: string, more: Record<string, string> = {}) => ({ Authorization: `Bearer ${token}`, ...more });
@@ -39,6 +43,9 @@ function deviceModule(id: string, prefix: string, token: string, holder: () => s
       resolve: async (_s, given) => {
         const userId = holder();
         return given === token && userId ? { userId } : null;
+      },
+      revokeAll: async (_s, userId) => {
+        revoked.push(`${id}:${userId}`);
       },
     },
   };
@@ -90,6 +97,14 @@ describe("an add-on module's device tokens", () => {
     // the other module's token opens its own routes only
     expect((await device.call("GET", "/api/other/device/state", undefined, bearer(OTHER_DEVICE))).status).toBe(200);
     expect((await device.call("GET", "/api/example/device/state", undefined, bearer(OTHER_DEVICE))).status).toBe(403);
+  });
+
+  it("are ended by every module when the user signs out everywhere, and kept by a sign-out of the other sessions", async () => {
+    const { admin, adminId } = await withModule();
+    expect((await admin.call("POST", "/api/security/sessions/revoke-all", { keepCurrent: true })).status).toBe(200);
+    expect(revoked).toEqual([]);
+    expect((await admin.call("POST", "/api/security/sessions/revoke-all", {})).status).toBe(200);
+    expect(revoked).toEqual([`example:${adminId}`, `other:${adminId}`]);
   });
 
   it("are answered by the token alone: an admin's cookie beside it gives no more", async () => {

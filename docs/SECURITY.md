@@ -157,7 +157,9 @@ listens on `127.0.0.1` only.
 - Service tokens (`Authorization: Bearer omt_…`, ADVANCED.md#service-tokens) give a script or an agent read access to one
   user's data. They are made only on the command line, stored as SHA-256, end within 90 days, carry a member's rights
   whatever the user's role, and reach only an allowlist of GET routes; anything else is 403. Use is logged once an hour
-  with the address, and 20 unknown tokens from an address in 15 minutes stop it.
+  with the address, and 20 unknown tokens from an address in 15 minutes stop it. Signing out everywhere (not the other
+  sessions only), an admin's password reset, an admin taking a member's second factor away and `sessions revoke <username>`
+  also end the user's service tokens and the device tokens of the add-on modules.
 - An add-on module may take bearer tokens of its own prefix for a device it paired (`deviceTokens`, MODULES.md). Such a
   token reaches only `/api/<module id>/device/` and below, with a member's rights; anything else is 403. A wrong one is
   401 and counts toward the same limit as a wrong service token.
