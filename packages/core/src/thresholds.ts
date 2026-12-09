@@ -88,6 +88,16 @@ export const THRESHOLDS = {
   oneOffTimes: threshold(2, "times", "A judgement: an instalment or a price moves by far less than double from one charge to the next (a rate change moves an annuity by tens of percent, a plan step is under 30 %). A charge over twice a series' median, or a run of them, after which the series is back at or under that, is a repayment of capital or another one-off: it sets no expected charge, and in a year (`yearlyCostOf`) a loan or credit costs the typical charge for each of its charges while any other bill counts the one-off as one typical charge, as a lender's row over the instalment on its due day fills that month as one instalment (`chargesPerYear`)."),
   regularLevelShare: threshold(0.5, "share", "A judgement: a series has a regular level when at least half of its charges are at its median. A card bill or an electricity bill, whose sum moves every month, has none, so it never loses a large month as a one-off."),
   snowballGapCents: threshold(5000, "cents", "A judgement: paying the smallest debt first costs this much more interest than the dearest first before it is worth a line; the gap is usually a few euros."),
+  spikeRatio: threshold(1.5, "times", "A judgement: a category's rise in purchases lifts it half as much again over its usual level before a spike is told."),
+  spikeMinCents: threshold(5000, "cents", "A judgement: a rise under 50 € is worth a line in the report, not a warning."),
+  spikeMinPurchases: threshold(3, "count", "A judgement: a spike is more of the same, so at least three purchases make it."),
+  insightsMax: threshold(5, "count", "A judgement: five findings fit the panel of the first page on a phone without a scroll of their own; the rest are in the reports."),
+  insightsPerKind: threshold(2, "count", "A judgement: two findings of a kind at most, so a run of price rises does not hide a new payment or a spike."),
+  insightDays: threshold(30, "days", "A judgement: a bill, a card bill or a large purchase is news for a month from its booking day."),
+  insightRiseDays: threshold(60, "days", "A judgement: a price rise is news for two billing months from the first dearer charge, the time to ask the seller for the old price."),
+  billUpShare: threshold(0.25, "share", "A judgement: a bill a quarter over the mean of its last six charges is more than the swing of a month; the gate of the usual level (2 %, at least 10 €) comes with it."),
+  billSeasonShare: threshold(0.9, "share", "A judgement: a charge within a tenth of the same bill a year before is the season, a winter's electricity, not news."),
+  billSeasonDays: threshold(20, "days", "A judgement: the charge a year before is the one within three weeks of the same day then."),
   quietPaymentCents: threshold(5000, "cents", "A judgement: one payment under 50 € to a payee nothing recognised stays in Muut menot and is not asked about, since the answer moves too little to be worth a question. A second payment or one of 50 € or more asks it."),
 } as const;
 
@@ -159,3 +169,13 @@ export const REGULAR_LEVEL_SHARE = THRESHOLDS.regularLevelShare.value;
 export const LOAN_ROW_TOLERANCE_CENTS = THRESHOLDS.loanRowToleranceCents.value;
 export const LOAN_ROW_TOLERANCE_SHARE = THRESHOLDS.loanRowToleranceShare.value;
 export const QUIET_PAYMENT_CENTS = THRESHOLDS.quietPaymentCents.value;
+export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;
+export const SPIKE_MIN_CENTS = THRESHOLDS.spikeMinCents.value;
+export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;
+export const INSIGHTS_MAX = THRESHOLDS.insightsMax.value;
+export const INSIGHTS_PER_KIND = THRESHOLDS.insightsPerKind.value;
+export const INSIGHT_DAYS = THRESHOLDS.insightDays.value;
+export const INSIGHT_RISE_DAYS = THRESHOLDS.insightRiseDays.value;
+export const BILL_UP_SHARE = THRESHOLDS.billUpShare.value;
+export const BILL_SEASON_SHARE = THRESHOLDS.billSeasonShare.value;
+export const BILL_SEASON_DAYS = THRESHOLDS.billSeasonDays.value;

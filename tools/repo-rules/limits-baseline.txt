@@ -12,9 +12,6 @@ packages/core/src/analysis/alerts.ts  MAX_ALERTS
 packages/core/src/analysis/alerts.ts  MAX_SPIKES
 packages/core/src/analysis/alerts.ts  MAX_UNCATEGORISED
 packages/core/src/analysis/alerts.ts  SMALL_PURCHASE_CENTS
-packages/core/src/analysis/alerts.ts  SPIKE_MIN_CENTS
-packages/core/src/analysis/alerts.ts  SPIKE_MIN_PURCHASES
-packages/core/src/analysis/alerts.ts  SPIKE_RATIO
 packages/core/src/analysis/alerts.ts  UNCATEGORISED_DAYS
 packages/core/src/analysis/alerts.ts  UNCATEGORISED_MIN_CENTS
 packages/core/src/analysis/change-plan.ts  HEAD_DAYS

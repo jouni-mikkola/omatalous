@@ -1597,6 +1597,24 @@
     "tint": null,
     "cents": -14230
    }
+  ],
+  "insights": [
+   {
+    "kind": "new_payment",
+    "title": "Uusi toistuva maksu",
+    "subject": "OpenAI",
+    "tint": 6,
+    "cents": 2300,
+    "chip": {
+     "kind": "yearly",
+     "cents": 27600,
+     "against": "vuodessa"
+    },
+    "link": {
+     "merchant": "OpenAI"
+    },
+    "impactCents": 27600
+   }
   ]
  },
  "questions": {

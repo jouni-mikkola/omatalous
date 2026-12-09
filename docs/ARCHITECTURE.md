@@ -181,6 +181,9 @@ flowchart LR
   selected period: double charges, late fees, overlapping services, spending spikes, services to review,
   bank fees and small habits. At most six are shown, one of each kind first. What the user sees:
   [MONEY_FLOWS.md](MONEY_FLOWS.md#alerts).
+- Highlights (`insights.ts`) are the at most five findings of the front page's Huomiot panel, read from the alerts' spike filter
+  (`analysis/spikes.ts`), the recurring series, `newCharges`, `openPriceRises` and `largePurchases`; the dashboard answer
+  carries them as `front.insights`. What the user sees: [MONEY_FLOWS.md](MONEY_FLOWS.md#highlights).
 - Reports are a registry (`reports/index.ts`): one file per report, a pure function of the context and
   the range. The keys of the registry are the list; the repo rules check that each report is shown by a section of the page.
 - Merchants (`routes/merchants.ts`): `GET /api/merchants` lists the user's merchants with their category,

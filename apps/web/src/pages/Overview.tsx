@@ -1,6 +1,7 @@
 import { query } from "../api.ts";
 import { AverageMonth } from "../components/home/AverageMonth.tsx";
 import { Categories } from "../components/home/Categories.tsx";
+import { Insights } from "../components/home/Insights.tsx";
 import { ComingMonths } from "../components/home/ComingMonths.tsx";
 import { Payday } from "../components/home/Payday.tsx";
 import { Latest } from "../components/home/Latest.tsx";
@@ -22,7 +23,7 @@ import { t } from "../text.ts";
 
 /**
  * Yhteenveto, a grid of panels: what is left on the payday with the balance of the next 30 days as a line (Payday), the
- * running month with its pace (Month), the next payments as an agenda (Upcoming), the month's largest categories
+ * findings that stand out (Insights, drawn only when there are some), the running month with its pace (Month), the next payments as an agenda (Upcoming), the month's largest categories
  * (Categories), the accounts, cards and loans (Holdings), the last twelve months as bars (Months), the usual month
  * (AverageMonth), the latest rows (Latest) and the coming months (ComingMonths). On a wide screen the panels stand in
  * two columns (the month's, and the coming and what there is); on a phone one under the other in the order a reader
@@ -80,6 +81,7 @@ export function Overview({
       </div>
       <Payday data={data} today={meta.today} />
       <div className="front-col front-col-main">
+        <Insights data={data} />
         <Month data={data} today={meta.today} />
         <Categories data={data} today={meta.today} />
         <Months data={data} today={meta.today} />
