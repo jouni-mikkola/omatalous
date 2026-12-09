@@ -3,7 +3,8 @@ import { css } from "../../css.ts";
 import { answerMoney, monthLong, signedMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
-import { Card } from "../ui/Card.tsx";
+import { Chip } from "../ui/Chip.tsx";
+import { Panel } from "../ui/Panel.tsx";
 
 /**
  * Tulevat kuukaudet: the next full months as the bill calendar has them (`home.coming`): each month's pays as one bar and
@@ -16,7 +17,7 @@ export function ComingMonths({ data }: { data: DashboardData }) {
   const scale = Math.max(1, ...coming.flatMap((m) => [m.incomeCents, m.billsCents]));
   const share = (cents: number) => `${(cents / scale) * 100}%`;
   return (
-    <Card className="home-coming-months" title={t("home.ahead_title")}>
+    <Panel tone="sand" className="home-coming-months" title={t("home.ahead_title")}>
       <ul className="cm-list">
         {coming.map((m) => {
           const name = monthLong(m.month).replace(/ \d{4}$/, "");
@@ -25,7 +26,7 @@ export function ComingMonths({ data }: { data: DashboardData }) {
             <li key={m.month} className="cm-month">
               <div className="cm-head">
                 <span className="cm-name">{name.replace(/^./u, (c) => c.toLocaleUpperCase())}</span>
-                {m.afterCents !== null && <span className={`delta ${short ? "delta-bad" : "delta-good"}`}>{signedMoney(m.afterCents)}</span>}
+                {m.afterCents !== null && <Chip tone={short ? "bad" : "good"}>{signedMoney(m.afterCents)}</Chip>}
               </div>
               <div className="cm-bars">
                 <span className="cm-label">{t("home.ahead_income")}</span>
@@ -49,6 +50,6 @@ export function ComingMonths({ data }: { data: DashboardData }) {
         })}
       </ul>
       {coming.some((m) => m.estimateCents > 0) && <p className="cm-key">{t("home.ahead_estimate_key")}</p>}
-    </Card>
+    </Panel>
   );
 }

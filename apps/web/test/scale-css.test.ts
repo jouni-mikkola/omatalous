@@ -27,9 +27,9 @@ function sizeLiterals(css: string): string[] {
   return [...css.matchAll(/font-size:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => !v.startsWith("var(--fs-") && v !== "0" && v !== "inherit");
 }
 
-/** Each font-weight other than the two of the scale. */
+/** Each font-weight other than the two of the scale and the display face's (headlines and the hero figure only). */
 function weightLiterals(css: string): string[] {
-  return [...css.matchAll(/font-weight:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => !["400", "600", "var(--w-regular)", "var(--w-strong)", "inherit", "normal"].includes(v));
+  return [...css.matchAll(/font-weight:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => !["400", "600", "var(--w-regular)", "var(--w-strong)", "var(--w-display)", "inherit", "normal"].includes(v));
 }
 
 /** Each padding, margin or gap in px off the 4 px step; 1 and 2 px stay (a hairline, the inside of a control); calc is left to its tokens. */
@@ -59,11 +59,14 @@ describe("the type scale and the spacing step in every stylesheet", () => {
     expect(found).toEqual([]);
   });
 
-  it("has six sizes in the scale, 12, 14, 16, 20, 24 and 32 px, and the display size of 3.25 rem for the answer number only", () => {
+  it("has six sizes in the scale, 12, 14, 16, 20, 24 and 32 px, the display size of 3.25 rem for the answer number only, and the display face's own sizes", () => {
     const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
     // the sizes are in rem, so the browser's font size scales them: 1 rem is 16 px at the default
-    const sizes = [...new Set([...tokens.matchAll(/--fs-(?!display)[a-z0-9-]+:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16))].sort((a, b) => a - b);
+    const sizes = [...new Set([...tokens.matchAll(/--fs-(?!display|find|hero)[a-z0-9-]+:\s*([\d.]+)rem/g)].map((m) => Number(m[1]) * 16))].sort((a, b) => a - b);
     expect(sizes).toEqual([12, 14, 16, 20, 24, 32]);
+    // the display face (Barlow Condensed) sets headlines and the hero figure: a phone size and a wide size of each
+    const face = [...tokens.matchAll(/--fs-(find|hero|hero-unit):\s*([\d.]+)rem/g)].map((m) => `${m[1]} ${Number(m[2]) * 16}`);
+    expect(face.sort()).toEqual(["find 34", "find 46", "hero 112", "hero 76", "hero-unit 30", "hero-unit 46"]);
     expect(/--fs-display:\s*([^;]+);/.exec(tokens)?.[1]).toBe("3.25rem");
     const users = sheets().flatMap(([f, css]) => (css.includes("var(--fs-display)") ? [f] : []));
     // the answer number: the shared figure, and the net figure in the head of Varat ja velat

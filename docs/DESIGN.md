@@ -59,7 +59,8 @@ What there is:
   `--fs-fig-m` or `--fs-fig-s`; the cents of a figure are smaller (`--fs-dec`).
 - The kicker is the small upper-case name over a figure (`.kicker`, `--track-name`): two to four words.
 - Weights are 400 and 600. Sums and tables use `font-variant-numeric: tabular-nums`.
-- The font is IBM Plex Sans Variable.
+- The font is IBM Plex Sans Variable. Headlines of a tinted panel and the hero figure use Barlow Condensed (`--font-display`,
+  `--w-display`; OFL, files and licence in `apps/web/src/fonts`), at `--fs-find` and `--fs-hero`.
 - Space is in steps of 4 px, `--sp-4` to `--sp-48`. A test holds every step to a multiple of 4. `--pad` and `--gap`
   change with the width of the page.
 - Radii are `--radius` (a control, a disc), `--radius-s`, `--radius-m` (a panel) and `--radius-pill` (a chip, a bar).
@@ -94,6 +95,11 @@ token fails, move the colour and leave the test.
 
 ## Components
 
+- Tinted panel (`components/ui/Panel.tsx`, `styles/panel.css`): one subject on a full-bleed tone, `panel-ink`, `panel-teal`,
+  `panel-sand` or `panel-lime`, `--radius-panel`. A kicker, the headline (`FindingHeadline`, a plain name or a sentence with its key
+  figure in `Accent`), the body and the one action in the foot. The tone's text colours are `--tone-fg` and `--tone-fg2`, its accent
+  `--tone-hi`, which `.fig`, `.kicker` and the chip (`Chip`, `.pill`) read, so a figure inside needs no colour of its own. The
+  one figure a panel is about is `HeroFigure` (`.fig-hero`).
 - Panel (`.card`, `components/ui/Card.tsx`): white on the pale page, `--radius-m`, `--panel-shadow`, a hairline edge. It holds a kicker or a name,
   one figure and its visual. A panel inside a panel is a part of it and has no box of its own. The hero panel is `--hero`
   and is the one dark panel of a page.

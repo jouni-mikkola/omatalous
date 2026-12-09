@@ -5,7 +5,8 @@ import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Figure } from "../Figure.tsx";
-import { Card } from "../ui/Card.tsx";
+import { Chip } from "../ui/Chip.tsx";
+import { Panel } from "../ui/Panel.tsx";
 import { PaceChart } from "./PaceChart.tsx";
 
 /** The income rows of the running month to today, in Tapahtumat. */
@@ -21,7 +22,7 @@ function MonthFigure({ label, figure, href, tone, delta, note, size = "l" }: { l
       <span className="kicker">{label}</span>
       <span className={tone ? `month-fig-row ${tone}` : "month-fig-row"}>
         {href ? <a href={href}>{fig}</a> : fig}
-        {delta && <span className={`delta ${delta.good ? "delta-good" : "delta-bad"}`}>{delta.text}</span>}
+        {delta && <Chip tone={delta.good ? "good" : "bad"}>{delta.text}</Chip>}
       </span>
       {note && <span className="month-fig-note">{note}</span>}
     </div>
@@ -49,7 +50,7 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
   const difference = month.differenceCents;
   const end = pace.projection ? { low: pace.projection.low.at(-1)!, high: pace.projection.high.at(-1)! } : null;
   return (
-    <Card className="home-month" title={name.replace(/^./u, (c) => c.toLocaleUpperCase())}>
+    <Panel tone="teal" className="home-month" title={name.replace(/^./u, (c) => c.toLocaleUpperCase())}>
       <div className="month-figs">
         <MonthFigure
           label={t("home.months_spend")}
@@ -68,6 +69,6 @@ export function Month({ data, today }: { data: DashboardData; today: string }) {
         />
       </div>
       <PaceChart pace={pace} today={today} />
-    </Card>
+    </Panel>
   );
 }

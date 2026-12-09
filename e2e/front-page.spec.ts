@@ -72,7 +72,7 @@ for (const width of [390, 1440] as const) {
     await expect(page.locator("main .month-bars")).toHaveCount(1);
     await expect(page.locator("main .where-row, .home-low, .home-verdict")).toHaveCount(0);
     // the page has the month's tiles, Tulossa, the categories, the latest rows and the months; none of the blocks that belong to other pages
-    const headings = (await page.locator("main .card h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
+    const headings = (await page.locator("main :is(.card, .panel) h2").allInnerTexts()).map((h) => h.replace(/\s+/g, " ").trim());
     expect(headings).toContain("Tulossa");
     expect(headings.some((h) => h.startsWith("Menot kategorioittain, "))).toBe(true);
     expect(headings).toContain("Viimeisimmät tapahtumat");

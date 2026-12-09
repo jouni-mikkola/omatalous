@@ -127,7 +127,7 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
         // (polled: a page may draw its frame a moment before its rows arrive)
         if (id === "overview") {
           // the overview's first figure is what the payday leaves
-          await expect(page.locator(".home-hero .hero-fig"), "overview has no payday figure").toContainText(/€/);
+          await expect(page.locator(".home-hero .hero-figure"), "overview has no payday figure").toContainText(/€/);
         } else {
           await expect.poll(async () => (await page.locator("main, .app").first().innerText()).length, { message: `${id} is empty` }).toBeGreaterThan(200);
         }

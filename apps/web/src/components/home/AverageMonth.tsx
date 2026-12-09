@@ -3,7 +3,7 @@ import { css } from "../../css.ts";
 import { answerMoney, signedMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
-import { Card } from "../ui/Card.tsx";
+import { Panel } from "../ui/Panel.tsx";
 import { Figure } from "../Figure.tsx";
 
 /**
@@ -20,7 +20,7 @@ export function AverageMonth({ data }: { data: DashboardData }) {
   const scale = Math.max(1, income, spend);
   const short = net < 0;
   return (
-    <Card className="home-average" title={t("home.avg_title")}>
+    <Panel tone="lime" className="home-average" title={t("home.avg_title")}>
       <p className={`avg-fig${short ? " is-short" : " is-ok"}`}>
         <span className="kicker">{t("home.avg_net")}</span>
         <Figure text={signedMoney(net)} size="l" />
@@ -47,6 +47,6 @@ export function AverageMonth({ data }: { data: DashboardData }) {
           <span className="avg-large-with">{t("home.avg_with_large", { sum: signedMoney(averageNetCents) })}</span>
         </p>
       )}
-    </Card>
+    </Panel>
   );
 }

@@ -1,0 +1,29 @@
+/* The tinted panel (Panel), its finding headline, the hero figure's colour and the chip (pill). A panel sets its tone's colours once (--tone-*, plain
+   properties, not tokens) and what stands inside reads them: the figures, kickers and links of a dark tone (ink, teal) are light and
+   its accent is lime, those of a light tone (sand, lime) keep the page's dark text and take the deep teal as accent. A light tone's
+   ground is so near the page's own that the generic text, line and track tokens still read on it. */
+
+@layer components {
+.panel { position: relative; min-inline-size: 0; padding: var(--sp-24); border-radius: var(--radius-panel); background: var(--tone-bg); color: var(--tone-fg); }
+@media (max-width: 640px) { .panel { padding: var(--sp-20) var(--pad); } }
+.panel-ink { --tone-bg: var(--panel-ink); --tone-lo: var(--lo-ink); }
+.panel-teal { --tone-bg: var(--panel-teal); --tone-lo: var(--lo-teal); }
+.panel-ink, .panel-teal { --tone-fg: var(--on-dark); --tone-fg2: var(--on-dark-2); --tone-hi: var(--lit-dark); --tone-bad: var(--bad-dark); --tone-good: var(--lit-dark); }
+.panel-sand { --tone-bg: var(--panel-sand); --tone-lo: var(--lo-sand); }
+.panel-lime { --tone-bg: var(--panel-lime); --tone-lo: var(--lo-lime); }
+.panel-sand, .panel-lime { --tone-fg: var(--panel-ink); --tone-fg2: var(--on-light-2); --tone-hi: var(--panel-teal); --tone-bad: var(--bad-light); --tone-good: var(--panel-teal); }
+
+.panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin-block-end: var(--sp-12); }
+.finding { margin: 0 0 var(--sp-12); font-family: var(--font-display); font-weight: var(--w-display); font-size: var(--fs-find); line-height: var(--lh-find); letter-spacing: 0; text-wrap: balance; color: var(--tone-fg); }
+.finding .accent { font-style: normal; color: var(--tone-hi); }
+.panel-foot { display: flex; justify-content: flex-end; margin-block-start: var(--sp-24); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
+.panel a { color: var(--tone-fg); }
+
+.hero-figure { margin: var(--sp-8) 0 0; }
+.hero-figure.is-bad { --tone-fg: var(--tone-bad); --tone-fg2: var(--tone-bad); }
+
+.pill { --chip-good: var(--tone-good, var(--good)); --chip-bad: var(--tone-bad, var(--bad)); display: inline-flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-pill); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill-good { background: color-mix(in oklch, var(--chip-good) var(--mix-chip), transparent); color: var(--chip-good); }
+.pill-bad { background: color-mix(in oklch, var(--chip-bad) var(--mix-chip), transparent); color: var(--chip-bad); }
+.pill-neutral { background: color-mix(in oklch, currentColor var(--mix-chip), transparent); color: var(--tone-fg2, var(--text-2)); }
+}
