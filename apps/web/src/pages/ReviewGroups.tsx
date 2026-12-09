@@ -22,11 +22,10 @@ export function ReviewGroups({ groups, heading, onOpen }: { groups: { id: GroupI
           <li key={g.id}>
             <button className="card review-group" type="button" onClick={() => onOpen(g.id)}>
               <span className="kicker review-group-name">{title(g.id)} </span>
-              <span className="review-group-count">
-                <span className="sr-only">(</span>
+              <span className="review-group-count" aria-hidden="true">
                 {g.count}
-                <span className="sr-only">)</span>
               </span>
+              <span className="sr-only">{`(${g.count})`}</span>
               {g.cents > 0 && (
                 <>
                   <span className="review-group-sum">{t("set.rv.group_a_year", { sum: money(g.cents) })}</span>
