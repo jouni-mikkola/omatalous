@@ -46,13 +46,13 @@
   --control-edge-hover: oklch(0.465 0.14 259.5);
   --pop-edge: oklch(0.525 0.025 259.2);
   --row-hover: oklch(0.465 0.14 259.5 / 0.06);
-  --series-1: oklch(0.531 0.13 254.2);
+  --series-1: oklch(0.531 0.08 205);
   --series-2: oklch(0.573 0.159 42.1);
-  --series-3: oklch(0.536 0.101 175);
+  --series-3: oklch(0.5 0.14 300);
   --series-4: oklch(0.545 0.114 77.8);
   --series-5: oklch(0.564 0.17 358.6);
-  --series-6: oklch(0.469 0.127 140.5);
-  --series-7: oklch(0.436 0.157 293.2);
+  --series-6: oklch(0.44 0.15 332);
+  --series-7: oklch(0.52 0.105 105);
   --series-rest: oklch(0.55 0.024 261.7);
   --series-avg: oklch(0.55 0.024 261.7);
   --role-income: oklch(0.5 0.125 150);
