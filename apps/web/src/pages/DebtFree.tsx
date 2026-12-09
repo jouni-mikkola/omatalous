@@ -26,7 +26,7 @@ export function DebtFree({ ctx }: SectionProps) {
   if (lacking > 0) {
     const text = tn(lacking, "rpt.dl_ask_one", "rpt.dl_ask_many");
     return (
-      <section className="debt-free">
+      <section className="card debt-free">
         <a className="debt-ask" href={headAsks(ctx.data.balances) ? LOAN_TERMS_HASH : LOANS_LIST_HASH}>
           {text}
         </a>
@@ -55,8 +55,8 @@ function DebtPlan({ plan, steps, loans, today }: { plan: Plan; steps: Loans["pla
   const base = lanesOf(plan);
   const lanes = base.map((l) => ({ ...l, end: shown.debts.find((d) => d.id === l.id)?.endDate ?? l.end }));
   return (
-    <section className="debt-free">
-      <p className="debt-say">{t("rpt.dl_say")}</p>
+    <section className="card debt-free">
+      <p className="kicker">{t("rpt.dl_say")}</p>
       <p className="debt-hero">
         {step && moved && <del className="debt-was">{monthYear(plan.debtFreeDate)}</del>}
         {monthYear(shown.debtFreeDate)}

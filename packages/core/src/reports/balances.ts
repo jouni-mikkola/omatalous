@@ -9,6 +9,7 @@ import { dayNumber, fromDayNumber, fromMonthIndex, monthEnd } from "../dates.ts"
 import { buildHoldings, type Holdings } from "../holdings.ts";
 import { debtOutsideAccountsOn } from "../household-debts.ts";
 import { type AccountType, type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
+import { NET_CHANGE_DAYS } from "../thresholds.ts";
 import { knownMonths, monthLabels, rangeMonthIndexes } from "./shared.ts";
 
 /** Defined in types.ts, below analysis and reports, because the dashboard reads balances too. */
@@ -75,6 +76,11 @@ export interface BalanceReport {
    * null on a day `daily` is, and on a day a saved loan's balance was not told yet: such a day is skipped, never drawn as 0.
    */
   netWorth: { from: IsoDate; cents: (number | null)[] };
+  /**
+   * `netWorth` on its last day less its value `NET_CHANGE_DAYS` days before, with that earlier day: the chip of the net figure.
+   * Null when the line is shorter than that or either day is unknown.
+   */
+  netChange: { from: IsoDate; cents: number } | null;
   /** The one change of Saldot (`balanceChange`); null when no baseline day is known. */
   change: BalanceChange | null;
   /** The lowest end-of-day total of the range and the first day it was reached (`lowestDayBalance`); null when an account is not known at the start. */
@@ -96,6 +102,14 @@ export interface BalanceReport {
   holdings: Holdings;
   /** The buffer in months of expected spending, as `bufferReport` tells it (`bufferCash`) (negative when the card debt and the bills exceed the cash); null when it cannot be told. */
   bufferMonths: number | null;
+}
+
+/** The last day of `net` (which starts on day number `from`) less the day `NET_CHANGE_DAYS` before it; null when the line is shorter or either day is not known. */
+function netChangeOf(from: number, net: readonly (number | null)[]): { from: IsoDate; cents: number } | null {
+  const last = net.length - 1;
+  const now = net[last];
+  const before = net[last - NET_CHANGE_DAYS];
+  return now == null || before == null ? null : { from: fromDayNumber(from + last - NET_CHANGE_DAYS), cents: now - before };
 }
 
 /** The first day with the highest known value of daily totals that start on day number `from`. */
@@ -195,5 +209,5 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   // a connected loan with no balance is still in `accountsLessDebt` as the loan was typed: it is not missing from the picture
   const typedDebt = new Set(debts.sources.filter((s) => s.typed !== null).map((s) => s.accountId));
   const missing = accounts.filter((a) => !walks.has(a.id) && !typedDebt.has(a.id)).map((a) => ({ accountId: a.id, name: a.name, type: a.type, foreign: a.foreign ?? null }));
-  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
+  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
 }

@@ -5,6 +5,7 @@ import { Table } from "../../components/table/Table.tsx";
 import { money, monthYear } from "../../format.ts";
 import { t } from "../../text.ts";
 import { crisp } from "../draw.ts";
+import "../../styles/charts.css";
 import "../../styles/question-chart.css";
 
 /** One debt of the plan, as the server's plan gives it: where it ends with the freed payments, and on its own payments. `balanceCents` null when the row has none. */

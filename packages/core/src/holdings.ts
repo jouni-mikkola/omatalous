@@ -143,6 +143,8 @@ export interface Holdings {
     leftCents: number | null;
     /** The next payment spread over a month (`debtPaymentsPerMonth`), null where the loan has none or does not tell it. */
     monthlyPaymentCents: number | null;
+    /** Whole percent of the granted amount already paid (`grantedCents` less `leftCents`). Null when the amount granted or the balance is not known, or the balance is above it. */
+    paidPercent: number | null;
     /** The due date of the last payment (`loanPayoffDate`, the day the Lainat report gives as paid). Null when nothing is owed, the plan has no end or the payments never clear the loan: the row says so, it is never a guess. */
     endDate: IsoDate | null;
     /** An account tells it (the bank's, or the account a saved loan is linked to), or the household typed it with no account. */
@@ -322,6 +324,11 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
   };
 }
 
+/** Whole percent of `granted` that is paid when `left` is owed; null where either is not known, the amount granted is not above zero or the balance is above it. */
+function paidPercentOf(granted: number | null, left: number | null): number | null {
+  return granted === null || left === null || granted <= 0 || left < 0 || left > granted ? null : Math.floor(((granted - left) * 100) / granted);
+}
+
 /**
  * The loans of a view with the debt each row is told from, in the order of `householdDebts`: every debt that is no
  * connected card's. Asuminen reads its home loans here (`housing.ts`), so the two blocks hold the same loans at the
@@ -346,6 +353,7 @@ export function heldLoans(balances: readonly BalanceInput[], debts: ReturnType<t
       leftCents: loanBalanceOn(loan, day).cents,
       monthlyPaymentCents: monthly.counted ? monthly.monthlyCents : null,
       endDate: loanPayoffDate(loan).date,
+      paidPercent: paidPercentOf(loan.grantedCents, loanBalanceOn(loan, day).cents),
       source,
       maybeTwice: flagged,
       paidOff: false,

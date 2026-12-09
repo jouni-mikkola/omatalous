@@ -5,6 +5,7 @@ import { ChartWithTable } from "../../components/table/selection.tsx";
 import { crisp } from "../draw.ts";
 import type { Linear } from "../kit/scale.ts";
 import { boxPlace } from "../kit/readout.ts";
+import "../../styles/charts.css";
 import "../../styles/question-chart.css";
 import { css } from "../../css.ts";
 

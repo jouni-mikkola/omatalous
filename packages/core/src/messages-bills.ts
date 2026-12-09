@@ -185,6 +185,8 @@ export const FI_BILLS = {
   "holdings.twice_see": "{twice}: katso Lainat.",
   "holdings.left": "Velkaa jäljellä",
   "holdings.monthly": "Kuukausierä",
+  "holdings.ends": "Päättyy {date}",
+  "holdings.paid_percent": "{percent} maksettu",
   "holdings.title": "Varat ja velat",
   "holdings.debts_total": "Velat yhteensä",
   "holdings.debts_known": "Tiedossa olevat velat",

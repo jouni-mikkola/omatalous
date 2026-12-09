@@ -12,7 +12,8 @@ import { periodRange } from "../period.ts";
 import { t } from "../text.ts";
 import type { Meta, ReportsData, Scope } from "../types.ts";
 import { reportContext } from "./reports/context.ts";
-import { BalancesTiles } from "./reports/sections/Balances.tsx";
+import { BalancesHero } from "./reports/holdings/BalancesHero.tsx";
+import { HoldingPanels } from "./reports/holdings/HoldingPanels.tsx";
 import { DebtFree } from "./DebtFree.tsx";
 import { REPORT_SECTIONS, visibleSections } from "./reports/registry.ts";
 import "../styles/reports.css";
@@ -46,7 +47,8 @@ export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; s
           <h2 className="q-title">{t("rpt.page_balances")}</h2>
         </header>
         {start}
-        <BalancesTiles ctx={ctx} />
+        <BalancesHero ctx={ctx} />
+        <HoldingPanels holdings={data.balances.holdings} meta={meta} scope={scope} />
         <DebtFree ctx={ctx} />
         {visibleSections(ctx, "balances").map((s) => (
           <s.Component key={s.id} ctx={ctx} />

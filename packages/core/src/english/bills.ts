@@ -183,6 +183,8 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "holdings.twice_see": "{twice}: see Loans.",
   "holdings.left": "Debt left",
   "holdings.monthly": "Monthly payment",
+  "holdings.ends": "Ends {date}",
+  "holdings.paid_percent": "{percent} paid",
   "holdings.title": "Assets and debts",
   "holdings.debts_total": "Debts total",
   "holdings.debts_known": "Known debts",

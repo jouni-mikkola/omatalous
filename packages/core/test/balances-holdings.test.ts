@@ -155,9 +155,30 @@ describe("holdings of the balance report", () => {
     const typed = loan({ id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", balanceCents: 1_000_000, balanceDate: "2026-06-01", repayment: "fixed_instalment", intervalMonths: 1, paymentCents: 50_000, rateBp: 0 });
     const { holdings } = household([], [typed]);
     expect(holdings.loans).toEqual([
-      { id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", kind: "consumer", ownerName: null, leftCents: loanBalanceOn(typed, today).cents, monthlyPaymentCents: 50_000, endDate: "2028-02-01", source: "typed", paidOff: false, maybeTwice: false, costClass: null },
+      { id: "study", name: "Opintolaina", lender: "ESIMERKKIRAHOITUS OY", kind: "consumer", ownerName: null, leftCents: loanBalanceOn(typed, today).cents, monthlyPaymentCents: 50_000, endDate: "2028-02-01", paidPercent: null, source: "typed", paidOff: false, maybeTwice: false, costClass: null },
     ]);
     expect(holdings.loans[0]!.leftCents).toBeLessThan(typed.balanceCents);
+  });
+
+  it("tells how many whole percent of the amount granted are paid, and nothing when the amount or the balance does not allow it", () => {
+    const typed = (granted: number | null) => loan({ id: "study", balanceCents: 750_000, balanceDate: today, grantedCents: granted });
+    const paid = (granted: number | null) => household([], [typed(granted)]).holdings.loans[0]!.paidPercent;
+    expect(paid(1_000_000)).toBe(25);
+    expect(paid(1_000_001)).toBe(25);
+    expect(paid(null)).toBeNull();
+    expect(paid(0)).toBeNull();
+    // a balance above the amount granted is a loan that grew, which no share paid tells
+    expect(paid(500_000)).toBeNull();
+  });
+
+  it("puts the net worth change over thirty days on the report, from the same line the chart draws", () => {
+    const { report } = household([input("acc-1", "Käyttötili", "checking", 500_000)], [loan({ id: "owed", balanceCents: 200_000, balanceDate: "2026-05-01" })]);
+    const line = report.netWorth.cents;
+    const last = line.length - 1;
+    expect(report.netChange).toEqual({ from: fromDayNumber(dayNumber(report.netWorth.from) + last - 30), cents: line[last]! - line[last - 30]! });
+    // a line shorter than the window has no change
+    const short = balanceReport(createContext([], [accountOf(input("acc-1", "Käyttötili", "checking", 1))], today), { from: "2026-10-01", to: today }, [input("acc-1", "Käyttötili", "checking", 1)], inputsOf([]));
+    expect(short.netChange).toBeNull();
   });
 
   it("stands the loans by their yearly cost, the dearest first and a loan whose cost is not known last, each with its class and rank", () => {
