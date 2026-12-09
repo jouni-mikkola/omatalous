@@ -82,6 +82,13 @@ export interface BalanceReport {
    * Null when the line is shorter than that or either day is unknown.
    */
   netChange: { from: IsoDate; cents: number } | null;
+  /**
+   * What the household owes in cards and loans (the accounts' total less the total after debts) at each month end, null where either is; the
+   * line of the Vuosi card Velat.
+   */
+  owed: (number | null)[];
+  /** What is owed on the first day of `daily` with a known figure (`from`) and today (`nowCents`), and the change between them; null when none is known. */
+  owedChange: { from: IsoDate; startCents: number; nowCents: number; cents: number } | null;
   /** The one change of Saldot (`balanceChange`); null when no baseline day is known. */
   change: BalanceChange | null;
   /** The lowest end-of-day total of the range and the first day it was reached (`lowestDayBalance`); null when an account is not known at the start. */
@@ -205,6 +212,11 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
     const saved = outside(dailyFrom + i);
     return saved.unknown.some((u) => !u.counted) ? null : cents - saved.cents;
   });
+  const owedDaily = daily.map((held, i) => (held === null || netWorth[i] == null ? null : held - netWorth[i]!));
+  const owedFirst = owedDaily.findIndex((c) => c !== null);
+  const owedNow = owedDaily.at(-1);
+  const owedChange = owedFirst < 0 || owedNow == null ? null : { from: fromDayNumber(dailyFrom + owedFirst), startCents: owedDaily[owedFirst]!, nowCents: owedNow, cents: owedNow - owedDaily[owedFirst]! };
+  const owed = total.map((held, m) => (held === null || accountsLessDebt[m] === null ? null : held - accountsLessDebt[m]!));
   // one definition (critic): the total's change and each account's are over the same two days, so the rows add up to the head
   // with no known day before the range the change starts at the first month end known, as the month table's first change does, not on the day the last account began
   const fromFirstDay = balanceChange(all, dailyFrom, toDay);
@@ -219,5 +231,5 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   // a connected loan with no balance is still in `accountsLessDebt` as the loan was typed: it is not missing from the picture
   const typedDebt = new Set(debts.sources.filter((s) => s.typed !== null).map((s) => s.accountId));
   const missing = accounts.filter((a) => !walks.has(a.id) && !typedDebt.has(a.id)).map((a) => ({ accountId: a.id, name: a.name, type: a.type, foreign: a.foreign ?? null }));
-  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
+  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), owed, owedChange, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
 }

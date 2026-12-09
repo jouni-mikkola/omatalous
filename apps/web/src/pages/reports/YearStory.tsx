@@ -1,5 +1,5 @@
 // Decision: how the year went, in a few figures one at a time: what came in, what went out, where it went and what was left
-import { addDays, getCategory, monthEnd } from "@banking/core";
+import { getCategory, monthEnd } from "@banking/core";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { query } from "../../api.ts";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
@@ -100,22 +100,12 @@ interface CardOf {
   chart: ReactNode;
 }
 
-/**
- * What the household owes (cards and loans) at each month end and since the first day the accounts are known: the balances answer's
- * totals less its totals after debts, so nothing is read off the rows here. Null without a known start and end.
- */
-function debtOf(balances: Balances, today: string): { bars: Bar[]; changeCents: number; startCents: number; start: string; nowCents: number } | null {
-  const owed = (held: number | null | undefined, net: number | null | undefined) => (held == null || net == null ? null : held - net);
-  const days = balances.daily.cents.map((held, i) => owed(held, balances.netWorth.cents[i]));
-  const first = days.findIndex((c) => c !== null);
-  const nowCents = days.at(-1);
-  if (first < 0 || nowCents == null) return null;
-  const startCents = days[first]!;
-  const bars = balances.months.flatMap((month, i): Bar[] => {
-    const cents = owed(balances.total[i], balances.accountsLessDebt[i]);
-    return cents === null ? [] : [{ month, cents, partial: month === today.slice(0, 7) }];
+/** What the household owes at each month end, from the balances answer's `owed`; the month in progress is drawn lighter. */
+function debtBars(balances: Balances, today: string): Bar[] {
+  return balances.months.flatMap((month, i): Bar[] => {
+    const cents = balances.owed[i];
+    return cents == null ? [] : [{ month, cents, partial: month === today.slice(0, 7) }];
   });
-  return { bars, changeCents: nowCents - startCents, startCents, start: addDays(balances.daily.from, first), nowCents };
 }
 
 /** The cards of the year from the answers: nothing is added up here, the figures are the answers' own. */
@@ -131,16 +121,17 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
       return cents === null ? [] : [{ month: m.month, cents, partial: !m.complete }];
     });
   const top = consumption(spending)[0];
-  const debt = debtOf(balances, meta.today);
+  const debt = balances.owedChange;
+  const debtMonths = debtBars(balances, meta.today);
   const cards: CardOf[] = [
     intro,
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: span, chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
     { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.spendCents), line: `${span} · ${t("story.spent_of")}`, chart: <Bars bars={bars((m) => m.spendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
   if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
-  if (debt && debt.bars.length > 0) {
-    const line = t("story.debt_line", { start: dateRange(debt.start, debt.start, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
-    cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.changeCents), bad: debt.changeCents > 0, line, chart: <Bars bars={debt.bars} name={t("story.months_of", { name: t("story.debt") })} /> });
+  if (debt && debtMonths.length > 0) {
+    const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
+    cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
   }
   cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.netCents), bad: totals.netCents < 0, line: span, chart: <Bars bars={bars((m) => m.netCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
   return cards;

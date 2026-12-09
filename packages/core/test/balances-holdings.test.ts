@@ -375,6 +375,10 @@ describe("holdings of the balance report", () => {
     expect(report.accounts.map((a) => a.accountId)).toEqual(["c1", "s1"]);
     expect(report.netWorth.cents.at(-1)).toBe(holdings.netCents);
     expect(report.netWorth.cents.at(-1)).toBe(30_000 - 301_000);
+    // what is owed is the accounts less the net, today and at the last month end, and its change runs from the first known day
+    expect(report.owedChange?.nowCents).toBe(301_000);
+    expect(report.owed.at(-1)).toBe(301_000);
+    expect(report.owedChange?.cents).toBe(report.owedChange!.nowCents - report.owedChange!.startCents);
   });
 
   it("the known debts are told when the total is not: a loan not told yet leaves the total null and its cards in the known part", () => {
