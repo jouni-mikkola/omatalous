@@ -1,5 +1,5 @@
 // Decision: how the year went, in a few figures one at a time: what came in, what went out, where it went and what was left
-import { monthEnd } from "@banking/core";
+import { addDays, getCategory, monthEnd } from "@banking/core";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { query } from "../../api.ts";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
@@ -14,6 +14,7 @@ import "../../styles/year-story.css";
 
 type Cashflow = ReportsData["cashflowMonths"];
 type Spending = ReportsData["spendingMonths"];
+type Balances = ReportsData["balances"];
 
 /** The most categories the third card lists. */
 const LISTED = 6;
@@ -64,9 +65,12 @@ function Bars({ bars, name, signed = false }: { bars: readonly Bar[]; name: stri
   );
 }
 
-/** The largest categories as ruled rows with a bar each, in the colour the category has on every page. */
+/** What is bought: the consumption categories, so loan repayments, card bills, interest and cash withdrawals are not "where the money went". */
+const consumption = (spending: Spending) => spending.categories.filter((c) => c.totalCents > 0 && getCategory(c.category).kind === "expense" && c.category !== "cash");
+
+/** The largest consumption categories as ruled rows with a bar each, in the colour the category has on every page. */
 function Categories({ spending }: { spending: Spending }) {
-  const rows = spending.categories.filter((c) => c.totalCents > 0).slice(0, LISTED);
+  const rows = consumption(spending).slice(0, LISTED);
   const reach = Math.max(1, ...rows.map((c) => c.totalCents));
   return (
     <ul className="ys-cats">
@@ -96,8 +100,26 @@ interface CardOf {
   chart: ReactNode;
 }
 
-/** The cards of the year from the two answers: nothing is added up here, the figures are the answers' own. */
-function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spending): CardOf[] {
+/**
+ * What the household owes (cards and loans) at each month end and since the first day the accounts are known: the balances answer's
+ * totals less its totals after debts, so nothing is read off the rows here. Null without a known start and end.
+ */
+function debtOf(balances: Balances, today: string): { bars: Bar[]; changeCents: number; startCents: number; start: string; nowCents: number } | null {
+  const owed = (held: number | null | undefined, net: number | null | undefined) => (held == null || net == null ? null : held - net);
+  const days = balances.daily.cents.map((held, i) => owed(held, balances.netWorth.cents[i]));
+  const first = days.findIndex((c) => c !== null);
+  const nowCents = days.at(-1);
+  if (first < 0 || nowCents == null) return null;
+  const startCents = days[first]!;
+  const bars = balances.months.flatMap((month, i): Bar[] => {
+    const cents = owed(balances.total[i], balances.accountsLessDebt[i]);
+    return cents === null ? [] : [{ month, cents, partial: month === today.slice(0, 7) }];
+  });
+  return { bars, changeCents: nowCents - startCents, startCents, start: addDays(balances.daily.from, first), nowCents };
+}
+
+/** The cards of the year from the answers: nothing is added up here, the figures are the answers' own. */
+function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spending, balances: Balances): CardOf[] {
   const intro: CardOf = { id: "year", tone: "ink", kicker: t("story.year"), hero: year, line: dateRange(`${year}-01-01`, meta.today, meta.today), chart: null };
   const totals = cashflow.completeTotals;
   const counted = cashflow.months.filter((m) => m.complete);
@@ -108,13 +130,18 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
       const cents = pick(m);
       return cents === null ? [] : [{ month: m.month, cents, partial: !m.complete }];
     });
-  const top = spending.categories.find((c) => c.totalCents > 0);
+  const top = consumption(spending)[0];
+  const debt = debtOf(balances, meta.today);
   const cards: CardOf[] = [
     intro,
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: span, chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
-    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.spendCents), line: span, chart: <Bars bars={bars((m) => m.spendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
+    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.spendCents), line: `${span} · ${t("story.spent_of")}`, chart: <Bars bars={bars((m) => m.spendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
   if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
+  if (debt && debt.bars.length > 0) {
+    const line = t("story.debt_line", { start: dateRange(debt.start, debt.start, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
+    cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.changeCents), bad: debt.changeCents > 0, line, chart: <Bars bars={debt.bars} name={t("story.months_of", { name: t("story.debt") })} /> });
+  }
   cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.netCents), bad: totals.netCents < 0, line: span, chart: <Bars bars={bars((m) => m.netCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
   return cards;
 }
@@ -122,11 +149,11 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
 /** Vuosi: the year as full-height cards, one figure and one picture each. Arrows, the arrow keys and a swipe step; Esc and the cross return to Raportit. */
 export function YearStory({ meta, scope }: { meta: Meta; scope: Scope }) {
   const year = meta.today.slice(0, 4);
-  const path = `/api/reports${query({ from: `${year}-01-01`, to: meta.today, scope, reports: "cashflowMonths,spendingMonths" })}`;
+  const path = `/api/reports${query({ from: `${year}-01-01`, to: meta.today, scope, reports: "cashflowMonths,spendingMonths,balances" })}`;
   const { data, error, reload } = useApi<ReportsData>(path);
   const [at, setAt] = useState(0);
   const swipeFrom = useRef<number | null>(null);
-  const cards = data ? cardsOf(year, meta, data.cashflowMonths, data.spendingMonths) : [];
+  const cards = data ? cardsOf(year, meta, data.cashflowMonths, data.spendingMonths, data.balances) : [];
   const step = useCallback((by: number) => setAt((i) => Math.min(Math.max(i + by, 0), Math.max(cards.length - 1, 0))), [cards.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
