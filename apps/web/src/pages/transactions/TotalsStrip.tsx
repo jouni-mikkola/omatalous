@@ -33,8 +33,8 @@ type Series = "out" | "in";
 
 const signedFigure = (cents: number): string => `${cents > 0 ? "+" : ""}${money(cents, false)}`;
 
-/** `income`: the limit is income only, so the histogram starts on money in. `previousRange` is the days the chips are against; without it there are no chips. */
-export function TotalsStrip({ totals, income, today, onPick, previousRange }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void; previousRange?: Period | null }) {
+/** `income`: the limit is income only, so the histogram starts on money in. */
+export function TotalsStrip({ totals, income, today, onPick }: { totals: Totals; income: boolean; today: string; onPick: (p: Period) => void }) {
   const span = totals.span;
   const hist = totals.histogram;
   const [series, setSeries] = useState<Series>(income ? "in" : "out");
@@ -116,7 +116,6 @@ export function TotalsStrip({ totals, income, today, onPick, previousRange }: { 
             ))}
           </dl>
         )}
-        {before && previousRange && <p className="tx-totals-against">{t("tx.against", { range: dateRange(previousRange.from, previousRange.to, today) })}</p>}
       </div>
       {picture}
     </section>

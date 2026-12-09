@@ -109,7 +109,6 @@ export const FI_TRANSACTIONS = {
   "tx.span_readout": "Valittu {range}, Enter rajaa jakson siihen",
   "tx.span_keys": "Vaihto ja nuolinäppäimet valitsevat jakson, Esc palauttaa edellisen jakson.",
   "tx.totals_label": "Rajattujen tapahtumien summat",
-  "tx.against": "Verrattuna jaksoon {range}",
   "tx.spending": "Menot",
   "tx.income": "Tulot",
   "tx.difference": "Erotus",
