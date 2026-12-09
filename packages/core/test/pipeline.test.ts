@@ -273,7 +273,7 @@ describe("the enrichment with its rule memo and pauses", () => {
       pay("empty", "sav", ""),
       pay("numbered", "chk", "4471"),
       pay("other-number", "sav", "99887"),
-      pay("no-account", "chk", null, null),
+      { ...pay("no-account", "chk", null, null), description: null },
       pay("other-account", "sav", null, "FI9900000000000009"),
     ];
     for (const input of [rows, [...rows].reverse()]) {

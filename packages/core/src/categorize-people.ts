@@ -117,7 +117,7 @@ export function peopleRules(
    * the payee is a trade's then and the rules that follow decide. Money in is left alone by the shop words (a friend
    * sends the share of a lunch) but not by rent or pay for work: that is earned. A payee the account pays or is
    * paid the same sum month after month (rent, a childminder, a coach) is no single gift, and the user's own name is
-   * no other person: both are read as before, and a steady payee keeps its series. A company the lexicon names (a
+   * no other person: both are read as before, and a steady payee keeps its series. Money out with no payee account is a credit transfer when it has a free-text note. A company the lexicon names (a
    * brand that is the whole name) is no person.
    */
   /** The message names a purpose: an invoice, a reference, a purchase, a shop or service, rent or pay for work, or a payee the lexicon knows. */
@@ -131,10 +131,10 @@ export function peopleRules(
 
   const unreferenced = (input: CategorizeInput, holders: Holders): boolean => {
     const out = input.amountCents < 0;
-    // a row built without the field (the kit's, the demo's) says nothing. Money out without the payee's account is no credit transfer; money in is not asked for the payer's account, which a bank often gives none of
-    if (input.reference === undefined || input.reference?.trim() || (out && !input.counterpartyIban?.trim()) || !noCard(input)) return false;
-    if (input.steadyPayee || isUserName(input.counterparty ?? "", holders)) return false;
     const message = fold(input.description ?? "");
+    // a row built without the field (the kit's, the demo's) says nothing. Money out without the payee's account is a credit transfer only when it carries a free-text note; money in is not asked for the payer's account, which a bank often gives none of
+    if (input.reference === undefined || input.reference?.trim() || (out && !input.counterpartyIban?.trim() && !message.trim()) || !noCard(input)) return false;
+    if (input.steadyPayee || isUserName(input.counterparty ?? "", holders)) return false;
     if (!out && isRefundText(message)) return false;
     return person(payeeOf(input), message, true) && !namesPurpose(input, message, out);
   };

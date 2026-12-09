@@ -178,6 +178,8 @@ describe("a payment to a person's account with no reference number", () => {
   it.each([
     ["is a payment between people, whatever brand the payee's name is also", "HELEN VIRTA", "SYNTTARILAHJA", -40, none, "p2p"],
     ["an allowance is one", "VIRTANEN LIISA", "TASKURAHA", -20, none, "p2p"],
+    ["a joint payer's name is a person's", "ESIMERKKI MATTI SAKARI/ESIMERKKI MAIJA SUSANNA", "ruoka", 20, none, "p2p_in"],
+    ["money out with no payee account and a note is a transfer between people", "MEIKALAINEN MAIJA", "Hyvaa syntymapaivaa", -100, { reference: null }, "p2p"],
     ["an empty reference is none", "MEIKALAINEN MAIJA", "kiitos", -50, { ...none, reference: "" }, "p2p"],
     ["and so is a blank one", "MEIKALAINEN MAIJA", "kiitos", -50, { ...none, reference: "  " }, "p2p"],
     ["with a reference number it may be a sole trader's invoice, and the rules read it as before", "MEIKALAINEN MAIJA", "kiitos", -50, { ...none, reference: "4471" }, "other"],
@@ -187,8 +189,8 @@ describe("a payment to a person's account with no reference number", () => {
   });
 
   it.each([
-    ["the same row with no account of the payee", "HELEN VIRTA", "SYNTTARILAHJA", -40, { reference: null }, "utilities"],
-    ["and with an empty account", "HELEN VIRTA", "SYNTTARILAHJA", -40, { reference: null, counterpartyIban: "" }, "utilities"],
+    ["the same row with no account of the payee and no note", "HELEN VIRTA", null, -40, { reference: null }, "utilities"],
+    ["and with an empty account", "HELEN VIRTA", null, -40, { reference: null, counterpartyIban: "" }, "utilities"],
     ["a shop named with one brand word and a town, no code, no card code and no text, no account", "LIDL TIKKURILA", null, -44.15, { reference: null }, "groceries"],
     ["and with the card's own text", "LIDL TIKKURILA", "KORTTIOSTO", -44.15, { reference: null }, "groceries"],
     ["and the card's own text on a row with an account", "LIDL TIKKURILA", "KORTTIOSTO", -44.15, none, "groceries"],
@@ -213,7 +215,7 @@ describe("a payment to a person's account with no reference number", () => {
   });
 
   it("is the payee's alone: a company and a card purchase are not read this way, nor money in that says pay or rent", () => {
-    expect(category("MEIKALAINEN MAIJA", "kiitos", -50, { reference: null })).toBe("other");
+    expect(category("MEIKALAINEN MAIJA", null, -50, { reference: null })).toBe("other");
     expect(category("TMI MATTI MEIKALAINEN", "kiitos", -120, none)).toBe("other");
     expect(category("MEIKALAINEN MAIJA", "kiitos", -20, { ...none, bankTxnCode: "PMNT-CCRD-POSD" })).toBe("other");
     // pay and rent from a person carry no reference either, and must stay earned: money in is a person's only when the text says nothing of either

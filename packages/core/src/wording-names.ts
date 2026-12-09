@@ -98,6 +98,9 @@ const nameWords = (parts: readonly string[]): string[] => parts.flatMap((part) =
  */
 export function isPersonShaped(folded: string, cutFrom = Number.POSITIVE_INFINITY): boolean {
   const name = dropUnseen(folded);
+  // a joint payer "A/B": each side is a person's name
+  const sides = name.split("/");
+  if (sides.length === 2 && sides.every((side) => side.trim() && isPersonShaped(side, cutFrom))) return true;
   const parts = spacedParts(name);
   const words = nameWords(parts);
   // initials are words of their own, so the lower limit counts words and the upper one the parts between spaces
