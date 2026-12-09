@@ -144,7 +144,11 @@ for (const width of [390, 1100, 1440]) {
         await expect(page.locator(".user-menu summary")).toContainText(name);
       }
       const bar = await page.locator(".topbar").boundingBox();
-      expect(bar!.height).toBeLessThanOrEqual(49);
+      // from 1100 px the bar is the sidebar down the left: the name stays inside it, on one line; under that it is one row
+      if (width >= 1100) {
+        const name = (await small.boundingBox())!;
+        expect(name.x + name.width, "the name is inside the sidebar").toBeLessThanOrEqual(bar!.x + bar!.width);
+      } else expect(bar!.height).toBeLessThanOrEqual(49);
       // the bar of a build with more pages leaves less room: the name must give way by itself, not wrap
       expect(await small.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
       {

@@ -105,8 +105,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
   const demo = page.getByRole("button", { name: /esimerkki|demo/i }).first();
   await expect(demo).toBeVisible();
   await demo.click();
-  // the demo has a payday and a balance, so Tulossa has the line of what the payday leaves
-  await expect(page.locator(".home-coming .home-fold > summary")).toBeVisible({ timeout: 20_000 });
+  // the demo has a payday and a balance, so the payday panel has the fold with the parts of what the payday leaves
+  await expect(page.locator(".home-hero .hero-fold > summary")).toBeVisible({ timeout: 20_000 });
   expect(seen.problems).toEqual([]);
   await context.close();
 });

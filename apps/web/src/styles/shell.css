@@ -119,8 +119,8 @@
 main:focus { outline: none; }
 /* the name of the open page, on every page, the one the menu gives it */
 .page-title { margin: var(--sp-16) 0 var(--sp-8); font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
-/* under 390 px the switch, the word, a count of three digits and the user need a tighter row: less room at the edges and between the parts */
-@media (max-width: 389px) {
+/* under 400 px the switch, the word, a count of three digits and the user need a tighter row: less room at the edges and between the parts */
+@media (max-width: 399px) {
   .topbar-in:has(.scope-toggle) { padding: 0 max(var(--sp-8), env(safe-area-inset-right)) 0 max(var(--sp-8), env(safe-area-inset-left)); gap: 0 var(--sp-4); }
   .topbar-in:has(.scope-toggle) .user-menu summary { padding: 0; }
   .topbar-in:has(.scope-toggle) .review-link { padding: 0; gap: var(--sp-4); }
