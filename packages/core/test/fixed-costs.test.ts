@@ -87,6 +87,11 @@ describe("Raportit: Kiinteät menot", () => {
     // the yearly bill shows once: the payment of 2024 is older than the year
     expect(byName(plain, "Esimerkkivakuutus")!.payments.map((p) => p.date)).toEqual(["2025-10-20"]);
     expect(byName(plain, "Sato Oyj")!.payments).toHaveLength(12);
+    // the line: twelve calendar months ending with today's, oldest first, the sum of that month's payments, null where none
+    const line = byName(plain, "Sato Oyj")!;
+    expect(line.monthlyPaidCents).toHaveLength(12);
+    expect(line.monthlyPaidCents.every((c) => c !== null && c > 0)).toBe(true);
+    expect(byName(plain, "Esimerkkivakuutus")!.monthlyPaidCents).toEqual(Array(12).fill(null));
     const lender = household.filter((t) => t.merchant === "Esimerkkirahoitus Oy" && t.bookingDate > since);
     expect(byName(plain, "Esimerkkirahoitus Oy")!.payments.map((p) => p.id).sort()).toEqual(lender.map((t) => t.id).sort());
   });

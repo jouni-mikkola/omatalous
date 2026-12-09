@@ -2,12 +2,11 @@
  * Decision: which recurring bill or subscription costs more than it did, so the household cancels it or puts it out to tender.
  *
  * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The usual charge,
- * the last one with a chip when it differs, how often it comes, the next day and the payments of the last twelve months as a line.
+ * the last one with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
  * A bill that did not come says so. A row opens to its history and its one action: the mark that ends a subscription with its
  * undo, or the removal of a bill typed in or one that was never a bill. What has ended waits in a folded group. The charges and
- * days are the series' own (`/api/recurring`); the line is the payments of the `fixedCosts` report, a month at a time.
+ * days are the series' own (`/api/recurring`); the line is `monthlyPaidCents` of the `fixedCosts` report.
  */
-import { addMonthsToDate } from "@banking/core";
 import { useState } from "react";
 import { api } from "../../api.ts";
 import { answerMoney, date, money, percent, seriesName } from "../../format.ts";
@@ -23,16 +22,7 @@ import { type Item, wrongBillSubject } from "./items.ts";
 import { frequency, type MarkControls, RecurringDrill } from "./RecurringDrill.tsx";
 import "../../styles/bills-recurring.css";
 
-const MONTHS = 12;
-/** A last charge within this share of the usual one is no change worth a chip. */
-const MIN_CHANGE = 0.03;
 const ENDED_GROUP = "ended";
-
-/** The calendar months of the line, oldest first, ending in today's month. */
-function lineMonths(today: string): string[] {
-  const first = `${today.slice(0, 7)}-01`;
-  return Array.from({ length: MONTHS }, (_, i) => addMonthsToDate(first, i - (MONTHS - 1)).slice(0, 7));
-}
 
 export function RecurringList({
   items,
@@ -60,8 +50,7 @@ export function RecurringList({
   const [error, setError] = useState<string | null>(null);
   if (items.length === 0) return null;
 
-  const months = lineMonths(today);
-  const paymentsOf = new Map(fixed.rows.map((r) => [r.id, r.payments]));
+  const lineOf = new Map(fixed.rows.map((r) => [r.id, r.monthlyPaidCents]));
   // the payment of a saved loan is the loan's, which Varat ja velat keeps: no bill to take off the list
   const loanSeries = new Set(calendar.months.flatMap((m) => m.rows.filter((r) => r.kind === "loan" || r.loanSeries === true).flatMap((r) => (r.seriesId ? [r.seriesId] : []))));
   const listed = items.flatMap((i) => (i.series ? [i.series.id] : []));
@@ -70,11 +59,8 @@ export function RecurringList({
   const ended = items.filter((i) => i.ended);
 
   const line = (r: Item): (number | null)[] | null => {
-    const payments = r.series ? paymentsOf.get(r.series.id) : undefined;
-    if (!payments || payments.length === 0) return null;
-    const sums = new Map<string, number>();
-    for (const p of payments) sums.set(p.date.slice(0, 7), (sums.get(p.date.slice(0, 7)) ?? 0) + p.amountCents);
-    return months.map((m) => sums.get(m) ?? null);
+    const values = r.series ? lineOf.get(r.series.id) : undefined;
+    return values && values.some((v) => v !== null) ? values : null;
   };
 
   const remove = async (id: string) => {
@@ -123,7 +109,6 @@ export function RecurringList({
         <MarkCell name={nameOf(r)}>
           <span className="rec-name sub-merchant">{nameOf(r)}</span>
           {r.kind === "subscription" && <span className="rec-chip">{t("bills.chip_sub")}</span>}
-          {r.series?.priceChange && r.series.priceChange.toCents > r.series.priceChange.fromCents && <span className="rec-chip rec-chip-rise">{t("bills.chip_rise")}</span>}
           {r.missed && <span className="rec-chip rec-chip-rise">{t("bills.status_missed")}</span>}
         </MarkCell>
       ),
@@ -137,12 +122,12 @@ export function RecurringList({
       cell: (r) => {
         const s = r.series;
         if (!s) return "–";
-        // the last charge against the usual one, as a share: no sum of money is made here
-        const change = s.typicalAmountCents > 0 ? s.lastAmountCents / s.typicalAmountCents - 1 : 0;
+        // core's last price move of the series, as a share: no sum of money is made here
+        const move = s.priceChange && s.priceChange.fromCents > 0 ? s.priceChange.toCents / s.priceChange.fromCents - 1 : 0;
         return (
           <span className="rec-last">
             {answerMoney(s.lastAmountCents)}
-            {Math.abs(change) >= MIN_CHANGE && <DeltaChip delta={change} text={`${change > 0 ? "+" : ""}${percent(change)}`} meaning="spend" />}
+            {move !== 0 && <DeltaChip delta={move} text={`${move > 0 ? "+" : ""}${percent(move)}`} meaning="spend" />}
           </span>
         );
       },

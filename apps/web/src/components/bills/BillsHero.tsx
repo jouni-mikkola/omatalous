@@ -21,7 +21,7 @@ const BALANCES_HASH = "#/settings/banks";
 /** The first bill or loan payment from today on that is not paid yet, in the calendar's order. */
 function nextBill(calendar: Calendar, today: string): CalBill | null {
   for (const m of calendar.months) {
-    const found = m.rows.find((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && r.date >= today);
+    const found = m.rows.find((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && !r.onCard && r.date >= today);
     if (found) return found;
   }
   return null;
@@ -42,14 +42,14 @@ export function BillsHero({ calendar, month, before, today, action }: { calendar
           <Figure text={answerMoney(month.billsCents)} size="l" />
           <span className="bills-hero-fig-label">{t("bills.total_coming")}</span>
         </p>
-        {/* a bar with nothing paid in it is an empty track that reads as broken: it appears with the first payment */}
-        {month.paidCents > 0 && (
+        {/* the paid share of the whole month's bills, 0 included: the rest of the track is what is still to come */}
+        {whole > 0 && (
           <div className="bills-hero-bar" aria-hidden="true">
-            <span className="bills-hero-paid" ref={css({ width: `${whole > 0 ? (month.paidCents / whole) * 100 : 0}%` })} />
+            <span className="bills-hero-paid" ref={css({ width: `${(month.paidCents / whole) * 100}%` })} />
           </div>
         )}
         <dl className="bills-hero-stats">
-          {month.paidCents > 0 && (
+          {whole > 0 && (
             <div>
               <dt>
                 <span className="bills-hero-key bills-hero-key-paid" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function BillsHero({ calendar, month, before, today, action }: { calendar
               <dd>{answerMoney(month.paidCents)}</dd>
             </div>
           )}
-          {before && before.bills.length > 0 && (
+          {before && (
             <div>
               <dt>{before.payday ? t("bills.hero_payday", { date: date(before.payday, today) }) : t("bills.hero_30")}</dt>
               <dd>{answerMoney(before.billsCents)}</dd>

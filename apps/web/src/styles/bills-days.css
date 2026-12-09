@@ -2,6 +2,10 @@
    days with nothing on them fold away and the rest are a vertical timeline. */
 
 @layer pages {
+.mdays-stats { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-32); margin: var(--sp-8) 0 0; }
+.mdays-stats > div { display: grid; gap: var(--sp-4); }
+.mdays-stats dt { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.mdays-stats dd { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 .mdays-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-12) 0 var(--sp-8); padding: 0; list-style: none; }
 .mdays-head > li { padding-inline: var(--sp-8); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); }
 .mdays-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
@@ -18,14 +22,22 @@
 .mday.is-past:not(.is-today) .mday-n { color: var(--muted); }
 
 .mday-bills { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
-.mbill { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark name" "mark sum"; align-items: center; column-gap: var(--sp-8); min-inline-size: 0; padding: var(--sp-4); border-radius: var(--radius-s); background: var(--surface-2); }
-.mbill > :first-child { grid-area: mark; }
-.mbill-name { grid-area: name; overflow: hidden; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); text-overflow: ellipsis; white-space: nowrap; }
-.mbill-sum { grid-area: sum; font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.mbill { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-4); min-inline-size: 0; padding: var(--sp-4); border-radius: var(--radius-s); background: var(--surface-2); }
+.mbill-name { overflow: hidden; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); text-overflow: ellipsis; white-space: nowrap; }
+.mbill-sum { font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mbill-flag { margin-inline-end: var(--sp-4); font-weight: var(--w-strong); }
+.mbill.is-short .mbill-flag { color: var(--bad); }
+.mbill-more { display: none; }
+.mbill-more-btn { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
 .mbill.is-paid { background: transparent; color: var(--muted); }
 .mbill.is-paid .mbill-name { font-weight: var(--w-regular); }
 .mbill.is-estimate { background: var(--estimate-fill); }
 .mbill.is-short { background: var(--bad-bg); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--bad) 50%, transparent); }
+
+@media (min-width: 701px) {
+  .mday-bills:not([data-open]) > .mbill-extra { display: none; }
+  .mbill-more { display: block; }
+}
 
 @media (max-width: 700px) {
   .mdays-head { display: none; }
@@ -39,6 +51,6 @@
   .mday.is-today, .mday.is-pay { border: 0; box-shadow: none; background: none; }
   .mday-wd { display: inline; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
   .mday-bills { margin-block-start: var(--sp-4); }
-  .mbill { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark name sum"; padding: var(--sp-4) var(--sp-8); }
+  .mbill { column-gap: var(--sp-8); padding: var(--sp-4) var(--sp-8); }
 }
 }

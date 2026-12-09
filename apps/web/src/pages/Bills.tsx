@@ -184,8 +184,8 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
                     label={t("bills.chart_label")}
                   />
                 </section>
-                {shown.billsCents > 0 && (
-                  <section className="card span-12" aria-labelledby="bills-days-h">
+                {shown.wholeBillsCents > 0 && (
+                  <section className="card span-12" id="laskut-kalenteri" aria-labelledby="bills-days-h">
                     <h2 id="bills-days-h">{t("bills.days_label", { month: monthLong(shown.month) })}</h2>
                     <MonthDays month={shown} today={meta.today} before={ahead.data?.ahead.beforePayday ?? null} />
                   </section>

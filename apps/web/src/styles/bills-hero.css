@@ -9,7 +9,7 @@
 .bills-hero-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-12); margin: var(--sp-8) 0 var(--sp-16); }
 .bills-hero-fig-label { color: var(--on-hero-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 
-.bills-hero-bar { display: flex; block-size: 0.75rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--hero-track); }
+.bills-hero-bar { display: flex; block-size: 0.75rem; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in oklch, var(--on-hero-2) 55%, var(--hero)); }
 .bills-hero-paid { display: block; background: var(--on-hero-good); transform-origin: left; animation: bills-hero-draw var(--t-draw) var(--ease-out); }
 @keyframes bills-hero-draw { from { transform: scaleX(0); } }
 .bills-hero-stats { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-32); margin: var(--sp-16) 0 0; }

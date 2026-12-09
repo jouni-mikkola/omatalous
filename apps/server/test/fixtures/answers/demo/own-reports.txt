@@ -5206,7 +5206,21 @@
       "amountCents": 105000
      }
     ],
-    "paidCents": 1260000
+    "paidCents": 1260000,
+    "monthlyPaidCents": [
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000,
+     105000
+    ]
    },
    {
     "id": "out:demo-f48a367fb4660d6ca0aa621d:Nordea Rahoitus Suomi Oy",
@@ -5280,7 +5294,21 @@
       "amountCents": 28900
      }
     ],
-    "paidCents": 346800
+    "paidCents": 346800,
+    "monthlyPaidCents": [
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900,
+     28900
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Adobe",
@@ -5354,7 +5382,21 @@
       "amountCents": 6299
      }
     ],
-    "paidCents": 82788
+    "paidCents": 82788,
+    "monthlyPaidCents": [
+     6299,
+     6299,
+     6299,
+     6299,
+     6299,
+     7499,
+     7499,
+     7499,
+     7499,
+     7499,
+     7499,
+     null
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:HSL",
@@ -5428,7 +5470,21 @@
       "amountCents": 6470
      }
     ],
-    "paidCents": 77640
+    "paidCents": 77640,
+    "monthlyPaidCents": [
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470,
+     6470
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Elixia",
@@ -5502,7 +5558,21 @@
       "amountCents": 5900
      }
     ],
-    "paidCents": 70800
+    "paidCents": 70800,
+    "monthlyPaidCents": [
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900,
+     5900
+    ]
    },
    {
     "id": "out:demo-f48a367fb4660d6ca0aa621d:Helen",
@@ -5576,7 +5646,21 @@
       "amountCents": 4977
      }
     ],
-    "paidCents": 68358
+    "paidCents": 68358,
+    "monthlyPaidCents": [
+     7158,
+     7743,
+     7535,
+     7237,
+     7207,
+     3980,
+     4722,
+     3465,
+     4621,
+     5224,
+     4489,
+     null
+    ]
    },
    {
     "id": "out:demo-f48a367fb4660d6ca0aa621d:If Vahinkovakuutus Oy",
@@ -5610,7 +5694,21 @@
       "amountCents": 14230
      }
     ],
-    "paidCents": 56920
+    "paidCents": 56920,
+    "monthlyPaidCents": [
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230,
+     null,
+     null,
+     14230
+    ]
    },
    {
     "id": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
@@ -5684,7 +5782,21 @@
       "amountCents": 2990
      }
     ],
-    "paidCents": 35880
+    "paidCents": 35880,
+    "monthlyPaidCents": [
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     2990,
+     null
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:OpenAI",
@@ -5713,7 +5825,21 @@
       "amountCents": 2300
      }
     ],
-    "paidCents": 6900
+    "paidCents": 6900,
+    "monthlyPaidCents": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2300,
+     2300,
+     2300
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Netflix",
@@ -5787,7 +5913,21 @@
       "amountCents": 1599
      }
     ],
-    "paidCents": 19788
+    "paidCents": 19788,
+    "monthlyPaidCents": [
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1599,
+     1799,
+     1799,
+     1799
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Apple#1299",
@@ -5861,7 +6001,21 @@
       "amountCents": 1299
      }
     ],
-    "paidCents": 15588
+    "paidCents": 15588,
+    "monthlyPaidCents": [
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     1299,
+     null
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Max",
@@ -5935,7 +6089,21 @@
       "amountCents": 1199
      }
     ],
-    "paidCents": 14388
+    "paidCents": 14388,
+    "monthlyPaidCents": [
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     null
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Spotify",
@@ -6009,7 +6177,21 @@
       "amountCents": 1199
      }
     ],
-    "paidCents": 14388
+    "paidCents": 14388,
+    "monthlyPaidCents": [
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     1199,
+     null
+    ]
    },
    {
     "id": "out:demo-5fdaaadecf9ef83ca8f355d3:Apple#99",
@@ -6083,7 +6265,21 @@
       "amountCents": 99
      }
     ],
-    "paidCents": 1188
+    "paidCents": 1188,
+    "monthlyPaidCents": [
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99,
+     99
+    ]
    }
   ],
   "monthlyCents": 175094,

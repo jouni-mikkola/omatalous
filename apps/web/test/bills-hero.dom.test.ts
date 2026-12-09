@@ -40,11 +40,19 @@ describe("Laskut: the hero", () => {
     expect(plain(container.textContent)).toContain("Katettu 50 €, puuttuu 80 €");
   });
 
-  it("draws no bar and no paid sum while nothing is paid", () => {
+  it("draws the bar with a paid sum of 0 € and tells 0 € before payday when nothing falls due before it", () => {
     const none = month("2026-12", rows, { paidCents: 0, billsCents: 13_000, wholeBillsCents: 13_000 });
-    const { container } = render(createElement(BillsHero, { calendar: calendar([none]), month: none, before: before(), today: TODAY, action: null }));
-    expect(container.querySelector(".bills-hero-bar")).toBeNull();
-    expect(container.querySelector(".bills-hero-key-paid")).toBeNull();
+    const { container } = render(createElement(BillsHero, { calendar: calendar([none]), month: none, before: before({ bills: [], billsCents: 0 }), today: TODAY, action: null }));
+    expect(container.querySelector(".bills-hero-bar")).toBeTruthy();
+    const stats = plain(container.querySelector(".bills-hero-stats")!.textContent);
+    expect(stats).toContain("Maksettu0 €");
+    expect(stats).toContain("Ennen palkkaa 20.12.0 €");
+  });
+
+  it("does not name a bill paid from a card as the next bill", () => {
+    const card = month("2026-12", [bill({ date: "2026-12-10", payee: "Kortti", cents: 900, onCard: true }), bill({ date: "2026-12-12", payee: "Sähkö", cents: 13_000 })], { billsCents: 13_000, wholeBillsCents: 13_000 });
+    const { container } = render(createElement(BillsHero, { calendar: calendar([card]), month: card, before: null, today: TODAY, action: null }));
+    expect(container.querySelector(".bills-hero-next-name")!.textContent).toBe("Sähkö");
   });
 
   it("asks for a balance when there is none", () => {
@@ -63,5 +71,25 @@ describe("Laskut: the calendar of the month", () => {
     expect(days[11]!.querySelector(".mbill-name")!.textContent).toBe("Sähkö");
     expect(days[11]!.querySelector(".mbill")!.classList.contains("is-short")).toBe(true);
     expect(days[1]!.querySelector(".mbill")!.classList.contains("is-paid")).toBe(true);
+    // the state is text too, not the colour alone; a day with nothing on it is hidden from screen readers
+    expect(days[1]!.querySelector(".mbill .sr-only")!.textContent).toBe("Maksettu ");
+    expect(days[11]!.querySelector(".mbill .sr-only")!.textContent).toBe("Ei katettu ");
+    expect(days[3]!.getAttribute("aria-hidden")).toBe("true");
+    expect(days[11]!.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("shows the month's own figures, three bills a day with the rest behind a +N, and leaves out what no sum counts", () => {
+    const day = (payee: string, over = {}) => bill({ date: "2026-12-15", payee, cents: 1_000, ...over });
+    const busy = month("2026-12", [day("A"), day("B"), day("C"), day("D"), day("E"), day("Kortti", { onCard: true }), day("Säästö", { kind: "saving" })], { paidCents: 2_000, billsCents: 13_000, incomeCents: 300_000, afterCents: 250_000 });
+    const { container } = render(createElement(MonthDays, { month: busy, today: TODAY, before: null }));
+    const stats = plain(container.querySelector(".mdays-stats")!.textContent);
+    expect(stats).toContain("Maksettu20 €");
+    expect(stats).toContain("Maksamatta130 €");
+    expect(stats).toContain("Tulot3 000 €");
+    expect(stats).toContain("Laskujen jälkeen2 500 €");
+    const names = [...container.querySelectorAll(".mbill-name")].map((n) => n.textContent);
+    expect(names).toEqual(["A", "B", "C", "D", "E"]);
+    expect(container.querySelectorAll(".mbill-extra")).toHaveLength(2);
+    expect(container.querySelector(".mbill-more-btn")!.textContent).toBe("+2");
   });
 });

@@ -8,8 +8,8 @@ import { Figure } from "../Figure.tsx";
 
 export type KnownRunway = Extract<NonNullable<NonNullable<DashboardData["home"]["runway"]>["leftOnPayday"]>, { known: true }>;
 
-/** Laskut at its table, where the bills the sum takes off stand by month; Tulossa's link is the one way there. */
-export const billsHref = hashOf({ page: "bills", params: new URLSearchParams(), anchor: "laskut-taulukko" });
+/** Laskut at its calendar, where each bill the sum takes off stands on its day; Tulossa's link is the one way there. */
+export const billsHref = hashOf({ page: "bills", params: new URLSearchParams(), anchor: "laskut-kalenteri" });
 
 /**
  * The parts of the sum left on the payday as rows, to the cent and with their sign: the balance, the bills, a regular
