@@ -280,7 +280,7 @@ async function desk(/** @type {Film} */ film) {
   await film.say("A new install is empty. The example data stands in for a bank.");
   await film.read();
   await film.click(load);
-  await page.locator(".home-hero").waitFor({ state: "visible", timeout: 30_000 });
+  await page.locator(".timeline").waitFor({ state: "visible", timeout: 30_000 });
   await film.settle();
   // the first page has its figures now; the pointer leaves it for Tapahtumat without opening the chart's readout
   await film.say("The example data is loaded.");
@@ -347,24 +347,19 @@ async function desk(/** @type {Film} */ film) {
   film.marks = [];
   if (toRows) await film.scroll(-toRows);
 
-  // 4. Yhteenveto: what is left on payday after the bills and the everyday spending before it
+  // 4. Yhteenveto: the balance today, with the line of the days before and after it
   await film.click(tab(page, "Yhteenveto"));
-  // the sum is the last row of the fold under Tulossa: the fold opens first
-  const fold = page.locator(".home-coming .home-fold > summary");
-  await fold.waitFor({ state: "visible" });
-  const payday = /palkkapäiv\S* (\d{1,2}\.\d{1,2}\.)/i.exec(plain(await fold.textContent()))?.[1];
-  await fold.scrollIntoViewIfNeeded();
-  await film.click(fold);
-  const answer = page.locator('[data-tile="left"]');
+  const answer = page.locator(".timeline .tl-balance");
   await answer.waitFor({ state: "visible" });
+  const today = /(\d{1,2}\.\d{1,2}\.)/.exec(plain(await answer.locator(".tl-label").textContent()))?.[1];
   const left = plain(await answer.locator(".fig").textContent());
-  if (!payday) throw new Error("Yhteenveto names no payday");
+  if (!today) throw new Error("Yhteenveto names no day");
   film.marks = [await film.box(answer)];
-  await film.say(`Yhteenveto: ${shown(left)} is left on payday, ${englishDate(payday)}, after the bills and the everyday spending before it.`);
+  await film.say(`Yhteenveto: ${shown(left)} in the accounts on ${englishDate(today)}, and the line of the days before and after it.`);
   await film.glide(film.beside(await film.box(answer.locator(".fig"))));
   await film.read({ poster: true });
 
-  // 5. from the figure to the bills behind it: Tulossa's link to the bills
+  // 5. from the line to the bills behind it: Tulossa's link to the bills
   film.marks = [];
   await film.click(page.locator('[data-tile="bills"]'));
   const { hero, sum } = await billsHero(page);
@@ -394,8 +389,7 @@ async function desk(/** @type {Film} */ film) {
 async function phone(/** @type {Film} */ film) {
   const { page } = film;
   await page.setViewportSize({ width: PHONE.width, height: PHONE.height });
-  const fold = page.locator(".home-coming .home-fold > summary");
-  await fold.waitFor({ state: "visible", timeout: 30_000 });
+  await page.locator(".timeline").waitFor({ state: "visible", timeout: 30_000 });
   await film.settle();
   await film.say("The same pages on a phone, with the tabs at the bottom.");
   // a finger's tap has no glide before it

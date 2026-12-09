@@ -17,6 +17,9 @@ const inCurrency = (currency: string, ref: string | null, date: string, amount: 
 /** An answer without the coverage notices: they are the one thing a row in another currency is meant to change in the reports. */
 const unnoticed = (body: unknown): unknown => JSON.parse(JSON.stringify(body, (key, value) => (key === "notices" ? undefined : value)));
 
+/** The first page without its balance line (`timeline`), which has the same unknown days. */
+const withoutTimeline = (body: unknown): unknown => ({ ...(body as object), timeline: undefined });
+
 /**
  * The reports without the line Saldot draws day by day and what is read off it (under `balances` only): a dollar row
  * makes the days it touches unknown there (the account's euros are not told for them), which is the one way the line is
@@ -50,7 +53,7 @@ describe("rows in another currency, a fetch", () => {
     expect(await kept(f)).toEqual(["2026-10-03 USD 10000/2", "2026-10-05 USD -3000/2", "2026-10-09 USD 3000/2"]);
     expect(await f.stored()).toEqual(["2026-10-04 booked -1200 Kauppa A"]);
     // no euro figure moved: the first page and the reports are the same answers
-    expect((await f.admin.call("GET", "/api/dashboard")).body).toEqual(before);
+    expect(withoutTimeline((await f.admin.call("GET", "/api/dashboard")).body)).toEqual(withoutTimeline(before));
     // no euro figure of the reports moves
     const reports = (await f.admin.call("GET", "/api/reports")).body;
     expect(withoutLine(unnoticed(reports))).toEqual(withoutLine(unnoticed(beforeReports)));

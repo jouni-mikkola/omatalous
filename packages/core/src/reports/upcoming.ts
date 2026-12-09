@@ -3,7 +3,6 @@ import { type BillSource, rareOccurrences, rareYearCounted } from "../analysis/r
 import type { AnalysisContext } from "../analysis/context.ts";
 import { expectedDates } from "../commitments.ts";
 import { addDays } from "../dates.ts";
-import { type Finding, reserveFinding } from "../panel-findings.ts";
 import type { Cadence } from "../recurring.ts";
 import { type BalanceInput, type ExpectedCadence, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
 
@@ -51,8 +50,6 @@ export interface UpcomingReport {
   yearlyCents: number;
   /** Every bill the user typed in, the soonest first. */
   manual: ManualBill[];
-  /** The headline of the panel (`panel-findings.ts`); null shows the plain name. */
-  finding: Finding | null;
 }
 
 /**
@@ -90,5 +87,5 @@ export function upcomingReport(ctx: AnalysisContext, inputs: UserInputs = NO_INP
     }))
     .sort((a, b) => (a.nextDate ?? "9999").localeCompare(b.nextDate ?? "9999") || a.name.localeCompare(b.name));
 
-  return { from, to, items, totalCents, reserveMonthlyCents, yearlyCents, manual, finding: reserveFinding(reserveMonthlyCents) };
+  return { from, to, items, totalCents, reserveMonthlyCents, yearlyCents, manual };
 }

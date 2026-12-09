@@ -90,8 +90,6 @@ export const FI_BILLS = {
   "bills.total_paid": "Maksettu",
   "bills.total_coming": "Maksamatta",
   "bills.after_unknown": "Ei tiedossa",
-  "bills.u_bill": "lasku",
-  "bills.u_bills": "laskua",
   "bills.subscriptions_total": "Tilaukset yhteensä {month} kuussa, {year} vuodessa",
   "bills.month_estimate": "arvio",
   "bills.fig_year": "Laskut 12 kuukaudessa",

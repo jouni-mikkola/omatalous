@@ -85,7 +85,6 @@ export const EN_REPORTS_2: Record<keyof typeof FI_REPORTS_2, string> = {
   "rpt.pivot_avg": "Average {amount} a month",
   "rpt.buf_cash": "Balance of savings and checking accounts",
   "rpt.buf_cards": "Card debt",
-  "rpt.buf_due": "Other bills before payday",
   "rpt.buf_datum": "{months} months",
   "rpt.fd_basket_none": "There are not yet enough months or shopping trips to compare.",
   "rpt.fd_other": "Other",

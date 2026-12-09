@@ -937,40 +937,7 @@
     "afterCents": 127331,
     "estimateCents": 10929
    }
-  ],
-  "findings": {
-   "payday": {
-    "key": "finding.payday_enough",
-    "values": {
-     "dateDate": "2026-10-23"
-    },
-    "accent": "date"
-   },
-   "month": {
-    "key": "finding.pace_more",
-    "values": {
-     "monthMonth": "2026-10",
-     "sumCents": 22393
-    },
-    "accent": "sum"
-   },
-   "categories": {
-    "key": "finding.category_top",
-    "values": {
-     "label": "Vuokra ja vastike",
-     "shareShare": 0.3795903316534955
-    },
-    "accent": "share"
-   },
-   "coming": {
-    "key": "finding.coming_range",
-    "values": {
-     "lowCents": 77623,
-     "highCents": 141853
-    },
-    "accent": "range"
-   }
-  }
+  ]
  },
  "holdings": {
   "accounts": [
@@ -1224,31 +1191,6 @@
    "averageRegularSpendCents": 330888,
    "averageRegularNetCents": 36970
   },
-  "findings": {
-   "priciest": {
-    "key": "finding.month_priciest",
-    "values": {
-     "monthMonth": "2026-04",
-     "sumCents": 407585
-    },
-    "accent": "sum"
-   },
-   "cheapest": {
-    "key": "finding.month_cheapest",
-    "values": {
-     "monthMonth": "2026-09",
-     "sumCents": 293067
-    },
-    "accent": "sum"
-   },
-   "usual": {
-    "key": "finding.usual_surplus",
-    "values": {
-     "sumCents": 36970
-    },
-    "accent": "sum"
-   }
-  },
   "categories": {
    "rows": [
     {
@@ -1299,8 +1241,7 @@
   "month": {
    "incomeCents": 0,
    "spendCents": 276614,
-   "differenceCents": -276614,
-   "spendChangeCents": 22393
+   "differenceCents": -276614
   },
   "upcoming": {
    "rows": [
@@ -1363,210 +1304,1643 @@
      "source": "recurring"
     }
    ],
-   "dueCents": 274377,
-   "payday": {
+   "dueCents": 274377
+  }
+ },
+ "timeline": {
+  "days": [
+   {
+    "date": "2026-07-17",
+    "cents": 219569,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-18",
+    "cents": 216279,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sanoma Media Finland",
+      "cents": -3290
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-19",
+    "cents": 216279,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-20",
+    "cents": 214289,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Elisa",
+      "cents": -1990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-21",
+    "cents": 214289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-22",
+    "cents": 214289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-23",
+    "cents": 214289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-24",
+    "cents": 566289,
+    "forecast": false,
+    "pay": true,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Acme",
+      "cents": 352000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-25",
+    "cents": 566289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-26",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Matti Meikäläinen",
+      "cents": -30000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-27",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-28",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-29",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-30",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-07-31",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-01",
+    "cents": 536289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-02",
+    "cents": 431289,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sato",
+      "cents": -105000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-03",
+    "cents": 431289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-04",
+    "cents": 431289,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-05",
+    "cents": 370049,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Nordea Bank Abp",
+      "cents": -61240
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-06",
+    "cents": 370049,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-07",
+    "cents": 370049,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-08",
+    "cents": 342059,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helsingin Kaupunki",
+      "cents": -27990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-09",
+    "cents": 342059,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-10",
+    "cents": 239250,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Nordea Rahoitus Suomi Oy",
+      "cents": -102809
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-11",
+    "cents": 239250,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-12",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helen",
+      "cents": -4042
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-13",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-14",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-15",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-16",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-17",
+    "cents": 235208,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-18",
+    "cents": 231918,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sanoma Media Finland",
+      "cents": -3290
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-19",
+    "cents": 231918,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-20",
+    "cents": 229928,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Elisa",
+      "cents": -1990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-21",
+    "cents": 229928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-22",
+    "cents": 229928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-23",
+    "cents": 229928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-24",
+    "cents": 229928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-25",
+    "cents": 581928,
+    "forecast": false,
+    "pay": true,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Acme",
+      "cents": 352000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-26",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Matti Meikäläinen",
+      "cents": -30000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-27",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-28",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-29",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-30",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-08-31",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-01",
+    "cents": 551928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-02",
+    "cents": 446928,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sato",
+      "cents": -105000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-03",
+    "cents": 446928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-04",
+    "cents": 446928,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-05",
+    "cents": 385688,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Nordea Bank Abp",
+      "cents": -61240
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-06",
+    "cents": 385688,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-07",
+    "cents": 385688,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-08",
+    "cents": 357698,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helsingin Kaupunki",
+      "cents": -27990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-09",
+    "cents": 357698,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-10",
+    "cents": 230374,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Nordea Rahoitus Suomi Oy",
+      "cents": -127324
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-11",
+    "cents": 230374,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-12",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helen",
+      "cents": -4078
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-13",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-14",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-15",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-16",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-17",
+    "cents": 226296,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-18",
+    "cents": 223006,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sanoma Media Finland",
+      "cents": -3290
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-19",
+    "cents": 223006,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-20",
+    "cents": 221016,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Elisa",
+      "cents": -1990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-21",
+    "cents": 221016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-22",
+    "cents": 221016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-23",
+    "cents": 221016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-24",
+    "cents": 221016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-25",
+    "cents": 573016,
+    "forecast": false,
+    "pay": true,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Acme",
+      "cents": 352000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-26",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Matti Meikäläinen",
+      "cents": -30000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-27",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-28",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-29",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-09-30",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-01",
+    "cents": 543016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-02",
+    "cents": 438016,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sato",
+      "cents": -105000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-03",
+    "cents": 438016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-04",
+    "cents": 438016,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-05",
+    "cents": 362546,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Nordea Bank Abp",
+      "cents": -61240
+     },
+     {
+      "name": "If Vahinkovakuutus Oy",
+      "cents": -14230
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-06",
+    "cents": 362546,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-07",
+    "cents": 362546,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-08",
+    "cents": 334556,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helsingin Kaupunki",
+      "cents": -27990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-09",
+    "cents": 334556,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-10",
+    "cents": 245077,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Nordea Rahoitus Suomi Oy",
+      "cents": -89479
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-11",
+    "cents": 245077,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-12",
+    "cents": 240000,
+    "forecast": false,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helen",
+      "cents": -5077
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-13",
+    "cents": 240000,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-14",
+    "cents": 240000,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-15",
+    "cents": 240000,
+    "forecast": false,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-16",
+    "cents": 236018,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-17",
+    "cents": 232036,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-18",
+    "cents": 224764,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Sanoma Media Finland",
+      "cents": -3290
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-19",
+    "cents": 220782,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-20",
+    "cents": 214810,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Elisa",
+      "cents": -1990
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-21",
+    "cents": 210828,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-22",
+    "cents": 206846,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
     "date": "2026-10-23",
-    "payCents": 352000,
-    "billsCents": 269097,
-    "leftCents": 82903
+    "cents": 554864,
+    "forecast": true,
+    "pay": true,
+    "bill": false,
+    "rows": [
+     {
+      "name": "Acme",
+      "cents": 352000
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
    },
-   "line": {
-    "points": [
+   {
+    "date": "2026-10-24",
+    "cents": 550882,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-25",
+    "cents": 546900,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-26",
+    "cents": 542918,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-27",
+    "cents": 538936,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-28",
+    "cents": 534954,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-29",
+    "cents": 530972,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-30",
+    "cents": 526990,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-10-31",
+    "cents": 523008,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-01",
+    "cents": 519026,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-02",
+    "cents": 410044,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
      {
-      "day": 0,
-      "cents": 240000
-     },
-     {
-      "day": 8,
-      "cents": 234720
-     },
-     {
-      "day": 8,
-      "cents": 586720
-     },
-     {
-      "day": 18,
-      "cents": 586720
-     },
-     {
-      "day": 18,
-      "cents": 481720
-     },
-     {
-      "day": 21,
-      "cents": 481720
-     },
-     {
-      "day": 21,
-      "cents": 420480
-     },
-     {
-      "day": 24,
-      "cents": 420480
-     },
-     {
-      "day": 24,
-      "cents": 392490
-     },
-     {
-      "day": 26,
-      "cents": 392490
-     },
-     {
-      "day": 26,
-      "cents": 329413
-     },
-     {
-      "day": 28,
-      "cents": 329413
-     },
-     {
-      "day": 28,
-      "cents": 317623
-     },
-     {
-      "day": 30,
-      "cents": 317623
+      "name": "Sato",
+      "cents": -105000
      }
     ],
-    "span": 30,
-    "paydayDay": 8,
-    "estimateEnd": 1,
-    "steps": [
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-03",
+    "cents": 406062,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-04",
+    "cents": 402080,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-05",
+    "cents": 336858,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
      {
-      "day": 8,
-      "date": "2026-10-23",
-      "inCents": 352000,
-      "outCents": 0,
-      "afterPayCents": 586720,
-      "afterCents": 586720,
-      "names": [
-       "Acme"
-      ]
-     },
-     {
-      "day": 18,
-      "date": "2026-11-02",
-      "inCents": 0,
-      "outCents": -105000,
-      "afterPayCents": 586720,
-      "afterCents": 481720,
-      "names": [
-       "Sato"
-      ]
-     },
-     {
-      "day": 21,
-      "date": "2026-11-05",
-      "inCents": 0,
-      "outCents": -61240,
-      "afterPayCents": 481720,
-      "afterCents": 420480,
-      "names": [
-       "Nordea Bank Abp"
-      ]
-     },
-     {
-      "day": 24,
-      "date": "2026-11-08",
-      "inCents": 0,
-      "outCents": -27990,
-      "afterPayCents": 420480,
-      "afterCents": 392490,
-      "names": [
-       "Helsingin Kaupunki"
-      ]
-     },
-     {
-      "day": 26,
-      "date": "2026-11-10",
-      "inCents": 0,
-      "outCents": -63077,
-      "afterPayCents": 392490,
-      "afterCents": 329413,
-      "names": [
-       "Nordea Gold"
-      ]
-     },
-     {
-      "day": 28,
-      "date": "2026-11-12",
-      "inCents": 0,
-      "outCents": -11790,
-      "afterPayCents": 329413,
-      "afterCents": 317623,
-      "names": [
-       "Helen"
-      ]
+      "name": "Nordea Bank Abp",
+      "cents": -61240
      }
     ],
-    "before": [
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-06",
+    "cents": 332876,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-07",
+    "cents": 328894,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-08",
+    "cents": 296922,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
      {
-      "day": 3,
-      "cents": 238020,
-      "name": "Sanoma Media Finland"
-     },
-     {
-      "day": 5,
-      "cents": 236700,
-      "name": "Elisa"
+      "name": "Helsingin Kaupunki",
+      "cents": -27990
      }
     ],
-    "low": 0,
-    "high": 586720
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-09",
+    "cents": 292940,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-10",
+    "cents": 225881,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Nordea Gold",
+      "cents": -63077
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-11",
+    "cents": 221899,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-12",
+    "cents": 206127,
+    "forecast": true,
+    "pay": false,
+    "bill": true,
+    "rows": [
+     {
+      "name": "Helen",
+      "cents": -11790
+     }
+    ],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-13",
+    "cents": 202145,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
+   },
+   {
+    "date": "2026-11-14",
+    "cents": 198163,
+    "forecast": true,
+    "pay": false,
+    "bill": false,
+    "rows": [],
+    "more": {
+     "count": 0,
+     "cents": 0
+    }
    }
-  },
-  "latest": [
-   {
-    "id": "ffb9e0ef6769373c447b7afd",
-    "date": "2026-10-14",
-    "name": "S-Market",
-    "category": "Ruokakauppa",
-    "tint": 2,
-    "cents": -3289
-   },
-   {
-    "id": "38c69110d0ca2054bae81d16",
-    "date": "2026-10-14",
-    "name": "Netflix",
-    "category": "Tilaukset ja suoratoisto",
-    "tint": null,
-    "cents": -1599
-   },
-   {
-    "id": "8f8a65909a8ada9885a9f4be",
-    "date": "2026-10-13",
-    "name": "K-Citymarket",
-    "category": "Ruokakauppa",
-    "tint": 2,
-    "cents": -5481
-   },
-   {
-    "id": "184c2709d741ca105e7b6f00",
-    "date": "2026-10-13",
-    "name": "St1",
-    "category": "Auto, polttoaine ja pysäköinti",
-    "tint": 4,
-    "cents": -7165
-   },
-   {
-    "id": "a1dc1b258880b9ce45d8767d",
-    "date": "2026-10-12",
-    "name": "Helen",
-    "category": "Sähkö, vesi ja lämpö",
-    "tint": null,
-    "cents": -5077
-   },
-   {
-    "id": "5e990d06366bbdb506d205d6",
-    "date": "2026-10-12",
-    "name": "Spotify",
-    "category": "Tilaukset ja suoratoisto",
-    "tint": null,
-    "cents": -1199
-   }
-  ],
-  "insights": []
+  ]
  },
  "questions": {
   "share": 1,

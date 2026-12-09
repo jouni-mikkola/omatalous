@@ -105,8 +105,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
   const demo = page.getByRole("button", { name: /esimerkki|demo/i }).first();
   await expect(demo).toBeVisible();
   await demo.click();
-  // the demo has a payday and a balance, so the payday panel has the fold with the parts of what the payday leaves
-  await expect(page.locator(".home-hero .hero-fold > summary")).toBeVisible({ timeout: 20_000 });
+  // the demo has a balance, so the page has the line of it
+  await expect(page.locator(".timeline .tl-line").first()).toBeVisible({ timeout: 20_000 });
   expect(seen.problems).toEqual([]);
   await context.close();
 });
@@ -126,8 +126,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
         // a page that rendered nothing but its frame is a failure too
         // (polled: a page may draw its frame a moment before its rows arrive)
         if (id === "overview") {
-          // the overview's first figure is what the payday leaves
-          await expect(page.locator(".home-hero .hero-figure"), "overview has no payday figure").toContainText(/€/);
+          // the overview's first figure is the balance
+          await expect(page.locator(".timeline .hero-figure"), "overview has no balance figure").toContainText(/€/);
         } else {
           await expect.poll(async () => (await page.locator("main, .app").first().innerText()).length, { message: `${id} is empty` }).toBeGreaterThan(200);
         }
@@ -136,8 +136,8 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
         const wide = await page.evaluate(() => Array.from(document.querySelectorAll("table")).filter((t) => t.getBoundingClientRect().width > window.innerWidth + 1).length);
         expect(wide, `${id} has a table wider than the screen at ${viewport.width}px`).toBe(0);
         if (id === "overview") {
-          // the payday panel comes first, then the month, then what is coming
-          const order = [".home-hero", ".home-month", ".home-coming"];
+          // the balance panel comes first, then the figures, then what is coming
+          const order = [".timeline", ".numbers", ".home-coming"];
           const names = await page.evaluate((selectors) => {
             const found = selectors.map((s) => document.querySelector(s)!);
             return found.map((el, i) => (i === 0 || found[i - 1]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? selectors[i] : `${selectors[i]} out of order`));
@@ -145,7 +145,7 @@ test("empty account: the overview offers the demo data and the demo loads", asyn
           expect(names, "the blocks stand in the order of the question").toEqual(order);
           const tops: number[] = [];
           for (const selector of order) tops.push((await page.locator(selector).first().boundingBox())!.y);
-          expect(tops[0], "the payday panel is the topmost block").toBe(Math.min(...tops));
+          expect(tops[0], "the balance panel is the topmost block").toBe(Math.min(...tops));
           // what belongs to Raportit and Tapahtumat is not here
           await expect(page.getByRole("heading", { name: "Menot kuukausittain" })).toHaveCount(0);
         }

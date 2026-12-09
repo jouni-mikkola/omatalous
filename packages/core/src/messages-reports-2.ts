@@ -88,7 +88,6 @@ export const FI_REPORTS_2 = {
   "rpt.pivot_avg": "Keskimäärin {amount} kuussa",
   "rpt.buf_cash": "Säästö- ja käyttötilien saldo",
   "rpt.buf_cards": "Korttivelka",
-  "rpt.buf_due": "Muut laskut ennen palkkapäivää",
   "rpt.buf_datum": "{months} kuukautta",
   "rpt.fd_basket_none": "Ostoskertojen vertailuun ei ole vielä tarpeeksi kuukausia tai ostoskertoja.",
   "rpt.fd_other": "Muut",

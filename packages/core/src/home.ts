@@ -12,9 +12,7 @@ import { plansBeforePayday } from "./low-point.ts";
 import { billCalendar } from "./reports/bill-calendar.ts";
 import type { BalanceInput, IsoDate, UserInputs } from "./types.ts";
 import type { AheadBasis } from "./analysis/ahead.ts";
-import type { CategoryTotal } from "./analysis/category-totals.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
-import { categoryFinding, comingFinding, type Finding, paceFinding, paydayFinding } from "./panel-findings.ts";
 import type { MonthPace } from "./analysis/forecast.ts";
 import { paydayOf, type Runway, runwayOf } from "./analysis/runway.ts";
 
@@ -83,8 +81,6 @@ export interface Home {
   pace: HomePace | null;
   /** The next three full months after the running one, from the bill calendar. null when the range does not include today. */
   coming: HomeComing[] | null;
-  /** The headline of each panel (`panel-findings.ts`); null shows the panel's plain name. */
-  findings: { payday: Finding | null; month: Finding | null; categories: Finding | null; coming: Finding | null };
 }
 
 /** The answer: what is left after the payments, per day and on the payday. */
@@ -146,24 +142,19 @@ interface HomeInput {
   /** The window of the payments and the balance; null when the range does not include today. */
   basis: Pick<AheadBasis, "ahead" | "direct" | "settling" | "checking" | "pays" | "planned"> | null;
   pace: MonthPace;
-  /** The categories of the period, largest first. */
-  categories: readonly CategoryTotal[];
   balances: readonly BalanceInput[];
   inputs: UserInputs;
 }
 
 /** The first page's answer, month and buffer. */
-export function buildHome(ctx: AnalysisContext, { basis, pace, categories, balances, inputs }: HomeInput): Home {
+export function buildHome(ctx: AnalysisContext, { basis, pace, balances, inputs }: HomeInput): Home {
   const homePaced = homePace(pace);
   const calendar = basis ? billCalendar(ctx, inputs, balances) : null;
-  const runway = basis && calendar ? homeRunway(ctx, basis, plansBeforePayday(calendar, basis.ahead)) : null;
-  const coming = calendar
-    ? calendar.months.slice(1, 1 + COMING_MONTHS).map(({ month, incomeCents, billsCents, afterCents, estimateCents }) => ({ month, incomeCents, billsCents, afterCents, estimateCents }))
-    : null;
   return {
-    runway,
+    runway: basis && calendar ? homeRunway(ctx, basis, plansBeforePayday(calendar, basis.ahead)) : null,
     pace: homePaced,
-    coming,
-    findings: { payday: paydayFinding(runway), month: paceFinding(pace), categories: categoryFinding(categories), coming: comingFinding(coming) },
+    coming: calendar
+      ? calendar.months.slice(1, 1 + COMING_MONTHS).map(({ month, incomeCents, billsCents, afterCents, estimateCents }) => ({ month, incomeCents, billsCents, afterCents, estimateCents }))
+      : null,
   };
 }

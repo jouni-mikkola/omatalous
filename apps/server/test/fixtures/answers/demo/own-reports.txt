@@ -495,24 +495,7 @@
     "printedCents": 0,
     "printedChangeCents": -23500
    }
-  ],
-  "findings": {
-   "spend": {
-    "key": "finding.spend_group",
-    "values": {
-     "label": "Asuminen",
-     "shareShare": 0.5195139328689043
-    },
-    "accent": "share"
-   },
-   "topThree": {
-    "key": "finding.categories_top_three",
-    "values": {
-     "shareShare": 0.7397136241291957
-    },
-    "accent": "share"
-   }
-  }
+  ]
  },
  "yearOverYear": {
   "year": 2026,
@@ -789,14 +772,7 @@
   "totalCents": 14230,
   "reserveMonthlyCents": 4743,
   "yearlyCents": 56920,
-  "manual": [],
-  "finding": {
-   "key": "finding.reserve",
-   "values": {
-    "sumCents": 4743
-   },
-   "accent": "sum"
-  }
+  "manual": []
  },
  "billCalendar": {
   "from": "2026-10-09",
@@ -3372,18 +3348,7 @@
   "yearlyCents": 56920,
   "reserveMonthlyCents": 4743,
   "unknownCount": 0,
-  "unknowns": [],
-  "findings": {
-   "bills": {
-    "key": "finding.bills_some_paid",
-    "values": {
-     "paidCents": 148130,
-     "leftCents": 293197
-    },
-    "accent": "left"
-   },
-   "shortMonths": null
-  }
+  "unknowns": []
  },
  "income": {
   "months": [
@@ -6354,14 +6319,7 @@
   "yearlyCents": 2101128,
   "incomeMonthlyCents": 395000,
   "fixedShare": 0.4432759493670886,
-  "fixedShareLabel": "Kiinteät menot tavallisista tuloista, viimeiset 6 kuukautta",
-  "finding": {
-   "key": "finding.fixed_share",
-   "values": {
-    "shareShare": 0.4432759493670886
-   },
-   "accent": "share"
-  }
+  "fixedShareLabel": "Kiinteät menot tavallisista tuloista, viimeiset 6 kuukautta"
  },
  "moneyFlow": {
   "sources": [],
@@ -6388,11 +6346,6 @@
   "usualSpendCents": null,
   "usualMonths": 0,
   "completeTotals": null,
-  "findings": {
-   "priciest": null,
-   "cheapest": null,
-   "usual": null
-  },
   "trend": null
  },
  "figureParts": {

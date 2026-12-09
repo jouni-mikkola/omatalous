@@ -9,6 +9,7 @@ import { type DebtSplit, debtSplit } from "./debt-split.ts";
 import { type CategoryTotal, categoryTints, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
 import { type AheadData, aheadBasis } from "./ahead.ts";
 import { type Alert, buildAlerts } from "./alerts.ts";
+import { type BalanceTimeline, buildBalanceTimeline } from "./balance-timeline.ts";
 import { type Bridge, buildBridge } from "./bridge.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows, spendTotals } from "./context.ts";
 import { accountsCoverage, comparableWith } from "./coverage.ts";
@@ -17,7 +18,6 @@ import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
 import { type PeriodTotals, totalsOf } from "./flows.ts";
 import { type MonthPace, monthPace } from "./forecast.ts";
 import { type NytAnswer, nytAnswer } from "./nyt.ts";
-import { runwayStart } from "../runway-line.ts";
 import { buildFront, type Front } from "../front.ts";
 import { buildHome, type Home } from "../home.ts";
 import { buildOverview, type Overview } from "../overview.ts";
@@ -80,6 +80,8 @@ export interface DashboardData {
   overview: Overview;
   /** The tiles, the coming payments and the latest rows of the front page. null when `ahead` is. */
   front: Front | null;
+  /** The checking accounts' balance a day, 90 days back to 30 ahead, for the first page's line. null when the range does not include today or a counted account has no balance. */
+  timeline: BalanceTimeline | null;
   /** How much of the last 365 days' money is classified, and the payees and loan payments that would mend it most. */
   questions: Questions;
 }
@@ -175,7 +177,10 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const nyt = basis && nytAnswer(ctx, basis);
   const tints = categoryTints(ctx);
   const top = topCategories(categories, comparable, lang, tints);
-  const home = buildHome(ctx, { basis, pace, categories, balances, inputs });
+  const home = buildHome(ctx, { basis, pace, balances, inputs });
+  const front = buildFront(ctx, basis?.ahead ?? null, overview, pace);
+  const counted = basis ? balances.filter((b) => basis.checking.some((c) => c.id === b.id)) : [];
+  const timeline = basis && front && basis.ahead.missing !== "balance" ? buildBalanceTimeline(ctx, counted, front.upcoming.rows, basis.ahead.everydayPerDayCents) : null;
 
   return {
     range: { from: range.from, to: range.to, previousFrom },
@@ -195,7 +200,8 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
-    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), tints, inputs),
+    front,
+    timeline,
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }
