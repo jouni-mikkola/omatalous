@@ -203,7 +203,12 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
   return (
     <section className="card review-item" aria-labelledby="review-q" aria-busy={waiting || undefined}>
       {/* the place is said once, in the heading; the line only shows it */}
-      {!item.small && <progress className="review-progress" value={position} max={of} aria-hidden="true" />}
+      {!item.small && (
+        <div className="review-track" aria-hidden="true">
+          <progress className="review-progress" value={position} max={of} />
+          <span className="review-count">{`${position} / ${of}`}</span>
+        </div>
+      )}
       <span className="review-kind">{item.small ? `${t("set.rv.small_question")}: ${eyebrow(item)}` : eyebrow(item)}</span>
       <div className="review-who">
         <MarkCell name={name} person={personOf(item)} size="l">
@@ -238,7 +243,7 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
 
       <h2 id="review-q" className="review-q" ref={heading} tabIndex={-1}>
         {/* in the heading, so the focus that moves here says the place once, with the question */}
-        <span className="review-place">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
+        <span className="sr-only">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
         {questionOf(item)}
       </h2>
       <Choices item={item} meta={meta} busy={busy} onAnswer={onAnswer} onHold={onHold} onReload={onReload} onSkip={onSkip} />

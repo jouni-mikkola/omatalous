@@ -6,6 +6,7 @@ import { useState } from "react";
 import { clockTime, dateTime } from "../../format.ts";
 import { KeyValue, type Fact } from "../table/KeyValue.tsx";
 import { Button } from "../ui/Button.tsx";
+import { Notice } from "../ui/Notice.tsx";
 import { diskItem, resultFact } from "./ops-last.ts";
 import { S } from "./ops-strings.ts";
 import type { OpsRequestView, OpsState } from "./types.ts";
@@ -47,6 +48,10 @@ export function OpsStatus({ data, disabled, needsHelper, onCheck, onRollback }: 
   const [log, setLog] = useState(false);
   const latest = data.requests[0];
   const logOf = settledInStatus(latest) ? latest : null;
+  const facts = statusFacts(data);
+  // a helper that is off, slow or outdated has its own notice under the head (HelperStatus), so the banner would be a second one
+  const helperNotice = data.helper.status !== "ok" || data.helper.outdated;
+  const wrong = facts.some((f) => f[2] === "bad") || (data.state.doctor?.items ?? []).some((i) => i.level === "error");
   return (
     <>
       <div className="card-head">
@@ -72,7 +77,8 @@ export function OpsStatus({ data, disabled, needsHelper, onCheck, onRollback }: 
           )}
         </div>
       </div>
-      <KeyValue items={statusFacts(data)} />
+      {!helperNotice && <Notice tone={wrong ? "warning" : "good"}>{wrong ? t("set.status.attention") : t("set.status.fine")}</Notice>}
+      <KeyValue items={facts} />
       {log && logOf && <pre className="ops-log">{logOf.output || S.noLog}</pre>}
     </>
   );

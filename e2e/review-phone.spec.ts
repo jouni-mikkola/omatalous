@@ -20,21 +20,24 @@ for (const width of [390, 1440]) {
     if (process.env.SHOTS_DIR) await page.screenshot({ path: join(process.env.SHOTS_DIR, `review-${width}.png`) });
     await expect(skip).toBeVisible();
     // the line is hidden from assistive technology (the heading says the place), so it is read from the page
-    const line = await page.locator(".review-item > .review-progress").evaluate((el) => ({ value: (el as HTMLProgressElement).value, max: (el as HTMLProgressElement).max }));
+    const line = await page.locator(".review-item .review-progress").evaluate((el) => ({ value: (el as HTMLProgressElement).value, max: (el as HTMLProgressElement).max }));
     expect(line.value, "the progress line is not empty").toBeGreaterThanOrEqual(1);
     expect(line.max).toBeGreaterThanOrEqual(line.value);
-    // the card fills the page's column; the evidence rows and the question keep a measure, so a sum stays near its payee
+    // the card is a focused panel: the page's column or its own cap (44 rem) where the column is wider; the rows and the question stay inside it
     const widths = await page.evaluate(() => ({
       page: document.querySelector(".review")!.getBoundingClientRect().width,
       card: document.querySelector(".review-item")!.getBoundingClientRect().width,
       rows: document.querySelector(".review-row-list")?.getBoundingClientRect().width ?? 0,
       question: document.querySelector(".review-q")!.getBoundingClientRect().width,
     }));
-    expect(widths.card, `card ${widths.card} of page ${widths.page}`).toBeGreaterThanOrEqual(widths.page - 2);
-    if (width >= 1000) {
-      expect(widths.rows, "the rows keep a measure").toBeLessThanOrEqual(widths.card * 0.7);
-      expect(widths.question, "the question keeps a measure").toBeLessThanOrEqual(widths.card * 0.7);
-    }
+    expect(widths.card, `card ${widths.card} of page ${widths.page}`).toBeGreaterThanOrEqual(Math.min(widths.page, 704) - 2);
+    expect(widths.card).toBeLessThanOrEqual(widths.page + 1);
+    // the panel is capped at 44 rem on a wide page, and what it holds fills it (the card's padding is all that is left)
+    if (width >= 1000) expect(widths.card, "the card keeps its 44 rem cap").toBeLessThanOrEqual(705);
+    if (widths.rows > 0) expect(widths.rows, "the rows fill the card").toBeGreaterThanOrEqual(widths.card * 0.8);
+    expect(widths.rows, "the rows stay inside the card").toBeLessThanOrEqual(widths.card);
+    expect(widths.question, "the question fills the card").toBeGreaterThanOrEqual(widths.card * 0.8);
+    expect(widths.question, "the question stays inside the card").toBeLessThanOrEqual(widths.card);
 
     let longest = 0;
     let measured = 0;

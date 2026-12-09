@@ -236,7 +236,7 @@ test("Tapahtumat has Lista, Kauppiaat and Säännöt: old addresses open Kauppia
   // the rules address opens the Säännöt tab: the rules in sight, the merchant table not on the page
   await page.goto("/#/reports");
   await page.goto("/#/rules");
-  const rules = page.getByText("Sääntö vie tapahtumat valittuun");
+  const rules = page.getByLabel("Hakusana");
   await expect(rules).toBeInViewport();
   await expect(page.locator("table.merchant-table")).toHaveCount(0);
   expect(await page.getByRole("group", { name: "Tapahtumien näkymät" }).getByRole("button").allInnerTexts()).toEqual(["Lista", "Kauppiaat", "Säännöt"]);

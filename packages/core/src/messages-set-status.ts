@@ -5,6 +5,8 @@
  */
 export const FI_SET_STATUS = {
   "set.status.disk": "Levy",
+  "set.status.fine": "Palvelin toimii",
+  "set.status.attention": "Palvelin tarvitsee huomiota",
   "set.status.enough": "riittää",
   "set.status.low": "niukalla",
   "set.status.full": "lopussa",

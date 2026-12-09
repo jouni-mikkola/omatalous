@@ -63,9 +63,9 @@ describe("Tarkistettavat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ei asuntolainaa" }));
     await waitFor(() => expect(heading().textContent).toContain("Kysymys 2 / 3"), T);
     expect(seen).toHaveLength(1);
-    // once per question: the place is in the heading the focus moves to, and nowhere else in the card
+    // once per question for a reader: the place is in the heading the focus moves to; the bar's label repeats it hidden
     expect(document.activeElement).toBe(heading());
-    expect(document.querySelector(".review-item")!.textContent!.match(/2 \/ 3/g)).toHaveLength(1);
+    expect(document.querySelector(".review-item")!.textContent!.replace(document.querySelector(".review-track")!.textContent!, "").match(/2 \/ 3/g)).toHaveLength(1);
     // the progress line shows the same place
     const line = document.querySelector<HTMLProgressElement>(".review-progress")!;
     expect([line.value, line.max]).toEqual([2, 3]);

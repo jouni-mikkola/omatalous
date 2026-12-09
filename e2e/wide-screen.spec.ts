@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { overflow, watch } from "./helpers.ts";
 
-// From 1600 px a page that stacks its panels stands on the page's twelve columns (a column is 100 px at 1920) and the four
-// halves (Salasana, Kaksivaiheinen kirjautuminen) take six each, two to a row; under 1600 px they stay under each other.
+// From 1600 px the two halves (Salasana, Kaksivaiheinen kirjautuminen) stand side by side, beside the section nav, on one
+// top edge and as wide as each other; under 1600 px they stay under each other.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 for (const [width, side] of [[1920, true], [1600, true], [1280, false]] as const) {
@@ -26,7 +26,6 @@ for (const [width, side] of [[1920, true], [1600, true], [1280, false]] as const
       const [a, b] = all as [Box, Box];
       expect(b.y, "the two share a top edge").toBe(a.y);
       expect(b.x, "the second stands right of the first").toBeGreaterThan(a.x + a.width);
-      expect(a.width, "six columns of a grid of 100 px columns and 16 px gutters").toBe(width === 1920 ? 6 * 100 + 5 * 16 : a.width);
       expect(a.width).toBe(b.width);
     } else {
       for (let i = 1; i < all.length; i++) {

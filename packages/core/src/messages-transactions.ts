@@ -216,7 +216,6 @@ export const FI_TRANSACTIONS = {
   "cal.mean_head": "Keskiarvo",
   "cal.largest": "Suurimmat päivät",
   "cal.cut": "Kuvassa on {count} viimeistä viikkoa. Kaikki päivät näet taulukosta.",
-  "rule.what": "Sääntö vie tapahtumat valittuun kategoriaan, kun hakusana löytyy valitusta kentästä.",
   "rule.field_merchant": "Kauppias",
   "rule.field_merchant_exact": "Kauppias (tarkka)",
   "rule.field_description": "Viesti",

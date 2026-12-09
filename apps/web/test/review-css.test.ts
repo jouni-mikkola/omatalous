@@ -6,11 +6,10 @@ const css = readFileSync(new URL("../src/styles/review.css", import.meta.url), "
 const bodyOf = (selector: string) => rules(css).find((r) => r.selector === selector)?.body ?? "";
 
 describe("the width of Tarkistettavat", () => {
-  it("gives the card the page's width and caps what it says to a measure in ch, so a sum stays near its payee", () => {
+  it("lets the page run its width, caps the open question's panel at 44 rem and gives what it holds no narrower measure", () => {
     expect(bodyOf(".review")).not.toMatch(/max-width|max-inline-size/);
-    const capped = rules(css).find((r) => /max-inline-size:\s*62ch/.test(r.body))?.selector.split(",").map((s) => s.trim()) ?? [];
-    for (const part of [".review-line", ".review-row-list", ".review-q", ".review-choices", ".review-plan", ".review-note", ".review-later"]) {
-      expect(capped, `${part} has a measure`).toContain(part);
-    }
+    expect(bodyOf(".review-item")).toMatch(/max-inline-size:\s*44rem/);
+    // a second cap inside the panel would stop its rows and answers short of the panel's edge
+    expect(rules(css).filter((r) => /max-inline-size:\s*\d+ch/.test(r.body) && r.selector.includes(".review-"))).toEqual([]);
   });
 });

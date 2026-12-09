@@ -76,7 +76,6 @@ export function Rules({ meta }: { meta: Meta }) {
   return (
     <div className="stack">
       <div className="card" id={RULES_ANCHOR}>
-        <p className="small muted">{t("rule.what")}</p>
         {/* each field has its name above it, as the other forms of the household: a loose "kategoriaan" between two fields
             stood alone on a line on a phone */}
         <form className="form-row form-fields rule-form" onSubmit={add}>
@@ -112,7 +111,9 @@ export function Rules({ meta }: { meta: Meta }) {
           </p>
         )}
         {(error ?? loadError) && <Notice tone="error">{error ?? loadError}</Notice>}
-        {data && data.rules.length > 0 && (
+      </div>
+      {data && data.rules.length > 0 && (
+        <div className="card">
         <Table
           caption={t("rule.own")}
           rows={data.rules}
@@ -156,9 +157,9 @@ export function Rules({ meta }: { meta: Meta }) {
             },
           ]}
         />
-        )}
-        {data && !data.rules.length && <Empty art="coins">{t("rule.none")}</Empty>}
-      </div>
+        </div>
+      )}
+      {data && !data.rules.length && <Empty art="coins">{t("rule.none")}</Empty>}
       <PayerAnswers />
     </div>
   );

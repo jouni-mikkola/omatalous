@@ -214,7 +214,6 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "cal.mean_head": "Average",
   "cal.largest": "Largest days",
   "cal.cut": "The chart shows the last {count} weeks. All days are in the table.",
-  "rule.what": "A rule moves transactions to the chosen category when the search word is found in the chosen field.",
   "rule.field_merchant": "Merchant",
   "rule.field_merchant_exact": "Merchant (exact)",
   "rule.field_description": "Message",

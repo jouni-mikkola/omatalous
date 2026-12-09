@@ -239,6 +239,8 @@ export function SecondFactor() {
       <div className="card-head">
         <div>
           <h2>{t("set.fac.two_step_sign_in")}</h2>
+          {f && !codes && !f.enabled && <p className="set-value">{t("set.fac.not_in_use")}</p>}
+          {f && !codes && f.enabled && <p className="set-value">{factLine(f)}</p>}
         </div>
         {f && !mode && !codes && (
           <div className="form-row flush">
@@ -269,8 +271,6 @@ export function SecondFactor() {
         )}
       </div>
       {factor.error && <Notice tone="error">{factor.error}</Notice>}
-      {f && !codes && !f.enabled && <p className="muted">{t("set.fac.not_in_use")}</p>}
-      {f && !codes && f.enabled && <p>{factLine(f)}</p>}
       {codes && <RecoveryCodes codes={codes} onDone={close} />}
       {!codes && mode === "on" && <TurnOn onDone={setCodes} onCancel={close} />}
       {!codes && mode === "off" && (
