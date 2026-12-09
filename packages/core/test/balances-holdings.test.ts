@@ -81,10 +81,27 @@ describe("holdings of the balance report", () => {
   it("a card with a limit and a debt gives used and free that add up to the limit", () => {
     const { holdings } = household([input("card", "Esimerkkikortti", "credit_card", -120_000, { creditLimitCents: 500_000, cardMask: "•••• 1234", bank: "ESIMERKKIPANKKI" })]);
     expect(holdings.cards).toEqual([
-      { id: "card", name: "Esimerkkikortti", bank: "ESIMERKKIPANKKI", ownerName: null, mask: "•••• 1234", limitCents: 500_000, usedCents: 120_000, freeCents: 380_000, overCents: 0, balanceAt: null, costClass: null },
+      { id: "card", name: "Esimerkkikortti", bank: "ESIMERKKIPANKKI", ownerName: null, mask: "•••• 1234", limitCents: 500_000, usedCents: 120_000, freeCents: 380_000, overCents: 0, balanceAt: null, costClass: null, flow: null },
     ]);
     const [c] = holdings.cards;
     expect(c!.usedCents! + c!.freeCents!).toBe(c!.limitCents);
+    expect(holdings.cardFlow).toBeNull();
+  });
+
+  it("a card's flow reads its own rows: purchases net of refunds, money drawn, payments in and fees, and the change is the debt's", () => {
+    const card = (p: Partial<Transaction> & Pick<Transaction, "bookingDate" | "amountCents">) => tx({ accountId: "card", ...p });
+    const txs = [
+      card({ bookingDate: "2026-06-01", amountCents: -999_999 }),
+      card({ bookingDate: "2026-09-20", amountCents: -30_000, category: "groceries" }),
+      card({ bookingDate: "2026-09-25", amountCents: 5_000, category: "groceries" }),
+      card({ bookingDate: "2026-09-26", amountCents: -1_500, category: "interest" }),
+      card({ bookingDate: "2026-10-01", amountCents: -10_000, category: "transfer", isTransfer: true }),
+      card({ bookingDate: "2026-10-05", amountCents: 20_000, category: "transfer", isTransfer: true }),
+      card({ bookingDate: "2026-10-06", amountCents: -7_000, category: "groceries", status: "pending" }),
+    ];
+    const { holdings } = household([input("card", "Kortti", "credit_card", -50_000)], [], txs);
+    expect(holdings.cards[0]!.flow).toEqual({ from: "2026-09-20", days: 20, boughtCents: 25_000, drawnCents: 10_000, paidCents: 20_000, costCents: 1_500, changeCents: 16_500 });
+    expect(holdings.cardFlow).toEqual({ days: 20, cards: 1, boughtCents: 25_000, drawnCents: 10_000, paidCents: 20_000, costCents: 1_500, changeCents: 16_500 });
   });
 
   it("a card with no limit gives free null and no share", () => {

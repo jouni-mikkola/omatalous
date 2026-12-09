@@ -15,6 +15,7 @@
 import { billCents, isUntold } from "./account-use.ts";
 import { balanceWalk } from "./analysis/balance-walk.ts";
 import { debtsOf } from "./analysis/card-settled.ts";
+import { type CardDebtFlow, type CardFlow, cardFlow, sumCardFlows } from "./analysis/card-flow.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
 import { debtCost, type DebtClass, type DebtCost, type SeriesPayment } from "./debt-cost.ts";
 import type { Debt } from "./debt-part.ts";
@@ -121,7 +122,11 @@ export interface Holdings {
     /** Owed above the limit, 0 at and within it, the figure of `creditUse`. Null without a limit or without a balance. */
     overCents: number | null;
     balanceAt: string | null;
+    /** What the card's own rows did to its debt in the last 90 days (`cardFlow`). Null without a booked row in them. */
+    flow: CardFlow | null;
   })[];
+  /** The flows of the cards that have one, added once (`sumCardFlows`): whether the card debt grows and what moves it. Null when no card has a flow. */
+  cardFlow: CardDebtFlow | null;
   /** The known `usedCents` of `cards` added once. Null when no card has a balance: an unknown total is never 0. */
   cardsCents: number | null;
   /**
@@ -300,6 +305,7 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
       freeCents: use?.availableCents ?? null,
       overCents: use?.overCents ?? null,
       balanceAt: b.balanceAt,
+      flow: cardFlow(ctx, b.id),
       ...usedOf(b),
     };
     return [{ row, cost: debt ? costOf(debt) : null }];
@@ -324,6 +330,7 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
     netCents: accountsCents === null || !debts.totalKnown ? null : accountsCents - debts.total.cents,
     accountShares: accountsCents !== null ? percentsOf(balancesOf, accountsCents) : null,
     cards: rankedCards,
+    cardFlow: sumCardFlows(rankedCards.map((c) => c.flow)),
     cardsCents: sumKnown(rankedCards.map((c) => c.usedCents)),
     loans,
     loansCents: sumKnown(loans.map((l) => l.leftCents)),

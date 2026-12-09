@@ -661,6 +661,10 @@ accounts*).
   what is used alone. The last four digits of the number follow a card's name only when another card has the same name; the face shows them
   for every card that has a number.
   With two cards or more the last row is *Luottokortit yhteensä*, `cardsCents`: the cards' known use added together.
+  Each card also tells what its own rows did to its debt in the last 90 days, or since its first row (`flow`, `cardFlow` in
+  `analysis/card-flow.ts`; `cardFlow` of the holdings adds the cards): purchases net of refunds, money moved off the card, payments in,
+  interest and fees booked on the card, and the change, which is the first three less the payments and is positive when the debt grew.
+  It reads rows already counted elsewhere and adds nothing to spending: a purchase is spending on the card, a payment is a transfer.
 - **Lainat.** Every debt of `householdDebts` that is no connected card's: a saved loan, a loan account, and a saved loan
   linked to its account once. *Velkaa jäljellä* is what is left on the day (`leftCents`), and a loan whose balance is not
   known shows a dash and is left out of the debt total. *Kuukausierä* is the next payment spread over a month, and only a

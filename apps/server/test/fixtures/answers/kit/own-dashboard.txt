@@ -1009,6 +1009,15 @@
     "freeCents": null,
     "overCents": null,
     "balanceAt": "2026-10-15",
+    "flow": {
+     "from": "2026-07-18",
+     "days": 90,
+     "boughtCents": 323029,
+     "drawnCents": 0,
+     "paidCents": 319612,
+     "costCents": 0,
+     "changeCents": 3417
+    },
     "use": {
      "users": [
       {
@@ -1023,6 +1032,15 @@
     "reconcile": "unknown"
    }
   ],
+  "cardFlow": {
+   "days": 90,
+   "cards": 1,
+   "boughtCents": 323029,
+   "drawnCents": 0,
+   "paidCents": 319612,
+   "costCents": 0,
+   "changeCents": 3417
+  },
   "cardsCents": 63077,
   "loans": [],
   "loansCents": null,
