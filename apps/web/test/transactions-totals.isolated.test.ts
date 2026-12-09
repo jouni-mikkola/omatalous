@@ -7,7 +7,7 @@ import type { Meta } from "../src/types.ts";
 const answer: Record<string, unknown> = { total: 2, inCents: 2000_00, outCents: 25_50, netCents: 1974_50, items: [] as unknown[] };
 vi.mock("../src/hooks.ts", async (orig) => ({
   ...(await orig<typeof import("../src/hooks.ts")>()),
-  useApi: (path: string) => ({ data: path.startsWith("/api/merchants/summary") ? { summary: null } : answer, error: null, loading: false, reload: () => {} }),
+  useApi: (path: string | null) => ({ data: path === null ? null : path.startsWith("/api/merchants/summary") ? { summary: null } : answer, error: null, loading: false, reload: () => {} }),
 }));
 vi.mock("../src/pages/TransactionRows.tsx", async (orig) => ({ ...(await orig<typeof import("../src/pages/TransactionRows.tsx")>()), usePhone: () => false }));
 

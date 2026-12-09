@@ -66,9 +66,8 @@ describe("the figures of the strip", () => {
 describe("the histogram's direction switch", () => {
   it("starts on money out and names its highest bar", () => {
     render(createElement(TotalsStrip, { totals, income: false, today: "2026-10-13", onPick: () => {} }));
-    // at rest the line is empty and the picture is folded: the sums and the list are what the page opens on
+    // at rest the line is empty: the peak's sum stands above its bar
     expect(document.querySelector(".tx-hist-readout")!.textContent).toBe("");
-    expect(document.querySelector("details.tx-hist-fold")!.hasAttribute("open")).toBe(false);
     expect(readout()).toContain("menot");
     expect(readout()).toContain("50,00");
     expect(readout()).toContain("1 tapahtuma");

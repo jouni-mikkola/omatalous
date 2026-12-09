@@ -175,7 +175,7 @@ describe("the part of a joint account's row", () => {
     const lists = [renderToStaticMarkup(createElement(TxTable, { items, today: "2026-10-05", daySums, rowProps, scope: "own", open: null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }))];
     for (const html of lists) {
       expect(figures(html, "rt-sub")).toEqual([-16_773]);
-      expect(html).toContain(">Menot ");
+      expect(html).toContain("tx-day-net");
       expect(html).not.toContain("rt-group-count");
       expect(figures(html, "tx-amount").reduce((a, b) => a + b, 0)).toBe(-16_773);
     }
@@ -195,10 +195,9 @@ describe("the category of a row", () => {
   const withCategories = (t: ListedRow, open: boolean) =>
     renderToStaticMarkup(createElement(TxTable, { items: [t], today: "2026-10-05", daySums: new Map(), rowProps: (r: ListedRow) => ({ t: r, ...props, categories }), scope: "own", open: open ? t.id : null, onOpen: () => {}, view: { query: "", chip: null, group: null, sort: null }, onView: () => {} }));
 
-  it("is the colour edge of the closed row with its name in words under the payee, and no column", () => {
+  it("is a dot in its group's colour and its name under the payee of the closed row, and no column", () => {
     const html = withCategories(row({ own: true, category: "groceries" }), false);
-    expect(html).toContain('data-slot="2"');
-    expect(html).toContain('<span class="tx-category"><span class="tx-chip-label">Ruokakauppa</span>');
+    expect(html).toContain('<span class="tx-category"><span class="tx-cat" data-slot="2"><span class="tx-dot" aria-hidden="true"></span><span class="tx-cat-name">Ruokakauppa</span>');
     expect(html).not.toContain("Kategoria</th>");
     expect(html).not.toContain('class="tx-chip"');
   });

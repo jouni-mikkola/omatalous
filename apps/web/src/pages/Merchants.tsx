@@ -86,8 +86,6 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       const id = ++request.current;
       try {
         const r = await api<{ items: MerchantItem[] }>(`/api/merchants${query({ q, category, from, to, scope, limit: LIMIT })}`);
-        // TEMPFAKE
-        r.items = r.items.map((m) => ({ ...m, trendCents: m.trendCents ?? Array.from({ length: 12 }, (_, i) => ((m.count * 37 + i * 53 + m.merchant.length * 11) % 17) * (m.totalCents / 300 + 1)) }));
         if (id !== request.current) return;
         setLoadError(null);
         setItems((old) => {

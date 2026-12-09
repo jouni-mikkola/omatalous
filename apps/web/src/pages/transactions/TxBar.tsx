@@ -111,6 +111,10 @@ function SearchBox({ q, onSearch }: { q: string; onSearch: (q: string, settled: 
         settle();
       }}
     >
+      <svg className="tx-search-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="M10.5 10.5L14 14" />
+      </svg>
       <input type="search" value={draft} placeholder={t("tx.search")} aria-label={t("tx.search")} onChange={(e) => setDraft(e.target.value)} onBlur={settle} />
       {draft && (
         <button

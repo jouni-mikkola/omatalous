@@ -1,6 +1,6 @@
 /** The sum above the highest bar of Tapahtumat stays inside the plot when the bar is at an edge. */
 import { describe, expect, it } from "vitest";
-import { peakEdge } from "../src/pages/transactions/TotalsStrip.tsx";
+import { peakEdge } from "../src/pages/transactions/Histogram.tsx";
 
 describe("the sum of the highest bar", () => {
   it("is tied to the edge when its bar is among the first or the last", () => {

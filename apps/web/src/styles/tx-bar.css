@@ -9,7 +9,12 @@
 
 /* the search box takes the spare room up to 24rem; the box holds its text clear of the x */
 .tx-search { position: relative; display: inline-flex; flex: 1 1 14rem; max-inline-size: 24rem; margin: 0; }
-.tx-search input { flex: 1 1 auto; inline-size: 100%; padding-inline-end: var(--control-h); }
+.tx-search input { flex: 1 1 auto; inline-size: 100%; padding-inline: calc(var(--sp-32) + var(--sp-4)) var(--control-h); border-radius: var(--radius-pill); border-color: var(--grid); background: var(--surface); box-shadow: var(--panel-shadow); }
+.tx-search-icon { position: absolute; inset-inline-start: var(--sp-12); inset-block-start: 50%; inline-size: 1rem; block-size: 1rem; translate: 0 -50%; fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+/* the period, the limits and Suodata are pills on the page: white, with the panels' soft lift */
+.tx-fchip, .tx-filter-btn { border-radius: var(--radius-pill); box-shadow: var(--panel-shadow); }
+.tx-fchip { border-style: solid; border-color: var(--grid); background: var(--surface); }
+.tx-fchip.set { border-color: color-mix(in srgb, var(--accent) 40%, var(--surface)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 .tx-search input::-webkit-search-cancel-button { display: none; }
 .tx-search-clear { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--control-h); border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
 .tx-search-clear:hover { color: var(--text); }

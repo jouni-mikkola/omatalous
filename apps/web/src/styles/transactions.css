@@ -196,11 +196,19 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-part { display: block; margin-top: var(--sp-4); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-regular); }
 
 /* the opened row: what the bank sent and why the category, the row's menu, then the payee's months */
-.tx-detail { padding: var(--sp-4) 0 0; }
+/* the opened row is an inset panel: what the bank sent on the left, what can be done on the right, the payee's months under both */
+.tx-detail { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 var(--sp-32); padding: var(--sp-16) var(--sp-20); background: var(--well); border-radius: var(--radius-m); }
+.tx-detail > .rt-kv.tx-detail-facts { grid-column: 1; grid-row: 1 / span 5; }
+.tx-detail > :not(.tx-detail-facts, .tx-drill-body) { grid-column: 2; }
+.tx-detail > .tx-drill-body { grid-column: 1 / -1; border-top: 1px solid var(--grid); margin-top: var(--sp-8); }
+@media (max-width: 900px) {
+  .tx-detail { grid-template-columns: minmax(0, 1fr); padding: var(--sp-12); }
+  .tx-detail > .rt-kv.tx-detail-facts, .tx-detail > :not(.tx-detail-facts, .tx-drill-body) { grid-column: 1; grid-row: auto; }
+}
 /* the bank's texts are read as they are, so a fact's value starts at one edge beside its name, never across the row */
-.rt-kv.tx-detail-facts { max-inline-size: 48rem; padding: 0 0 var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); }
+.rt-kv.tx-detail-facts { padding: 0 0 var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); }
 .rt-kv.tx-detail-facts > div { justify-content: flex-start; padding: var(--sp-4) 0; }
-.rt-kv.tx-detail-facts dt { flex: 0 0 11rem; }
+.rt-kv.tx-detail-facts dt { flex: 0 0 9rem; color: var(--text-2); }
 .rt-kv.tx-detail-facts dd { flex: 1 1 auto; text-align: start; font-weight: var(--w-regular); }
 @media (max-width: 600px) {
   .rt-kv.tx-detail-facts > div { flex-direction: column; gap: 0; }
@@ -227,7 +235,7 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-detail-acts .btn { min-height: var(--control-h); min-width: 32px; }
 .rtb-pop .tx-row-panel { min-inline-size: 18rem; max-inline-size: calc(100vw - 2 * var(--sp-8)); padding: var(--sp-4); }
 .tx-cut { margin: var(--sp-8) 0 0; }
-.rt tr.rt-detail > td:has(.tx-detail) { padding: 0; box-shadow: inset 0 1px 0 var(--grid), inset 0 -1px 0 var(--grid); }
+.rt tr.rt-detail > td:has(.tx-detail) { padding: var(--sp-4) 0 var(--sp-12); background: none; }
 
 /* the drill: the payee's twelve months on the well */
 .tx-drill-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-12) var(--sp-24); align-items: end; padding: var(--sp-16) 0; }
