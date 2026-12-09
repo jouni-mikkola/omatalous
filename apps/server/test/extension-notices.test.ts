@@ -36,12 +36,12 @@ describe("an add-on module's notices", () => {
     const { admin } = await setupApp();
     EXTENSIONS.push(
       noticeModule("example", async () => [
-        { id: "a", kind: "example_renew", at: null, text: "Kirjaudu uudelleen.", href: "#/receipts", action: true },
+        { id: "a", kind: "example_renew", at: null, text: "Kirjaudu uudelleen.", href: "#/example", action: true },
         { id: "b", kind: "example_renew", at: null, text: "Toinen.", href: "https://example.org/x" as `#/${string}` },
       ]),
     );
     const own = (await admin.call("GET", "/api/security/notices")).body.notices as (Listed & { href?: string; action?: boolean })[];
-    expect(own.find((n) => n.id === "example:a")).toMatchObject({ href: "#/receipts", action: true });
+    expect(own.find((n) => n.id === "example:a")).toMatchObject({ href: "#/example", action: true });
     expect(own.find((n) => n.id === "example:b")).not.toHaveProperty("href");
   });
 

@@ -33,9 +33,9 @@ describe("the notices of Asetukset > Turvallisuus and the dot on the user menu",
   });
 
   it("links a state of a module to its own page and counts it for the dot when it asks for an action", () => {
-    const renew = signIn({ id: "x:renew", kind: "receipts_renew", at: null, text: "Kirjaudu uudelleen.", seen: undefined, href: "#/receipts", action: true });
-    const push = signIn({ id: "x:push", kind: "receipts_push", at: null, text: "Avaa selain.", seen: undefined });
-    expect(noticeRows([renew, push]).map((r) => [r.id, r.href, r.news])).toEqual([["x:renew", "#/receipts", true], ["x:push", "#/settings/security#turvallisuusloki", false]]);
+    const renew = signIn({ id: "x:renew", kind: "example_renew", at: null, text: "Kirjaudu uudelleen.", seen: undefined, href: "#/example", action: true });
+    const push = signIn({ id: "x:push", kind: "example_remind", at: null, text: "Avaa selain.", seen: undefined });
+    expect(noticeRows([renew, push]).map((r) => [r.id, r.href, r.news])).toEqual([["x:renew", "#/example", true], ["x:push", "#/settings/security#turvallisuusloki", false]]);
     expect(newsCount([renew, push])).toBe(1);
   });
 
