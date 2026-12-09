@@ -3,6 +3,55 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.9.0
+
+- New look: a dark side bar and header, white panels, IBM Plex Sans and large figures on every page.
+- The front page has a Huomiot panel with findings computed from the household's own rows.
+- The same figure shows the same sum on every page, and a category has one colour everywhere.
+
+Money and reports
+
+- Yhteenveto compares this month's spending with the same days of last month, not the whole month.
+- Yhteenveto, Laskut and the runway expect the same amount for a bill that varies.
+- Yhteenveto's usual month and Raportit's tavallinen kuukausi are worked out over the same twelve months.
+- The count in Tarkistettavat includes the small questions, so it adds up with the groups of the page.
+- Money in from an authority (a refund) is no longer read as a payment from a person.
+- A figure that is not a number shows a dash instead of "epäluku €", and a chart skips such a point instead of breaking.
+- Rahan lähteet ja käyttö names the months the period leaves out, since it counts complete months only.
+
+Look
+
+- Yhteenveto has a Huomiot panel high on the page: a line for each of at most five findings, with the sum, a chip and a link to the rows. A category far over its usual level this month, a bill or a card bill over its usual, a new regular payment, a subscription that got dearer and a large purchase are findings, the most costly first. The panel is not drawn when nothing stands out.
+- Varat ja velat opens with the net figure and its change, and shows accounts and cards as panels; the loans are a panel too until Lainat lists them.
+- A loan shows how much of its amount is paid; the account view has the same head as the page.
+- The Saldot line and the head add the same accounts, and the line ends on today; a card's debt is no part of the saldo. While a debt has no balance the head tells the known debts and how many lack one, and Lainat lists them in one short list.
+- Laskut: this month's bills as paid against still to come, a month calendar and one list of bills and subscriptions with their last charge, the line of their payments and the mark or removal of a row.
+- Raportit: Tulot ja menot and Menot kategorioittain are panels with a dark answer panel, share bars, month-by-month net bars and a tile per category.
+- Yhteenveto is a grid of panels: the payday panel with the next 30 days as a balance line, the month with its pace, an agenda of coming payments.
+- The sidebar fills the height of the screen; on a phone the tab bar stays at the foot of the screen.
+- "A usual month" on Yhteenveto reads the usual spending level, so one dear month no longer drags what a month leaves.
+- Saldot has one title and the change, the highest and the lowest day as small figures over the line. The ask for the amounts of the debts is a link in the Lainat panel.
+- Kauppiaat: the 12 kk column says what its chip compares, a loan's change is not coloured as good news, and a merchant with no payment in the twelve months has no empty bars.
+- Yhteenveto: the hero's name is drawn like every other small heading, Tulossa has no unexplained bars and Tavallinen kuukausi has no sub-line.
+- Tarkistettavat: category buttons are hyphenated instead of broken in the middle of a word.
+- Asetukset: the targets are one segmented control over the panels, and Jäsenet is a list of people with their role and login.
+- Tapahtumat of one account tells spending as the size of what went out, like its change chip and bars. An empty Säännöt has no picture.
+- The notice about an add-on that did not load is not shown by the dev server.
+- Rahan lähteet ja käyttö: the blocks carry their names and the category colours, the legend has name and sum on one line, and the months are chosen from a labelled row.
+- Tulolajit uses shades of the income colour, and legends wrap instead of cutting a name.
+- Menot kategorioittain: every category tile has its change chip or says it has no usual level, names wrap, and Tavoitteet and Vuosivertailu are open panels.
+- Laskut: calendar chips show the payee over two lines, and the months chart has a key for paid and coming.
+- The month chart keeps a margin right of the newest bar on a phone.
+- Category colours no longer use the green of income or the blue of spending, so a category cannot read as money in or out.
+- Tapahtumat opens with a month panel: spending, income and the difference with their change against the month before, and the days as bars. For the whole running month the change is the front page's comparison.
+- The list is grouped by day with the day's net (money in less money out and what moved to savings), each row has a merchant disc and its category as a coloured dot and name; an opened row is an inset panel.
+- Kauppiaat shows each merchant with its disc, category, twelve complete months as bars and the change of the last six months against the six before. The period line, the Viimeksi column and the row numbers are gone.
+- A category has one colour on every page: its place among the six largest everyday spending categories of the last twelve complete months; loans, card bills without a breakdown, transfers and large one-off purchases such as a car take no colour. A merchant's disc is neutral. The category tiles and share bar of the spending report use the same colours.
+
+Reliability
+
+- A saved loan's editor no longer opens on the old figures while the page is still reading the loan again after a save.
+
 ## 1.8.19
 
 Look
