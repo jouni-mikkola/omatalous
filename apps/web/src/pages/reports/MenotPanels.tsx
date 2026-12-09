@@ -1,6 +1,6 @@
 // Decision: which of the two Menot figures to plan with, and why they differ
 import type { ReactNode } from "react";
-import { answerMoney, rowMoney } from "../../format.ts";
+import { answerMoney, dateRange, rowMoney } from "../../format.ts";
 import { type Fact, KeyValue } from "../../components/table/KeyValue.tsx";
 import { hashOf } from "../../routes.ts";
 import { t } from "../../text.ts";
@@ -24,18 +24,31 @@ const monthFact = (m: FigureMonth, complete: boolean, ctx: ReportContext): Fact 
 /** The complete months' row of a bridge: left out when they are nothing, as no month has ended. */
 const completeFact = (cents: number): Fact[] => (cents !== 0 ? [[t("rpt.fp_complete_months"), rowMoney(cents)]] : []);
 
-/** What the categories' figure holds beyond the complete months: the months not whole, the debt paid from savings and what no month holds. A line of nothing is left out. */
+/** What the categories' figure holds beyond the complete months: the debt paid from savings and what no month holds (and the running month, when no month is complete and it is all there is). A line of nothing is left out. */
 function beyondCompleteMonths(c: FigureParts["categorySpend"], ctx: ReportContext): Fact[] {
   return [
-    ...c.partialMonths.map((m) => monthFact(m, false, ctx)),
+    ...(c.partialInFigure ? c.partialMonths.map((m) => monthFact(m, false, ctx)) : []),
     ...(c.fromSavingsCents !== 0 ? [[t("rpt.sm_from_savings"), rowMoney(c.fromSavingsCents)] as const] : []),
     ...(c.otherCents !== 0 ? [[t("rpt.fp_other"), rowMoney(c.otherCents)] as const] : []),
   ];
 }
 
-/** Why the two figures differ; the clause of the debt paid from savings only when there is some. */
-const whyText = (c: FigureParts["categorySpend"]): string =>
-  t(c.fromSavingsCents !== 0 ? "rpt.fp_why_text" : "rpt.fp_why_text_plain", { months: String(c.monthsInRange), complete: String(c.completeMonths) });
+/** The months of the period the figure leaves out (not ended, or not whole in the data), under it: they are in no figure above. Nothing when none is left out. */
+function leftOut(c: FigureParts["categorySpend"], ctx: ReportContext): ReactNode {
+  if (c.partialInFigure || c.partialMonths.length === 0) return null;
+  return (
+    <>
+      <p className="fig-pop-heading">{t("rpt.fp_left_out")}</p>
+      <KeyValue items={c.partialMonths.map((m) => monthFact(m, false, ctx))} />
+    </>
+  );
+}
+
+/** The two figures are the same months; they differ by the debt paid from savings (and what no month holds), so there is something to explain only when there is some. */
+const differs = (c: FigureParts["categorySpend"]): boolean => c.fromSavingsCents !== 0 || c.otherCents !== 0;
+
+/** Why the two figures differ: they count the same complete months, and the debt paid from savings is Säästöön on the one and spending on the other. */
+const whyText = (c: FigureParts["categorySpend"]): string => t("rpt.fp_why_text", { complete: String(c.completeMonths) });
 
 /** The panel of Menot on Tulot ja menot: the complete months it adds up, the usual month made of them, and the bridge to Menot kategorioittain. */
 export function cashflowSpendPanel(ctx: ReportContext): Panel | undefined {
@@ -55,9 +68,14 @@ export function cashflowSpendPanel(ctx: ReportContext): Panel | undefined {
             <KeyValue items={[[t("rpt.fp_complete_months"), rowMoney(spend.cents)], ...(usual.largePurchasesCents !== 0 ? [[t("rpt.fp_large"), rowMoney(-usual.largePurchasesCents)] as const] : []), [t("rpt.fp_divided", { months: String(usual.months) }), rowMoney(usual.cents), "total"]]} />
           </>
         )}
-        <p className="fig-pop-heading">{t("rpt.fp_why", { name: t("rpt.page_spending"), sum: answerMoney(c.cents) })}</p>
-        <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.tile_spend"), rowMoney(c.cents), "total"]]} />
-        <p className="fig-pop-text">{whyText(c)}</p>
+        {differs(c) && (
+          <>
+            <p className="fig-pop-heading">{t("rpt.fp_why", { name: t("rpt.page_spending"), sum: answerMoney(c.cents) })}</p>
+            <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.tile_spend"), rowMoney(c.cents), "total"]]} />
+            <p className="fig-pop-text">{whyText(c)}</p>
+          </>
+        )}
+        {leftOut(c, ctx)}
       </>
     ),
   };
@@ -68,17 +86,23 @@ export function categorySpendPanel(ctx: ReportContext): Panel | undefined {
   const parts = ctx.data.figureParts;
   if (!parts) return undefined;
   const c = parts.categorySpend;
+  // the rows of the window's span include a month left out in the middle, so the total is no link and the link says what it opens
+  const span = ctx.data.spendingMonths?.window ?? ctx.range;
   return {
     label: t("rpt.tile_spend"),
     content: (
       <>
-        <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.fp_total"), rowsLink(c.cents, ctx.range.from, ctx.range.to), "total"]]} />
-        {parts.cashflowSpend && (
+        <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.fp_total"), rowMoney(c.cents), "total"]]} />
+        <p className="fig-pop-text">
+          <a href={rowsHref(span.from, span.to)}>{t("rpt.sm_all_rows", { range: dateRange(span.from, span.to, ctx.meta.today) })}</a>
+        </p>
+        {parts.cashflowSpend && differs(c) && (
           <>
             <p className="fig-pop-heading">{t("rpt.fp_why", { name: t("rpt.page_income"), sum: answerMoney(parts.cashflowSpend.cents) })}</p>
             <p className="fig-pop-text">{whyText(c)}</p>
           </>
         )}
+        {leftOut(c, ctx)}
       </>
     ),
   };

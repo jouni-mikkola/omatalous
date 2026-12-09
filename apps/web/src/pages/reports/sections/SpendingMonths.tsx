@@ -8,7 +8,7 @@ import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
 import { css } from "../../../css.ts";
 import { Figure } from "../../../components/Figure.tsx";
-import { money, monthLong, signedMoney } from "../../../format.ts";
+import { dateRange, money, monthLong, signedMoney } from "../../../format.ts";
 import { Chip } from "../Bento.tsx";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportContext, ReportSection, SectionProps } from "../types.ts";
@@ -26,10 +26,11 @@ const eur = (cents: number) => money(cents, false);
 const MIN_SPARK_MONTHS = 3;
 
 /** The rows of Tapahtumat behind a figure: the category, within the days of the period that the month holds. */
-export function rowsHref(ctx: Pick<ReportContext, "range">, category: string, month?: string, merchant?: string, counted: string = ctx.range.from): string {
+export function rowsHref(ctx: Pick<ReportContext, "range">, category: string, month?: string, merchant?: string, counted: string = ctx.range.from, until: string = ctx.range.to): string {
   const start = counted > ctx.range.from ? counted : ctx.range.from;
+  const end = until < ctx.range.to ? until : ctx.range.to;
   const from = month && `${month}-01` > start ? `${month}-01` : start;
-  const to = month && monthEnd(month) < ctx.range.to ? monthEnd(month) : ctx.range.to;
+  const to = month && monthEnd(month) < end ? monthEnd(month) : end;
   return `#/transactions${query({ category, merchant, from, to })}`;
 }
 
@@ -48,7 +49,7 @@ function Detail({ row, r, ctx, tiled }: { row: Row; r: Report; ctx: ReportContex
     { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (m) => m.cents, bar: { tone: "spending", value: (m) => m.cents ?? 0, max: Math.max(1, ...row.values.map((v) => v ?? 0)) } },
   ];
   const payeeColumns: Column<PayeeRow>[] = [
-    { key: "name", label: t("table.payee"), kind: "text", rowHead: true, cell: (p) => (p.rest ? t("rpt.sm_other_payees") : p.name ? <a href={rowsHref(ctx, row.category, undefined, p.name, r.from)}>{p.name}</a> : t("rpt.sm_no_name")) },
+    { key: "name", label: t("table.payee"), kind: "text", rowHead: true, cell: (p) => (p.rest ? t("rpt.sm_other_payees") : p.name ? <a href={rowsHref(ctx, row.category, undefined, p.name, r.window.from, r.window.to)}>{p.name}</a> : t("rpt.sm_no_name")) },
     { key: "count", label: t("rpt.sm_rows"), kind: "count", cell: (p) => (p.rest ? "" : p.count) },
     { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (p) => p.cents },
   ];
@@ -67,7 +68,7 @@ function Detail({ row, r, ctx, tiled }: { row: Row; r: Report; ctx: ReportContex
         csv={false}
       />
       {/* a category with a tile has this link in its tile's name */}
-      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.from)}>{t("rpt.sm_all_rows")}</a>}
+      {!tiled && <a href={rowsHref(ctx, row.category, undefined, undefined, r.window.from, r.window.to)}>{t("rpt.sm_all_rows", { range: dateRange(r.window.from, r.window.to, ctx.meta.today) })}</a>}
     </div>
   );
 }
@@ -119,24 +120,19 @@ function SpendingMonths({ ctx }: SectionProps) {
         return (
           <li key={c.category} className="q-cat" data-tint={c.tint ?? undefined}>
             <span className="q-cat-name">
-              <a href={rowsHref(ctx, c.category, undefined, undefined, r.from)} title={c.label}>
+              <a href={rowsHref(ctx, c.category, undefined, undefined, r.window.from, r.window.to)} title={c.label}>
                 {c.label}
               </a>
             </span>
             <div className="q-cat-figure">
               <Figure text={eur(c.totalCents)} size="m" />
-              {/* every tile has the chip once the page has a usual level: a category with no level of its own says so */}
-              {usual && last !== null && (compared ? (
+              {/* the chip is the change from the category's usual level: a category with no level of its own has none, and no placeholder stands in its place */}
+              {compared && last !== null && (
                 <Chip tone={diff > 0 ? "bad" : diff < 0 ? "good" : undefined} title={`${t("rpt.sm_last", { month: monthLong(last) })}: ${signedMoney(diff)}`}>
                   {diff !== 0 && <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span>} {eur(Math.abs(diff))}
                   <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last) })}: {signedMoney(diff)}</span>
                 </Chip>
-              ) : (
-                <Chip title={t("rpt.sm_no_usual")}>
-                  <span aria-hidden="true">–</span>
-                  <span className="sr-only">{t("rpt.sm_no_usual")}</span>
-                </Chip>
-              ))}
+              )}
             </div>
             <span className="q-cat-bar" aria-hidden="true">
               <span ref={css({ width: `${(c.totalCents / largest) * 100}%` })} />

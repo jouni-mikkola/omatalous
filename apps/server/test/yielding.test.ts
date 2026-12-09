@@ -376,8 +376,11 @@ describe("a reprocess writes in pieces and the analysis reads them whole", () =>
     // Bertta's run writes her rows while the read under the admin's lock waits on its second page
     await reprocess(theirs, setup.s.settings);
     release();
-    expect((await seen).ctx.txs.length).toBe(6040);
+    const read = await seen;
+    expect(read.ctx.txs.length).toBe(6040);
     await new Promise((r) => setImmediate(r));
-    expect(cache.stats().entries).toBe(0);
+    // the only entry is the admin's own view, which the household view's category colours are ranked on (`categoryTints`) and which Bertta's rows do not touch
+    expect(cache.stats().entries).toBe(1);
+    expect(await cache.get(setup.s, setup.adminId, "household", new Set([setup.adminId]))).not.toBe(read);
   });
 });

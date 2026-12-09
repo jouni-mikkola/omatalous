@@ -76,8 +76,9 @@ const tintsOf = new WeakMap<AnalysisContext, Map<string, number>>();
 
 /**
  * The colour (`tint`, 1 to 6, the series of tokens.css) each of the six largest spending categories has on every page:
- * its place by everyday spending over the last twelve complete months before today, in the view the context holds. A
- * category outside them has none. The period, the filter and the running month never move it. With no complete month
+ * its place by everyday spending over the last twelve complete months before today, in the view the context holds, or
+ * in the basis it carries (`tints`: the build ranks every view by the own view, so switching Oma and Koko talous keeps
+ * every colour). A category outside them has none. The period, the filter and the running month never move it. With no complete month
  * yet, the rows of the twelve months to today rank them.
  *
  * Everyday spending is what the household buys: the categories of kind "expense" without the large purchases
@@ -85,6 +86,7 @@ const tintsOf = new WeakMap<AnalysisContext, Map<string, number>>();
  * take no colour, so the colours mark where everyday money goes.
  */
 export function categoryTints(ctx: AnalysisContext): Map<string, number> {
+  if (ctx.tints) return ctx.tints;
   const kept = tintsOf.get(ctx);
   if (kept) return kept;
   const current = monthOf(ctx.today);

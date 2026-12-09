@@ -55,7 +55,7 @@ describe("Menot panel of Tulot ja menot", () => {
       data: {
         figureParts: {
           cashflowSpend: { cents: 300_000, months: [month("2026-08", 100_000), month("2026-09", 200_000)], usual },
-          categorySpend: { cents: 350_000, completeMonthsCents: 300_000, partialMonths: [month("2026-10", 50_000)], fromSavingsCents, otherCents: 0, monthsInRange: 3, completeMonths: 2 },
+          categorySpend: { cents: 300_000 + fromSavingsCents, completeMonthsCents: 300_000, partialMonths: [month("2026-10", 50_000)], partialInFigure: false, fromSavingsCents, otherCents: 0, monthsInRange: 3, completeMonths: 2 },
         },
       },
       range: { from: "2026-08-01", to: "2026-10-20" },
@@ -63,23 +63,32 @@ describe("Menot panel of Tulot ja menot", () => {
       meta: { today: "2026-10-20", accounts: [], sharedAccounts: [] },
     }) as unknown as ReportContext;
 
-  it("lists the months and the usual month from the parts it is given, and the bridge to the categories' figure", () => {
+  it("lists the months and the usual month from the parts it is given; the categories' figure is the same months, so there is no bridge to explain", () => {
     const panel = cashflowSpendPanel(ctx({ cents: 140_000, months: 2, largePurchasesCents: 20_000 }));
     const text = flat(render(createElement("div", null, panel!.content as never)).container.textContent);
     expect(text).toContain("1 000,00 €");
     expect(text).toContain("2 000,00 €");
     expect(text).toContain("3 000,00 €");
     expect(text).toContain("1 400,00 €");
-    expect(text).toContain("3 500,00 €");
+    expect(text).not.toContain("Miksi eri kuin");
     expect(text).not.toContain("säästöistä maksetun");
+    // the month that has not ended is named as left out, with its sum, and is in no figure
+    expect(text).toContain("Ei mukana");
+    expect(text).toContain("500,00 €");
   });
 
   it("shows the parts of the categories' figure and leaves out a line of nothing", () => {
     const text = flat(render(createElement("div", null, categorySpendPanel(ctx(null))!.content as never)).container.textContent);
     expect(text).toContain("3 000,00 €");
+    expect(text).toContain("Ei mukana");
     expect(text).toContain("500,00 €");
-    expect(text).toContain("3 500,00 €");
+    expect(text).not.toContain("3 500,00 €");
     expect(text).not.toContain("Muut rivit");
+    // the link names the days it opens (the window's, not the period's running month) and the total is no link
+    const { container } = render(createElement("div", null, categorySpendPanel({ ...ctx(null), data: { ...ctx(null).data, spendingMonths: { window: { from: "2026-08-01", to: "2026-09-30" } } } } as unknown as ReportContext)!.content as never));
+    const link = [...container.querySelectorAll("a")].find((a) => a.textContent!.startsWith("Kaikki rivit"))!;
+    expect(link.textContent).toContain("1.8.–30.9.");
+    expect(link.getAttribute("href")).toContain("from=2026-08-01&to=2026-09-30");
   });
 
   it("has no usual month block when core gave none", () => {

@@ -5,14 +5,14 @@ import { flowSpendOf } from "../analysis/counted.ts";
 import { type AnalysisContext, spendRows } from "../analysis/context.ts";
 import { categoryTints } from "../analysis/category-totals.ts";
 import { type DateRange, toDayRange } from "../analysis/period.ts";
-import { fromMonthIndex } from "../dates.ts";
+import { fromMonthIndex, monthEnd, monthOf } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { expectedLevel } from "../analysis/expected.ts";
 import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
 import { roundedShares } from "../analysis/bridge-view.ts";
 import { SHARE_CATEGORIES, SPENDING_PAYEES } from "../thresholds.ts";
-import { fullMonths, knownMonths, rangeMonthIndexes, whereKnown } from "./shared.ts";
+import { fullMonths, knownMonths, rangeMonthIndexes, reportWindow, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
   name: string;
@@ -67,15 +67,23 @@ export interface SpendingMonthsReport {
   complete: boolean[];
   /** Spending per month (`spendRows`: consumption and debt service, a card's purchases on their own days); null in a month the data does not reach, which is no month's spending and in no average. */
   totals: (number | null)[];
-  /** The sum of the rows of the range: `totals` and the months they leave out. */
+  /** The sum of the rows of the window's months (`window`): the complete months of the range, so it is the figure Rahan lähteet ja käyttö and Tulot ja menot count over. In a `window.fallback` it is the whole range. */
   totalCents: number;
   /**
    * Per month, what `totals` holds of debt paid from a savings account (Säästöistä maksettu). Tulos and the first page's Menot
    * count it once, as Säästöön, so `totals` less this is the Menot of the first page.
    */
   fromSavings: (number | null)[];
-  /** The sum of `fromSavings` and of the months it leaves out. */
+  /** The sum of `fromSavings` over the window's months, as `totalCents` is. */
   fromSavingsCents: number;
+  /**
+   * The months the figures of the report (`totalCents`, the categories' totals, payees and shares) count: the complete months
+   * of the range. `left` names the months of the range outside them, oldest first; `runningCents` is the spending so far of
+   * the month that has not ended, shown beside the figures and in none of them. In a `fallback` window (no complete month)
+   * every row counts and nothing is left out. `from` and `to` are the days the window spans, which a link to the rows of a
+   * total starts and ends at (a month left out in the middle is inside them).
+   */
+  window: { months: string[]; fallback: boolean; left: { month: string; running: boolean }[]; runningCents: number | null; from: string; to: string };
   /**
    * The expected level of the complete months' totals without their large purchases (`largePurchases`), which the
    * categories' levels add up to within rounding unless `cardGap`; null under `MIN_COMPARE_MONTHS` of them. The bars
@@ -118,6 +126,9 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   const shown = { from: range.from > `${months[0]}-01` ? range.from : `${months[0]}-01`, to: range.to };
   const full = new Set(fullMonths(ctx, range, indexes).map((m) => m - first));
   const complete = indexes.map((_, i) => full.has(i));
+  const counting = reportWindow(ctx, range);
+  /** Whether the month at `i` is one the sums count. */
+  const counts = (i: number) => counting.has(first + i);
   const known = knownMonths(ctx, months);
   const totals = indexes.map(() => 0);
   const fromSavings = indexes.map(() => 0);
@@ -141,13 +152,16 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       largeTotals[i]! += t.spend;
       largeFlowTotals[i]! += flowSpendOf(t);
     }
-    if (offStatement.has(t)) e.statementCents += t.spend;
-    // by the name Tapahtumat filters on, so a payee's link opens the rows of its sum
-    const name = t.merchant;
-    const payee = e.payees.get(name) ?? { name, cents: 0, count: 0 };
-    payee.cents += t.spend;
-    payee.count += 1;
-    e.payees.set(name, payee);
+    // the payees and the part read off statements are sums of the window's months, as the category's total is
+    if (counts(i)) {
+      if (offStatement.has(t)) e.statementCents += t.spend;
+      // by the name Tapahtumat filters on, so a payee's link opens the rows of its sum
+      const name = t.merchant;
+      const payee = e.payees.get(name) ?? { name, cents: 0, count: 0 };
+      payee.cents += t.spend;
+      payee.count += 1;
+      e.payees.set(name, payee);
+    }
     byCategory.set(t.category, e);
   }
   const completeAt = indexes.map((_, i) => i).filter((i) => complete[i]);
@@ -164,7 +178,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   const tints = categoryTints(ctx);
   const categories = [...byCategory.entries()]
     .map(([category, { values, largeValues, payees, statementCents, cardLinked }]) => {
-      const totalCents = values.reduce((s, v) => s + v, 0);
+      const totalCents = values.reduce((s, v, i) => (counts(i) ? s + v : s), 0);
       const levelAt = cardLinked ? categoryAt : completeAt;
       const typicalCents = expectedLevel(levelAt.map((i) => values[i]! - largeValues[i]!));
       const named = [...payees.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name)).slice(0, SPENDING_PAYEES);
@@ -183,7 +197,9 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       };
     })
     .sort((a, b) => b.totalCents - a.totalCents || a.category.localeCompare(b.category));
-  const totalCents = totals.reduce((s, v) => s + v, 0);
+  const totalCents = totals.reduce((s, v, i) => (counts(i) ? s + v : s), 0);
+  // the month that has not ended: its spending so far stands beside the figures, not in them
+  const runningAt = counting.fallback ? -1 : months.findIndex((m) => monthEnd(m) >= ctx.today && m <= monthOf(ctx.today));
   const leading = categories.filter((c) => c.totalCents > 0).slice(0, SHARE_CATEGORIES);
   const leadingCents = leading.reduce((s, c) => s + c.totalCents, 0);
   // money back in a category can leave the leading ones above the total: the whole is then what they add up to
@@ -199,7 +215,15 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     totals: whereKnown(totals, known),
     totalCents,
     fromSavings: whereKnown(fromSavings, known),
-    fromSavingsCents: fromSavings.reduce((s, v) => s + v, 0),
+    fromSavingsCents: fromSavings.reduce((s, v, i) => (counts(i) ? s + v : s), 0),
+    window: {
+      months: counting.months,
+      fallback: counting.fallback,
+      left: counting.left,
+      runningCents: runningAt >= 0 && known[runningAt] ? totals[runningAt]! : null,
+      from: counting.fallback || `${counting.months[0]}-01` <= shown.from ? shown.from : `${counting.months[0]}-01`,
+      to: counting.fallback || monthEnd(counting.months.at(-1)!) >= range.to ? range.to : monthEnd(counting.months.at(-1)!),
+    },
     typicalCents,
     typicalFlowCents,
     largeFlowCompleteCents: completeAt.reduce((s, i) => s + largeFlowTotals[i]!, 0),

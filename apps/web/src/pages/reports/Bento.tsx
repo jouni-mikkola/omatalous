@@ -36,13 +36,14 @@ export function BentoFigure({ text, size = "l", panel }: { text: string; size?: 
  * The dark panel that answers the page's question: a kicker, the figure large, its chips, and what the caller puts beside
  * it (a share bar, a chart). `tone` colours a figure that is itself good or bad news.
  */
-export function Hero({ kicker, figure, chips, tone, children }: { kicker: string; figure: ReactNode; chips?: ReactNode; tone?: "good" | "bad"; children?: ReactNode }) {
+export function Hero({ kicker, figure, chips, note, tone, children }: { kicker: string; figure: ReactNode; chips?: ReactNode; note?: ReactNode; tone?: "good" | "bad"; children?: ReactNode }) {
   return (
     <section className={tone ? `card q-hero is-${tone}` : "card q-hero"}>
       <div className="q-hero-main">
         <p className="kicker">{kicker}</p>
         <p className="q-hero-fig hero-fig">{figure}</p>
         {chips && <div className="q-chips">{chips}</div>}
+        {note && <p className="q-hero-note">{note}</p>}
       </div>
       {children && <div className="q-hero-side">{children}</div>}
     </section>

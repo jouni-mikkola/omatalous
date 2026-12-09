@@ -48,10 +48,10 @@ test.describe("the bills chart on the 15th", () => {
     await expect(page.locator(".mdays")).toBeVisible();
     const { billCalendar } = (await (await context.request.get("/api/reports?scope=own&reports=billCalendar")).json()) as { billCalendar: { months: { paidCents: number; billsCents: number }[] } };
     const parts = (await page.locator(".month-columns .readout-part").allInnerTexts()).map(plain);
-    // a part reads "<kind>, <state> <sum>"
+    // a part reads "<state> <sum>", or "<state>: <kind> <sum>" when the month has more than one kind
     const ofState = (word: string) => {
-      const own = parts.filter((p) => p.includes(`, ${word} `));
-      return { count: own.length, cents: own.reduce((total, p) => total + cents(p.slice(p.lastIndexOf(` ${word} `) + word.length + 2)), 0) };
+      const own = parts.filter((p) => p.toLowerCase().startsWith(word));
+      return { count: own.length, cents: own.reduce((total, p) => total + cents(/([\d ]+(?:,\d+)?)\s*€$/.exec(p)![1]!), 0) };
     };
     const total = (kind: "paid" | "coming") => (kind === "paid" ? billCalendar.months[0]!.paidCents : billCalendar.months[0]!.billsCents);
     // the chart's parts are whole euros, the sums of core have cents: each part of a state may be off by half a euro

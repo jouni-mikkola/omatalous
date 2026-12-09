@@ -48,8 +48,11 @@
 .use-split { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-8); align-self: stretch; }
 /* a phone: the ways two to a row; of an odd count the first, who paid with its long name, takes a row of its own */
 @media (max-width: 600px) {
-  .use-parts .segmented { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; border-radius: var(--radius-m); }
+  .use-parts .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); align-self: stretch; padding: 0; border: 0; background: none; }
   .use-parts .segmented button:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  /* each way is a key of its own, so the chosen one is a filled key among keys and not a pill in a box */
+  .use-parts .segmented button { border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface-2); padding-inline: var(--sp-8); }
+  .use-parts .segmented button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 }
 .use-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
 .use-field { display: flex; flex-direction: column; gap: 4px; }

@@ -287,12 +287,12 @@ export class MerchantsRepo {
     const bills = notCardBillSql(told);
     const range = `${kept.sql}${loans.sql}${f.from ? " AND booking_date >= ?" : ""}${f.to ? " AND booking_date <= ?" : ""}${bills.sql}`;
     const params = [...told.category.params, ...part.params, ...part.params, this.ctx.userId, ...told.moved.params, ...told.category.params, ...kept.params, ...loans.params, ...(f.from ? [f.from] : []), ...(f.to ? [f.to] : []), ...bills.params];
-    // the first row of a merchant is its most common category
+    // the first row of a merchant is the category it spends in, the most common one of those: a refund or an income row of another category never names a merchant that is paid
     const rows = await this.ctx.db.all<{ merchant: string; cat: string; n: number; total: number; income: number; first: string; last: string }>(
       `SELECT merchant, ${told.category.sql} AS cat, COUNT(*) AS n, SUM(CASE WHEN amount_cents < 0 THEN -${part.sql} ELSE 0 END) AS total,
               SUM(CASE WHEN amount_cents > 0 THEN ${part.sql} ELSE 0 END) AS income, MIN(booking_date) AS first, MAX(booking_date) AS last
        FROM transactions WHERE user_id = ? AND ${told.moved.sql} = 0 AND ${told.category.sql} NOT IN ('p2p', 'p2p_in')${range}
-       GROUP BY merchant, cat ORDER BY merchant, n DESC, cat`,
+       GROUP BY merchant, cat ORDER BY merchant, (total > 0) DESC, n DESC, cat`,
       params,
     );
     const months = basis.months.length;

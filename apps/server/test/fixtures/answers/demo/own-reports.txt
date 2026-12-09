@@ -4824,6 +4824,14 @@
    0
   ],
   "fromSavingsCents": 0,
+  "window": {
+   "months": [],
+   "fallback": true,
+   "left": [],
+   "runningCents": null,
+   "from": "2026-10-01",
+   "to": "2026-10-09"
+  },
   "typicalCents": null,
   "typicalFlowCents": null,
   "largeFlowCompleteCents": 0,
@@ -6335,6 +6343,7 @@
      "to": "2026-10-09"
     }
    ],
+   "partialInFigure": true,
    "fromSavingsCents": 0,
    "otherCents": 0,
    "monthsInRange": 1,

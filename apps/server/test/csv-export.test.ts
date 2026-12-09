@@ -281,7 +281,7 @@ describe("the report files hold every month of the range", () => {
 });
 
 describe("the month table's totals are the screen's", () => {
-  it("holds the rows of a month the data does not reach in the total, as Kategoriat does", async () => {
+  it("holds the rows of a month the data does not reach in the export's total, and its window's months are the screen's figure", async () => {
     const { s, admin } = await setupApp();
     const month = (m: number) => `2026/${String(m).padStart(2, "0")}/10`;
     // the main account begins in March; a small card has one purchase in January, before the household's data begins
@@ -292,14 +292,21 @@ describe("the month table's totals are the screen's", () => {
     await seedCsv(s, admin, { content: [head, ...card].join("\n"), accountName: "Kortti", accountType: "checking" });
     const range = "from=2026-01-01&to=2026-09-30";
     const screen = (await admin.call("GET", `/api/reports?${range}&reports=spendingMonths`)).body.spendingMonths;
-    expect(screen.totalCents).toBe(74_000);
+    // the screen counts the complete months, and names the others: January is before the data and March is not whole
+    expect(screen.totalCents).toBe(63_000);
+    expect(screen.window.left.map((m: { month: string }) => m.month)).toEqual(["2026-01", "2026-02", "2026-03"]);
     const num = (c: string) => Math.round(Number(c.replace(",", ".")) * 100);
     const rows = (await admin.call("GET", `/api/export/report.csv?report=pivot&${range}`)).body.replace(/^﻿/, "").split(/\r?\n/).filter(Boolean).map((line: string) => line.split(";"));
     const n = rows[0]!.filter((h: string) => /^\d{4}-\d{2}$/.test(h)).length;
     const sumRow = rows.at(-1)!;
-    expect(num(sumRow[2 + n]!)).toBe(screen.totalCents);
+    // the export is the sum of every row of the range
+    expect(num(sumRow[2 + n]!)).toBe(74_000);
     // the rows add up to the sum row
     const body = rows.slice(1, -1);
-    expect(body.reduce((sum: number, r: string[]) => sum + num(r[2 + n]!), 0)).toBe(screen.totalCents);
+    expect(body.reduce((sum: number, r: string[]) => sum + num(r[2 + n]!), 0)).toBe(74_000);
+    // and the columns of the window's months are the figure of the screen
+    const months: string[] = rows[0]!.filter((h: string) => /^\d{4}-\d{2}$/.test(h));
+    const inWindow = months.flatMap((m, i) => (screen.window.months.includes(m) ? [2 + i] : []));
+    expect(body.reduce((sum: number, r: string[]) => sum + inWindow.reduce((s, at) => s + num(r[at] || "0"), 0), 0)).toBe(screen.totalCents);
   });
 });

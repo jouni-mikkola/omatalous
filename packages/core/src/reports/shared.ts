@@ -38,6 +38,32 @@ export const whereKnown = (values: readonly number[], known: readonly boolean[])
 type MonthContext = AnalysisContext;
 
 /**
+ * The one window of Raportit's spending figures: the complete months of the range (`fullMonths`), so Menot kategorioittain,
+ * the categories' cards and shares, Rahan lähteet ja käyttö and the tiles of Tulot ja menot count the same months. The
+ * months left out (not ended, or not whole in the data) are named, never dropped silently. A range with no complete
+ * month has no monthly figure to give, so nothing is left out of it (`fallback`).
+ */
+export interface ReportWindow {
+  /** The complete months, oldest first (`YYYY-MM`); empty in a `fallback` window. */
+  months: string[];
+  /** The range has no complete month: every row of it counts, as the running month so far. */
+  fallback: boolean;
+  /** The months of the range left out, oldest first; `running` is the month that has not ended. Empty in a `fallback` window. */
+  left: { month: string; running: boolean }[];
+  /** Whether a row of the month with this index counts. */
+  has: (month: number) => boolean;
+}
+
+export function reportWindow(ctx: MonthContext, range: DateRange): ReportWindow {
+  const indexes = rangeMonthIndexes(range, 1200, ctx);
+  const complete = fullMonths(ctx, range, indexes);
+  if (complete.length === 0) return { months: [], fallback: true, left: [], has: () => true };
+  const kept = new Set(complete);
+  const left = indexes.filter((m) => !kept.has(m)).map((m) => ({ month: fromMonthIndex(m), running: monthEnd(fromMonthIndex(m)) >= ctx.today }));
+  return { months: complete.map(fromMonthIndex), fallback: false, left, has: (m) => kept.has(m) };
+}
+
+/**
  * The months a monthly average should divide by: those the range covers
  * from the 1st to the last day and that are complete (`isCompleteMonth`).
  * Early in a month, the current month would otherwise pull every average

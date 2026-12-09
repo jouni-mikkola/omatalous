@@ -129,7 +129,9 @@ export function MonthColumns({
           ...(["paid", "coming"] as const).flatMap((state) =>
             series.flatMap((s, k) => {
               const value = (state === "paid" ? m.paid : m.parts)![k] ?? 0;
-              return value === 0 ? [] : [{ name: `${s.label}, ${states[state].toLowerCase()}`, value: answerMoney(value), swatch: <span className={`ms-key ms-s${k}${state === "coming" ? " ms-coming" : ""}`} /> }];
+              // a series is named only when the month has more than one
+              const several = series.filter((_, j) => (m.paid![j] ?? 0) !== 0 || (m.parts[j] ?? 0) !== 0).length > 1;
+              return value === 0 ? [] : [{ name: several ? `${states[state]}: ${s.label}` : states[state], value: answerMoney(value), swatch: <span className={`ms-key ms-s${k}${state === "coming" ? " ms-coming" : ""}`} /> }];
             }),
           ),
         ]

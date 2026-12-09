@@ -3,6 +3,7 @@ import { type AnalysisContext } from "../analysis/context.ts";
 import { spendFigureCents, spendSelect } from "../analysis/counted.ts";
 import { type DateRange, toDayRange } from "../analysis/period.ts";
 import { monthEnd } from "../dates.ts";
+import { reportWindow } from "./shared.ts";
 
 /** What of the spending months report (`spendingMonthsReport`, which the registry passes in) the parts are made of. */
 interface SpendingMonthsInput {
@@ -14,6 +15,7 @@ interface SpendingMonthsInput {
   typicalFlowCents: number | null;
   typicalMonths: number;
   largeFlowCompleteCents: number;
+  window: { fallback: boolean };
 }
 
 /** One month's spending and the days Tapahtumat lists for it (the running month to today). */
@@ -39,12 +41,14 @@ interface CashflowSpendParts {
 
 /** What "Kaikki menot" of Menot kategorioittain is made of, and what it holds beyond the Menot of Tulot ja menot. */
 interface CategorySpendParts {
-  /** The figure: the spending of the range (`totalCents` of `categories`). */
+  /** The figure: the spending of the window's months (`totalCents` of `categories`): the complete months of the range. */
   cents: number;
   /** The Menot of the complete months: the figure of `cashflowSpend`. */
   completeMonthsCents: number;
-  /** The months of the range that have not ended, or that the accounts do not whole cover, as Tulot ja menot leaves them out. */
+  /** The months of the range that have not ended, or that the accounts do not whole cover, as Tulot ja menot leaves them out. They are in `cents` only when `partialInFigure`. */
   partialMonths: FigureMonth[];
+  /** The range has no complete month, so its running month is what the figure is made of (`ReportWindow.fallback`). */
+  partialInFigure: boolean;
   /** Debt paid from a savings account: spending here, Säästöön on the first page. */
   fromSavingsCents: number;
   /** What no month above holds (rows of months the data does not reach, or before the first month shown); the rest of the figure, so the parts add up. */
@@ -77,15 +81,17 @@ export function figurePartsReport(ctx: AnalysisContext, range: DateRange, spendi
   const months = all.flatMap((m) => (m.complete && m.part ? [m.part] : []));
   const partialMonths = all.flatMap((m) => (!m.complete && m.part ? [m.part] : []));
   const completeCents = months.reduce((s, m) => s + m.cents, 0);
-  const cents = spendFigureCents(spendSelect(ctx, toDayRange(range)).counted);
+  const window = reportWindow(ctx, range);
+  const cents = spendFigureCents(spendSelect(ctx, toDayRange(range)).counted.filter((t) => window.has(t.month)));
   const fromSavingsCents = spending.fromSavingsCents;
-  const partialCents = partialMonths.reduce((s, m) => s + m.cents, 0);
+  const partialInFigure = spending.window.fallback;
+  const partialCents = partialInFigure ? partialMonths.reduce((s, m) => s + m.cents, 0) : 0;
   const usualCents = spending.typicalFlowCents;
   return {
     cashflowSpend:
       months.length === 0
         ? null
         : { cents: completeCents, months, usual: usualCents === null ? null : { cents: usualCents, months: spending.typicalMonths, largePurchasesCents: spending.largeFlowCompleteCents } },
-    categorySpend: { cents, completeMonthsCents: completeCents, partialMonths, fromSavingsCents, otherCents: cents - completeCents - partialCents - fromSavingsCents, monthsInRange: spending.months.length, completeMonths: months.length },
+    categorySpend: { cents, completeMonthsCents: completeCents, partialMonths, partialInFigure, fromSavingsCents, otherCents: cents - completeCents - partialCents - fromSavingsCents, monthsInRange: spending.months.length, completeMonths: months.length },
   };
 }

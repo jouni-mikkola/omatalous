@@ -138,7 +138,7 @@ token fails, move the colour and leave the test.
 - A category's colour is its place among the six largest everyday spending categories of the last twelve complete months
   (`categoryTints` in core, the `tint` field of every answer that shows a category). Debt service, a card bill with no
   breakdown, transfers and large one-off purchases (a car) are not counted and have no colour. It is the same on every page, under
-  every filter and in every month. A category outside the six has the grey rest colour. A merchant's disc is neutral,
+  every filter, in every month and in both views (the own view's rows rank them). A category outside the six has the grey rest colour. A merchant's disc is neutral,
   so a disc never looks like a category.
 - The heat ladder runs from the surface to a dark blue. The ink on a step reads at 7 to 1.
 - Lines and bars are told apart by more than their hue: a dash, a label or a position.
