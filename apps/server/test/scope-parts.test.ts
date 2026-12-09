@@ -5,7 +5,7 @@
  */
 import { } from "node:fs";
 import { join } from "node:path";
-import { type AccountType, buildDashboard, buildReports, createContext, type Part, partCents, type RawTransaction, type SourcePart, shareOf } from "@banking/core";
+import { type AccountType, buildDashboard, buildReports, categoryTints, createContext, type Part, partCents, type RawTransaction, type SourcePart, shareOf } from "@banking/core";
 import { describe, expect, it } from "vitest";
 import { rng } from "../../../packages/core/test/gen.ts";
 import { createApp } from "../src/app.ts";
@@ -250,6 +250,10 @@ describe("the own view of a joint account", () => {
     }
     // nobody shares with Aino: her household view exists because a part of hers is below the whole
     expect(await s.analysis.get(s, aino.id, "household")).not.toBe(await s.analysis.get(s, aino.id, "own"));
+    // a category keeps its colour when the view changes: the household view takes the ranking of the own view
+    const tints = categoryTints((await s.analysis.get(s, aino.id, "own")).ctx);
+    expect(tints.size).toBeGreaterThan(0);
+    expect([...categoryTints((await s.analysis.get(s, aino.id, "household")).ctx)]).toEqual([...tints]);
   });
 
   it("near miss: a member whose every account is theirs whole has one view, and the advice reads it too", async () => {

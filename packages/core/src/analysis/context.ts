@@ -119,6 +119,8 @@ export interface AnalysisContext {
   rowParts?: ReadonlyMap<string, RowParts>;
   /** The trade register's answers for the merchants the view's lookups asked about, by merchant name (`FinanceRepo.industryCodes`). Absent when the build has none. */
   industries?: ReadonlyMap<string, RegisterAnswer>;
+  /** The colours of the categories (`categoryTints`) as the build's fixed basis ranks them, so a category keeps its colour in every view. Absent: the view's own rows rank them. */
+  tints?: Map<string, number>;
 }
 
 /** A row of a loan payment account as the household's books read it: money in is a transfer with its leg, the bank's instalment out is a loan payment. A row the user decided stays. */
