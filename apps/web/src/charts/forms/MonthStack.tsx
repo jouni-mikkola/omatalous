@@ -95,7 +95,8 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
       <div className="stk-ticks" aria-hidden="true">
         {months.map((m, i) => (
           <span key={m.month} data-lit={i === lit ? "" : undefined}>
-            {m.tick}
+            <span className="stk-tick-full">{m.tick}</span>
+            <span className="stk-tick-first">{m.tick.charAt(0).toLocaleUpperCase()}</span>
           </span>
         ))}
       </div>

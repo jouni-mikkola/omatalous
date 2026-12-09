@@ -22,8 +22,9 @@
   /* on a phone the picture has to start in the first screen: the sums sit in one row under the figure */
   .ms-panel { gap: var(--sp-16); }
   /* the figure shrinks with the screen, so text enlarged to 200 % does not push the page sideways */
-  .ms-readout .fig-hero { font-size: min(var(--fs-hero), 20vw); }
-  .ms-readout .fig-hero .fig-unit, .ms-readout .fig-hero .fig-dec { font-size: min(var(--fs-hero-unit), 8vw); }
+  .ms-readout { --fs-hero-fit: min(var(--fs-hero), 20vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 8vw); }
+  .ms-readout .fig-hero { font-size: var(--fs-hero-fit); }
+  .ms-readout .fig-hero .fig-unit, .ms-readout .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
   .ms-rows { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); min-block-size: 0; }
   .ms-rows li { gap: var(--sp-8); }
 }
@@ -56,14 +57,15 @@
 .stk-dot[data-lit] { inline-size: var(--sp-12); block-size: var(--sp-12); }
 .stk-ticks { display: flex; gap: var(--stk-gap); }
 .stk-ticks span { flex: 1 1 0; min-inline-size: 0; text-align: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
+.stk-tick-first { display: none; }
 .stk-ticks span[data-lit] { color: var(--tone-fg); }
 /* twelve columns must each stay a target of 24 px wide at text enlarged to 200 %: little gap and little side padding on a phone */
 @media (max-width: 640px) {
-  .stk { --stk-gap: 2px; margin-inline: calc(-1 * var(--sp-8)); }
+  .stk { --stk-gap: calc(2 * var(--hairline)); margin-inline: calc(-1 * var(--sp-8)); }
   .ms-panel { padding-inline: var(--sp-16); }
   /* twelve names do not fit under twelve columns: the first letter of each stands there, the pick names the month in full */
-  .stk-ticks span { overflow: hidden; font-size: 0; }
-  .stk-ticks span::first-letter { font-size: var(--fs-label); text-transform: uppercase; }
+  .stk-tick-full { display: none; }
+  .stk-tick-first { display: inline; }
 }
 
 /* the picked month's list */
