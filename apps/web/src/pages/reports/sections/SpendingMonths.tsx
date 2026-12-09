@@ -126,10 +126,10 @@ function SpendingMonths({ ctx }: SectionProps) {
             </span>
             <div className="q-cat-figure">
               <Figure text={eur(c.totalCents)} size="m" />
-              {/* the chip is the change from the category's usual level: a category with no level of its own has none, and no placeholder stands in its place */}
-              {compared && last !== null && (
-                <Chip tone={diff > 0 ? "bad" : diff < 0 ? "good" : undefined} title={`${t("rpt.sm_last", { month: monthLong(last) })}: ${signedMoney(diff)}`}>
-                  {diff !== 0 && <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span>} {eur(Math.abs(diff))}
+              {/* the chip is the change from the category's usual level: a category with no level of its own, or none that moved by a euro, has none, and no placeholder stands in its place */}
+              {compared && last !== null && diff !== 0 && (
+                <Chip tone={diff > 0 ? "bad" : "good"} title={`${t("rpt.sm_last", { month: monthLong(last) })}: ${signedMoney(diff)}`}>
+                  <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span> {eur(Math.abs(diff))}
                   <span className="sr-only">{t("rpt.sm_last", { month: monthLong(last) })}: {signedMoney(diff)}</span>
                 </Chip>
               )}
