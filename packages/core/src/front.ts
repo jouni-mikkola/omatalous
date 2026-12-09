@@ -1,7 +1,7 @@
 /**
  * What the front page draws as tiles and cards that no other part of the dashboard gives as one figure: the running
- * month's income, spending and their difference, the payments of the next 30 days with their sum and the coming pay, and
- * the latest rows. Each figure is read from the overview, the pace or the rows themselves, so the page adds up nothing.
+ * month's income, spending and their difference, the payments of the next 30 days with their sum and the coming pay, the
+ * latest rows and the findings that stand out. Each figure is read from the overview, the pace or the rows themselves, so the page adds up nothing.
  */
 // Decision: where the month stands so far, what leaves the accounts in the next 30 days and what the accounts just did
 import { type AheadData, type AheadRow } from "./analysis/ahead.ts";
@@ -10,11 +10,12 @@ import type { MonthPace } from "./analysis/forecast.ts";
 import { getCategory } from "./categories.ts";
 import { categoryLabel } from "./category-names.ts";
 import { addDays, monthOf } from "./dates.ts";
+import { buildInsights, type Insight } from "./insights.ts";
 import { type RunwayLine, runwayLine, type RunwayStart } from "./runway-line.ts";
 import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
 import { SAME_UNDER_CENTS } from "./thresholds.ts";
 import type { Overview } from "./overview.ts";
-import type { IsoDate } from "./types.ts";
+import { type IsoDate, NO_INPUTS, type UserInputs } from "./types.ts";
 
 /** How many of the latest rows the front page lists. */
 const LATEST_ROWS = 6;
@@ -57,10 +58,12 @@ export interface Front {
   };
   /** The latest booked rows that are no transfer, newest first. */
   latest: FrontLatest[];
+  /** What stands out, at most five, the most costly first (`buildInsights`); empty when nothing does. */
+  insights: Insight[];
 }
 
 /** The front page's figures; null when the range does not include today (`ahead` is null then). */
-export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, lang: Language = DEFAULT_LANGUAGE, start: RunwayStart | null = null, tints: ReadonlyMap<string, number> = new Map()): Front | null {
+export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, lang: Language = DEFAULT_LANGUAGE, start: RunwayStart | null = null, tints: ReadonlyMap<string, number> = new Map(), inputs: UserInputs = NO_INPUTS): Front | null {
   if (!ahead) return null;
   const month = overview.months.find((m) => m.month === monthOf(ctx.today));
   const incomeCents = month?.incomeCents ?? null;
@@ -90,5 +93,6 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
       line: start && runwayLine({ ...start, today: ctx.today, rows, span: UPCOMING_DAYS }),
     },
     latest,
+    insights: buildInsights(ctx, inputs, lang, tints),
   };
 }

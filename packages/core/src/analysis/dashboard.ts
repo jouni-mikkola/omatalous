@@ -195,7 +195,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
-    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), tints),
+    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), tints, inputs),
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }

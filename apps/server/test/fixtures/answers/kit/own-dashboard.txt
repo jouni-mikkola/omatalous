@@ -1489,7 +1489,8 @@
     "tint": null,
     "cents": -1199
    }
-  ]
+  ],
+  "insights": []
  },
  "questions": {
   "share": 1,

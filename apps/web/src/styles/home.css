@@ -18,6 +18,7 @@
 @media (max-width: 1279px) {
   .front-col { display: contents; }
   .front-col > * { grid-column: 1 / -1; }
+  .home-insights { order: 0; }
   .home-month { order: 1; }
   .home-coming { order: 2; }
   .home-categories { order: 3; }
@@ -164,12 +165,12 @@
 .cat-share { display: flex; gap: var(--gap-hair); block-size: var(--sp-12); margin-block-end: var(--sp-16); overflow: hidden; border-radius: var(--radius-pill); }
 .cat-share > span { display: block; min-inline-size: var(--stroke); background: var(--series-rest); }
 .cat-dot { flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
-.cat-row[data-tint="1"] { --cat: var(--series-1); }
-.cat-row[data-tint="2"] { --cat: var(--series-2); }
-.cat-row[data-tint="3"] { --cat: var(--series-3); }
-.cat-row[data-tint="4"] { --cat: var(--series-4); }
-.cat-row[data-tint="5"] { --cat: var(--series-5); }
-.cat-row[data-tint="6"] { --cat: var(--series-6); }
+.cat-row[data-tint="1"], .ins-row[data-tint="1"] { --cat: var(--series-1); }
+.cat-row[data-tint="2"], .ins-row[data-tint="2"] { --cat: var(--series-2); }
+.cat-row[data-tint="3"], .ins-row[data-tint="3"] { --cat: var(--series-3); }
+.cat-row[data-tint="4"], .ins-row[data-tint="4"] { --cat: var(--series-4); }
+.cat-row[data-tint="5"], .ins-row[data-tint="5"] { --cat: var(--series-5); }
+.cat-row[data-tint="6"], .ins-row[data-tint="6"] { --cat: var(--series-6); }
 .cat-row .cat-dot, .cat-row .cat-bar-fill { background: var(--cat, var(--series-rest)); }
 .cat-share > [data-tint="1"] { background: var(--series-1); }
 .cat-share > [data-tint="2"] { background: var(--series-2); }
@@ -221,6 +222,28 @@
 .avg-bar-out { background: var(--role-spending); }
 .avg-large { display: grid; margin: var(--sp-12) 0 0; padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
 .avg-large-with { font-weight: var(--w-regular); color: var(--text-2); }
+
+/* Huomiot: a line per finding, the category's colour as the disc, the whole line opens the rows */
+.ins-list { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; }
+.ins-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(4.5rem, auto); align-items: center; gap: var(--sp-12); min-block-size: 3.25rem; border-block-end: var(--hairline) solid var(--grid); }
+.ins-row:last-child { border-block-end: 0; }
+.ins-disc { display: inline-grid; place-items: center; inline-size: calc(var(--avatar) + var(--sp-8)); block-size: calc(var(--avatar) + var(--sp-8)); border-radius: 50%; background: var(--cat, var(--series-rest)); color: var(--on-fill); }
+.ins-disc svg { inline-size: var(--sp-16); block-size: var(--sp-16); }
+.ins-text { display: grid; min-inline-size: 0; }
+.ins-open { display: grid; min-inline-size: 0; color: var(--text); text-decoration: none; }
+.ins-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-strong); }
+.ins-open::after { content: ""; position: absolute; inset: 0; }
+.ins-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.ins-fig { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
+.ins-chip { display: flex; justify-content: flex-end; }
+.ins-chip:empty { display: none; }
+/* a phone: the chip goes under the sum, so the payee and the kind keep the width */
+@media (max-width: 640px) {
+  .ins-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: var(--sp-4); padding-block: var(--sp-8); }
+  .ins-disc, .ins-text { grid-row: 1 / span 2; }
+  .ins-fig { grid-row: 1; }
+  .ins-chip { grid-column: 3; grid-row: 2; }
+}
 
 /* the dots and marks of the category and payee cells */
 .home-dot { display: inline-block; flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
