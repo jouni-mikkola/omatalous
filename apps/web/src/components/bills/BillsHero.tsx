@@ -28,7 +28,7 @@ function nextBill(calendar: Calendar, today: string): CalBill | null {
 }
 
 export function BillsHero({ calendar, month, before, today, action }: { calendar: Calendar; month: CalMonth; before: BillsBeforePayday | null; today: string; action: ReactNode }) {
-  const whole = month.paidCents + month.billsCents;
+  const whole = month.wholeBillsCents;
   const next = nextBill(calendar, today);
   const known = before !== null && before.moneyCents !== null && before.missingCents !== null && before.leftOverCount !== null;
   const nextState = next && before ? before.bills.find((b) => b.date === next.date && b.name === next.payee) : undefined;
