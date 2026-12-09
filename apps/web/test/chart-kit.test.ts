@@ -13,7 +13,7 @@ import { capSum, capY } from "../src/charts/kit/cap.tsx";
 import { axisRoom, frame, monthPlot, tickTarget } from "../src/charts/kit/layout.ts";
 import { boxPlace, gridStep, lastWhole, nearestIndex, readoutText, stepIndex } from "../src/charts/kit/readout.ts";
 import { bandRect, placeMarkers, referenceY, spreadLabels } from "../src/charts/kit/annotate.ts";
-import { areaPath, linePath, stepPath } from "../src/charts/kit/path.ts";
+import { areaPath, linePath, polyline, stepPath } from "../src/charts/kit/path.ts";
 import { markKey } from "../src/charts/kit/marks.ts";
 import { decimate } from "../src/charts/kit/decimate.ts";
 import { robustDomain } from "../src/charts/kit/domain.ts";
@@ -434,6 +434,11 @@ describe("paths", () => {
 
   it("lifts the pen at a gap", () => {
     expect(linePath([1, 2, null, 4], x, y)).toBe("M0.0,99.0L10.0,98.0M30.0,96.0");
+  });
+
+  it("treats a figure that is no number as a gap, never writing NaN", () => {
+    expect(linePath([1, Number.NaN, 4], x, y)).toBe("M0.0,99.0M20.0,96.0");
+    expect(polyline([[0, 1], [Number.NaN, 2], [20, Number.POSITIVE_INFINITY], [30, 4]])).toBe("M0.0,1.0L30.0,4.0");
   });
 
   it("holds a step until the next value", () => {

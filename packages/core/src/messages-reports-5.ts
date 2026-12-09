@@ -230,6 +230,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_whole_period": "Koko jakso",
   "rpt.mf_base_one": "{count} päättynyt kuukausi",
   "rpt.mf_base_many": "{count} päättynyttä kuukautta",
+  "rpt.mf_base_left": "{base}, ei mukana {months}",
   "rpt.sec_loans": "Lainat",
   "rpt.sec_pivot": "Menot kuukausittain",
   "rpt.sec_settlement": "Tasaus",

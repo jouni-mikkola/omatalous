@@ -456,6 +456,19 @@ describe("repo rules: request bodies and marks", () => {
     if (/\sstyle\s*=|<style[\s>]/i.test(readText(page))) found.push({ file: page, line: 1, why: "a style attribute or a style element in the page" });
     expectNoFindings("style attributes in web", found, "give the element a class in the styles/ file of its page (tokens, no colour literals); a value computed at run time is set with ref={css({ width: ... })} (apps/web/src/css.ts), which goes through the CSSOM.");
   });
+
+  it("rule 55: a number is formatted only in the two format files, which print a dash for NaN and Infinity: no Intl.NumberFormat or toLocaleString elsewhere in web or core", () => {
+    const found: Finding[] = [];
+    for (const file of sourceFiles("apps/web/src/", "packages/core/src/")) {
+      if (file === "apps/web/src/format.ts" || file === "packages/core/src/analysis/format.ts") continue;
+      const sf = parse(file);
+      walk(sf, (n) => {
+        if (ts.isPropertyAccessExpression(n) && n.name.text === "NumberFormat" && ts.isIdentifier(n.expression) && n.expression.text === "Intl") found.push({ file, line: lineOf(sf, n), why: "Intl.NumberFormat prints epäluku for NaN" });
+        if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "toLocaleString") found.push({ file, line: lineOf(sf, n), why: "toLocaleString prints epäluku for NaN" });
+      });
+    }
+    expectNoFindings("number formatting outside the format files", found, "use money, count, plainNumber, oneDecimal or percent of apps/web/src/format.ts, or formatEur of core analysis/format.ts.");
+  });
 });
 
 /** Tables whose CREATE TABLE in a migration has a `user_id` column: the rows that belong to one member. */

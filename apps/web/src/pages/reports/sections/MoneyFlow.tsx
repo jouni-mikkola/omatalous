@@ -5,7 +5,7 @@ import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
-import { answerMoney, money } from "../../../format.ts";
+import { answerMoney, money, monthLong } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t, tn } from "../../../text.ts";
@@ -87,8 +87,13 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
+  // the picture covers the complete months only, so the months of the period it leaves out are named (the category list of Menot kategorioittain counts every month)
+  const spending = ctx.data.spendingMonths;
+  const left = spending ? spending.months.filter((_, i) => !spending.complete[i]) : [];
+  const counted = tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many");
+  const base = left.length > 0 ? t("rpt.mf_base_left", { base: counted, months: left.map((m) => monthLong(m)).join(", ") }) : counted;
   return (
-    <ReportPanel id={section.id} title={section.title} datum={month ? undefined : tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many")}>
+    <ReportPanel id={section.id} title={section.title} datum={month ? undefined : base}>
       {shown.creditCents > 0 && <Tiles items={tiles} />}
       {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
       <ChartWithTable

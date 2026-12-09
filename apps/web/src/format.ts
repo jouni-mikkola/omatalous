@@ -72,7 +72,7 @@ export const answerMoney = (cents: number): string => money(cents, false);
 /** A sum in a row, to the cent: 442413 → "4 424,13 €". A row is exact (the rule above `answerMoney`). */
 export const rowMoney = (cents: number): string => money(cents);
 
-const plain = (cents: number): string => (cents / 100).toLocaleString(localeOf(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plain = (cents: number): string => !Number.isFinite(cents) ? "–" : (cents / 100).toLocaleString(localeOf(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** An amount in the account's own currency: 54000 USD → "540,00 USD". The euro keeps its sign (`money`). */
 export function moneyIn(cents: number, currency: string): string {
@@ -143,14 +143,14 @@ export function parseRate(text: string): number | null {
 export const count = (n: number): string => !Number.isFinite(n) ? "–" : new Intl.NumberFormat(localeOf(lang), { maximumFractionDigits: 0 }).format(n);
 
 /** A number as `toLocaleString` writes it (up to three decimals) in the member's language. */
-export const plainNumber = (n: number): string => n.toLocaleString(localeOf(lang));
+export const plainNumber = (n: number): string => !Number.isFinite(n) ? "–" : n.toLocaleString(localeOf(lang));
 
 /** A figure with one decimal in the member's language: 1.4 → "1,4" in Finnish, "1.4" in English. */
-export const oneDecimal = (n: number): string => n.toLocaleString(localeOf(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const oneDecimal = (n: number): string => !Number.isFinite(n) ? "–" : n.toLocaleString(localeOf(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** "1 tapahtuma", "3 tapahtumaa" */
 export function plural(n: number, one: string, many: string): string {
-  return `${num0.format(n)} ${n === 1 ? one : many}`;
+  return `${Number.isFinite(n) ? num0.format(n) : "–"} ${n === 1 ? one : many}`;
 }
 
 const NUMBER_WORDS = ["nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan", "yhdeksän", "kymmenen"];
@@ -165,6 +165,7 @@ export function completeMonths(n: number): string {
 
 /** A share as a percent: 0.25 → "25 %". With decimals the fraction has that many digits: percent(0.0325, 2) → "3,25 %". */
 export function percent(x: number, decimals = 0): string {
+  if (!Number.isFinite(x)) return "–";
   if (decimals > 0) {
     const digits = Math.abs(x * 100).toLocaleString(localeOf(lang), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     return `${x < 0 ? "−" : ""}${digits}${lang === "en" ? "%" : " %"}`;

@@ -227,6 +227,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_whole_period": "Whole period",
   "rpt.mf_base_one": "{count} complete month",
   "rpt.mf_base_many": "{count} complete months",
+  "rpt.mf_base_left": "{base}, not included: {months}",
   "rpt.sec_loans": "Loans",
   "rpt.sec_pivot": "Spending by month",
   "rpt.sec_settlement": "Settlement",

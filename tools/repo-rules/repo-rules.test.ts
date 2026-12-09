@@ -58,6 +58,7 @@
  *   rule 52  a figure of the registry has its scope, additive and one function, and every figure word of MONEY_FLOWS.md is in it and each entry has its row there   figures-rules.ts
  *   rule 53  a part and a whole are read through one typed pair, not as paymentCents and wholeCents   figures-rules.ts
  *   rule 54  every message key is written out in the code or built from a listed prefix, the baseline only shrinks   message-keys.ts
+ *   rule 55  a number is formatted only in the two format files, which print a dash for NaN   code-rules.ts
  *
  * Run one: `pnpm vitest run tools/repo-rules -t "rule 6"`.
  */

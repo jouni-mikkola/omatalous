@@ -1,4 +1,5 @@
 // Decision: is this month's spending running ahead of last month's, and where does it end if it goes on so
+import { polyline } from "../../charts/kit/path.ts";
 import { css } from "../../css.ts";
 import { answerMoney, monthLong } from "../../format.ts";
 import { t } from "../../text.ts";
@@ -33,9 +34,9 @@ export function PaceChart({ pace, today }: { pace: DashboardData["pace"]; today:
   const ceiling = Math.ceil(top / step) * step;
   const x = (day: number) => ((day - 1) / (days - 1)) * W;
   const y = (cents: number) => PAD_TOP + (1 - cents / ceiling) * (H - PAD_TOP - PAD_BOTTOM);
-  const line = (values: readonly number[], from = 1) => values.map((v, i) => `${i === 0 ? "M" : "L"}${x(from + i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const line = (values: readonly number[], from = 1) => polyline(values.map((v, i) => [x(from + i), y(v)]));
   const area = (values: readonly number[]) => `${line(values)}L${x(values.length).toFixed(1)},${y(0)}L${x(1)},${y(0)}Z`;
-  const band = proj ? `${line(proj.high, proj.fromDay)}${[...proj.low].reverse().map((v, i) => `L${x(proj.fromDay + proj.low.length - 1 - i).toFixed(1)},${y(v).toFixed(1)}`).join("")}Z` : null;
+  const band = proj ? `${polyline([...proj.high.map((v, i): [number, number] => [x(proj.fromDay + i), y(v)]), ...[...proj.low].reverse().map((v, i): [number, number] => [x(proj.fromDay + proj.low.length - 1 - i), y(v)])])}Z` : null;
   const ticks = Array.from({ length: Math.round(ceiling / step) + 1 }, (_, i) => i * step);
   const day = current.length;
   const previousName = pace.previous ? monthLong(pace.previous.month).replace(/ \d{4}$/, "") : "";

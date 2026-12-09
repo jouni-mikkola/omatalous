@@ -1,5 +1,6 @@
 // Decision: whether the money lasts the next 30 days: when the pay comes in and which payments take it back out
 import { addDays } from "@banking/core";
+import { polyline } from "../../charts/kit/path.ts";
 import { css } from "../../css.ts";
 import { answerMoney, dayHeading, dayMonth, signedMoney } from "../../format.ts";
 import { t } from "../../text.ts";
@@ -29,7 +30,7 @@ export function Runway({ line, today }: { line: RunwayLine; today: string }) {
   const x = (day: number) => day / span;
   const y = (cents: number) => PAD_TOP + (1 - (cents - line.low) / range) * (1 - PAD_TOP - PAD_BOTTOM);
   const at = (day: number, cents: number) => `${(x(day) * W).toFixed(1)},${(y(cents) * H).toFixed(1)}`;
-  const path = (points: RunwayLine["points"]) => points.map((p, i) => `${i === 0 ? "M" : "L"}${at(p.day, p.cents)}`).join("");
+  const path = (points: RunwayLine["points"]) => polyline(points.map((p) => [x(p.day) * W, y(p.cents) * H]));
   const estimate = line.points.slice(0, line.estimateEnd + 1);
   const known = line.points.slice(line.estimateEnd);
   const zero = y(0) * H;
