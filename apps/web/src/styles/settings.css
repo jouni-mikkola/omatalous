@@ -21,6 +21,10 @@
 }
 /* settings: on a phone the targets are chips that wrap */
 @media (max-width: 899px) { .stack > .tabs a { border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--grid); min-height: var(--tap-min); } .stack > .tabs a[aria-current="page"] { background: var(--fill); color: var(--on-fill); box-shadow: none; } }
+/* a section nav link that is the open one keeps a ring that shows on its fill */
+.stack > .tabs a[aria-current="page"]:focus-visible { outline-color: var(--on-fill); }
+/* the state a head states under its name: the value of the row, the control is at the right */
+.set-value { margin: var(--sp-4) 0 0; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); }
 /* settings: an account's own edit row */
 .edit-row td { background: var(--surface-2); }
 @media (max-width: 600px) { .account-form label { max-width: none; } }
@@ -48,7 +52,7 @@
 .use-split { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-8); align-self: stretch; }
 /* a phone: the ways two to a row; of an odd count the first, who paid with its long name, takes a row of its own */
 @media (max-width: 600px) {
-  .use-parts .segmented { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
+  .use-parts .segmented { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; border-radius: var(--radius-m); }
   .use-parts .segmented button:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 }
 .use-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
@@ -75,13 +79,28 @@
 .secret-box { background: var(--warn-bg); border: 1px solid var(--border); border-radius: var(--radius-m); padding: 8px 12px; margin: 8px 0; }
 .secret-box code { font-size: var(--fs-body); user-select: all; }
 
-.setup-form { max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
-.setup-form label { display: flex; flex-direction: column; gap: 4px; }
-.setup-form label.check { flex-direction: row; align-items: flex-start; gap: 8px; }
-.setup-form label.check > span { display: flex; flex-direction: column; gap: 2px; }
-.setup-form label.check input { margin-top: 4px; }
-/* one width for the fields of a form; the text areas and the check boxes keep their own */
-.setup-form input:not([type="checkbox"]):not([type="radio"]), .setup-form select { max-width: 24rem; }
+/* a settings form is a list of rows: the name and its short note at the left, the control at the right, one hairline between rows and the save at the foot; a phone stacks each row */
+.setup-form { display: flex; flex-direction: column; gap: 0; }
+.setup-form > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-12) 0; border-top: var(--hairline) solid var(--grid); }
+.setup-form > label:first-child { border-top: 0; padding-top: 0; }
+.setup-form > .notice { margin: var(--sp-8) 0; }
+.setup-form > .form-row { margin: var(--sp-8) 0 0; padding-top: var(--sp-16); border-top: var(--hairline) solid var(--grid); justify-content: flex-end; }
+.setup-form > .form-row > .small { margin-inline-end: auto; }
+.setup-form > label.check { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: var(--sp-12); }
+.setup-form > label.check > span { display: grid; gap: var(--sp-4); font-weight: var(--w-strong); color: var(--text-2); }
+.setup-form > label.check .field-help { font-weight: 400; }
+.setup-form input:not([type="checkbox"]):not([type="radio"]), .setup-form select { max-width: 100%; }
+@media (min-width: 601px) {
+  .setup-form > label { grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem); column-gap: var(--sp-24); row-gap: 0; align-items: center; }
+  .setup-form > label > .field-label { grid-column: 1; grid-row: 1; }
+  .setup-form > label > .field-help { grid-column: 1; grid-row: 2; margin-top: var(--sp-4); }
+  .setup-form > label > :is(input, select) { grid-column: 2; grid-row: 1; }
+  .setup-form > label:has(> .field-help) > :is(input, select) { grid-row: 1 / span 2; }
+  .setup-form > label > .field-error { grid-column: 1 / -1; }
+  .setup-form > label.check { grid-template-columns: minmax(0, 1fr) auto; }
+  .setup-form > label.check > span { grid-column: 1; grid-row: 1; }
+  .setup-form > label.check > input { grid-column: 2; grid-row: 1; justify-self: end; }
+}
 .setup-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 16px; }
 .setup-steps .guide-title { display: flex; align-items: center; gap: var(--sp-8); }
 /* a tick before the title of a done step of the first-run guide */

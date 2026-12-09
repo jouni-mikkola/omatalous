@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { overflow, watch } from "./helpers.ts";
 
-// From 1600 px a page that stacks its panels stands on twelve columns beside the section nav and the four
-// halves (Salasana, Kaksivaiheinen kirjautuminen) take six each, two to a row; under 1600 px they stay under each other.
+// From 1600 px the two halves (Salasana, Kaksivaiheinen kirjautuminen) stand side by side, beside the section nav, on one
+// top edge and as wide as each other; under 1600 px they stay under each other.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 for (const [width, side] of [[1920, true], [1600, true], [1280, false]] as const) {

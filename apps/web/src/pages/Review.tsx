@@ -243,7 +243,7 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
 
       <h2 id="review-q" className="review-q" ref={heading} tabIndex={-1}>
         {/* in the heading, so the focus that moves here says the place once, with the question */}
-        <span className="review-place">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
+        <span className="sr-only">{item.small ? t("set.rv.small_questions", { n: smallLeft }) : t("set.rv.place", { position, of })} </span>
         {questionOf(item)}
       </h2>
       <Choices item={item} meta={meta} busy={busy} onAnswer={onAnswer} onHold={onHold} onReload={onReload} onSkip={onSkip} />

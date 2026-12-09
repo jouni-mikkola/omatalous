@@ -11,7 +11,6 @@ import { checkPassword } from "@banking/core";
 import { language } from "../format.ts";
 import { t } from "../text.ts";
 import { Mark } from "../components/Mark.tsx";
-import { ABOUT } from "../about.ts";
 import { version } from "../../package.json";
 /** `device`: the screen is shown before a sign-in, so the device's language can be chosen on it. */
 function AuthCard({ title, intro, device = true, children }: { title: string; intro?: ReactNode; device?: boolean; children: ReactNode }) {
@@ -29,9 +28,7 @@ function AuthCard({ title, intro, device = true, children }: { title: string; in
         {children}
         {device && <DeviceLanguage />}
       </div>
-      <p className="auth-foot">
-        {ABOUT.appName} {version}
-      </p>
+      <p className="auth-foot">{version}</p>
     </main>
   );
 }

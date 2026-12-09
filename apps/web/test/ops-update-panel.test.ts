@@ -50,6 +50,13 @@ describe("Versio: up to date only when nothing waits", () => {
     expect(html).toContain("Palvelin toimii");
   });
 
+  it("says the server needs attention on a failed check, and gives way to the helper's own notice", () => {
+    const failed = { at: AT, items: [{ id: "db", level: "error" as const, title: "Tietokanta", detail: "", hint: "" }] };
+    expect(status({ doctor: failed })).toContain("Palvelin tarvitsee huomiota");
+    const html = renderToStaticMarkup(createElement(OpsStatus, { data: { ...data({}), helper: { ...data({}).helper, outdated: true } }, disabled: false, needsHelper: false, onCheck: () => {}, onRollback: () => {} }));
+    expect(html).not.toContain("Palvelin toimii");
+  });
+
   it("offers the update and lists the commits when update_available is true", () => {
     const html = panel({ update_available: true, behind_commits: commits, checked_at: "2026-11-15T10:00:00Z" });
     expect(html).toContain("Uusi versio saatavilla");

@@ -49,7 +49,9 @@ export function OpsStatus({ data, disabled, needsHelper, onCheck, onRollback }: 
   const latest = data.requests[0];
   const logOf = settledInStatus(latest) ? latest : null;
   const facts = statusFacts(data);
-  const wrong = facts.some((f) => f[2] === "bad");
+  // a helper that is off, slow or outdated has its own notice under the head (HelperStatus), so the banner would be a second one
+  const helperNotice = data.helper.status !== "ok" || data.helper.outdated;
+  const wrong = facts.some((f) => f[2] === "bad") || (data.state.doctor?.items ?? []).some((i) => i.level === "error");
   return (
     <>
       <div className="card-head">
@@ -75,7 +77,7 @@ export function OpsStatus({ data, disabled, needsHelper, onCheck, onRollback }: 
           )}
         </div>
       </div>
-      <Notice tone={wrong ? "warning" : "good"}>{wrong ? t("set.status.attention") : t("set.status.fine")}</Notice>
+      {!helperNotice && <Notice tone={wrong ? "warning" : "good"}>{wrong ? t("set.status.attention") : t("set.status.fine")}</Notice>}
       <KeyValue items={facts} />
       {log && logOf && <pre className="ops-log">{logOf.output || S.noLog}</pre>}
     </>

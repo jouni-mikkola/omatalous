@@ -21,7 +21,9 @@ export function ReviewGroups({ groups, heading, onOpen }: { groups: { id: GroupI
         {groups.map((g) => (
           <li key={g.id}>
             <button className="card review-group" type="button" onClick={() => onOpen(g.id)}>
-              <span className="kicker review-group-name">{title(g.id)} </span>
+              <span className="kicker">{title(g.id)}</span>
+              {/* the space keeps the accessible name "Name (n)" */}
+              {" "}
               <span className="review-group-count" aria-hidden="true">
                 {g.count}
               </span>

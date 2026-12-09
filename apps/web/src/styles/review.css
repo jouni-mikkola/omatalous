@@ -2,9 +2,7 @@
 
 @layer pages {
 .review { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
-/* the card has the page's width, what it says has a measure: a row's sum stays near its payee and a line stays readable (as .lead in base.css) */
-.review-line, .review-row-list, .review-q, .review-choices, .review-plan, .review-note, .review-later { max-inline-size: 62ch; }
-/* the focused panel: one item, centred in the page's room */
+/* the focused panel: one item, centred in the page's room; its width is the measure of what it says */
 .review-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); inline-size: 100%; max-inline-size: 44rem; justify-self: center; padding: var(--sp-24); }
 @media (min-width: 900px) { .review-item { padding: var(--sp-32); } }
 .review-skeleton { min-height: 420px; }
@@ -32,8 +30,6 @@
 .review-row-sum { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .review-q { margin: var(--sp-8) 0 0; padding-top: var(--sp-16); border-top: var(--hairline) solid var(--grid); font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); color: var(--text); }
-/* the place in the sitting: a quiet line of its own over the question, inside its heading */
-.review-place { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* the sitting's progress: a thin line over the card, filled to the item's place */
 .review-track { display: flex; align-items: center; gap: var(--sp-12); }
 .review-count { flex: none; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -97,9 +93,9 @@
 .review-debts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
 .review-debt-totals { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-24); margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 .review-debt-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); margin: 0; padding: 0; list-style: none; }
-/* the rule between the debts is as long as the question's rule above them (the measure), though the form's fields run wider. It is a border, so high contrast keeps it, and its font is the question's because ch is the font's */
+/* the rule between the debts is a border, so high contrast keeps it */
 .review-debt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-12); padding-block-start: var(--sp-16); }
-.review-debt::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: min(100%, 62ch); font-size: var(--fs-fig-s); border-block-start: var(--hairline) solid var(--grid); }
+.review-debt::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 100%; border-block-start: var(--hairline) solid var(--grid); }
 .review-debt-name { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); overflow-wrap: anywhere; }
 .review-debt-facts { font-weight: normal; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* the one field of a row, its buttons beneath */
@@ -115,7 +111,7 @@
 .review-done-mark { position: relative; inline-size: 40px; block-size: 40px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--good); }
 .review-done-mark::after { content: ""; position: absolute; left: 14px; top: 9px; inline-size: 9px; block-size: 16px; border: solid var(--good); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-/* the list of groups: a row a kind of question, its count in the name and its money at the right; under 600 px the sum goes under the name */
+/* the groups: a panel a kind of question with its count, the money that rides on it and a bar; two to a row on a phone */
 .review-groups { display: grid; gap: var(--sp-12); }
 .review-group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .review-group { display: grid; align-content: start; gap: var(--sp-8); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-20) var(--sp-24); color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
@@ -125,6 +121,11 @@
 .review-group-sum { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .review-group-bar { display: block; block-size: var(--bar-h); border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; }
 .review-group-bar i { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+@media (max-width: 479px) {
+  .review-group-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+  .review-group { padding: var(--sp-12) var(--sp-16); gap: var(--sp-4); }
+  .review-group-count { font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); }
+}
 .review-back { justify-self: center; inline-size: 100%; max-inline-size: 44rem; text-align: start; min-height: var(--tap-min); padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--fs-body); font-weight: var(--w-strong); cursor: pointer; }
 .review-back:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.2em; }
 

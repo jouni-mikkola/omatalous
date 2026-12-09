@@ -32,7 +32,11 @@ for (const width of [390, 1440]) {
     }));
     expect(widths.card, `card ${widths.card} of page ${widths.page}`).toBeGreaterThanOrEqual(Math.min(widths.page, 704) - 2);
     expect(widths.card).toBeLessThanOrEqual(widths.page + 1);
+    // the panel is capped at 44 rem on a wide page, and what it holds fills it (the card's padding is all that is left)
+    if (width >= 1000) expect(widths.card, "the card keeps its 44 rem cap").toBeLessThanOrEqual(705);
+    if (widths.rows > 0) expect(widths.rows, "the rows fill the card").toBeGreaterThanOrEqual(widths.card * 0.8);
     expect(widths.rows, "the rows stay inside the card").toBeLessThanOrEqual(widths.card);
+    expect(widths.question, "the question fills the card").toBeGreaterThanOrEqual(widths.card * 0.8);
     expect(widths.question, "the question stays inside the card").toBeLessThanOrEqual(widths.card);
 
     let longest = 0;
