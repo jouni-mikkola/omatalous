@@ -3,6 +3,22 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.9.1
+
+Money and reports
+
+- Raportit counts one window for spending: the period's complete months. Menot kategorioittain, its categories and Rahan lähteet ja käyttö now agree.
+- The months left out are named once under the total, and the month that has not ended is shown as its own figure.
+- A category keeps its colour when you switch between Oma and Koko talous.
+- A merchant's category is the one it is paid in, not one of its refunds.
+
+Look
+
+- Payee names in the bills calendar are wrapped, not cut.
+- The month bars name a series only when the month has more than one.
+- The category tiles show a change chip only for a category with a usual level.
+- On a phone, the ways to split a use in settings are separate keys.
+
 ## 1.9.0
 
 - New look: a dark side bar and header, white panels, IBM Plex Sans and large figures on every page.
