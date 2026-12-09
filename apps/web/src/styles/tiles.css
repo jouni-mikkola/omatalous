@@ -14,6 +14,12 @@
 .strip-delta { padding: 0 var(--sp-8); border-radius: var(--radius-s); font-size: var(--fs-small); }
 .strip-delta.good { color: var(--good); background: var(--good-bg); }
 .strip-delta.bad { color: var(--bad); background: var(--bad-bg); }
+/* four tiles across less than 900 px leave each about 120 px of text: less room at the sides and the medium figure keep "Ei tiedossa" inside its tile */
+@media (min-width: 641px) and (max-width: 900px) {
+  .strip[data-count="4"] .strip-item { padding-inline: var(--sp-12); }
+  .strip[data-count="4"] .strip-item:first-child { padding-inline-start: 0; }
+  .strip[data-count="4"] .fig { font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); }
+}
 @media (max-width: 640px) {
   .strip { display: block; }
   .strip-item { grid-row: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: var(--sp-12) 0; border-inline-start: 0; border-top: var(--hairline) solid var(--grid); }

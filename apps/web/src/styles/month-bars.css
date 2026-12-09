@@ -3,6 +3,8 @@
 
 @layer components {
 .month-bars { position: relative; }
+/* in a panel on a phone the chart keeps the width it had without a box: its month links scale with it and must stay a target (WCAG 2.5.8) */
+@media (max-width: 640px) { .card .month-bars { inline-size: auto; margin-inline: calc(-1 * min(var(--sp-16), 4vw) - var(--hairline)); } }
 .month-bars .mb-income { fill: var(--role-income); }
 .month-bars .mb-spend { fill: var(--role-spending); }
 .month-bars .mb-income-part, .month-bars .mb-spend-part { stroke-width: 1; stroke-dasharray: 3 2; }

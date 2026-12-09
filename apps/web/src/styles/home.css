@@ -1,53 +1,230 @@
-/* Yhteenveto: the month's tiles, the coming payments, the categories, the latest rows and the months as cards, the accounts as a rail.
-   Each section here is a boxed card (surface, line, radius) with the grid's gap between them; the month's tiles are four small cards of their own. A block keeps its place from the first frame: the loading frame uses the same classes, so the page
-   does not move when the answer lands. */
+/* Yhteenveto: a grid of panels. The payday panel first (dark, the page's answer, with the balance of the next 30 days as a
+   line), then two by two on a wide screen: the month and the coming payments, the categories and the accounts, the twelve
+   months and the usual month, the latest rows and the coming months. On a phone one under the other in that order. Every
+   section is a panel (base.css). A block keeps its place from the first frame: the loading frame uses the same classes. */
 
 @layer pages {
 .home-short .fig { color: var(--bad); }
 
-/* the sections as boxes */
-.front > .card, .front-rail > .card { padding: var(--sp-16) var(--sp-20); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
-/* the month's name stands on the page over its four tile cards */
-.home-tiles > h2 { margin: 0 0 var(--sp-12); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); letter-spacing: 0; color: var(--text); }
-.home-tiles .strip { column-gap: var(--gap); }
-.home-tiles .strip > .strip-item { padding: var(--sp-16); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
-.home-tiles .strip-label, .home-tiles .strip-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.home-tiles .strip-item.is-unknown .strip-label { color: var(--muted); }
+/* the page: two columns of panels from 1280 px, each as tall as its panels; under that one column, the panels in the order
+   the page asks (order), the two columns dissolved */
+.front { align-items: start; overflow-x: clip; overflow-clip-margin: var(--sp-8); }
+.front > .front-head, .front > .home-hero, .front > .home-hero-sk { grid-column: 1 / -1; }
+.front-col { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
+@media (min-width: 1280px) {
+  .front > .front-col-main { grid-column: span 7; }
+  .front > .front-col-side { grid-column: span 5; }
+}
+@media (max-width: 1279px) {
+  .front-col { display: contents; }
+  .front-col > * { grid-column: 1 / -1; }
+  .home-month { order: 1; }
+  .home-coming { order: 2; }
+  .home-categories { order: 3; }
+  .front-holdings { order: 4; }
+  .home-months { order: 5; }
+  .home-average { order: 6; }
+  .home-latest { order: 7; }
+  .home-coming-months { order: 8; }
+}
+.front-holdings { display: grid; min-inline-size: 0; }
+.front-holdings > * { min-inline-size: 0; }
+.front-holdings .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
+.front-holdings .holding-groups.holding-groups > * { padding-inline: 0; border-inline-start: 0; border-top: var(--hairline) solid var(--grid); }
+.front-holdings .holding-groups.holding-groups > :first-child { border-top: 0; }
+
+/* the page's name on the left, when the bank figures were fetched on the right */
+.front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); }
+.front-head .front-title { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
+.front-head .sync-stamp { margin: 0; }
+
+/* the payday panel: the dark ground of the answer, the sum left large, the pay's split beside it and the next 30 days under both */
+.card.home-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "main pay" "chart chart"; gap: var(--sp-24) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+.home-hero .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); color: var(--on-hero-2); }
+.home-hero .fig, .home-hero .fig-unit, .home-hero .fig-dec { color: var(--on-hero); }
+.hero-main { grid-area: main; min-inline-size: 0; }
+.hero-chip { padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); color: var(--on-hero); letter-spacing: 0; text-transform: none; }
+.hero-fig { margin: var(--sp-8) 0 0; }
+.home-hero.home-short .hero-fig .fig, .home-hero.home-short .hero-fig .fig-unit { color: var(--on-hero-bad); }
+.hero-line { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); }
+.hero-note { margin: var(--sp-4) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.hero-fold { margin-block-start: var(--sp-16); }
+.hero-fold > summary { color: var(--on-hero-2); font-weight: var(--w-regular); }
+.hero-fold[open] { padding: var(--sp-12) var(--sp-16); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.hero-fold[open] > summary { color: var(--text-2); }
+.hero-fold .fig, .hero-fold .fig-unit, .hero-fold .fig-dec { color: inherit; }
+.hero-pay { grid-template-columns: minmax(0, 1fr); grid-area: pay; display: grid; align-content: start; gap: var(--sp-8); min-inline-size: 0; padding-inline-start: var(--sp-32); border-inline-start: var(--hairline) solid var(--hero-edge); }
+.hero-pay-fig { margin: 0; }
+.home-hero .home-pay-sum .fig, .home-hero .home-pay-sum .fig-unit, .home-hero .home-pay-sum .fig-dec { color: var(--on-hero-good); }
+.hero-split { display: flex; block-size: var(--sp-12); overflow: hidden; border-radius: var(--radius-pill); background: var(--hero-track); }
+.hero-split > span { display: block; }
+.hero-split-bills, .hero-key-bills { background: var(--on-hero-2); }
+.hero-split-left, .hero-key-left { background: var(--on-hero-good); }
+.hero-key { display: inline-block; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; }
+.home-payday { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--sp-4); margin: var(--sp-4) 0 0; }
+.home-payday > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-12); }
+.home-payday dt { display: inline-flex; align-items: center; color: var(--on-hero-2); }
+.home-payday dd { margin: 0; font-weight: var(--w-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-payday .home-short dd { color: var(--on-hero-bad); }
+
+/* the next 30 days: the balance as a line that slopes to the payday, jumps by the pay and drops by each bill */
+.hero-runway { overflow-x: clip; grid-area: chart; display: grid; gap: var(--sp-12); min-inline-size: 0; padding-block-start: var(--sp-16); border-block-start: var(--hairline) solid var(--hero-edge); }
+.runway { display: grid; gap: var(--sp-8); }
+.runway-plot { position: relative; block-size: 11rem; }
+.runway-plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.runway-plot path, .runway-plot line { vector-effect: non-scaling-stroke; }
+.runway-zero { stroke: var(--hero-track); stroke-width: var(--hairline); }
+.runway-area { fill: color-mix(in oklch, var(--on-hero) var(--mix-chip), transparent); stroke: none; }
+.runway-line { fill: none; stroke: var(--on-hero); stroke-width: var(--stroke-l); stroke-linejoin: round; stroke-linecap: round; }
+.runway-line.is-estimate { stroke: var(--on-hero-2); stroke-dasharray: var(--tick-l) var(--tick); }
+.runway-dot { position: absolute; inline-size: var(--sp-8); block-size: var(--sp-8); translate: -50% -50%; border-radius: 50%; background: var(--on-hero); box-shadow: 0 0 0 var(--stroke) var(--hero); }
+.runway-dot.is-in { background: var(--on-hero-good); }
+.runway-tag { position: absolute; display: inline-flex; align-items: baseline; gap: var(--sp-4); white-space: nowrap; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.runway-tag b { font-weight: var(--w-strong); color: var(--on-hero); font-variant-numeric: tabular-nums; }
+.runway-tag.is-pay { translate: var(--sp-12) calc(-100% - var(--sp-8)); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--on-hero-good); color: var(--hero); font-weight: var(--w-strong); }
+.runway-tag.is-pay b { color: inherit; }
+.runway-tag.is-out { translate: var(--sp-12) var(--sp-8); }
+.runway-tag.is-end.is-pay, .runway-tag.is-end.is-out { translate: calc(-100% - var(--sp-12)) calc(-100% - var(--sp-8)); }
+.runway-tag.is-end.is-out { translate: calc(-100% - var(--sp-12)) var(--sp-8); }
+.runway-axis { display: flex; justify-content: space-between; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.runway-key { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.runway-key span { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.runway-key span::before { content: ""; inline-size: var(--sp-20); block-size: 0; border-block-start: var(--stroke-l) solid var(--on-hero); }
+.runway-key .is-estimate::before { border-block-start-style: dashed; border-block-start-color: var(--on-hero-2); }
+@media (max-width: 900px) {
+  .card.home-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "chart" "pay"; padding: var(--sp-16); gap: var(--sp-16); }
+  .hero-pay { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: var(--hairline) solid var(--hero-edge); }
+  .hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+  .hero-pay-fig .fig { font-size: var(--fs-fig-s); line-height: var(--lh-fig-s); }
+  .runway-plot { block-size: 9rem; }
+}
+
+/* the month: four figures over the spending day by day, last month's line under it */
+.month-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--sp-16); margin-block-end: var(--sp-20); }
+.month-fig { grid-template-columns: minmax(0, 1fr); display: grid; align-content: start; gap: var(--sp-4); min-inline-size: 0; padding-inline-start: var(--sp-12); border-inline-start: var(--stroke-l) solid var(--grid); }
+.month-fig:first-child { border-inline-start-color: var(--role-spending); }
+.month-fig-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4) var(--sp-8); }
+.month-fig-row.good .fig, .month-fig-row.good .fig-unit { color: var(--good); }
+.month-fig-row.bad .fig, .month-fig-row.bad .fig-unit { color: var(--bad); }
+.month-fig-row a { color: inherit; text-decoration: none; }
+.month-fig-note { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.pace-chart { position: relative; block-size: 14rem; margin-inline-start: 4rem; margin-block-end: var(--sp-24); }
+.pace-chart svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.pace-chart path, .pace-chart line { vector-effect: non-scaling-stroke; }
+.pace-grid { stroke: var(--grid); stroke-width: var(--hairline); }
+.pace-band { fill: color-mix(in oklch, var(--role-spending) var(--mix-chip), transparent); stroke: none; }
+.pace-prev { fill: none; stroke: var(--axis); stroke-width: var(--stroke); stroke-dasharray: var(--tick) var(--tick); }
+.pace-area { fill: color-mix(in oklch, var(--role-spending) var(--mix-chip), transparent); stroke: none; }
+.pace-now { fill: none; stroke: var(--role-spending); stroke-width: var(--stroke-l); stroke-linejoin: round; stroke-linecap: round; }
+.pace-today { stroke: var(--text-2); stroke-width: var(--hairline); stroke-dasharray: var(--stroke) var(--stroke-l); }
+.pace-dot { position: absolute; inline-size: var(--sp-12); block-size: var(--sp-12); translate: -50% -50%; border-radius: 50%; background: var(--role-spending); box-shadow: 0 0 0 var(--stroke-l) var(--surface); }
+.pace-y { position: absolute; inset-block: 0; inset-inline-end: calc(100% + var(--sp-8)); inline-size: 4rem; }
+.pace-y > span { position: absolute; inset-inline-end: 0; translate: 0 -50%; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pace-x { position: absolute; inset-inline: 0; inset-block-start: calc(100% + var(--sp-4)); }
+.pace-x > span { position: absolute; translate: -50% 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); white-space: nowrap; }
+.pace-x > span:first-child { translate: 0 0; }
+.pace-x > span:last-child { translate: -100% 0; }
+.pace-key { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.pace-key li { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.pace-key li::before { content: ""; inline-size: var(--sp-20); block-size: var(--sp-4); border-radius: var(--radius-pill); }
+.pace-key .is-now::before { background: var(--role-spending); }
+.pace-key .is-prev::before { background: repeating-linear-gradient(90deg, var(--axis) 0 var(--tick), transparent var(--tick) var(--tick-l)); }
+.pace-key .is-band::before { block-size: var(--sp-12); background: color-mix(in oklch, var(--role-spending) var(--mix-chip), transparent); }
 @media (max-width: 640px) {
-  .home-tiles .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-  .home-tiles .strip > .strip-item { display: block; padding: var(--sp-12); container-type: inline-size; --fs-fig-fit: min(var(--fs-fig-l), var(--fig-fit) * 1cqi); }
-  /* two tiles side by side: the large figure stays while it fits and shrinks with the tile, so a four-digit sum stays inside it with text at 200 % */
-  .home-tiles .fig-l { font-size: var(--fs-fig-fit); line-height: var(--lh-fig-s); }
-  .home-tiles .strip-item > .strip-figure { margin-block: var(--sp-4); }
-  .front > .card, .front-rail > .card { padding: var(--sp-12); }
-  /* the chart keeps the width it had without a box: its month links scale with it and must stay a target; the legend above it stays inside the padding */
-  .home-months .month-bars { inline-size: auto; margin-inline: calc(-1 * var(--sp-12) - 1px); }
-  .home-months .readout-line { padding-inline: calc(var(--sp-12) + 1px); }
+  .pace-chart { block-size: 11rem; margin-inline-start: 3.5rem; }
+  .pace-y { inline-size: 3.5rem; }
+  /* the chart's legend stays inside the padding (the chart itself runs to the panel's edges, month-bars.css) */
+  .home-months .readout-line { padding-inline: calc(min(var(--sp-16), 4vw) + var(--hairline)); }
   /* a latest row: date and sum on the first line, then the payee and the category, each without its label */
   .home-latest .rt-wrap[data-block] .rt td[data-label] { justify-content: flex-start; text-align: start; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
   .home-latest .rt-wrap[data-block] .rt td[data-label]::before { content: none; }
 }
 
-/* Tulossa: the pay and what the payments leave of it as three figures, the pay marked as income */
+/* Tulossa as an agenda: a day's badge on the left, its payments beside it, each with a bar against the largest */
+.agenda { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; }
+.agenda-day { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--sp-12); padding-block: var(--sp-8); border-block-end: var(--hairline) solid var(--grid); }
+.agenda-day:last-child { border-block-end: 0; }
+.agenda-badge { display: grid; align-content: center; justify-items: center; block-size: 3rem; border-radius: var(--radius); background: var(--surface-2); line-height: 1.1; }
+.agenda-weekday { font-size: var(--fs-label); text-transform: uppercase; letter-spacing: var(--track-name); color: var(--text-2); }
+.agenda-date { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.agenda-rows { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; align-content: center; min-inline-size: 0; }
+.agenda-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); min-block-size: 2.25rem; }
+.agenda-name { flex: 1 1 8rem; display: grid; gap: var(--sp-4); min-inline-size: 0; }
+.agenda-text { position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-pay-mark { flex: none; inline-size: var(--avatar-s); }
+.agenda-bar { display: block; block-size: var(--sp-4); border-radius: var(--radius-pill); background: var(--role-bills); }
+.agenda-sum { font-weight: var(--w-strong); white-space: nowrap; }
+.agenda-row.is-pay .agenda-sum, .agenda-row.is-pay .agenda-text { color: var(--good); }
+.agenda-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); margin-block-start: var(--sp-12); padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); }
+.agenda-total { color: var(--text-2); }
+.agenda-total b { margin-inline-start: var(--sp-8); color: var(--text); }
 .home-pay-sum, .home-pay-sum .fig { color: var(--good); }
-.home-payday { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: 0 0 var(--sp-16); }
-.home-payday > div { padding: var(--sp-12); border-radius: var(--radius-s); background: var(--surface-2); }
-.home-payday dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.home-payday dd { margin: var(--sp-4) 0 0; }
-.home-payday [data-row=left] { background: var(--good-bg); }
-.home-payday [data-row=left].home-short { background: var(--bad-bg); }
-.home-day { white-space: nowrap; font-weight: var(--w-strong); }
-/* on a phone the three figures are rows: the label on the left, the sum on the right */
+
+/* the categories: the month as one bar of shares, then a row per category with its bar, last month's mark and the change */
+.cat-share { display: flex; gap: var(--gap-hair); block-size: var(--sp-12); margin-block-end: var(--sp-16); overflow: hidden; border-radius: var(--radius-pill); }
+.cat-share > span { display: block; min-inline-size: var(--stroke); background: var(--series-rest); }
+.cat-dot { flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
+.cat-row[data-tint="1"] { --cat: var(--series-1); }
+.cat-row[data-tint="2"] { --cat: var(--series-2); }
+.cat-row[data-tint="3"] { --cat: var(--series-3); }
+.cat-row[data-tint="4"] { --cat: var(--series-4); }
+.cat-row[data-tint="5"] { --cat: var(--series-5); }
+.cat-row[data-tint="6"] { --cat: var(--series-6); }
+.cat-row .cat-dot, .cat-row .cat-bar-fill { background: var(--cat, var(--series-rest)); }
+.cat-share > [data-tint="1"] { background: var(--series-1); }
+.cat-share > [data-tint="2"] { background: var(--series-2); }
+.cat-share > [data-tint="3"] { background: var(--series-3); }
+.cat-share > [data-tint="4"] { background: var(--series-4); }
+.cat-share > [data-tint="5"] { background: var(--series-5); }
+.cat-share > [data-tint="6"] { background: var(--series-6); }
+.cat-share > [data-tint="7"] { background: var(--series-7); }
+.cat-share > .cat-share-rest { background: var(--grid); }
+.cat-list { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; }
+.cat-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(4rem, 1fr) 5rem 6.5rem; align-items: center; gap: var(--sp-12); min-block-size: 2.5rem; border-block-end: var(--hairline) solid var(--grid); }
+.cat-row:last-child { border-block-end: 0; }
+.cat-name { display: flex; align-items: center; min-inline-size: 0; white-space: nowrap; }
+.cat-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.cat-pct { flex: none; margin-inline-start: var(--sp-8); font-size: var(--fs-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cat-bar { position: relative; block-size: var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); }
+.cat-bar-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-pill); background: var(--role-spending); }
+.cat-bar-mark { position: absolute; inset-block: calc(-1 * var(--sp-4)); inline-size: var(--stroke); translate: -50% 0; background: var(--text); }
+.cat-sum { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
+.cat-change { display: flex; justify-content: flex-end; }
 @media (max-width: 640px) {
-  .home-payday { grid-template-columns: 1fr; gap: 0; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-s); background: var(--surface-2); }
-  .home-payday > div, .home-payday [data-row=left] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-8); padding: var(--sp-4) 0; background: none; }
-  .home-payday dt { min-inline-size: 0; }
-  .home-payday dd { margin: 0 0 0 auto; white-space: nowrap; }
-  .home-payday .fig { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .cat-row { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: var(--sp-8); }
+  .cat-bar { grid-column: 1 / -1; grid-row: 2; }
 }
 
+/* Tulevat kuukaudet: per month the pays and the bills on one scale with their sums at the end, what they leave as a chip */
+.cm-list { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-16); }
+.cm-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-8); }
+.cm-name { font-weight: var(--w-strong); }
+.cm-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4) var(--sp-8); margin-block-start: var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); }
+.cm-label { color: var(--text-2); }
+.cm-track { display: block; block-size: var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); }
+.cm-bar { display: flex; justify-content: flex-end; block-size: 100%; overflow: hidden; border-radius: var(--radius-pill); }
+.cm-bar-in { background: var(--role-income); }
+.cm-bar-out { background: var(--role-bills); }
+.cm-bar-est { display: block; block-size: 100%; background: repeating-linear-gradient(135deg, var(--surface) 0 var(--stroke), transparent var(--stroke) var(--tick)); }
+.cm-sum { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
+.cm-key { margin: var(--sp-16) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+
+/* the usual month: what is left as the figure, income and spending as two bars on one scale */
+.avg-fig { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--sp-4); margin: 0 0 var(--sp-16); }
+.avg-fig.is-short .fig, .avg-fig.is-short .fig-unit { color: var(--bad); }
+.avg-fig.is-ok .fig, .avg-fig.is-ok .fig-unit { color: var(--good); }
+.avg-bars { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--sp-8); margin: 0; }
+.avg-bars > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: var(--sp-12); }
+.avg-bars dt { color: var(--text-2); }
+.avg-bars dd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-8); margin: 0; }
+.avg-bar { display: block; block-size: var(--sp-12); border-radius: var(--radius-pill); }
+.avg-bar-in { background: var(--role-income); }
+.avg-bar-out { background: var(--role-spending); }
+.avg-large { display: grid; margin: var(--sp-12) 0 0; padding-block-start: var(--sp-12); border-block-start: var(--hairline) solid var(--grid); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
+.avg-large-with { font-weight: var(--w-regular); color: var(--text-2); }
+
 /* the dots and marks of the category and payee cells */
-.home-dot { display: inline-block; inline-size: 0.625rem; block-size: 0.625rem; margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
+.home-dot { display: inline-block; flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
 .home-dot[data-tint="1"] { background: var(--series-1); }
 .home-dot[data-tint="2"] { background: var(--series-2); }
 .home-dot[data-tint="3"] { background: var(--series-3); }
@@ -57,20 +234,10 @@
 .home-dot[data-tint="7"] { background: var(--series-7); }
 .home-payee { display: inline-flex; align-items: center; gap: var(--sp-8); }
 
-/* the page's name on the left, when the bank figures were fetched on the right */
-.front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-4) var(--sp-16); }
-.front-head .front-title { margin: 0; font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); font-weight: var(--w-strong); letter-spacing: 0; }
-.front-head .sync-stamp { margin: 0; }
-
-/* what the payday leaves: one line under the payments, its parts as rows in the fold */
-.home-callout { padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-m); background: var(--good-bg); }
-.home-callout.home-short { background: var(--bad-bg); }
-.home-callout.home-plain { background: var(--surface-2); }
-.home-fold { margin-block-start: var(--sp-16); }
+/* the parts of the sum left on the payday (RunwayParts), in the payday panel's fold */
 .home-fold > summary { display: flex; align-items: center; font-weight: var(--w-strong); }
 .home-fold[open] > summary { margin-block-end: var(--sp-8); }
-.home-fold.home-short > summary { color: var(--bad); }
-.home-rows { display: grid; margin: 0; }
+.home-rows { grid-template-columns: minmax(0, 1fr); display: grid; margin: 0; }
 .home-rows > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-4) var(--sp-16); padding: var(--sp-4) 0; border-block-end: var(--hairline) solid var(--grid); }
 .home-rows > div:last-child { border-block-end: 0; }
 .home-rows dt { min-inline-size: 0; color: var(--text-2); }
@@ -80,20 +247,6 @@
 .home-rows [data-row=left] dt { font-weight: var(--w-strong); color: var(--text); }
 .home-later-cards { margin: var(--sp-8) 0 0; color: var(--text-2); }
 .home-rows [data-row=left] dd .fig { font-weight: var(--w-strong); }
-.home-detail { margin: var(--sp-16) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-inline-size: 72ch; }
-
-/* the accounts, cards and loans: a rail beside the cards on a wide screen, under the tiles on a phone */
-.front-rail { display: grid; gap: var(--gap); align-content: start; min-inline-size: 0; }
-@media (min-width: 1040px) {
-  .front-rail .holding-groups.holding-groups { grid-template-columns: minmax(0, 1fr); }
-  .front-rail .holding-groups.holding-groups > * { padding-inline: 0; border-inline-start: 0; border-top: 1px solid var(--grid); }
-  .front-rail .holding-groups.holding-groups > :first-child { border-top: 0; }
-  /* the cards stand on the left, the rail beside all of them */
-  .front { grid-auto-flow: row dense; }
-  .front > .front-head { grid-column: 1 / -1; }
-  .front > :is(.home-tiles, .sk-tiles, .home-coming, .home-categories, .home-latest, .home-months) { grid-column: 1 / 8; }
-  .front > .front-rail { grid-column: 8 / -1; grid-row: span 5; }
-}
 
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }
@@ -104,7 +257,5 @@
 .home-skeleton .sk-line { block-size: var(--lh-body); inline-size: min(16rem, 100%); }
 /* each block as high as it is when loaded, so the page keeps its length */
 .home-skeleton .sk-rows { block-size: calc(var(--row-h-roomy) * 6); }
-.home-skeleton .sk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--gap); }
-.home-skeleton .sk-tile { block-size: calc(var(--row-h-roomy) * 2); margin: 0; border-radius: var(--radius-m); }
-.home-skeleton .sk-tall { block-size: calc(var(--row-h-roomy) * 14); }
+.home-skeleton .sk-tall { block-size: calc(var(--row-h-roomy) * 10); }
 }

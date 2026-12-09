@@ -17,6 +17,7 @@ import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
 import { type PeriodTotals, totalsOf } from "./flows.ts";
 import { type MonthPace, monthPace } from "./forecast.ts";
 import { type NytAnswer, nytAnswer } from "./nyt.ts";
+import { runwayStart } from "../runway-line.ts";
 import { buildFront, type Front } from "../front.ts";
 import { buildHome, type Home } from "../home.ts";
 import { buildOverview, type Overview } from "../overview.ts";
@@ -161,6 +162,9 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
   const overview = buildOverview(ctx, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
+  const nyt = basis && nytAnswer(ctx, basis);
+  const top = topCategories(categories, comparable, lang);
+  const home = buildHome(ctx, { basis, pace, balances, inputs });
 
   return {
     range: { from: range.from, to: range.to, previousFrom },
@@ -174,13 +178,13 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     themes: themesReport(ctx),
     pace,
     ahead: basis?.ahead ?? null,
-    nyt: basis && nytAnswer(ctx, basis),
-    top: topCategories(categories, comparable, lang),
+    nyt,
+    top,
     alerts,
-    home: buildHome(ctx, { basis, pace, balances, inputs }),
+    home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
-    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang),
+    front: buildFront(ctx, basis?.ahead ?? null, overview, pace, lang, runwayStart(home.runway?.leftOnPayday, nyt?.left), new Map(top.rows.map((c) => [c.category, c.tint]))),
     questions: withoutRowIds(buildQuestions(ctx, range, inputs, proposals)),
   };
 }

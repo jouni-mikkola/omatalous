@@ -119,8 +119,21 @@ input[type="checkbox"], input[type="radio"], progress { accent-color: var(--fill
 .page-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .page-grid > * { grid-column: 1 / -1; }
 
-/* a section: a hairline above it, the name under the line, no box, no ground, no shadow (docs/DESIGN.md) */
-.card { position: relative; min-width: 0; padding: var(--sp-16) 0 var(--sp-32); border-top: 1px solid var(--border); scroll-margin-top: calc(var(--rail-h) + 16px); }
+/* a section is a panel: white on the pale page, a soft edge, a round corner and a low lift (ADR 0050, docs/DESIGN.md) */
+.card { position: relative; min-width: 0; padding: var(--sp-20) var(--sp-24); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); box-shadow: var(--panel-shadow); scroll-margin-top: calc(var(--rail-h) + 16px); }
+/* a panel inside a panel is a part of it, not a second box */
+.card .card { padding: 0; border: 0; border-radius: var(--radius-s); box-shadow: none; background: none; }
+/* a narrower window gives a panel less at its sides: a table or a row of figures in it needs the room */
+@media (max-width: 900px) { .card { padding-inline: var(--sp-16); } }
+/* the sides take no more of a phone than 4 % of its width each, however large the text is set: a panel must not squeeze its content at 200 % text */
+@media (max-width: 640px) { .card { padding: var(--sp-16) min(var(--sp-16), 4vw); } }
+/* the small upper-case name over a figure: two to four words, never a sentence */
+.kicker { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); }
+/* the comparison of a figure: a small pill with a sign and a figure, good or bad by the meaning of the change */
+.delta { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.delta-bad { background: var(--bad-bg); color: var(--bad); }
+.delta-good { background: var(--good-bg); color: var(--good); }
+.delta-new { background: var(--surface-2); color: var(--text-2); }
 /* the name strip: the name in sentence case at the size of a heading, the tools beside it */
 .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 0; margin: 0 0 var(--sp-16); padding: 0; }
 /* a section with only its name (Salasana; a fold that is shut) has no empty body under it */
@@ -235,7 +248,7 @@ a.btn-primary { color: var(--on-fill); }
 .kf { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; padding: var(--sp-4) var(--sp-16) var(--sp-8) 0; }
 .kf + .kf { padding-left: var(--sp-16); border-left: 1px solid var(--grid); }
 /* the display size, 3.25 rem, is for one number: the first figure of a page, the answer it was opened for (Yhteenveto's sum left on the payday) */
-.key-figures > .kf:first-child .fig-l, .bills-bar-sum { font-size: var(--fs-display); line-height: var(--lh-display); }
+.key-figures > .kf:first-child .fig-l, .bills-bar-sum, .hero-fig .fig { font-size: var(--fs-display); line-height: var(--lh-display); }
 @media (max-width: 640px) {
   .key-figures { grid-template-columns: 1fr 1fr; }
   .kf { padding: var(--sp-12) var(--sp-12) var(--sp-8) 0; }

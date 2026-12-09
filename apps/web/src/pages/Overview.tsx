@@ -1,7 +1,10 @@
 import { query } from "../api.ts";
+import { AverageMonth } from "../components/home/AverageMonth.tsx";
 import { Categories } from "../components/home/Categories.tsx";
+import { ComingMonths } from "../components/home/ComingMonths.tsx";
+import { Payday } from "../components/home/Payday.tsx";
 import { Latest } from "../components/home/Latest.tsx";
-import { MonthTiles } from "../components/home/MonthTiles.tsx";
+import { Month } from "../components/home/Month.tsx";
 import { Months } from "../components/home/Months.tsx";
 import { Upcoming } from "../components/home/Upcoming.tsx";
 import { FirstFetch } from "../components/home/FirstFetch.tsx";
@@ -18,12 +21,14 @@ import "../styles/home.css";
 import { t } from "../text.ts";
 
 /**
- * Yhteenveto: the running month as four tiles (MonthTiles), the payments of the next 30 days with what the payday leaves
- * (Upcoming), the month's largest categories (Categories), the latest rows (Latest) and the last twelve months as bars
- * (Months), with the accounts, cards and loans (Holdings) as a rail beside them on a wide screen and under the tiles on
- * a phone. The coming months are on Laskut. No notice and no question stands here: the notices are on Asetukset >
- * Turvallisuus, the questions on Tarkistettavat. Every figure is a field of an answer; nothing is added up here. The page
- * always tells today and the running month.
+ * Yhteenveto, a grid of panels: what is left on the payday with the balance of the next 30 days as a line (Payday), the
+ * running month with its pace (Month), the next payments as an agenda (Upcoming), the month's largest categories
+ * (Categories), the accounts, cards and loans (Holdings), the last twelve months as bars (Months), the usual month
+ * (AverageMonth), the latest rows (Latest) and the coming months (ComingMonths). On a wide screen the panels stand in
+ * two columns (the month's, and the coming and what there is); on a phone one under the other in the order a reader
+ * asks: the pay, this month, what is coming, where it goes, what there is. No notice and no question stands here: the notices are on Asetukset > Turvallisuus, the
+ * questions on Tarkistettavat. Every figure is a field of an answer; nothing is added up here. The page always tells
+ * today and the running month.
  */
 export function Overview({
   meta,
@@ -73,14 +78,21 @@ export function Overview({
         <p className="front-title">{t("nav.overview")}</p>
         {stamp && <p className="sync-stamp">{stamp}</p>}
       </div>
-      <MonthTiles data={data} today={meta.today} />
-      <div className="front-rail">
-        <Holdings holdings={data.holdings} meta={meta} />
+      <Payday data={data} today={meta.today} />
+      <div className="front-col front-col-main">
+        <Month data={data} today={meta.today} />
+        <Categories data={data} today={meta.today} />
+        <Months data={data} today={meta.today} />
+        <Latest data={data} />
       </div>
-      <Upcoming data={data} today={meta.today} />
-      <Categories data={data} today={meta.today} />
-      <Latest data={data} />
-      <Months data={data} today={meta.today} />
+      <div className="front-col front-col-side">
+        <Upcoming data={data} today={meta.today} />
+        <div className="front-holdings">
+          <Holdings holdings={data.holdings} meta={meta} />
+        </div>
+        <AverageMonth data={data} />
+        <ComingMonths data={data} />
+      </div>
     </div>
   );
 }

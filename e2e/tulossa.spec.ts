@@ -128,13 +128,13 @@ test("a found bill that is no recurring bill is marked away on Tulossa and is no
   }
 });
 
-/** What is left on payday on Yhteenveto's first tile, to the cent as the page shows it. */
+/** What is left on payday in the parts of Yhteenveto's payday panel, to the cent as the page shows it. */
 
 async function leftOnNyt(context: BrowserContext): Promise<number> {
   const page = await context.newPage();
   await page.goto("/#/overview");
-  // the sum is a row of the fold under Tulossa
-  await page.locator(".home-coming .home-fold > summary").click();
+  // the sum is a row of the fold of the payday panel
+  await page.locator(".home-hero .hero-fold > summary").click();
   const shown = cents(await page.locator("[data-tile=left] .fig").innerText());
   await page.close();
   return shown;

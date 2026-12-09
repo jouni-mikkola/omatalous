@@ -1,7 +1,7 @@
 import { type Browser, type BrowserContext, expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
+import { overflow, OVERVIEW_HERO, watch } from "./helpers.ts";
 
 // The demo household has no bridge on Yhteenveto and none on Raportit: the bar Tulojen käyttö and its month table went
 // with the extra report sections (6fbd30df7, T60), and Tulot is the kinds of income and the tax year's rows.
@@ -74,7 +74,7 @@ test("The demo household: Yhteenveto carries no bridge, and Tulot ja menot has n
   const seen = watch(page);
   // Yhteenveto answers the question of the payday: it has no bridge and no savings rate
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible();
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   await expect(page.locator(".bridge")).toHaveCount(0);
   await page.goto("/#/reports?q=tulot");
   await expect(page.locator("#tulot-ja-menot")).toBeVisible();
@@ -89,7 +89,7 @@ test("390 px: Yhteenveto and Tulot fit the phone", async ({ browser }) => {
   const page = await context.newPage();
   const seen = watch(page);
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible();
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   expect(await overflow(page), "sideways scroll").toBeLessThanOrEqual(1);
 
   await page.goto("/#/reports?q=tulot");

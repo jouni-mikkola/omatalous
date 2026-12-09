@@ -44,7 +44,7 @@ describe("pnpm tokens", () => {
     expect(css).toContain("color-scheme: light;");
   });
 
-  it("holds at most two shadows, and the type scale of 12, 14, 16, 20, 24, 32 and one display size", () => {
+  it("holds at most two shadows (the panel's and the popup's), and the type scale of 12, 14, 16, 20, 24, 32 and one display size", () => {
     const tokens = readTokens(JSON.parse(readFileSync(join(ROOT, SOURCE), "utf8")));
     expect(tokens.filter((t) => t.type === "shadow").length).toBeLessThanOrEqual(2);
     // every size is in rem, so the browser's own font size scales the page; 1 rem is 16 px at the default

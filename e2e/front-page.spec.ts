@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_TILES, plain, watch } from "./helpers.ts";
+import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_HERO, plain, watch } from "./helpers.ts";
 
 // Yhteenveto is a dashboard: the month's tiles, Tulossa (the coming payments and, in a fold under them, what is left on payday with its parts), the categories, the latest rows and the months.
 // The demo household of the administrator (e2e/run.mjs made it) has pay, rent and everyday spending, so every figure is
@@ -13,7 +13,7 @@ const MAX_JUMP = 0.25;
 async function open(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   return page;
 }
@@ -40,20 +40,21 @@ for (const width of [390, 1440] as const) {
     const { leftOnPayday } = home.runway;
     expect(leftOnPayday.known, "and three complete months to expect its everyday spending from").toBe(true);
     const [, paydayMonth, paydayDay] = leftOnPayday.payday.date.split("-").map(Number);
-    // the line of the fold under Tulossa names the payday while the money is enough, the missing sum when it is not
-    const summary = page.locator(".home-coming .home-fold > summary");
-    const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^Ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\. puuttuu .+`) : new RegExp(`^Palkkapäivänä ${paydayDay}\\.${paydayMonth}\\. jää .+`);
-    await expect(summary).toHaveCount(1);
-    expect(plain(await summary.innerText())).toMatch(verdict);
+    // the line of the payday panel names the payday while the money is enough, that the sum is missing when it is not
+    const line = page.locator(".home-hero .hero-line");
+    const verdict = leftOnPayday.leftCents < 0 ? new RegExp(`^puuttuu ennen palkkapäivää ${paydayDay}\\.${paydayMonth}\\.`) : new RegExp(`^jää palkkapäivänä ${paydayDay}\\.${paydayMonth}\\.`);
+    await expect(line).toHaveCount(1);
+    expect(plain(await line.innerText())).toMatch(verdict);
+    const summary = page.locator(".home-hero .hero-fold > summary");
     // the parts of the sum are closed until the fold is opened
-    await expect(page.locator(".home-coming .home-rows")).not.toBeVisible();
+    await expect(page.locator(".home-hero .home-rows")).not.toBeVisible();
     await summary.click();
     expect(cents(await page.locator("[data-tile=left] .fig").innerText()), "what is left on payday, to the cent").toBe(leftOnPayday.leftCents);
-    // Tulossa lists the payments of the answer, the pay as a row and the payments' sum as the total
+    // Tulossa lists the payments of the answer, the pay as a row and the payments' sum as the total (the agenda shows the next days)
     const { upcoming } = dashboard.front;
     expect(upcoming.rows.length, "the demo household has coming payments").toBeGreaterThan(0);
-    await expect(page.locator(".home-coming tbody tr").first()).toBeVisible();
-    expect(cents(await page.locator(".home-coming tfoot .rt-total td").last().innerText()), "the sum of the coming payments").toBe(-upcoming.dueCents);
+    await expect(page.locator(".home-coming .agenda-row").first()).toBeVisible();
+    expect(cents(await page.locator(".home-coming .agenda-total b").innerText()), "the sum of the coming payments").toBe(-upcoming.dueCents);
     if (leftOnPayday.days === 0) expect(plain(await page.locator("[data-tile=left] .home-row-note").innerText())).toBe("Palkkapäivä tänään");
     // the rows of the card hold the parts of the answer, in cents, and the four that take off add up to the figure to the cent
     const { parts } = leftOnPayday;
@@ -64,7 +65,7 @@ for (const width of [390, 1440] as const) {
     if (parts.cardBills.count > 0) expect(await rowCents("cards"), "the card bills before the payday").toBe(parts.cardBills.cents);
     if (parts.saving.count > 0) expect(await rowCents("saving"), "the regular saving before the payday").toBe(parts.saving.cents);
     expect(parts.balanceCents + parts.bills.cents + parts.saving.cents + parts.cardBills.cents + parts.spending.cents, "the parts of the answer add up to the figure").toBe(leftOnPayday.leftCents);
-    // the bills row of the parts and the link of Tulossa lead to Laskut' table
+    // the link of Tulossa leads to Laskut' table
     await expect(page.locator("[data-tile=bills]")).toHaveAttribute("href", "#/bills#laskut-taulukko");
     await expect(page.locator(".home-coming").getByRole("link", { name: "Kaikki maksut Laskuissa" })).toHaveAttribute("href", "#/bills#laskut-taulukko");
     // the twelve months are one chart, and the old balance-low line is gone
@@ -108,7 +109,7 @@ test("with the answer 3 s late the page keeps its place: its height changes less
   await expect(page.locator(".home-skeleton")).toBeVisible();
   const before = await heightOf(page);
   await expect(page.locator(".home-skeleton")).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible();
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   const after = await heightOf(page);
   expect(Math.abs(after - before) / after, `the page was ${before} px high loading and ${after} px loaded`).toBeLessThan(MAX_JUMP);
   await context.close();

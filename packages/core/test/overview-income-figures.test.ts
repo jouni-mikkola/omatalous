@@ -46,6 +46,14 @@ describe("the overview's totals of the complete months", () => {
     expect(completeTotals!.averageNetCents).toBe(Math.round(completeTotals!.netCents / whole.length));
   });
 
+  it("read the regular month's spending from the usual month, so one dear month does not drag it", () => {
+    const ctx = createContext(dataset(), [checking], today);
+    const { usualSpendCents, completeTotals } = buildDashboard(ctx, { from: "2026-01-01", to: today }).overview;
+    expect(usualSpendCents).not.toBeNull();
+    expect(completeTotals!.averageRegularSpendCents).toBe(usualSpendCents);
+    expect(completeTotals!.averageRegularNetCents).toBe(completeTotals!.averageIncomeCents - usualSpendCents!);
+  });
+
   it("are none without a complete month, and a single month is its own average", () => {
     const none = buildDashboard(createContext([], [checking], today), { from: "2026-01-01", to: today }).overview;
     expect(none.months.some((m) => m.complete)).toBe(false);

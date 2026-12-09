@@ -1,5 +1,5 @@
 /**
- * Rule 40 of the repo rules: the look comes from tokens (docs/DESIGN.md, ADR 0022). A stylesheet or a script of the web
+ * Rule 40 of the repo rules: the look comes from tokens (docs/DESIGN.md, ADR 0022 and 0050). A stylesheet or a script of the web
  * app may not set by hand what a token holds: a px value (other than 0 and a 1px hairline), a colour, a font-size that
  * is not a --fs-* token, a token set again outside tokens.css, a colour in a .ts file, a look value in an inline
  * style, or a custom property set from script. The files that still do are on css-tokens-baseline.txt with their
@@ -7,23 +7,16 @@
  * down and nothing is added back. A new file has no line, so it may have none of these.
  *
  * The one named exception is the drawn face of a bank card in holdings.css (css-look.ts, NAMED_EXCEPTIONS).
- * Rule 41 holds the same line for `Card`: the files that import it are on a list that only shrinks.
  */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cssHits, counts, definedProperties, type Hit, type Metric, sharedClasses, tsHits } from "./css-look.ts";
-import { type Finding, expectNoFindings, isTestFile, readText, repoFiles, ROOT } from "./lib.ts";
+import { type Finding, expectNoFindings, isTestFile, readText, repoFiles } from "./lib.ts";
 
 const BASELINE = "tools/repo-rules/css-tokens-baseline.txt";
 const TOKENS_CSS = "apps/web/src/styles/tokens.css";
 const GENERATED_TS = "apps/web/src/design/tokens.ts";
-const CARD = "apps/web/src/components/ui/Card.tsx";
 
 type Baseline = Record<string, Partial<Record<Metric, number>>>;
-
-/** Files that import `Card` today. Only shrinks: a file leaves when its last use is gone, and new code does not use it. */
-const CARD_USERS: string[] = JSON.parse(readFileSync(resolve(ROOT, "tools/repo-rules/card-users.json"), "utf8"));
 
 /** One line per file, `path  metric=count metric=count`: a line format so the publish script can drop the private paths. */
 export function parseBaseline(text: string): Baseline {
@@ -90,14 +83,6 @@ describe("repo rules: the look comes from tokens", () => {
       compare(measure(files, readText, tokens), baseline, files),
       `write the value as a token (docs/DESIGN.md). ${BASELINE} only shrinks: never add a line or raise a number.`,
     );
-  });
-
-  it("rule 41: only the files on card-users.json import Card, and a file whose last use is gone leaves the list", () => {
-    const users = repoFiles().filter((f) => /\.tsx$/.test(f) && f !== CARD && !isTestFile(f) && /from\s+["'][^"']*components\/ui\/Card(\.tsx)?["']|from\s+["']\.\/Card(\.tsx)?["']/.test(readText(f)));
-    const found: Finding[] = [];
-    for (const f of users) if (!CARD_USERS.includes(f)) found.push({ file: f, line: 1, why: "imports Card: new code writes a section as a heading and a hairline (docs/DESIGN.md)" });
-    for (const f of CARD_USERS) if (!users.includes(f)) found.push({ file: "tools/repo-rules/card-users.json", line: 1, why: `${f} no longer imports Card: delete it from the list` });
-    expectNoFindings("Card", found, "Card stays only for its current users and is removed with the last of them.");
   });
 
   it("rule 46: an own class selector (.name {) is styled in one stylesheet, base.css apart: a page's sheet stays loaded after the page is left", () => {

@@ -50,6 +50,10 @@ interface TopCategory {
   cents: number;
   /** Its share of the bar of the largest category, 0 to 1: the length the page draws. */
   barShare: number;
+  /** Its share of the period's spending (`totalCents`), 0 to 1; 0 when the period has no spending. */
+  share: number;
+  /** The colour the category keeps on every panel of the page: its place in this list, 1 to 6 (the series of tokens.css). */
+  tint: number;
   /**
    * The same days of the period before; null when the periods cannot be compared, and for a category with a row on an
    * account the earlier period lacks: its bar would be set against a sum of fewer accounts.
@@ -70,6 +74,8 @@ export interface TopCategories {
   /** How many categories `otherCents` holds. */
   otherCount: number;
   otherCents: number;
+  /** `otherCents` as a share of `totalCents`, 0 to 1. */
+  otherShare: number;
   /** Every category's sum: the spending of the period. */
   totalCents: number;
 }
@@ -84,13 +90,15 @@ export function topCategories(categories: readonly (CategoryTotal & { comparedCe
   const compared = (c: (typeof top)[number]) => comparable && c.comparedCents === c.cents;
   const scale = Math.max(1, ...top.map((c) => Math.max(c.cents, compared(c) ? c.previousCents : 0)));
   const totalCents = categories.reduce((sum, c) => sum + c.cents, 0);
-  const rows = top.map((c): TopCategory => {
+  const shareOf = (cents: number) => (totalCents > 0 ? Math.max(0, cents) / totalCents : 0);
+  const rows = top.map((c, i): TopCategory => {
     // the page prints this name as it is, so it comes in the reader's language
-    const base = { category: c.category, label: spendingLabel({ id: c.category, label: c.label }, lang), cents: c.cents, barShare: c.cents / scale };
+    const base = { category: c.category, label: spendingLabel({ id: c.category, label: c.label }, lang), cents: c.cents, barShare: c.cents / scale, share: shareOf(c.cents), tint: i + 1 };
     if (!compared(c)) return { ...base, previousCents: null, changeCents: null, change: null, previousShare: null };
     const changeCents = c.cents - c.previousCents;
     const change = c.previousCents <= 0 ? "new" : Math.abs(changeCents) < SAME_UNDER_CENTS ? "same" : changeCents > 0 ? "more" : "less";
     return { ...base, previousCents: c.previousCents, changeCents, change, previousShare: Math.max(0, c.previousCents) / scale };
   });
-  return { rows, otherCount: categories.length - top.length, otherCents: totalCents - top.reduce((sum, c) => sum + c.cents, 0), totalCents };
+  const otherCents = totalCents - top.reduce((sum, c) => sum + c.cents, 0);
+  return { rows, otherCount: categories.length - top.length, otherCents, otherShare: shareOf(otherCents), totalCents };
 }

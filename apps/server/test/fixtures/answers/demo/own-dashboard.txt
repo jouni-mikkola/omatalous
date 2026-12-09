@@ -883,6 +883,8 @@
     "label": "Vuokra ja vastike",
     "cents": 105000,
     "barShare": 1,
+    "share": 0.5195139328689043,
+    "tint": 1,
     "previousCents": 105000,
     "changeCents": 0,
     "change": "same",
@@ -893,6 +895,8 @@
     "label": "Kulutusluotot",
     "cents": 28900,
     "barShare": 0.2752380952380952,
+    "share": 0.14299002533248892,
+    "tint": 2,
     "previousCents": 28900,
     "changeCents": 0,
     "change": "same",
@@ -903,6 +907,8 @@
     "label": "Ruokakauppa",
     "cents": 15605,
     "barShare": 0.14861904761904762,
+    "share": 0.0772096659278024,
+    "tint": 3,
     "previousCents": 29300,
     "changeCents": -13695,
     "change": "less",
@@ -913,6 +919,8 @@
     "label": "Vakuutukset",
     "cents": 14230,
     "barShare": 0.13552380952380952,
+    "share": 0.07040650728309056,
+    "tint": 4,
     "previousCents": 0,
     "changeCents": 14230,
     "change": "new",
@@ -923,6 +931,8 @@
     "label": "Ruoan kotiinkuljetus",
     "cents": 10932,
     "barShare": 0.10411428571428571,
+    "share": 0.05408882203926536,
+    "tint": 5,
     "previousCents": 6274,
     "changeCents": 4658,
     "change": "more",
@@ -933,6 +943,8 @@
     "label": "Joukkoliikenne ja taksit",
     "cents": 6470,
     "barShare": 0.06161904761904762,
+    "share": 0.03201195376820773,
+    "tint": 6,
     "previousCents": 6470,
     "changeCents": 0,
     "change": "same",
@@ -941,6 +953,7 @@
   ],
   "otherCount": 5,
   "otherCents": 20975,
+  "otherShare": 0.10377909278024065,
   "totalCents": 202112
  },
  "alerts": [
@@ -1189,6 +1202,7 @@
     "incomeCents": 397889,
     "spendCents": 258543,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1196,6 +1210,7 @@
     "incomeCents": 396694,
     "spendCents": 295514,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1203,6 +1218,7 @@
     "incomeCents": 396604,
     "spendCents": 337560,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1210,6 +1226,7 @@
     "incomeCents": 395000,
     "spendCents": 296893,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1217,6 +1234,7 @@
     "incomeCents": 396229,
     "spendCents": 295275,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1224,6 +1242,7 @@
     "incomeCents": 436250,
     "spendCents": 306054,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1231,6 +1250,7 @@
     "incomeCents": 396860,
     "spendCents": 321071,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1238,6 +1258,7 @@
     "incomeCents": 395000,
     "spendCents": 345637,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1245,6 +1266,7 @@
     "incomeCents": 397891,
     "spendCents": 342516,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1252,6 +1274,7 @@
     "incomeCents": 395000,
     "spendCents": 350121,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1259,6 +1282,7 @@
     "incomeCents": 395000,
     "spendCents": 388983,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1266,6 +1290,7 @@
     "incomeCents": 0,
     "spendCents": 202112,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": false
    }
   ],
@@ -1278,7 +1303,10 @@
    "spendCents": 3538167,
    "averageSpendCents": 321652,
    "netCents": 860250,
-   "averageNetCents": 78205
+   "averageNetCents": 78205,
+   "largeCents": 0,
+   "averageRegularSpendCents": 321652,
+   "averageRegularNetCents": 78204
   },
   "categories": {
    "rows": [
@@ -1330,7 +1358,8 @@
   "month": {
    "incomeCents": 0,
    "spendCents": 202112,
-   "differenceCents": -202112
+   "differenceCents": -202112,
+   "spendChangeCents": -21865
   },
   "upcoming": {
    "rows": [
@@ -1392,6 +1421,118 @@
     "payCents": 395000,
     "billsCents": 148900,
     "leftCents": 246100
+   },
+   "line": {
+    "points": [
+     {
+      "day": 0,
+      "cents": 681443
+     },
+     {
+      "day": 14,
+      "cents": 382119
+     },
+     {
+      "day": 14,
+      "cents": 777119
+     },
+     {
+      "day": 24,
+      "cents": 777119
+     },
+     {
+      "day": 24,
+      "cents": 672119
+     },
+     {
+      "day": 27,
+      "cents": 672119
+     },
+     {
+      "day": 27,
+      "cents": 643219
+     },
+     {
+      "day": 28,
+      "cents": 643219
+     },
+     {
+      "day": 28,
+      "cents": 628219
+     },
+     {
+      "day": 30,
+      "cents": 628219
+     }
+    ],
+    "span": 30,
+    "paydayDay": 14,
+    "estimateEnd": 1,
+    "steps": [
+     {
+      "day": 14,
+      "date": "2026-10-23",
+      "inCents": 395000,
+      "outCents": 0,
+      "afterPayCents": 777119,
+      "afterCents": 777119,
+      "names": [
+       "Acme"
+      ]
+     },
+     {
+      "day": 24,
+      "date": "2026-11-02",
+      "inCents": 0,
+      "outCents": -105000,
+      "afterPayCents": 777119,
+      "afterCents": 672119,
+      "names": [
+       "Sato"
+      ]
+     },
+     {
+      "day": 27,
+      "date": "2026-11-05",
+      "inCents": 0,
+      "outCents": -28900,
+      "afterPayCents": 672119,
+      "afterCents": 643219,
+      "names": [
+       "Nordea Rahoitus Suomi Oy"
+      ]
+     },
+     {
+      "day": 28,
+      "date": "2026-11-06",
+      "inCents": 0,
+      "outCents": -15000,
+      "afterPayCents": 643219,
+      "afterCents": 628219,
+      "names": [
+       "Nordnet Bank Ab"
+      ]
+     }
+    ],
+    "before": [
+     {
+      "day": 1,
+      "cents": 660063,
+      "name": "Nordea Gold (esimerkki)"
+     },
+     {
+      "day": 6,
+      "cents": 553161,
+      "name": "Helen"
+     },
+     {
+      "day": 11,
+      "cents": 446260,
+      "name": "Elisa"
+     }
+    ],
+    "low": 0,
+    "high": 777119
    }
   },
   "latest": [
@@ -1400,6 +1541,7 @@
     "date": "2026-10-07",
     "name": "Netflix",
     "category": "Tilaukset ja suoratoisto",
+    "tint": null,
     "cents": -1799
    },
    {
@@ -1407,6 +1549,7 @@
     "date": "2026-10-07",
     "name": "K-Market",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -3217
    },
    {
@@ -1414,6 +1557,7 @@
     "date": "2026-10-06",
     "name": "Lidl",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -1785
    },
    {
@@ -1421,6 +1565,7 @@
     "date": "2026-10-06",
     "name": "Nordnet Bank Ab",
     "category": "Sijoitukset",
+    "tint": null,
     "cents": -15000
    },
    {
@@ -1428,6 +1573,7 @@
     "date": "2026-10-05",
     "name": "Wolt",
     "category": "Ruoan kotiinkuljetus",
+    "tint": 5,
     "cents": -3160
    },
    {
@@ -1435,6 +1581,7 @@
     "date": "2026-10-05",
     "name": "If Vahinkovakuutus Oy",
     "category": "Vakuutukset",
+    "tint": 4,
     "cents": -14230
    }
   ]

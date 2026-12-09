@@ -752,6 +752,8 @@
     "label": "Vuokra ja vastike",
     "cents": 105000,
     "barShare": 1,
+    "share": 0.3795903316534955,
+    "tint": 1,
     "previousCents": 105000,
     "changeCents": 0,
     "change": "same",
@@ -762,6 +764,8 @@
     "label": "Asuntolaina",
     "cents": 61240,
     "barShare": 0.5832380952380952,
+    "share": 0.22139154200438155,
+    "tint": 2,
     "previousCents": 61240,
     "changeCents": 0,
     "change": "same",
@@ -772,6 +776,8 @@
     "label": "Ruokakauppa",
     "cents": 38829,
     "barShare": 0.3698,
+    "share": 0.14037250464546264,
+    "tint": 3,
     "previousCents": 33652,
     "changeCents": 5177,
     "change": "more",
@@ -782,6 +788,8 @@
     "label": "Lapset",
     "cents": 27990,
     "barShare": 0.26657142857142857,
+    "share": 0.10118793698077465,
+    "tint": 4,
     "previousCents": 27990,
     "changeCents": 0,
     "change": "same",
@@ -792,6 +800,8 @@
     "label": "Auto, polttoaine ja pysäköinti",
     "cents": 15478,
     "barShare": 0.1474095238095238,
+    "share": 0.05595523003174098,
+    "tint": 5,
     "previousCents": 9638,
     "changeCents": 5840,
     "change": "more",
@@ -802,6 +812,8 @@
     "label": "Vakuutukset",
     "cents": 14230,
     "barShare": 0.13552380952380952,
+    "share": 0.05144352780408801,
+    "tint": 6,
     "previousCents": 0,
     "changeCents": 14230,
     "change": "new",
@@ -810,6 +822,7 @@
   ],
   "otherCount": 4,
   "otherCents": 13847,
+  "otherShare": 0.050058926880056684,
   "totalCents": 276614
  },
  "alerts": [
@@ -1041,6 +1054,7 @@
     "incomeCents": 352000,
     "spendCents": 322224,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1048,6 +1062,7 @@
     "incomeCents": 366300,
     "spendCents": 340685,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1055,6 +1070,7 @@
     "incomeCents": 352000,
     "spendCents": 395826,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1062,6 +1078,7 @@
     "incomeCents": 352000,
     "spendCents": 334876,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1069,6 +1086,7 @@
     "incomeCents": 352000,
     "spendCents": 298682,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1076,6 +1094,7 @@
     "incomeCents": 352000,
     "spendCents": 407585,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1083,6 +1102,7 @@
     "incomeCents": 352000,
     "spendCents": 309550,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1090,6 +1110,7 @@
     "incomeCents": 528000,
     "spendCents": 333982,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1097,6 +1118,7 @@
     "incomeCents": 352000,
     "spendCents": 293420,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1104,6 +1126,7 @@
     "incomeCents": 352000,
     "spendCents": 330876,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1111,6 +1134,7 @@
     "incomeCents": 352000,
     "spendCents": 293067,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": true
    },
    {
@@ -1118,6 +1142,7 @@
     "incomeCents": 0,
     "spendCents": 276614,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": false
    }
   ],
@@ -1130,7 +1155,10 @@
    "spendCents": 3660773,
    "averageSpendCents": 332798,
    "netCents": 401527,
-   "averageNetCents": 36502
+   "averageNetCents": 36502,
+   "largeCents": 0,
+   "averageRegularSpendCents": 332798,
+   "averageRegularNetCents": 36502
   },
   "categories": {
    "rows": [
@@ -1182,7 +1210,8 @@
   "month": {
    "incomeCents": 0,
    "spendCents": 276614,
-   "differenceCents": -276614
+   "differenceCents": -276614,
+   "spendChangeCents": 22393
   },
   "upcoming": {
    "rows": [
@@ -1251,6 +1280,151 @@
     "payCents": 352000,
     "billsCents": 261385,
     "leftCents": 90615
+   },
+   "line": {
+    "points": [
+     {
+      "day": 0,
+      "cents": 240000
+     },
+     {
+      "day": 8,
+      "cents": 234720
+     },
+     {
+      "day": 8,
+      "cents": 586720
+     },
+     {
+      "day": 18,
+      "cents": 586720
+     },
+     {
+      "day": 18,
+      "cents": 481720
+     },
+     {
+      "day": 21,
+      "cents": 481720
+     },
+     {
+      "day": 21,
+      "cents": 420480
+     },
+     {
+      "day": 24,
+      "cents": 420480
+     },
+     {
+      "day": 24,
+      "cents": 392490
+     },
+     {
+      "day": 26,
+      "cents": 392490
+     },
+     {
+      "day": 26,
+      "cents": 329413
+     },
+     {
+      "day": 28,
+      "cents": 329413
+     },
+     {
+      "day": 28,
+      "cents": 325335
+     },
+     {
+      "day": 30,
+      "cents": 325335
+     }
+    ],
+    "span": 30,
+    "paydayDay": 8,
+    "estimateEnd": 1,
+    "steps": [
+     {
+      "day": 8,
+      "date": "2026-10-23",
+      "inCents": 352000,
+      "outCents": 0,
+      "afterPayCents": 586720,
+      "afterCents": 586720,
+      "names": [
+       "Acme"
+      ]
+     },
+     {
+      "day": 18,
+      "date": "2026-11-02",
+      "inCents": 0,
+      "outCents": -105000,
+      "afterPayCents": 586720,
+      "afterCents": 481720,
+      "names": [
+       "Sato"
+      ]
+     },
+     {
+      "day": 21,
+      "date": "2026-11-05",
+      "inCents": 0,
+      "outCents": -61240,
+      "afterPayCents": 481720,
+      "afterCents": 420480,
+      "names": [
+       "Nordea Bank Abp"
+      ]
+     },
+     {
+      "day": 24,
+      "date": "2026-11-08",
+      "inCents": 0,
+      "outCents": -27990,
+      "afterPayCents": 420480,
+      "afterCents": 392490,
+      "names": [
+       "Helsingin Kaupunki"
+      ]
+     },
+     {
+      "day": 26,
+      "date": "2026-11-10",
+      "inCents": 0,
+      "outCents": -63077,
+      "afterPayCents": 392490,
+      "afterCents": 329413,
+      "names": [
+       "Nordea Gold"
+      ]
+     },
+     {
+      "day": 28,
+      "date": "2026-11-12",
+      "inCents": 0,
+      "outCents": -4078,
+      "afterPayCents": 329413,
+      "afterCents": 325335,
+      "names": [
+       "Helen"
+      ]
+     }
+    ],
+    "before": [
+     {
+      "day": 3,
+      "cents": 238020,
+      "name": "Sanoma Media Finland"
+     },
+     {
+      "day": 5,
+      "cents": 236700,
+      "name": "Elisa"
+     }
+    ],
+    "low": 0,
+    "high": 586720
    }
   },
   "latest": [
@@ -1259,6 +1433,7 @@
     "date": "2026-10-14",
     "name": "S-Market",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -3289
    },
    {
@@ -1266,6 +1441,7 @@
     "date": "2026-10-14",
     "name": "Netflix",
     "category": "Tilaukset ja suoratoisto",
+    "tint": null,
     "cents": -1599
    },
    {
@@ -1273,6 +1449,7 @@
     "date": "2026-10-13",
     "name": "K-Citymarket",
     "category": "Ruokakauppa",
+    "tint": 3,
     "cents": -5481
    },
    {
@@ -1280,6 +1457,7 @@
     "date": "2026-10-13",
     "name": "St1",
     "category": "Auto, polttoaine ja pysäköinti",
+    "tint": 5,
     "cents": -7165
    },
    {
@@ -1287,6 +1465,7 @@
     "date": "2026-10-12",
     "name": "Helen",
     "category": "Sähkö, vesi ja lämpö",
+    "tint": null,
     "cents": -5077
    },
    {
@@ -1294,6 +1473,7 @@
     "date": "2026-10-12",
     "name": "Spotify",
     "category": "Tilaukset ja suoratoisto",
+    "tint": null,
     "cents": -1199
    }
   ]

@@ -1,5 +1,9 @@
 # 0022 The look: tokens, one light theme and IBM Plex Sans Variable
 
+Changed by [ADR 0050](0050-panels-and-figures.md): the direction "Grafiitti" (sections without a box, radii of 0 to 4 px,
+one shadow) is replaced by panels with a round corner and a soft lift. The font, the
+tokens, the one light theme, the layers and rule 40 stand.
+
 Changed by BA-76: the one look is the light, bank-like one that the app had before this record. The dim grey look this
 record first chose is deleted, and no dark form is kept. Colours are the old light ones, moved by the smallest step where the 7 to 1 tests needed it (the status text, the four tints and the heat ladder).
 

@@ -1,7 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { join } from "node:path";
 import { AXE, serious, type Violation } from "./axe.ts";
-import { createMember, OVERVIEW_TILES, removeMember, watch } from "./helpers.ts";
+import { createMember, OVERVIEW_HERO, removeMember, watch } from "./helpers.ts";
 
 // axe-core on the pages that need a state of their own: Tarkistettavat with a question and empty, the sign-in and the wizard.
 // Every route of the main menu is read by route-walk.spec.ts.
@@ -48,7 +48,7 @@ const MANY = { ...LOAN, debts: Array.from({ length: 5 }, (_, i) => debtOf(i + 1,
 const RULES = ["label-content-name-mismatch", "landmark-unique", "empty-table-header"];
 for (const width of [1440, 390]) {
   for (const [name, path, ready, queue] of [
-    ["Yhteenveto", "/#/overview", OVERVIEW_TILES, null],
+    ["Yhteenveto", "/#/overview", OVERVIEW_HERO, null],
     ["Tarkistettavat", "/#/review", ".review-debt-list", [MANY]],
     ["Tapahtumat", "/#/transactions", ".tx-bar", null],
     ["Asetukset", "/#/settings/members", "table:has(caption:text-is(\"Talouden jäsenet\"))", null],
@@ -144,7 +144,11 @@ for (const width of [390, 1100, 1440]) {
         await expect(page.locator(".user-menu summary")).toContainText(name);
       }
       const bar = await page.locator(".topbar").boundingBox();
-      expect(bar!.height).toBeLessThanOrEqual(49);
+      // from 1100 px the bar is the sidebar down the left: the name stays inside it, on one line; under that it is one row
+      if (width >= 1100) {
+        const name = (await small.boundingBox())!;
+        expect(name.x + name.width, "the name is inside the sidebar").toBeLessThanOrEqual(bar!.x + bar!.width);
+      } else expect(bar!.height).toBeLessThanOrEqual(49);
       // the bar of a build with more pages leaves less room: the name must give way by itself, not wrap
       expect(await small.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
       {

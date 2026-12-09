@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { join } from "node:path";
-import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_TILES, watch } from "./helpers.ts";
+import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_HERO, watch } from "./helpers.ts";
 
 // Yhteenveto on a phone, at 320, 360 and 390 px wide: the blocks (the month's tiles, the accounts, Tulossa, the categories, the latest rows and the months) under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than 1500 px.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
@@ -8,7 +8,7 @@ const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 async function open(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await page.goto("/#/overview");
-  await expect(page.locator(OVERVIEW_TILES)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   return page;
 }
@@ -36,7 +36,7 @@ for (const width of [320, 360, 390]) {
     const page = await open(context);
     const seen = watch(page);
     // the tiles of the month in one column: none is beside another
-    const blocks = page.locator(OVERVIEW_TILES);
+    const blocks = page.locator(OVERVIEW_HERO);
     await expect(blocks).toHaveCount(1);
     let bottom = 0;
     for (const block of await blocks.all()) {
@@ -46,11 +46,11 @@ for (const width of [320, 360, 390]) {
       bottom = box.y + box.height;
     }
     expect(await overflow(page), `the page scrolls sideways: ${(await sticking(page, width)).join("; ")}`).toBe(0);
-    expect(await cut(page.locator(".home-tiles .strip-label, .home-tiles .fig, .home-coming summary")), "text cut").toEqual([]);
-    // the first screen is the month's tiles': the card ends above the foot of the screen
-    for (const part of await page.locator(OVERVIEW_TILES).all()) {
+    expect(await cut(page.locator(".home-hero .fig, .home-hero .kicker, .month-figs .kicker, .month-figs .fig, .home-coming summary")), "text cut").toEqual([]);
+    // the first screen holds the payday panel's answer: the sum left and the line under it end above the foot of the screen
+    for (const part of await page.locator(".home-hero .hero-fig, .home-hero .hero-line").all()) {
       const box = (await part.boundingBox())!;
-      expect(box.y + box.height, "the month's figures are on the first screen").toBeLessThanOrEqual(800);
+      expect(box.y + box.height, "the sum left on the payday is on the first screen").toBeLessThanOrEqual(800);
     }
     // everything that is tapped on the page is tapped with a thumb
     expect(await small(page.locator("main :is(a, button, select, summary, input):visible:not(.month-bars *), .nav a:visible")), "tap targets under 44 px").toEqual([]);

@@ -4837,6 +4837,9 @@
   "typicalCents": null,
   "typicalFlowCents": null,
   "largeFlowCompleteCents": 0,
+  "largeFlow": [
+   0
+  ],
   "typicalMonths": 0,
   "categoryMonths": 0,
   "cardGap": false,
@@ -6071,6 +6074,7 @@
     "incomeCents": 0,
     "spendCents": 202112,
     "fromSavingsCents": 0,
+    "largeCents": 0,
     "complete": false
    }
   ],

@@ -83,11 +83,14 @@ describe("the month's spending is one sum", () => {
     // the longest bar is the largest sum drawn, and every mark is on its bar
     expect(Math.max(...d.top.rows.map((r) => r.barShare))).toBe(1);
     for (const r of d.top.rows) expect(r.previousShare!).toBeLessThanOrEqual(1);
+    // the shares of the rows and of the rest fill the whole, and a row's colour is its place in the list
+    expect(d.top.rows.reduce((sum, r) => sum + r.share, 0) + d.top.otherShare).toBeCloseTo(1, 10);
+    expect(d.top.rows.map((r) => r.tint)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it("a first month has bars and no comparison", () => {
     const d = buildDashboard(createContext([buy("2026-10-03", 5_000)], [checking], today), { from: "2026-10-01", to: today });
-    expect(d.top.rows).toEqual([{ category: "groceries", label: d.categories[0]!.label, cents: 5_000, barShare: 1, previousCents: null, changeCents: null, change: null, previousShare: null }]);
+    expect(d.top.rows).toEqual([{ category: "groceries", label: d.categories[0]!.label, cents: 5_000, barShare: 1, share: 1, tint: 1, previousCents: null, changeCents: null, change: null, previousShare: null }]);
     expect(d.top.otherCents).toBe(0);
   });
 
