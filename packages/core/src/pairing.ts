@@ -165,8 +165,9 @@ export function transferAllocations(txs: readonly TransferInput[], accounts: rea
       // a leg paid to or from an outside IBAN is someone else's money, unless the card issuer is in between
       const external = (iban: string | null) => !!iban && !ownIbans.has(iban);
       if ((external(outIban) || external(incIban)) && !isCard(out) && !isCard(inc)) return false;
-      // money in from a person is never what a purchase the rules could not place was paid back with
-      if (inc.category === "p2p_in" && isUnplacedCardPurchase(out)) return false;
+      // money in from a person is never what a purchase the rules could not place was paid back with; nor is it what a
+      // card row no rule placed ("Osto ...") was, whatever text the bank gave it
+      if (inc.category === "p2p_in" && (isUnplacedCardPurchase(out) || (isCard(out) && out.categorySource === "default" && out.category === "other"))) return false;
       // a payment to a person and money in from a person are one movement only when an own account or a holder's name says so
       const named = (iban: string | null) => !!iban && ownIbans.has(iban);
       if (out.category === "p2p" && inc.category === "p2p_in" && !named(outIban) && !named(incIban) && !namesHolder(inc, accountById.get(out.accountId)) && !namesHolder(out, accountById.get(inc.accountId))) return false;

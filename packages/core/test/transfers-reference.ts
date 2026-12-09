@@ -127,7 +127,7 @@ export function detectTransfersReference(txs: readonly TransferInput[], accounts
       const external = (iban: string | null) => !!iban && !ownIbans.has(iban);
       if ((external(outIban) || external(incIban)) && !isCard(out) && !isCard(inc)) return false;
       // money in from a person is never what a purchase the rules could not place was paid back with
-      if (inc.category === "p2p_in" && isUnplacedCardPurchase(out)) return false;
+      if (inc.category === "p2p_in" && (isUnplacedCardPurchase(out) || (isCard(out) && out.categorySource === "default" && out.category === "other"))) return false;
       // a payment to a person and money in from a person are one movement only when an own account or a holder's name says so
       const named = (iban: string | null) => !!iban && ownIbans.has(iban);
       if (out.category === "p2p" && inc.category === "p2p_in" && !named(outIban) && !named(incIban) && !namesHolder(inc, accountById.get(out.accountId)) && !namesHolder(out, accountById.get(inc.accountId))) return false;

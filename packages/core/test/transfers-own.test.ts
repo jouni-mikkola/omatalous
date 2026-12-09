@@ -103,6 +103,13 @@ describe("a leg that is proved takes its partner, and a purchase is no leg", () 
     expect(found([sumup, gift]).size).toBe(0);
   });
 
+  it("a card purchase no rule placed takes no money in from a person, whatever text the bank gave it", () => {
+    const card: Account = { id: "card", name: "Kortti", iban: "FI4950009420028730", currency: "EUR", type: "credit_card" };
+    const bought = tx({ id: "bought", accountId: "card", bookingDate: "2026-03-02", amountCents: -28000, counterparty: "Osto FIN Helsinki SumUp *Kukkakauppa Oy" });
+    const gift = into("chk", "2026-03-02", 28000, { id: "gift", category: "p2p_in", categorySource: "rule", description: "Siirto-maksu" });
+    expect(detectTransfers([bought, gift], [checking, card], { issuerFallback: false }).size).toBe(0);
+  });
+
   it("a payment to a person with the same sum, earlier in the input, does not take the money in of a proved transfer", () => {
     const person = tx({ accountId: "chk", bookingDate: "2026-03-02", amountCents: -30000, category: "p2p", categorySource: "rule" });
     const rows = [person, ...proved()];
