@@ -57,7 +57,6 @@ describe("parts a level under a category", () => {
         if (c.category !== "groceries") expect(c.parts).toBeUndefined();
         if (!c.parts) continue;
         expect(c.parts.reduce((s, p) => s + p.cents, 0)).toBe(c.totalCents);
-        expect(c.parts.filter((p) => p.id !== "rest").length).toBeLessThanOrEqual(7);
         expect(new Set(c.parts.map((p) => p.id)).size).toBe(c.parts.length);
       }
     });
@@ -76,19 +75,31 @@ describe("parts a level under a category", () => {
     expect(categoryParts(rows.filter((t) => t.category === "groceries"), parts, "groceries")).toEqual([
       { id: "dairy", label: "Maito", cents: 300, estimated: false },
       { id: "meat", label: "Liha", cents: 200, estimated: false },
-      { id: "unsplit", label: "Erittelemättä", cents: 250, estimated: false },
+      { id: "unsplit", label: "Erittelemättä (ei kuittilähdettä)", cents: 250, estimated: false },
     ]);
     expect(categoryParts(rows.filter((t) => t.category === "restaurants"), parts, "restaurants")).toBeNull();
     expect(categoryParts(rows, undefined, "groceries")).toBeNull();
   });
 
-  it("fold the smallest into Muut past seven and Muut, the parts kept apart after them", () => {
-    const many: RowPart[] = IDS.map((id, i) => ({ id, label: id, cents: 1000 - i * 50 }));
+  it("show seven named parts outside the parts kept apart, and fold the smallest into Muut", () => {
+    const many: RowPart[] = IDS.map((id, i) => ({ id, label: id, cents: 1024 >> i }));
     const parts = new Map<string, RowParts>([["a", { category: "groceries", parts: [...many, { id: "deposits", label: "Pantit", cents: -40, kind: "apart" }], estimated: true }]]);
     const total = many.reduce((s, p) => s + p.cents, -40);
+    const out = categoryParts([{ id: "a", category: "groceries", spend: total }, { id: "b", category: "groceries", spend: 90 }], parts, "groceries")!;
+    expect(out.map((p) => p.id)).toEqual(["fruit", "bread", "dairy", "meat", "fish", "ready", "dry", "rest", "deposits", "unsplit"]);
+    expect(out.find((p) => p.id === "unsplit")!.label).toBe("Erittelemättä (ei kuittilähdettä)");
+    expect(out.reduce((s, p) => s + p.cents, 0)).toBe(total + 90);
+  });
+
+  it("never fold more than the smallest named part is: a part that would make Muut larger is shown", () => {
+    const many: RowPart[] = IDS.map((id, i) => ({ id, label: id, cents: 1000 - i * 50 }));
+    const parts = new Map<string, RowParts>([["a", { category: "groceries", parts: many, estimated: false }]]);
+    const total = many.reduce((s, p) => s + p.cents, 0);
     const out = categoryParts([{ id: "a", category: "groceries", spend: total }], parts, "groceries")!;
-    expect(out.map((p) => p.id)).toEqual(["fruit", "bread", "dairy", "meat", "fish", "ready", "rest", "deposits"]);
-    expect(out.every((p) => p.estimated)).toBe(true);
+    const named = out.filter((p) => p.id !== "rest");
+    const muut = out.find((p) => p.id === "rest");
+    expect(named.length).toBeGreaterThanOrEqual(7);
+    expect(muut!.cents).toBeLessThanOrEqual(Math.min(...named.map((p) => p.cents)));
     expect(out.reduce((s, p) => s + p.cents, 0)).toBe(total);
   });
 });

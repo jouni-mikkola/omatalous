@@ -33,7 +33,7 @@ export interface CategoryPart {
   estimated: boolean;
 }
 
-/** A category reads at a glance: past this many parts, "Muut" not counted, the smallest go to "Muut". */
+/** A category reads at a glance: past this many named parts the smallest go to "Muut"; the parts kept apart and `unsplit` are outside the count. */
 const MAX_PARTS = 7;
 const UNSPLIT = "unsplit";
 const REST = "rest";
@@ -62,7 +62,8 @@ function scaled(parts: readonly RowPart[], target: number): { part: RowPart; cen
  * that category. Each row's parts are cut to what the row counts in the view (`spend`: a part of a joint account, a bill
  * its statement lowered); a row with no parts, or parts that no longer add up to anything, is in `unsplit`. The named
  * parts come largest first, "Muut" (the extension's own and those past the limit) after them, then the parts kept
- * apart and `unsplit`: at most seven and "Muut", unless the parts kept apart fill them.
+ * apart and `unsplit`: at most seven named parts and "Muut", and more only while "Muut" would be larger than the
+ * smallest named part.
  */
 export function categoryParts(rows: readonly { id: string; category: string; spend: number }[], rowParts: ReadonlyMap<string, RowParts> | undefined, category: string): CategoryPart[] | null {
   if (!rowParts?.size) return null;
@@ -92,12 +93,14 @@ export function categoryParts(rows: readonly { id: string; category: string; spe
   const apart = all.filter((p) => p.kind === "apart");
   const named = all.filter((p) => !p.kind).sort((a, b) => b.cents - a.cents || a.id.localeCompare(b.id));
   const rest = all.find((p) => p.id === REST);
-  const tail = [...apart, ...(unsplit ? [{ id: UNSPLIT, label: "Erittelemättä", cents: unsplit, estimated: false }] : [])];
-  const room = Math.max(1, MAX_PARTS - tail.length);
+  const tail = [...apart, ...(unsplit ? [{ id: UNSPLIT, label: "Erittelemättä (ei kuittilähdettä)", cents: unsplit, estimated: false }] : [])];
   const plain = ({ id, label, cents, estimated }: CategoryPart) => ({ id, label, cents, estimated });
-  if (named.length <= room) return [...named, ...(rest ? [rest] : []), ...tail].map(plain);
-  const kept = named.slice(0, room);
-  const folded = named.slice(room);
-  const muut = { id: REST, label: "Muut", cents: folded.reduce((s, p) => s + p.cents, rest?.cents ?? 0), estimated: folded.some((p) => p.estimated) || !!rest?.estimated };
+  if (named.length <= MAX_PARTS) return [...named, ...(rest ? [rest] : []), ...tail].map(plain);
+  const kept = named.slice(0, MAX_PARTS);
+  const folded = named.slice(MAX_PARTS);
+  const foldedCents = () => folded.reduce((s, p) => s + p.cents, rest?.cents ?? 0);
+  // "Muut" is never larger than the smallest part shown by name: the largest folded part is shown instead
+  while (folded.length && foldedCents() > kept[kept.length - 1]!.cents) kept.push(folded.shift()!);
+  const muut = { id: REST, label: "Muut", cents: foldedCents(), estimated: folded.some((p) => p.estimated) || !!rest?.estimated };
   return [...kept, ...(muut.cents ? [muut] : []), ...tail].map(plain);
 }
