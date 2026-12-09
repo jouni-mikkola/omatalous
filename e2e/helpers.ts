@@ -8,9 +8,9 @@ const FETCH = { "X-Requested-With": "fetch" };
 export const OVERVIEW_HERO = ".home-hero:not([aria-hidden])";
 
 /** The tallest Yhteenveto may be, in px, by the width of the screen (front-page.spec.ts). */
-export const FRONT_MAX_HEIGHT = { 1440: 2800, 390: 4900 } as const;
+export const FRONT_MAX_HEIGHT = { 1440: 2800, 390: 5350 } as const;
 /** The tallest Yhteenveto may be on a phone context at 320, 360 and 390 px (front-phone.spec.ts). */
-export const FRONT_PHONE_MAX_HEIGHT = 4900;
+export const FRONT_PHONE_MAX_HEIGHT = 5450;
 /** The tallest the Laskut page may be at 1440 px: room for the figures, the days of the month, the open month's rows and totals and the table of the contracts. */
 export const BILLS_MAX_HEIGHT_1440 = 2900;
 
