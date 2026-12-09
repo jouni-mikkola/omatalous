@@ -40,9 +40,9 @@ describe("Varat ja velat: the debt-free head", () => {
   const head = (balances: Record<string, unknown>, loans: Record<string, unknown>) =>
     flat(renderToStaticMarkup(createElement(DebtFree as never, { ctx: { data: { balances, loans: { planSteps: [], ...loans } }, meta: { today: "2026-11-11" } } } as never)).replace(/<[^>]*>/g, " "));
 
-  it("asks for the missing balances in place of the day, linking while one is still asked", () => {
+  it("shows nothing while a debt lacks its balance: Lainat asks for it", () => {
     const lacking = { ...held, holdings: { ...held.holdings, unsavedLoans: { count: 2, rows: [{ debtId: "a" }] } } };
-    expect(head(lacking, { plan: null, loans: [] })).toBe("Lisää velkojen määrät, niin näet päivän jolloin olet velaton");
+    expect(head(lacking, { plan: null, loans: [] })).toBe("");
   });
 
   it("tells the plan's debt-free month, and nothing without a plan", () => {

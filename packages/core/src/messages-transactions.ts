@@ -240,7 +240,7 @@ export const FI_TRANSACTIONS = {
   "rule.unknown_category": "Tuntematon kategoria.",
   "tx.unknown_merchant": "Tuntematon",
   "mer.merchant": "Kauppias",
-  "mer.trend": "12 kk",
+  "mer.trend": "12 kk ja 6 kk:n muutos",
   "mer.delta_title": "Viimeiset 6 kuukautta, ero edellisiin 6 kuukauteen",
   "mer.count": "Tapahtumia",
   "mer.total": "Yhteensä",

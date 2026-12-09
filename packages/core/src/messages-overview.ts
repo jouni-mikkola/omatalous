@@ -23,8 +23,6 @@ export const FI_OVERVIEW = {
   "home.tile_pay_coming": "Palkka tulossa {date}",
   "home.tile_before_pay": "Ennen palkkaa",
   "home.avg_title": "Tavallinen kuukausi",
-  "home.avg_months_one": "{count} valmis kuukausi",
-  "home.avg_months_many": "{count} valmista kuukautta",
   "home.avg_income": "Tulot",
   "home.avg_spend": "Menot",
   "home.avg_net": "Jää käteen",

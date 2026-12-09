@@ -1,7 +1,7 @@
 // Decision: whether the household lives within its income over a long run, not just this month
 import { css } from "../../css.ts";
 import { answerMoney, signedMoney } from "../../format.ts";
-import { t, tn } from "../../text.ts";
+import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Card } from "../ui/Card.tsx";
 import { Figure } from "../Figure.tsx";
@@ -20,7 +20,7 @@ export function AverageMonth({ data }: { data: DashboardData }) {
   const scale = Math.max(1, income, spend);
   const short = net < 0;
   return (
-    <Card className="home-average" title={t("home.avg_title")} sub={tn(totals.months, "home.avg_months_one", "home.avg_months_many")}>
+    <Card className="home-average" title={t("home.avg_title")}>
       <p className={`avg-fig${short ? " is-short" : " is-ok"}`}>
         <span className="kicker">{t("home.avg_net")}</span>
         <Figure text={signedMoney(net)} size="l" />

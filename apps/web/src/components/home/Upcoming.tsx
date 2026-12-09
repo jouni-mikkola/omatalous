@@ -1,6 +1,5 @@
 // Decision: which payments leave the accounts in the next 30 days, day by day
 import { useState } from "react";
-import { css } from "../../css.ts";
 import { dayHeading, dayMonth, rowMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
@@ -36,7 +35,6 @@ export function Upcoming({ data, today }: { data: DashboardData; today: string }
   if (!front || front.upcoming.rows.length === 0) return null;
   const { rows, dueCents } = front.upcoming;
   const shown = all ? rows : rows.slice(0, FIRST);
-  const largest = Math.max(1, ...rows.filter((r) => r.source !== "income").map((r) => -(r.cents ?? 0)));
   return (
     <Card title={t("home.coming_title")} action={<a data-tile="bills" href={billsHref}>{t("home.payments_all")}</a>} className="home-coming">
       <ol className="agenda">
@@ -57,7 +55,6 @@ export function Upcoming({ data, today }: { data: DashboardData; today: string }
                         {r.source === "income" ? t("home.coming_pay") : r.name}
                         <span className="sr-only">{`, ${dayMonth(r.date)}`}</span>
                       </span>
-                      {r.source !== "income" && r.cents !== null && <span className="agenda-bar" aria-hidden="true" ref={css({ width: `${(Math.max(0, -r.cents) / largest) * 100}%` })} />}
                     </span>
                     <span className="agenda-sum num">{r.cents === null ? "–" : rowMoney(r.cents)}</span>
                   </li>

@@ -10,7 +10,6 @@ import { labelTable, t, tn } from "../text.ts";
 import type { CategoryRule, Meta } from "../types.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
-import { Empty } from "../components/ui/Empty.tsx";
 import "../styles/categories.css";
 // the form's fields are the ones of Asetukset
 import "../styles/settings.css";
@@ -111,6 +110,7 @@ export function Rules({ meta }: { meta: Meta }) {
           </p>
         )}
         {(error ?? loadError) && <Notice tone="error">{error ?? loadError}</Notice>}
+        {data && !data.rules.length && <p className="small muted rule-preview">{t("rule.none")}</p>}
       </div>
       {data && data.rules.length > 0 && (
         <div className="card">
@@ -159,7 +159,6 @@ export function Rules({ meta }: { meta: Meta }) {
         />
         </div>
       )}
-      {data && !data.rules.length && <Empty art="coins">{t("rule.none")}</Empty>}
       <PayerAnswers />
     </div>
   );

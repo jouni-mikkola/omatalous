@@ -21,7 +21,7 @@ import "../../../styles/statement.css";
 import "../../../styles/loans.css";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
-import { headAsks, showsHead } from "../../../components/net-label.ts";
+import { showsHead } from "../../../components/net-label.ts";
 /** A figure the loan has no value for: nothing is due, nothing was drawn, or the household has not told it. */
 const DASH = "–";
 
@@ -326,7 +326,7 @@ function Loans({ ctx }: SectionProps) {
   const costs = r.cost12.cents !== null || tabled.some((e) => e.loan?.cost?.next12 != null);
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
   const asking = r.unsaved.filter((u) => !u.asked).length;
-  const addBalances = asking > 0 && !headAsks(b);
+  const addBalances = asking > 0;
   // each debt's payment, the figure of Maksut kuukaudessa opens them; a card has none to tell
   const payments = entries.flatMap((e) => (e.loan ? (e.loan.accountType === "credit_card" ? [] : [{ id: e.id, name: e.loan.name, value: payment(e.loan).value === null ? DASH : [payment(e.loan).value, payment(e.loan).sub].filter(Boolean).join(" ") }]) : e.unsaved.card ? [] : [{ id: e.id, name: e.unsaved.name, value: e.unsaved.monthlyCents === null ? DASH : t("rpt.ln_per_month", { amount: money(e.unsaved.monthlyCents, false) }) }]));
   const paymentRows = (
@@ -339,9 +339,8 @@ function Loans({ ctx }: SectionProps) {
     </dl>
   );
   return (
-    // the one link to what the cost waits for stands in the head, so it is there also when no debt has a cost to show a column for;
-    // the line at the head of the page links to the list already when it asks of a balance
-    <ReportPanel id={section.id} title={section.title} actions={addBalances ? <a className="btn-link" href={LOAN_TERMS_HASH}>{tn(asking, "holdings.add_balances_one", "holdings.add_balances_many")}</a> : r.cost12.cents === null && fillHref !== null && !(fillHref === LOAN_TERMS_HASH && headAsks(b)) ? <a className="btn-link" href={fillHref}>{t("rpt.ln_fill")}</a> : undefined}>
+    // the one link to what the cost waits for stands in the head, so it is there also when no debt has a cost to show a column for
+    <ReportPanel id={section.id} title={section.title} actions={addBalances ? <a className="btn-link" href={LOAN_TERMS_HASH}>{tn(asking, "holdings.add_balances_one", "holdings.add_balances_many")}</a> : r.cost12.cents === null && fillHref !== null ? <a className="btn-link" href={fillHref}>{t("rpt.ln_fill")}</a> : undefined}>
       {/* the figures of the section: the payments of a month (with no loan saved there is no sum to add up, only the rows of the unsaved debts), the cost of the next twelve months, and the debts' total when the head of the page is not shown */}
       {(r.loans.length > 0 || payments.length > 0) && (
         <div className="kv">

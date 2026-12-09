@@ -13,7 +13,7 @@ export function Empty({ title, mark, art, children, action, headingRef, classNam
   /** A sign drawn above the title. */
   mark?: ReactNode;
   /** A line drawing above the text, when no `mark` is given. */
-  art?: "house" | "coins";
+  art?: "house";
   children?: ReactNode;
   action?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;

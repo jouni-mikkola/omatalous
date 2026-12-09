@@ -238,7 +238,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "rule.unknown_category": "Unknown category.",
   "tx.unknown_merchant": "Unknown",
   "mer.merchant": "Merchant",
-  "mer.trend": "12 mo",
+  "mer.trend": "12 mo and 6-month change",
   "mer.delta_title": "The last 6 months against the 6 before",
   "mer.count": "Transactions",
   "mer.total": "Total",

@@ -11,8 +11,8 @@ import "../styles/settings.css";
  * Lisäosa comes after them (`ADD_ON_TARGET`). This is the frame: the links to the
  * targets that the signed-in role is offered, and the outlet where the router puts the open one. An address from before
  * the targets (`?section=`, a bare `#/settings`, an anchor such as `#salasana`) is rewritten to its target in `redirectRoute`.
- * `?add=1` opens Pankit ja tilit at the bank picker, and an address anchor scrolls to its card. The row of
- * tabs wraps under 600 px so every target is in sight, and scrolls sideways where it still does not fit, with the open target brought into sight.
+ * `?add=1` opens Pankit ja tilit at the bank picker, and an address anchor scrolls to its card. The targets are drawn as a
+ * segmented control (settings.css) that wraps where a phone cannot hold it.
  */
 export function Settings({ meta }: { meta: Meta }) {
   return (

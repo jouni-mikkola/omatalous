@@ -403,7 +403,8 @@ export function Shell() {
           </Notice>
         )}
         {meta.error && <Notice tone="warning">{t("shell.offline_old")}</Notice>}
-        {addOnLoadFailed() && <Notice tone="warning">{t("shell.addon_failed")}</Notice>}
+        {/* the dev server never serves a module's files, so a page of it has none to fail to load */}
+        {import.meta.env.PROD && addOnLoadFailed() && <Notice tone="warning">{t("shell.addon_failed")}</Notice>}
         {oldNotice && (
           <Notice tone="warning">
             {oldNotice.text}{" "}

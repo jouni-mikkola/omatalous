@@ -175,7 +175,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
         return (
           <span className="mer-trend-cell">
             <MonthSpark values={m.trendCents} />
-            {m.trendChangeCents !== null && <DeltaChip cents={m.trendChangeCents} goodWhen="down" title={t("mer.delta_title")} />}
+            {m.trendChangeCents !== null && <DeltaChip cents={m.trendChangeCents} goodWhen={LOAN_CATEGORIES.has(m.category) ? "neutral" : "down"} title={t("mer.delta_title")} />}
           </span>
         );
       },
@@ -250,7 +250,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
           className="merchant-table"
           columns={columns}
         />
-        {items && !items.length && <Empty art="coins">{narrowed ? t("mer.empty_narrowed") : t("mer.empty")}</Empty>}
+        {items && !items.length && <Empty>{narrowed ? t("mer.empty_narrowed") : t("mer.empty")}</Empty>}
         {!items && !loadError && <Empty>{t("mer.loading")}</Empty>}
         {items && items.length >= LIMIT && <div className="small muted">{t("mer.cut", { count: LIMIT })}</div>}
       </div>
