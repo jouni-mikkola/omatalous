@@ -85,6 +85,10 @@ describe("tokens.css contrast, the one look, light", () => {
     expect([...below(7, ["on-ink", "on-ink-2"], ["ink"]), ...below(7, ["on-ink"], ["ink-2"])]).toEqual([]);
   });
 
+  it("the hero panel: its text reads on --hero at 7 to 1, its in and out colours at 4.5 to 1", () => {
+    expect([...below(7, ["on-hero", "on-hero-2"], ["hero"]), ...below(4.5, ["on-hero-good", "on-hero-bad"], ["hero"])]).toEqual([]);
+  });
+
   it("the news dot on the user menu sits on the band: its colour reads on --ink at 3 to 1 or more (WCAG 1.4.11)", () => {
     const css = readFileSync(new URL("../src/styles/notices.css", import.meta.url), "utf8");
     const token = css.match(/\.notice-dot \{[^}]*background: var\(--([a-z0-9-]+)\)/)?.[1] as Name | undefined;

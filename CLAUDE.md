@@ -178,14 +178,14 @@ change cannot weaken the check that judges it: the fix of a detector merges befo
   `revokeAll`, and the id is stored and never renamed. The app reads no files on the server and has no import format. The exceptions are read in the browser, and only what the household confirms goes to the install: a statement, a card's or a bank's CSV export or camt.053 file, of which only the rows go (`connectors/card-file/`, `connectors/bank-file/`, ADR 0025), and the text, PDF or picture of a loan, of which only the loan's fields go (`components/loans/`, ADR 0029).
 - Tables: every list of rows is `components/table/Table.tsx` (columns, groups, a total, a drill; `KeyValue` for the facts of
   one subject). A page writes cells and never a `<table>`, a column sorts only in a complete list read by size, and under
-  600 px of room a row becomes a block, never a sideways scroll (a table of three columns or fewer, or one with `keepColumns`, keeps its columns while they fit). A view nobody needs is deleted with its code, styles, tests
+  600 px of room a row becomes a block, never a sideways scroll (a table of three columns or fewer, or one with `keepColumns`, keeps its columns while they fit). A short summary list in a panel (top categories, coming payments) may be a visual list with a bar per row; a full list of rows stays the table. A view nobody needs is deleted with its code, styles, tests
   and texts, never hidden behind a switch or a fold. `e2e/route-walk.spec.ts` checks every view at 390 and 1440 px.
 - Table toolbar: `Toolbar.tsx` is the one toolbar of a table. A column opts in with `search`, `chips`, `group` or `csv`.
   `model.ts` runs the sorting on TanStack Table v9. A page never writes a toolbar.
 - Table view: `view` and `onView` of `Table` keep the reader's view in the address (`view.ts`). Without them the view
   is local state. CSV text is `csv` of `@banking/core`, which the server uses too.
-- Charts follow the dataviz conventions already in `apps/web/src/charts`: one axis, a legend and a table view, and the
-  category colour order from the server. There is one look, a light bank-like one, in `:root` of the generated `styles/tokens.css`.
+- Charts follow the dataviz conventions already in `apps/web/src/charts`: one axis, a legend where there is more than one series, a table view where exact figures matter (optional for a small chart in a panel), and the
+  category colour order from the server. A page is a grid of panels with one figure each (`docs/DESIGN.md`, ADR 0050). There is one look, a light one with a dark ink sidebar, in `:root` of the generated `styles/tokens.css`.
   Its source is `apps/web/design/tokens.json` (`pnpm tokens`). Stylesheets read tokens. Charts read them from
   `src/design/tokens.ts`. The drawn card face of `holdings.css` is the one place with colours of its own.
 - `apps/web/test/contrast.test.ts` measures the colours of `src/design/tokens.ts` against the page

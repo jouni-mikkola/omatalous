@@ -113,6 +113,9 @@
   --avatar-s: 20px;
   --hairline: 1px;
   --ring: 2px;
+  --stroke: 2px;
+  --stroke-l: 3px;
+  --gap-hair: 0.125rem;
   --font-body: "Inter Variable", system-ui, sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", "Roboto Mono", monospace;
   --w-regular: 400;

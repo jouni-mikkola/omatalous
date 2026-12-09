@@ -46,7 +46,6 @@
  *   rule 38  a limit is in thresholds.ts, not a constant of analysis/ or reports/   figures-rules.ts
  *   rule 39  no median or mean of its own in analysis/ or reports/: the expected figure   figures-rules.ts
  *   rule 40  the look comes from tokens: no new px, colour or font-size literal, baseline only shrinks   css-tokens.ts (detector: css-look.ts)
- *   rule 41  only the files on card-users.json import Card, the list only shrinks   css-tokens.ts
  *   rule 42  a rate limiter is built from the limits schema, not a number written at the call   limiters-rules.ts (detector: limiters.ts)
  *   rule 43  no hand-written Finnish locale tag: LOCALE of core locale.ts is the one   code-rules.ts
  *   rule 44  the payment rules review note is at most 6 months old   roadmap-rules.ts

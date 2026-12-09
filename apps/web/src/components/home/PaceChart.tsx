@@ -61,7 +61,7 @@ export function PaceChart({ data, today }: { data: DashboardData; today: string 
             <span className="kicker">{t("home.pace_previous", { month: previousName })}</span>
             <span className="pace-fig-row">
               <Figure text={answerMoney(prevToday)} size="m" />
-              {change !== null && Math.abs(change) >= 100 && <span className={`chip ${change > 0 ? "chip-bad" : "chip-good"}`}>{signedMoney(change)}</span>}
+              {change !== null && Math.abs(change) >= 100 && <span className={`delta ${change > 0 ? "delta-bad" : "delta-good"}`}>{signedMoney(change)}</span>}
             </span>
           </div>
         )}

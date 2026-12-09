@@ -108,6 +108,9 @@ export const cssNames = [
   "--avatar-s",
   "--hairline",
   "--ring",
+  "--stroke",
+  "--stroke-l",
+  "--gap-hair",
   "--font-body",
   "--font-code",
   "--w-regular",
@@ -353,6 +356,9 @@ export const size = {
   "avatar-s": 20,
   hairline: 1,
   ring: 2,
+  stroke: 2,
+  "stroke-l": 3,
+  "gap-hair": 2,
 } as const;
 
 /** Font sizes in px by step (`display` is 3.25 rem). */

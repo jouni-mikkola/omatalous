@@ -13,11 +13,11 @@ const spendingHref = hashOf({ page: "reports", params: new URLSearchParams({ q: 
 /** The change against the same days of last month as a chip: up is worse, down better. Nothing when the months do not compare. */
 function Change({ c }: { c: Category }) {
   if (c.changeCents === null || c.change === null || c.change === "same") return null;
-  if (c.change === "new") return <span className="chip chip-bad">{t("home.cat_new")}</span>;
+  if (c.change === "new") return <span className="delta delta-bad">{t("home.cat_new")}</span>;
   const more = c.change === "more";
   const sum = answerMoney(Math.abs(c.changeCents));
   return (
-    <span className={`chip ${more ? "chip-bad" : "chip-good"}`} title={t(more ? "home.cat_more" : "home.cat_less", { sum })}>
+    <span className={`delta ${more ? "delta-bad" : "delta-good"}`} title={t(more ? "home.cat_more" : "home.cat_less", { sum })}>
       <span aria-hidden="true">{more ? "▲" : "▼"}</span> {sum}
       <span className="sr-only">{t(more ? "home.cat_more" : "home.cat_less", { sum })}</span>
     </span>

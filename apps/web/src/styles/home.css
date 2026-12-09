@@ -66,13 +66,13 @@
 .hero-timeline { grid-column: 1 / -1; display: grid; gap: var(--sp-12); padding-block-start: var(--sp-16); border-block-start: 1px solid var(--hero-edge); }
 .tl { position: relative; block-size: 4.5rem; margin-inline: var(--sp-16); }
 .tl-axis { position: absolute; inset-inline: 0; inset-block-start: 1rem; block-size: 0.25rem; border-radius: var(--radius-pill); background: var(--hero-track); }
-.tl-dot { position: absolute; inset-block-start: 1.125rem; translate: -50% -50%; border-radius: 50%; background: var(--on-hero-2); box-shadow: 0 0 0 2px var(--hero); }
+.tl-dot { position: absolute; inset-block-start: 1.125rem; translate: -50% -50%; border-radius: 50%; background: var(--on-hero-2); box-shadow: 0 0 0 var(--stroke) var(--hero); }
 .tl-dot.is-named { background: var(--on-hero); }
 .tl-name { position: absolute; inset-block-start: calc(100% + var(--sp-8)); inset-inline-start: 50%; translate: -50% 0; display: grid; justify-items: center; font-size: var(--fs-small); line-height: var(--lh-small); white-space: nowrap; color: var(--on-hero-2); }
 .tl-name.is-start { inset-inline-start: 0; translate: 0 0; justify-items: start; }
 .tl-name.is-end { inset-inline-start: auto; inset-inline-end: 0; translate: 0 0; justify-items: end; }
 .tl-name b { color: var(--on-hero); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
-.tl-pay { position: absolute; inset-block: 0 auto; block-size: 2.25rem; inline-size: 0; border-inline-start: 2px solid var(--on-hero-good); }
+.tl-pay { position: absolute; inset-block: 0 auto; block-size: 2.25rem; inline-size: 0; border-inline-start: var(--stroke) solid var(--on-hero-good); }
 .tl-pay-label { position: absolute; inset-block-start: 0; inset-inline-start: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--on-hero-good); color: var(--hero); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); white-space: nowrap; }
 .tl-ends { display: flex; justify-content: space-between; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
 @media (max-width: 900px) {
@@ -101,8 +101,8 @@
 .home-pay-sum, .home-pay-sum .fig { color: var(--good); }
 
 /* the categories: the month as one bar of shares, then a row per category with its bar, last month's mark and the change */
-.cat-share { display: flex; gap: 2px; block-size: 0.75rem; margin-block-end: var(--sp-16); overflow: hidden; border-radius: var(--radius-pill); }
-.cat-share > span { display: block; min-inline-size: 2px; background: var(--series-rest); }
+.cat-share { display: flex; gap: var(--gap-hair); block-size: 0.75rem; margin-block-end: var(--sp-16); overflow: hidden; border-radius: var(--radius-pill); }
+.cat-share > span { display: block; min-inline-size: var(--stroke); background: var(--series-rest); }
 .cat-dot { flex: none; inline-size: 0.625rem; block-size: 0.625rem; margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
 .cat-row[data-tint="1"] { --cat: var(--series-1); }
 .cat-row[data-tint="2"] { --cat: var(--series-2); }
@@ -126,12 +126,9 @@
 .cat-pct { margin-inline-start: var(--sp-8); font-size: var(--fs-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .cat-bar { position: relative; block-size: 0.5rem; border-radius: var(--radius-pill); background: var(--surface-2); }
 .cat-bar-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--radius-pill); background: var(--role-spending); }
-.cat-bar-mark { position: absolute; inset-block: -0.25rem; inline-size: 2px; translate: -1px 0; background: var(--text); }
+.cat-bar-mark { position: absolute; inset-block: -0.25rem; inline-size: var(--stroke); translate: -50% 0; background: var(--text); }
 .cat-sum { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
 .cat-change { display: flex; justify-content: flex-end; }
-.chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.chip-bad { background: var(--bad-bg); color: var(--bad); }
-.chip-good { background: var(--good-bg); color: var(--good); }
 @media (max-width: 640px) {
   .cat-row { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: var(--sp-8); }
   .cat-bar { grid-column: 1 / -1; grid-row: 2; }
@@ -139,7 +136,7 @@
 
 /* Kulutustahti: four figures over a chart of the month's running sum, last month's line and the band of the month's end */
 .pace-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--sp-16); margin-block-end: var(--sp-20); }
-.pace-fig { display: grid; align-content: start; gap: var(--sp-4); padding-inline-start: var(--sp-12); border-inline-start: 3px solid var(--grid); }
+.pace-fig { display: grid; align-content: start; gap: var(--sp-4); padding-inline-start: var(--sp-12); border-inline-start: var(--stroke-l) solid var(--grid); }
 .pace-fig.is-now { border-inline-start-color: var(--role-spending); }
 .pace-fig-row { display: flex; align-items: center; gap: var(--sp-8); flex-wrap: wrap; }
 .pace-chart { position: relative; block-size: 14rem; margin-inline-start: 4rem; margin-block-end: var(--sp-24); }
@@ -151,7 +148,7 @@
 .pace-area { fill: color-mix(in oklch, var(--role-spending) 16%, transparent); stroke: none; }
 .pace-now { fill: none; stroke: var(--role-spending); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .pace-today { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 2 3; }
-.pace-dot { position: absolute; inline-size: 0.75rem; block-size: 0.75rem; translate: -50% -50%; border-radius: 50%; background: var(--role-spending); box-shadow: 0 0 0 3px var(--surface); }
+.pace-dot { position: absolute; inline-size: 0.75rem; block-size: 0.75rem; translate: -50% -50%; border-radius: 50%; background: var(--role-spending); box-shadow: 0 0 0 var(--stroke-l) var(--surface); }
 .pace-y { position: absolute; inset-block: 0; inset-inline-end: calc(100% + var(--sp-8)); inline-size: 4rem; }
 .pace-y > span { position: absolute; inset-inline-end: 0; translate: 0 -50%; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pace-x { position: absolute; inset-inline: 0; inset-block-start: calc(100% + var(--sp-4)); }
@@ -162,7 +159,7 @@
 .pace-key li { display: inline-flex; align-items: center; gap: var(--sp-8); }
 .pace-key li::before { content: ""; inline-size: 1.25rem; block-size: 0.25rem; border-radius: var(--radius-pill); }
 .pace-key .is-now::before { background: var(--role-spending); }
-.pace-key .is-prev::before { background: repeating-linear-gradient(90deg, var(--axis) 0 4px, transparent 4px 8px); }
+.pace-key .is-prev::before { background: repeating-linear-gradient(90deg, var(--axis) 0 var(--tick), transparent var(--tick) var(--tick-l)); }
 .pace-key .is-band::before { block-size: 0.75rem; background: color-mix(in oklch, var(--role-spending) 18%, transparent); }
 
 /* Tulevat kuukaudet: per month the pays and the bills on one scale, what they leave as the figure */
@@ -171,7 +168,7 @@
 .cm-name { font-weight: var(--w-strong); }
 .cm-after { font-weight: var(--w-strong); color: var(--good); }
 .cm-after.is-short { color: var(--bad); }
-.cm-bars { display: grid; gap: 3px; margin-block: var(--sp-8) var(--sp-4); }
+.cm-bars { display: grid; gap: var(--sp-4); margin-block: var(--sp-8) var(--sp-4); }
 .cm-bar { display: block; block-size: 0.5rem; border-radius: var(--radius-pill); }
 .cm-bar-in { background: var(--role-income); }
 .cm-bar-out { background: var(--role-bills); }

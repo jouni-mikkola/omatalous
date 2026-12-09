@@ -1,5 +1,5 @@
 /**
- * Rule 40 of the repo rules: the look comes from tokens (docs/DESIGN.md, ADR 0022). A stylesheet or a script of the web
+ * Rule 40 of the repo rules: the look comes from tokens (docs/DESIGN.md, ADR 0022 and 0050). A stylesheet or a script of the web
  * app may not set by hand what a token holds: a px value (other than 0 and a 1px hairline), a colour, a font-size that
  * is not a --fs-* token, a token set again outside tokens.css, a colour in a .ts file, a look value in an inline
  * style, or a custom property set from script. The files that still do are on css-tokens-baseline.txt with their
@@ -7,7 +7,6 @@
  * down and nothing is added back. A new file has no line, so it may have none of these.
  *
  * The one named exception is the drawn face of a bank card in holdings.css (css-look.ts, NAMED_EXCEPTIONS).
- * Rule 41 holds the same line for `Card`: the files that import it are on a list that only shrinks.
  */
 import { describe, expect, it } from "vitest";
 import { cssHits, counts, definedProperties, type Hit, type Metric, sharedClasses, tsHits } from "./css-look.ts";
