@@ -6,100 +6,14 @@ import { BalanceLine } from "../../../charts/forms/BalanceLine.tsx";
 import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { FigureRow } from "../holdings/FigureRow.tsx";
-import { Holdings } from "../holdings/Holdings.tsx";
 import { Button } from "../../../components/ui/Button.tsx";
 import { navigate } from "../../../hooks.ts";
-import { answerMoney, date, dateRange, money, monthLong, moneyIn, oneDecimal, plural, rowMoney, signedMoney } from "../../../format.ts";
-import { KeyValue } from "../../../components/table/KeyValue.tsx";
-import { partText } from "../../../part.ts";
-import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
+import { date, dateRange, money, monthLong, moneyIn, plural, signedMoney } from "../../../format.ts";
 import "../../../styles/statement.css";
 import { BALANCES_ID } from "./ids.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
-import { listsLoans } from "./Loans.tsx";
-import { lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
-import { figureName, rich, t, tn } from "../../../text.ts";
-
-/**
- * The page's answer in one row, each figure the one of `holdings` under the name its group has below: what the accounts
- * hold, what is owed and what is left of the first after the second. While a debt lacks its amount the total is told
- * unknown with the count of the missing balances in its name and no known part (a part of a total is no total), and the
- * net is told unknown too, muted, with the count; the ask above the tiles (DebtFree) is the link to where the amounts are added.
- */
-export function BalancesTiles({ ctx }: SectionProps) {
-  const h = ctx.data.balances.holdings;
-  if (!showsHead(ctx.data.balances)) return null;
-  const lacking = lackingDebts(h);
-  const owes = h.debtCents !== null && h.debtCents > 0;
-  const netLabel = netLabelOf(h);
-  // the accounts whose figure is the viewer's part by who paid: the fact is told here, not under each account
-  const traced = h.accounts.flatMap((a) => (ctx.meta.accounts.find((m) => m.id === a.id)?.traced ? [a] : []));
-  // the buffer as the balances report serves it; a buffer that is below zero is no length of time and is not told here
-  const buffer = ctx.data.balances.bufferMonths !== null && ctx.data.balances.bufferMonths >= 0 ? ctx.data.balances.bufferMonths : null;
-  const items: TileItem[] = [
-    {
-      label: t("holdings.accounts_total"),
-      figure: answerMoney(h.accountsCents!),
-      ...(traced.length > 0 || buffer !== null
-        ? {
-            panel: {
-              label: t("holdings.accounts_total"),
-              content: (
-                <dl className="st-rows">
-                  {traced.map((a) => (
-                    <FigureRow key={a.id} label={a.name}>
-                      {partText(a.part, "account", true)}
-                    </FigureRow>
-                  ))}
-                  {buffer !== null && <FigureRow label={t("rpt.sec_buffer")}>{t("holdings.buffer_months", { months: oneDecimal(buffer) })}</FigureRow>}
-                </dl>
-              ),
-            },
-          }
-        : {}),
-    },
-    // the savings accounts' own figure, when other accounts make the total more than it
-    ...(h.typeCents.savings !== null && h.accounts.some((a) => a.type !== "savings") ? [{ label: t("holdings.savings_total"), figure: answerMoney(h.typeCents.savings) }] : []),
-    // the total of debts is told only when every balance is known; while some are missing the known sum is a part under the unknown total, and the link to the missing amounts is the ask under the tiles
-    ...(owes && lacking === 0 ? [{ label: t("holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
-    // an unknown total is said, so the row never looks debt-free
-    ...(lacking > 0 || h.debtCents === null
-      ? [{ label: lacking > 0 ? tn(lacking, "holdings.debts_lacking_one", "holdings.debts_lacking_many") : t("holdings.debts_total"), figure: t("bills.after_unknown") }]
-      : []),
-    ...(lacking > 0
-      ? [
-          {
-            label: figureName("netWorth"),
-            figure: t("bills.after_unknown"),
-            unknown: true as const,
-            note: tn(lacking, "holdings.balances_missing_one", "holdings.balances_missing_many"),
-          },
-        ]
-      : []),
-    ...(owes && lacking === 0 && h.netCents !== null && netLabel
-      ? [
-          {
-            label: netLabel,
-            figure: answerMoney(h.netCents),
-            panel: {
-              label: netLabel,
-              // to the cent, so the rows meet the net figure they make up
-              content: (
-                <KeyValue
-                  items={[
-                    [t("holdings.accounts_total"), rowMoney(h.accountsCents!)],
-                    [t("holdings.debts_total"), rowMoney(-h.debtCents!)],
-                    [netLabel, rowMoney(h.netCents), "total"],
-                  ]}
-                />
-              ),
-            },
-          },
-        ]
-      : []),
-  ];
-  return <Tiles items={items} />;
-}
+import { lackingDebts } from "../../../components/net-label.ts";
+import { figureName, rich, t } from "../../../text.ts";
 
 /** The credits the household answered "Maksettu pois" for, each with the day of its last payment (the server's list, latest first): ended, no debt, and not gone from the page. */
 export function EndedCredits({ ended }: { ended: LoansReport["ended"] }) {
@@ -210,7 +124,7 @@ function Balances({ ctx }: SectionProps) {
                     <>
                       <span className={`strip-delta ${moved.cents > 0 ? "good" : "bad"}`}>{signedMoney(moved.cents)}</span>
                       {/* a span names its first day already */}
-                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}`}
+                      {!ctx.spanned && ` ${t("rpt.bal_since", { date: date(moved.from) })}${peak || lowest ? "." : ""}`}
                     </>
                   )}
                   {ctx.spanned && (
@@ -235,8 +149,6 @@ function Balances({ ctx }: SectionProps) {
               <BalanceLine r={{ ...r, daily: r.netWorth, lowest: null }} names={{ aria: t("rpt.nw_aria"), readout: t("rpt.nw_readout"), row: figureName("netWorth") }} />
             </QuestionChart>
           )}
-          {/* the page is named Varat ja velat and its net figure is the row above the page; Lainat (shown with a saved or an unsaved loan) lists the loans */}
-          <Holdings holdings={r.holdings} meta={ctx.meta} title={null} net={false} loansListed={listsLoans(ctx.data.loans)} />
           {ctx.data.loans.ended.length > 0 && <hr className="qc-rule" />}
           <EndedCredits ended={ctx.data.loans.ended} />
           {r.missing.length > 0 && (

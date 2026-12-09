@@ -1027,6 +1027,7 @@
   "loans": [],
   "loansCents": null,
   "debtCents": 63077,
+  "knownDebtCents": 63077,
   "unsavedLoans": {
    "count": 1,
    "names": [

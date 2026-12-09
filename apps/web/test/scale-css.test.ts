@@ -66,7 +66,9 @@ describe("the type scale and the spacing step in every stylesheet", () => {
     expect(sizes).toEqual([12, 14, 16, 20, 24, 32]);
     expect(/--fs-display:\s*([^;]+);/.exec(tokens)?.[1]).toBe("3.25rem");
     const users = sheets().flatMap(([f, css]) => (css.includes("var(--fs-display)") ? [f] : []));
-    expect(users, "the display size stands in one place, the answer number").toHaveLength(1);
+    // the answer number: the shared figure, and the net figure in the head of Varat ja velat
+    expect(users.sort(), "the display size stands in the answer numbers only").toEqual(users.filter((f) => /\/(base|balances-page)\.css$/.test(f) || /^styles\/(base|balances-page)\.css$/.test(f)).sort());
+    expect(users).toHaveLength(2);
   });
 
   it("uses the two weights only", () => {

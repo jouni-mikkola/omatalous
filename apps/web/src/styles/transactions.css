@@ -76,14 +76,22 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 
 
 /* ── the account the filters name ────────────────────────────────────────────────── */
-.tx-account { margin: var(--sp-8) 0; padding: var(--sp-12) var(--sp-16); background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius-m); }
-.tx-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-8) var(--sp-24); }
+.card.tx-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-12) var(--sp-24); margin: var(--sp-8) 0; background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+.tx-account .kicker { color: var(--on-hero-2); }
+.tx-account .fig, .tx-account .fig-unit, .tx-account .fig-dec { color: var(--on-hero); }
+.tx-account-id { display: flex; align-items: center; gap: var(--sp-12); min-width: 0; }
+.tx-account .card-face { padding: 0; color: var(--on-hero); font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); }
+.tx-account .card-face-bank, .tx-account .card-face-mask { color: var(--on-hero-2); font-size: var(--fs-small); font-weight: var(--w-regular); }
+.tx-account-name { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); overflow-wrap: anywhere; }
+.tx-account-mask { font-size: var(--fs-small); font-weight: var(--w-regular); font-variant-numeric: tabular-nums; color: var(--on-hero-2); }
 .tx-account-main { display: grid; gap: var(--sp-4); min-width: 0; text-align: right; justify-items: end; }
 .tx-account-main p { margin: 0; }
-.tx-account-line { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); font-variant-numeric: tabular-nums lining-nums; }
+.tx-account-line { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); font-variant-numeric: tabular-nums lining-nums; }
 .tx-account-credit { display: flex; align-items: center; gap: var(--sp-8); }
+.tx-account .credit-arc-track { stroke: var(--hero-track); }
+.tx-account .credit-arc text { fill: var(--on-hero); }
 @media (max-width: 600px) {
-  .tx-account { display: grid; }
+  .card.tx-account { display: grid; }
   .tx-account-main { text-align: left; justify-items: start; }
 }
 

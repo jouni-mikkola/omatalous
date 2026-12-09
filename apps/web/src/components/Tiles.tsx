@@ -18,8 +18,6 @@ export interface TileItem {
   tone?: "good" | "bad";
   delta?: TileDelta;
   note?: string;
-  /** A figure that is not known: the tile reads muted. */
-  unknown?: true;
   /** Where the figure's rows are; the figure is then a link. */
   href?: string;
   /** The parts the figure is made of, which the figure opens as a panel under it; the caller's own words and sums. */
@@ -35,7 +33,7 @@ export function Tiles({ items }: { items: readonly TileItem[] }) {
   return (
     <ul className="strip" data-count={items.length}>
       {items.map((item) => (
-        <li key={item.label} className={item.unknown ? "strip-item is-unknown" : "strip-item"}>
+        <li key={item.label} className="strip-item">
           <span className="strip-label">{item.label}</span>
           <div className={item.tone ? `strip-figure ${item.tone}` : "strip-figure"}>
             {item.panel ? (

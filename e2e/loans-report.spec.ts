@@ -149,18 +149,17 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   // reads their texts), and nothing on the page calls a figure net worth
   await expect(page.locator("main")).not.toContainText("Nettovarallisuus");
 
-  // the head of the table, then the debts dearest first: the mortgage, the card with no rate, and the loan nobody saved last
+  // the head of the table, then the debts that have a balance dearest first: the mortgage and the card with no rate; the loan nobody saved is in the short list of the debts without one
   expect(await texts(page, "#lainat table.rt thead th")).toEqual(expect.arrayContaining(["Velka", "Velkaa jäljellä", "Todellinen korko", "Korot ja kulut 12 kk"]));
   const rows = section.locator(ROWS);
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(2);
   // the chevron that opens a row's drill is the first character of its line
   const rowLine = async (i: number) => plain(await rows.nth(i).innerText()).replace(/^› /, "");
   expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % [\d ]+ €$/);
   // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
   expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
-  const unsaved = await rowLine(2);
-  expect(unsaved).toContain("Saldo puuttuu");
-  await expect(rows.nth(2).locator("a")).toHaveCount(0);
+  await expect(section.locator(".loan-blank")).toContainText("Saldo puuttuu");
+  await expect(section.locator(".loan-blank a")).toHaveCount(0);
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
   // the links to what is missing (in the tiles, the debt line and the head of Lainat) all go to the same list
@@ -273,10 +272,10 @@ test("Raportit has none of the paragraphs the figures replaced, and its balances
 test("Lainat fits a phone: each debt is a block, its drill opens and the page does not scroll sideways", async ({ browser }) => {
   const { page, seen, context } = await open(browser, 390);
   const rows = page.locator(`#lainat ${ROWS}`);
-  await expect(rows).toHaveCount(3);
-  // the debt with a cost comes first and the one with none follows, as at a desktop's width; the loan nobody saved is last
-  await expect(page.locator("#lainat .loan-name")).toHaveText([/^Kodin laina/, /^Kaupan kortti/, /./]);
-  await expect(rows.nth(2)).not.toContainText("saldo puuttuu");
+  await expect(rows).toHaveCount(2);
+  // the debt with a cost comes first and the one with none follows, as at a desktop's width; the loan nobody saved is in the short list under the table
+  await expect(page.locator("#lainat .loan-name")).toHaveText([/^Kodin laina/, /^Kaupan kortti/]);
+  await expect(page.locator("#lainat .loan-blank li")).toHaveCount(1);
   await page.locator("#lainat").scrollIntoViewIfNeeded();
   expect(await overflow(page)).toBe(0);
   // a drill reaches the finger's size, and its rate said in words stays on the screen

@@ -7,7 +7,6 @@
 .strip-item { display: grid; grid-row: span 3; grid-template-rows: subgrid; padding-inline: var(--sp-24); border-inline-start: var(--hairline) solid var(--grid); }
 .strip-item:first-child { padding-inline-start: 0; border-inline-start: 0; }
 .strip-label, .strip-note { color: var(--text-2); }
-.strip-item.is-unknown .strip-label, .strip-item.is-unknown .fig, .strip-item.is-unknown .fig-unit { color: var(--muted); }
 .strip-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-8); }
 .strip-figure.good .fig, .strip-figure.good .fig-unit { color: var(--good); }
 .strip-figure.bad .fig, .strip-figure.bad .fig-unit { color: var(--bad); }

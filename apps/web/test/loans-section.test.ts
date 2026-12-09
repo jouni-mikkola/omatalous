@@ -230,9 +230,10 @@ describe("Raportit: Lainat", () => {
     const out = html(loans, context(data));
     expect(out).toContain("Esimerkkirahoitus");
     expect(out).toContain("Esimerkkikauppa");
-    expect(out).toContain("Luottokortti");
+    // the debts with no balance are one short list, not rows of the table
+    expect(words(out)).toContain("Saldo puuttuu Esimerkkirahoitus Esimerkkikauppa");
     expect(out).not.toContain("saldo puuttuu");
-    expect(out).toContain('<small class="loan-about">Luottokortti</small>');
+    expect(out).not.toContain("<table");
     // the unsaved loan's payment is in the rows of Kuukausierät, with no sum while no loan is saved; a card has none
     expect(out).toContain("100 €/kk");
     expect(out).not.toContain("200 €/kk");
@@ -371,10 +372,10 @@ describe("Raportit: Lainat", () => {
   it("a connected card keeps its row, and a saved loan with no balance links to its form", () => {
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }];
     const out = html(loans, context(report([card(), row({ id: "b", name: "Autolaina" })], { unsaved })));
-    expect(namesOf(out).sort()).toEqual(["Autolaina", "Esimerkkikortti Gold", "Esimerkkirahoitus"]);
-    expect(words(out)).toContain("Saldo puuttuu");
-    expect(out).not.toContain('<a href="#/review?item=loan-terms">Saldo puuttuu</a>');
-    expect(html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])))).toContain(`<a href="${loanHash("home")}">Saldo puuttuu</a>`);
+    expect(namesOf(out).sort()).toEqual(["Autolaina", "Esimerkkikortti Gold"]);
+    expect(words(out)).toContain("Saldo puuttuu Esimerkkirahoitus");
+    expect(out).not.toContain('<a href="#/review?item=loan-terms">Esimerkkirahoitus</a>');
+    expect(html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])))).toContain(`<a href="${loanHash("home")}">Kodin laina</a>`);
     expect(namesOf(html(loans, context(report([card()]))))).toEqual(["Esimerkkikortti Gold"]);
   });
 

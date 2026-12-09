@@ -1,0 +1,68 @@
+/* Varat ja velat (pages/Balances.tsx): the dark head with the net figure and its change, and the panels of the accounts, the
+   cards and the loans (pages/reports/holdings/). The account view above the rows of Tapahtumat shares the pieces. */
+
+@layer pages {
+/* the head: the answer on the dark ground and the other figures beside it */
+.card.bal-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--sp-16) var(--sp-32); padding: var(--sp-24); background: var(--hero); border-color: var(--hero); color: var(--on-hero); }
+.bal-hero .kicker { color: var(--on-hero-2); }
+.bal-hero .fig, .bal-hero .fig-unit, .bal-hero .fig-dec { color: var(--on-hero); }
+.bal-hero-fig { margin: var(--sp-8) 0 0; }
+.bal-hero-fig .fig { font-size: var(--fs-display); line-height: var(--lh-display); }
+.bal-chip-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin: var(--sp-8) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--on-hero-2); }
+.bal-chip { padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; }
+.bal-chip.good { color: var(--on-hero-good); }
+.bal-chip.bad { color: var(--on-hero-bad); }
+.bal-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; padding-inline-start: var(--sp-32); border-inline-start: 1px solid var(--hero-edge); }
+.bal-fact { display: grid; gap: var(--sp-4); align-content: start; min-inline-size: 0; }
+.bal-fact dd { margin: 0; display: grid; gap: var(--sp-4); }
+.bal-fact-chip { justify-self: start; padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--hero-track); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); color: var(--on-hero); text-decoration: none; }
+.bal-fact-chip:hover, .bal-fact-chip:focus-visible { text-decoration: underline; }
+@media (pointer: coarse) { .bal-fact-chip { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
+
+/* the panels: as many columns as are wide enough, each its group's rows under a head with the group's sum */
+.bal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--gap); align-items: start; }
+.bal-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); align-content: start; min-inline-size: 0; }
+.bal-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-12); }
+.bal-panel-head .kicker, .bal-group .kicker { margin: 0; }
+.bal-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.bal-sub { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.bal-share { display: block; block-size: var(--sp-4); overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-2); }
+.bal-share > span { display: block; block-size: 100%; border-radius: inherit; background: var(--accent); }
+.bal-bad .fig, .bal-bad .fig-unit { color: var(--bad); }
+.bal-group { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-12); padding-block: var(--sp-12) var(--sp-4); }
+.bal-group-sum { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; color: var(--text-2); }
+.bal-group:first-child { padding-block-start: 0; }
+
+/* an account: its mark, its name with the bank and the day of the balance, the balance, and its share of the accounts as a bar */
+.bal-account { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-12); row-gap: var(--sp-4); padding-block: var(--sp-8); border-block-start: 1px solid var(--grid); }
+.bal-group + .bal-account, .bal-account:first-child { border-block-start: 0; }
+.bal-account > .bal-share { grid-column: 2 / -1; }
+.bal-account-name { min-inline-size: 0; }
+.bal-account-name a, .bal-loan-name { font-weight: var(--w-strong); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.bal-account-name a:hover, .bal-account-name a:focus-visible, .bal-loan-name:hover, .bal-loan-name:focus-visible { text-decoration: underline; }
+.bal-account-sum { display: inline-flex; align-items: baseline; }
+.bal-account-name a, .bal-loan-name { display: inline-block; }
+@media (pointer: coarse) { .bal-account-name a, .bal-loan-name { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
+
+/* a card: its face, then what is used of the limit with the arc, the room left and the next bill */
+.bal-card { display: grid; gap: var(--sp-4); padding-block: var(--sp-12); border-block-start: 1px solid var(--grid); }
+.bal-card .card-face { padding: 0; }
+.bal-card .holding-name a { text-decoration: none; }
+.bal-card .holding-name a:hover, .bal-card .holding-name a:focus-visible { text-decoration: underline; }
+.bal-card:first-child { border-block-start: 0; padding-block-start: 0; }
+.bal-card-body { display: grid; gap: var(--sp-4); min-inline-size: 0; }
+.bal-card-body .kicker { margin: 0; }
+.bal-card-figure { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-12); }
+.bal-bill { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); }
+
+/* a loan: what is left, how far it is paid as a bar, then the payment and the end */
+.bal-loan { display: grid; gap: var(--sp-4); padding-block: var(--sp-12); border-block-start: 1px solid var(--grid); }
+.bal-loan:first-child { border-block-start: 0; padding-block-start: 0; }
+.bal-loan-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-12); }
+
+@media (max-width: 900px) {
+  .card.bal-hero { grid-template-columns: minmax(0, 1fr); padding: var(--sp-16); }
+  .bal-facts { padding-inline-start: 0; padding-block-start: var(--sp-16); border-inline-start: 0; border-block-start: 1px solid var(--hero-edge); }
+  .bal-hero-fig .fig { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); }
+}
+}

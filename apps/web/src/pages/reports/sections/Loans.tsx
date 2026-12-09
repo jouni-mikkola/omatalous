@@ -15,7 +15,9 @@ import { sameDebtTwice } from "../parts.tsx";
 import { typedByText } from "../../../part.ts";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
 import { dearWord } from "../holdings/holding-rows.ts";
+import { MissingBalances } from "../holdings/MissingBalances.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
+import "../../../styles/statement.css";
 import "../../../styles/loans.css";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
@@ -153,12 +155,8 @@ function rateCell(l: LoanRow) {
   );
 }
 
-/** An empty balance says so and links a saved loan the viewer can change to its own form. An unsaved debt has no link here: the head of the page or of this section links to its question once. */
-function MissingBalance({ e }: { e: Entry }) {
-  const href = e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null;
-  const text = t("rpt.ln_balance_missing");
-  return <Unknown>{href ? <a href={href}>{text}</a> : text}</Unknown>;
-}
+/** A debt with no balance is in the list of `MissingBalances`, not in the table of the debts. */
+const hasBalance = (e: Entry): boolean => e.loan !== undefined && e.loan.balance.cents !== null;
 
 /** The columns of the debts. `rates` and `costs`: some debt has that figure; a column that would hold only dashes is left out. */
 const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
@@ -182,7 +180,7 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     label: t("rpt.ln_col_balance"),
     kind: "money",
     main: true,
-    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <MissingBalance e={e} />),
+    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : DASH),
   },
   ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("bills.after_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
@@ -284,7 +282,8 @@ function pathAnswer(path: NonNullable<LoansReport["path"]>): string {
 
 /**
  * Whether Lainat lists the household's debts: it saved a loan, or a loan or card it has not told the balance of is
- * paid. Saldot leaves its own loan rows out then, so no debt is listed twice or none.
+ * paid. The loans panel of Varat ja velat is left out then, so no loan is listed twice or none; the cards panel stays,
+ * as the card face is the one place a card is drawn.
  */
 export const listsLoans = (r: Pick<LoansReport, "saved" | "unsaved">): boolean => r.saved > 0 || r.unsaved.length > 0;
 
@@ -319,9 +318,12 @@ function Loans({ ctx }: SectionProps) {
   const listAsks = r.unsaved.some((u) => !u.asked) || r.loans.some((l) => l.id.startsWith("account:") && l.accountType === "credit_card" && l.cost?.unknown === "rate");
   const ownUnknown = r.loans.find((l) => changesLoan(l) && l.cost?.unknown != null);
   const fillHref = listAsks ? LOAN_TERMS_HASH : ownUnknown ? loanHash(ownUnknown.id) : null;
+  // the table holds the debts that have a balance; the others are one short list with a link on each that can be changed here
+  const tabled = entries.filter(hasBalance);
+  const blank = entries.filter((e) => !hasBalance(e)).map((e) => ({ id: e.id, name: e.loan ? e.loan.name : e.unsaved.name, href: e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null }));
   // a column is shown when a debt has its figure: one of dashes alone says nothing
-  const rates = entries.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
-  const costs = r.cost12.cents !== null || entries.some((e) => e.loan?.cost?.next12 != null);
+  const rates = tabled.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
+  const costs = r.cost12.cents !== null || tabled.some((e) => e.loan?.cost?.next12 != null);
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
   const asking = r.unsaved.filter((u) => !u.asked).length;
   const addBalances = asking > 0 && !headAsks(b);
@@ -402,10 +404,11 @@ function Loans({ ctx }: SectionProps) {
       )}
       {path && path.tops[0]! > 0 && <hr className="qc-rule" />}
       <PlanDrill plan={r.plan} basis={r.consolidation} loans={r.loans} today={ctx.meta.today} />
+      {tabled.length > 0 && (
       <Table<Entry>
         caption={t("rpt.ln_caption")}
         className="loan-table"
-        rows={entries}
+        rows={tabled}
         rowKey={(e) => e.id}
         columns={columns(rates, costs)}
         drill={(e) =>
@@ -421,6 +424,8 @@ function Loans({ ctx }: SectionProps) {
         toolbar={false}
         csv={false}
       />
+      )}
+      <MissingBalances rows={blank} />
     </ReportPanel>
   );
 }

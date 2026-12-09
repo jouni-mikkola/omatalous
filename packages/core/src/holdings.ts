@@ -143,6 +143,8 @@ export interface Holdings {
     leftCents: number | null;
     /** The next payment spread over a month (`debtPaymentsPerMonth`), null where the loan has none or does not tell it. */
     monthlyPaymentCents: number | null;
+    /** Whole percent of the granted amount already paid (`grantedCents` less `leftCents`). Null when the amount granted or the balance is not known, or the balance is above it. */
+    paidPercent: number | null;
     /** The due date of the last payment (`loanPayoffDate`, the day the Lainat report gives as paid). Null when nothing is owed, the plan has no end or the payments never clear the loan: the row says so, it is never a guess. */
     endDate: IsoDate | null;
     /** An account tells it (the bank's, or the account a saved loan is linked to), or the household typed it with no account. */
@@ -156,6 +158,8 @@ export interface Holdings {
   loansCents: number | null;
   /** What the household owes in all, the one debt total of `householdDebts`: the cards' `usedCents` and the loans' `leftCents` add up to it, to the cent. 0 without debt. Null when a loan's balance is not known on the day, as Lainat tells it: the total of a part is no total. */
   debtCents: number | null;
+  /** What is known of the debts: `debtCents` where that is told, else the cards and loans whose balance is known. 0 without any. The head tells it beside the count of the debts that lack their balance. */
+  knownDebtCents: number;
   /** `accountsCents` less `debtCents`: what the household has net, the head figure of Varat ja velat. Null when `accountsCents` is, and when `debtCents` is: the accounts less a part of the debt is no net. */
   netCents: number | null;
   /**
@@ -261,6 +265,12 @@ export function debtsWithoutBalance(ctx: AnalysisContext, balances: readonly Bal
 /** A loan with nothing left is paid off when its account has had no row for this many days. */
 const PAID_QUIET_DAYS = 90;
 
+/**
+ * The accounts whose balance is "saldo" everywhere (the Saldot line, its month table and the head of Varat ja velat): every
+ * account but a credit card and a loan account, whose debt is told as a debt. A loan payment account holds money.
+ */
+export const isHeldAccount = (b: Pick<BalanceInput, "type" | "loanPayment">): boolean => (b.type !== "credit_card" && b.type !== "loan") || !!b.loanPayment;
+
 /** The holdings on the context's today, from the accounts in view, the user's saved loans and the loans the rows show unsaved (`loanProposals`). */
 export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceInput[], inputs: UserInputs, proposals: readonly LoanProposal[] = loanProposals(ctx, inputs)): Holdings {
   const day: IsoDate = ctx.today;
@@ -270,7 +280,7 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
 
   const numberOf = new Map(ctx.accounts.map((a) => [a.id, a.iban]));
   const accounts = balances.flatMap((b): Holdings["accounts"] =>
-    (b.type !== "credit_card" && b.type !== "loan") || b.loanPayment
+    isHeldAccount(b)
       ? [{ id: b.id, name: b.name, type: b.type === "loan" || b.type === "credit_card" ? "other" : b.type, ...(b.loanPayment ? { loanPayment: true as const } : {}), bank: b.bank ?? null, ownerName: b.ownerName, balanceCents: balanceWalk(ctx, b)?.at(ctx.todayDay) ?? null, balanceAt: b.balanceAt, foreign: b.foreign ?? null, mask: accountMask(numberOf.get(b.id)), ...usedOf(b) }]
       : [],
   );
@@ -318,8 +328,14 @@ export function buildHoldings(ctx: AnalysisContext, balances: readonly BalanceIn
     loans,
     loansCents: sumKnown(loans.map((l) => l.leftCents)),
     debtCents: debts.totalKnown ? debts.total.cents : null,
+    knownDebtCents: debts.total.cents,
     ...unsaved,
   };
+}
+
+/** Whole percent of `granted` that is paid when `left` is owed; null where either is not known, the amount granted is not above zero or the balance is above it. */
+function paidPercentOf(granted: number | null, left: number | null): number | null {
+  return granted === null || left === null || granted <= 0 || left < 0 || left > granted ? null : Math.floor(((granted - left) * 100) / granted);
 }
 
 /**
@@ -335,6 +351,7 @@ export function heldLoans(balances: readonly BalanceInput[], debts: ReturnType<t
   const accountOf = new Map(balances.map((b) => [b.id, b]));
   const held = (loan: Debt, source: "account" | "typed", account: BalanceInput | undefined, flagged: boolean) => {
     const monthly = debtPaymentsPerMonth([loan], day);
+    const leftCents = loanBalanceOn(loan, day).cents;
     const row: Omit<Holdings["loans"][number], keyof Dearness> = {
       id: loan.id,
       name: loan.name,
@@ -343,9 +360,10 @@ export function heldLoans(balances: readonly BalanceInput[], debts: ReturnType<t
       // a typed loan has no owner's account behind it, whoever linked the one its payments leave: `typedBy` says whose it is
       ownerName: source === "account" ? (account?.ownerName ?? null) : null,
       ...(loan.typedBy ? { typedBy: loan.typedBy } : {}),
-      leftCents: loanBalanceOn(loan, day).cents,
+      leftCents,
       monthlyPaymentCents: monthly.counted ? monthly.monthlyCents : null,
       endDate: loanPayoffDate(loan).date,
+      paidPercent: paidPercentOf(loan.grantedCents, leftCents),
       source,
       maybeTwice: flagged,
       paidOff: false,

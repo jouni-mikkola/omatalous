@@ -12,9 +12,11 @@ import { periodRange } from "../period.ts";
 import { t } from "../text.ts";
 import type { Meta, ReportsData, Scope } from "../types.ts";
 import { reportContext } from "./reports/context.ts";
-import { BalancesTiles } from "./reports/sections/Balances.tsx";
+import { BalancesHero } from "./reports/holdings/BalancesHero.tsx";
+import { HoldingPanels } from "./reports/holdings/HoldingPanels.tsx";
 import { DebtFree } from "./DebtFree.tsx";
 import { REPORT_SECTIONS, visibleSections } from "./reports/registry.ts";
+import { listsLoans } from "./reports/sections/Loans.tsx";
 import "../styles/reports.css";
 import "../styles/report-balances.css";
 import "../styles/report-debts.css";
@@ -26,7 +28,8 @@ export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; s
   const from = params?.get("from") ?? "";
   const to = params?.get("to") ?? "";
   const spanned = isRealDay(from) && isRealDay(to) && from <= to;
-  const range = spanned ? { from, to } : periodRange("12m", meta.today, meta.opening);
+  // the line ends on today, as the figure above it does: a balance has no running month that is less complete than the others
+  const range = spanned ? { from, to } : periodRange("12m", meta.today, "month");
   const { data, error, loading, reload } = useApi<ReportsData>(`/api/reports${query({ ...range, scope, reports: REPORTS.join(",") })}`);
   const [loanSaid, sayLoan] = useState<string | null>(null);
   // an address names a section (#/balances#lainat): scroll to it once the sections are there
@@ -46,7 +49,8 @@ export function Balances({ meta, scope, anchor, params, start }: { meta: Meta; s
           <h2 className="q-title">{t("rpt.page_balances")}</h2>
         </header>
         {start}
-        <BalancesTiles ctx={ctx} />
+        <BalancesHero ctx={ctx} />
+        <HoldingPanels holdings={data.balances.holdings} meta={meta} scope={scope} loansListed={listsLoans(data.loans)} />
         <DebtFree ctx={ctx} />
         {visibleSections(ctx, "balances").map((s) => (
           <s.Component key={s.id} ctx={ctx} />

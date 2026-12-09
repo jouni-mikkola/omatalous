@@ -3,8 +3,7 @@
  * with what is used of its limit, each loan with what is left.
  * The loans and the cards stand in the order core gives, the dearest by yearly cost first; a debt that is dear (Kallis,
  * Erittäin kallis) says so in a word among the lines under its name, and no other class and no unknown cost says anything.
- * Raportit > Varat ja velat shows it with no heading of its own, without the net figure at its head (`net`) and with the loans
- * left to the report Lainat when that lists them (`loansListed`). Yhteenveto shows only three lines of it (HoldingsLines). The accounts
+ * Yhteenveto shows it; Varat ja velat has its own panels (HoldingPanels). The accounts
  * stand in their types (checking, savings, other) when there are two types or more, a type of two accounts or more with its total.
  * A row names its bank only when the accounts have more than one, and the heading of the first group says the day most balances are from (a row says its own day only when it differs).
  * No group ends in a total of its own: the tiles at the head of the page say the
@@ -18,27 +17,23 @@
  */
 import { Fragment, type ReactNode } from "react";
 import { cardName } from "@banking/core";
-import { query } from "../../../api.ts";
-import { date, money, moneyIn } from "../../../format.ts";
+import { date, money } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import { partText, typedByText } from "../../../part.ts";
 import { loanHash } from "../../../routes.ts";
-import type { DashboardData, Meta, ReconcileState } from "../../../types.ts";
+import type { DashboardData, Meta } from "../../../types.ts";
 import { cardBankOf } from "../../../components/BankLogo.tsx";
 import { Figure } from "../../../components/Figure.tsx";
 import { CardFace } from "./CardFace.tsx";
 import { CreditArc } from "./CreditArc.tsx";
 import { FigureRow } from "./FigureRow.tsx";
 import { lackingDebts, netLabelOf } from "../../../components/net-label.ts";
-import { cardMasks, dearWord, maskedNames, reconcileTitle } from "./holding-rows.ts";
+import { ACCOUNT_TYPES, accountRows, cardMasks, dearWord, figure, maskedNames } from "./holding-rows.ts";
+import { Tick } from "./Tick.tsx";
 import "../../../styles/statement.css";
 import "../../../styles/holdings.css";
 
 type Answer = DashboardData["holdings"];
-
-/** A figure of the answer, or the dash for one the bank did not give. */
-const figure = (cents: number | null, foreign?: { currency: string; cents: number } | null): string =>
-  foreign ? moneyIn(foreign.cents, foreign.currency) : cents === null ? "–" : money(cents);
 
 /** The day most balances are from as the page writes it, the latest on a tie: the first group's heading says it once. */
 function commonDay(rows: { balanceAt: string | null }[], today: string): string | null {
@@ -57,10 +52,6 @@ function sinceLine(balanceAt: string | null, today: string, common: string | nul
   return day === common ? null : t("holdings.balance_on", { date: day });
 }
 
-/** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
-const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;
-
-const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
 type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 /** A name that is a link, in the colour of the row until it is pointed at; `mask` tells apart two that share a name. */
@@ -97,15 +88,6 @@ function Unit({ name, href, mask, lines, note, face, arc, children }: { name: st
       {face}
       <div className="holding-unit-body">{rows}</div>
     </li>
-  );
-}
-
-/** The small mark before a balance (its glyph is drawn by the stylesheet): ✓ when the bank's balances are the sum of the rows, ! when they differ; nothing where it cannot be told. */
-function Tick({ state }: { state: ReconcileState | undefined }) {
-  const title = state ? reconcileTitle(state) : null;
-  if (!title) return null;
-  return (
-    <span className={`holding-tick holding-tick-${state}`} role="img" aria-label={title} title={title} />
   );
 }
 
@@ -245,14 +227,8 @@ function Loans({ holdings }: { holdings: Answer }) {
   );
 }
 
-/**
- * `title`: the block's heading, none (null) on a page whose own title says it; `loansListed`: the page lists the loans in
- * the report Lainat (which also tells the debts that lack a balance), so the block leaves out the Lainat group and the debts
- * total (the tiles at the head of the page tell it).
- */
-export function Holdings({ holdings, meta, title = t("holdings.title"), loansListed = false, net = true }: { holdings: Answer; meta: Meta; title?: string | null; loansListed?: boolean; net?: boolean }) {
-  const { accounts, accountsCents, cards, debtCents, netCents } = holdings;
-  const loans = loansListed ? [] : holdings.loans;
+export function Holdings({ holdings, meta }: { holdings: Answer; meta: Meta }) {
+  const { accounts, accountsCents, cards, loans, debtCents, netCents } = holdings;
   const groups = [accounts.length, cards.length, loans.length].filter((n) => n > 0).length;
   if (groups === 0) return null;
   // two groups stand side by side; of three, Tilit and Lainat do, with the cards under them across the block: a group
@@ -264,11 +240,13 @@ export function Holdings({ holdings, meta, title = t("holdings.title"), loansLis
   const stamp = common ? <span className="holding-date">{t("holdings.balance_on", { date: common })}</span> : null;
 
   return (
-    <section className="card holdings" aria-labelledby={title === null ? undefined : "holdings-h"} aria-label={title === null ? t("holdings.title") : undefined}>
+    <section className="card holdings" aria-labelledby="holdings-h">
       <div className="card-head tb">
-        <div className="card-name">{title !== null && <h2 id="holdings-h">{title}</h2>}</div>
+        <div className="card-name">
+          <h2 id="holdings-h">{t("holdings.title")}</h2>
+        </div>
         {/* what the household has net, the accounts less the debts (core's netCents): a dash while the debt total is unknown, and none while a debt has no balance, as the figure would be too high */}
-        {net && lackingDebts(holdings) === 0 && (netCents !== null || (accountsCents !== null && debtCents === null)) && (
+        {lackingDebts(holdings) === 0 && (netCents !== null || (accountsCents !== null && debtCents === null)) && (
           <div className="card-datum">
             {netLabel && <span className="datum-label">{netLabel}</span>}
             <Figure text={netCents === null ? "–" : money(netCents, false)} size="s" />

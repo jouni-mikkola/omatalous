@@ -51,12 +51,12 @@ async function open(browser: Browser, who: Member, path: string, options: { widt
 /** A notice under the header that says how joint accounts are counted: no page, in neither view, has one. */
 const jointNotice = (page: Page) => page.locator(".notice").filter({ hasText: /osuutesi|Yhteiset tilit/ });
 
-/** The holdings card of Varat ja velat: a region of that name, with no heading of its own under the page title. */
-const holdingsOf = (page: Page) => page.getByRole("region", { name: "Varat ja velat", exact: true });
-const accountRow = (page: Page, name: string) => holdingsOf(page).locator(".st-row.holding-account", { hasText: name });
+/** The panels of Varat ja velat: the accounts, the cards and the loans. */
+const holdingsOf = (page: Page) => page.locator(".bal-grid");
+const accountRow = (page: Page, name: string) => holdingsOf(page).locator(".bal-account", { hasText: name });
 const jointRow = (page: Page) => accountRow(page, "Yhteistili");
 /** What the page shows for the joint account: the amount in its row, in cents. */
-const jointCents = async (page: Page) => cents(await jointRow(page).locator(".st-num").innerText());
+const jointCents = async (page: Page) => cents(await jointRow(page).locator(".bal-account-sum").innerText());
 
 test("the switch offers Koko talous, and no page has a notice about the joint accounts in either view: the rows say the part", async ({ browser }) => {
   const { context, page, seen } = await open(browser, members[0]!, "/#/reports?q=saldot");
@@ -194,11 +194,11 @@ test("each way to cut the joint account moves the figure of its row on Saldot, a
   expect(Math.abs((await jointCents(equal.page)) - Math.round((at60 * 50) / 60))).toBeLessThanOrEqual(1);
   await equal.context.close();
 
-  // who paid: the row tells neither a percent nor the viewer's part
+  // who paid: the row says the figure is the viewer's part, with no percent to name
   await press(first.page, group.getByRole("button", { name: "Kuka maksoi tilille" }));
   await expect(group.getByRole("button", { name: "Kuka maksoi tilille" })).toHaveAttribute("aria-pressed", "true");
   const paid = await open(browser, members[0]!, "/#/reports?q=saldot");
-  await expect(jointRow(paid.page)).not.toContainText("osuutesi");
+  await expect(jointRow(paid.page)).toContainText("Yhteinen tili, osuutesi");
   await expect(jointRow(paid.page)).not.toContainText("%");
   await paid.context.close();
 

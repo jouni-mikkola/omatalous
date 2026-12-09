@@ -195,7 +195,7 @@ flowchart LR
   together (`accountsCents`, `cardsCents`, `loansCents`), and the cards' use and the loans' balance add up to the debt
   total (`debtCents`).
   `BalanceReport.holdings` (Saldot) and `DashboardData.holdings` are the same answer (`buildHoldings`), and
-  `pages/reports/holdings/Holdings.tsx` shows it as given. The chart of twelve months of Raportit > Menot
+  `pages/reports/holdings/Holdings.tsx` (Yhteenveto) and `HoldingPanels.tsx` (Varat ja velat, under the head of `BalancesHero.tsx`) show it as given. The chart of twelve months of Raportit > Menot
   (`pages/reports/sections/Months.tsx`, `charts/MonthBars.tsx`) reads `DashboardData.overview` (`packages/core/src/overview.ts`), whose bars and usual levels are
   those of Menot kuukausittain (`spendingMonthsReport`) and whose income is the earned income.
    The days to the payday come as

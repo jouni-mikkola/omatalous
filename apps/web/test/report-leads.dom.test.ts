@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
 import { page as spending } from "../src/pages/reports/pages/Spending.tsx";
-import { BalancesTiles } from "../src/pages/reports/sections/Balances.tsx";
+import { BalancesHero } from "../src/pages/reports/holdings/BalancesHero.tsx";
 import { DebtFree } from "../src/pages/DebtFree.tsx";
 import type { ReportContext } from "../src/pages/reports/types.ts";
 
@@ -90,60 +90,69 @@ describe("Varat ja velat: the debt-free head", () => {
   });
 });
 
-describe("Varat ja velat: the tiles", () => {
+describe("Varat ja velat: the head", () => {
   const typeCents = { checking: 120_000, savings: null, other: null };
-  const held = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 0, netCents: 120_000 };
-  const owing = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 30_000, netCents: 90_000 };
-  const markup = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}) =>
-    renderToStaticMarkup(createElement(BalancesTiles as never, { ctx: { data: { balances: { accounts: [{}], holdings, ...more } }, meta: { today: "2026-11-11", accounts: [], sharedAccounts: [] } } } as never));
-  // the tags become spaces so a tile reads label, figure
+  const held = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 0, knownDebtCents: 0, loans: [], netCents: 120_000 };
+  const owing = { accounts: [], accountsCents: 120_000, typeCents, debtCents: 30_000, knownDebtCents: 30_000, loans: [], netCents: 90_000 };
+  const line = { from: "2026-11-01", cents: [] };
+  const answer = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}) => ({ accounts: [{}], daily: line, netWorth: line, change: null, netChange: null, bufferMonths: null, holdings, ...more });
+  const markup = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}, accounts: object[] = []) =>
+    renderToStaticMarkup(createElement(BalancesHero as never, { ctx: { data: { balances: answer(holdings, more) }, meta: { today: "2026-11-11", accounts, sharedAccounts: [] } } } as never));
+  // the tags become spaces so the head reads label, figure
   const say = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}) => flat(markup(holdings, more).replace(/<[^>]*>/g, " "));
 
-  it("shows what the accounts hold, what is owed and what is left, under the names the groups below have", () => {
+  it("leads with what is left after the debts, and then the accounts and the debts under the names the groups below have", () => {
     expect(say(held)).toBe("Tilien saldo 1 200 €");
-    expect(say(owing)).toBe("Tilien saldo 1 200 € Velat yhteensä 300 € Varat velkojen jälkeen 900 €");
+    expect(say(owing)).toBe("Varat velkojen jälkeen 900 € Tilien saldo 1 200 € Velat yhteensä 300 €");
   });
 
   it("shows the savings accounts' sum beside the total when other accounts make the total more, and never as a second total", () => {
     const split = { ...owing, accounts: [{ type: "checking" }, { type: "savings" }], typeCents: { checking: 70_000, savings: 50_000, other: null } };
-    expect(say(split)).toBe("Tilien saldo 1 200 € Säästössä 500 € Velat yhteensä 300 € Varat velkojen jälkeen 900 €");
+    expect(say(split)).toBe("Varat velkojen jälkeen 900 € Tilien saldo 1 200 € Säästössä 500 € Velat yhteensä 300 €");
     expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
   });
 
-  it("tells the debts total as unknown while the amount of a debt is missing, with no known part, and the net as unknown with the count", () => {
+  it("while the amount of a debt is missing tells the known debts with the count of those without a balance, and no net figure and no 'not known' figure", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
-    expect(say(open)).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
-    expect(markup(open)).toContain('class="strip-item is-unknown"');
-    // the ask above the tiles (DebtFree) is the one link
+    expect(say(open)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +1 ilman saldoa");
+    // a debt the rows show lacks its balance: the ask under the tiles is the one link to the list, so the count is no link
     expect(markup(open)).not.toContain("href=");
     // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
-    expect(say(asked)).toBe("Tilien saldo 1 200 € Velat yhteensä, 2 saldoa puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 2 saldoa puuttuu");
-    // no known amount at all: the total is still said as unknown
-    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Velat yhteensä, 1 saldo puuttuu Ei tiedossa Varat velkojen jälkeen Ei tiedossa 1 saldo puuttuu");
-    // a total that cannot be known is said, never left out
-    expect(say({ ...held, debtCents: null, netCents: null })).toBe("Tilien saldo 1 200 € Velat yhteensä Ei tiedossa");
+    expect(say(asked)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +2 ilman saldoa");
+    expect(markup(asked)).not.toContain("href=");
+    // no known amount at all: the known part is 0 and the count is still told
+    expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    // a saved loan whose balance is not known on the day leaves the total unknown and counts as one without a balance
+    const saved = { ...held, debtCents: null, netCents: null, loans: [{ leftCents: null, paidOff: false }] };
+    expect(say(saved)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    // no ask is made under the tiles for it, so the count links to the debts of Lainat
+    expect(markup(saved)).toContain('href="#/balances#lainat"');
+    expect(say(open)).not.toContain("Ei tiedossa");
   });
 
-  it("opens the Tilien saldo figure to the part of a traced account and to the buffer, and has no panel with neither", () => {
-    // the panel is closed until the figure is pressed: the text of the opened one
-    const opened = (holdings: Record<string, unknown>, more: Record<string, unknown> = {}, accounts: object[] = []) => {
-      const { container, unmount } = render(createElement(BalancesTiles as never, { ctx: { data: { balances: { accounts: [{}], holdings, ...more } }, meta: { today: "2026-11-11", accounts, sharedAccounts: [] } } } as never));
-      const button = container.querySelector<HTMLButtonElement>("button.fig-open");
-      if (button) fireEvent.click(button);
-      const text = flat(container.textContent);
-      unmount();
-      return { text, hasPanel: button !== null };
-    };
-    expect(opened(held).hasPanel).toBe(false);
-    expect(opened(held, { bufferMonths: 1.4 }).text).toMatch(/Puskuri\s*1,4 kk/);
+  it("tells the buffer only when there is one, and leaves the part of a traced account to its row", () => {
+    expect(say(held, { bufferMonths: 1.4 })).toMatch(/Puskuri\s*1\s*,4 kk/);
     // a buffer below zero is no length of time
-    expect(opened(held, { bufferMonths: -0.3 }).hasPanel).toBe(false);
-    expect(opened(held, { bufferMonths: null }).hasPanel).toBe(false);
+    expect(say(held, { bufferMonths: -0.3 })).not.toContain("Puskuri");
+    expect(say(held, { bufferMonths: null })).not.toContain("Puskuri");
     const joint = { ...held, accounts: [{ id: "a1", name: "Yhteistili", part: { from: 1, to: 2, of: 2 } }] };
-    const traced = opened(joint, {}, [{ id: "a1", traced: true }]);
-    expect(traced.text).toContain("Yhteistili");
-    expect(traced.text).not.toContain("Puskuri");
+    expect(flat(markup(joint, {}, [{ id: "a1", traced: true }]).replace(/<[^>]*>/g, " "))).not.toContain("Yhteistili");
+  });
+
+  it("puts the change beside the net figure with the day it is counted from, and the other way round for a fall", () => {
+    const text = (netChange: object) => flat(markup(owing, { netChange }).replace(/<[^>]*>/g, " "));
+    expect(text({ from: "2026-10-12", cents: 25_500 })).toContain("▲ +255 € 12.10. jälkeen");
+    expect(text({ from: "2026-10-12", cents: -25_500 })).toContain("▼ −255 € 12.10. jälkeen");
+  });
+
+  it("shows a change of nothing as plain zero, and no change for a range that ends before today or when the net is not known", () => {
+    const netChange = { from: "2026-10-12", cents: 0 };
+    expect(flat(markup(owing, { netChange }).replace(/<[^>]*>/g, " "))).toContain("0 € 12.10. jälkeen");
+    expect(markup(owing, { netChange })).not.toMatch(/▲|▼|bal-chip good|bal-chip bad/);
+    const spanned = renderToStaticMarkup(createElement(BalancesHero as never, { ctx: { spanned: true, data: { balances: answer(owing, { netChange: { from: "2026-10-12", cents: 25_500 } }) }, meta: { today: "2026-11-11", accounts: [], sharedAccounts: [] } } } as never));
+    expect(spanned).not.toContain("bal-chip");
+    expect(markup(held, { change: { from: "2026-10-12", cents: 25_500 } })).not.toContain("bal-chip");
   });
 
   it("says nothing without an account or a known balance", () => {

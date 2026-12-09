@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
 import { netLabelOf } from "../src/components/net-label.ts";
+import { HoldingPanels } from "../src/pages/reports/holdings/HoldingPanels.tsx";
 import { Holdings } from "../src/pages/reports/holdings/Holdings.tsx";
 import { money } from "../src/format.ts";
 import { partText } from "../src/part.ts";
@@ -18,9 +19,9 @@ const card = (over: Partial<Answer["cards"][number]> = {}): Answer["cards"][numb
   id: "k1", name: "Esimerkkikortti", bank: null, ownerName: null, mask: null, limitCents: 300_000, usedCents: 0, freeCents: 300_000, overCents: 0, balanceAt: "2026-10-12", costClass: null, ...over,
 });
 const loan = (over: Partial<Answer["loans"][number]> = {}): Answer["loans"][number] => ({
-  id: "l1", name: "Kodin laina", lender: "Esimerkkirahoitus Oy", kind: "mortgage", ownerName: null, leftCents: 12_000_000, monthlyPaymentCents: 100_000, endDate: "2041-03-15", source: "typed", maybeTwice: false, paidOff: false, costClass: null, ...over,
+  id: "l1", name: "Kodin laina", lender: "Esimerkkirahoitus Oy", kind: "mortgage", ownerName: null, leftCents: 12_000_000, monthlyPaymentCents: 100_000, endDate: "2041-03-15", paidPercent: null, source: "typed", maybeTwice: false, paidOff: false, costClass: null, ...over,
 });
-const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, debtCents: 0, ...over });
+const answer = (over: Partial<Answer> = {}): Answer => ({ accounts: [], accountsCents: null, typeCents: { checking: null, savings: null, other: null }, accountShares: null, netCents: null, cards: [], cardsCents: null, loans: [], loansCents: null, debtCents: 0, knownDebtCents: 0, ...over });
 const html = (h: Answer) => renderToStaticMarkup(createElement(Holdings, { holdings: h, meta }));
 // the euro sign and the spaces of a figure come from Intl: compare the digits
 const text = (markup: string) => markup.replace(/<\/span><span class="fig-(?:dec|unit)">/g, "").replace(/<[^>]+>/g, " ").replace(/[\s ]+/g, " ");
@@ -61,11 +62,6 @@ describe("Holdings", () => {
     it("is plain Varat velkojen jälkeen when every loan has a balance, and has no word before the figure with no debt", () => {
       expect(head(answer({ ...base, loans: [loan()], loansCents: 12_000_000, debtCents: 12_000_000, netCents: -11_900_000 }))).toContain("Varat ja velat Varat velkojen jälkeen −119 000 €");
       expect(text(html(answer({ ...base, netCents: 100_000 })))).not.toContain("Varat velkojen jälkeen");
-    });
-
-    it("is left out of the block on Yhteenveto, whose headline is the sum left on the payday", () => {
-      const h = answer({ ...base, loans: [loan()], loansCents: 12_000_000, debtCents: 12_000_000, netCents: -11_900_000 });
-      expect(text(renderToStaticMarkup(createElement(Holdings, { holdings: h, meta, net: false })))).not.toContain("Varat velkojen jälkeen");
     });
 
     const rows = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }, { debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true }];
@@ -428,20 +424,11 @@ describe("Holdings", () => {
       expect(text(two)).toContain("Käyttötili 1 000,00 € Esimerkkipankki Säästötili 1 000,00 € Toinen pankki Kolmas tili 1 000,00 €");
     });
 
-    it("takes the heading it is given", () => {
-      const markup = renderToStaticMarkup(createElement(Holdings, { holdings: answer({ cards: [card()] }), meta, title: "Tilit ja kortit" }));
-      expect(headings(markup, "h2")).toEqual(["Tilit ja kortit"]);
-    });
-
-    it("leaves out the heading with a null title and the loans and the debts total when the page lists the loans itself", () => {
-      const h = answer({ accounts: [account("a", "Käyttötili", 100_000)], accountsCents: 100_000, cards: [card({ usedCents: 50_000, freeCents: 250_000, overCents: 0 })], cardsCents: 50_000, loans: [loan()], loansCents: 12_000_000, debtCents: 12_050_000, netCents: -11_950_000 });
-      const markup = renderToStaticMarkup(createElement(Holdings, { holdings: h, meta, title: null, loansListed: true }));
-      expect(headings(markup, "h2")).toEqual([]);
-      expect(markup).toContain('aria-label="Varat ja velat"');
-      expect(headings(markup, "h3")).toEqual(["Tilit", "Luottokortit"]);
-      expect(text(markup)).not.toMatch(/Velkaa jäljellä/);
-      // the same answer without the flag keeps the loans
-      expect(headings(html(h), "h3")).toEqual(["Tilit", "Lainat", "Luottokortit"]);
+    it("leaves the loans to the report Lainat when it lists them, so no loan stands twice on Varat ja velat", () => {
+      const h = answer({ accounts: [account("a", "Käyttötili", 100_000)], accountsCents: 100_000, loans: [loan()], loansCents: 12_000_000, debtCents: 12_000_000, netCents: -11_900_000 });
+      const panels = (loansListed: boolean) => renderToStaticMarkup(createElement(HoldingPanels, { holdings: h, meta, scope: "own", loansListed }));
+      expect(headings(panels(true), "h3")).toEqual(["Tilit"]);
+      expect(headings(panels(false), "h3")).toEqual(["Tilit", "Lainat"]);
     });
   });
 });

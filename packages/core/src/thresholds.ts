@@ -33,6 +33,7 @@ export const THRESHOLDS = {
   aheadDays: threshold(30, "days", "A month: the bills of Laskut and the window of Yhteenveto look this far when no payday sets the end."),
   cardPaceDays: threshold(90, "days", "Three months: the payments to a card paid in several parts a month are read this far back to say the pace at which the pool pays it down."),
   cardPaceMinPayments: threshold(2, "count", "A judgement: one payment is no pace, two are the least that say how often and how much the pool pays a card."),
+  netChangeDays: threshold(30, "days", "A judgement: a month back is the span a household reads a change of what is left of its accounts after the debts over, and a line of 12 months has it twelve times."),
   lowPointDays: threshold(60, "days", "Two months: the lowest balance looks past the next payday to the one after it, since a payday that is a week away says little of the bills that fall in the weeks after it."),
   maxPaydayDays: threshold(45, "days", "A judgement: a payday over a month and a half away is not waited for, since a monthly pay missed by a few weeks would stretch the window over the next one."),
   minPayGapDays: threshold(15, "days", "Half a month: a monthly pay is expected at least this long after the last one. A nearer day is the last pay, which came a little off its day."),
@@ -111,6 +112,7 @@ export const RANGE_HIGH = THRESHOLDS.rangeHigh.value;
 export const AHEAD_DAYS = THRESHOLDS.aheadDays.value;
 export const CARD_PACE_DAYS = THRESHOLDS.cardPaceDays.value;
 export const CARD_PACE_MIN_PAYMENTS = THRESHOLDS.cardPaceMinPayments.value;
+export const NET_CHANGE_DAYS = THRESHOLDS.netChangeDays.value;
 export const LOW_POINT_DAYS = THRESHOLDS.lowPointDays.value;
 export const MAX_PAYDAY_DAYS = THRESHOLDS.maxPaydayDays.value;
 export const MIN_PAY_GAP_DAYS = THRESHOLDS.minPayGapDays.value;

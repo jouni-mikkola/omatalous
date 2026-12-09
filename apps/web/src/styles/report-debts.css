@@ -2,9 +2,10 @@
 @layer pages {
 /* Varat ja velat: the debt-free month as the head of the page, the ask for the missing balances in its place, and the lanes under it */
 .debt-free { display: grid; gap: var(--sp-8); }
-.debt-say { margin: 0; font-size: var(--fs-h2); color: var(--text-2); }
-.debt-hero { margin: 0; font-size: var(--fs-fig-l); line-height: 1.05; font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; }
+.debt-free .kicker { margin: 0; }
+.debt-hero { margin: 0; font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; }
 .debt-ask { margin: 0; display: flex; align-items: center; min-height: var(--control-h); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); color: var(--accent-ink); }
+.debt-ask::after { content: "\2192"; margin-inline-start: var(--sp-8); }
 .debt-free .chart text.lane-name { font-size: var(--fs-small); fill: var(--text); }
 .debt-free .chart text.lane-end { font-size: var(--fs-small); font-weight: var(--w-strong); fill: var(--text); }
 .debt-free .chart .lane-bar { fill: var(--role-debt); }

@@ -8,6 +8,7 @@ import { contextOf, demoHousehold, type Household, seededHousehold } from "../..
 import { createContext } from "../src/analysis/context.ts";
 import type { DateRange } from "../src/analysis/period.ts";
 import { addDays, addMonths, monthEnd, monthOf } from "../src/dates.ts";
+import { isHeldAccount } from "../src/holdings.ts";
 import { balanceReport } from "../src/reports/balances.ts";
 import type { Account, BalanceInput, Transaction } from "../src/types.ts";
 
@@ -25,9 +26,9 @@ const households: Household[] = [
   ...[1, 2, 3, 4, 5].flatMap((seed) => [seededHousehold(seed, false), seededHousehold(seed, true)]),
 ];
 
-/** The booked rows of the accounts that have a balance, after the day `from` and up to the day `to`, as the bank keeps them. */
+/** The booked rows of the accounts that hold money and have a balance (the saldo has no card in it), after the day `from` and up to the day `to`, as the bank keeps them. */
 function rowsBetween(h: Household, from: string, to: string): Transaction[] {
-  const withBalance = new Set(h.balances.filter((b) => b.balanceCents !== null).map((b) => b.id));
+  const withBalance = new Set(h.balances.filter((b) => b.balanceCents !== null && isHeldAccount(b)).map((b) => b.id));
   return h.txs.filter((t) => t.status === "booked" && withBalance.has(t.accountId) && t.bookingDate > from && t.bookingDate <= to);
 }
 
@@ -46,7 +47,7 @@ describe("the change of Saldot", () => {
         // the accounts' parts add up to the total's
         expect(accounts.reduce((s, a) => s + a.changeCents!, 0)).toBe(change.cents);
         // every account with a row before the range is known the day before it: the change then starts there and the rows of the first day are in
-        const startedBefore = h.balances.filter((b) => b.balanceCents !== null).every((b) => h.txs.some((t) => t.accountId === b.id && t.status === "booked" && t.bookingDate < range.from));
+        const startedBefore = h.balances.filter((b) => b.balanceCents !== null && isHeldAccount(b)).every((b) => h.txs.some((t) => t.accountId === b.id && t.status === "booked" && t.bookingDate < range.from));
         expect(change.basis).toBe(startedBefore ? "dayBefore" : "firstDay");
         if (startedBefore) {
           expect(change.from).toBe(addDays(range.from, -1));

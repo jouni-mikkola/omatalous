@@ -299,7 +299,8 @@ describe("the Lainat report and Saldot with a link", () => {
     // known day read as with no link
     const all = run([linkedHome, { ...typedCard, accountId: "card" }], accounts).balances;
     expect(all.debt.savedCents).toBe(0);
-    expect(all.accountsLessDebt.at(-1)).toBe(all.total.at(-1));
+    // the accounts' total and the debts the cards and the loan account tell
+    expect(all.accountsLessDebt.at(-1)).toBe(all.total.at(-1)! - 80_000 - 14_912_345);
     expect(all.accountsLessDebt.slice(0, -1)).toEqual(plain.accountsLessDebt.slice(0, -1));
   });
 
@@ -320,7 +321,7 @@ describe("the Lainat report and Saldot with a link", () => {
     const balances = [checking, { ...loanAccount, balanceAt: today }];
     const less = (loans: Loan[]) => run(loans, balances, "2026-06-01", "2026-01-15").balances;
     const plain = less([june]);
-    expect(plain.total).toEqual([200_000, 200_000, 200_000, 200_000, 200_000 - 14_912_345]);
+    expect(plain.total).toEqual([200_000, 200_000, 200_000, 200_000, 200_000]);
     // no link: the typed loan each month, and in October the loan account on top of it
     expect(plain.accountsLessDebt).toEqual([-14_800_000, -14_755_000, -14_709_865, -14_664_595, -29_531_534]);
     const linked = less([{ ...june, accountId: "loan-acc" }]);

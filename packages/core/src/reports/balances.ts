@@ -6,9 +6,10 @@ import { debtsOf } from "../analysis/card-settled.ts";
 import type { AnalysisContext } from "../analysis/context.ts";
 import type { DateRange } from "../analysis/period.ts";
 import { dayNumber, fromDayNumber, fromMonthIndex, monthEnd } from "../dates.ts";
-import { buildHoldings, type Holdings } from "../holdings.ts";
+import { buildHoldings, type Holdings, isHeldAccount } from "../holdings.ts";
 import { debtOutsideAccountsOn } from "../household-debts.ts";
 import { type AccountType, type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
+import { NET_CHANGE_DAYS } from "../thresholds.ts";
 import { knownMonths, monthLabels, rangeMonthIndexes } from "./shared.ts";
 
 /** Defined in types.ts, below analysis and reports, because the dashboard reads balances too. */
@@ -41,16 +42,17 @@ export interface BalanceReport {
   months: string[];
   accounts: BalanceSeries[];
   /**
-   * The accounts added up at each month end, cards and loans with the sign the bank reports them (a card in debt takes
-   * from it). An account that has not started yet adds nothing, so early months are an estimate; null when no account
+   * The accounts that hold money (`isHeldAccount`, the ones `holdings.accountsCents` adds) added up at each month end:
+   * the one saldo, with no card and no loan account in it. An account that has not started yet adds nothing, so early months are an estimate; null when no account
    * has a value yet, and in a month before the household's accounts began (`knownMonths`): the sum of a small account
    * alone is no picture of the household.
    */
   total: (number | null)[];
   /**
-   * The money on the accounts less the debts at each month end: `total` less the saved loans with no account behind
+   * The money on the accounts less the debts at each month end: the accounts' total with the cards' and loan accounts'
+   * balances (a card in debt takes from it) less the saved loans with no account behind
    * them (`debtOutsideAccountsOn`), each at its balance on that day (`loanBalanceOn`). Connected cards and loan
-   * accounts are in `total` already, and so is a saved loan linked to one: its account tells it, at every month end
+   * accounts are counted, and so is a saved loan linked to one: its account tells it, at every month end
    * the account has a balance for, and at a month end before that the loan counts as typed, like one with no link.
    * No home, no investments and no other property are in it, so it is no net worth.
    * Null where `total` is, and in a month that ends before such a saved loan's balance was told. The same as `total`
@@ -65,16 +67,21 @@ export interface BalanceReport {
    */
   debt: { day: IsoDate; cents: number | null; savedCents: number };
   /**
-   * The accounts added up at the end of each day from `from` to the range's end or today: the line the balance chart
+   * The accounts of `total` added up at the end of each day from `from` to the range's end or today: the line the balance chart
    * draws, so its dips are the days the money went. null on a day an account is not known yet or is blanked.
    */
   daily: { from: IsoDate; cents: (number | null)[] };
   /**
-   * `daily` less the saved loans with no account behind them on each day (`debtOutsideAccountsOn`), on the same days as
+   * `daily` with the cards' and loan accounts' balances, less the saved loans with no account behind them on each day (`debtOutsideAccountsOn`), on the same days as
    * `daily`: the line of Varat velkojen jälkeen, built from the stored balances and loans with nothing of its own stored.
    * null on a day `daily` is, and on a day a saved loan's balance was not told yet: such a day is skipped, never drawn as 0.
    */
   netWorth: { from: IsoDate; cents: (number | null)[] };
+  /**
+   * `netWorth` on its last day less its value `NET_CHANGE_DAYS` days before, with that earlier day: the chip of the net figure.
+   * Null when the line is shorter than that or either day is unknown.
+   */
+  netChange: { from: IsoDate; cents: number } | null;
   /** The one change of Saldot (`balanceChange`); null when no baseline day is known. */
   change: BalanceChange | null;
   /** The lowest end-of-day total of the range and the first day it was reached (`lowestDayBalance`); null when an account is not known at the start. */
@@ -96,6 +103,14 @@ export interface BalanceReport {
   holdings: Holdings;
   /** The buffer in months of expected spending, as `bufferReport` tells it (`bufferCash`) (negative when the card debt and the bills exceed the cash); null when it cannot be told. */
   bufferMonths: number | null;
+}
+
+/** The last day of `net` (which starts on day number `from`) less the day `NET_CHANGE_DAYS` before it; null when the line is shorter or either day is not known. */
+function netChangeOf(from: number, net: readonly (number | null)[]): { from: IsoDate; cents: number } | null {
+  const last = net.length - 1;
+  const now = net[last];
+  const before = net[last - NET_CHANGE_DAYS];
+  return now == null || before == null ? null : { from: fromDayNumber(from + last - NET_CHANGE_DAYS), cents: now - before };
 }
 
 /** The first day with the highest known value of daily totals that start on day number `from`. */
@@ -136,7 +151,7 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
     return dayNumber(monthEnd(m));
   });
   const walks = new Map<string, BalanceWalk>();
-  const series = accounts.flatMap((a): BalanceSeries[] => {
+  const every = accounts.flatMap((a): BalanceSeries[] => {
     const walk = balanceWalk(ctx, a);
     if (!walk) return [];
     walks.set(a.id, walk);
@@ -144,39 +159,48 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
     const values = monthEnds.map((end) => walk.at(Math.min(end, ctx.todayDay)));
     return [{ accountId: a.id, name: a.name, type: a.type, ownerName: a.ownerName, balanceAt: a.balanceAt, asOf: fromDayNumber(walk.asOfDay), values, changeCents: null as number | null }];
   });
+  // one saldo (`isHeldAccount`): the accounts that hold money, as the head of the page adds them. A card's and a loan account's balance is a debt and only the net figure reads it
+  const holding = new Set(accounts.filter(isHeldAccount).map((a) => a.id));
+  const series = every.filter((s) => holding.has(s.accountId));
   const known = knownMonths(ctx, monthLabels(months));
-  const total = monthEnds.map((end, m) => {
-    if (!known[m]) return null;
-    // an account blanked by a row in another currency makes the day's total unknown: a total without it would read as the whole
-    if (series.some((s) => walks.get(s.accountId)!.blanked(Math.min(end, ctx.todayDay)))) return null;
-    let sum = 0;
-    let any = false;
-    for (const s of series) {
-      const v = s.values[m]!;
-      if (v === null) continue;
-      sum += v;
-      any = true;
-    }
-    return any ? sum : null;
-  });
+  const totalOf = (list: readonly BalanceSeries[]) =>
+    monthEnds.map((end, m) => {
+      if (!known[m]) return null;
+      // an account blanked by a row in another currency makes the day's total unknown: a total without it would read as the whole
+      if (list.some((s) => walks.get(s.accountId)!.blanked(Math.min(end, ctx.todayDay)))) return null;
+      let sum = 0;
+      let any = false;
+      for (const s of list) {
+        const v = s.values[m]!;
+        if (v === null) continue;
+        sum += v;
+        any = true;
+      }
+      return any ? sum : null;
+    });
+  const total = totalOf(series);
+  const withDebts = totalOf(every);
   const debts = debtsOf(ctx, accounts, inputs);
   // a linked loan counts as typed on a day its account has no balance for yet: `total` does not hold it there
   const outside = (day: number) => debtOutsideAccountsOn(debts, fromDayNumber(day), (id) => (walks.get(id)?.at(day) ?? null) !== null);
   const accountsLessDebt = monthEnds.map((end, m) => {
-    if (total[m] === null) return null;
+    if (withDebts[m] === null) return null;
     const saved = outside(Math.min(end, ctx.todayDay));
     // a loan that is left out was not told yet on that day: what was owed then is not known
-    return saved.unknown.some((u) => !u.counted) ? null : total[m]! - saved.cents;
+    return saved.unknown.some((u) => !u.counted) ? null : withDebts[m]! - saved.cents;
   });
   const debt = { day: debts.day, cents: debts.totalKnown ? debts.total.cents : null, savedCents: outside(ctx.todayDay).cents };
   const fromDay = dayNumber(range.from);
   const toDay = Math.min(dayNumber(range.to), ctx.todayDay);
-  const low = lowestDayBalance([...walks.values()], fromDay, toDay);
-  const all = [...walks.values()];
+  const all = series.map((s) => walks.get(s.accountId)!);
+  const low = lowestDayBalance(all, fromDay, toDay);
   const daily: (number | null)[] = [];
   const { fromDay: dailyFrom } = balanceDays(ctx, range);
   for (let d = dailyFrom; d <= toDay && all.length; d++) daily.push(totalOn(all, d));
-  const netWorth = daily.map((cents, i) => {
+  // the accounts less every debt, on the same days: the cards and loan accounts count as the debts they are, the saved loans with no account behind them come off
+  const everyWalk = [...walks.values()];
+  const netWorth = daily.map((held, i) => {
+    const cents = held === null ? null : totalOn(everyWalk, dailyFrom + i);
     if (cents === null) return null;
     const saved = outside(dailyFrom + i);
     return saved.unknown.some((u) => !u.counted) ? null : cents - saved.cents;
@@ -195,5 +219,5 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   // a connected loan with no balance is still in `accountsLessDebt` as the loan was typed: it is not missing from the picture
   const typedDebt = new Set(debts.sources.filter((s) => s.typed !== null).map((s) => s.accountId));
   const missing = accounts.filter((a) => !walks.has(a.id) && !typedDebt.has(a.id)).map((a) => ({ accountId: a.id, name: a.name, type: a.type, foreign: a.foreign ?? null }));
-  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
+  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
 }
