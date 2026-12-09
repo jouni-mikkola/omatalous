@@ -99,7 +99,7 @@ describe("Tulot ja menot", () => {
     const trend = { recentMonths: ["2026-08", "2026-09", "2026-10"], recentAverageCents: 214000, baseMonths: 10, baseAverageCents: 238000, diffCents: -24000 };
     const drawn = await show({ overview: overview({ trend }) });
     expect(drawn.querySelector(".mb-trend")).not.toBeNull();
-    expect([...drawn.querySelectorAll(".q-trend .q-chip")].map((c) => flat(c.textContent))).toEqual(["Viim. 3 kk 2 140 €/kk", "▼ 240 € vähemmän", "10 kk 2 380 €/kk"]);
+    expect([...drawn.querySelectorAll(".q-trend .q-chip")].map((c) => flat(c.textContent))).toEqual(["Viimeiset 3 kk 2 140 €/kk", "▼ 240 € vähemmän", "10 kk 2 380 €/kk"]);
     const none = await show({ overview: overview({ trend: null }) });
     expect(none.querySelector(".mb-trend")).toBeNull();
     expect(none.querySelector(".q-trend")).toBeNull();
