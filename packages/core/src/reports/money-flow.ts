@@ -51,8 +51,6 @@ export interface MoneyFlowReport {
   totalCents: number;
   /** The complete months the bands count. */
   monthCount: number;
-  /** The credit source over those months, per month and rounded to the cent; 0 when there is none. */
-  creditPerMonthCents: number;
   /** How much of the spending of those months the credit paid (`coverOf`), at most the credit source. */
   creditCoverCents: number;
   /** The `unsplit` band told per payee over those months; the groups add up to the band. */
@@ -78,7 +76,7 @@ export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: 
   const unsplitBy = mergeGroups(splits.flatMap((p) => p.unsplitBy));
   const whole = bandsOf(rows, split, lang);
   const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), splits[i]!, lang), unsplitBy: splits[i]!.unsplitBy }));
-  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditPerMonthCents: months.length > 0 ? Math.round(whole.creditCents / months.length) : 0, creditCoverCents: whole.creditCoverCents, months: perMonth };
+  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditCoverCents: whole.creditCoverCents, months: perMonth };
 }
 
 /** The groups of several months as one list: a payee's months added, largest first. */

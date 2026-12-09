@@ -7,11 +7,10 @@
  * `PAGES` lists what a household sees. Each reader is a component and the field it draws, read from the component
  * itself: a field the page does not draw is no reader, since an agreement between figures nobody sees protects nobody.
  *
- * - Menot of a month: Summary (Menot), MonthBars (spending bar) and Menot kategorioittain (Menot kuukausittain).
- * - Tulot of a month: Summary (Tulot), MonthBars (income bar) and the month table of the Tulot report.
+ * - Menot of a month: Summary (Menot) and Menot kategorioittain (Menot kuukausittain).
+ * - Tulot of a month: Summary (Tulot), the income line of Tulot ja menot and the month table of the Tulot report.
  * - Varat velkojen jälkeen: Holdings of Yhteenveto, Holdings under Saldot and Saldot's own figures.
  * - Tilien saldo: Holdings of Yhteenveto, Holdings under Saldot and the line of Saldot.
- * - The usual month: MonthBars' dashed line and Menot kategorioittain's typical month.
  *
  * `API_INVARIANTS` lists figures the routes must agree on and no page draws (the dashboard's `totals`, the cash flow
  * table, the earned and usual income of the Tulot report). They keep one definition under several routes (ADR 0004). A
@@ -72,7 +71,6 @@ interface Snap {
   /** The twelve months up to today: `income`, `spendingMonths` and `balances`. */
   window: Answer;
   /** The twelve months before the running one (Raportit's 12 kk): `spendingMonths`, the months the usual month is worked out over. */
-  closed: Answer;
   /** The month's row of the cash flow table. */
   cash: CashRow | undefined;
   /** The month's own range, for the running month and the one before only. */
@@ -102,7 +100,6 @@ const PAGES: readonly Concept[] = [
     months: "window",
     readers: {
       "Summary Menot: the running month of overview.months[].spendCents": (s) => (s.running ? s.runDash.overview.months.at(-1)?.spendCents : undefined),
-      "MonthBars spending bar: overview.months[].spendCents": (s) => monthIn(s.runDash.overview.months, s.month)?.spendCents,
       // the comparison under the figure is the month so far less the usual one, worked out from the rows of the pace, not from the month list: both are Menot of the flows
       "Summary Menot comparison, the month so far: pace.currentTotal": (s) => (s.running ? s.runDash.pace.currentTotal : undefined),
       "Summary Menot comparison, the pace's day: nyt.pace.spentCents": (s) => (s.running ? s.runDash.nyt?.pace.spentCents : undefined),
@@ -119,7 +116,7 @@ const PAGES: readonly Concept[] = [
     months: "window",
     readers: {
       "Summary Tulot: overview.income.cents": (s) => (s.running ? s.runDash.overview.income.cents : undefined),
-      "MonthBars income bar: overview.months[].incomeCents": (s) => monthIn(s.runDash.overview.months, s.month)?.incomeCents,
+      "Tulot ja menot income line: cashflowMonths.months[].incomeCents": (s) => monthIn(s.window.cashflowMonths.months, s.month)?.incomeCents,
       "Tulot report month table: months[].totalCents": (s) => monthIn(s.window.income.months, s.month)?.totalCents,
     },
   },
@@ -143,16 +140,6 @@ const PAGES: readonly Concept[] = [
       "Balances (Saldot) Holdings: balances.holdings.accountsCents": (s) => s.window.balances.holdings.accountsCents,
       // the line of Saldot adds the same accounts as the head: the cards and the loan accounts are no part of the saldo
       "Balances (Saldot) line: daily.cents, newest known day": (s) => s.window.balances.daily.cents.findLast((v: number | null) => v !== null),
-    },
-  },
-  {
-    id: "T5a",
-    name: "The usual month's spending",
-    months: "running",
-    readers: {
-      "MonthBars dashed line: overview.usualSpendCents": (s) => s.runDash.overview.usualSpendCents,
-      // the typical month on the base of the first page's Menot (a debt paid from savings left out), the level the dashed line is drawn at, so a household that pays a debt from savings is read too
-      "SpendingMonths (Rahankäyttö) typical total over the twelve closed months: typicalFlowCents": (s) => s.closed.spendingMonths.typicalFlowCents,
     },
   },
 ];
@@ -218,8 +205,7 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
     const running = h.day.slice(0, 7);
     const range = (month: string, to: string) => `from=${month}-01&to=${to}&scope=own`;
     const year = range(addMonths(running, -11), h.day);
-    const twelve = await get(`/api/reports?${year}&reports=income,spendingMonths,balances`);
-    const closed = await get(`/api/reports?${range(addMonths(running, -12), monthEnd(addMonths(running, -1)))}&reports=spendingMonths`);
+    const twelve = await get(`/api/reports?${year}&reports=income,spendingMonths,cashflowMonths,balances`);
     const csv: string = await get(`/api/export/report.csv?report=cashflow&${year}`);
     const cash = new Map<string, CashRow>();
     // the first line is the heading, which starts with the byte order mark; the cells of a figure are plain numbers with a decimal comma
@@ -237,7 +223,7 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
       [running, await ownOf(running, h.day)],
     ]);
     const runDash = own.get(running)!.dash;
-    snaps = (twelve.spendingMonths.months as string[]).map((month) => ({ month, running: month === running, runDash, window: twelve, closed, cash: cash.get(month), own: own.get(month) }));
+    snaps = (twelve.spendingMonths.months as string[]).map((month) => ({ month, running: month === running, runDash, window: twelve, cash: cash.get(month), own: own.get(month) }));
   }, 180_000);
 
   const holdAll = (concepts: readonly Concept[]) => {

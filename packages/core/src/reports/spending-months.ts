@@ -1,5 +1,5 @@
 // Decision: which category to cut: its sum over the period, its average month, and the months and payees behind it
-import { spendingLabel } from "../category-names.ts";
+import { groupLabel, spendingLabel } from "../category-names.ts";
 import { getCategory } from "../categories.ts";
 import { flowSpendOf } from "../analysis/counted.ts";
 import { type AnalysisContext, spendRows } from "../analysis/context.ts";
@@ -11,7 +11,7 @@ import { expectedLevel } from "../analysis/expected.ts";
 import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
 import { roundedShares } from "../analysis/bridge-view.ts";
-import { SHARE_CATEGORIES, SPENDING_PAYEES } from "../thresholds.ts";
+import { SHARE_CATEGORIES, SPENDING_PAYEES, TINTED_CATEGORIES } from "../thresholds.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, reportWindow, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
@@ -25,8 +25,12 @@ interface SpendingCategory {
   label: string;
   /** The colour of the category on every page (`categoryTints`); null outside the six largest of the last twelve complete months. */
   tint: number | null;
+  /** The part of the stacked months the category is in (`SpendingGroup.group`). */
+  group: string;
   /** One per month of `months`; null in a month the data does not reach (`knownMonths`). */
   values: (number | null)[];
+  /** What `values` holds of large purchases (`largePurchases`), per month. */
+  large: (number | null)[];
   /** The sum of the category's rows over the range, those of a month the data does not reach too. */
   totalCents: number;
   /**
@@ -48,6 +52,22 @@ interface SpendingCategory {
    * in the sum and not in its list. 0 without statements.
    */
   statementCents: number;
+}
+
+/**
+ * One part of the stacked months: one of the largest groups of categories (Asuminen, Ruoka, Velanhoito) over the months shown, with a colour of its
+ * own on every page, or the rest of them as one grey part (`group` "Muut", no tint). A part is the same colour in every month.
+ */
+interface SpendingGroup {
+  /** The catalogue's group (`Category.group`, Finnish), "Muut" for the rest. */
+  group: string;
+  label: string;
+  /** The colour of the part (1 to `TINTED_CATEGORIES`, by size over the months shown); null for the rest. */
+  tint: number | null;
+  /** Per month of `months`: the categories' `values` of the part added up; null in a month the data does not reach. */
+  values: (number | null)[];
+  /** `values` as far as they are large purchases. */
+  large: (number | null)[];
 }
 
 /** The largest categories and the rest of the spending as whole percents of `SpendingMonthsReport.totalCents`, rounded together to 100. */
@@ -109,6 +129,8 @@ export interface SpendingMonthsReport {
   last: number | null;
   /** Every category with a row in the months shown, largest first. In every month their values add up to the month's total. */
   categories: SpendingCategory[];
+  /** The stacked months' parts, the largest first and the rest last; every category belongs to one by its `group`. In every month their values add up to the month's total. */
+  groups: SpendingGroup[];
   /** The largest categories as printed shares of `totalCents`, which the whole they are parts of. Empty without spending. */
   shares: SpendingShares;
 }
@@ -176,6 +198,31 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   // other categories of the accounts that were there all along keep every complete month
   const typicalCents = expectedLevel(completeAt.map((i) => totals[i]! - largeTotals[i]!));
   const tints = categoryTints(ctx);
+  // the parts of the stacked months: the largest groups over every month shown keep a colour, the others are one grey part
+  const REST = "Muut";
+  const groupSums = new Map<string, number>();
+  for (const [category, { values }] of byCategory) {
+    const group = getCategory(category).group;
+    groupSums.set(group, (groupSums.get(group) ?? 0) + values.reduce((s, v) => s + v, 0));
+  }
+  const leadingGroups = [...groupSums.entries()]
+    .filter(([group, cents]) => group !== REST && cents > 0)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, TINTED_CATEGORIES)
+    .map(([group]) => group);
+  const partOf = (category: string) => (leadingGroups.includes(getCategory(category).group) ? getCategory(category).group : REST);
+  const partValues = (part: string, pick: "values" | "largeValues") =>
+    whereKnown(
+      indexes.map((_, i) => [...byCategory].reduce((s, [category, e]) => (partOf(category) === part ? s + e[pick][i]! : s), 0)),
+      known,
+    );
+  const groups: SpendingGroup[] = [...leadingGroups, REST].map((group, i) => ({
+    group,
+    label: groupLabel(group, lang),
+    tint: group === REST ? null : i + 1,
+    values: partValues(group, "values"),
+    large: partValues(group, "largeValues"),
+  }));
   const categories = [...byCategory.entries()]
     .map(([category, { values, largeValues, payees, statementCents, cardLinked }]) => {
       const totalCents = values.reduce((s, v, i) => (counts(i) ? s + v : s), 0);
@@ -186,7 +233,9 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
         category,
         label: spendingLabel(getCategory(category), lang),
         tint: tints.get(category) ?? null,
+        group: partOf(category),
         values: whereKnown(values, known),
+        large: whereKnown(largeValues, known),
         totalCents,
         typicalCents,
         lastDiffCents: typicalCents !== null && last !== null ? values[last]! - typicalCents : null,
@@ -233,6 +282,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     cardGap: categoryAt.length < completeAt.length,
     last,
     categories,
+    groups,
     shares,
   };
 }

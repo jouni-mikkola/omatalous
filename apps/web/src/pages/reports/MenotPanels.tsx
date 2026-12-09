@@ -1,4 +1,4 @@
-// Decision: which of the two Menot figures to plan with, and why they differ
+// Decision: which Menot figure the categories' total is, and why it differs from the first page's
 import type { ReactNode } from "react";
 import { answerMoney, dateRange, rowMoney } from "../../format.ts";
 import { type Fact, KeyValue } from "../../components/table/KeyValue.tsx";
@@ -49,37 +49,6 @@ const differs = (c: FigureParts["categorySpend"]): boolean => c.fromSavingsCents
 
 /** Why the two figures differ: they count the same complete months, and the debt paid from savings is Säästöön on the one and spending on the other. */
 const whyText = (c: FigureParts["categorySpend"]): string => t("rpt.fp_why_text", { complete: String(c.completeMonths) });
-
-/** The panel of Menot on Tulot ja menot: the complete months it adds up, the usual month made of them, and the bridge to Menot kategorioittain. */
-export function cashflowSpendPanel(ctx: ReportContext): Panel | undefined {
-  const parts = ctx.data.figureParts;
-  const spend = parts?.cashflowSpend;
-  if (!parts || !spend) return undefined;
-  const c = parts.categorySpend;
-  const usual = spend.usual;
-  return {
-    label: t("rpt.fp_cash_title"),
-    content: (
-      <>
-        <KeyValue items={[...spend.months.map((m) => monthFact(m, true, ctx)), [t("rpt.fp_total"), rowMoney(spend.cents), "total"]]} />
-        {usual && (
-          <>
-            <p className="fig-pop-heading">{t("rpt.fp_usual", { sum: answerMoney(usual.cents) })}</p>
-            <KeyValue items={[[t("rpt.fp_complete_months"), rowMoney(spend.cents)], ...(usual.largePurchasesCents !== 0 ? [[t("rpt.fp_large"), rowMoney(-usual.largePurchasesCents)] as const] : []), [t("rpt.fp_divided", { months: String(usual.months) }), rowMoney(usual.cents), "total"]]} />
-          </>
-        )}
-        {differs(c) && (
-          <>
-            <p className="fig-pop-heading">{t("rpt.fp_why", { name: t("rpt.page_spending"), sum: answerMoney(c.cents) })}</p>
-            <KeyValue items={[...completeFact(c.completeMonthsCents), ...beyondCompleteMonths(c, ctx), [t("rpt.tile_spend"), rowMoney(c.cents), "total"]]} />
-            <p className="fig-pop-text">{whyText(c)}</p>
-          </>
-        )}
-        {leftOut(c, ctx)}
-      </>
-    ),
-  };
-}
 
 /** The panel of Kaikki menot on Menot kategorioittain: the parts of the whole period and the bridge to the Menot of Tulot ja menot. */
 export function categorySpendPanel(ctx: ReportContext): Panel | undefined {

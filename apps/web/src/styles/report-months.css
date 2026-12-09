@@ -1,0 +1,73 @@
+/* Tulot ja menot: one picture and a list. The lime panel holds the readout of the lit month and the stacked months; the list of the
+   picked month stands on the page's own ground, hairline rows and no boxes. A group has the same colour in every column. */
+
+@layer pages {
+.ms { display: grid; gap: var(--sp-48); min-inline-size: 0; }
+.ms-panel { display: grid; gap: var(--sp-24); }
+.ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--sp-8) var(--sp-16); }
+.ms-panel .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
+.ms-panel .segmented button { color: var(--tone-fg2); }
+.ms-panel .segmented button[aria-pressed="true"] { background: var(--tone-fg); color: var(--tone-bg); box-shadow: none; }
+
+.ms-readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: var(--sp-16) var(--sp-32); align-items: end; }
+.ms-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
+.ms-readout .hero-figure { margin: var(--sp-4) 0 0; }
+/* three lines are kept (income, difference, the group asked for), so the chart below does not move as the pointer crosses months */
+.ms-rows { display: grid; align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(3 * var(--lh-body) + 2 * var(--sp-4)); }
+.ms-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
+.ms-rows b { color: var(--tone-fg); font-weight: var(--w-strong); }
+@media (max-width: 640px) { .ms-readout { grid-template-columns: minmax(0, 1fr); } }
+
+/* the stacked months: the columns are the page's one picture; each segment is a group, the line is the income */
+.stk { --stk-gap: var(--sp-8); display: grid; gap: var(--sp-8); min-inline-size: 0; }
+.stk-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); }
+.stk-cols { display: flex; gap: var(--stk-gap); block-size: 100%; }
+.stk-col { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
+.stk-col:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
+.stk-bar { inline-size: 100%; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: min(0.4rem, 22%) min(0.4rem, 22%) 0 0; opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) { .stk-bar { transition: opacity var(--t-open) var(--ease-out); } }
+.stk-col[data-lit] .stk-bar { opacity: 1; }
+.stk-col[data-partial] .stk-bar { opacity: 0.32; }
+.stk-col[data-partial][data-lit] .stk-bar { opacity: 0.7; }
+.stk-seg { flex: 1 1 0; min-block-size: 0; background: var(--series-rest); box-shadow: inset 0 var(--hairline) 0 var(--tone-bg); }
+@media (prefers-reduced-motion: no-preference) { .stk-seg { transition: opacity var(--t-open) var(--ease-out); } }
+.stk-seg[data-tint="1"] { background: var(--series-1); }
+.stk-seg[data-tint="2"] { background: var(--series-2); }
+.stk-seg[data-tint="3"] { background: var(--series-3); }
+.stk-seg[data-tint="4"] { background: var(--series-4); }
+.stk-seg[data-tint="5"] { background: var(--series-5); }
+.stk-seg[data-tint="6"] { background: var(--series-6); }
+.stk-seg[data-off] { opacity: 0.25; }
+.stk-line { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
+.stk-line path { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.stk-halo { stroke: var(--tone-bg); stroke-width: 5; }
+.stk-income { stroke: var(--tone-fg); stroke-width: var(--stroke); }
+.stk-dot { position: absolute; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--tone-fg); box-shadow: 0 0 0 var(--stroke) var(--tone-bg); transform: translate(-50%, 50%); pointer-events: none; }
+.stk-dot[data-lit] { inline-size: var(--sp-12); block-size: var(--sp-12); }
+.stk-ticks { display: flex; gap: var(--stk-gap); }
+.stk-ticks span { flex: 1 1 0; min-inline-size: 0; text-align: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
+.stk-ticks span[data-lit] { color: var(--tone-fg); }
+@media (max-width: 640px) { .stk { --stk-gap: var(--sp-4); } }
+
+/* the picked month's list */
+.ms-list-title { margin: 0 0 var(--sp-8); font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
+.ms-groups, .ms-cats { margin: 0; padding: 0; list-style: none; }
+.ms-groups { border-block-start: var(--hairline) solid var(--grid); }
+.ms-groups > li { border-block-end: var(--hairline) solid var(--grid); }
+.ms-group { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 7rem; align-items: baseline; gap: var(--sp-16); inline-size: 100%; padding: var(--sp-12) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ms-group b, .ms-cats b { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
+.ms-share { text-align: end; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ms-name { display: inline-flex; align-items: center; gap: var(--sp-8); min-inline-size: 0; }
+.ms-dot { flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--series-rest); }
+.ms-dot[data-tint="1"] { background: var(--series-1); }
+.ms-dot[data-tint="2"] { background: var(--series-2); }
+.ms-dot[data-tint="3"] { background: var(--series-3); }
+.ms-dot[data-tint="4"] { background: var(--series-4); }
+.ms-dot[data-tint="5"] { background: var(--series-5); }
+.ms-dot[data-tint="6"] { background: var(--series-6); }
+.ms-cats { padding-block-end: var(--sp-8); }
+.ms-cats li { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: var(--sp-16); padding: var(--sp-8) 0 var(--sp-8) var(--sp-24); color: var(--text-2); }
+.ms-cats a { color: inherit; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-cats b { color: var(--text); }
+@media (max-width: 640px) { .ms-group { grid-template-columns: minmax(0, 1fr) 3rem 5.5rem; gap: var(--sp-8); } .ms-cats li { grid-template-columns: minmax(0, 1fr) 5.5rem; } }
+}
