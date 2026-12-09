@@ -112,19 +112,22 @@ describe("Varat ja velat: the head", () => {
     expect(say({ ...split, accounts: [{ type: "savings" }] })).not.toContain("Säästössä");
   });
 
-  it("while the amount of a debt is missing tells the known debts with the count of those without a balance as a link, and no net figure and no 'not known' figure", () => {
+  it("while the amount of a debt is missing tells the known debts with the count of those without a balance, and no net figure and no 'not known' figure", () => {
     const open = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a" }] } };
     expect(say(open)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +1 ilman saldoa");
-    // the list asks still: the link is to it
-    expect(markup(open)).toContain('href="#/review?item=loan-terms"');
-    // a debt answered "En tiedä" is asked no more, so the link is to the debts of Lainat; a lender's few payments never were asked and count
+    // a debt the rows show lacks its balance: the ask under the tiles is the one link to the list, so the count is no link
+    expect(markup(open)).not.toContain("href=");
+    // a debt answered "En tiedä" is asked no more; a lender's few payments never were asked and count
     const asked = { ...owing, netCents: null, unsavedLoans: { count: 1, rows: [{ debtId: "proposal:a", asked: true }] }, unsavedFewPayments: 1 };
     expect(say(asked)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 300 € +2 ilman saldoa");
-    expect(markup(asked)).toContain('href="#/balances#lainat"');
+    expect(markup(asked)).not.toContain("href=");
     // no known amount at all: the known part is 0 and the count is still told
     expect(say({ ...held, netCents: null, unsavedFewPayments: 1 })).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
     // a saved loan whose balance is not known on the day leaves the total unknown and counts as one without a balance
-    expect(say({ ...held, debtCents: null, netCents: null, loans: [{ leftCents: null, paidOff: false }] })).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    const saved = { ...held, debtCents: null, netCents: null, loans: [{ leftCents: null, paidOff: false }] };
+    expect(say(saved)).toBe("Tilien saldo 1 200 € Tiedossa olevat velat 0 € +1 ilman saldoa");
+    // no ask is made under the tiles for it, so the count links to the debts of Lainat
+    expect(markup(saved)).toContain('href="#/balances#lainat"');
     expect(say(open)).not.toContain("Ei tiedossa");
   });
 

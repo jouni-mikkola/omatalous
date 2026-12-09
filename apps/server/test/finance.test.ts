@@ -33,7 +33,8 @@ describe("dashboard and reports on demo data", () => {
     // every report in the registry is served, so a new report cannot be forgotten here
     expect(Object.keys(r).sort()).toEqual(Object.keys(REPORTS).sort());
     expect(r.categories.totalCents).toBeGreaterThan(0);
-    expect(r.balances.accounts).toHaveLength(3);
+    // the accounts that hold money: the demo's card is a debt and has no row of the saldo
+    expect(r.balances.accounts).toHaveLength(2);
     expect(r.balances.accounts.every((a: { values: unknown[] }) => a.values.length === 12)).toBe(true);
 
     // a page that shows a few sections asks for their reports only; an unknown name is a 400

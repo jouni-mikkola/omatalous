@@ -17,6 +17,13 @@ const inCurrency = (currency: string, ref: string | null, date: string, amount: 
 /** An answer without the coverage notices: they are the one thing a row in another currency is meant to change in the reports. */
 const unnoticed = (body: unknown): unknown => JSON.parse(JSON.stringify(body, (key, value) => (key === "notices" ? undefined : value)));
 
+/**
+ * The reports without the line Saldot draws day by day and what is read off it: a dollar row makes the days it touches
+ * unknown there (the account's euros are not told for them), which is the one way the line is meant to move.
+ */
+const withoutLine = (body: unknown): unknown =>
+  JSON.parse(JSON.stringify(body, (key, value) => (["daily", "change", "peak", "changeCents"].includes(key) ? undefined : value)));
+
 async function kept(f: Awaited<ReturnType<typeof connectedFeed>>) {
   return (await f.repo.foreignRowsOf([accountKey(f.chk)])).map((r) => `${r.bookingDate} ${r.currency} ${r.amountMinor}/${r.scale}`).sort();
 }
@@ -42,7 +49,12 @@ describe("rows in another currency, a fetch", () => {
     expect((await f.admin.call("GET", "/api/dashboard")).body).toEqual(before);
     // no euro figure of the reports moves
     const reports = (await f.admin.call("GET", "/api/reports")).body;
-    expect(unnoticed(reports)).toEqual(unnoticed(beforeReports));
+    expect(withoutLine(unnoticed(reports))).toEqual(withoutLine(unnoticed(beforeReports)));
+    // the line of Saldot is unknown up to the last day a dollar row touches, and the change read off it is not told
+    const line = (reports as { balances: { daily: { from: string; cents: (number | null)[] }; change: unknown } }).balances;
+    expect(line.daily.cents.slice(0, 8).every((c) => c === null)).toBe(true);
+    expect(line.daily.cents.at(-1)).not.toBeNull();
+    expect(line.change).toBeNull();
 
     // the same fetch again: nothing new, no row doubled
     expect((await syncUser(f.s, f.adminId, "manual")).messages).toEqual([]);

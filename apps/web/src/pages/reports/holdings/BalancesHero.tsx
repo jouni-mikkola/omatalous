@@ -1,8 +1,8 @@
 // Decision: what the household has net of its debts, and which way that is moving
 import { Figure } from "../../../components/Figure.tsx";
-import { debtsWithoutBalance, headAsks, netLabelOf, showsHead } from "../../../components/net-label.ts";
+import { debtsWithoutBalance, lackingDebts, netLabelOf, showsHead } from "../../../components/net-label.ts";
 import { answerMoney, date, oneDecimal, signedMoney } from "../../../format.ts";
-import { LOAN_TERMS_HASH, LOANS_LIST_HASH } from "../../../routes.ts";
+import { LOANS_LIST_HASH } from "../../../routes.ts";
 import { figureName, t } from "../../../text.ts";
 import type { SectionProps } from "../types.ts";
 import "../../../styles/balances-page.css";
@@ -11,7 +11,7 @@ interface Fact {
   label: string;
   figure: string;
   /** What the figure leaves out, as a link to where it is added. */
-  chip?: { text: string; href: string };
+  chip?: { text: string; href: string | null };
 }
 
 /**
@@ -27,6 +27,7 @@ export function BalancesHero({ ctx }: SectionProps) {
   if (!showsHead(r)) return null;
   const today = ctx.meta.today;
   const withoutBalance = debtsWithoutBalance(h);
+  // while a debt lacks its balance the ask under the tiles (`DebtFree`) is the one link to where it is told: the count beside the known debts only says how many
   const owes = h.debtCents !== null && h.debtCents > 0;
   const netLabel = netLabelOf(h);
   const netKnown = owes && withoutBalance === 0 && h.netCents !== null && netLabel !== null;
@@ -43,7 +44,7 @@ export function BalancesHero({ ctx }: SectionProps) {
     ...(h.typeCents.savings !== null && h.accounts.some((a) => a.type !== "savings") ? [{ label: t("holdings.savings_total"), figure: answerMoney(h.typeCents.savings) }] : []),
     // every balance known: the debts' total; else the known part with the count of the debts that lack a balance, so the head never looks debt-free
     ...(owes && withoutBalance === 0 ? [{ label: t("holdings.debts_total"), figure: answerMoney(h.debtCents!) }] : []),
-    ...(withoutBalance > 0 ? [{ label: t("holdings.debts_known"), figure: answerMoney(h.knownDebtCents), chip: { text: t("holdings.debts_without_balance", { count: withoutBalance }), href: headAsks(r) ? LOAN_TERMS_HASH : LOANS_LIST_HASH } }] : []),
+    ...(withoutBalance > 0 ? [{ label: t("holdings.debts_known"), figure: answerMoney(h.knownDebtCents), chip: { text: t("holdings.debts_without_balance", { count: withoutBalance }), href: lackingDebts(h) > 0 ? null : LOANS_LIST_HASH } }] : []),
     ...(buffer !== null ? [{ label: t("rpt.sec_buffer"), figure: t("holdings.buffer_months", { months: oneDecimal(buffer) }) }] : []),
   ];
   return (
@@ -69,11 +70,14 @@ export function BalancesHero({ ctx }: SectionProps) {
               <dt className="kicker">{f.label}</dt>
               <dd>
                 <Figure text={f.figure} size="m" />
-                {f.chip && (
-                  <a className="bal-fact-chip" href={f.chip.href}>
-                    {f.chip.text}
-                  </a>
-                )}
+                {f.chip &&
+                  (f.chip.href === null ? (
+                    <span className="bal-fact-chip">{f.chip.text}</span>
+                  ) : (
+                    <a className="bal-fact-chip" href={f.chip.href}>
+                      {f.chip.text}
+                    </a>
+                  ))}
               </dd>
             </div>
           ))}

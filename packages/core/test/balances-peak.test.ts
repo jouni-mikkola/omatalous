@@ -1,6 +1,6 @@
 /**
- * Saldot: the highest balance the answer names is a day of the line the chart draws. A card known only from a late day
- * leaves the early days of the line unknown, while the month ends still add up the accounts that had started.
+ * Saldot: the highest balance the answer names is a day of the line the chart draws. The line adds the accounts that
+ * hold money, so a card known only from a late day leaves none of its early days unknown.
  */
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
@@ -21,13 +21,12 @@ describe("Saldot: the peak and the line of the chart", () => {
   const r = buildReports({ ctx, range, balances: [main, lateCard] }, ["balances"]).balances;
   const known = r.daily.cents.flatMap((cents, i) => (cents === null ? [] : [{ cents, day: fromDayNumber(dayNumber(r.daily.from) + i) }]));
 
-  it("has month ends from before the card was known that the line does not reach", () => {
-    // the line starts on the day the card is known, the month ends before it are the checking account alone
+  it("has no card in it: the line starts with the first month the total is known and ends on the total", () => {
     expect(known.length).toBeGreaterThan(0);
-    expect(known[0]!.day > `${r.months[1]}-01`).toBe(true);
-    const earlier = r.total.slice(0, -1).filter((c): c is number => c !== null);
-    expect(earlier.length).toBeGreaterThan(0);
-    expect(Math.max(...earlier)).toBeGreaterThan(Math.max(...known.map((k) => k.cents)));
+    const firstTotal = r.total.findIndex((c) => c !== null);
+    expect(known[0]!.day.slice(0, 7) <= r.months[firstTotal]!).toBe(true);
+    expect(r.daily.cents.at(-1)).toBe(123_456);
+    expect(r.total.at(-1)).toBe(123_456);
   });
 
   it("is the first day of the highest value of the chart's line, with that value", () => {
