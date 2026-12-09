@@ -251,12 +251,24 @@ describe("money in that names its payer", () => {
   });
 
   it.each([
-    ["KESKIMAA", "OTHR-OTHR"],
     ["SCHIBSTED SUOMI OY", "Tilitys"],
     ["VEND MARKETPLACES AS", "Tilitys"],
   ])("%s is Muut tulot by a rule, no default left to ask", (payer, description) => {
     const { byDesc } = run([row("chk", "2026-09-15", 12, description, payer)], [checking]);
     expect(byDesc(description)).toMatchObject({ category: "income", categorySource: "rule" });
+  });
+});
+
+describe("a co-op's bonus money", () => {
+  it.each([
+    ["KESKIMAA", "S-Bonus", 12],
+    ["KESKIMAA", "Ylijäämäpalautus", 30],
+    ["KESKIMAA", "Osuusmaksun korko", 2],
+    ["HÄMEENMAA", "Bonus", 9],
+  ])("%s %s is Bonukset by a rule, also when the text says interest", (payer, description, euros) => {
+    const { byDesc, totals } = run([row("chk", "2026-09-10", euros, description, payer)], [checking]);
+    expect(byDesc(description)).toMatchObject({ category: "bonus", categorySource: "rule" });
+    expect(totals.incomeCents).toBe(euros * 100);
   });
 });
 

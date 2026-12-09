@@ -161,6 +161,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "category.salary": "Salary",
   "category.benefits": "Benefits and pension",
   "category.tax_refund": "Tax refunds",
+  "category.bonus": "Bonuses",
   "category.investment_income": "Dividends and interest",
   "category.sales": "Sales income",
   "category.reimbursements": "Refunds",
