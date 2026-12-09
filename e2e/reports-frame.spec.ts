@@ -100,3 +100,24 @@ test("a household with no shared account has no Yhteiset menot report and no suc
   expect(seen.problems).toEqual([]);
   await context.close();
 });
+
+// Vuosi: the year as cards, one figure and one picture each, stepped by the arrow keys
+test("the year's cards open from the tabs, step with the arrow keys and close to Raportit", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const seen = watch(page);
+  await page.goto("/#/reports");
+  await page.getByRole("navigation", { name: "Raportit" }).getByRole("link", { name: /^Vuosi \d{4}$/ }).click();
+  const cards = page.getByRole("region", { name: /^Vuosi \d{4}, kortit$/ });
+  await expect(cards).toBeVisible();
+  await expect(cards.locator(".ys-count")).toHaveText(/^1 \/ \d+$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(cards.locator(".ys-count")).toHaveText(/^2 \/ \d+$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "no sideways scroll at 390 px").toBe(true);
+  await page.keyboard.press("ArrowLeft");
+  await expect(cards.locator(".ys-count")).toHaveText(/^1 \/ \d+$/);
+  await cards.getByRole("link", { name: "Sulje" }).click();
+  await expect(page.getByRole("navigation", { name: "Raportit" })).toBeVisible();
+  expect(seen.problems).toEqual([]);
+  await context.close();
+});
