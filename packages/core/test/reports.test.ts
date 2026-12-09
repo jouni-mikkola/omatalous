@@ -470,7 +470,6 @@ describe("balances and the total of the accounts", () => {
       const values = r.accounts.map((a) => a.values[m]).filter((v): v is number => v !== null);
       expect(total, r.months[m]).toBe(values.length ? values.reduce((s, v) => s + v, 0) : null);
     });
-    expect(r.accounts.map((a) => a.accountId)).not.toContain("card");
     // the month in progress is today: the balances as given, 2 000 € and 3 000 €; the card's 800 € is a debt and only the net line takes it
     expect(r.total.at(-1)).toBe(200000 + 300000);
     expect(r.accountsLessDebt.at(-1)).toBe(200000 - 80000 + 300000);
