@@ -62,9 +62,9 @@ describe("the lowest balance of the balance chart", () => {
     const ctx = (balances: object) => ({ data: { loans: { maybeTwice: [], overdraftTwice: [], loans: [], saved: 0, unsaved: [], ended: [] }, balances }, meta: { today: "2026-10-11", accounts: [] }, running: "2026-10", scope: "own", exportHref: () => "" } as unknown as ReportContext);
     const read = (balances: object) => renderToStaticMarkup(createElement(section.Component, { ctx: ctx(balances) })).replace(/<[^>]*>/g, " ").replace(/[\s  ]+/g, " ");
     const higher = read({ ...data, peak: { day: "2026-10-05", cents: 150_000 }, lowest: { day: "2026-10-02", cents: 5000 } });
-    expect(higher).toContain("Korkeimmillaan 5.10. oli 1 500");
-    expect(higher).toContain("Alimmillaan 2.10. oli 50");
-    expect(read({ ...data, peak: { day: "2026-10-11", cents: 120_000 }, lowest: null })).not.toContain("Korkeimmillaan");
+    expect(higher).toContain("Korkein 5.10. 1 500");
+    expect(higher).toContain("Alin 2.10. 50");
+    expect(read({ ...data, peak: { day: "2026-10-11", cents: 120_000 }, lowest: null })).not.toContain("Korkein");
   });
 });
 

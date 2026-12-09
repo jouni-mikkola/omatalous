@@ -34,7 +34,9 @@ for (const width of [390, 1440]) {
         const ys: number[] = [];
         for (const t of above) {
           const r = t.getBoundingClientRect();
-          if (first.getBoundingClientRect().top - r.bottom < 80 && rule(t, "Bottom")) ys.push(Math.round(r.bottom));
+          // a boxed pill of tabs (Asetukset) is a control with its own outline, not a line under a header
+          const pill = parseFloat(getComputedStyle(t).borderBottomLeftRadius) > 0;
+          if (first.getBoundingClientRect().top - r.bottom < 80 && rule(t, "Bottom") && !pill) ys.push(Math.round(r.bottom));
         }
         if (rule(first, "Top")) ys.push(Math.round(first.getBoundingClientRect().top));
         return ys;

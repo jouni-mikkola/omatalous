@@ -142,7 +142,7 @@ test("a member turns the second factor on, signs in with a code and once with a 
     const admin = await browser.newContext({ storageState: join(process.env.E2E_DIR ?? ".", "admin-state.json") });
     const adminPage = await admin.newPage();
     await adminPage.goto("/#/settings/members");
-    const row = adminPage.getByRole("row", { name: new RegExp(username) });
+    const row = adminPage.getByRole("listitem").filter({ hasText: username });
     await row.getByRole("button", { name: "Poista kaksivaiheinen kirjautuminen" }).click();
     await adminPage.getByRole("dialog").getByRole("button", { name: "Poista kaksivaiheinen kirjautuminen" }).click();
     await expect(row.getByRole("button", { name: "Poista kaksivaiheinen kirjautuminen" })).toHaveCount(0);

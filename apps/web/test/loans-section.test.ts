@@ -210,8 +210,8 @@ describe("Raportit: Lainat", () => {
     // the figures of Lainat are the payments of a month and the cost of the next twelve
     expect(own).toContain(tile("Korot ja kulut 12 kk", "3 800 €"));
     expect(own).toContain("Kuukausierät");
-    // how far the line of the chart moved is said under the chart's heading
-    expect(words(saldot)).toMatch(/Saldojen kehitys \+200 € 30\.9\. jälkeen/);
+    // how far the line of the chart moved is the first small figure over the chart
+    expect(words(saldot)).toMatch(/30\.9\. jälkeen \+200 €/);
     expect(words(html(balances, context(report([row()]), "own", { ...balanceData, change: { ...balanceData.change, cents: 99 } })))).not.toContain("jälkeen");
   });
 
