@@ -28,10 +28,10 @@
 
 @media (max-width: 700px) {
   .mdays-head { display: none; }
-  .mdays-grid { display: flex; flex-direction: column; gap: 0; position: relative; padding-inline-start: var(--sp-16); border-inline-start: 2px solid var(--grid); }
+  .mdays-grid { display: flex; flex-direction: column; gap: 0; position: relative; padding-inline-start: var(--sp-16); border-inline-start: 0.125rem solid var(--grid); }
   .mday:not(.has-mark) { display: none; }
   .mday { position: relative; min-block-size: 0; padding: var(--sp-8) 0; border: 0; border-radius: 0; background: none; }
-  .mday::before { content: ""; position: absolute; inset-block-start: var(--sp-16); inset-inline-start: calc(-1 * var(--sp-16) - 0.3125rem); inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--grid); border: 2px solid var(--surface); box-sizing: content-box; }
+  .mday::before { content: ""; position: absolute; inset-block-start: var(--sp-16); inset-inline-start: calc(-1 * var(--sp-16) - 0.3125rem); inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--grid); border: 0.125rem solid var(--surface); box-sizing: content-box; }
   .mday.is-today::before { background: var(--fill); }
   .mday.is-pay::before { background: var(--good); }
   .mday.is-today, .mday.is-pay { border: 0; box-shadow: none; background: none; }
