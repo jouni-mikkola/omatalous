@@ -5,7 +5,7 @@
  */
 import { cardName } from "@banking/core";
 import { query } from "../../../api.ts";
-import { money, moneyIn } from "../../../format.ts";
+import { answerMoney, money, moneyIn } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import type { DashboardData } from "../../../types.ts";
 
@@ -17,6 +17,17 @@ export const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
 /** A figure of the answer, or the dash for one the bank did not give. */
 export const figure = (cents: number | null, foreign?: { currency: string; cents: number } | null): string =>
   foreign ? moneyIn(foreign.cents, foreign.currency) : cents === null ? "–" : money(cents);
+
+/** What a card's own rows did to its debt (`flow` of the answer, `cardFlow` for the cards together): one line for the change and one for what made it, the money told by core. Empty without a flow. */
+export function cardFlowLines(flow: Omit<NonNullable<Answer["cardFlow"]>, "cards"> | null): string[] {
+  if (!flow) return [];
+  const { changeCents: change, days } = flow;
+  const head = change > 0 ? t("holdings.flow_grew", { sum: answerMoney(change), days }) : change < 0 ? t("holdings.flow_shrank", { sum: answerMoney(-change), days }) : t("holdings.flow_flat", { days });
+  const parts = [t("holdings.flow_bought", { sum: answerMoney(flow.boughtCents) }), t("holdings.flow_paid", { sum: answerMoney(flow.paidCents) })];
+  if (flow.drawnCents > 0) parts.push(t("holdings.flow_drawn", { sum: answerMoney(flow.drawnCents) }));
+  if (flow.costCents > 0) parts.push(t("holdings.flow_cost", { sum: answerMoney(flow.costCents) }));
+  return [head, parts.join(" · ")];
+}
 
 /** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
 export const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;

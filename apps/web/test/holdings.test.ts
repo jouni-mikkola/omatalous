@@ -43,6 +43,15 @@ describe("Holdings", () => {
     expect(headings(html(answer({ cards: [card()] })), "h3")).toEqual(["Luottokortit"]);
   });
 
+  it("tells a card's change of debt and what made it from the server's flow, and nothing without one", () => {
+    const flow = { from: "2026-07-14", days: 90, boughtCents: 400_000, drawnCents: 20_000, paidCents: 300_000, costCents: 0, changeCents: 120_000 };
+    const shown = text(html(answer({ cards: [card({ usedCents: 120_000, flow })] })));
+    expect(shown).toContain("Velka kasvanut 1 200 € 90 päivässä");
+    expect(shown).toContain("Ostot 4 000 € · Maksut 3 000 € · Kortilta siirretty 200 €");
+    expect(shown).not.toContain("Korot ja luottokulut");
+    expect(text(html(answer({ cards: [card()] })))).not.toContain("Velka ");
+  });
+
   it("names the day of a balance once, again on a row that differs", () => {
     const rows = [account("a", "Käyttötili", 100_000), { ...account("b", "Säästötili", 200_000), balanceAt: "2026-10-09" }, account("c", "Muu tili", 300_000)];
     const several = text(html(answer({ accounts: rows, accountsCents: 600_000 })));

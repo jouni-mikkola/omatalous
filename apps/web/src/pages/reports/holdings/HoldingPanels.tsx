@@ -14,7 +14,7 @@ import { t } from "../../../text.ts";
 import type { DashboardData, Meta, Scope } from "../../../types.ts";
 import { CardFace } from "./CardFace.tsx";
 import { CreditArc } from "./CreditArc.tsx";
-import { ACCOUNT_TYPES, accountRows, dearWord, figure, maskedNames } from "./holding-rows.ts";
+import { ACCOUNT_TYPES, accountRows, cardFlowLines, dearWord, figure, maskedNames } from "./holding-rows.ts";
 import { Tick } from "./Tick.tsx";
 import "../../../styles/balances-page.css";
 import "../../../styles/holdings.css";
@@ -123,6 +123,11 @@ function Cards({ holdings, meta, scope }: { holdings: Answer; meta: Meta; scope:
                 )}
                 {bill && <p className="bal-bill">{t("tx.account_next_bill", { date: date(bill.date, meta.today), sum: money(Math.abs(bill.cents!)) })}</p>}
                 {lines.length > 0 && <p className="bal-sub">{lines.join(" · ")}</p>}
+                {cardFlowLines(c.flow).map((line) => (
+                  <p key={line} className="bal-sub">
+                    {line}
+                  </p>
+                ))}
               </div>
             </li>
           );
