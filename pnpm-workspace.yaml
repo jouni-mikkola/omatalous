@@ -5,6 +5,10 @@ packages:
 onlyBuiltDependencies:
   - esbuild
 
+# happy-dom (tests only) asks for a ws with a known memory exhaustion fault; drop this once it asks for 8.23 or later
+overrides:
+  ws: ">=8.23.0"
+
 # pdfjs-dist's canvas for Node: a native binary of about 30 MB that the web build never loads
 ignoredOptionalDependencies:
   - "@napi-rs/canvas"
