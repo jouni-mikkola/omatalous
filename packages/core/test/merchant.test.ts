@@ -14,6 +14,8 @@ describe("normalizeMerchant", () => {
     ["FITNESS24SEVEN", "Fitness24Seven"],
     ["Korttiosto 12.03. NESTE EXPRESS VANTAA", "Neste"],
     ["UBER *EATS PENDING", "Uber Eats"],
+    ["PTL*Kaisa s Oy", "Kaisas"],
+    ["Paytrail Oyj Kaisas Oy", "Kaisas"],
   ])("%s → %s", (raw, expected) => {
     expect(normalizeMerchant(null, raw)).toBe(expected);
   });

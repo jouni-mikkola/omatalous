@@ -439,6 +439,11 @@ export function normalizeMerchant(counterparty: string | null, description: stri
       if (pattern.test(folded) && !(NAMES_TOO.has(name) && isPersonShaped(folded) && !/ (?:SUOMI|FINLAND)$/.test(folded))) return name;
     }
     const all = cleaned.split(" ").filter((w) => /[A-ZÄÖÅÜ]/.test(w));
+    // a genitive whose apostrophe the bank dropped ("MIRIAM S OY" of Miriam's Oy) is one word, as the same payee's other rows write it;
+    // only before a company form, so the initial of a person's surname stays
+    for (let i = all.length - 2; i > 0; i--) {
+      if (fold(all[i]!) === "S" && all[i - 1]!.length >= 3 && COMPANY_FORMS.has(fold(all[i + 1]!))) all.splice(i - 1, 2, all[i - 1]! + all[i]!);
+    }
     // A company form at the end is no part of the name; at the start it is ("AS OY ESIMERKKIKATU 3"); a name that would be
     // left empty keeps it. A form that would leave the name of a person ("PEKKA ESIMERKKI OY") stays: it is all that tells
     // the company from the person, and the guard before the trade register reads it.
