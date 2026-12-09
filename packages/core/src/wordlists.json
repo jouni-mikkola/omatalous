@@ -285,6 +285,19 @@
         "SKATTEATERBETALNING"
       ]
     },
+    "OTHER_INCOME_PAYER_WORDS": {
+      "about": "Payers of money in that is neither pay nor a refund: a co-op's bonus and the marketplaces that pay out a household's own sales. They are Muut tulot by name, so no question follows.",
+      "alternatives": [
+        "KESKIMAA",
+        "SCHIBSTED",
+        "VEND MARKETPLACES"
+      ],
+      "sources": {
+        "KESKIMAA": "keskimaa.fi, the co-op that pays S-Bonus",
+        "SCHIBSTED": "schibsted.fi, the company behind Tori",
+        "VEND MARKETPLACES": "vend.com, the company behind Tori after Schibsted"
+      }
+    },
     "INTEREST_CREDIT_WORDS": {
       "about": "The bank's own words for interest it adds to the account or pays into it, which KORKO alone misses because the text names the posting (Koron pääomitus).",
       "alternatives": [
@@ -382,7 +395,8 @@
         "HILLSIDE NEW MEDIA",
         "HILLSIDE SPORTS",
         "NETBET",
-        "1XBET"
+        "1XBET",
+        "THRIL"
       ],
       "sources": {
         "UNIBET": "unibet.fi",
@@ -415,7 +429,8 @@
         "HILLSIDE NEW MEDIA": "bet365.com, Hillside (New Media Malta) Plc runs Bet365's casino",
         "HILLSIDE SPORTS": "bet365.com, Hillside (Sports) ENC runs Bet365's betting",
         "NETBET": "netbet.com",
-        "1XBET": "1xbet.com"
+        "1XBET": "1xbet.com",
+        "THRIL": "thril.com"
       }
     },
     "GAMBLING_WORDS": {

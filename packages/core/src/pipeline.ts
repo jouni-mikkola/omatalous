@@ -13,6 +13,7 @@ import { lexiconCategory } from "./lexicon.ts";
 import { isSharedPurchase, SHARE_DAYS } from "./mobilepay.ts";
 import { UNKNOWN_MERCHANT } from "./merchant.ts";
 import { dayNumber } from "./dates.ts";
+import { applyGamblingServices } from "./gambling-services.ts";
 import { applyPayerConsistency } from "./payer-consistency.ts";
 import { answeredWalletRows, applyPayerRoles, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
 import { matchReturns, monthlyRunRows, partyKey, returnClassOf, SHARE_WINDOW_DAYS, steadyParties } from "./returns.ts";
@@ -237,6 +238,7 @@ function* enrichSteps(
   applyPayerConsistency(next, locked);
   // a person paid back whole is one pair: the payment stays with its return, whatever role the person has
   applyPayerRoles(next, locked, payers);
+  applyGamblingServices(next, locked);
   applyDeclaredLenders(next, locked, loans);
   applyDeclaredMortgages(next, locked, loans);
   applyDeclaredCards(next, locked, loans);
@@ -327,6 +329,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     const locked = new Set([...staged.byUserRule, ...staged.returns.keys(), ...staged.returns.values()]);
     applyPayerConsistency(next, locked);
     applyPayerRoles(next, locked, input.payers, history);
+    applyGamblingServices(next, locked);
     applyDeclaredLenders(next, locked, input.loans);
     applyDeclaredMortgages(next, locked, input.loans);
     applyDeclaredCards(next, locked, input.loans);

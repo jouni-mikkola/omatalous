@@ -17,6 +17,11 @@ describe("detectRecurring", () => {
     expect(s!.nextDate! > s!.lastDate).toBe(true);
   });
 
+  it("finds no income series in gambling winnings", () => {
+    const txs = series("2026-06-05", 7, 4, 2000, { merchant: "Veikkaus", category: "gambling" });
+    expect(detectRecurring(txs, today).filter((s) => s.merchant === "Veikkaus")).toEqual([]);
+  });
+
   it("reports a price change", () => {
     const txs = series("2026-01-03", 30.44, 10, (i) => (i < 8 ? -1599 : -1799), { merchant: "Netflix", category: "subscriptions" });
     const [s] = detectRecurring(txs, today);

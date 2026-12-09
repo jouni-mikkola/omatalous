@@ -7,6 +7,9 @@ import { alternation } from "./wordlists.ts";
 /** Money in from the tax office: a refund of tax paid too much, a category of its own and no benefit. */
 export const TAX_REFUND_WORDS = alternation("TAX_REFUND_WORDS");
 
+/** Payers of money in that is Muut tulot by name: a co-op's bonus and the marketplaces that pay out the household's own sales. */
+export const OTHER_INCOME_PAYER_WORDS = alternation("OTHER_INCOME_PAYER_WORDS");
+
 /** Interest the bank adds to an account or pays into it ("Koron pääomitus"): money in that is investment income, Osingot ja korot. */
 export const INTEREST_CREDIT_WORDS = alternation("INTEREST_CREDIT_WORDS");
 
