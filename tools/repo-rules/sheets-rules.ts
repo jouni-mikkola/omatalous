@@ -19,7 +19,7 @@ const KNOWN = [
   "apps/web/src/components/home/Skeleton.tsx .sk-line",
   "apps/web/src/components/ui/DeviceLanguage.tsx .field",
   "apps/web/src/components/ui/DeviceLanguage.tsx .field-inline",
-  "apps/web/src/pages/Transactions.tsx .kv",
+  "apps/web/src/pages/transactions/MerchantSummary.tsx .kv",
 ];
 
 function webModules(): Map<string, Module> {

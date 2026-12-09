@@ -7,8 +7,8 @@
 
 /* ── the filter chips in the table's toolbar: a chip per filter the server applies ───────── */
 .tx-fchips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-.tx-fchip { position: relative; display: inline-flex; align-items: stretch; height: var(--control-h); border: 1px dashed var(--border); border-radius: var(--radius-m); background: transparent; color: var(--text-2); }
-.tx-fchip.set { border-style: solid; border-color: color-mix(in srgb, var(--accent) 60%, var(--surface)); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--text); }
+.tx-fchip { position: relative; display: inline-flex; align-items: stretch; height: var(--control-h); border: 1px solid var(--grid); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--panel-shadow); color: var(--text-2); }
+.tx-fchip.set { border-color: color-mix(in srgb, var(--accent) 40%, var(--surface)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--text); }
 .tx-fchip-main { all: unset; display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-12); font-size: var(--fs-body); line-height: var(--lh-body); cursor: pointer; white-space: nowrap; }
 .tx-fchip.set .tx-fchip-main { padding-right: var(--sp-4); }
 /* the chip's border takes 2 px of its 44: the key reaches over it, so a finger's target is the whole chip */
