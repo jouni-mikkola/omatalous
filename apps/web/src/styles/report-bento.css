@@ -2,13 +2,6 @@
    category tiles, the lead's tiles and the bullet rows of the targets. */
 
 @layer pages {
-/* wide enough, the panels of a question page stand on twelve columns: a `.half` takes six, anything else the row */
-@media (min-width: 1100px) {
-  .q-page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
-  .q-page > * { grid-column: 1 / -1; }
-  .q-page > .half { grid-column: span 6; }
-}
-
 .q-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .q-chip { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none; }
 .q-chip-good { background: var(--good-bg); color: var(--good); }

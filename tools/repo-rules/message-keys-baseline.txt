@@ -93,7 +93,6 @@ rpt.buf_cash
 rpt.buf_cards
 rpt.buf_datum
 rpt.fd_basket_none
-rpt.fd_other
 rpt.fd_weekdays
 rpt.fd_food
 rpt.fd_trend
