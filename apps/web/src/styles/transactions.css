@@ -169,8 +169,11 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 /* a phone's row is two lines of about 60 px: the account is its short text (the last digits) and the bank's logo is left to the opened row, since a logo tells accounts of one bank apart no better than none */
 @media (max-width: 600px) {
   .rt-wrap[data-block] .rt.tx-table tbody tr:not(.rt-group, .rt-detail) { padding-block: var(--sp-4); row-gap: 0; }
-  .rt-wrap[data-block] .rt.tx-table tbody tr:not(.rt-group, .rt-detail) > th { display: flex; align-items: center; padding-block: 0; padding-inline-start: var(--sp-8); }
+  .rt-wrap[data-block] .rt.tx-table tbody tr:not(.rt-group, .rt-detail) > th { display: flex; align-items: center; padding-block: 0; }
   .rt-wrap[data-block] .tx-table .rt-lead { align-items: center; }
+  /* the chevron stands inside the row's padding, in line with the day's name above it, whether the table keeps its columns or is a block */
+  .rt.tx-table tbody tr:not(.rt-group, .rt-detail) > th { padding-inline-start: var(--sp-8); }
+  .tx-table .rt-drill { margin-inline-start: 0; }
   /* the whole row opens it (TransactionRows.tsx), so the chevron is a mark for the eye and the row is the target */
   .rt-wrap[data-block] .rt.tx-table tbody tr:not(.rt-group, .rt-detail) { cursor: pointer; }
   .rt-wrap[data-block] .rt.tx-table tbody tr:not(.rt-group, .rt-detail):active { background: var(--row-hover); }
