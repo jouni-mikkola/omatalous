@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { watch } from "./helpers.ts";
 
-// One line separates the header or the tabs from the first card (Asetukset drew two, 26 px apart).
+// One line separates the header or the tabs from the first card (Asetukset drew two, 26 px apart). Yhteenveto has no card.
 // With E2E_SHOTS set each page is saved as a picture.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const SHOTS = process.env.E2E_SHOTS ?? "";
-const PAGES = ["settings/banks", "overview", "transactions", "bills", "review", "reports?q=menot", "balances", "settings/security", "settings/server"];
+const PAGES = ["settings/banks", "transactions", "bills", "review", "reports?q=menot", "balances", "settings/security", "settings/server"];
 
 for (const width of [390, 1440]) {
   test(`${width} px: one rule above the first card`, async ({ browser }) => {
