@@ -17,7 +17,6 @@
 .review-who .tc-name { white-space: normal; }
 .review-name { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: var(--w-strong); color: var(--text); overflow-wrap: anywhere; }
 .review-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-8); justify-self: start; text-align: left; }
-.review-figure .fig-l { font-size: var(--fs-display); line-height: var(--lh-display); }
 @media (max-width: 640px) { .review-figure .fig-l { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); } }
 .review-unit { font-size: var(--fs-body); color: var(--text-2); }
 .review-line { margin: calc(-1 * var(--sp-8)) 0 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
@@ -122,7 +121,7 @@
 .review-group { display: grid; align-content: start; gap: var(--sp-8); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-20) var(--sp-24); color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
 .review-group:hover { border-color: var(--control-edge-hover); }
 .review-group:focus-visible { outline: var(--ring) solid var(--accent); outline-offset: var(--ring); }
-.review-group-count { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; letter-spacing: var(--track-fig); }
+.review-group-count { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; letter-spacing: var(--track-fig); }
 .review-group-sum { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .review-group-bar { display: block; block-size: var(--bar-h); border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; }
 .review-group-bar i { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--accent); }
