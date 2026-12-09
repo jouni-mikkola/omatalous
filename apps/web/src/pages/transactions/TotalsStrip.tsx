@@ -98,11 +98,10 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
   const seriesName = t(inSeries ? "tx.income" : "tx.spending");
   const barCents = bar ? (inSeries ? bar.inCents : bar.outCents) : inSeries ? totals.inCents : totals.outCents;
   const labelOf = bar && hist ? binName(bar, hist.unit, today) : span ? dateRange(span.from, span.to) : "";
-  // the bar's own rows that the page of the list has, the biggest first; the rest is told as a count and a sum
+  // the bar's own rows that the page of the list has, the biggest first; the rest is told as a count
   const inBar = bar && hist ? rows.filter((r) => !r.isTransfer && r.bookingDate >= bar.start && r.bookingDate <= binEnd(bar.start, hist.unit) && (inSeries ? r.amountCents > 0 : r.amountCents < 0)).sort((a, b) => Math.abs(b.amountCents) - Math.abs(a.amountCents)) : [];
   const named = inBar.slice(0, ROWS_SHOWN);
   const restCount = bar ? (inSeries ? bar.inCount : bar.outCount) - named.length : 0;
-  const restCents = (inSeries ? bar?.inCents ?? 0 : -(bar?.outCents ?? 0)) - named.reduce((sum, r) => sum + r.amountCents, 0);
   return (
     <section className="tx-totals" aria-label={t("tx.totals_label")}>
       {bars && hist && known && (
@@ -138,7 +137,6 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
               {named.length > 0 && restCount > 0 && (
                 <li>
                   <span>{tn(restCount, "home.tl_more_one", "home.tl_more_many")}</span>
-                  <b className="num">{rowMoney(restCents)}</b>
                 </li>
               )}
             </ul>

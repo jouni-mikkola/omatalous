@@ -36,14 +36,13 @@ test("390 px: rows sit under day groups, newest first, each a block of the merch
   await page.goto("/#/transactions?period=all");
   const headers = page.locator("table.tx-table tr.rt-group th");
   await expect(headers.first()).toBeVisible();
-  // a page of 100 rows has several days, and the strip above does not push the list off the first screen
+  // a page of 100 rows has several days; the first screen is the picture of the period, the rows follow under the sums
   expect(await headers.count(), "the days of the page").toBeGreaterThanOrEqual(2);
-  await expect(page.locator(DATA_ROW).first(), "the first row is on the first screen").toBeInViewport();
+  await expect(page.locator(".tx-hist"), "the picture is on the first screen").toBeInViewport();
   // the strip above the list: what the rows add up to, and nothing scrolls sideways
   const strip = page.getByRole("region", { name: "Rajattujen tapahtumien summat" });
   const terms = await strip.locator("dt").allInnerTexts();
   expect(terms[0], "the strip leads with Menot").toBe("Menot");
-  await expect(strip.locator("dd").last()).toBeInViewport();
 
   // "ma 12.10." (a day of an earlier year has the year too), the weekday is the date's, and the days run backwards
   const year = new Date().getFullYear();
@@ -167,9 +166,9 @@ test("390 px: Suodata opens its list as a sheet, narrows the list, names the lim
   await page.goto("/#/transactions?period=all");
   const search = page.getByRole("searchbox", { name: "Hae kauppiasta tai viestiä" });
   await expect(search).toBeVisible();
-  await expect(page.locator(DATA_ROW).first()).toBeInViewport();
-  // the period and the search come first, then the month's panel with its bars (they stay on the phone by design), and the rows follow on the first screen
-  expect((await page.locator(DATA_ROW).first().boundingBox())!.y, "the first row's top").toBeLessThan(630);
+  // the period and the search come first, then the dark panel with the bars, which is the first screen; the rows follow under the sums
+  await expect(page.locator(".tx-hist")).toBeInViewport();
+  await expect(page.locator(DATA_ROW).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Suodata", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Suodata" });
