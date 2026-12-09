@@ -5,7 +5,7 @@ const FETCH = { "X-Requested-With": "fetch" };
 
 /** Yhteenveto's answer card once its answer has landed. The loading frame draws the same block hidden from the reader, so a wait
  * for the bare class can pass before the answer. */
-export const OVERVIEW_TILES = ".home-tiles:not([aria-hidden])";
+export const OVERVIEW_TILES = ".home-hero:not([aria-hidden])";
 
 /** The tallest Yhteenveto may be, in px, by the width of the screen (front-page.spec.ts). */
 export const FRONT_MAX_HEIGHT = { 1440: 2800, 390: 3750 } as const;

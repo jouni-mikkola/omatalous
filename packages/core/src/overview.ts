@@ -69,9 +69,9 @@ interface OverviewCompleteTotals {
   averageNetCents: number;
   /** The large purchases (`largePurchases`) in `spendCents`: a car is bought once, not every month. */
   largeCents: number;
-  /** `spendCents` less `largeCents` over `months`: the regular month's spending. */
+  /** The regular month's spending: the usual month's level (`usualSpendCents`, which one dear month does not drag), else `spendCents` less `largeCents` over `months`. */
   averageRegularSpendCents: number;
-  /** `netCents` with `largeCents` added back, over `months`: what a regular month leaves. */
+  /** `averageIncomeCents` less `averageRegularSpendCents`: what a regular month leaves. */
   averageRegularNetCents: number;
 }
 
@@ -146,23 +146,26 @@ function trendOf(months: readonly OverviewMonth[]): CashflowTrend | null {
   return { recentMonths: recent.map((m) => m.month), recentAverageCents, baseMonths: whole.length, baseAverageCents, diffCents: recentAverageCents - baseAverageCents };
 }
 
-function completeTotalsOf(months: readonly OverviewMonth[]): OverviewCompleteTotals | null {
+function completeTotalsOf(months: readonly OverviewMonth[], usualSpendCents: number | null): OverviewCompleteTotals | null {
   const whole = wholeMonthsOf(months);
   if (whole.length === 0) return null;
   const incomeCents = whole.reduce((sum, m) => sum + m.incomeCents, 0);
   const spendCents = whole.reduce((sum, m) => sum + m.spendCents, 0);
   const largeCents = whole.reduce((sum, m) => sum + m.largeCents, 0);
+  const averageIncomeCents = Math.round(incomeCents / whole.length);
+  // the mean of every month is dragged by one dear month (a loan paid off, a car); the usual month is the level the months keep
+  const averageRegularSpendCents = usualSpendCents ?? Math.round((spendCents - largeCents) / whole.length);
   return {
     months: whole.length,
     incomeCents,
-    averageIncomeCents: Math.round(incomeCents / whole.length),
+    averageIncomeCents,
     spendCents,
     averageSpendCents: Math.round(spendCents / whole.length),
     netCents: incomeCents - spendCents,
     averageNetCents: Math.round((incomeCents - spendCents) / whole.length),
     largeCents,
-    averageRegularSpendCents: Math.round((spendCents - largeCents) / whole.length),
-    averageRegularNetCents: Math.round((incomeCents - spendCents + largeCents) / whole.length),
+    averageRegularSpendCents,
+    averageRegularNetCents: averageIncomeCents - averageRegularSpendCents,
   };
 }
 
@@ -190,7 +193,7 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
     months,
     usualSpendCents: spending.typicalFlowCents,
     usualMonths: spending.typicalMonths,
-    completeTotals: completeTotalsOf(months),
+    completeTotals: completeTotalsOf(months, spending.typicalFlowCents),
     gap: cover.gapCents > 0 ? { gapCents: cover.gapCents, creditCents: cover.creditCents, savingsCents: cover.savingsCents, accountsCents: cover.accountsCents } : undefined,
   };
 }

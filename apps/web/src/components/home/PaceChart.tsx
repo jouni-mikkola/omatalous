@@ -1,11 +1,8 @@
 // Decision: is this month's spending running ahead of last month's, and where does it end if it goes on so
 import { css } from "../../css.ts";
-import { answerMoney, monthLong, signedMoney } from "../../format.ts";
-import { hashOf } from "../../routes.ts";
+import { answerMoney, monthLong } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
-import { Card } from "../ui/Card.tsx";
-import { Figure } from "../Figure.tsx";
 
 const W = 720;
 const H = 220;
@@ -21,12 +18,11 @@ function stepOf(top: number): number {
 
 /**
  * Kulutustahti: the month's spending day by day as a running sum (`pace.current`), last month's by its days under it
- * (`pace.previous.curve`) and the band the month ends in if it goes on as it has (`pace.projection`). Three figures over
- * it say the same in words: spent so far, last month by the same day, and the month's end. The chart is a picture of
- * those figures, hidden from a screen reader; every number is a field of the answer.
+ * (`pace.previous.curve`) and the band the month ends in if it goes on as it has (`pace.projection`). The figures over
+ * it are the month panel's; the chart is a picture of them, hidden from a screen reader, and every number is a field of
+ * the answer.
  */
-export function PaceChart({ data, today }: { data: DashboardData; today: string }) {
-  const { pace } = data;
+export function PaceChart({ pace, today }: { pace: DashboardData["pace"]; today: string }) {
   const current = pace.current.filter((v): v is number => v !== null);
   if (current.length < 2) return null;
   const days = pace.daysInMonth;
@@ -42,42 +38,11 @@ export function PaceChart({ data, today }: { data: DashboardData; today: string 
   const band = proj ? `${line(proj.high, proj.fromDay)}${[...proj.low].reverse().map((v, i) => `L${x(proj.fromDay + proj.low.length - 1 - i).toFixed(1)},${y(v).toFixed(1)}`).join("")}Z` : null;
   const ticks = Array.from({ length: Math.round(ceiling / step) + 1 }, (_, i) => i * step);
   const day = current.length;
-  const prevToday = pace.previous?.toToday ?? null;
-  const sameDay = pace.previous !== null && pace.previous.day === day;
-  const change = sameDay && prevToday !== null ? current[day - 1]! - prevToday : null;
-  const end = proj ? { low: proj.low.at(-1)!, high: proj.high.at(-1)! } : null;
   const previousName = pace.previous ? monthLong(pace.previous.month).replace(/ \d{4}$/, "") : "";
-  const dayTicks = [1, 8, 15, 22, days];
-  const href = hashOf({ page: "reports", params: new URLSearchParams({ q: "menot" }) });
+  // today's tick replaces the ones within three days of it, so two labels never overlap
+  const dayTicks = [...[1, 8, 15, 22, days].filter((d) => Math.abs(d - day) >= 4), day].filter((d, i, all) => all.indexOf(d) === i).sort((a, b) => a - b);
   return (
-    <Card className="home-pace" title={t("home.pace_title")} sub={t("home.pace_sub")} action={<a href={href}>{t("home.categories_link")}</a>}>
-      <div className="pace-figs">
-        <div className="pace-fig is-now">
-          <span className="kicker">{t("home.pace_now", { day: String(day) })}</span>
-          <Figure text={answerMoney(current[day - 1]!)} size="l" />
-        </div>
-        {prevToday !== null && (
-          <div className="pace-fig">
-            <span className="kicker">{t("home.pace_previous", { month: previousName })}</span>
-            <span className="pace-fig-row">
-              <Figure text={answerMoney(prevToday)} size="m" />
-              {change !== null && Math.abs(change) >= 100 && <span className={`delta ${change > 0 ? "delta-bad" : "delta-good"}`}>{signedMoney(change)}</span>}
-            </span>
-          </div>
-        )}
-        {end && (
-          <div className="pace-fig">
-            <span className="kicker">{t("home.pace_end")}</span>
-            <Figure text={`${answerMoney(end.low).replace(/\s*€$/, "")}–${answerMoney(end.high)}`} size="m" />
-          </div>
-        )}
-        {pace.previous && (
-          <div className="pace-fig">
-            <span className="kicker">{t("home.pace_previous_whole", { month: previousName })}</span>
-            <Figure text={answerMoney(previous.at(-1) ?? 0)} size="m" />
-          </div>
-        )}
-      </div>
+    <>
       <div className="pace-chart" aria-hidden="true">
         <div className="pace-y">
           {ticks.map((v) => (
@@ -107,9 +72,9 @@ export function PaceChart({ data, today }: { data: DashboardData; today: string 
       </div>
       <ul className="pace-key" aria-hidden="true">
         <li className="is-now">{monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "")}</li>
-        {previous.length > 1 && <li className="is-prev">{previousName}</li>}
+        {previous.length > 1 && <li className="is-prev">{t("home.pace_previous_key", { month: previousName, sum: answerMoney(previous.at(-1) ?? 0) })}</li>}
         {band && <li className="is-band">{t("home.pace_band")}</li>}
       </ul>
-    </Card>
+    </>
   );
 }

@@ -46,7 +46,7 @@ for (const width of [320, 360, 390]) {
       bottom = box.y + box.height;
     }
     expect(await overflow(page), `the page scrolls sideways: ${(await sticking(page, width)).join("; ")}`).toBe(0);
-    expect(await cut(page.locator(".home-tiles .strip-label, .home-tiles .fig, .home-coming summary")), "text cut").toEqual([]);
+    expect(await cut(page.locator(".home-hero .fig, .home-hero .kicker, .month-figs .kicker, .month-figs .fig, .home-coming summary")), "text cut").toEqual([]);
     // the first screen is the month's tiles': the card ends above the foot of the screen
     for (const part of await page.locator(OVERVIEW_TILES).all()) {
       const box = (await part.boundingBox())!;

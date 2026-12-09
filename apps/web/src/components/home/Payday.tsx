@@ -1,21 +1,17 @@
 // Decision: how much money there is to live on until the pay comes, and what the pay leaves once its bills are paid
 import { useId } from "react";
-import { daysBetween } from "@banking/core";
 import { css } from "../../css.ts";
-import { answerMoney, dayHeading, dayMonth, rowMoney } from "../../format.ts";
+import { answerMoney, dayMonth, rowMoney } from "../../format.ts";
 import { rangeText } from "../../format-range.ts";
 import { t, tn } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { Figure } from "../Figure.tsx";
+import { Runway } from "./Runway.tsx";
 import { type KnownRunway, RunwayParts } from "./RunwayParts.tsx";
 
 type Front = NonNullable<DashboardData["front"]>;
-type Row = Front["upcoming"]["rows"][number];
 type Left = NonNullable<DashboardData["nyt"]>["left"];
 type PayBlock = NonNullable<Front["upcoming"]["payday"]>;
-
-/** The days the timeline spans: the 30 days of `front.upcoming`. */
-const SPAN = 30;
 
 /** Why there is no sum left on the payday, in a line's words. */
 function leftUnknown(left: Extract<Left, { known: false }>): string {
@@ -41,6 +37,8 @@ interface Answer {
   note: string | null;
   runway: KnownRunway | null;
   days: number | null;
+  /** What the line of the next 30 days starts from and where the pay meets it; null while the sum is unknown. */
+  chart: { balanceCents: number; leftCents: number; paydayDate: string } | null;
 }
 
 /** A shortfall under 50 cents is told to the cent so it never reads as 0 €. */
@@ -51,20 +49,20 @@ function answerOf(data: DashboardData): Answer | null {
   if (runway?.known) {
     const date = dayMonth(runway.payday.date);
     if (cardCovers(runway)) {
-      return { figure: answerMoney(runway.parts.balanceCents), line: t("home.hero_free", { date }), short: false, note: t("home.coming_card", { date, spend: answerMoney(-runway.parts.spending.cents), balance: answerMoney(runway.parts.balanceCents) }), runway, days: runway.days };
+      return { figure: answerMoney(runway.parts.balanceCents), line: t("home.hero_free", { date }), short: false, note: t("home.coming_card", { date, spend: answerMoney(-runway.parts.spending.cents), balance: answerMoney(runway.parts.balanceCents) }), runway, days: runway.days, chart: { balanceCents: runway.parts.balanceCents, leftCents: runway.parts.balanceCents, paydayDate: runway.payday.date } };
     }
     const short = runway.leftCents < 0;
     const range = Math.round(runway.lowCents / 100) === Math.round(runway.highCents / 100) ? null : rangeText(runway.lowCents, runway.highCents);
-    return { figure: short ? shortSum(runway.leftCents) : answerMoney(runway.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date }), short, note: range ? t("home.hero_range", { range }) : null, runway, days: runway.days };
+    return { figure: short ? shortSum(runway.leftCents) : answerMoney(runway.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date }), short, note: range ? t("home.hero_range", { range }) : null, runway, days: runway.days, chart: { balanceCents: runway.balanceCents, leftCents: runway.leftCents, paydayDate: runway.payday.date } };
   }
   const left = data.nyt?.left;
   if (!left) return null;
   // no range (a short history, a card connected later) but Käytettävissä is known: the sum left without the everyday spending
   if (left.known) {
     const short = left.leftCents < 0;
-    return { figure: short ? shortSum(left.leftCents) : answerMoney(left.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date: dayMonth(left.payday.date) }), short, note: null, runway: null, days: left.days };
+    return { figure: short ? shortSum(left.leftCents) : answerMoney(left.leftCents), line: t(short ? "home.hero_short" : "home.hero_left", { date: dayMonth(left.payday.date) }), short, note: null, runway: null, days: left.days, chart: { balanceCents: left.balanceCents, leftCents: left.leftCents, paydayDate: left.payday.date } };
   }
-  return { figure: "–", line: leftUnknown(left), short: false, note: null, runway: null, days: null };
+  return { figure: "–", line: leftUnknown(left), short: false, note: null, runway: null, days: null, chart: null };
 }
 
 /** The pay and what its bills take of it, as one bar split in two. */
@@ -101,58 +99,10 @@ function PaySplit({ payday }: { payday: PayBlock }) {
   );
 }
 
-/** The next 30 days as a line: each payment a disc as large as its sum, the pay a flag. A picture of the agenda beside it, so hidden from a screen reader. */
-function Timeline({ rows, today }: { rows: readonly Row[]; today: string }) {
-  if (rows.length === 0) return null;
-  const at = (date: string) => Math.max(0, Math.min(1, daysBetween(today, date) / SPAN)) * 100;
-  const payments = rows.filter((r) => r.source !== "income" && r.cents !== null && r.cents < 0);
-  const pay = rows.find((r) => r.source === "income");
-  const largest = Math.max(1, ...payments.map((r) => -(r.cents ?? 0)));
-  // the largest payments are named under the line, as many as stand a fifth of the line apart; the rest tell their name on hover
-  const named = new Set<Row>();
-  for (const r of [...payments].sort((a, b) => (a.cents ?? 0) - (b.cents ?? 0))) {
-    if (named.size === 3) break;
-    if ([...named].every((n) => Math.abs(at(n.date) - at(r.date)) >= 12)) named.add(r);
-  }
-  const side = (r: Row) => (at(r.date) < 12 ? " is-start" : at(r.date) > 88 ? " is-end" : "");
-  return (
-    <div className="hero-timeline" aria-hidden="true">
-      <p className="kicker">{t("home.hero_timeline")}</p>
-      <div className="tl">
-        <div className="tl-axis" />
-        {pay && (
-          <div className="tl-pay" ref={css({ left: `${at(pay.date)}%` })}>
-            <span className="tl-pay-label">
-              {t("home.hero_timeline_pay")} {dayMonth(pay.date)}
-            </span>
-          </div>
-        )}
-        {payments.map((r, i) => {
-          const size = Math.round(8 + 20 * Math.sqrt(-(r.cents ?? 0) / largest));
-          return (
-            <span key={`${i}:${r.date}:${r.name}`} className={named.has(r) ? "tl-dot is-named" : "tl-dot"} ref={css({ left: `${at(r.date)}%`, width: size, height: size })} title={`${dayMonth(r.date)} ${r.name} ${rowMoney(r.cents ?? 0)}`}>
-              {named.has(r) && (
-                <span className={`tl-name${side(r)}`}>
-                  <b>{answerMoney(r.cents ?? 0)}</b>
-                  {dayMonth(r.date)}
-                </span>
-              )}
-            </span>
-          );
-        })}
-      </div>
-      <div className="tl-ends">
-        <span>{dayHeading(today, today)}</span>
-        <span>{dayHeading(rows.at(-1)!.date, today)}</span>
-      </div>
-    </div>
-  );
-}
-
 /**
  * The first panel of Yhteenveto: what is left on the payday as one large figure (`home.runway`, else `nyt.left`), how it
- * adds up in a fold, the pay split into its bills and what they leave (`front.upcoming.payday`), and the next 30 days of
- * payments as a timeline. Every figure is a field of the answer; nothing is added up here.
+ * adds up in a fold, the pay split into its bills and what they leave (`front.upcoming.payday`), and the balance of the next
+ * 30 days as a line (Runway). Every figure is a field of the answer; nothing is added up here.
  */
 export function Payday({ data, today }: { data: DashboardData; today: string }) {
   const titleId = useId();
@@ -180,7 +130,12 @@ export function Payday({ data, today }: { data: DashboardData; today: string }) 
         )}
       </div>
       {payday && <PaySplit payday={payday} />}
-      <Timeline rows={rows} today={today} />
+      {answer.chart && (
+        <div className="hero-runway">
+          <p className="kicker">{t("home.hero_timeline")}</p>
+          <Runway input={{ today, ...answer.chart, rows }} />
+        </div>
+      )}
     </section>
   );
 }
