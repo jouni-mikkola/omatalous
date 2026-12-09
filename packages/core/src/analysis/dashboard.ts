@@ -8,6 +8,8 @@ import { type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../
 import { type DebtSplit, debtSplit } from "./debt-split.ts";
 import { type CategoryTotal, categoryTints, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
 import { type AheadData, aheadBasis } from "./ahead.ts";
+import { medianEverydayPerDay } from "./expected.ts";
+import { AHEAD_DAYS } from "../thresholds.ts";
 import { type Alert, buildAlerts } from "./alerts.ts";
 import { type BalanceTimeline, buildBalanceTimeline } from "./balance-timeline.ts";
 import { type Bridge, buildBridge } from "./bridge.ts";
@@ -180,7 +182,13 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const home = buildHome(ctx, { basis, pace, balances, inputs });
   const front = buildFront(ctx, basis?.ahead ?? null, overview, pace);
   const counted = basis ? balances.filter((b) => basis.checking.some((c) => c.id === b.id)) : [];
-  const timeline = basis && front && basis.ahead.missing !== "balance" ? buildBalanceTimeline(ctx, counted, front.upcoming.rows, basis.ahead.everydayPerDayCents) : null;
+  // Tulossa's 30 days, then what the second payday period adds (its rows beyond them and its pay, which Tulossa leaves out), so the line reaches the pay after the next one
+  const [firstPeriod, ...laterPeriods] = basis?.coming ?? [];
+  const later = laterPeriods.at(-1);
+  const beyond = (r: { date: IsoDate; source: string }) => r.date > addDays(ctx.today, AHEAD_DAYS) || (r.source === "income" && !!firstPeriod && r.date > firstPeriod.to);
+  const timeline = basis && front && basis.ahead.missing !== "balance"
+    ? buildBalanceTimeline(ctx, counted, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
+    : null;
 
   return {
     range: { from: range.from, to: range.to, previousFrom },

@@ -10,11 +10,11 @@
 
 /* the dark panel: the title and the switch, the readout, the line */
 .timeline { min-width: 0; display: grid; gap: var(--sp-24); padding-block-end: var(--sp-16); }
-.tl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
+.tl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
 .tl-head > div { min-inline-size: 0; }
 .tl-head .segmented { flex: none; flex-wrap: nowrap; }
 .tl-head .finding { margin: 0; }
-.tl-head .sync-stamp { color: var(--tone-fg2); }
+.tl-head .sync-stamp { color: var(--tone-fg2); white-space: nowrap; }
 .timeline .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .timeline .segmented button { color: var(--tone-fg2); }
 .timeline .segmented button:hover { color: var(--tone-fg); }
@@ -77,6 +77,13 @@
 .home-coming-rows time { color: var(--text-2); font-variant-numeric: tabular-nums; }
 .home-coming-rows b { font-weight: var(--w-strong); white-space: nowrap; }
 .home-coming-rows .is-pay b { color: var(--good); }
+/* a phone has no room for a date column beside a payee's name: the date goes under it and the name keeps its words */
+@media (max-width: 640px) {
+  .home-coming-rows li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name sum" "date date"; gap: var(--sp-4) var(--sp-16); }
+  .home-coming-rows li > span { grid-area: name; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .home-coming-rows time { grid-area: date; font-size: var(--fs-small); }
+  .home-coming-rows b { grid-area: sum; }
+}
 .home-coming-all { justify-self: end; font-size: var(--fs-small); font-weight: var(--w-strong); }
 
 /* the dots and marks of the category and payee cells */
