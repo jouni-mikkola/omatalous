@@ -4,7 +4,7 @@
  * PDF into the table that saves the read figures over the loan. A connected debt (`account:` id) has no saved loan, and
  * a loan another member typed in is changed by them alone, so neither has these.
  */
-import type { Loan, LoanDraft, LoanRow } from "@banking/core";
+import type { Loan, LoanDraft } from "@banking/core";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { loanCalls } from "../../api.ts";
 import { useApi } from "../../hooks.ts";

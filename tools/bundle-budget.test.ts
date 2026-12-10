@@ -63,7 +63,8 @@ describe("the entry budget", () => {
     writeFileSync(join(dist, "assets", "index-C.css"), "x");
     const sizes = routeSizes(dist);
     expect(Object.keys(sizes)).toEqual(["BalancesView"]);
-    expect(sizes.BalancesView).toBeLessThan(200);
+    expect(sizes).toEqual({ BalancesView: expect.any(Number) });
+    expect(Object.values(sizes)[0]).toBeLessThan(200);
     expect(folderBytes(dist)).toBe(Object.values(files).reduce((n, b) => n + b.length, 0) + HTML.length + 1);
   });
 
