@@ -1,4 +1,4 @@
-section: Look and feel
+section: Look
 - The page no longer jumps sideways when the app opens on a wide screen.
 - Loading frames have the tone and height of the panel they stand for on Yhteenveto, Laskut, Raportit, Varat ja velat and Vuosi, and a slow start no longer blinks them out between its steps.
 - Keyboard focus shows on the dark panels.
