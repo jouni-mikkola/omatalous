@@ -1,5 +1,4 @@
 // Decision: which payments come every month, what each asks now, and which went on charging after the household stopped it
-import { query } from "../../api.ts";
 import { css } from "../../css.ts";
 import { answerMoney, date, monthLabel } from "../../format.ts";
 import { t, tn } from "../../text.ts";
@@ -27,8 +26,26 @@ function Facts({ payee, today }: { payee: Payee; today: string }) {
   );
 }
 
-/** Laskut's panel of the payees paid every month: a dot for each month they were paid in, the price now on the right, and a line of facts under each. */
+/** One payee: its name, a dot for each month it was paid in, the price now (the word for a payee that stopped), and its facts. */
+function Row({ payee, months, today }: { payee: Payee; months: number; today: string }) {
+  return (
+    <li className="fp-row" data-active={payee.active ? "" : undefined}>
+      <span className="fp-name">{payee.name}</span>
+      <span className="fp-dots" role="img" aria-label={t("fixed.dots", { paid: payee.paid.filter(Boolean).length, total: payee.paid.length })} ref={css({ "--n": months })}>
+        {payee.paid.map((paid, i) => (
+          <i key={i} data-paid={paid ? "" : undefined} />
+        ))}
+      </span>
+      <b className="fp-sum num">{payee.active ? answerMoney(payee.nowCents) : t("fixed.ended")}</b>
+      <Facts payee={payee} today={today} />
+    </li>
+  );
+}
+
+/** Laskut's panel of the payees paid every month: the ones paid now, and the ones that stopped under a fold of their own. */
 export function FixedPayments({ fixed, today }: { fixed: Fixed; today: string }) {
+  const now = fixed.payees.filter((p) => p.active);
+  const stopped = fixed.payees.filter((p) => !p.active);
   return (
     <section className="panel panel-sand fp-panel" aria-label={t("fixed.title")}>
       <header className="fp-head">
@@ -36,21 +53,22 @@ export function FixedPayments({ fixed, today }: { fixed: Fixed; today: string })
         <HeroFigure text={tn(fixed.activeCount, "fixed.payers_one", "fixed.payers_many")} />
       </header>
       <ul className="fp-rows">
-        {fixed.payees.map((p) => (
-          <li key={p.name} className="fp-row" data-active={p.active ? "" : undefined}>
-            <a className="fp-name" href={`#/transactions${query({ merchant: p.name })}`}>
-              {p.name}
-            </a>
-            <span className="fp-dots" role="img" aria-label={t("fixed.dots", { paid: p.paid.filter(Boolean).length, total: p.paid.length })} ref={css({ "--n": fixed.months.length })}>
-              {p.paid.map((paid, i) => (
-                <i key={fixed.months[i]} data-paid={paid ? "" : undefined} />
-              ))}
-            </span>
-            <b className="fp-sum num">{p.active ? answerMoney(p.nowCents) : t("fixed.ended")}</b>
-            <Facts payee={p} today={today} />
-          </li>
+        {now.map((p) => (
+          <Row key={p.name} payee={p} months={fixed.months.length} today={today} />
         ))}
       </ul>
+      {stopped.length > 0 && (
+        <details className="fp-stopped">
+          <summary>
+            {t("bills.ended")} {stopped.length}
+          </summary>
+          <ul className="fp-rows">
+            {stopped.map((p) => (
+              <Row key={p.name} payee={p} months={fixed.months.length} today={today} />
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="fp-legend">
         {t("fixed.legend")} · {monthLabel(fixed.months[0]!, true)}–{monthLabel(fixed.months.at(-1)!, true)}
       </p>
