@@ -225,6 +225,25 @@ function claimUnknown({ bills, others, unknown }: Followed, balances: readonly B
   return { unapplied, unshown };
 }
 
+/**
+ * The balances with each card that was paid by a booked transfer its own rows do not show yet marked (`inFlight`): the
+ * transfer left a non-card account within one statement gap, has no leg on the card, and is exactly what the card's
+ * balance owes. The bank's balance still holds that debt while the cash is gone, so the card owes it no more until it
+ * books the payment: every page that reads the card's debt or its walk takes the balance with the payment in it.
+ */
+export function cardsInFlight(ctx: AnalysisContext, balances: readonly BalanceInput[]): BalanceInput[] {
+  if (!balances.some((b) => b.type === "credit_card" && b.balanceCents !== null && b.balanceCents < 0)) return [...balances];
+  const accountOf = new Map(ctx.accounts.map((a) => [a.id, a]));
+  const followed = followLeft(ctx, new Set(ctx.accounts.filter((a) => a.type !== "credit_card").map((a) => a.id)), accountOf);
+  claimUnknown(followed, balances, ctx.today);
+  return balances.map((b) => {
+    if (b.type !== "credit_card" || b.balanceCents === null || b.balanceCents >= 0) return b;
+    const paid = (followed.bills.get(b.id) ?? []).filter((p) => p.legId === null && p.out.amountCents === b.balanceCents && daysBetween(p.out.bookingDate, ctx.today) <= STATEMENT_GAP_DAYS.max);
+    const last = paid.sort((x, y) => x.out.day - y.out.day).at(-1);
+    return last ? { ...b, balanceCents: 0, inFlight: { date: last.out.bookingDate, cents: -b.balanceCents } } : b;
+  });
+}
+
 /** A card whose payments follow a statement: its balance when it is in view, and what was paid to it that the balance may not hold yet. */
 interface BilledCard {
   id: string;

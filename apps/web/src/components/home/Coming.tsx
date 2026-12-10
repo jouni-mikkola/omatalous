@@ -21,7 +21,7 @@ export function Coming({ data, today }: { data: DashboardData; today: string }) 
           <li key={`${i}:${r.date}:${r.name}`} className={r.source === "income" ? "is-pay" : undefined}>
             <time dateTime={r.date}>{dayHeading(r.date, today)}</time>
             <span>{r.source === "income" ? t("home.coming_pay") : r.name}</span>
-            <b className="num">{r.cents === null ? "–" : rowMoney(r.cents)}</b>
+            <b className="num">{r.cents === null ? "–" : r.pay?.kind === "varies" ? t("home.coming_about", { amount: rowMoney(r.cents) }) : rowMoney(r.cents)}</b>
           </li>
         ))}
       </ol>

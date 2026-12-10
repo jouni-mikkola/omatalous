@@ -10,13 +10,20 @@ const TODAY = "2026-10-13";
 
 describe("payEstimate", () => {
   it("calls twelve equal pays steady, with the range of one value", () => {
-    expect(payEstimate(monthly("2025-09", 12, 2480), TODAY)).toEqual({ count: 12, lowCents: 248_000, highCents: 248_000, usualCents: 248_000, floorCents: 248_000, ceilCents: 248_000, kind: "steady", baseCents: 248_000 });
+    expect(payEstimate(monthly("2025-09", 12, 2480), TODAY)).toEqual({ count: 12, lowCents: 248_000, highCents: 248_000, usualCents: 248_000, expectedCents: 248_000, floorCents: 248_000, ceilCents: 248_000, kind: "steady", baseCents: 248_000 });
   });
 
   it("calls twelve pays with a spread of 2 % steady and one pay 3 % off varies", () => {
     expect(payEstimate(monthly("2025-09", 12, (i) => (i === 5 ? 2040 : 2000)), TODAY)?.kind).toBe("steady");
     const off = payEstimate(monthly("2025-09", 12, (i) => (i === 5 ? 2060 : 2000)), TODAY);
     expect(off).toMatchObject({ kind: "varies", lowCents: 200_000, highCents: 206_000, usualCents: 200_000 });
+  });
+
+  it("expects a pay that varies at the mean of its newest three pays, to whole euros, and a steady pay at its median", () => {
+    const euros = [4000, 6500, 4060, 6190, 2700, 2763, 4184, 3000, 2900];
+    const e = payEstimate(monthly("2026-01", euros.length, (i) => euros[i]!), TODAY);
+    expect(e).toMatchObject({ kind: "varies", usualCents: 400_000, expectedCents: 336_100 });
+    expect(payEstimate(monthly("2026-01", 9, 2480), TODAY)?.expectedCents).toBe(248_000);
   });
 
   it("takes the 25th and 75th percentile of a commission pay, down and up to whole euros, and its base", () => {

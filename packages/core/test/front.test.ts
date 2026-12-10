@@ -65,6 +65,9 @@ describe("front", () => {
     expect(days[payIndex]!.rows[0]).toMatchObject({ cents: 300_000 });
     expect(days[payIndex]!.cents).toBeGreaterThan(days[payIndex - 1]!.cents + 200_000);
     expect(days.map((d) => d.date)).toEqual([...days.map((d) => d.date)].sort());
+    // a day with no row falls by the one everyday rate the window states
+    const quiet = days.findIndex((d, i) => i > today + 1 && d.forecast && d.rows.length === 0);
+    expect(days[quiet - 1]!.cents - days[quiet]!.cents).toBe(data.ahead!.everydayPerDayCents);
   });
 
   it("names the lowest day from today on, and the same day less the cards' debt", () => {
@@ -107,6 +110,9 @@ describe("front", () => {
     const at = days.findIndex((d) => d.date === day);
     expect(days[at]).toMatchObject({ pay: true, cents: 200_000 });
     expect(days[at + 1]!.cents).toBe(500_000);
+    // today's list holds booked rows only
+    expect(days[at]!.rows.some((r) => (r.cents ?? 0) > 0)).toBe(false);
+    expect(data.timeline!.low!.beforePay).toBe(true);
     // the balance before the pay lands is not the low before the pay: it is looked for from tomorrow
     expect(data.timeline!.low!.date > day).toBe(true);
   });

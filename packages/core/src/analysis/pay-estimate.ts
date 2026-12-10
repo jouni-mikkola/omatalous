@@ -5,6 +5,7 @@
  */
 import { monthOf } from "../dates.ts";
 import { median } from "../stats.ts";
+import { RECENT_PAYS } from "../thresholds.ts";
 import type { IsoDate } from "../types.ts";
 import { levelStep } from "./income-changes.ts";
 
@@ -24,6 +25,8 @@ export interface PayEstimate {
   highCents: number;
   /** The median of those pays. */
   usualCents: number;
+  /** The one sum a list or a line shows for the coming pay: `usualCents` of a steady pay, the mean of the newest `RECENT_PAYS` pays (to whole euros) of a pay that varies, since its level moves with the recent months. */
+  expectedCents: number;
   /** The estimate's low end: the 25th percentile, rounded down to whole euros. */
   floorCents: number;
   /** The estimate's high end: the 75th percentile, rounded up to whole euros. */
@@ -113,15 +116,18 @@ export function payEstimate(pays: readonly Pay[], today: IsoDate, due: IsoDate =
   const [lowCents, highCents] = [sorted[0]!, sorted[sorted.length - 1]!];
   const factor = seasonFactor(came, due);
   const moved = factor ?? 1;
+  const kind = highCents - lowCents <= usual * STEADY_SPREAD ? "steady" : "varies";
+  const recent = evidence.slice(-RECENT_PAYS).map((p) => p.cents);
   const base = sorted.length >= BASE_MIN_PAYS && sorted[2]! - sorted[0]! <= sorted[1]! * STEADY_SPREAD;
   return {
     count: sorted.length,
     lowCents,
     highCents,
     usualCents: Math.round(usual * moved),
+    expectedCents: kind === "varies" ? Math.round(((recent.reduce((total, cents) => total + cents, 0) / recent.length) * moved) / 100) * 100 : Math.round(usual * moved),
     floorCents: Math.floor((percentile(sorted, 0.25) * moved) / 100) * 100,
     ceilCents: Math.ceil((percentile(sorted, 0.75) * moved) / 100) * 100,
-    kind: highCents - lowCents <= usual * STEADY_SPREAD ? "steady" : "varies",
+    kind,
     ...(base ? { baseCents: lowCents } : {}),
     ...(factor ? { season: true as const } : {}),
   };

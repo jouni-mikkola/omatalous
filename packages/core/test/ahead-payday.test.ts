@@ -57,7 +57,7 @@ describe("a coming pay is an estimate", () => {
 
   it("tells a steady pay with its day and the range of its pays", () => {
     const d = run(home, "2026-10-03");
-    expect(d.payday?.pay).toEqual({ count: 7, lowCents: 300_000, highCents: 300_000, usualCents: 300_000, floorCents: 300_000, ceilCents: 300_000, kind: "steady", baseCents: 300_000 });
+    expect(d.payday?.pay).toEqual({ count: 7, lowCents: 300_000, highCents: 300_000, usualCents: 300_000, expectedCents: 300_000, floorCents: 300_000, ceilCents: 300_000, kind: "steady", baseCents: 300_000 });
   });
 
   it("gives other pay that varies its range, and counts only the floor of it as a sum", () => {

@@ -327,7 +327,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     for (const [i, date] of dates.entries()) {
       // a pay to wait for whose day has gone by has not come: it is no row
       if (date > windowEnd || (waited.has(s) && expected[i]! < today)) continue;
-      rows.push({ ...income, date, cents: found.payCents(s, expected[i]!), state: "known" });
+      // a pay that varies, or one with too few pays to say, is an estimate until it is booked
+      rows.push({ ...income, date, cents: found.payCents(s, expected[i]!), state: found.payOf(s, expected[i]!)?.kind === "steady" ? "known" : "estimate" });
     }
     // beyond the pays found, a regular pay comes at its typical sum, on the days of the same rule
     const reached = expected.at(-1) ?? today;

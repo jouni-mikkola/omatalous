@@ -42,14 +42,14 @@ interface TimelineDay {
 
 /**
  * The checking accounts' balance as one line a day: the banks' balances walked back over the booked rows (`balanceWalk`)
- * and, after today, the same start moved by the coming rows on their dates and the everyday spending of a day (the median
- * of the last complete months without one-offs and fixed bills, which stand on their own dates). `days` runs oldest first
+ * and, after today, the same start moved by the coming rows on their dates and the everyday spending of a day (the one rate
+ * of the running month, `AheadData.everydayPerDayCents`, without one-offs and fixed bills, which stand on their own dates). `days` runs oldest first
  * from the first day every account's balance is known (at most 90 days back) to `until`, the pay after the next one.
  */
 export interface BalanceTimeline {
   days: TimelineDay[];
-  /** The lowest day from today (from tomorrow when a row is due today) to the last day (the earliest of equal ones) and the same day less the cards' debt (null without a card). null on a line that ends at the newest row and has no days ahead. */
-  low: { date: IsoDate; cents: number; withCardCents: number | null } | null;
+  /** The lowest day from today (from tomorrow when a row is due today) to the day before the next pay (the earliest of equal ones) and the same day less the cards' debt (null without a card). `beforePay` is false when no pay is expected on the line or the next one is the first day looked at: the low is then of the whole line. null on a line that ends at the newest row and has no days ahead. */
+  low: { date: IsoDate; cents: number; withCardCents: number | null; beforePay: boolean } | null;
 }
 
 interface DayRows {
@@ -135,7 +135,8 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     const day = dayNumber(r.date);
     if (day < today || day > last) continue;
     const entry = dayOf(day);
-    entry.rows.push({ name: r.name, cents: r.cents });
+    // a row due today is not booked: today's list holds booked rows only (the level below takes the due ones), the day keeps its marks
+    if (day > today) entry.rows.push({ name: r.name, cents: r.cents });
     if (r.source !== "income") entry.bill = true;
     else if (isPayCategory(r.category)) entry.pay = true;
   }
@@ -152,6 +153,11 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   if (endsAt) return { days, low: null };
   // today's point is the balance before the rows due today are booked, so with one due (the pay) the low is looked for from tomorrow
   const from = coming.some((r) => dayNumber(r.date) === today) ? today + 1 : today;
-  const low = days.filter((d) => dayNumber(d.date) >= from).reduce((lowest, d) => (d.cents < lowest.cents ? d : lowest));
-  return { days, low: { date: low.date, cents: low.cents, withCardCents: low.withCardCents } };
+  const ahead = days.filter((d) => dayNumber(d.date) >= from);
+  // the pay that comes next, not the one after it: the low is the lowest day before it
+  const nextPay = days.find((d) => d.forecast && d.pay && dayNumber(d.date) > today)?.date;
+  const before = nextPay ? ahead.filter((d) => d.date < nextPay) : [];
+  const scope = before.length ? before : ahead;
+  const low = scope.reduce((lowest, d) => (d.cents < lowest.cents ? d : lowest));
+  return { days, low: { date: low.date, cents: low.cents, withCardCents: low.withCardCents, beforePay: before.length > 0 } };
 }

@@ -18,7 +18,7 @@
 import { dayNumber, daysBetween, daysInMonth, monthEnd, monthIndex, monthOf } from "../dates.ts";
 import type { RecurringSeries } from "../recurring.ts";
 import { CADENCES } from "../recurring-cadence.ts";
-import { MEDIAN_EVERYDAY_MONTHS, MIN_COMPARE_MONTHS, PERIODIC_MONTHS, RANGE_HIGH, RANGE_LOW, SPARSE_SHARE } from "../thresholds.ts";
+import { MIN_COMPARE_MONTHS, PERIODIC_MONTHS, RANGE_HIGH, RANGE_LOW, SPARSE_SHARE } from "../thresholds.ts";
 import { namesCard } from "../transfers.ts";
 import type { IsoDate } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows } from "./context.ts";
@@ -404,20 +404,6 @@ function everydaySpans(ctx: AnalysisContext, keep: (t: AnalysisTx) => boolean, m
     const cents = Math.round(sumOf(totals) / totals.length);
     return { cents, lowCents: Math.min(cents, quantile(sorted, RANGE_LOW)), highCents: Math.max(cents, quantile(sorted, RANGE_HIGH)), months: totals.length };
   };
-}
-
-/**
- * The everyday spending of a day in each of the last `MEDIAN_EVERYDAY_MONTHS` complete months before `month`, the median of them, in whole
- * cents: the months' pace without their one-offs, their fixed bills (those stand on their own dates) and the card bills that
- * are no transfer. The pace of the running days beyond the coming rows, as the balance timeline reads it. 0 without a figure.
- */
-export function medianEverydayPerDay(ctx: AnalysisContext, month: string, planned: (t: AnalysisTx) => boolean = () => false): number {
-  const figure = expectedFor(ctx, month);
-  if (!figure) return 0;
-  // the middle rate, not the mean: one month with a heavy payment must not tilt the days of a line that is drawn
-  const rates = everydayRates(ctx, figure, () => true, planned).slice(-MEDIAN_EVERYDAY_MONTHS).sort((a, b) => a - b);
-  const mid = rates.length >> 1;
-  return Math.round(rates.length % 2 ? rates[mid]! : ((rates[mid - 1] ?? 0) + (rates[mid] ?? 0)) / 2);
 }
 
 /** Each base month's everyday spending as one even daily rate: a span reads the months' pace, not what landed on its days of the month. */
