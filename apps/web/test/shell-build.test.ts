@@ -32,6 +32,12 @@ describe("the files the service worker keeps", () => {
     expect(shellFiles(out)).toEqual(["/assets/font-1.woff2", "/assets/index-1.js", "/icons/icon-192.png", "/index.html", "/manifest.webmanifest"]);
   });
 
+  it("leaves out the add-on module's host and the English texts, which the worker keeps when the page asks for them", () => {
+    const out = built({ "index.html": "<html>", "assets/module-host-Ab3_x.js": "m", "assets/messages-en-Zy9-q.js": "e", "assets/messages-late-1.js": "l" });
+    expect(shellFiles(out)).toEqual(["/assets/messages-late-1.js", "/index.html"]);
+    expect(shellWorkerSource("const SHELL = __SHELL__;", out, shellFiles(out))).toContain("whenUsed");
+  });
+
   it("leaves out the lazy chunk of the picture reader's library, and keeps the app's own chunks of the same name", () => {
     const out = built({ "index.html": "<html>", "assets/index-1.js": "a", "assets/index-9f8e7d6c.js": "t" });
     expect(shellFiles(out, ["/assets/index-9f8e7d6c.js"])).toEqual(["/assets/index-1.js", "/index.html"]);

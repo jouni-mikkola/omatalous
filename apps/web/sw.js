@@ -33,8 +33,20 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  // the files are named by their content, so a kept one is never stale
-  event.respondWith(caches.match(request, { cacheName: SHELL.name }).then((hit) => hit ?? fetch(request)));
+  // the files are named by their content, so a kept one is never stale; a file of SHELL.whenUsed is kept from its first load on
+  const keepsWhenUsed = new RegExp(SHELL.whenUsed).test(url.pathname);
+  event.respondWith(
+    caches.match(request, { cacheName: SHELL.name }).then((hit) => {
+      if (hit) return hit;
+      return fetch(request).then((res) => {
+        if (keepsWhenUsed && res.ok) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(SHELL.name).then((cache) => cache.put(request, copy)));
+        }
+        return res;
+      });
+    }),
+  );
 });
 
 async function kept(path, otherwise) {
