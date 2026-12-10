@@ -65,6 +65,17 @@ async function stopService(env: Env): Promise<void> {
   if (!(await waitForState(env, STOPPED, 60))) throw new Error("the service did not stop within 60 s");
 }
 
+/**
+ * Moves the service to its virtual account. `sc.exe` is asked first. Where it refuses the account without a password
+ * (1057), Windows' own management interface is asked through PowerShell, with a fixed command.
+ */
+function setAccount(env: Env): void {
+  const INVALID_ACCOUNT = 1057;
+  if (run(system32(env, "sc.exe"), ["config", SERVICE_NAME, "obj=", SERVICE_ACCOUNT], [INVALID_ACCOUNT]).code === 0) return;
+  const command = `$r = Invoke-CimMethod -InputObject (Get-CimInstance Win32_Service -Filter "Name='${SERVICE_NAME}'") -MethodName Change -Arguments @{ StartName = '${SERVICE_ACCOUNT}' }; exit $r.ReturnValue`;
+  run(join(env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), ["-NoProfile", "-NonInteractive", "-Command", command]);
+}
+
 /** The first port from `from` up that nothing on this computer listens on. */
 async function freePort(from: number): Promise<number> {
   for (let port = from; port < from + 100; port++) {
@@ -132,7 +143,7 @@ export async function installService(payloadDir: string, env: Env = process.env)
   if (serviceState(env) === null) {
     run(layout.wrapperExe, ["install"]);
     // an account of its own with no rights beyond its folders; Windows makes it with the service and keeps no password
-    run(system32(env, "sc.exe"), ["config", SERVICE_NAME, "obj=", SERVICE_ACCOUNT, "password=", ""]);
+    setAccount(env);
   }
   setAccess(env, layout);
 
