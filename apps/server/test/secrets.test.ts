@@ -19,12 +19,12 @@ describe("app secret file", () => {
     const first = loadOrCreateAppSecret(path);
     expect(first).toMatchObject({ created: true });
     expect(first.secret!.length).toBeGreaterThanOrEqual(64);
-    expect(statSync(path).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(statSync(path).mode & 0o777).toBe(0o600);
     const second = loadOrCreateAppSecret(path);
     expect(second).toEqual({ secret: first.secret, created: false });
   });
 
-  it("returns a problem at once for a path Node's recursive mkdir would hang on", () => {
+  it.skipIf(process.platform === "win32")("returns a problem at once for a path Node's recursive mkdir would hang on", () => {
     // mkdirSync(recursive) under /proc never returns, which used to freeze the whole server at start
     const r = loadOrCreateAppSecret("/proc/nope/sub/app_secret");
     expect(r.secret).toBeNull();

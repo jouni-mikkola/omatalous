@@ -12,7 +12,7 @@ import { scratchDir } from "./helpers.ts";
 
 const ENTRY = fileURLToPath(new URL("../src/entry/node.ts", import.meta.url));
 // the sources are TypeScript with syntax Node cannot strip, so the entry runs under tsx as `pnpm dev` does
-const TSX = fileURLToPath(new URL("../node_modules/.bin/tsx", import.meta.url));
+const TSX = fileURLToPath(new URL("../node_modules/tsx/dist/cli.mjs", import.meta.url));
 /** apps/server: where `--import tsx` finds tsx. */
 const SERVER = fileURLToPath(new URL("..", import.meta.url));
 
@@ -191,7 +191,7 @@ describe("the entry point", () => {
     damage(h.path);
     mkdirSync(join(h.dir, "ops"), { recursive: true });
     const before = readFileSync(h.path);
-    const r = spawnSync(TSX, ["--disable-warning=ExperimentalWarning", ENTRY, "version"], { env: env(h.dir), encoding: "utf8", timeout: 100_000 });
+    const r = spawnSync(process.execPath, [TSX, "--disable-warning=ExperimentalWarning", ENTRY, "version"], { env: env(h.dir), encoding: "utf8", timeout: 100_000 });
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).not.toMatch(/^database:/m);
     expect(readFileSync(h.path).equals(before)).toBe(true);

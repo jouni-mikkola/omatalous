@@ -8,7 +8,7 @@
  * never overwritten and a planted symlink is not followed. Node only.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 import { writeNewFileDurable, type DurableIo } from "../platform/durable.ts";
 
@@ -45,6 +45,8 @@ export function loadOrCreateAppSecret(path: string, io?: DurableIo): AppSecretRe
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") return { secret: null, problem: `${path}: ${(err as Error).message}` };
   }
   try {
+    // Windows creates a new file through a link that points nowhere, so a planted link is refused by name
+    if (lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error("it is a symbolic link");
     ensureDir(dirname(path));
     const secret = randomBytes(48).toString("base64url");
     writeNewFileDurable(path, `${secret}\n`, 0o600, dirname(path), io);

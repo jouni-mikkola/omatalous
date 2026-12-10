@@ -45,7 +45,7 @@ describe("schema migrations", () => {
     const { db, applied, snapshot } = await openDatabase(w.db, w.migrations, () => new Date("2026-10-09T12:00:00Z"));
     db.close();
     expect(applied).toEqual(["9001_account_note.sql"]);
-    expect(snapshot).toMatch(/backups\/pre-9001_account_note-20261009T120000\.db$/);
+    expect(snapshot).toMatch(/backups[\\/]pre-9001_account_note-20261009T120000\.db$/);
     expect(columns(snapshot!, "accounts")).not.toContain("note"); // the copy is the old schema
     expect(columns(w.db, "accounts")).toContain("note");
 

@@ -124,7 +124,7 @@ describe("migration chain from frozen release databases", () => {
         expect(schemaOf(file)).toEqual(schemaOf(fresh));
         expect(dump(file)).toEqual(before);
       } else {
-        expect(snapshot).toMatch(/backups\/pre-/); // an existing database is copied first
+        expect(snapshot).toMatch(/backups[\\/]pre-/); // an existing database is copied first
         expectAdditive(before, dump(file), "openDatabase");
       }
     });

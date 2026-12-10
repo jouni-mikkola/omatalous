@@ -73,6 +73,8 @@ describe("removing a member", () => {
     expect(readFileSync(path).includes(marker)).toBe(false);
     expect(wal.includes(marker)).toBe(false);
     expect(await db.first<{ secure_delete: number }>("PRAGMA secure_delete")).toEqual({ secure_delete: 1 });
+    // Windows removes no folder that holds an open file
+    db.close();
   });
 });
 
@@ -237,7 +239,7 @@ describe("command line: sessions and secret rotation", () => {
     const newSecret = readFileSync(t.file, "utf8").trim();
     expect(newSecret).not.toBe(t.oldSecret);
     expect(newSecret.length).toBeGreaterThanOrEqual(32);
-    expect(statSync(t.file).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(statSync(t.file).mode & 0o777).toBe(0o600);
     expect(existsSync(`${t.file}.next`)).toBe(false);
     const prev = readdirSync(t.dir).find((f) => f.startsWith("app_secret.prev-"))!;
     expect(readFileSync(join(t.dir, prev), "utf8").trim()).toBe(t.oldSecret);

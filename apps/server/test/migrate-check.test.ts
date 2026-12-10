@@ -12,7 +12,7 @@ import { scratchDir } from "./helpers.ts";
 
 const ENTRY = fileURLToPath(new URL("../src/entry/node.ts", import.meta.url));
 // the sources are TypeScript with syntax Node cannot strip, so the entry runs under tsx as `pnpm dev` does
-const TSX = fileURLToPath(new URL("../node_modules/.bin/tsx", import.meta.url));
+const TSX = fileURLToPath(new URL("../node_modules/tsx/dist/cli.mjs", import.meta.url));
 
 /** The shipped migrations. A 0.4.0 database has the first six, so a release that adds one changes no number here. */
 const SHIPPED = readdirSync(findMigrationsDir()).filter((f) => f.endsWith(".sql")).sort();
@@ -230,7 +230,7 @@ describe("migrate-check command line", () => {
     const before = fingerprint(file);
     const dataDir = tmp();
     // no APP_SECRET and a data dir of its own: the command must not create a secret or open the app database
-    const r = spawnSync(TSX, ["--disable-warning=ExperimentalWarning", ENTRY, "migrate-check", file], {
+    const r = spawnSync(process.execPath, [TSX, "--disable-warning=ExperimentalWarning", ENTRY, "migrate-check", file], {
       env: { PATH: process.env.PATH, TMPDIR: tmp(), DATA_DIR: dataDir },
       encoding: "utf8",
       timeout: 60_000,
@@ -244,7 +244,7 @@ describe("migrate-check command line", () => {
   }, 60_000);
 
   it("the entry point exits 1 on a failing check", () => {
-    const r = spawnSync(TSX, ["--disable-warning=ExperimentalWarning", ENTRY, "migrate-check", join(tmp(), "missing.db")], {
+    const r = spawnSync(process.execPath, [TSX, "--disable-warning=ExperimentalWarning", ENTRY, "migrate-check", join(tmp(), "missing.db")], {
       env: { PATH: process.env.PATH, TMPDIR: tmp() },
       encoding: "utf8",
       timeout: 60_000,
