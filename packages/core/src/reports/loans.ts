@@ -132,7 +132,7 @@ export interface LoanRow {
 }
 
 /** A debt only Tarkistettavat asks of: a card whose purchases are missing (`gap`, with the bills that pay them and the day its rows begin) or payments to a lender that stopped (`ended`, with the last day). */
-export interface OpenDebt {
+interface OpenDebt {
   kind: "gap" | "ended";
   name: string;
   cents: number | null;
