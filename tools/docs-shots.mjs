@@ -27,13 +27,11 @@ const LABEL = "docs";
 export const PICTURES = [
   { file: "overview.png", household: "demo", route: "overview", width: 1440, height: 900 },
   { file: "bills.png", household: "demo", route: "bills", width: 1440, height: 900 },
-  { file: "transactions.png", household: "demo", route: "transactions", width: 1440, height: 900 },
   { file: "reports.png", household: "demo", route: "reports", width: 1440, height: 900 },
-  { file: "review.png", household: "demo", route: "review", width: 1440, height: 900 },
   { file: "overview-phone.png", household: "demo", route: "overview", width: 390, height: 844 },
 ];
 /** No picture is larger than this many bytes. */
-export const MAX_BYTES = 300_000;
+export const MAX_BYTES = 150_000;
 
 /** One start of the app makes the pictures of one household, width and heading: the label keeps their file names apart. */
 function group(/** @type {Picture} */ p) {
@@ -72,14 +70,22 @@ export default async function step(/** @type {import("@playwright/test").Page} *
       // the picture is the page's own height: the body holds one box of the screen's height with the page in it, scrolled to y. A bar
       // fixed to the screen is held to the box instead, so readyForPicture finds none and makes no room under the page for it.
       const fixed = Array.from(document.body.querySelectorAll("*")).filter((e) => getComputedStyle(e).position === "fixed");
+      // an absolute bar sits in its nearest positioned ancestor, which may start inside the body's side room (the sidebar's), so a bar
+      // that moved sideways is made a child of the box, which starts at the window's edge (with the room as its padding)
+      const left = fixed.map((e) => e.getBoundingClientRect().left);
       for (const e of fixed) /** @type {HTMLElement} */ (e).style.position = "absolute";
       const style = document.createElement("style");
       style.textContent = "html, body { overflow: hidden !important; height: auto !important; min-height: 0 !important; } body { padding-bottom: 0 !important; }";
       document.head.append(style);
       const box = document.createElement("div");
-      box.style.cssText = "overflow: hidden; position: relative";
+      // the box starts at the window's edge and holds the body's side room as its own padding
+      const room = getComputedStyle(document.body).paddingLeft;
+      box.style.cssText = `overflow: hidden; position: relative; margin-left: -${room}; padding-left: ${room}`;
       box.append(...Array.from(document.body.childNodes));
       document.body.append(box);
+      fixed.forEach((e, i) => {
+        if (Math.abs((left[i] ?? 0) - e.getBoundingClientRect().left) > 0.5) box.append(e);
+      });
       // a page shorter than the window ends 32 px under its last row: no footer and no empty band under it
       const footer = /** @type {HTMLElement | null} */ (box.querySelector("footer"));
       const main = box.querySelector("main");
