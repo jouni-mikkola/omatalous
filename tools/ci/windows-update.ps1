@@ -329,6 +329,12 @@ if ($page.helper.status -ne 'ok' -or $page.helper.windows -ne $true -or $page.he
 if ($page.state.version -ne $old -or $page.state.update_available -ne $true -or $page.state.latest_version -ne $new) { Fail "after a tick the page says of the install: $($page.state | ConvertTo-Json -Compress)" }
 $refused = Api Post '/api/ops/request' @{ action = 'doctor' }
 if ($refused.StatusCode -ne 409) { Fail "the system check, which Windows does not have, was answered with $($refused.StatusCode)" }
+# the night install is offered on this install, is off, and is turned on with the password
+if ($page.autoUpdate.offered -ne $true -or $page.autoUpdate.on -ne $false) { Fail "the page says of the night install: $($page.autoUpdate | ConvertTo-Json -Compress)" }
+$turned = Api Post '/api/ops/auto-update' @{ on = $true; password = $password }
+if ($turned.StatusCode -ne 200 -or (OpsState).autoUpdate.on -ne $true) { Fail "the night install could not be turned on: $($turned.StatusCode) $($turned.Content)" }
+$turned = Api Post '/api/ops/auto-update' @{ on = $false }
+if ($turned.StatusCode -ne 200 -or (OpsState).autoUpdate.on -ne $false) { Fail "the night install could not be turned off: $($turned.StatusCode) $($turned.Content)" }
 $asked = Get-Date
 $id = Ask @{ action = 'update'; password = $password }
 $run = Invoke-Helper $old 'tick'

@@ -6,6 +6,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { api, ApiError } from "../../api.ts";
 import { SETTINGS_ANCHOR } from "../../routes.ts";
+import { AutoUpdateCard } from "../../components/ops/AutoUpdateCard.tsx";
 import { DoctorList } from "../../components/ops/DoctorList.tsx";
 import { HelperStatus } from "../../components/ops/HelperStatus.tsx";
 import { OpsLog } from "../../components/ops/OpsLog.tsx";
@@ -29,7 +30,7 @@ export function useOpsState() {
   return { data, error, downSince, reload };
 }
 
-type Dialog = "update" | "rollback" | null;
+type Dialog = "update" | "rollback" | "auto-update" | null;
 
 /** `form`: the Palvelin card, drawn right under the status block. */
 export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>; form: ReactNode }) {
@@ -43,6 +44,17 @@ export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>
     await api("/api/ops/request", { method: "POST", body: { action, ...extra } });
     setMessage(null);
     await reload();
+  };
+  // turning it on comes from the password dialog, which shows a refusal itself; turning it off shows one on the page
+  const autoUpdate = async (on: boolean, password?: string) => {
+    try {
+      await api("/api/ops/auto-update", { method: "POST", body: { on, ...(password === undefined ? {} : { password }) } });
+      setMessage(null);
+      await reload();
+    } catch (err) {
+      if (on) throw err;
+      setMessage((err as Error).message);
+    }
   };
   const quick = async (action: OpsAction) => {
     setPending(true);
@@ -110,6 +122,9 @@ export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>
       </div>
 
       {data && <UpdateOffer state={data.state} disabled={blocked} onUpdate={() => setDialog("update")} />}
+      {data?.autoUpdate && !helperOff && (
+        <AutoUpdateCard auto={data.autoUpdate} disabled={pending} onChange={(on) => (on ? setDialog("auto-update") : void autoUpdate(false))} />
+      )}
       {form}
 
       {data && (
@@ -147,6 +162,19 @@ export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>
               <li key={line}>{line}</li>
             ))}
           </ul>
+        </PasswordDialog>
+      )}
+      {dialog === "auto-update" && (
+        <PasswordDialog
+          title={S.autoUpdateTitle}
+          submitLabel={S.autoUpdateSubmit}
+          onCancel={() => setDialog(null)}
+          onSubmit={async (password) => {
+            await autoUpdate(true, password);
+            setDialog(null);
+          }}
+        >
+          <p>{S.autoUpdateHelp(data?.autoUpdate?.hour ?? 3)}</p>
         </PasswordDialog>
       )}
       {dialog === "rollback" && (

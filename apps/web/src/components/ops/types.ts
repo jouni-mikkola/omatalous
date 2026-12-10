@@ -78,6 +78,8 @@ export interface OpsState {
   active: boolean;
   readOnlyActive: boolean;
   now: string;
+  /** "Install a new version at night": offered on a Windows install; `hour` is the hour of the night it happens. */
+  autoUpdate?: { offered: boolean; on: boolean; hour: number };
 }
 
 export interface AuditEvent {
