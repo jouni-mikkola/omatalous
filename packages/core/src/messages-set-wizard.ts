@@ -22,6 +22,7 @@ export const FI_SET_WIZARD = {
   "set.wizard.to_app": "Siirry sovellukseen",
   "set.wizard.connect_bank": "Yhdistä pankki",
   "set.wizard.later": "Tee myöhemmin",
+  "set.wizard.file": "Ei pankkisovellusta? Tuo tiliote tiedostosta.",
   "set.wizard.address_not_saved": "Emme voineet tallentaa osoitetta: {message} Muuta se kohdassa Asetukset > Palvelin ja ylläpito.",
   "set.wizard.title": "Käyttöönotto",
   "set.wizard.loading": "Ladataan…",

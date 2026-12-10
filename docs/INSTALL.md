@@ -56,30 +56,32 @@ whole link. The first user you create is the admin.
 The link works for 24 hours. After that the page says *Asennuskoodi on vanhentunut.* Run
 `./scripts/install.sh` in the install folder for a new link.
 
-To look around first, press *Lataa esimerkkitiedot* on the empty first page. *Poista esimerkkitiedot* in *Asetukset*
-removes the example data.
+To look around first, press *Tee myöhemmin* in the setup that opens and then *Lataa esimerkkitiedot* on the empty first
+page. *Poista esimerkkitiedot* in *Asetukset > Vienti ja tuonti* removes the example data.
 
 ## 4. Connect a bank
 
 The app walks you through it after the first login. You register a free Enable Banking app, once for the whole
 household, and then log in at your bank. [Connecting a bank](ENABLE_BANKING.md) has the steps.
 
+No bank app yet, or a bank Enable Banking does not offer? Press *Tuo tiliote* on the empty first page, or open *Asetukset > Pankit ja tilit* and pick a statement file (CSV or camt.053) under *Tiliote tiedostosta*. The file is read in your browser and only its rows go to Omatalous.
+
 After the first fetch, Omatalous fetches at 6.15 and 18.15. The connections are under *Asetukset > Pankit ja tilit*.
 
 ## 5. Add the household
 
-Optional. Add the other members in *Asetukset*, under *Talouden jäsenet*. Each gets a temporary password and picks
+Optional. Add the other members in *Asetukset > Jäsenet*, under *Talouden jäsenet*. Each gets a temporary password and picks
 their own at the first login. Members register nothing at Enable Banking. They press *Yhdistä pankki* and log in at
 their own bank. A member can share an account with the others, read-only, with *Jaa tili* in the account's edit form.
 
 ## 6. Add your loans
 
 Optional. A bank connection shows a card or a loan account, but not a loan at a lender that is not connected. Add
-those in *Raportit > Varat ja velat* with *Lisää laina*, with the figures from your bank's page.
+those on the *Varat ja velat* page with *Lisää laina*, with the figures from your bank's page.
 
 ## After the install
 
-- Updates show up in *Asetukset*, under *Ylläpito*. Nothing updates before you press *Päivitä*.
+- Updates show up in *Asetukset > Palvelin ja ylläpito*. Nothing updates before you press *Päivitä*.
 - The app makes no backups of your data: you back up the data folder yourself.
 - Lost the address? Run `./scripts/install.sh` again in the `omatalous` folder. It keeps the settings and data and
   prints the address.

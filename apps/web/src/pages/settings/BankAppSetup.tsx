@@ -69,7 +69,6 @@ export function BankAppSetup({
   const [fileError, setFileError] = useState<string | null>(null);
   const idInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [downloaded, setDownloaded] = useState(false);
   // the Application ID is tried against Enable Banking as soon as it is pasted (one call per distinct id and key);
   // the result carries the id and key it is for, so a result of an earlier paste is never taken for the one on screen
   const [check, setCheck] = useState<{ signature: string; busy: boolean; result: { verified: boolean; message: string } | null }>({ signature: "", busy: false, result: null });
@@ -184,10 +183,7 @@ export function BankAppSetup({
   /** A new key's certificate downloads by itself, so it is in the downloads folder when Enable Banking asks for it. */
   const makeKey = async () => {
     const next = await run("key", () => api<InstanceState>("/api/admin/bank-app/key", { method: "POST" }));
-    if (next?.bankApp.pendingSince) {
-      startDownload(CERTIFICATE_URL);
-      setDownloaded(true);
-    }
+    if (next?.bankApp.pendingSince) startDownload(CERTIFICATE_URL);
   };
 
   if (!state.secret.available) {
@@ -254,7 +250,7 @@ export function BankAppSetup({
       {calm && (
         <ul className="checklist" aria-label={t("set.app.steps_of_the_enable_banking")}>
           <Step done={keyReady || configured}>{mode === "generate" ? t("set.app.key_made") : t("set.app.key_file_chosen")}</Step>
-          {mode === "generate" && <Step done={downloaded || configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
+          {mode === "generate" && <Step done={configured}>{t("set.app.certificate_uploaded_to_enable_banking")}</Step>}
           <Step done={!!check.result?.verified || (configured && !app.inactiveMessage && message?.ok !== false)}>
             {check.busy ? t("set.app.testing_the_application_id") : t("set.app.application_id_works")}
           </Step>
@@ -297,7 +293,7 @@ export function BankAppSetup({
                   {app.pendingSince ? (
                     <>
                       <span className="badge good">{t("set.app.key_made_on", { date: dateTime(app.pendingSince) })}</span>
-                      <Button href={CERTIFICATE_URL} download onClick={() => { pressed.current = true; setDownloaded(true); }}>
+                      <Button href={CERTIFICATE_URL} download onClick={() => { pressed.current = true; }}>
                         {t("set.app.download_certificate_crt")}
                       </Button>
                       <Button
@@ -335,7 +331,7 @@ export function BankAppSetup({
                     {!calm && app.pendingSince && (
                       <>
                         {" "}
-                        <Button href={CERTIFICATE_URL} download onClick={() => setDownloaded(true)}>
+                        <Button href={CERTIFICATE_URL} download>
                           {t("set.app.download_certificate_crt")}
                         </Button>
                       </>
