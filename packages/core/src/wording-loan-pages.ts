@@ -155,9 +155,10 @@ function oneValueIn<T>(folded: string, table: readonly (readonly [T, RegExp])[])
   const found: T[] = [];
   let rest = folded;
   for (const [value, re] of table) {
-    const next = rest.replace(re, " ");
-    if (next !== rest) found.push(value);
-    rest = next;
+    // `search` ignores `lastIndex` of the global pattern and builds no string when nothing matches
+    if (rest.search(re) < 0) continue;
+    found.push(value);
+    rest = rest.replace(re, " ");
   }
   return found.length === 1 ? { value: found[0]!, rest } : null;
 }
