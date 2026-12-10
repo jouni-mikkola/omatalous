@@ -8,13 +8,15 @@ name: full
 #   e2e     the browser tests (`pnpm e2e`) on the built app in six legs (four parts of the app project, the route walks and the timing project alone), one retry for a flake
 #   proof   tools/ci/local-proof.sh: the image, its smoke test, the container checks, the signature of the newest
 #           release, an upgrade rehearsal from the public releases in tools/ci/upgrade-baselines.txt, and the drills
-#   scope   decides whether proof runs: always on main and by hand; on a pull request only when it changes what the
+#   windows the core and server tests on Windows, then the built server: it answers, stays idle and stops on Ctrl+C
+#           (tools/ci/windows-server.ps1)
+#   scope   decides whether proof and windows run: always on main and by hand; on a pull request only when it changes what the
 #           proof exercises (the image and its inputs, the scripts, the migrations, the entry points, the database layer,
 #           the proof's own tools and this file)
 #
 # A push to main, a pull request and a hand start it, like ci.yml. The repository is public, so its minutes are free.
 # full-ok is the one check that says whether all the jobs passed. A proof that scope left out counts as passed, and
-# only then: a failed scope, or a proof that was cancelled or failed, fails full-ok.
+# only then: a failed scope, or a proof that was cancelled or failed, fails full-ok. The same holds for windows.
 on:
   push:
     branches: [main]
@@ -41,6 +43,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       proof: ${{ steps.scope.outputs.proof }}
+      windows: ${{ steps.scope.outputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +56,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           proof=true
+          windows=true
           if [[ $EVENT == pull_request ]]; then
             # any failure of the diff leaves proof on
             if files=$(git diff --name-only "origin/$BASE_REF...HEAD") && [[ -n $files ]]; then
@@ -61,10 +65,15 @@ jobs:
               else
                 proof=false
               fi
+              # what runs on Windows: the server and core, their tests' tools, the Windows scripts and this file
+              if ! grep -Eq '^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vitest\.config\.ts|\.github/workflows/full\.yml|tools/ci/windows[^/]*)$|^(apps/server|packages/core|scripts/windows|tools/lib)/' <<<"$files"; then
+                windows=false
+              fi
             fi
           fi
-          echo "proof: $proof"
+          echo "proof: $proof, windows: $windows"
           echo "proof=$proof" >>"$GITHUB_OUTPUT"
+          echo "windows=$windows" >>"$GITHUB_OUTPUT"
 
   check:
     # six runners side by side (CHECK_SHARD, tools/check.sh): the types and the lint, the tests in three parts, the shell
@@ -243,6 +252,32 @@ jobs:
             echo "::group::$f"; tail -n 200 "$f"; echo "::endgroup::"
           done
 
+  windows:
+    needs: scope
+    if: ${{ github.repository == 'jouni-mikkola/omatalous' && needs.scope.outputs.windows == 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      # the files as they are in the repository: the golden files and fixtures are compared byte for byte
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Core and server tests
+        run: pnpm vitest run --project "!perf" packages/core apps/server
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm build
+      - name: The built server answers, idles and stops on Ctrl+C
+        if: ${{ !cancelled() }}
+        run: ./tools/ci/windows-server.ps1
+
   shots:
     # pictures of the top pages at 1440 and 390 px on made-up households, kept 7 days for a look before merge. Not in full-ok.
     if: ${{ github.repository == 'jouni-mikkola/omatalous' }}
@@ -285,7 +320,7 @@ jobs:
 
   full-ok:
     if: ${{ always() && github.repository == 'jouni-mikkola/omatalous' }}
-    needs: [scope, check, e2e, proof]
+    needs: [scope, check, e2e, proof, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -294,11 +329,15 @@ jobs:
           RESULTS: ${{ needs.scope.result }} ${{ needs.check.result }} ${{ needs.e2e.result }}
           PROOF_NEEDED: ${{ needs.scope.outputs.proof }}
           PROOF_RESULT: ${{ needs.proof.result }}
+          WINDOWS_NEEDED: ${{ needs.scope.outputs.windows }}
+          WINDOWS_RESULT: ${{ needs.windows.result }}
         run: |
-          echo "jobs: $RESULTS, proof needed: $PROOF_NEEDED, proof: $PROOF_RESULT"
+          echo "jobs: $RESULTS, proof needed: $PROOF_NEEDED, proof: $PROOF_RESULT, windows needed: $WINDOWS_NEEDED, windows: $WINDOWS_RESULT"
           for r in $RESULTS; do [[ $r == success ]] || exit 1; done
-          # a proof left out is fine only when scope said it was not needed
-          case $PROOF_NEEDED:$PROOF_RESULT in
-            true:success | false:skipped) ;;
-            *) exit 1 ;;
-          esac
+          # a job left out is fine only when scope said it was not needed
+          for pair in "$PROOF_NEEDED:$PROOF_RESULT" "$WINDOWS_NEEDED:$WINDOWS_RESULT"; do
+            case $pair in
+              true:success | false:skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

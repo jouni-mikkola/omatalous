@@ -5,8 +5,8 @@
  * its `dry_run` input before the next release.
  */
 
-/** The second one is the arm64 half of a release. It is free for public repositories, like the first. */
-export const RUNNERS = ["ubuntu-24.04", "ubuntu-24.04-arm"];
+/** The second one is the arm64 half of a release, the third runs the Windows checks. All are free for public repositories. */
+export const RUNNERS = ["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025"];
 
 const MATRIX = /^\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}$/;
 

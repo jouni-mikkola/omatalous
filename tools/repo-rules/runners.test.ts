@@ -20,7 +20,7 @@ describe("rule 23 detection", () => {
   });
 
   it("refuses any other label, a list, an expression and a runner named on other lines", () => {
-    expect(whys(job("ubuntu-22.04"))).toEqual(["ubuntu-22.04 is not ubuntu-24.04 or ubuntu-24.04-arm"]);
+    expect(whys(job("ubuntu-22.04"))).toEqual(["ubuntu-22.04 is not ubuntu-24.04 or ubuntu-24.04-arm or windows-2025"]);
     expect(whys(job("[self-hosted, linux]"))).toHaveLength(1);
     expect(whys(job("${{ inputs.runner }}"))).toHaveLength(1);
     expect(whys(job("${{ matrix.runner || 'ubuntu-24.04' }}"))).toHaveLength(1);

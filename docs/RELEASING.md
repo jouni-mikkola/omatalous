@@ -87,7 +87,7 @@ workflow. It does not rehearse the push by digest of `build`, the pull by digest
 platform check, the signature, the label check). Their first run is the release itself. A fault there leaves no tag,
 because the tag is made in `publish` after `verify` and both smoke tests, but it costs a release attempt.
 
-Every job runs on `ubuntu-24.04` or `ubuntu-24.04-arm`, and a repo rule refuses a `-latest` label. Moving to a newer image
+Every job of a release runs on `ubuntu-24.04` or `ubuntu-24.04-arm` (the Windows checks of `full.yml` on `windows-2025`), and a repo rule refuses a `-latest` label. Moving to a newer image
 is `RUNNERS` in `tools/repo-rules/runners.ts` and the `runs-on` lines together, then a rehearsal.
 
 ## Passwords and rollback
