@@ -55,7 +55,7 @@ describe("Tulot ja menot", () => {
     }
     expect(columns[10]!.getAttribute("aria-pressed")).toBe("true");
     expect(figure(c)).toContain("1 500 €");
-    expect(flat(c.querySelector(".ms-list-title")!.textContent)).toBe("lokakuu 2026");
+    expect(flat(c.querySelector(".ms-list .list-title")!.textContent)).toBe("Lokakuu 2026");
   });
 
   it("picks the month clicked and divides it by group, opening a group into its categories", () => {

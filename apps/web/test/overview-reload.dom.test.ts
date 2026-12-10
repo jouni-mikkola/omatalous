@@ -73,7 +73,8 @@ describe("Overview when a reload fails", () => {
   it("keeps the error card when the first load fails", async () => {
     await mount("start");
     const card = await screen.findByRole("alert", {}, T);
-    expect(card.textContent).toContain("Emme saaneet tietoja.");
+    // the reason is said once, with no general sentence before it
+    expect(card.textContent).not.toContain("Emme saaneet tietoja.");
     expect(card.textContent).toContain(SENTENCE);
     expect(document.querySelector(".numbers"), "no figures").toBeNull();
     expect(screen.getAllByRole("alert")).toHaveLength(1);

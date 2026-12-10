@@ -1,7 +1,6 @@
 // Decision: what has the month cost and brought so far, what the cards owe and how low the money goes before the pay
-import { DeltaChip } from "../DeltaChip.tsx";
 import { Figure } from "../Figure.tsx";
-import { answerMoney, dayMonth, monthLong } from "../../format.ts";
+import { answerMoney, dayMonth, money, monthLong } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 
@@ -28,7 +27,14 @@ export function Numbers({ data, withCard }: { data: DashboardData; withCard: boo
           <div key={f.key} data-figure={f.key}>
             <dd>
               <Figure text={answerMoney(f.cents)} size="l" />
-              {f.changeCents !== undefined && <DeltaChip cents={f.changeCents} goodWhen="down" />}
+              {/* the marks of DeltaChip written here: the first page does not load the chip's module for one figure */}
+              {f.changeCents !== undefined && (
+                <span className={`pill pill-${f.changeCents > 0 ? "bad" : "good"}`}>
+                  <span aria-hidden="true">{f.changeCents > 0 ? "▲" : "▼"}</span>
+                  <span className="sr-only">{f.changeCents > 0 ? "+" : "−"}</span>
+                  {money(Math.abs(f.changeCents), false)}
+                </span>
+              )}
             </dd>
             <dt>
               {f.label}

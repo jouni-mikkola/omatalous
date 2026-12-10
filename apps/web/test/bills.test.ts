@@ -73,7 +73,7 @@ describe("Laskut: the list of bills and the mark on one subscription", () => {
   it("offers the Tilaukset chip and writes core's subscription figures under the table", () => {
     const out = cardOf([spotify], [], calendar([month("2026-10", [bill({ date: "2026-10-20", payee: "Spotify", cents: 1099, seriesId: spotify.id, subscription: true })])], { subscriptionsMonthlyCents: 21_400, subscriptionsYearCents: 256_800 }));
     expect(out).toContain("Tilaukset");
-    expect(out).toContain("Tilaukset yhteensä 214,00 € kuussa, 2 568,00 € vuodessa");
+    expect(out).toContain("Tilaukset yhteensä 214 € kuussa, 2 568 € vuodessa");
     expect(cardOf([spotify], [])).not.toContain("Tilaukset yhteensä");
   });
 
