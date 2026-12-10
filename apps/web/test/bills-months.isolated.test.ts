@@ -14,7 +14,7 @@ vi.mock("../src/hooks.ts", async (orig) => ({
 const { Bills } = await import("../src/pages/Bills.tsx");
 const meta = { accounts: [], sharedAccounts: [], categories: [], today: "2026-10-11" } as unknown as Meta;
 const html = () => renderToStaticMarkup(createElement(Bills, { meta, scope: "own" })).replace(/[  ]/g, " ");
-const answer = (cal: ReturnType<typeof calendar>) => ({ billCalendar: cal, upcoming: { manual: [] }, fixedCosts: { monthlyCents: 0, rows: [] } });
+const answer = (cal: ReturnType<typeof calendar>) => ({ billCalendar: cal, upcoming: { manual: [] }, fixedCosts: { monthlyCents: 0, rows: [] }, fixedPayments: { months: [], payees: [], activeCount: 0 } });
 
 describe("Laskut: the calendar", () => {
   it("is there, with a noun heading, when only a pay is listed", () => {

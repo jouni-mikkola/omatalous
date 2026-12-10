@@ -455,11 +455,11 @@ antialiasing passes), when its size changed or when it is missing. The diff pict
 stay in `visual/` in `$TMPDIR` (else `/tmp`). A branch that is not meant to change a page's look runs it on the pages it touches,
 for example `tools/visual-check.sh origin/main -- reports --demo --widths 1280,390`.
 
-`pnpm docs:shots` remakes the pictures of `docs/images/`. The README shows only the phone picture and the film. They are one set: the example household, the
+`pnpm docs:shots` remakes the pictures of `docs/images/`. The README shows all four. They are one set: the example household, the
 Finnish page, a window of 1440 x 900 from the top of the page, and one phone picture at 390 x 844. A page shorter than
 the window ends under its last row, without the footer. The files are named
-by page id (`overview.png`, `bills.png`, `transactions.png`, `reports.png`, `review.png`, `overview-phone.png`) and each
-is under 300 kB. Run it before a release when a page changed, and read the pictures. A picture a document names that
+by page id (`overview.png`, `bills.png`, `reports.png`, `overview-phone.png`) and each
+is under 150 kB. It is the one step that refreshes the pictures: run it before every release (build first), and read them. A picture a document names that
 the script does not make turns `pnpm test` red, and so does any other file in `docs/images/`.
 
 - `--demo` loads the demo household; `--fake-bank` links the fake bank (a joint account, a card with a limit and a
@@ -489,16 +489,6 @@ pnpm shots settings --fake-bank --name bank
 pnpm shots overview transactions --fake-bank --member --parts 60:40 --scope household --widths 1280,390 --name joint
 pnpm shots overview --demo --answers tools/shots-examples/answers.mjs --steps tools/shots-examples/steps.mjs --name overspent
 ```
-
-`pnpm build && pnpm readme:film` remakes the film at the top of the README, `docs/images/tour.png` (an animated PNG,
-1000 x 704, 20 to 40 s, under 5 MB) and its still `tour-still.png`, which a reader who asks for less motion sees. Shots
-starts the app on an empty data folder and runs `tools/readme-film/steps.mjs`, which loads the example data with the
-first page's button, clicks through the pages and writes each caption from the figures on the page. A caption whose
-figures do not add up on the page stops the run. The example data runs up to the day of the run, so the figures change
-with the day, and rows of one day can stand in another order, so a second run on the same day changes the file too.
-A day with no bill before payday, or the first of a month before any spending, stops the run: record on another day.
-`pnpm readme:film --frames <dir>` writes every frame of the film to `<dir>` to read it frame by frame. Run
-it when a page in the film changed, and read the captions it prints.
 
 ### Golden files
 

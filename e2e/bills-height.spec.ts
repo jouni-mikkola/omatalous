@@ -10,8 +10,8 @@ import { startServer } from "./server.mjs";
 // the 20th), so the calendar opens on the next month.
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
 const FETCH = { "X-Requested-With": "fetch" };
-// The hero, the figures, a low twelve-month chart, the calendar of the month and the list of bills (the panels of the new look add their padding and gaps).
-const MAX_HEIGHT = 3350;
+// The hero, the figures, a low twelve-month chart, the calendar of the month, the panel of recurring payments (about 310 px on the demo) and the list of bills (the panels of the new look add their padding and gaps).
+const MAX_HEIGHT = 3700;
 const month = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit" }).format(new Date());
 const DAYS = [2, 15, 24] as const;
 

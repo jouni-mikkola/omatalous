@@ -123,7 +123,8 @@ describe("repo rules: parity", () => {
     // billCalendar: Laskut reads its months for its one list, with no section of its own
     // fixedCosts: the module host API v1 exports it and Laskut lists the fixed bills, so Raportit has no page for it
     // yearFacts: the cards of Vuosi read it (pages/reports/YearStory.tsx), no section does
-    const NO_SECTION = new Set<string>(["upcoming", "billCalendar", "income", "housing", "spendingChange", "fixedCosts", "yearFacts"]);
+    // fixedPayments: the panel of Laskut reads it (components/bills/FixedPayments.tsx), no section does
+    const NO_SECTION = new Set<string>(["upcoming", "billCalendar", "income", "housing", "spendingChange", "fixedCosts", "yearFacts", "fixedPayments"]);
     const sectionFiles = repoFiles().filter((f) => f.startsWith(SECTIONS) && /^[^/]+\.tsx$/.test(f.slice(SECTIONS.length)));
     expect(sectionFiles.length, "the web report sections are found").toBeGreaterThan(5);
     const shown = new Set<string>();

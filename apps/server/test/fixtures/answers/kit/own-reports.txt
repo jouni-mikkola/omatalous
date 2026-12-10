@@ -6117,5 +6117,260 @@
    }
   ],
   "coveredDays": 15
+ },
+ "fixedPayments": {
+  "months": [
+   "2026-10"
+  ],
+  "payees": [
+   {
+    "name": "Sato",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2024-04-02",
+    "last": "2026-10-02",
+    "nowCents": 105000,
+    "steps": [
+     {
+      "date": "2024-04-02",
+      "cents": 105000
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Helsingin Kaupunki",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2026-08-08",
+    "last": "2026-10-08",
+    "nowCents": 27990,
+    "steps": [
+     {
+      "date": "2026-08-08",
+      "cents": 27990
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "St1",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2026-08-13",
+    "last": "2026-10-13",
+    "nowCents": 7165,
+    "steps": [
+     {
+      "date": "2026-08-13",
+      "cents": 7398
+     },
+     {
+      "date": "2026-09-15",
+      "cents": 9638
+     },
+     {
+      "date": "2026-10-13",
+      "cents": 7165
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Helen",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2024-04-12",
+    "last": "2026-10-12",
+    "nowCents": 5077,
+    "steps": [
+     {
+      "date": "2024-04-12",
+      "cents": 4657
+     },
+     {
+      "date": "2024-05-12",
+      "cents": 4707
+     },
+     {
+      "date": "2024-06-12",
+      "cents": 4948
+     },
+     {
+      "date": "2024-07-12",
+      "cents": 4634
+     },
+     {
+      "date": "2024-08-12",
+      "cents": 3893
+     },
+     {
+      "date": "2024-09-12",
+      "cents": 4178
+     },
+     {
+      "date": "2024-10-12",
+      "cents": 4542
+     },
+     {
+      "date": "2024-11-12",
+      "cents": 11263
+     },
+     {
+      "date": "2024-12-12",
+      "cents": 11104
+     },
+     {
+      "date": "2025-01-12",
+      "cents": 12604
+     },
+     {
+      "date": "2025-02-12",
+      "cents": 12291
+     },
+     {
+      "date": "2025-03-12",
+      "cents": 11968
+     },
+     {
+      "date": "2025-04-12",
+      "cents": 4834
+     },
+     {
+      "date": "2025-05-12",
+      "cents": 4717
+     },
+     {
+      "date": "2025-06-12",
+      "cents": 4501
+     },
+     {
+      "date": "2025-07-12",
+      "cents": 5005
+     },
+     {
+      "date": "2025-08-12",
+      "cents": 3951
+     },
+     {
+      "date": "2025-09-12",
+      "cents": 3939
+     },
+     {
+      "date": "2025-10-12",
+      "cents": 4478
+     },
+     {
+      "date": "2025-11-12",
+      "cents": 11790
+     },
+     {
+      "date": "2025-12-12",
+      "cents": 10637
+     },
+     {
+      "date": "2026-01-12",
+      "cents": 10929
+     },
+     {
+      "date": "2026-02-12",
+      "cents": 10994
+     },
+     {
+      "date": "2026-03-12",
+      "cents": 12666
+     },
+     {
+      "date": "2026-04-12",
+      "cents": 5147
+     },
+     {
+      "date": "2026-05-12",
+      "cents": 4289
+     },
+     {
+      "date": "2026-06-12",
+      "cents": 4487
+     },
+     {
+      "date": "2026-07-12",
+      "cents": 4861
+     },
+     {
+      "date": "2026-08-12",
+      "cents": 4042
+     },
+     {
+      "date": "2026-09-12",
+      "cents": 4078
+     },
+     {
+      "date": "2026-10-12",
+      "cents": 5077
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Netflix",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2024-04-14",
+    "last": "2026-10-14",
+    "nowCents": 1599,
+    "steps": [
+     {
+      "date": "2024-04-14",
+      "cents": 1599
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Spotify",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2024-04-12",
+    "last": "2026-10-12",
+    "nowCents": 1199,
+    "steps": [
+     {
+      "date": "2024-04-12",
+      "cents": 1199
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   }
+  ],
+  "activeCount": 6
+ },
+ "bonusPayments": {
+  "months": [
+   {
+    "month": "2026-10",
+    "paymentsCents": [],
+    "totalCents": 0
+   }
+  ],
+  "totalCents": 0,
+  "count": 0
  }
 }
