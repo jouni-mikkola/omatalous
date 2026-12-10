@@ -34,7 +34,7 @@ test("with no account each view has its title and opens Pankit ja tilit, and Var
     }
     await page.goto("/#/balances");
     const saldot = page.locator("#saldot");
-    await expect(saldot.getByRole("heading", { name: "Saldot", exact: true })).toBeVisible();
+    await expect(saldot.getByRole("heading", { name: "Varat ja velat", exact: true })).toBeVisible();
     await expect(saldot.getByRole("button", { name: "Lisää laina" })).toBeVisible();
     await expect(page.locator(".first-run")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText("€");

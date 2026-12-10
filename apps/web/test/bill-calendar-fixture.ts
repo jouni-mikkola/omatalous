@@ -1,9 +1,11 @@
 /** The answer of the bill calendar as the page of Laskut reads it, with the sums set by the test as core would give them. */
-import type { CalBill, CalMonth, Calendar } from "../src/components/bills/calendar-rows.ts";
+import type { CalBill, Calendar } from "../src/components/bills/calendar-rows.ts";
 import { createContext } from "../../../packages/core/src/analysis/context.ts";
 import { billCalendar } from "../../../packages/core/src/reports/bill-calendar.ts";
 import { type Account, NO_INPUTS } from "../../../packages/core/src/types.ts";
 import { tx } from "../../../packages/core/test/helpers.ts";
+
+type CalMonth = Calendar["months"][number];
 
 export const bill = (over: Partial<CalBill> = {}): CalBill => ({ date: "2026-11-05", payee: "Sähköyhtiö", category: "utilities", cents: 6420, state: "known", kind: "bill", seriesId: null, ...over });
 

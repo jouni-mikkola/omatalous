@@ -39,7 +39,6 @@ export function Balances({ meta, scope, anchor, start }: { meta: Meta; scope: Sc
   return (
     <div className={loading ? "loading" : undefined}>
       <div className="q-page stack">
-        <h2 className="q-title sr-only">{t("rpt.page_balances")}</h2>
         {start}
         {visibleSections(ctx, "balances").map((s) => (
           <Fragment key={s.id}>

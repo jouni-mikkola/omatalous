@@ -35,8 +35,6 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.fig_spent": "Spending without what was paid from savings",
   "home.months_income": "Income",
   "home.months_spend": "Spending",
-  "home.months_running": "so far",
-  "home.months_partial": "part of a month",
   "home.payments_all": "All payments in Bills",
   // Shared components
   "ui.close": "Close",

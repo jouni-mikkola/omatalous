@@ -171,8 +171,6 @@ rpt.sc_q_year
 rpt.sc_table
 rpt.sc_now
 rpt.sc_small
-rpt.bal_lacking_one
-rpt.bal_lacking_many
 rpt.u_category
 rpt.u_categories
 rpt.cf_show

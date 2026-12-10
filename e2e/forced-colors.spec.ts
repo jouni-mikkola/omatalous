@@ -103,46 +103,15 @@ for (const width of [390, 1440]) {
     });
   }
 
-  // An estimated sum was told by a colour and a dotted line: with the colours taken the line still differs.
-  test(`Laskut at ${width} px in high contrast: an estimated sum keeps its dotted line`, async ({ browser }) => {
+  // The strip of Laskut told an estimated bill from a known one by an outline and a fainter fill: with the colours taken the estimate
+  // keeps a dashed edge and no fill, the known bill a plain fill in the text colour.
+  test(`Laskut at ${width} px in high contrast: an estimated bill keeps a dashed edge, a known one a fill`, async ({ browser }) => {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, forcedColors: "active" });
     const page = await context.newPage();
     await page.goto("/#/bills");
     await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.locator(".mdays")).toBeVisible();
+    await expect(page.locator(".bs-seg").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
-    expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches), "forced colours are on").toBe(true);
-    // the first month of the picture with an estimated bill among its rows (the answer lists the months in the picture's order), picked with the keys
-    const estimated = page.locator(".mdays .fig-est");
-    const months = page.getByRole("group", { name: /Laskut kuukausittain/ });
-    const answer = await page.request.get("/api/reports?scope=own&reports=billCalendar");
-    const calendar = ((await answer.json()) as { billCalendar: { months: { rows: { kind: string; state: string }[] }[] } }).billCalendar;
-    const target = calendar.months.findIndex((m) => m.rows.some((r) => r.kind !== "income" && r.state === "estimate"));
-    expect(target, "a month with an estimated bill").toBeGreaterThanOrEqual(0);
-    await months.focus();
-    await page.keyboard.press("Home");
-    for (let k = 0; k < target; k++) await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Enter");
-    await expect(estimated.first()).toBeVisible();
-
-    // the sum of an estimated bill: underlined with a dotted line, which a plain cell is not
-    await expect(estimated.first(), "estimated marks in the calendar").toBeVisible();
-    const line = await estimated.first().evaluate((el) => ({ line: getComputedStyle(el).textDecorationLine, style: getComputedStyle(el).textDecorationStyle }));
-    expect(line.line, "the mark of an estimate").toContain("underline");
-    expect(line.style, "the mark of an estimate").toBe("dotted");
-    const plain = await page.locator("#laskut-taulukko tbody td").first().evaluate((el) => getComputedStyle(el).textDecorationLine);
-    expect(plain, "a plain cell").not.toContain("underline");
-    await context.close();
-  });
-
-  // The bills chart told paid from coming by a fill and a hatch in role colours: with the colours taken the paid part stays
-  // a plain fill without a dashed edge, the part to come keeps its dashed edge and its hatch lines, and the rule at today stays drawn.
-  test(`Laskut at ${width} px in high contrast: the chart's coming parts keep a dashed edge and a hatch, the paid ones a fill`, async ({ browser }) => {
-    const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, forcedColors: "active" });
-    const page = await context.newPage();
-    await page.goto("/#/bills");
-    await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.locator(".month-columns rect.ms-coming").first()).toBeVisible();
     expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches), "forced colours are on").toBe(true);
     const style = (selector: string) =>
       page.locator(selector).first().evaluate((el) => {
@@ -152,23 +121,15 @@ for (const width of [390, 1440]) {
         document.body.append(probe);
         const ink = getComputedStyle(probe).color;
         probe.remove();
-        return { fill: s.fill, stroke: s.stroke, strokeWidth: Number.parseFloat(s.strokeWidth), dash: s.strokeDasharray, ink };
+        return { fill: s.backgroundColor, border: s.borderBlockStartStyle, ink };
       });
-    const coming = await style(".month-columns rect.ms-coming");
-    expect(coming.dash, "dashed edge of a coming part").not.toBe("none");
-    expect(coming.strokeWidth, "edge of a coming part").toBeGreaterThanOrEqual(1);
-    expect(coming.stroke, "edge of a coming part is the text colour").toBe(coming.ink);
-    expect(coming.fill, "the hatch").toMatch(/^url\(/);
-    const hatch = await style(".month-columns line.ms-hatch");
-    expect(hatch.stroke, "hatch lines are the text colour").toBe(hatch.ink);
-    const rule = await style(".month-columns line.ms-today");
-    expect(rule.stroke, "the rule at today").toBe(rule.ink);
-    // the part already paid, when the month has one, is a solid fill, not an outline
-    if ((await page.locator(".month-columns rect.ms-s0:not(.ms-coming)").count()) > 0) {
-      const paid = await style(".month-columns rect.ms-s0:not(.ms-coming)");
-      expect(paid.fill, "a paid part is a fill, not the hatch").not.toMatch(/^url\(/);
-      expect(paid.dash, "a paid part has no dashed edge").toBe("none");
-    }
+    expect(await page.locator(".bs-seg[data-estimate]").count(), "an estimated bill in the strip").toBeGreaterThan(0);
+    const estimate = await style(".bs-seg[data-estimate]");
+    expect(estimate.border, "dashed edge of an estimate").toBe("dashed");
+    expect(estimate.fill, "an estimate is no fill").not.toBe(estimate.ink);
+    const known = await style(".bs-seg:not([data-estimate])");
+    expect(known.fill, "a known bill is a fill in the text colour").toBe(known.ink);
+    expect(known.border, "a known bill has no edge").toBe("none");
     await context.close();
   });
 }

@@ -38,31 +38,19 @@ test.describe("the bills chart on the 15th", () => {
   });
   test.afterAll(() => app?.stop());
 
-  test("names the paid and the coming parts of the opened month as core's two sums of it", async ({ browser }) => {
+  test("names the paid and the coming bills of the running month as core's two sums of it", async ({ browser }) => {
     const context = await browser.newContext({ baseURL: app.base, storageState: state, viewport: { width: 1280, height: 900 } });
     await context.clock.setFixedTime(new Date(`${today}T10:00:00Z`));
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/bills");
-    await expect(page.locator(".month-columns .readout-part").first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator(".mdays")).toBeVisible();
+    await expect(page.locator(".bs-rows li").first()).toBeVisible({ timeout: 20_000 });
     const { billCalendar } = (await (await context.request.get("/api/reports?scope=own&reports=billCalendar")).json()) as { billCalendar: { months: { paidCents: number; billsCents: number }[] } };
-    const parts = (await page.locator(".month-columns .readout-part").allInnerTexts()).map(plain);
-    // a part reads "<state> <sum>", or "<state>: <kind> <sum>" when the month has more than one kind
-    const ofState = (word: string) => {
-      const own = parts.filter((p) => p.toLowerCase().startsWith(word));
-      return { count: own.length, cents: own.reduce((total, p) => total + cents(/([\d ]+(?:,\d+)?)\s*€$/.exec(p)![1]!), 0) };
-    };
-    const total = (kind: "paid" | "coming") => (kind === "paid" ? billCalendar.months[0]!.paidCents : billCalendar.months[0]!.billsCents);
-    // the chart's parts are whole euros, the sums of core have cents: each part of a state may be off by half a euro
-    for (const [word, kind] of [["maksettu", "paid"], ["maksamatta", "coming"]] as const) {
-      const chart = ofState(word);
-      expect(chart.count, `${word} parts of the chart`).toBeGreaterThan(0);
-      expect(Math.abs(chart.cents - total(kind)), `${word} parts of the chart against core's sum`).toBeLessThanOrEqual(50 * chart.count);
-    }
-    expect(ofState("maksettu").cents, "the paid side is not empty").toBeGreaterThan(0);
-    expect(await page.locator(".month-columns rect.ms-coming").count(), "hatched parts: every month ahead has some").toBeGreaterThan(0);
-    await expect(page.locator(".month-columns line.ms-today")).toHaveCount(1);
+    const row = async (word: string) => cents(plain(await page.locator(".bs-rows li", { hasText: word }).first().innerText()).replace(/^\D+/, ""));
+    // the readout shows whole euros: each sum may be off by half a euro
+    expect(Math.abs((await row("Maksettu")) - billCalendar.months[0]!.paidCents), "Maksettu").toBeLessThanOrEqual(50);
+    expect(Math.abs((await row("Maksamatta")) - billCalendar.months[0]!.billsCents), "Maksamatta").toBeLessThanOrEqual(50);
+    expect(await page.locator(".bs-seg").count(), "bills in the strip").toBeGreaterThan(0);
     expect(seen.problems).toEqual([]);
     await context.close();
   });

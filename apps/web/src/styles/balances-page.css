@@ -24,6 +24,10 @@
 .bal-change[data-tone="good"] { color: var(--good); }
 .bal-change[data-tone="bad"] { color: var(--bad); }
 @media (max-width: 640px) {
-  .bal-panel-head, .bal-account, .bal-card, .bal-loan { grid-template-columns: minmax(0, 1fr) 4.5rem 6.5rem; column-gap: var(--sp-8); }
+  /* two columns: the name and what it shows under it, and the balance on the right edge; fixed columns in rem would leave the name no room at 200 % text */
+  .bal-panel-head, .bal-account, .bal-card, .bal-loan { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-8); }
+  .bal-panel-head > :first-child, .bal-account-name { grid-area: 1 / 1; }
+  .bal-account-sum, .bal-head-sum { grid-area: 1 / 2 / span 2; align-self: center; }
+  .bal-change { grid-area: 2 / 1; justify-self: start; text-align: start; }
 }
 }

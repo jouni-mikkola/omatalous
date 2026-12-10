@@ -57,7 +57,7 @@ test("a name opens its rows in Tapahtumat, underlined when pointed at, and no to
   await context.close();
 });
 
-test("the balances of the accounts end on one right edge, two weights only, and the panels with no loan stand side by side", async ({ browser }) => {
+test("the balances of the accounts end on one right edge, two weights only, and the panels with no loan stand one under the other", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -80,11 +80,11 @@ test("the balances of the accounts end on one right edge, two weights only, and 
   expect(weights).toEqual(["400", "600"]);
 
   for (const line of await holdings.locator(".bal-account, .bal-sub").all()) expect(plain(await line.innerText()), "a row or a line without words").not.toBe("");
-  // no loan, so no hole where it would be: the accounts and the cards stand side by side
+  // no loan, so no hole where it would be: the cards stand right under the accounts, on the same left edge
   await expect(holdings.getByRole("heading", { name: "Lainat", exact: true })).toHaveCount(0);
   const [left, right] = await Promise.all([accounts.boundingBox(), panelOf(page, "Luottokortit").boundingBox()]);
-  expect(right!.x, "two panels side by side").toBeGreaterThan(left!.x + left!.width - 2);
-  expect(Math.abs(right!.y - left!.y)).toBeLessThanOrEqual(1);
+  expect(right!.y, "the cards under the accounts").toBeGreaterThan(left!.y + left!.height - 2);
+  expect(Math.abs(right!.x - left!.x)).toBeLessThanOrEqual(1);
 
   expect(seen.problems).toEqual([]);
   await context.close();

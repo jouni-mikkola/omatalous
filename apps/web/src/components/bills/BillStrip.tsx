@@ -78,7 +78,6 @@ export function BillStrip({ calendar, before, today, action }: { calendar: Calen
   const heroCents = day ? day.cents : month.wholeBillsCents;
   const named = day ? [...day.pay, ...day.bills] : [];
   const rest = named.slice(NAMED_ROWS);
-  const restCents = rest.reduce((sum, r) => sum + r.cents, 0);
   return (
     <section className="panel panel-teal bs-panel" aria-label={t("nav.bills")}>
       <header className="bs-head">
@@ -115,7 +114,6 @@ export function BillStrip({ calendar, before, today, action }: { calendar: Calen
               {rest.length > 0 && (
                 <li>
                   <span>{tn(rest.length, "home.tl_more_one", "home.tl_more_many")}</span>
-                  <b className="num">{rowMoney(restCents)}</b>
                 </li>
               )}
             </>

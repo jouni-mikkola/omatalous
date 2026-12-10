@@ -73,8 +73,6 @@ export const FI_REPORTS_3 = {
   "rpt.same_debt_twice": "Sama velka voi olla summassa kahdesti",
   "rpt.u_month": "kuukausi",
   "rpt.u_months": "kuukautta",
-  "rpt.u_account": "tili",
-  "rpt.u_accounts": "tiliä",
   "rpt.u_event": "tapahtuma",
   "rpt.u_events": "tapahtumaa",
   "rpt.u_piece": "kappale",

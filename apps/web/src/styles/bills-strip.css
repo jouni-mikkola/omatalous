@@ -14,7 +14,7 @@
 .bs-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
 .bs-readout .hero-figure { margin: var(--sp-4) 0 0; }
 /* four lines are kept, so the strip below does not move as the pointer crosses days */
-.bs-rows { display: grid; align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(4 * var(--lh-body) + 3 * var(--sp-4)); }
+.bs-rows { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(4 * var(--lh-body) + 3 * var(--sp-4)); }
 .bs-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
 .bs-rows li > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-rows b { flex: none; color: var(--tone-fg); font-weight: var(--w-strong); }
@@ -39,6 +39,12 @@
 /* a bill that is an estimate is an outline: its sum is not known to the euro */
 .bs-seg[data-estimate] { background: transparent; box-shadow: inset 0 0 0 var(--hairline) var(--tone-hi); }
 .bs-pay { position: absolute; inset-inline: 0; inset-block-end: calc(-1 * var(--sp-8)); block-size: var(--sp-4); border-radius: var(--radius-pill); background: var(--tone-fg); }
+/* with the colours taken, the box-shadow and the fills are gone: a bill is a fill in the text colour, an estimate a dashed edge */
+@media (forced-colors: active) {
+  .bs-seg { background: CanvasText; opacity: 1; }
+  .bs-seg[data-estimate] { box-sizing: border-box; background: Canvas; border: var(--stroke) dashed CanvasText; }
+  .bs-pay { background: CanvasText; }
+}
 .bs-months { display: flex; margin-block-start: var(--sp-8); }
 .bs-months > span { min-inline-size: 0; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
 }
