@@ -97,7 +97,10 @@ describe("command line: sessions", () => {
 
   it("sessions revoke-all works as before", async () => {
     const { t, anna } = await household();
+    const userId = (await t.s.users.list())[0]!.id;
+    await t.s.serviceTokens.create({ id: "tok1", tokenHash: "h".repeat(64), userId, name: "test", createdAt: "2026-01-01T00:00:00.000Z", expiresAt: "2027-01-01T00:00:00.000Z" });
     const r = await run(t, "sessions", "revoke-all");
+    expect(await t.s.serviceTokens.list()).toEqual([]);
     expect(r).toEqual({ code: 0, out: "Signed out 4 sessions. Everyone has to sign in again.", err: "" });
     expect((await t.admin.call("GET", "/api/auth/state")).body.user).toBeNull();
     expect((await anna.call("GET", "/api/auth/state")).body.user).toBeNull();
