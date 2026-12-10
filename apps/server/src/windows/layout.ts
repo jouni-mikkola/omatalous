@@ -19,6 +19,9 @@ export interface Layout {
   root: string;
   wrapperExe: string;
   wrapperXml: string;
+  /** `Omatalous.url`: the address of this install, which the Start menu and desktop shortcuts open. */
+  shortcut: string;
+  icon: string;
   /** `C:\ProgramData\Omatalous`: everything that is the household's. */
   dataRoot: string;
   /** The database and what the server keeps beside it. */
@@ -35,12 +38,15 @@ export interface Layout {
 type Env = Record<string, string | undefined>;
 
 export function layoutOf(env: Env): Layout {
-  const root = join(env.ProgramFiles ?? "C:\\Program Files", "Omatalous");
+  // ProgramW6432 is the 64-bit folder also where a 32-bit program (the installer) started this one
+  const root = join(env.ProgramW6432 ?? env.ProgramFiles ?? "C:\\Program Files", "Omatalous");
   const dataRoot = join(env.ProgramData ?? "C:\\ProgramData", "Omatalous");
   return {
     root,
     wrapperExe: join(root, WRAPPER_EXE),
     wrapperXml: join(root, WRAPPER_XML),
+    shortcut: join(root, "Omatalous.url"),
+    icon: join(root, "omatalous.ico"),
     dataRoot,
     data: join(dataRoot, "data"),
     secrets: join(dataRoot, "secrets"),

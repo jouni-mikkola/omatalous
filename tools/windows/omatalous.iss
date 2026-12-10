@@ -1,0 +1,193 @@
+﻿; The Windows installer of Omatalous (Inno Setup 6). Built by tools/windows/installer.ps1:
+;   ISCC /DPayload=<payload folder> /DVersion=<X.Y.Z> /DOut=<folder> omatalous.iss
+;
+; It unpacks the payload (tools/windows/payload.mjs) under Program Files and calls the helper in it. The helper does the
+; rest (service, account, access lists, port, shortcut address), so an install, an install over an older one and the
+; in-app update take one path. The uninstaller calls the same helper; the household's data stays unless /PURGE is given
+; or the question is answered with yes.
+;
+; This file is UTF-8 with a byte order mark, which the compiler needs for the Finnish texts.
+
+#ifndef Payload
+  #error Payload is not set: build with tools/windows/installer.ps1
+#endif
+#ifndef Version
+  #error Version is not set: build with tools/windows/installer.ps1
+#endif
+#ifndef Out
+  #define Out "."
+#endif
+
+[Setup]
+AppId={{5A811078-9655-4888-9167-0C876588478C}
+AppName=Omatalous
+AppVersion={#Version}
+AppVerName=Omatalous {#Version}
+AppPublisher=Omatalous
+AppPublisherURL=https://github.com/jouni-mikkola/omatalous
+VersionInfoVersion={#Version}
+DefaultDirName={autopf}\Omatalous
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+UsePreviousAppDir=no
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+Compression=lzma2/max
+SolidCompression=yes
+OutputDir={#Out}
+OutputBaseFilename=omatalous-{#Version}-windows-x64-setup
+SetupIconFile={#Payload}\omatalous.ico
+UninstallDisplayIcon={app}\omatalous.ico
+UninstallDisplayName=Omatalous
+WizardStyle=modern
+CloseApplications=no
+SetupLogging=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "finnish"; MessagesFile: "compiler:Languages\Finnish.isl"
+
+[CustomMessages]
+english.LanAccess=Let the other devices of the home network open Omatalous (a phone, another computer)
+finnish.LanAccess=Salli kotiverkon muiden laitteiden avata Omatalous (puhelin, toinen tietokone)
+english.Starting=Starting Omatalous...
+finnish.Starting=Käynnistetään Omatalous...
+english.StartFailed=Omatalous was installed but did not start. The log is in the folder %1.
+finnish.StartFailed=Omatalous asennettiin, mutta se ei käynnistynyt. Loki on kansiossa %1.
+english.OpenApp=Open Omatalous in the browser
+finnish.OpenApp=Avaa Omatalous selaimessa
+english.AskPurge=Remove the household's data too (accounts, transactions, settings)?%n%nNo keeps it in the folder %1, where a later install finds it.
+finnish.AskPurge=Poistetaanko myös talouden tiedot (tilit, tapahtumat, asetukset)?%n%nEi säilyttää ne kansiossa %1, josta myöhempi asennus löytää ne.
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
+Name: "lan"; Description: "{cm:LanAccess}"; Flags: unchecked
+
+[Files]
+Source: "{#Payload}\*"; DestDir: "{app}\versions\{#Version}"; Flags: recursesubdirs createallsubdirs ignoreversion
+
+[Icons]
+; the helper writes Omatalous.url with the port this install runs on
+Name: "{autoprograms}\Omatalous"; Filename: "{app}\Omatalous.url"; IconFilename: "{app}\omatalous.ico"
+Name: "{autodesktop}\Omatalous"; Filename: "{app}\Omatalous.url"; IconFilename: "{app}\omatalous.ico"; Tasks: desktopicon
+
+[Run]
+Filename: "{code:SetupLink}"; Description: "{cm:OpenApp}"; Flags: postinstall shellexec nowait skipifsilent; Check: HasSetupLink
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"
+
+[Code]
+var
+  Link: String;
+  Purge: Boolean;
+
+function DataRoot: String;
+begin
+  Result := ExpandConstant('{commonappdata}\Omatalous');
+end;
+
+{ Runs the helper of a version folder and writes what it said to the log. }
+function Helper(Dir, Command: String; var LastLine: String): Boolean;
+var
+  Code, I: Integer;
+  Output: TExecOutput;
+begin
+  LastLine := '';
+  Result := ExecAndCaptureOutput(Dir + '\node.exe', '"' + Dir + '\dist\win-helper.js" ' + Command, '', SW_HIDE, ewWaitUntilTerminated, Code, Output) and (Code = 0);
+  for I := 0 to GetArrayLength(Output.StdOut) - 1 do
+  begin
+    Log('helper ' + Command + ': ' + Output.StdOut[I]);
+    if Output.StdOut[I] <> '' then LastLine := Output.StdOut[I];
+  end;
+  for I := 0 to GetArrayLength(Output.StdErr) - 1 do Log('helper ' + Command + ' (error): ' + Output.StdErr[I]);
+  if not Result then Log('helper ' + Command + ' ended with ' + IntToStr(Code));
+end;
+
+{ The running server holds its files open: it is stopped before they are replaced. The helper starts it again. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\net.exe'), 'stop Omatalous', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := '';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Command, Line: String;
+begin
+  if CurStep <> ssPostInstall then exit;
+  Command := 'install';
+  if WizardIsTaskSelected('lan') then Command := Command + ' --lan';
+  WizardForm.StatusLabel.Caption := CustomMessage('Starting');
+  if not Helper(ExpandConstant('{app}\versions\{#Version}'), Command, Line) then
+  begin
+    SuppressibleMsgBox(FmtMessage(CustomMessage('StartFailed'), [DataRoot + '\logs']), mbError, MB_OK, IDOK);
+    exit;
+  end;
+  { the address to open: with the one-time code of the first user while there is none }
+  if Helper(ExpandConstant('{app}\versions\{#Version}'), 'setup-link', Line) and (Pos('http://localhost:', Line) = 1) then Link := Line;
+end;
+
+function HasSetupLink: Boolean;
+begin
+  Result := Link <> '';
+end;
+
+function SetupLink(Param: String): String;
+begin
+  Result := Link;
+end;
+
+function InitializeUninstall: Boolean;
+var
+  I: Integer;
+begin
+  Purge := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/PURGE') = 0 then Purge := True;
+  if (not Purge) and (not UninstallSilent) then
+    Purge := MsgBox(FmtMessage(CustomMessage('AskPurge'), [DataRoot]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
+  Result := True;
+end;
+
+{ A version folder with a helper in it: an update may have replaced the one this installer brought. }
+function InstalledVersionDir: String;
+var
+  Found: TFindRec;
+  Dir: String;
+begin
+  Result := '';
+  if FindFirst(ExpandConstant('{app}\versions\*'), Found) then
+  begin
+    try
+      repeat
+        Dir := ExpandConstant('{app}\versions\') + Found.Name;
+        if (Found.Name <> '.') and (Found.Name <> '..') and FileExists(Dir + '\node.exe') and FileExists(Dir + '\dist\win-helper.js') then Result := Dir;
+      until not FindNext(Found);
+    finally
+      FindClose(Found);
+    end;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Command, Line, Dir: String;
+  Code: Integer;
+begin
+  if CurUninstallStep <> usUninstall then exit;
+  Command := 'uninstall';
+  if Purge then Command := Command + ' --purge';
+  Dir := InstalledVersionDir;
+  if (Dir = '') or (not Helper(Dir, Command, Line)) then
+  begin
+    { without a working helper the service is still taken away, so that the files can go }
+    Exec(ExpandConstant('{sys}\net.exe'), 'stop Omatalous', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    Exec(ExpandConstant('{sys}\sc.exe'), 'delete Omatalous', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    if Purge then DelTree(DataRoot, True, True, True);
+  end;
+end;

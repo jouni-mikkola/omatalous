@@ -10,7 +10,7 @@ import { hostname } from "node:os";
 import { win32 } from "node:path";
 import { APP_VERSION } from "../version.ts";
 import { type Layout, layoutOf, SERVICE_ACCOUNT, SERVICE_NAME, versionDir, WRAPPER_EXE } from "./layout.ts";
-import { newEnvFile, parseEnvFile, serviceXml } from "./service-config.ts";
+import { newEnvFile, parseEnvFile, serviceXml, withEnvValue } from "./service-config.ts";
 
 const { join, resolve } = win32;
 
@@ -27,9 +27,9 @@ type Env = Record<string, string | undefined>;
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 /** Runs a program to its end. The exit code is returned when it is one of `allow`, any other throws with the program's own words. */
-function run(file: string, args: string[], allow: number[] = []): { code: number; out: string } {
+function run(file: string, args: string[], allow: number[] = [], childEnv?: Env): { code: number; out: string } {
   try {
-    return { code: 0, out: execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }) };
+    return { code: 0, out: execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: childEnv }) };
   } catch (err) {
     const e = err as { status?: number | null; stdout?: string; stderr?: string; message: string };
     if (typeof e.status === "number" && allow.includes(e.status)) return { code: e.status, out: e.stdout ?? "" };
@@ -113,13 +113,27 @@ function setAccess(env: Env, layout: Layout): void {
   run(icacls, [layout.envFile, "/grant:r", `${SERVICE_ACCOUNT}:R`]);
 }
 
+/** The one firewall rule of the install, by its name. */
+const FIREWALL_RULE = `name=${SERVICE_NAME}`;
+
+/** Lets the home network in: the rule is for private and domain networks, never for a public one. */
+function openFirewall(env: Env, port: number): void {
+  const netsh = system32(env, "netsh.exe");
+  // 1: there was no rule to replace
+  run(netsh, ["advfirewall", "firewall", "delete", "rule", FIREWALL_RULE], [1]);
+  run(netsh, ["advfirewall", "firewall", "add", "rule", FIREWALL_RULE, "dir=in", "action=allow", "protocol=TCP", `localport=${port}`, "profile=private,domain"]);
+}
+
 /**
  * Puts the version this helper belongs to in place and starts it: copies the payload folder under Program Files unless it
  * runs from there, writes the wrapper's XML, makes the data folders with their access lists, registers the service
  * under its own account and waits for the health check. An install that is there already keeps its settings file, its
  * data and its port. Prints the address, and returns the exit code.
+ *
+ * `lan` opens the app to the other devices of the home network: the server listens on every address and the firewall
+ * gets one rule for the port. Without it nothing of that is touched, so an update keeps what the install chose.
  */
-export async function installService(payloadDir: string, env: Env = process.env): Promise<number> {
+export async function installService(payloadDir: string, lan: boolean, env: Env = process.env): Promise<number> {
   const layout = layoutOf(env);
   const target = versionDir(layout, APP_VERSION);
   const payload = resolve(payloadDir);
@@ -138,7 +152,12 @@ export async function installService(payloadDir: string, env: Env = process.env)
 
   for (const dir of [layout.data, layout.secrets, layout.logs, layout.updates, layout.journal]) mkdirSync(dir, { recursive: true });
   if (!existsSync(layout.envFile)) writeFileSync(layout.envFile, newEnvFile(await freePort(8080), hostname()));
-  const port = Number(parseEnvFile(readFileSync(layout.envFile, "utf8")).PORT ?? "8080");
+  if (lan) writeFileSync(layout.envFile, withEnvValue(readFileSync(layout.envFile, "utf8"), "HOST", "0.0.0.0"));
+  const port = portOf(layout);
+  if (lan) openFirewall(env, port);
+  // what the Start menu and the desktop open: the address with the port this install runs on
+  if (existsSync(join(target, "omatalous.ico"))) copyFileSync(join(target, "omatalous.ico"), layout.icon);
+  writeFileSync(layout.shortcut, `[InternetShortcut]\r\nURL=http://localhost:${port}/\r\nIconFile=${layout.icon}\r\nIconIndex=0\r\n`);
 
   if (serviceState(env) === null) {
     run(layout.wrapperExe, ["install"]);
@@ -156,6 +175,23 @@ export async function installService(payloadDir: string, env: Env = process.env)
   return 0;
 }
 
+const portOf = (layout: Layout): number => Number(parseEnvFile(readFileSync(layout.envFile, "utf8")).PORT ?? "8080");
+
+/**
+ * Prints the address to open after an install: with the one-time code of the first admin while no user exists (the page
+ * reads it from the fragment, which is never sent to the server), else the plain address. The code comes from the
+ * server's own command line, run with the service's settings.
+ */
+export function printSetupLink(payloadDir: string, env: Env = process.env): number {
+  const layout = layoutOf(env);
+  const address = `http://localhost:${portOf(layout)}/`;
+  const args = ["--disable-warning=ExperimentalWarning", `--env-file-if-exists=${layout.envFile}`, join(resolve(payloadDir), "dist", "node.js"), "setup-code"];
+  const { out } = run(process.execPath, args, [], { ...env, DATA_DIR: layout.data, APP_SECRET_FILE: join(layout.secrets, "app_secret") });
+  const code = out.trim().split(/\r?\n/).pop() ?? "";
+  console.log(/^[a-z0-9]{4}(-[a-z0-9]{4}){3}$/.test(code) ? `${address}#koodi=${code}` : address);
+  return 0;
+}
+
 /**
  * Removes the service and its wrapper. The version folders are left to the uninstaller, as this helper runs from one of
  * them. The household's folder stays unless `purge` is set.
@@ -164,7 +200,9 @@ export async function uninstallService(purge: boolean, env: Env = process.env): 
   const layout = layoutOf(env);
   await stopService(env);
   if (serviceState(env) !== null) run(layout.wrapperExe, ["uninstall"]);
-  for (const file of [layout.wrapperExe, layout.wrapperXml]) rmSync(file, { force: true });
+  for (const file of [layout.wrapperExe, layout.wrapperXml, layout.shortcut, layout.icon]) rmSync(file, { force: true });
+  // 1: the install opened no port
+  run(system32(env, "netsh.exe"), ["advfirewall", "firewall", "delete", "rule", FIREWALL_RULE], [1]);
   if (purge) rmSync(layout.dataRoot, { recursive: true, force: true });
   console.log(purge ? "Omatalous and its data were removed." : `Omatalous was removed. Its data stays in ${layout.dataRoot}.`);
   return 0;

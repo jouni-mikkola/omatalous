@@ -52,6 +52,15 @@ export function parseEnvFile(text: string): Record<string, string> {
   return out;
 }
 
+/** The settings file with `key` set to `value`: its line is replaced where it stands, or added at the end. Every other line stays as it is. */
+export function withEnvValue(text: string, key: string, value: string): string {
+  const lines = text.split(/\r?\n/);
+  const at = lines.findIndex((line) => line.trim().startsWith(`${key}=`));
+  if (at >= 0) lines[at] = `${key}=${value}`;
+  else lines.splice(lines[lines.length - 1] === "" ? lines.length - 1 : lines.length, 0, `${key}=${value}`);
+  return lines.join("\n");
+}
+
 /** The names another device at home may open this computer by: its own name, and that name as a home router gives it. */
 export function ownHostNames(hostname: string): string[] {
   const name = hostname.trim().toLowerCase();
