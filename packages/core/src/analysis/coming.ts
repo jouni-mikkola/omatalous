@@ -63,7 +63,7 @@ interface ComingPays {
   /** The estimate of a series' pay due on `due`, from its regular pays only (holiday pay and other pay left out); null under three pays. */
   payOf: (s: RecurringSeries, due: IsoDate) => PayEstimate | null;
   /**
-   * The one figure of a coming pay, for every list and line that shows it: the estimate's usual sum, or the series' typical
+   * The one figure of a coming pay, for every list and line that shows it: the estimate's expected sum (`PayEstimate.expectedCents`), or the series' typical
    * sum where the pays are too few for an estimate. (`PayEstimate.floorCents` is the least the window counts on, not this figure.)
    */
   payCents: (s: RecurringSeries, due: IsoDate) => number;
@@ -97,7 +97,7 @@ export function comingPays(ctx: AnalysisContext): ComingPays {
     });
   };
   const payOf = (s: RecurringSeries, due: IsoDate): PayEstimate | null => payEstimate(regularOf(s), from, due);
-  const payCents = (s: RecurringSeries, due: IsoDate): number => payOf(s, due)?.usualCents ?? s.typicalAmountCents;
+  const payCents = (s: RecurringSeries, due: IsoDate): number => payOf(s, due)?.expectedCents ?? s.typicalAmountCents;
   return { incomes, top, rowsOf, pays, major, next, regularOf, payOf, payCents };
 }
 

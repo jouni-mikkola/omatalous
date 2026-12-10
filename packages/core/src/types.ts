@@ -191,6 +191,8 @@ export interface BalanceInput {
   cardMask?: string | null;
   /** The limit of a card or credit line as the bank gave it, in cents. */
   creditLimitCents?: number | null;
+  /** A card paid by a booked transfer the card has not booked yet (`cardsInFlight`): `balanceCents` is already the bank's balance plus the payment, and the walk holds the payment back before `date`. */
+  inFlight?: { date: IsoDate; cents: number };
   /** A loan payment account (Lainanhoitotili, loan-payment.ts): typed loan, but it holds no debt and no loan reads it as one. */
   loanPayment?: true;
   /** Who uses the account: the server fills it with the balances of a view, in both views. Left out, nothing is known of its use. */

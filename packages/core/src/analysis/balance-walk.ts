@@ -53,11 +53,13 @@ export function balanceWalk(ctx: AnalysisContext, account: BalanceInput): Balanc
   const base = account.balanceCents - sumUpTo(asOfDay);
   // an account with no transactions is known from the day its balance was given
   const firstDay = txs[0]?.day ?? asOfDay;
+  // a payment the card has not booked: the balance holds it, the days before it do not
+  const inFlightDay = account.inFlight ? dayNumber(account.inFlight.date) : -Infinity;
   const foreign = ctx.foreignRows.find((f) => f.accountId === account.id);
   const foreignDay = foreign ? dayNumber(foreign.newestDay) : -Infinity;
   return {
     accountId: account.id, asOfDay, firstDay, days: txs.map((t) => t.day),
-    at: (day) => (day < firstDay || day < foreignDay ? null : base + sumUpTo(day)),
+    at: (day) => (day < firstDay || day < foreignDay ? null : base + sumUpTo(day) - (account.inFlight && day < inFlightDay ? account.inFlight.cents : 0)),
     blanked: (day) => day < foreignDay,
   };
 }

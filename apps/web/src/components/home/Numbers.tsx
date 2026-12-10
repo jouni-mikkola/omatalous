@@ -13,7 +13,7 @@ export function Numbers({ data, withCard }: { data: DashboardData; withCard: boo
     { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents },
     { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "low", label: t("home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? dayMonth(low.date) : undefined },
+    { key: "low", label: t(low?.beforePay === false ? "home.num_low_any" : "home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? dayMonth(low.date) : undefined },
   ];
   return (
     <dl className="numbers">

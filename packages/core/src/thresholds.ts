@@ -33,7 +33,7 @@ export const THRESHOLDS = {
   yearMonths: threshold(12, "months", "A year: the last-twelve-months column of the spending table reads at most this many whole months, and the rare bills and the bill calendar count the twelve calendar months from this one."),
   aheadDays: threshold(30, "days", "A month: the bills of Laskut and the window of Yhteenveto look this far when no payday sets the end."),
   timelineDays: threshold(90, "days", "A judgement: three months of the balance show where it has been through a pay and its bills, the longest the switch of Yhteenveto offers."),
-  medianEverydayMonths: threshold(3, "months", "A judgement: the median of the last three complete months gives the everyday spending of a day in the balance timeline, so one odd month does not tilt the line and a change of habit shows within a quarter."),
+  recentPays: threshold(3, "count", "A judgement: a pay that varies is expected at the mean of its newest three pays, since its level follows the recent months and not the whole year."),
   timelineRows: threshold(3, "count", "A judgement: three rows of a day fit beside the figure of Yhteenveto on a phone; the rest are one count and sum."),
   cardPaceDays: threshold(90, "days", "Three months: the payments to a card paid in several parts a month are read this far back to say the pace at which the pool pays it down."),
   cardPaceMinPayments: threshold(2, "count", "A judgement: one payment is no pace, two are the least that say how often and how much the pool pays a card."),
@@ -128,7 +128,6 @@ export const RANGE_HIGH = THRESHOLDS.rangeHigh.value;
 export const AHEAD_DAYS = THRESHOLDS.aheadDays.value;
 export const TIMELINE_DAYS = THRESHOLDS.timelineDays.value;
 export const TIMELINE_ROWS = THRESHOLDS.timelineRows.value;
-export const MEDIAN_EVERYDAY_MONTHS = THRESHOLDS.medianEverydayMonths.value;
 export const CARD_PACE_DAYS = THRESHOLDS.cardPaceDays.value;
 export const CARD_PACE_MIN_PAYMENTS = THRESHOLDS.cardPaceMinPayments.value;
 export const NET_CHANGE_DAYS = THRESHOLDS.netChangeDays.value;
@@ -141,6 +140,7 @@ export const DEBT_PAID_MONTHS = THRESHOLDS.debtPaidMonths.value;
 export const DAILY_POINTS = THRESHOLDS.dailyPoints.value;
 export const DIRECTION_MONTHS = THRESHOLDS.directionMonths.value;
 export const DIRECTION_RECENT_MONTHS = THRESHOLDS.directionRecentMonths.value;
+export const RECENT_PAYS = THRESHOLDS.recentPays.value;
 export const AFTER_PAY_DAYS = THRESHOLDS.afterPayDays.value;
 export const MAX_HOUSING_STEP_TENTHS = THRESHOLDS.maxHousingStepTenths.value;
 export const MAX_PLAN_STEP = THRESHOLDS.maxPlanStep.value;

@@ -2,13 +2,13 @@ import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { addDays, monthEnd, monthOf } from "../dates.ts";
 import { cancelledSubjects } from "../commitments.ts";
 import { flagLoanPayment } from "../loan-payment.ts";
+import { cardsInFlight } from "./ahead-moves.ts";
 import { buildHoldings, type Holdings } from "../holdings.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { type BalanceInput, type IsoDate, NO_INPUTS, type UserInputs } from "../types.ts";
 import { type DebtSplit, debtSplit } from "./debt-split.ts";
 import { type CategoryTotal, categoryTints, categoryTotals, type TopCategories, topCategories } from "./category-totals.ts";
 import { type AheadData, aheadBasis } from "./ahead.ts";
-import { medianEverydayPerDay } from "./expected.ts";
 import { AHEAD_DAYS } from "../thresholds.ts";
 import { type BalanceTimeline, buildBalanceTimeline } from "./balance-timeline.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows, spendTotals } from "./context.ts";
@@ -120,7 +120,7 @@ export type DashboardAnswer = Omit<DashboardData, "holdings"> & {
  * and feed the total of unsaved loans.
  */
 export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBalances: readonly BalanceInput[] = [], inputs: UserInputs = NO_INPUTS, proposals: readonly LoanProposal[] = loanProposals(ctx, inputs), lang: Language = DEFAULT_LANGUAGE, scopeProposals: readonly LoanProposal[] = proposals): DashboardData {
-  const balances = flagLoanPayment(ctx, accountBalances);
+  const balances = cardsInFlight(ctx, flagLoanPayment(ctx, accountBalances));
   // a running period is compared with the same days of the previous one, or the
   // salary on the 15th makes the first nine days look like a loss of income
   const running = range.from <= ctx.today && ctx.today <= range.to;
@@ -160,7 +160,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const timeline = !basis || !front || basis.ahead.missing === "balance"
     ? null
     : ahead
-      ? buildBalanceTimeline(ctx, counted, cards, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
+      ? buildBalanceTimeline(ctx, counted, cards, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], ahead.everydayPerDayCents, later?.to ?? ctx.today)
       : buildBalanceTimeline(ctx, counted, cards, [], 0, newest!, newest!);
 
   return {

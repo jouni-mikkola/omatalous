@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cashAhead } from "../src/analysis/ahead.ts";
+import { cardsInFlight } from "../src/analysis/ahead-moves.ts";
+import { balanceWalk } from "../src/analysis/balance-walk.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { addDays, daysBetween } from "../src/dates.ts";
 import { type Account, type BalanceInput, type IsoDate, NO_INPUTS, type Transaction, type UserInputs } from "../src/types.ts";
@@ -165,5 +167,27 @@ describe("the window: a typed bill and a predicted bill of one card", () => {
         expect(paidToCard(d) + d.balance!.cardDebtCents, `${name}, typed ${typedCents}`).toBe(Math.max(debt, typedCents));
       }
     }
+  });
+});
+
+describe("a card paid by a transfer the card has not booked", () => {
+  const today = "2026-10-20";
+  // the whole balance left the own account today, the card's balance and rows still show the debt
+  const rows = [...days("2026-10-19", 1000), ...statements("2026-10-19", 1000), paidOut(today, 11_000)];
+  const ctx = createContext(rows, [own, card], today);
+  const balances = [bal(own, 6000, today), bal(card, -11_000, today)];
+
+  it("owes nothing until the card books it, and its walk keeps the debt of the days before", () => {
+    const settled = cardsInFlight(ctx, balances)[1]!;
+    expect(settled).toMatchObject({ balanceCents: 0, inFlight: { date: today, cents: 11_000 } });
+    const walk = balanceWalk(ctx, settled)!;
+    expect(walk.at(ctx.todayDay)).toBe(0);
+    expect(walk.at(ctx.todayDay - 1)).toBe(-11_000);
+  });
+
+  it("leaves a card alone whose balance is not the payment, or whose rows hold it", () => {
+    expect(cardsInFlight(ctx, [balances[0]!, bal(card, -12_000, today)])[1]!.balanceCents).toBe(-12_000);
+    const booked = createContext([...rows, ...move(today, 11_000).slice(1)], [own, card], today);
+    expect(cardsInFlight(booked, balances)[1]!.balanceCents).toBe(-11_000);
   });
 });
