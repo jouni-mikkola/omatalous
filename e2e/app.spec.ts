@@ -330,6 +330,8 @@ test("the question box in the header opens a payee, a category in a month and a 
   const seen = watch(page);
   await page.goto("/#/transactions?view=merchants");
   const merchant = (await page.locator(".merchant-table tbody a[href*='merchant=']").first().innerText()).trim();
+  // the box loads as its own chunk: the shortcut works once its button is drawn
+  await expect(page.getByRole("button", { name: "Etsi", exact: true })).toBeVisible();
   const ask = async (text: string) => {
     await page.locator("body").press("/");
     await page.getByRole("searchbox", { name: "Etsi tai kysy" }).fill(text);
