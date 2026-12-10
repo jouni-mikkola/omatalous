@@ -94,7 +94,7 @@ describe("the shared parts and the page stylesheets", () => {
     const perSheet = NAMES.map((n): [string, string[]] => [n, literalRadii(sheet(n))]);
     const literal = Object.fromEntries(perSheet.filter(([, radii]) => radii.length > 0));
     expect(literal).toEqual({
-      base: ['.notice[data-tone="good"]::before: 50%', ".empty-steps li::before: 50%", ".kf-due::after: 50%"],
+      base: ['.notice[data-tone="good"]::before: 50%', ".empty-steps li::before: 50%"],
       charts: [".swatch: 1px", ".line-key: 0", ".tooltip: 10px"],
       banks: [".bank-logo-sm: 5px"],
     });
