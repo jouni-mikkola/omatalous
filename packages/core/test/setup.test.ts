@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSetupSubject, setupQuestions, setupSubject, setupUseOf } from "../src/setup.ts";
+import { newSetupAccounts, parseSetupSubject, setupQuestions, setupSubject, setupUseOf } from "../src/setup.ts";
 import type { AccountUse } from "../src/types.ts";
 
 const ME = "u-me";
@@ -33,9 +33,25 @@ describe("the questions of Aloitus", () => {
     expect(q.open).toBe(1);
   });
 
+  it("asks the queue's payers and transfers in its own steps, each set aside by its own mark", () => {
+    const queue = { income: [{ id: "payer:name:malli oy", kind: "payer" }, { id: "payer:iban:FI00", kind: "payer" }], transfers: [{ id: "split:a:in:x", kind: "split" }] };
+    const q = setupQuestions(ME, [account("a", own)], [lender("out:a:Malli#40000")], 0, [{ subject: setupSubject("income", "payer:iban:FI00"), mark: "dismissed" }], queue);
+    expect(q.income.map((i) => [i.id, i.state, i.item.kind])).toEqual([["payer:name:malli oy", "open", "payer"], ["payer:iban:FI00", "later", "payer"]]);
+    expect(q.transfers.map((i) => [i.id, i.state])).toEqual([["split:a:in:x", "open"]]);
+    expect(q.open).toBe(4);
+  });
+
+  it("names the accounts that came after Aloitus was gone through, and none before", () => {
+    const named = (name: string, state: "open" | "later" | "done") => ({ name, state });
+    expect(newSetupAccounts([named("Käyttötili", "open"), named("Säästötili", "open")])).toEqual([]);
+    expect(newSetupAccounts([named("Käyttötili", "done"), named("Säästötili", "open"), named("Kortti", "later")])).toEqual(["Säästötili"]);
+    expect(newSetupAccounts([named("Käyttötili", "done")])).toEqual([]);
+  });
+
   it("reads its own subjects and no other", () => {
     expect(parseSetupSubject(setupSubject("loan", "out:a:Malli#40000"))).toEqual({ step: "loan", id: "out:a:Malli#40000" });
-    expect(parseSetupSubject("question:setup:income:x")).toBeNull();
+    expect(parseSetupSubject(setupSubject("income", "payer:name:malli oy"))).toEqual({ step: "income", id: "payer:name:malli oy" });
+    expect(parseSetupSubject("question:setup:bills:x")).toBeNull();
     expect(parseSetupSubject("question:mortgage")).toBeNull();
   });
 });

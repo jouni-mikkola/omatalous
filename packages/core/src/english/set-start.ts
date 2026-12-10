@@ -4,7 +4,9 @@ import type { FI_SET_START } from "../messages-set-start.ts";
 export const EN_SET_START: Record<keyof typeof FI_SET_START, string> = {
   "set.start.steps": "Steps",
   "set.start.step_account": "Accounts",
+  "set.start.step_income": "Income",
   "set.start.step_loan": "Loans",
+  "set.start.step_transfer": "Transfers",
   "set.start.place": "{at} / {of}",
   "set.start.whose": "Account user",
   "set.start.own": "Mine",
@@ -34,7 +36,9 @@ export const EN_SET_START: Record<keyof typeof FI_SET_START, string> = {
   "set.start.need_kind": "Choose the kind.",
   "set.start.done": "Done",
   "set.start.count_accounts": "Accounts {done} / {total}",
+  "set.start.count_income": "Income {done} / {total}",
   "set.start.count_loans": "Loans {done} / {total}",
+  "set.start.count_transfers": "Transfers {done} / {total}",
   "set.start.to_overview": "To the summary",
   "set.start.open_link": "Getting started questions",
 };

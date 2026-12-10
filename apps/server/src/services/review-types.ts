@@ -5,6 +5,7 @@ import type { buildQuestions, GuessCandidate } from "@banking/core";
 import type { ExtensionQuestion } from "../extensions.ts";
 import type { Services } from "./context.ts";
 import type { FetchItem, SyncFailingItem } from "./review-fetch.ts";
+import type { SetupItem } from "./setup.ts";
 import type { LoanDriftItem, LoanTermsListItem } from "./review-loan-terms.ts";
 import type { MoneyBackItem } from "./review-money-back.ts";
 import type { OwnView } from "./review-own.ts";
@@ -190,7 +191,7 @@ interface TemporaryPasswordItem extends Base {
 }
 
 /** `small`: money rides on the item but under `SMALL_QUESTION_CENTS`, so it comes after the others and the header's mark and the page's count leave it out. */
-export type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | FetchItem | SyncFailingItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
+export type ReviewItem = (PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | FetchItem | SyncFailingItem | SetupItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem) & { small?: true };
 
 /** An item as a source gives it: the ids of its rows, which the queue turns into rows. */
 /** `whole`: the rows are shown as the bank charged them, the basis of the item's figure (a loan's payment), also where the view counts them at a part. */

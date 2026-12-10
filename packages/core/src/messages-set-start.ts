@@ -6,7 +6,9 @@
 export const FI_SET_START = {
   "set.start.steps": "Vaiheet",
   "set.start.step_account": "Tilit",
+  "set.start.step_income": "Tulot",
   "set.start.step_loan": "Lainat",
+  "set.start.step_transfer": "Siirrot",
   "set.start.place": "{at} / {of}",
   "set.start.whose": "Tilin käyttäjä",
   "set.start.own": "Oma",
@@ -36,7 +38,9 @@ export const FI_SET_START = {
   "set.start.need_kind": "Valitse laji.",
   "set.start.done": "Valmis",
   "set.start.count_accounts": "Tilit {done} / {total}",
+  "set.start.count_income": "Tulot {done} / {total}",
   "set.start.count_loans": "Lainat {done} / {total}",
+  "set.start.count_transfers": "Siirrot {done} / {total}",
   "set.start.to_overview": "Yhteenvetoon",
   "set.start.open_link": "Aloituksen kysymykset",
 } as const;

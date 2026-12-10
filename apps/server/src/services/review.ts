@@ -20,6 +20,7 @@ import { reconcileOf } from "./reconcile.ts";
 import { loanDriftItems, loanTermsListItems } from "./review-loan-terms.ts";
 import { memberMoneyItems, membersOf } from "./review-members.ts";
 import { moneyBackItems } from "./review-money-back.ts";
+import { setupItems } from "./setup.ts";
 import type { OwnView } from "./review-own.ts";
 import type { ReviewItem, Source, Sourced, SubscriptionItem } from "./review-types.ts";
 import { unresolvedItems } from "./review-unresolved.ts";
@@ -311,7 +312,7 @@ const loanQuestions: Source = async (s, userId, own) => {
 };
 
 // the unexplained money in from another member: a payer the front's source asked already is kept once (`reviewQueue`)
-const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, movedOff, consents, fetchItems, (s, userId) => syncFailingItems(s, userId), bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows];
+const SOURCES: readonly Source[] = [front, splits, subscriptions, mortgage, loanQuestions, balances, cardBalances, movedOff, consents, fetchItems, (s, userId) => syncFailingItems(s, userId), bills, rows, (_s, _userId, own) => own.memberMoney(), unresolvedItems, moneyBackItems, outsideRows, (s, userId, own) => setupItems(s, userId, own.reads)];
 
 /** Old bank data first, then Täydennä lainat, as every debt figure waits on it; the small questions after all others; then the most money first. The page caps a sitting. */
 const first = (item: ReviewItem): number => (item.kind === "fetch" || item.kind === "sync_failing" ? 2 : item.kind === "loan_terms_list" ? 1 : 0);

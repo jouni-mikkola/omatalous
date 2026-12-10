@@ -8,12 +8,13 @@ import type { LoanProposal } from "./loan-detect.ts";
 import type { AccountType, AccountUse, IsoDate, LoanKind, UserMark } from "./types.ts";
 
 const SETUP = "question:setup:";
-const SUBJECT = /^question:setup:(account|loan):([^\p{Cc}]{1,180})$/u;
+const SUBJECT = /^question:setup:(account|income|loan|transfer):([^\p{Cc}]{1,180})$/u;
 
 /** The steps of Aloitus, in the order they are asked. */
-export type SetupStep = "account" | "loan";
+export const SETUP_STEPS = ["account", "income", "loan", "transfer"] as const;
+export type SetupStep = (typeof SETUP_STEPS)[number];
 
-/** The subject of "Myöhemmin" on one question: the account's id or the key of the lender's series. The mark is `dismissed`. */
+/** The subject of "Myöhemmin" on one question: the account's id, the key of the lender's series, or the id of the question of Tarkistettavat. The mark is `dismissed`. */
 export const setupSubject = (step: SetupStep, id: string): string => `${SETUP}${step}:${id}`;
 
 /** The step and id a "Myöhemmin" subject names, or null for any other subject. */
@@ -57,9 +58,27 @@ export interface SetupLoan {
   state: Exclude<SetupState, "done">;
 }
 
-export interface SetupQuestions {
+/**
+ * A question of Tarkistettavat that Aloitus asks in its own order: a payer whose money has no role (the income step), money
+ * moved between accounts nothing has paired (the transfers step). `item` is the queue's own item, answered as it is there.
+ */
+export interface SetupAsked<T> {
+  id: string;
+  state: Exclude<SetupState, "done">;
+  item: T;
+}
+
+/** The questions of Tarkistettavat that Aloitus asks too, as the queue gives them. */
+export interface SetupQueue<T> {
+  income: readonly T[];
+  transfers: readonly T[];
+}
+
+export interface SetupQuestions<T = never> {
   accounts: SetupAccount[];
+  income: SetupAsked<T>[];
   loans: SetupLoan[];
+  transfers: SetupAsked<T>[];
   /** The loans saved already: the answered ones of the loans step. */
   savedLoans: number;
   /** The questions still asked, the ones set aside left out. */
@@ -89,13 +108,14 @@ export function setupUseOf(use: AccountUse, viewerId: string): SetupUse {
  * types as one has no use to ask. A lender is asked while the rows propose it and nobody saved it, an instalment plan
  * of a payment service left out: its end is asked elsewhere.
  */
-export function setupQuestions(
+export function setupQuestions<T extends { id: string } = never>(
   viewerId: string,
   accounts: readonly SetupAccountInput[],
   proposals: readonly Pick<LoanProposal, "key" | "payee" | "kind" | "kindUnknown" | "baseCents" | "monthlyCents" | "lastDate" | "plan">[],
   savedLoans: number,
   marks: readonly Pick<UserMark, "subject" | "mark">[],
-): SetupQuestions {
+  queue: SetupQueue<T> = { income: [], transfers: [] },
+): SetupQuestions<T> {
   const later = new Set(marks.filter((m) => m.mark === "dismissed" && m.subject.startsWith(SETUP)).map((m) => m.subject));
   const stateOf = (step: SetupStep, id: string): "open" | "later" => (later.has(setupSubject(step, id)) ? "later" : "open");
   const asked = accounts
@@ -114,5 +134,17 @@ export function setupQuestions(
   const loans = proposals
     .filter((p) => !p.plan)
     .map((p): SetupLoan => ({ key: p.key, name: p.payee, kind: p.kind, kindUnknown: p.kindUnknown === true, baseCents: p.baseCents, monthlyCents: p.monthlyCents, lastDate: p.lastDate, state: stateOf("loan", p.key) }));
-  return { accounts: asked, loans, savedLoans, open: asked.filter((a) => a.state === "open").length + loans.filter((l) => l.state === "open").length };
+  const queued = (step: SetupStep, items: readonly T[]): SetupAsked<T>[] => items.map((item) => ({ id: item.id, state: stateOf(step, item.id), item }));
+  const [income, transfers] = [queued("income", queue.income), queued("transfer", queue.transfers)];
+  const open = [asked, income, loans, transfers].reduce((n, list) => n + list.filter((x) => x.state === "open").length, 0);
+  return { accounts: asked, income, loans, transfers, savedLoans, open };
+}
+
+/**
+ * The accounts that came after Aloitus was gone through: asked still, in a household that has answered or set aside
+ * another account's question. Tarkistettavat shows them as one item that opens Aloitus. A household that never opened
+ * Aloitus has none: its accounts are asked there when it does.
+ */
+export function newSetupAccounts(accounts: readonly Pick<SetupAccount, "name" | "state">[]): string[] {
+  return accounts.some((a) => a.state !== "open") ? accounts.filter((a) => a.state === "open").map((a) => a.name) : [];
 }

@@ -10,7 +10,7 @@ import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
 import type { MovedOffItem } from "./review-moved-off-item.ts";
-import type { SyncFailingItem } from "./review-sync-item.ts";
+import type { SetupItem, SyncFailingItem } from "./review-sync-item.ts";
 
 export interface Base {
   id: string;
@@ -183,7 +183,7 @@ interface FetchItem extends Base {
   bankAsks: boolean;
 }
 
-export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem;
+export type ReviewItem = PayeeItem | PayerItem | LoanTermsListItem | SplitItem | SubscriptionItem | MortgageItem | LoanDriftItem | MoneyBackItem | BalanceItem | CardBalanceItem | MovedOffItem | ConsentItem | BillItem | RowItem | UnresolvedItem | ExtensionItem | TemporaryPasswordItem | FetchItem | SyncFailingItem | SetupItem;
 
 /** The queue with the item a link names (`#/review?item=loan-terms`) first; an id the queue lacks changes nothing. */
 export function linkedFirst(items: readonly ReviewItem[], id: string | null): ReviewItem[] {
@@ -221,7 +221,7 @@ export type SittingView =
  * The kinds this page has a card for. An item of a kind that is not here (the `input` an older server asked a tip's
  * number with, or a newer server's) is left out, since the words below have nothing to say of it.
  */
-const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, moved_off: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true };
+const KINDS: Record<ReviewItem["kind"], true> = { payee_out: true, payee_in: true, payer: true, loan_terms_list: true, split: true, subscription: true, mortgage: true, loan_drift: true, money_back: true, balance: true, card_balance: true, moved_off: true, consent: true, bill: true, row: true, unresolved: true, extension: true, temporary_password: true, fetch: true, sync_failing: true, setup: true };
 const hasCard = (item: { kind: string }): boolean => Object.hasOwn(KINDS, item.kind);
 
 /** The items still open: the queue without what this sitting has answered. The page's place line counts these. */
@@ -277,6 +277,8 @@ export function eyebrow(item: ReviewItem): string {
     case "fetch":
     case "sync_failing":
       return t("set.ri.bank_connection");
+    case "setup":
+      return t("nav.setup");
     case "unresolved":
       return t("set.ri.unresolved");
     case "bill":
@@ -320,6 +322,8 @@ export function nameOf(item: ReviewItem): string {
     case "fetch":
     case "sync_failing":
       return t("set.sync.fetches");
+    case "setup":
+      return item.accounts.join(", ");
     case "bill":
       return item.merchant;
     case "row":
@@ -370,6 +374,8 @@ export function questionOf(item: ReviewItem): string {
     case "fetch":
     case "sync_failing":
       return t(item.kind === "fetch" ? "sync.stale" : "sync.failing");
+    case "setup":
+      return t("set.start.whose");
     case "row":
       return item.side === "in" ? t("set.ri.what_is_this_income") : t("set.ri.which_category_does_this_payment");
   }
@@ -428,6 +434,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
     case "bill":
       return { text: money(item.cents), line: t("set.ri.the_bill_was_expected_on", { date: date(item.dueDate) }) };
     case "sync_failing": return { text: "", line: t("sync.failing_line", { stamp: dateTime(item.at) }) };
+    case "setup": return { text: "", line: "" };
     case "fetch":
       // no sum: the account and its age, and when it was last fetched
       return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
