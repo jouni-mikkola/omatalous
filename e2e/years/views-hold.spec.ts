@@ -141,9 +141,16 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
     await route.fulfill({ response: answer, json: { ...meta, lastSync: { id: 4242, trigger: "open", startedAt: at, finishedAt: at, status: "failed", fetched: 0, inserted: 0, message: "Pankki ei vastannut." } } });
   });
   const item = page.locator("section.review-item");
+  // a household with questions of several kinds starts at the list of groups: the fetch is in Pankkiyhteydet
+  const openFetch = async (round: string) => {
+    const group = page.locator(".review-group", { hasText: "Pankkiyhteydet" });
+    await expect(group.or(item), round).toBeVisible({ timeout: 20_000 });
+    if (await group.isVisible()) await group.click();
+  };
   for (const round of ["first", "after a reload"]) {
     if (round === "first") await page.goto("/#/review");
     else await page.reload();
+    await openFetch(round);
     await expect(item, round).toBeVisible({ timeout: 20_000 });
     await expect(item.locator(".review-q"), round).toContainText("Emme saaneet tapahtumia pankista.");
     await expect(item.locator(".review-line"), round).toContainText("Pankki ei vastannut.");
@@ -155,6 +162,7 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
   await item.getByRole("button", { name: /Ohita/ }).click();
   await expect(item.locator(".review-q")).not.toContainText("Emme saaneet tapahtumia pankista.");
   await page.reload();
+  await openFetch("after Ohita");
   await expect(item.locator(".review-q")).toContainText("Emme saaneet tapahtumia pankista.", { timeout: 20_000 });
   await context.close();
 });
@@ -162,7 +170,10 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
 test("a fetch that went through leaves no such item", async ({ browser }) => {
   const { context, page } = await phone(browser);
   await page.goto("/#/review");
-  await expect(page.locator("section.review-item, .review-end").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("section.review-item, .review-end, .review-groups").first()).toBeVisible({ timeout: 20_000 });
+  // the item would be in Pankkiyhteydet: open that group if the household has one
+  const banks = page.locator(".review-group", { hasText: "Pankkiyhteydet" });
+  if (await banks.isVisible()) await banks.click();
   await expect(page.locator("main")).not.toContainText("Emme saaneet tapahtumia pankista.");
   await context.close();
 });

@@ -79,11 +79,8 @@ test("five years of rows: Vuosivertailu picks an earlier year and shows that yea
   const digits = (text: string) => text.replace(/[^0-9,]/g, "");
 
   await page.goto("/#/reports?q=menot&scope=household");
-  // the page folds its sections: the card is opened by its heading
-  const card = page.locator("details#vuodet");
+  const card = page.locator("#vuodet");
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await card.locator("summary").click();
-  await expect(card).toHaveAttribute("open", "");
   const picker = card.getByRole("combobox", { name: "Vuosi" });
   // the year before the first of the history has nothing to compare with, so the first year is not offered
   const offered = await picker.locator("option").allInnerTexts();
@@ -91,13 +88,13 @@ test("five years of rows: Vuosivertailu picks an earlier year and shows that yea
   expect(offered.length).toBeGreaterThanOrEqual(4);
   await picker.selectOption(String(year));
 
-  // the answer under the question names the picked year and its spending
-  const said = card.locator(".qc-a");
+  // the figure in the head of the card names the picked year's spending
+  const said = card.locator(".card-datum");
   await expect(said).toContainText(String(year));
-  await expect.poll(async () => digits(await said.locator("strong").first().innerText()), { timeout: 10_000 }).toBe(euros(r.ytdCents));
-  // the table has the two years as its columns and the picked year's sums in its rows
-  const table = card.locator("table.rt");
-  // the card opens with its table under the chart
+  await expect.poll(async () => digits(await said.innerText()), { timeout: 10_000 }).toContain(euros(r.ytdCents));
+  // the table has the two years as its columns and the picked year's sums in its rows; it is folded under the chart
+  await card.locator("summary", { hasText: "Taulukkona" }).click();
+  const table = card.getByRole("table");
   await expect(table).toBeVisible({ timeout: 10_000 });
   await expect(table.locator("thead")).toContainText(String(year - 1));
   await expect(table.locator("thead")).toContainText(String(year));

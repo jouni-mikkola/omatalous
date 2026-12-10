@@ -31,11 +31,17 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => app?.stop());
 test.setTimeout(MAX_MINUTES * 60_000);
+// no single click, fill or page load may wait out the whole test: a stuck step fails by itself, and the step before it is in the log
+test.use({ actionTimeout: 30_000, navigationTimeout: 60_000 });
 
 test(`from an empty install to a picture in at most ${MAX_MINUTES} minutes, with ${MIN_SHARE * 100} % of the value in the expected category`, async ({ browser }) => {
   const began = Date.now();
   const steps: string[] = [];
-  const step = (name: string) => steps.push(`${name}: ${Math.round((Date.now() - began) / 1000)} s`);
+  // printed as it happens: a run that stops moving shows its last step
+  const step = (name: string) => {
+    steps.push(`${name}: ${Math.round((Date.now() - began) / 1000)} s`);
+    console.log(`first evening: ${steps.at(-1)}`);
+  };
 
   const context = await browser.newContext({ baseURL: app.base, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
@@ -54,8 +60,7 @@ test(`from an empty install to a picture in at most ${MAX_MINUTES} minutes, with
     await page.getByLabel("Salasana uudelleen").fill(ADMIN.password);
     await page.getByRole("button", { name: "Luo ja kirjaudu" }).click();
     await expect(page.getByRole("heading", { name: "Käyttöönotto" })).toBeVisible();
-    await page.getByRole("button", { name: "Ohita" }).click();
-    await page.getByRole("button", { name: "Siirry sovellukseen" }).click();
+    await page.getByRole("button", { name: "Tee myöhemmin" }).click();
     await expect(page.getByRole("navigation").getByText("Yhteenveto").first()).toBeVisible();
     step("administrator made");
 
