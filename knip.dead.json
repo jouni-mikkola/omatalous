@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "include": ["files", "exports", "types"],
+  "vitest": false,
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": []
+    },
+    "packages/core": {
+      "entry": ["src/index.ts!"],
+      "project": ["src/**/*.ts!"],
+      "includeEntryExports": true
+    },
+    "apps/server": {
+      "entry": ["src/entry/*.ts!", "scripts/*.ts!"],
+      "project": ["src/**/*.ts!"],
+      "includeEntryExports": true
+    },
+    "apps/web": {
+      "entry": ["src/main.tsx!"],
+      "project": ["src/**/*.{ts,tsx}!", "!src/module-host.ts!"],
+      "includeEntryExports": true,
+      "ignoreDependencies": ["@tesseract.js-data/fin", "@tesseract.js-data/eng"]
+    }
+  }
+}
