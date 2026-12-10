@@ -129,8 +129,9 @@ test("the period of Raportit and the order of a table are in the address and sta
   await context.close();
 });
 
+// five tabs and the Vuosi link need 1700 px beside the switch; below that the switch sits under them
 test("the tabs of Raportit share a row with the period switch on a wide screen, and scroll on a phone", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: STATE, viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 1800, height: 900 } });
   const page = await context.newPage();
   const tabs = page.getByRole("navigation", { name: "Raportit" }).first();
   const period = page.getByRole("toolbar", { name: "Aikaväli" });
