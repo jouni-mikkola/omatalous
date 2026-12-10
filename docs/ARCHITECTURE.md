@@ -188,7 +188,7 @@ flowchart LR
   by theme, `reports/pivot.ts`). What the user sees: [MONEY_FLOWS.md](MONEY_FLOWS.md#themes).
 - Alerts (`analysis/alerts.ts`) are cost traps found in the
   selected period: double charges, late fees, overlapping services, spending spikes, services to review,
-  bank fees and small habits. At most six are shown, one of each kind first. What the user sees:
+  bank fees and small habits. No page lists them: the dashboard answer does not carry them. See
   [MONEY_FLOWS.md](MONEY_FLOWS.md#alerts).
 - Highlights (`insights.ts`) are the at most five findings of the front page's Huomiot panel, read from the alerts' spike filter
   (`analysis/spikes.ts`), the recurring series, `newCharges`, `openPriceRises` and `largePurchases`; the dashboard answer
@@ -198,9 +198,7 @@ flowchart LR
 - Merchants (`routes/merchants.ts`): `GET /api/merchants` lists the user's merchants with their category,
   row count, total spent and the merchant's own rule if any. `PUT /api/merchants/category` sets a rule
   for one merchant name and `DELETE /api/merchants/rule` removes it, after which the other rules and the
-  register decide again. Both reprocess the user's data. `GET /api/merchants/uncategorised` feeds
-  *Luokittelematta*: `items` are the 50 merchants with the most money out, and `count` and `totalCents` are all of them,
-  both counted in SQL. Rule limits live in `services/rules.ts` (at most 300 per user).
+  register decide again. Both reprocess the user's data. Rule limits live in `services/rules.ts` (at most 300 per user).
 - The first page (Yhteenveto) reads and computes nothing of its own. `holdings.ts` in core answers what the household has
   and owes: each account with its balance, each card with what is used of its limit, each loan with what is left. A
   balance is the day walk's and a debt is `householdDebts`'. The sums it makes are the known figures of each group added

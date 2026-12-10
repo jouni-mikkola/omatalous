@@ -526,8 +526,9 @@ more than a shop name or an amount:
 
 ## Alerts
 
-The overview shows up to six alerts for the selected period. They are about money
-that may be going to waste. Clicking one opens the transactions behind it.
+No page lists these alerts and the dashboard answer does not carry them. The rules stay in `analysis/alerts.ts`: the
+spike filter feeds Huomiot, and the rest are read by the findings tool and tests. They are about money that may be going
+to waste.
 
 | Alert | When it shows |
 |---|---|
@@ -716,7 +717,7 @@ by *Menojen muutos*.
 
 The block *Erääntyvät maksut* on Yhteenveto answers one question: does the account cover what is due before the pay
 comes. `cashAhead` in `analysis/ahead.ts` owns its figures. Laskut lists `upcoming`, the next 30 days, in the groups of `upcomingGroups`: to the window's last day, after the pay, and
-what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
+what a credit card is charged, each with its sum, sent in the `ahead` block of the dashboard answer.
 
 - **The payday** is the nearest coming pay among the regular incomes whose usual amount is at least half the largest
   one (`MAJOR_PAY_SHARE`); of two on one day, the larger. A pay is late by the largest income alone. A monthly salary
@@ -817,11 +818,8 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
 - A category whose refunds were greater than its spending in the range stays in *Kategoriat* as a
   row with its minus, last in the order (in the view by theme its theme is under *Loput yhteensä*). Its share is negative, the shares add up to 100 %, and the page shows "–" for
   the share with a line under the table. The previous period is not cut at zero either, so *Muutos* adds up. The
-  first page's list *Menot kategorioittain* of the month, which a household with themes (see *Themes*) sees as their
-  table instead, has such a category as a row with its minus too, and the categories after the ninth are one row,
+  first page's list *Menot kategorioittain* of the month has such a category as a row with its minus too, and the categories after the ninth are one row,
   *Muut*, whenever their sum is not zero, so its rows add up to *Menot*.
-- *Luokittelematta* on Tapahtumat lists the 50 merchants with the most money out that nothing recognised. Its heading
-  counts all of them and their money out, which the server adds up in SQL, so the list can be shorter than the count.
 - *Nousseet menot* shows a category that has been over its own level in each of the last three whole
   months: at least 15 % and 40 € a month above the median of the twelve months before, and above the top
   quarter of them. The middle of the three months counts, so one dear month does not carry it. It needs at
@@ -922,15 +920,6 @@ What goes where over a year is placed over the window of `themeWindow` in `analy
   account of either year with a row in each month of both. The year before is placed by the same answer on *Auto*,
   and the change is told only from the gate on: 2 % of the level a month in the year before, and at least 10 € a
   month (`gateFor`).
-- **The first page's table** *Menot kategorioittain* takes the place of the month's list of categories when the answer
-  has `themes`, and the month switch does not change it: its period, as months and years, is at the right of its
-  heading. It draws the answer and computes nothing but its rest row: the seven largest themes as the answer orders
-  them, and the others in one row *Muut (n)* whose figures are the sums of theirs. A figure a month, a figure for the
-  year only when the window is twelve months, and the change only when some row has one; a row without a change has an
-  empty cell. Every theme opens to its lines with a button (*Ruoka* is open when the page opens), except a theme of one
-  line that has its name. A line that is a category links to its rows in Tapahtumat over the window's days; the lines
-  of *Auto* are no categories and have no link. *Yhteensä* is the sum of the themes. The large purchases are a row of
-  their own under the table, with the sum of the whole window, and open to their rows.
 
 ## Coverage by day
 
