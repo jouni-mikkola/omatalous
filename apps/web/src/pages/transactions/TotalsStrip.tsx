@@ -10,8 +10,10 @@ import { DeltaChip } from "../../components/DeltaChip.tsx";
 import { Figure } from "../../components/Figure.tsx";
 import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
-import { dateRange, money, monthLong, rowMoney } from "../../format.ts";
+import { dateRange, dayHeading, money, monthLong, rowMoney } from "../../format.ts";
 import { t, tn } from "../../text.ts";
+import type { CalendarDay } from "@banking/core";
+import { YearCalendar } from "../../charts/YearCalendar.tsx";
 import { Cumulative, type CumulativeLines, sumReadout } from "./Cumulative.tsx";
 import { binEnd, binName, Histogram, type MoneyBin, type Unit, unitTitle } from "./Histogram.tsx";
 import type { Period } from "./DateRange.tsx";
@@ -33,6 +35,8 @@ export interface Totals {
   histogram?: { unit: Unit; bins: MoneyBin[] } | null;
   /** The running money out of a period that is one month from its first day, set against two other months; absent for any other period. */
   cumulative?: CumulativeLines | null;
+  /** For a period of over three months and up to a year: the days that spent money with their tint, which the calendar draws in the bars' place. */
+  calendar?: CalendarDay[];
 }
 
 type Series = "out" | "in";
@@ -59,6 +63,7 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
   const [seenIncome, setSeenIncome] = useState(income);
   const [at, setAt] = useState<number | null>(null);
   const [view, setView] = useState<View>("days");
+  const [dayAt, setDayAt] = useState<string | null>(null);
   if (seenIncome !== income) {
     setSeenIncome(income);
     setSeries(income ? "in" : "out");
@@ -101,11 +106,13 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
   // the running total is of spending only, and only for a period that is one month from its first day
   const lines = !inSeries && totals.cumulative?.now ? totals.cumulative : null;
   const sum = lines && view === "sum" ? sumReadout(lines, at) : null;
+  const calendar = !inSeries && !sum && span && totals.calendar ? totals.calendar : null;
+  const dayShown = calendar && dayAt ? calendar.find((d) => d.date === dayAt) : undefined;
   const bars = hist && hist.bins.length > 1 ? hist.bins : null;
   const bar = bars && at !== null && at < bars.length ? bars[at]! : null;
   const seriesName = t(inSeries ? "tx.income" : "tx.spending");
-  const barCents = sum ? sum.cents : bar ? (inSeries ? bar.inCents : bar.outCents) : inSeries ? totals.inCents : totals.outCents;
-  const labelOf = sum ? sum.day : bar && hist ? binName(bar, hist.unit, today) : span ? dateRange(span.from, span.to) : "";
+  const barCents = sum ? sum.cents : dayShown ? dayShown.cents : bar ? (inSeries ? bar.inCents : bar.outCents) : inSeries ? totals.inCents : totals.outCents;
+  const labelOf = sum ? sum.day : dayShown ? dayHeading(dayShown.date, today) : bar && hist ? binName(bar, hist.unit, today) : span ? dateRange(span.from, span.to) : "";
   // the bar's own rows that the page of the list has, the biggest first; the rest is told as a count
   const inBar = bar && hist ? rows.filter((r) => !r.isTransfer && r.bookingDate >= bar.start && r.bookingDate <= binEnd(bar.start, hist.unit) && (inSeries ? r.amountCents > 0 : r.amountCents < 0)).sort((a, b) => Math.abs(b.amountCents) - Math.abs(a.amountCents)) : [];
   const named = sum ? [] : inBar.slice(0, ROWS_SHOWN);
@@ -147,7 +154,7 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
           <div className="tl-readout">
             <div className="tl-balance">
               <HeroFigure text={money(barCents ?? 0, false)} />
-              <p className="tl-label tx-totals-count">{sum ? labelOf : tn(bar ? (inSeries ? bar.inCount : bar.outCount) : totals.total, "tx.event_one", "tx.event_many")}</p>
+              <p className="tl-label tx-totals-count">{sum || dayShown ? labelOf : tn(bar ? (inSeries ? bar.inCount : bar.outCount) : totals.total, "tx.event_one", "tx.event_many")}</p>
             </div>
             <ul className="tl-rows">
               {named.map((r, i) => (
@@ -169,7 +176,7 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
               )}
             </ul>
           </div>
-          {sum && lines ? <Cumulative lines={lines} index={at} onIndex={setAt} /> : <Histogram key={series} unit={hist.unit} bins={hist.bins} income={inSeries} today={today} last={span?.to ?? today} onAt={setAt} onPick={pickPeriod} restore={pickShown ? () => { if (window.location.hash === pickedHash.current) window.history.back(); } : null} />}
+          {sum && lines ? <Cumulative lines={lines} index={at} onIndex={setAt} /> : calendar && span ? <YearCalendar from={span.from} to={span.to} days={calendar} today={today} name={t("tx.hist_out", { unit: unitTitle("day") })} onPick={(d) => pickPeriod({ from: d, to: d })} onAt={setDayAt} /> : <Histogram key={series} unit={hist.unit} bins={hist.bins} income={inSeries} today={today} last={span?.to ?? today} onAt={setAt} onPick={pickPeriod} restore={pickShown ? () => { if (window.location.hash === pickedHash.current) window.history.back(); } : null} />}
         </figure>
       )}
       <div className="tx-sums">

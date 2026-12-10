@@ -340,4 +340,7 @@ export const FI_REPORTS_5 = {
   "story.fixed": "Kiinteät maksut",
   "story.fixed_line": "kuukaudessa nyt, {count} maksua joka kuukausi",
   "story.fixed_was": "{month} {sum}",
+  "story.days": "Päivät",
+  "story.days_line": "{count} päivästä ostettiin",
+  "story.days_name": "Päivät, joina ostettiin",
 } as const;

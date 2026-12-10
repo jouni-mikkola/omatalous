@@ -2,6 +2,7 @@
 import { getCategory, monthEnd } from "@banking/core";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { query } from "../../api.ts";
+import { YearCalendar } from "../../charts/YearCalendar.tsx";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
 import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
@@ -142,6 +143,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   if (facts.payeeCount > 0) cards.push({ id: "payees", tone: "sand", kicker: t("story.payees"), hero: String(facts.payeeCount), line: t("story.payees_line"), chart: <PayeeList facts={facts} /> });
   const biggest = facts.largest[0];
   if (biggest) cards.push({ id: "biggest", tone: "teal", kicker: t("story.biggest"), hero: answerMoney(biggest.cents), line: t("story.biggest_line", { merchant: biggest.merchant, date: date(biggest.date, meta.today) }), chart: <PurchaseList facts={facts} today={meta.today} /> });
+  if (facts.days.length > 0) cards.push({ id: "days", tone: "ink", kicker: t("story.days"), hero: String(facts.days.length), line: t("story.days_line", { count: facts.coveredDays }), chart: <YearCalendar from={facts.from} to={facts.to} days={facts.days} today={meta.today} name={t("story.days_name")} onPick={(d) => (window.location.hash = `#/transactions${query({ from: d, to: d })}`)} /> });
   if (facts.monthly.length >= FIXED_CARD_MIN) cards.push({ id: "fixed", tone: "lime", kicker: t("story.fixed"), hero: answerMoney(facts.monthlyNowCents), line: t("story.fixed_line", { count: facts.monthly.length }), chart: <FixedList facts={facts} /> });
   if (debt && debtMonths.length > 0) {
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });

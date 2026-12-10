@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { addMonths, type AnalysisContext, type AnalysisTx, categoryTints, cumulativeOut, type Flows, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { addMonths, type AnalysisContext, type AnalysisTx, calendarDays, calendarFits, categoryTints, cumulativeOut, type Flows, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, requestInputs, rowsInView } from "./analysis.ts";
@@ -197,6 +197,8 @@ async function listed(s: Services, userId: string, q: TransactionsQuery) {
     span,
     // the totals strip's histogram and each listed day's whole sums
     histogram: span && !updating ? moneyBins(days, histogramFrom(span), span.to) : null,
+    // a span of over three months and up to a year: the money out of each day, for the calendar that stands for the bars
+    ...(span && !updating && calendarFits(span.from, span.to) ? { calendar: calendarDays(days.map((d) => ({ date: d.date, cents: d.outCents }))) } : {}),
     // the row count of a day only feeds the histogram's bins; the day's sums are the answer
     daySums: updating ? [] : days.filter((d) => onPage.has(d.date)).map(({ count: _count, outCount: _outCount, inCount: _inCount, ...sums }) => sums),
     items: items.map((t) => {

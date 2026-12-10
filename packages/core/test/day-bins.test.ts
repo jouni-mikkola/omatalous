@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountDigits, cumulativeOut, merchantMonths, moneyBins } from "../src/day-bins.ts";
+import { accountDigits, calendarDays, calendarFits, cumulativeOut, merchantMonths, moneyBins } from "../src/day-bins.ts";
 
 const day = (date: string, outCents: number, inCents = 0) => ({ date, count: 1, outCount: outCents > 0 ? 1 : 0, inCount: inCents > 0 ? 1 : 0, outCents, inCents });
 
@@ -77,6 +77,19 @@ describe("cumulativeOut", () => {
 
   it("is null for a month without rows", () => {
     expect(cumulativeOut(days, "2025-02", "2025-02-28")).toBeNull();
+  });
+});
+
+describe("calendarDays", () => {
+  it("tints the days that spent by the quarter they fall in, equal sums alike, and leaves out the rest", () => {
+    const sums = [100, 200, 300, 400, 500, 600, 700, 800].map((cents, i) => ({ date: `2026-03-${String(i + 1).padStart(2, "0")}`, cents }));
+    const out = calendarDays([...sums, { date: "2026-03-09", cents: 0 }, { date: "2026-03-10", cents: -50 }]);
+    expect(out.map((d) => d.level)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
+    expect(calendarDays([{ date: "2026-03-01", cents: 700 }, { date: "2026-03-02", cents: 700 }]).map((d) => d.level)).toEqual([1, 1]);
+  });
+
+  it("is drawn for over three months and up to fifty-three weeks", () => {
+    expect([calendarFits("2026-01-01", "2026-03-31"), calendarFits("2026-01-01", "2026-04-03"), calendarFits("2026-01-01", "2026-12-31"), calendarFits("2025-01-01", "2026-12-31")]).toEqual([false, true, true, false]);
   });
 });
 

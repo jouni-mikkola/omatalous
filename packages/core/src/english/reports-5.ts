@@ -337,4 +337,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "story.fixed": "Fixed payments",
   "story.fixed_line": "a month now, {count} payments every month",
   "story.fixed_was": "{month} {sum}",
+  "story.days": "Days",
+  "story.days_line": "of {count} days had a purchase",
+  "story.days_name": "Days with a purchase",
 };
