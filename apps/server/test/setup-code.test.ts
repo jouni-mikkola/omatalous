@@ -10,8 +10,11 @@ const HOUR = 3_600_000;
 const ENV = { PASSWORD_MEMORY_KIB: "8", PASSWORD_PASSES: "1", APP_SECRET: "test-secret-that-is-long-enough-0123456789", APP_BASE_URL: "http://localhost:8080", INDUSTRY_LOOKUP: "false" };
 // both sentences send the reader to the same command
 const NEW_CODE = "Aja asennuskansiossa ./scripts/install.sh, niin saat uuden linkin.";
-const EXPIRED = `Asennuskoodi on vanhentunut. ${NEW_CODE}`;
-const WRONG = `Väärä asennuskoodi. Jos koodi on tiedostossa .env (SETUP_CODE), kirjoita se sellaisenaan. Muuten ${NEW_CODE.replace("Aja", "aja")}`;
+// a Windows install has no install.sh and no .env: there the sentence names the installer (services/users.ts)
+const WINDOWS = process.platform === "win32";
+const INSTALLER = "Aja Omatalouden asennusohjelma uudelleen, niin saat uuden linkin. Tietosi säilyvät.";
+const EXPIRED = `Asennuskoodi on vanhentunut. ${WINDOWS ? INSTALLER : NEW_CODE}`;
+const WRONG = WINDOWS ? `Väärä asennuskoodi. ${INSTALLER}` : `Väärä asennuskoodi. Jos koodi on tiedostossa .env (SETUP_CODE), kirjoita se sellaisenaan. Muuten ${NEW_CODE.replace("Aja", "aja")}`;
 const OK = { status: 200, error: null };
 /** What the server does at start (entry/node.ts). */
 const START_OF_SERVER = { renewExpired: true };
