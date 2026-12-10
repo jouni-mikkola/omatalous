@@ -1,0 +1,21 @@
+/* SearchBox.tsx: a button in the bar (a row of the sidebar from 1100 px) and, when open, a field under it that adds no row to the bar (the bar is the panel's anchor, shell.css) */
+.search-box { flex: none; }
+.search-open { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-12); min-width: var(--tap-min); min-height: var(--tap-min); padding: 0; border: none; border-radius: var(--radius-m); background: none; color: var(--on-ink-2); cursor: pointer; }
+.search-open:hover, .search-open[aria-expanded="true"] { background: var(--ink-2); color: var(--on-ink); }
+/* the word is the button's name; it is drawn only in the sidebar, where the other rows have one */
+.search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search-panel { position: absolute; left: var(--sp-8); right: var(--sp-8); top: calc(100% + var(--sp-4)); z-index: var(--z-pop); display: flex; gap: var(--sp-8); padding: var(--sp-8); background: var(--surface); border: 1px solid var(--pop-edge); border-radius: var(--radius); box-shadow: var(--pop-shadow); }
+.search-panel input { flex: 1; min-width: 0; }
+@media (min-width: 641px) {
+  .search-panel { left: auto; width: min(32rem, 100%); }
+}
+@media (max-width: 389px) {
+  .search-open { min-width: var(--sp-32); }
+}
+/* the sidebar is too narrow for the field: it opens beside it, at the top of the page */
+@media (min-width: 1100px) {
+  .topbar .search-box { align-self: stretch; }
+  .topbar .search-open { width: 100%; justify-content: flex-start; min-height: 2.5rem; padding: 0 var(--sp-12); border-radius: var(--radius); font-size: var(--fs-body); font-weight: var(--w-strong); }
+  .search-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .search-panel { position: fixed; top: var(--sp-16); left: calc(var(--side-w) + var(--sp-16)); right: auto; width: min(32rem, calc(100vw - var(--side-w) - var(--sp-32))); }
+}

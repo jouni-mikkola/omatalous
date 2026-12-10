@@ -39,6 +39,7 @@ import { type ShellState, ShellContext, useSession } from "./shell-context.ts";
 import type { Meta, Scope } from "./types.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { PeriodSwitch } from "./components/PeriodSwitch.tsx";
+import { SearchBox } from "./components/SearchBox.tsx";
 import { Segmented } from "./components/ui/Segmented.tsx";
 import { Notice } from "./components/ui/Notice.tsx";
 
@@ -322,6 +323,7 @@ export function Shell() {
               </PageLink>
             ))}
           </nav>
+          <SearchBox />
           <span className="spacer" />
           {hasHousehold && known && readsScope(page) && (
             <Segmented

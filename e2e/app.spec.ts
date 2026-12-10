@@ -324,6 +324,31 @@ test("the merchants of the month on Tapahtumat, and a merchant there has a summa
   await context.close();
 });
 
+test("the question box in the header opens a payee, a category in a month and a page", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const seen = watch(page);
+  await page.goto("/#/transactions?view=merchants");
+  const merchant = (await page.locator(".merchant-table tbody a[href*='merchant=']").first().innerText()).trim();
+  const ask = async (text: string) => {
+    await page.locator("body").press("/");
+    await page.getByRole("searchbox", { name: "Etsi tai kysy" }).fill(text);
+    await page.keyboard.press("Enter");
+  };
+  const search = () => new URLSearchParams(page.url().split("?")[1]);
+  await ask(merchant.toLowerCase());
+  await expect(page).toHaveURL((url) => new URLSearchParams(url.hash.split("?")[1]).get("merchant") === merchant);
+  await ask("ruokakauppa marraskuu");
+  await expect(page).toHaveURL(/category=groceries/);
+  expect(search().get("from")).toMatch(/-11-01$/);
+  await ask("laskut");
+  await expect(page).toHaveURL(/#\/bills/);
+  await ask("xylofoni");
+  await expect(page).toHaveURL(/q=xylofoni/);
+  expect(seen.problems).toEqual([]);
+  await context.close();
+});
+
 test("an empty Tapahtumat says so: with a filter that it matches nothing, without one with the way to a bank", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
