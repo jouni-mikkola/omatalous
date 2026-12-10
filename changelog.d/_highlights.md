@@ -1,0 +1,5 @@
+- Vuosi has cards for merchants, the largest purchase, fixed monthly payments and a calendar of spending days.
+- Laskut shows the month as a calendar of bills.
+- Search takes a typed question from the header or the `/` key.
+- Windows installs get an installer, signed updates and maintenance from Asetukset.
+- An install can ask for the add-on module with Pyydä lisäosaa.
