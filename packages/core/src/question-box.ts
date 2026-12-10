@@ -7,10 +7,12 @@ export interface QuestionRoute {
   params: Record<string, string>;
 }
 
-/** What the question is matched against: the household's payee names (largest first) and its categories. */
+/** What the question is matched against: the household's payee names (largest first), its categories and the pages of an add-on module. */
 export interface QuestionWords {
   merchants: readonly string[];
-  categories: readonly { id: string; label: string }[];
+  categories: readonly { id: string; label: string; kind?: string }[];
+  /** The pages the add-on module brings, by page id and the label of its tab. */
+  pages?: readonly { id: string; label: string }[];
 }
 
 /** Letters as the bank and a hurried typist write them: lower case, no diacritics, doubled consonants once (the Finnish consonant gradation: kauppa, kaupassa). */
@@ -77,6 +79,7 @@ interface Page {
 
 /** The pages a word names by itself. Each word is a stem; the case endings are matched. */
 const PAGES: readonly Page[] = [
+  { words: ["raportit", "raportti", "raportteja"], route: at("reports") },
   { words: ["tulot", "tulo", "tuloja"], route: at("reports", { q: "tulot" }) },
   { words: ["menot", "menoja", "kulutus", "kulut"], route: at("reports", { q: "menot" }) },
   { words: ["erittely", "erittel"], route: at("reports", { q: "erittely" }) },
@@ -195,6 +198,11 @@ function nameFit(typed: readonly string[], name: string): number | null {
   return free.length;
 }
 
+/** The page of the module whose tab label the typed words name, by the label without its last letter. */
+function addOnPageOf(typed: readonly string[], pages: QuestionWords["pages"] = []): string | null {
+  return typed.length === 1 ? (pages.find((p) => fold(p.label).length >= 5 && isForm(typed[0]!, fold(p.label).slice(0, -1)))?.id ?? null) : null;
+}
+
 function categoryOf(typed: readonly string[], categories: QuestionWords["categories"]): string | null {
   const phrase = typed.join(" ");
   for (const category of categories) {
@@ -227,15 +235,22 @@ export function resolveQuestion(text: string, known: QuestionWords, today: strin
     if (span && page.route.params.q === "menot") return at("transactions", spanParams(span));
     return page.route;
   }
+  const addOn = addOnPageOf(typed, known.pages);
+  if (addOn) return at(addOn);
   const category = categoryOf(typed, known.categories);
-  if (category) return at("transactions", { category, ...spanParams(span) });
+  // the list of an income category opens on the income strip: the spending one has nothing to show for it
+  if (category) return at("transactions", { category, ...(known.categories.find((c) => c.id === category)?.kind === "income" ? { kind: "income" } : {}), ...spanParams(span) });
   let best: { name: string; fit: number } | null = null;
+  let tied = false;
   if (typed.some((w) => w.length >= 3)) {
     for (const name of known.merchants) {
       const fit = nameFit(typed, name);
-      if (fit !== null && (best === null || fit < best.fit)) best = { name, fit };
+      if (fit === null) continue;
+      if (best === null || fit < best.fit) [best, tied] = [{ name, fit }, false];
+      else if (fit === best.fit) tied = true;
     }
   }
-  if (best) return at("transactions", { merchant: best.name, ...spanParams(span) });
+  // several payees fit alike ("nordea"): the text search lists them all, a filter on one would hide the others
+  if (best && !tied) return at("transactions", { merchant: best.name, ...spanParams(span) });
   return at("transactions", { q: asked.map((i) => original[i]).join(" "), ...spanParams(span) });
 }

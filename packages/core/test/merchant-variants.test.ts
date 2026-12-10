@@ -16,6 +16,11 @@ describe("mergeMerchantVariants", () => {
     expect(merged("Simo-Santeri Oyst", "Öysti Simo-Santeri")).toEqual(Array(2).fill("Öysti Simo-Santeri"));
   });
 
+  it("joins a name with the same name written in another month, which is in the history only", () => {
+    const out = mergeMerchantVariants(rowsOf("Sonja Elisa Maria Wesa"), new Map([["Wesa Sonja Elisa Maria", 40]]));
+    expect(out.get("r0")).toBe("Wesa Sonja Elisa Maria");
+  });
+
   it("joins the spellings of one public body and its cut name", () => {
     const names = ["Jyvaskylan Kaupunki", "Jyväskylän Kaupunki", "Jyvaskylan Kaupun", "Liikenne- Ja Viestintävirasto", "Liikenne Ja Viestintavirasto"];
     expect(merged(...names)).toEqual(["Jyväskylän Kaupunki", "Jyväskylän Kaupunki", "Jyväskylän Kaupunki", "Liikenne- Ja Viestintävirasto", "Liikenne- Ja Viestintävirasto"]);

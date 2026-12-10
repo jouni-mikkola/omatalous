@@ -152,6 +152,7 @@ export class FinanceRepo {
   // ── merchants and trade register answers (finance/merchants.ts) ──
   transactionsOfMerchants(merchants: readonly string[]) { return this.merchants.transactionsOfMerchants(merchants); }
   merchantNames() { return this.merchants.merchantNames(); }
+  merchantCounts() { return this.merchants.merchantCounts(); }
   incomingPayerRows() { return this.merchants.incomingPayerRows(); }
   matchedRowsOutside(merchants: readonly string[]) { return this.merchants.matchedRowsOutside(merchants); }
   uncategorisedSpending() { return this.merchants.uncategorisedSpending(); }

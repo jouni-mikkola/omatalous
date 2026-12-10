@@ -4,8 +4,9 @@ import { type QuestionRoute, resolveQuestion } from "../src/question-box.ts";
 
 const TODAY = "2026-12-10";
 const known = {
-  merchants: ["K-Citymarket Seppälä", "Elisa", "Prisma Kortepohja", "S-market Kortepohja", "Netflix", "Alepa", "Lidl", "Veikkaus Oy"],
-  categories: CATEGORIES.map(({ id, label }) => ({ id, label })),
+  merchants: ["K-Citymarket Seppälä", "Elisa", "Prisma Kortepohja", "S-market Kortepohja", "Netflix", "Alepa", "Lidl", "Veikkaus Oy", "Nordea Lainat", "Nordea Rahoitus"],
+  categories: CATEGORIES.map(({ id, label, kind }) => ({ id, label, kind })),
+  pages: [{ id: "extra", label: "Ohjelmat" }],
 };
 const at = (page: string, params: Record<string, string> = {}): QuestionRoute => ({ page, params });
 const tx = (params: Record<string, string>) => at("transactions", params);
@@ -58,6 +59,12 @@ const TABLE: [string, QuestionRoute][] = [
   ["asetukset", at("settings/banks")],
   ["tarkistettavat", at("review")],
   ["suurin ostos", CARDS],
+  ["nordea", tx({ q: "nordea" })],
+  ["nordea lainat", tx({ merchant: "Nordea Lainat" })],
+  ["palkka", tx({ category: "salary", kind: "income" })],
+  ["ohjelmat", at("extra")],
+  ["ohjelmien", at("extra")],
+  ["raportit", at("reports")],
   ["suurin ostos 2026", CARDS],
   ["Suurimmat ostokset", CARDS],
   ["2026", CARDS],

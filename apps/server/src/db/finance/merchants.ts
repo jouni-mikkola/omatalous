@@ -146,6 +146,12 @@ export class MerchantsRepo {
     return (await this.ctx.db.all<{ merchant: string }>("SELECT merchant FROM transactions WHERE user_id = ? GROUP BY merchant", [this.ctx.userId])).map((r) => String(r.merchant));
   }
 
+  /** The distinct merchant names of the user's rows with their row counts. */
+  async merchantCounts(): Promise<Map<string, number>> {
+    const rows = await this.ctx.db.all<{ merchant: string; n: number }>("SELECT merchant, COUNT(*) AS n FROM transactions WHERE user_id = ? GROUP BY merchant", [this.ctx.userId]);
+    return new Map(rows.map((r) => [String(r.merchant), Number(r.n)]));
+  }
+
   /** Rows that returns matched (a refund, a friend's share) outside the given merchants: where they are, and whether they are MobilePay money naming no sender. */
   async matchedRowsOutside(merchants: readonly string[]): Promise<(Pick<Transaction, "accountId" | "bookingDate" | "amountCents"> & { wallet: boolean })[]> {
     const rows = await this.ctx.db.all<Row>("SELECT account_id, booking_date, amount_cents, merchant, counterparty, description FROM transactions WHERE user_id = ? AND category_source = 'match'", [this.ctx.userId]);

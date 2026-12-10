@@ -11,6 +11,18 @@ import { tx } from "./helpers.ts";
 
 const name = (raw: string) => normalizeMerchant(null, raw);
 
+describe("bank branch and cash machine rows keep no leftover words", () => {
+  it.each([
+    ["RESURS BANK AB SUOMEN SIVULIIK", null, "Resurs Bank"],
+    ["IF VAHINKOVAKUUTUS OYJ, SUOMEN SIVU", null, "If Vahinkovakuutus"],
+    ["SVEA BANK AB, FILIAL I FINLAND", null, "Svea Bank"],
+    [null, "06551 ASEMATIE 1 VAAJAKOSKI", "Käteisnosto"],
+    ["Osto USA BELLEVUE WL *STEAM PURCHASE", null, "Steam"],
+    // two people on one text: the first is the name, so the surname is not twice in it
+    ["MIKKOLA JARKKO SAKARI/MIKKOLA MIA SUSANNA", "kiitos", "Mikkola Jarkko Sakari"],
+  ])("%s %s → %s", (counterparty, description, expected) => expect(normalizeMerchant(counterparty, description)).toBe(expected));
+});
+
 describe("a card account's wording: country and city in front, the city again at the end", () => {
   it.each([
     ["Osto FIN Kuopio Kukkakauppa Ilo Oy Kuopio", "Kukkakauppa Ilo"],
