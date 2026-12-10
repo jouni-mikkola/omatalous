@@ -11,6 +11,7 @@ import { newSecret, otpauthUri, stepOf, totpCode } from "../security/totp.ts";
 import type { Services } from "./context.ts";
 import { databaseOpensWith } from "./secret-rotation.ts";
 import { recordEvent } from "./security.ts";
+import { revokeAllOfUser } from "./service-tokens.ts";
 import { confirmPassword, type RequestInfo } from "./users.ts";
 
 const RECOVERY_COUNT = 10;
@@ -202,6 +203,7 @@ export async function remakeRecoveryCodes(s: Services, user: { id: string; usern
 export async function removeFactorOf(s: Services, targetId: string, by: string, req: RequestInfo = { ip: null, userAgent: null }): Promise<void> {
   await s.factors.removeAll(targetId);
   await s.users.deleteSessionsOf(targetId);
+  await revokeAllOfUser(s, targetId, "toisen vaiheen poisto", req);
   await recordEvent(s, { kind: "factor_removed_by_admin", userId: targetId, ...req, detail: by, notify: true });
 }
 

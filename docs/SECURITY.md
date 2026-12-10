@@ -157,7 +157,9 @@ listens on `127.0.0.1` only.
 - Service tokens (`Authorization: Bearer omt_…`, ADVANCED.md#service-tokens) give a script or an agent read access to one
   user's data. They are made only on the command line, stored as SHA-256, end within 90 days, carry a member's rights
   whatever the user's role, and reach only an allowlist of GET routes; anything else is 403. Use is logged once an hour
-  with the address, and 20 unknown tokens from an address in 15 minutes stop it.
+  with the address, and 20 unknown tokens from an address in 15 minutes stop it. Signing out everywhere (not the other
+  sessions only), an admin's password reset, an admin taking a member's second factor away and `sessions revoke <username>`
+  also end the user's service tokens and the device tokens of the add-on modules.
 - An add-on module may take bearer tokens of its own prefix for a device it paired (`deviceTokens`, MODULES.md). Such a
   token reaches only `/api/<module id>/device/` and below, with a member's rights; anything else is 403. A wrong one is
   401 and counts toward the same limit as a wrong service token.
@@ -179,6 +181,9 @@ listens on `127.0.0.1` only.
   must be the app's configured address or the host the request was sent to. A request without an `Origin` is let
   through on the header alone. A request with an add-on module's device token is not compared by `Origin`: it carries
   no cookie of the browser to misuse, and the header is still needed.
+- Host: once the first user exists, an API request whose `Host` is not the configured address, `localhost` or an IP
+  address is refused with 421 (the health check is exempt). A page on another name that was pointed at the server
+  (DNS rebinding) therefore reaches no route, the sign-in included.
 
 ## Keys and secrets
 

@@ -21,6 +21,8 @@ DBCOPY_JS=$(
 const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
+// a copy holds the household's data and sealed keys: owner only, whatever the caller's umask
+process.umask(0o077);
 // DBCOPY_DATA is for the tests; in the container the database is in /data
 const live = (process.env.DBCOPY_DATA || "/data") + "/banking.db";
 const target = process.argv[process.argv.length - 1];

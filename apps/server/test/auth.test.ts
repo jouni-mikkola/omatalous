@@ -35,6 +35,15 @@ describe("sessions and login", () => {
     expect((await admin.call("GET", "/api/meta")).status).toBe(200);
   });
 
+  it("answers 421 to a Host that is not the configured address, localhost or an IP address", async () => {
+    const { client } = await setupApp();
+    const call = (host: string) => client().call("POST", "/api/auth/login", { username: "aino", password: "x" }, { Host: host });
+    expect((await call("evil.example")).status).toBe(421);
+    expect((await call("evil.example:8080")).status).toBe(421);
+    for (const ok of ["localhost:8080", "192.168.1.5:8080", "[::1]:8080"]) expect((await call(ok)).status, ok).not.toBe(421);
+    expect((await client().call("GET", "/api/health", undefined, { Host: "evil.example" })).status).toBe(200);
+  });
+
   it("sets an HttpOnly, SameSite=Lax session cookie and logs out", async () => {
     const { client } = await setupApp();
     const c = client();

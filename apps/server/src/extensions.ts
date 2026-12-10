@@ -68,6 +68,8 @@ export interface ServerExtension {
   readonly deviceTokens?: {
     readonly prefix: string;
     resolve(s: Services, token: string): Promise<{ userId: string } | null>;
+    /** Ends every token of this user. Called when the user signs out everywhere, an admin resets their password or takes their second factor away. */
+    revokeAll?(s: Services, userId: string): Promise<void>;
   };
   /**
    * Its notices of now for the user, in the list of `GET /api/security/notices` after the app's own. Each id is given

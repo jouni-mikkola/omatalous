@@ -14,7 +14,7 @@ import type { Scope, TransactionItem } from "../types.ts";
 import { CategoryLabel, CategoryMenu, SharedCategory } from "./transactions/CategoryChip.tsx";
 import { type CategoryChoice, CategoryTag } from "./transactions/category-look.tsx";
 import { MerchantAvatar } from "../components/MerchantAvatar.tsx";
-import { AccountMark, type AccountLook } from "./transactions/Marks.tsx";
+import type { AccountLook } from "./transactions/Marks.tsx";
 import { MerchantDrill } from "./transactions/MerchantDrill.tsx";
 import { RememberLine } from "./transactions/RememberLine.tsx";
 import { RowMenu } from "./transactions/RowMenu.tsx";
@@ -140,14 +140,13 @@ function Part({ t }: { t: ListedRow }) {
 /** The payee's name as the reader sees it: a row with no payee is stored under one fixed word, shown in the reader's language. */
 const nameOf = (t: Pick<ListedRow, "merchant">): string => (t.merchant === UNKNOWN_MERCHANT ? msg("tx.unknown_merchant") : t.merchant);
 
-/** The category under the payee on a closed row, a dot in its group's colour and its name; the opened row shows it as a chip. With several accounts the row's account stands beside it. */
-function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
+/** The category under the payee on a closed row, a dot in its group's colour and its name; the opened row shows it as a chip, and the account. */
+function CategoryWords({ t, categories, pending }: { t: ListedRow } & Pick<RowProps, "categories" | "pending">) {
   const shown = pending ?? t.category;
   const labelOf = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
   return (
     <span className="tx-category">
       {t.split ? <span className="tx-cat-name">{[...new Set(t.split.map((p) => labelOf(p.category)))].join(", ")}</span> : <CategoryTag tint={t.tint} label={labelOf(shown)} />}
-      {account && <AccountMark look={account.look} fallback={account.account} />}
       {t.categorySource === "user" && <span className="tx-chip-manual" title={msg("tx.manual")}>
           <span className="sr-only">{msg("tx.manual")}</span>
         </span>}
@@ -156,7 +155,7 @@ function CategoryWords({ t, categories, pending, account }: { t: ListedRow } & P
 }
 
 /** The payee's name, the quiet tags and an add-on's mark. What the bank wrote is in the opened row (`rowFacts`), not on every closed one. */
-function Who({ t, explained, categories, pending, account }: { t: ListedRow } & Pick<StatementProps, "explained"> & Pick<RowProps, "categories" | "pending"> & { account?: Pick<RowProps, "look" | "account"> }) {
+function Who({ t, explained, categories, pending }: { t: ListedRow } & Pick<StatementProps, "explained"> & Pick<RowProps, "categories" | "pending">) {
   return (
     <span className="tx-who">
       <MerchantAvatar name={nameOf(t)} />
@@ -166,7 +165,7 @@ function Who({ t, explained, categories, pending, account }: { t: ListedRow } & 
           <Tags t={t} explained={explained} />
           <ExtensionRowParts row={t} mark />
         </span>
-        <CategoryWords t={t} categories={categories} pending={pending} account={account} />
+        <CategoryWords t={t} categories={categories} pending={pending} />
       </span>
     </span>
   );
@@ -310,14 +309,14 @@ function DaySums({ sum }: { sum: Pick<DaySum, "inCents" | "outCents" | "netCents
  * The list: a day is a group, its row says the day and what the day's rows add up to (the server's). An amount is its figure and, on a joint row, the bank's sum under it. The rows stay newest first as the
  * server sends them. An opened row shows its payee's twelve months under it.
  */
-export function TxTable({ items, whole = true, allRows, severalAccounts = false, today, daySums, rowProps, scope, open, onOpen, view, onView }: { items: ListedRow[]; /** The rows are all the filter has (the default). A page of a longer list keeps the chosen mark (a row with the mark can be on another page), and its CSV link fetches the other pages too (`allRows`; null when they did not come). */ whole?: boolean; allRows?: () => Promise<ListedRow[] | null>; /** The account stands on each row only where there is a choice of accounts. */ severalAccounts?: boolean; today: string; daySums: Map<string, DaySum>; rowProps: (t: ListedRow) => RowProps; scope: Scope; open: string | null; onOpen: (id: string | null) => void; view: TableView; onView: (next: TableView) => void }) {
+export function TxTable({ items, whole = true, allRows, today, daySums, rowProps, scope, open, onOpen, view, onView }: { items: ListedRow[]; /** The rows are all the filter has (the default). A page of a longer list keeps the chosen mark (a row with the mark can be on another page), and its CSV link fetches the other pages too (`allRows`; null when they did not come). */ whole?: boolean; allRows?: () => Promise<ListedRow[] | null>; today: string; daySums: Map<string, DaySum>; rowProps: (t: ListedRow) => RowProps; scope: Scope; open: string | null; onOpen: (id: string | null) => void; view: TableView; onView: (next: TableView) => void }) {
   const days = byDay(items);
   // the page's bar has no note of its own, so a mark none of the rows has says so under the empty list
   const chosen = rowChips().find((c) => c.key === view.chip);
   const noMatch = !!chosen && !items.some(chosen.test);
   const columns: Column<ListedRow>[] = [
     // the marks Suodata names narrow the rows (view.chip); one no row has filters to nothing and the list says so
-    { key: "who", label: msg("row.who"), kind: "text", rowHead: true, chips: rowChips(), csv: (t) => t.merchant, cell: (t) => <Who t={t} explained={rowProps(t).explained} categories={rowProps(t).categories} pending={rowProps(t).pending} account={severalAccounts ? rowProps(t) : undefined} /> },
+    { key: "who", label: msg("row.who"), kind: "text", rowHead: true, chips: rowChips(), csv: (t) => t.merchant, cell: (t) => <Who t={t} explained={rowProps(t).explained} categories={rowProps(t).categories} pending={rowProps(t).pending} /> },
     {
       key: "amount",
       label: msg("table.amount"),

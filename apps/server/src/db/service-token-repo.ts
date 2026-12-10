@@ -56,6 +56,11 @@ export class ServiceTokenRepo {
     return toInfo(r);
   }
 
+  /** Removes every token of a user; the count. */
+  async removeAllOf(userId: string): Promise<number> {
+    return (await this.db.run("DELETE FROM service_tokens WHERE user_id = ?", [userId])).changes;
+  }
+
   /** Drops the tokens that ended before `now`; the count. */
   async removeExpired(now: string): Promise<number> {
     return (await this.db.run("DELETE FROM service_tokens WHERE expires_at < ?", [now])).changes;
