@@ -18,6 +18,7 @@ export const EN_SET_RC: Record<keyof typeof FI_SET_RC, string> = {
   "set.rc.card_bills_year": "bills over 12 months {amount}",
   "set.rc.card_rows_from": "purchases from {date}",
   "set.rc.card_already_saved": "The card is already saved",
+  "set.rc.open_the_loan": "Complete the loan in Assets and debts",
   "set.rc.open_the_saved_card": "Open the saved card",
   "set.rc.saved_card_gone": "The saved card is no longer there.",
   "set.rc.credit_already_saved": "The credit is already saved",

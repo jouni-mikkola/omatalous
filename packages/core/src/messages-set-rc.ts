@@ -20,6 +20,7 @@ export const FI_SET_RC = {
   "set.rc.card_bills_year": "laskut 12 kuukaudelta {amount}",
   "set.rc.card_rows_from": "ostot {date} alkaen",
   "set.rc.card_already_saved": "Kortti on jo kirjattu",
+  "set.rc.open_the_loan": "Täydennä laina Varat ja velat -sivulla",
   "set.rc.open_the_saved_card": "Avaa kirjattu kortti",
   "set.rc.saved_card_gone": "Kirjattua korttia ei löydy enää.",
   "set.rc.credit_already_saved": "Luotto on jo kirjattu",
