@@ -40,7 +40,7 @@ function ServerProcess {
   Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*\Omatalous\versions\*dist\node.js*' } | Select-Object -First 1
 }
 # the installed server's command line, with the service's own settings
-function Cli {
+function Invoke-App {
   $installed = (Get-ChildItem (Join-Path $root 'versions') -Directory | Select-Object -First 1).FullName
   $env:DATA_DIR = Join-Path $dataRoot 'data'
   $env:APP_SECRET_FILE = Join-Path $dataRoot 'secrets\app_secret'
@@ -78,14 +78,14 @@ if ($updates) { Fail 'the service account reaches the updates folder' }
 Say 'ordinary users have no access to the data folders'
 
 # 3
-Cli user create aino --admin --name Aino | Out-Null
+Invoke-App user create aino --admin --name Aino | Out-Null
 Stop-Service $service
 $db = Join-Path $dataRoot 'data\banking.db'
 if (-not (Test-Path $db)) { Fail "no database at $db" }
 if (Test-Path "$db-wal") { Fail 'a stop left banking.db-wal behind: the server was not stopped cleanly' }
 Start-Service $service
 if (-not (WaitHealth $port 60)) { Fail 'no health answer after the service started again' }
-$users = Cli user list | Out-String
+$users = Invoke-App user list | Out-String
 if ($users -notmatch '(?m)^aino\s+admin') { Fail "the user is gone after a restart: $users" }
 Say 'a stop is clean, and a user is there after the restart'
 
@@ -126,7 +126,7 @@ if (Get-Service $service -ErrorAction SilentlyContinue) { Fail 'the service is s
 if (-not (Test-Path $db)) { Fail 'the uninstall removed the database' }
 & $node $helper install
 if ($LASTEXITCODE -ne 0) { Fail "a second install over the kept data ended with $LASTEXITCODE" }
-$users = Cli user list | Out-String
+$users = Invoke-App user list | Out-String
 if ($users -notmatch '(?m)^aino\s+admin') { Fail "the user is gone after a reinstall: $users" }
 & $node $helper uninstall --purge
 if ($LASTEXITCODE -ne 0) { Fail "helper uninstall --purge ended with $LASTEXITCODE" }
