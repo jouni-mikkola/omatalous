@@ -39,9 +39,12 @@ import { type ShellState, ShellContext, useSession } from "./shell-context.ts";
 import type { Meta, Scope } from "./types.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { PeriodSwitch } from "./components/PeriodSwitch.tsx";
-import { OPEN_SEARCH_EVENT, SearchBox } from "./components/SearchBox.tsx";
+import { openSearch } from "./open-search.ts";
 import { Segmented } from "./components/ui/Segmented.tsx";
 import { Notice } from "./components/ui/Notice.tsx";
+
+// the question box reads words and names that nothing else on the first page needs
+const SearchBox = lazy(() => import("./components/SearchBox.tsx"));
 
 // the wizard (and the bank app set-up it carries) is for one admin on one day, so it is not part of the entry
 const FirstRunWizard = lazy(async () => {
@@ -323,7 +326,9 @@ export function Shell() {
               </PageLink>
             ))}
           </nav>
-          <SearchBox />
+          <Suspense fallback={null}>
+            <SearchBox />
+          </Suspense>
           <span className="spacer" />
           {hasHousehold && known && readsScope(page) && (
             <Segmented
@@ -366,7 +371,7 @@ export function Shell() {
               <button type="button" disabled={changingLanguage} onClick={() => void chooseLanguage(otherLanguage)} lang={otherLanguage}>
                 {LANGUAGE_NAME[otherLanguage]}
               </button>
-              <button type="button" className="menu-search" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>{t("search.open")}</button>
+              <button type="button" className="menu-search" onClick={openSearch}>{t("search.open")}</button>
               {news > 0 && <a href={settingsCardHash(SETTINGS_ANCHOR.notices)}>{tn(news, "notice.news_one", "notice.news_many")}</a>}
               <PageLink id={SETTINGS.id} current={page === SETTINGS.id}>
                 {SETTINGS.label}

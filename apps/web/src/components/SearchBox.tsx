@@ -3,16 +3,13 @@ import { resolveQuestion, UNKNOWN_MERCHANT } from "@banking/core";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, query } from "../api.ts";
 import { navigate } from "../hooks.ts";
+import { OPEN_SEARCH_EVENT } from "../open-search.ts";
 import { Button } from "./ui/Button.tsx";
 import { useShell } from "../shell-context.ts";
 import { t } from "../text.ts";
-import "../styles/search-box.css";
 
 /** The most payees the box reads: the largest ones, which the question is most likely about. */
 const MERCHANT_LIMIT = 1000;
-
-/** The user menu asks the box to open on a phone, whose bar has no button for it. */
-export const OPEN_SEARCH_EVENT = "open-search";
 
 /** A key typed into a field or a menu is no shortcut. */
 const typing = (target: EventTarget | null): boolean => target instanceof HTMLElement && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName));
@@ -22,7 +19,7 @@ const typing = (target: EventTarget | null): boolean => target instanceof HTMLEl
  * browser against the household's own payee names and categories (core `resolveQuestion`); nothing is sent anywhere
  * and the answer is the page that already shows it. The payee names are fetched when the box is first opened.
  */
-export function SearchBox() {
+export default function SearchBox() {
   const { meta, scope } = useShell();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
