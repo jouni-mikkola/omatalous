@@ -38,6 +38,8 @@ export async function runSessionsCli(s: Services, args: string[]): Promise<numbe
   }
   if (command === "revoke-all") {
     const n = await s.users.deleteAllSessions();
+    // like the web action: no service or device token outlives the sign-out
+    for (const u of await s.users.list()) await revokeAllOfUser(s, u.id, "komentorivi");
     await recordEvent(s, { kind: "session_revoked", detail: "kaikki (komentorivi)" });
     console.log(`Signed out ${n} sessions. Everyone has to sign in again.`);
     return 0;
