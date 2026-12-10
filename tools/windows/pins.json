@@ -1,0 +1,12 @@
+{
+  "node": {
+    "version": "24.22.2",
+    "url": "https://nodejs.org/dist/v24.22.2/win-x64/node.exe",
+    "sha256": "1c331340fa6cac5e4294725959070a143fa0507195a78ad77eed7943f719aac9"
+  },
+  "winsw": {
+    "version": "2.14.2",
+    "url": "https://github.com/winsw/winsw/releases/download/v2.14.2/WinSW.NET462.exe",
+    "sha256": "362b15af2f8914e56f79b47f464b3ed3b51e11c7aba13a3d33cb536e7e0cdb69"
+  }
+}

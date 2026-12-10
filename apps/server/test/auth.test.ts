@@ -42,6 +42,13 @@ describe("sessions and login", () => {
     expect((await call("evil.example:8080")).status).toBe(421);
     for (const ok of ["localhost:8080", "192.168.1.5:8080", "[::1]:8080"]) expect((await call(ok)).status, ok).not.toBe(421);
     expect((await client().call("GET", "/api/health", undefined, { Host: "evil.example" })).status).toBe(200);
+
+    // a name of ALLOWED_HOSTS is this server's too
+    const named = await setupApp({ ALLOWED_HOSTS: "Olohuone, olohuone.local" });
+    const byName = (host: string) => named.client().call("POST", "/api/auth/login", { username: "aino", password: "x" }, { Host: host });
+    expect((await byName("olohuone:8080")).status).not.toBe(421);
+    expect((await byName("OLOHUONE.local:8080")).status).not.toBe(421);
+    expect((await byName("olohuone.lan:8080")).status).toBe(421);
   });
 
   it("sets an HttpOnly, SameSite=Lax session cookie and logs out", async () => {

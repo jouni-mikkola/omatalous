@@ -42,6 +42,8 @@ export interface Config {
   sessionCookie: string;
   /** Behind Caddy or another proxy: trust X-Forwarded-For / -Proto. */
   trustProxy: boolean;
+  /** Host names the app may also be opened by (ALLOWED_HOSTS), beside the configured address: the machine's own name at home. */
+  extraHosts: string[];
   /** Fetch the published euribor fixings once a day (services/reference-rates.ts). `REFERENCE_RATES=false` turns it off. */
   referenceRates: boolean;
   /** One-time code for creating the first admin in the browser. */
@@ -155,6 +157,11 @@ function cookieName(instance: string | undefined): string {
   return `talous_${name || "banking-app"}`;
 }
 
+/** "a.example, b" → ["a.example", "b"]: host names in lower case; anything that is not one is left out. */
+function hostNames(value: string | undefined): string[] {
+  return (value ?? "").split(",").map((h) => h.trim().toLowerCase()).filter((h) => /^[a-z0-9][a-z0-9.-]{1,100}$/.test(h));
+}
+
 function normalizePem(pem: string): string {
   return pem.replace(/\\n/g, "\n").trim();
 }
@@ -175,6 +182,7 @@ export function loadConfig(env: Env, files: { privateKeyPem?: string; appSecret?
     sessionDays: sessionDays(env.SESSION_DAYS),
     sessionCookie: cookieName(env.INSTANCE_NAME),
     trustProxy: env.TRUST_PROXY === "true" || env.TRUST_PROXY === "1",
+    extraHosts: hostNames(env.ALLOWED_HOSTS),
     referenceRates: env.REFERENCE_RATES !== "false",
     setupCode: validSetupCode(env.SETUP_CODE),
     limits,
@@ -182,7 +190,7 @@ export function loadConfig(env: Env, files: { privateKeyPem?: string; appSecret?
     bank: {
       redirectUrl: env.EB_REDIRECT_URL?.trim() || null,
       relayUrl: /^https:\/\/[^\s]+$/.test(env.EB_RELAY_URL?.trim() ?? "") ? env.EB_RELAY_URL!.trim() : null,
-      authHosts: (env.EB_AUTH_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter((h) => /^[a-z0-9][a-z0-9.-]{1,100}$/.test(h)),
+      authHosts: hostNames(env.EB_AUTH_HOSTS),
       apiUrl: bankApiUrl(env.EB_API_URL),
     },
   };

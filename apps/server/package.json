@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "DATA_DIR=${DATA_DIR:-../../data} tsx watch --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning src/entry/node.ts",
-    "build": "esbuild src/entry/node.ts --bundle --platform=node --format=esm --target=node24 --minify --keep-names --outfile=dist/node.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "build": "esbuild src/entry/node.ts --bundle --platform=node --format=esm --target=node24 --minify --keep-names --outfile=dist/node.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && esbuild src/entry/win-helper.ts --bundle --platform=node --format=esm --target=node24 --minify --keep-names --outfile=dist/win-helper.js",
     "seed:demo": "DATA_DIR=${DATA_DIR:-../../data} tsx --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning scripts/seed-demo.ts",
     "seed:years": "DATA_DIR=${DATA_DIR:-../../data} tsx --env-file-if-exists=../../.env --disable-warning=ExperimentalWarning scripts/seed-years.ts",
     "test": "vitest run --root ../.. apps/server",
