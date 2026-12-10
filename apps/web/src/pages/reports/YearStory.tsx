@@ -7,6 +7,7 @@ import { ErrorCard } from "../../components/ErrorCard.tsx";
 import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
 import { css } from "../../css.ts";
+import { type YearCardInput, yearCardsOf } from "../../extensions.ts";
 import { answerMoney, date, dateRange, monthLabel, monthLong, signedMoney } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
@@ -168,9 +169,20 @@ export function YearStory({ meta, scope }: { meta: Meta; scope: Scope }) {
       </div>
     )
     : null;
+  // the cards an add-on module adds follow the cards of the year; the year's answer is not waited for, a module that fails adds none
+  const [added, setAdded] = useState<CardOf[]>([]);
+  useEffect(() => {
+    const input: YearCardInput = { year, from: `${year}-01-01`, to: year === thisYear ? meta.today : `${year}-12-31`, scope };
+    let current = true;
+    setAdded([]);
+    void yearCardsOf(input).then((list) => current && setAdded(list.map(({ extensionId, card }) => ({ ...card, id: `${extensionId}:${card.id}` }))));
+    return () => {
+      current = false;
+    };
+  }, [year, thisYear, scope, meta.today]);
   const [at, setAt] = useState(0);
   const swipeFrom = useRef<number | null>(null);
-  const cards = data ? cardsOf(year, meta, data.cashflowMonths, data.spendingMonths, data.balances, data.yearFacts, switcher) : [];
+  const cards = data ? [...cardsOf(year, meta, data.cashflowMonths, data.spendingMonths, data.balances, data.yearFacts, switcher), ...added] : [];
   const step = useCallback((by: number) => setAt((i) => Math.min(Math.max(i + by, 0), Math.max(cards.length - 1, 0))), [cards.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
