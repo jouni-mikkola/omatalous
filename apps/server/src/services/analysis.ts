@@ -372,13 +372,13 @@ export async function rowsInView(s: Services, userId: string, scope: Scope, read
 
 /**
  * What a dashboard or report request needs next to the cached context: the balances of the accounts in view and the
- * user's own marks, expected bills and category targets, the loans of the view (`loansInView`) and the published euribor fixings they
+ * user's own marks, expected bills, the loans of the view (`loansInView`) and the published euribor fixings they
  * follow (`loansOf` turns them into each loan's rate path). Read for each request, never cached. A balance and a
  * credit limit are the viewer's part where the view counts the account at a part.
  */
 export async function requestInputs(s: Services, userId: string, accounts: readonly ScopeAccount[]): Promise<RequestInputs> {
   const repo = s.finance(userId);
-  const [marks, expectedBills, loans, roles, fixings, targets] = await Promise.all([repo.listMarks(), repo.listExpectedBills(), loansInView(s, userId, accounts), repo.payerRoles(), s.referenceRates.all(), repo.listTargets()]);
+  const [marks, expectedBills, loans, roles, fixings] = await Promise.all([repo.listMarks(), repo.listExpectedBills(), loansInView(s, userId, accounts), repo.payerRoles(), s.referenceRates.all()]);
   const counted = (cents: number | null, a: ScopeAccount) => (cents === null || !a.part ? cents : partCents(cents, a.part));
   // The totals and the walks count in euros: an account in another currency tells its balance beside them, never in them.
   // A balance stored before the currency was kept is the account's currency's: one whose currency is unknown is a dash.
@@ -401,7 +401,7 @@ export async function requestInputs(s: Services, userId: string, accounts: reado
     ...(a.part ? { part: a.part } : {}),
     ...(a.traced ? { traced: true as const } : {}),
   }));
-  const inputs: UserInputs = { marks, expectedBills, loans, fixings, payers: { memberId: userId, roles }, targets };
+  const inputs: UserInputs = { marks, expectedBills, loans, fixings, payers: { memberId: userId, roles } };
   return { balances, inputs, stamp: stampOf(balances, inputs) };
 }
 

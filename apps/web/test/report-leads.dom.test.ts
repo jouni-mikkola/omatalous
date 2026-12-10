@@ -4,51 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
-import { page as spending } from "../src/pages/reports/pages/Spending.tsx";
 import { DebtFree } from "../src/pages/DebtFree.tsx";
-import type { ReportContext } from "../src/pages/reports/types.ts";
 
 const flat = (s: string | null | undefined) => (s ?? "").replace(/[  ]/g, " ").replace(/\s+/g, " ").trim();
-const lead = (Lead: (props: { ctx: ReportContext }) => unknown, data: Record<string, unknown>) =>
-  flat(renderToStaticMarkup(createElement(Lead as never, { ctx: { data, range: { from: "2026-09-01", to: "2026-11-11" }, meta: { today: "2026-11-11", accounts: [], sharedAccounts: [] } } as unknown as ReportContext })).replace(/<[^>]*>/g, " "));
-
-describe("Menot kategorioittain: the tiles", () => {
-  const categories = (more: Record<string, unknown>) => ({ categories: { totalCents: 250_000, debtPaidCents: 0, creditDrawnCents: 0, ...more } });
-  const say = (more: Record<string, unknown>) => lead(spending.Lead!, categories(more));
-
-  it("shows the spending, adding the debt paid and the credit drawn when there are any", () => {
-    expect(say({})).toBe("Kaikki menot 2 500 €");
-    expect(say({ debtPaidCents: 80_000 })).toBe("Kaikki menot 2 500 € josta velanhoitoa 800 €");
-    expect(say({ creditDrawnCents: 50_000 })).toBe("Kaikki menot 2 500 € Uutta luottoa 500 €");
-    expect(say({ debtPaidCents: 80_000, creditDrawnCents: 50_000 })).toBe("Kaikki menot 2 500 € josta velanhoitoa 800 € Uutta luottoa 500 €");
-  });
-
-  it("puts the fees in a row when there were any, of any size", () => {
-    expect(say({ feesCents: 0 })).toBe("Kaikki menot 2 500 €");
-    expect(say({ feesCents: 7_00 })).toBe("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 7 €");
-    expect(say({ feesCents: 30_000 })).toBe("Kaikki menot 2 500 € Pankkikulut ja muistutusmaksut 300 €");
-  });
-
-  it("shows nothing when nothing was spent", () => {
-    expect(say({ totalCents: 0 })).toBe("");
-  });
-
-  describe("the window of complete months", () => {
-    const window = (more: Record<string, unknown>) => ({ spendingMonths: { window: { months: Array.from({ length: 11 }, (_, i) => `2026-${i}`), fallback: false, left: [], runningCents: null, from: "2025-12-01", to: "2026-11-30", ...more } } });
-    const withWindow = (more: Record<string, unknown>) => lead(spending.Lead!, { ...categories({}), ...window(more) });
-
-    it("names the months left out once, and the running month as its own figure", () => {
-      expect(withWindow({ left: [{ month: "2026-09", running: false }] })).toBe("Kaikki menot, päättyneet kuukaudet 2 500 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (tapahtumia puuttuu)");
-      expect(withWindow({ left: [{ month: "2026-09", running: false }, { month: "2026-12", running: true }], runningCents: 123_400 })).toBe(
-        "Kaikki menot, päättyneet kuukaudet 2 500 € joulukuu 2026, kesken 1 234 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (tapahtumia puuttuu), joulukuu 2026 (kesken)",
-      );
-    });
-
-    it("says nothing of a window when the period has no complete month and every row counts", () => {
-      expect(withWindow({ months: [], fallback: true })).toBe("Kaikki menot 2 500 €");
-    });
-  });
-});
 
 describe("Varat ja velat: the debt-free head", () => {
   const held = { accounts: [{}], holdings: { accountsCents: 120_000, debtCents: 30_000 } };

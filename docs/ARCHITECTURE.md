@@ -364,7 +364,7 @@ fetch from the same day. The other accounts go on.
 | `user_marks` | what a user said about a subscription or an alert: in use, cancelled or not to be shown again, one per subject |
 | `expected_bills` | bills a user typed in: name, amount, first due date, cadence (once, quarterly, semiannual, yearly), category |
 | `spending_goal` | the monthly spending goal of a user: one amount in cents per user. No page sets or reads it; the table is kept for the data export and import |
-| `category_targets` | the monthly target of a user per consumption category (ADR 0033): integer cents, read per request beside the month so far in Menot, changing no figure |
+| `category_targets` | the monthly target of a user per consumption category (ADR 0033): integer cents. No page sets or reads it; the table is kept for the data export and import |
 | `transaction_parts` | the parts of a split row (ADR 0032): category and amount per part, in order, owned by the user and never written by a sync |
 | `transaction_notes` | the user's note on a row, one per row, searched with the row's text |
 | `category_goal` | the monthly spending goal of a user per category (groceries, restaurants, transport, car): cents per user and category. No page sets or reads it; the table is kept for the data export and import |

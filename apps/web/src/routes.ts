@@ -218,7 +218,7 @@ export function parseHash(hash: string): Route {
  * (`#/recurring`), which became Laskut (`#/bills`); Kuukausi of Raportit (`#/reports?q=kuukausi`, `#/reports#kuukausi`,
  * `#/reports?month=`), which opens Yhteenveto; and the technical page and Ylläpito of Asetukset (`?section=technical`,
  * `?section=maintenance`), which open the server target for an admin and the first target for a member; and the reports
- * Kiinteät menot (`#/reports?q=kiinteat`), which opens Laskut, and Velat and Varat ja velat (`?q=velat`, `?q=saldot`), which open Varat ja velat (`#/balances`); and
+ * Kiinteät menot (`#/reports?q=kiinteat`), which opens Laskut, Menot kategorioittain (`#/reports?q=menot`), which opens Menojen erittely, and Velat and Varat ja velat (`?q=velat`, `?q=saldot`), which open Varat ja velat (`#/balances`); and
  * Asetukset > Talous with its card of the loans (`#/settings/household`, `#lainat`), which opens Varat ja velat; and
  * Verovuoden rivit of Asetukset > Vienti ja tuonti (`#/settings/data#verovuosi`), which opens its section of Raportit.
  */
@@ -261,6 +261,10 @@ export function redirectRoute(route: Route, role: "admin" | "member" = "member")
     return { page: "overview", params: withParams(route.params, { q: undefined, month: undefined, period: undefined, compare: undefined }) };
   }
   // Kiinteät menot of Raportit is gone: Laskut lists the fixed bills. Velat and Varat ja velat (`q=velat`, `q=saldot`) are a page of the header, Varat ja velat
+  // Menot kategorioittain of Raportit is gone: the explorer (Menojen erittely) drills the same months and categories; the anchors of its sections open it too
+  if (route.page === "reports" && (route.params.get("q") === "menot" || ["kategoriat", "osittain", "tavoitteet", "ulkona-syominen", "vuodet"].includes(route.anchor ?? ""))) {
+    return { page: "reports", params: withParams(route.params, { q: "erittely" }) };
+  }
   if (route.page === "reports" && route.params.get("q") === "kiinteat") return { page: "bills", params: withParams(route.params, { q: undefined, period: undefined, compare: undefined }) };
   if (route.page === "reports" && (route.params.get("q") === "velat" || route.params.get("q") === "saldot" || route.anchor === "lainat" || route.anchor === "saldot")) {
     return { page: "balances", params: withParams(route.params, { q: undefined, period: undefined, compare: undefined }), ...(route.anchor ? { anchor: route.anchor } : {}) };

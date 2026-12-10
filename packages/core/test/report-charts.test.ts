@@ -77,14 +77,6 @@ describe("report fields of the Raportit charts", () => {
     expect(stats.find((c) => c.category === "groceries")!.fixedShare).toBe(0);
   });
 
-  it("pairs each category's year to date with last year's", () => {
-    const y = r.yearOverYear;
-    expect(y.comparable).toBe(true);
-    const housing = y.categories.find((c) => c.category === "housing")!;
-    expect(housing.currentCents).toBeGreaterThan(0);
-    expect(housing.changeCents).toBe(housing.currentCents - housing.previousCents);
-  });
-
   it("the accounts' changes are over the head's two days and add up to it to the cent", () => {
     const two: Account = { id: "acc-2", name: "Säästötili", iban: null, currency: "EUR", type: "savings" };
     const moves = [

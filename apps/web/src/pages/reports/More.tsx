@@ -1,6 +1,6 @@
 /**
  * Raportit: one question page of `reports/pages/`, the first with something to show for a bare address. It stands in the frame
- * (`reports/Frame.tsx`) beside the list of the four reports. The address names the question (`?q=menot`), the comparison (`compare=previous`) and the
+ * (`reports/Frame.tsx`) beside the list of the four reports. The address names the question (`?q=erittely`), the comparison (`compare=previous`) and the
  * period (`period=12m`). An anchor in an old address (`#kuukaudet`) opens the page that holds that section.
  */
 import { t } from "../../text.ts";

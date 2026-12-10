@@ -5,8 +5,6 @@
  * Generated entries are plain one-line rows so the coverage test can read them.
  */
 export const FI_REPORTS_4 = {
-  "rpt.st_part": "Osa",
-  "rpt.sec_parts": "Kategorioiden erittely",
   "rpt.u_category": "kategoria",
   "rpt.u_categories": "kategoriaa",
   "rpt.cf_show": "Näytä tapahtumat",

@@ -187,7 +187,7 @@ export const section: ReportSection = {
   order: 10,
   page: "reports",
   // the income report is read for the months it counts incomplete, which the line leaves without a point
-  reports: ["income", "cashflowMonths", "figureParts", "spendingMonths"],
+  reports: ["income", "cashflowMonths", "spendingMonths"],
   visible: (ctx) => ctx.meta.accounts.length > 0,
   open: true,
   Component: Months,

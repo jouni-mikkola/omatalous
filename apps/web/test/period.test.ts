@@ -40,7 +40,7 @@ describe("periods belong to one page", () => {
     expect(periodsOf("overview", TODAY)).toHaveLength(2);
     expect(shellPeriodsOf("reports", TODAY)).toEqual(REPORT_PERIODS);
     expect(shellPeriodsOf("reports", TODAY, "yhteiset")).toEqual([]);
-    expect(shellPeriodsOf("reports", TODAY, "menot")).toEqual(REPORT_PERIODS);
+    expect(shellPeriodsOf("reports", TODAY, "erittely")).toEqual(REPORT_PERIODS);
     expect(shellPeriodsOf("bills", TODAY)).toEqual([]);
   });
 

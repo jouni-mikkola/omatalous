@@ -2,8 +2,6 @@
 import type { FI_REPORTS_4 } from "../messages-reports-4.ts";
 
 export const EN_REPORTS_4: Record<keyof typeof FI_REPORTS_4, string> = {
-  "rpt.st_part": "Part",
-  "rpt.sec_parts": "Category breakdown",
   "rpt.u_category": "category",
   "rpt.u_categories": "categories",
   "rpt.cf_show": "Show transactions",

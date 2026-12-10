@@ -129,9 +129,7 @@ exception. Every figure under Menot reads that one base, and `packages/core/test
 household with and without a loan paid from savings gives the same Menot figures. The row is still spending on its own terms (`spend` of the row, `spendCentsOf`), so it is in
 the category totals, Velanhoito, spending by month and year over year, the tax-year interest and loan payments and the
 instalment interest, and it is a row of Laskut and the loan views. The spending total of the identity is therefore
-less than the sum of the categories by exactly these rows. Where a spending report's total stands beside the first
-page's Menot, it names them as *Säästöistä maksettu* (a row under the tiles of *Menot kategorioittain* from `fromSavingsCents` of
-`spendingMonthsReport`, `fromSavingsCents` of the first page's categories) and shows the row only when the sum is a hundredth of the spending or more. The tile of the spending of the period there is named *Kaikki menot, päättyneet kuukaudet* (its part *josta velanhoitoa* is `debtPaidCents` of the categories report), and the figure of the complete months on *Tulot ja menot* is named *Menot, päättyneet kuukaudet*: one name per figure. *Kaikki menot* keeps the debt paid from savings, so it is not the *Menot* of *Tulot ja menot*, and the panel of each tile holds that bridge (`figureParts`), shown only when there is something to bridge. Raportit has one window and no second: the complete months of the period (`reportWindow` in `reports/shared.ts`). Every spending figure counts them: the tiles of *Tulot ja menot* (whose Tulot is the income report's months), *Rahan lähteet ja käyttö*, and *Menot kategorioittain* (the tile, the categories' cards, shares, payees and the groups of `categoryReport`). A month left out (not ended, or not whole in the data: rows missing, or before the accounts began) is named once in the note under the tile (*11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä)*), and the month that has not ended stands beside the figures as its own *kesken* figure (`window.runningCents`), in none of them. A period with no complete month has no monthly figure to give, so it counts every row of the running month as before (`window.fallback`). A link to the rows of a total spans the window's days (`window.from`, `window.to`), so a month left out in the middle is inside it. The CSV exports (`pivot`, `cashflow`) hold every row of the range. `packages/core/test/reports-bases.test.ts` holds that the windows are one, and `reports-totals.test.ts` that categories, pivot and cashflow expense agree to the cent over it.
+less than the sum of the categories by exactly these rows. Raportit has one window and no second: the complete months of the period (`reportWindow` in `reports/shared.ts`). Every spending figure counts them: the tiles of *Tulot ja menot* (whose Tulot is the income report's months), and *Rahan lähteet ja käyttö*. A month left out (not ended, or not whole in the data: rows missing, or before the accounts began) is named once in the note under the tile (*11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä)*), and the month that has not ended stands beside the figures as its own *kesken* figure (`window.runningCents`), in none of them. A period with no complete month has no monthly figure to give, so it counts every row of the running month as before (`window.fallback`). A link to the rows of a total spans the window's days (`window.from`, `window.to`), so a month left out in the middle is inside it. The CSV exports (`pivot`, `cashflow`) hold every row of the range. `packages/core/test/reports-bases.test.ts` holds that the windows are one, and `reports-totals.test.ts` that categories, pivot and cashflow expense agree to the cent over it.
 
 Credit drawn (*Luotonnostot*) is money on the account that is not income. It is in *Tulos* and in no income figure,
 savings rate or margin (`netCents`).
@@ -854,14 +852,6 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   so the rows of the first day are in it. When an account has no known balance on that day before, it runs from the
   close of the first month end at which every account is known (the first known day when no month end in the range is
   known), and the answer names that day (`basis: "firstDay"`).
-- *Ulkona syöminen* (Menot, `eatingOutReport`) divides the rows of *Ravintolat ja kahvilat* and *Ruoan kotiinkuljetus*
-  by kind and by place over every month shown, the running one too. The kind is read from the row on every run
-  (`eatingOutKind` in `eating-out.ts`) and stored nowhere. The first that holds decides: *Kotiinkuljetus* is the delivery
-  category; *Pikaruoka*, *Lounas*, *Kahvila* and *Baari* are a word of the payee (the `EATING_*` lists of
-  `wordlists.json`, in that order, so a burger bar is fast food and a lunch cafe is lunch); *Lounas* is also a purchase on
-  a weekday of at most 32 euros (two lunches), since a bank row has a day and no time of day; the rest is *Ravintola*.
-  The weekday is that of the purchase: a debit card row is booked days later and its reference starts with the day of
-  the purchase. A place with rows of two kinds is a row of the list under each, and the rows add up to the total.
 
 ## Cost kinds of the bills
 
@@ -876,7 +866,7 @@ Every bill and loan payment of a month of Laskut is one of four kinds (`costKind
 The four are summed over the bills still to pay that no card pays, the rows `billsCents` is made of, so the four add up
 to the month's bills to the cent (`packages/core/test/bill-calendar.test.ts`). A bill whose sum is not known has no row
 and is in no kind, as it is in no `billsCents`; the head of the month counts those. The head of an open month in Laskut
-shows the kinds that have money. Raportit > *Menot kategorioittain* gathers the debt categories and the car's finance
+shows the kinds that have money. The first page's *Menot kategorioittain* gathers the debt categories and the car's finance
 in one theme, *Velanhoito*.
 
 ## Themes

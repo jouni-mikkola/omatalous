@@ -35,7 +35,7 @@ describe("reports", () => {
   const r = buildReports({ ctx, range, balances: [{ id: "acc-1", name: "Käyttötili", type: "checking", balanceCents: 123456, ownerName: null, balanceAt: null }] });
 
   it("builds the reports that stay, and only those a caller names", () => {
-    expect(Object.keys(REPORTS).sort()).toEqual(["balances", "billCalendar", "bonusPayments", "cashflowMonths", "categories", "eatingOut", "figureParts", "fixedCosts", "fixedPayments", "housing", "income", "loans", "moneyFlow", "spendingChange", "spendingMonths", "targets", "taxYear", "upcoming", "yearFacts", "yearOverYear"]);
+    expect(Object.keys(REPORTS).sort()).toEqual(["balances", "billCalendar", "bonusPayments", "cashflowMonths", "categories", "fixedCosts", "fixedPayments", "housing", "income", "loans", "moneyFlow", "spendingChange", "spendingMonths", "taxYear", "upcoming", "yearFacts"]);
     expect(Object.keys(r).sort()).toEqual(Object.keys(REPORTS).sort());
     expect(Object.keys(buildReports({ ctx, range, balances: [] }, ["loans", "income"])).sort()).toEqual(["income", "loans"]);
     expect(isReportId("loans")).toBe(true);
@@ -199,21 +199,6 @@ describe("reports", () => {
 
 
 
-  it("year over year compares only months both years have data for", () => {
-    const y = r.yearOverYear;
-    expect(y.year).toBe(2026);
-    expect(y.current.slice(9)).toEqual([null, null, null]);
-    // history starts 1.9.2025, so January–August 2025 is unknown, not zero
-    expect(y.comparableFromMonth).toBe(9);
-    expect(y.previous.slice(0, 8)).toEqual([null, null, null, null, null, null, null, null]);
-    expect(y.previous[8]).toBeGreaterThan(0);
-    // year to date: September only, in both years
-    const sept = (year: number) =>
-      ctx.txs.filter((t) => t.bookingDate >= `${year}-09-01` && t.bookingDate <= `${year}-09-30`).reduce((s, t) => s + t.spend, 0);
-    expect(y.ytdCents).toBe(sept(2026));
-    expect(y.previousYtdCents).toBe(sept(2025));
-  });
-
   it("reconstructs month-end balances backwards from today's balance", () => {
     const b = r.balances.accounts[0]!;
     const after = ctx.txs.filter((t) => t.bookingDate > "2026-09-30").reduce((s, t) => s + t.amountCents, 0);
@@ -230,12 +215,6 @@ describe("averages and partial periods", () => {
 
 
 
-  it("year over year marks the running month", () => {
-    expect(buildReports({ ctx, range: { from: "2026-01-01", to: today }, balances: [] }).yearOverYear.partialMonth).toBe(10);
-    expect(buildReports({ ctx, range: { from: "2026-01-01", to: "2026-09-30" }, balances: [] }).yearOverYear.partialMonth).toBeNull();
-    expect(buildReports({ ctx, range: { from: "2026-01-01", to: "2026-09-20" }, balances: [] }).yearOverYear.partialMonth).toBe(9);
-  });
-
   it("categories leave the previous period at zero when the history does not cover it", () => {
     const year = buildReports({ ctx, range: { from: "2026-01-01", to: "2026-09-30" }, balances: [] }).categories;
     expect(year.comparable).toBe(false);
@@ -245,24 +224,6 @@ describe("averages and partial periods", () => {
     expect(month.groups.find((g) => g.group === "Asuminen")!.previousCents).toBe(105000);
   });
 
-
-  it("this year's total is shown even without last year to compare to", () => {
-    const young = createContext(dataset().filter((t) => t.bookingDate >= "2026-02-01"), [checking], today);
-    const r = buildReports({ ctx: young, range: { from: "2026-01-01", to: today }, balances: [] });
-    expect(r.yearOverYear.comparableFromMonth).toBeNull();
-    expect(r.yearOverYear.ytdCents).toBeGreaterThan(0);
-    expect(r.yearOverYear.incomeYtdCents).toBe(9 * 300000 - 300000); // Feb–Sep salaries
-  });
-
-
-  it("year over year has nothing to compare when last year's data starts after this year's months", () => {
-    // the history starts in October 2025: January–September 2026 has no counterpart
-    const young = createContext(dataset().filter((t) => t.bookingDate >= "2025-10-01"), [checking], today);
-    const y = buildReports({ ctx: young, range: { from: "2026-09-01", to: "2026-09-30" }, balances: [] }).yearOverYear;
-    expect(y.comparableFromMonth).toBeNull();
-    expect(y.previous.every((v) => v === null)).toBe(true);
-    expect(y.ytdCents).toBe(young.txs.filter((t) => t.bookingDate >= "2026-01-01" && t.bookingDate <= "2026-09-30").reduce((s, t) => s + t.spend, 0));
-  });
 
 });
 

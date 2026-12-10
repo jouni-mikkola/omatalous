@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
 import { accountsCoverage, comparableWith, monthSpan, sameAccounts } from "../src/analysis/coverage.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
-import { buildReports, yearComparisonNote } from "../src/reports/index.ts";
+import { buildReports } from "../src/reports/index.ts";
 import type { Account, Transaction } from "../src/types.ts";
 import { series } from "./helpers.ts";
 
@@ -21,9 +21,7 @@ const spend = (id: string, start: string, end = today, cents = -3000, category =
   series(start, 3, 1000, cents, { accountId: id, category, merchant: category === "groceries" ? "K-Market" : "Ravintola Esimerkki" }).filter((t) => t.bookingDate <= end);
 
 const ctxOf = (rows: Transaction[]) => createContext([...rows].sort((x, y) => x.bookingDate.localeCompare(y.bookingDate)), accounts, today);
-const yoy = (rows: Transaction[], to = "2026-09-30") => buildReports({ ctx: ctxOf(rows), range: { from: "2026-01-01", to }, balances: [] }).yearOverYear;
 const cmp = (rows: Transaction[], earlier: string, later: string) => accountsCoverage(ctxOf(rows)).compare(monthSpan(earlier), monthSpan(later));
-const percent = (y: ReturnType<typeof yoy>) => (y.ytdCents - y.previousYtdCents) / y.previousYtdCents;
 
 describe("which accounts two periods can be compared on", () => {
   it("one account from long ago is shared, and nothing is left out", () => {
@@ -78,22 +76,6 @@ describe("which accounts two periods can be compared on", () => {
     expect(wide(["2026-08-01", "2026-08-31"], ["2026-09-01", "2026-09-30"]).leftOut).toBe(false);
   });
 
-  it("an account that pays quarterly stays in between its rows, and a daily one has ended after two months", () => {
-    // the last quarterly row is on 12 January; the newest row of the scope is 8 April, 86 days later
-    const quarterly = series("2024-01-15", 91, 9, -20000, { accountId: "c", category: "insurance", merchant: "Vakuutus Esimerkki" });
-    expect(quarterly.at(-1)!.bookingDate).toBe("2026-01-12");
-    const a = spend("a", "2024-01-01", "2026-04-08");
-    const rep = (rows: Transaction[], t: string) =>
-      buildReports({ ctx: createContext([...rows].sort((x, y) => x.bookingDate.localeCompare(y.bookingDate)), accounts, t), range: { from: "2026-01-01", to: "2026-03-31" }, balances: [] }).yearOverYear;
-    expect(rep([...a, ...quarterly], "2026-04-09")).toMatchObject({ comparedMonths: [1, 2, 3], comparable: true, leftOutAccounts: false });
-    // the answer does not move while the next quarterly row is awaited: 122 days without a row still stand
-    const later = spend("a", "2024-01-01", "2026-05-14");
-    expect(rep([...later, ...quarterly], "2026-05-15")).toMatchObject({ comparedMonths: [1, 2, 3], comparable: true, leftOutAccounts: false });
-    // a daily account stopping on the same day has ended by April, and is left out; January has a quarter of its spending on it, so January is not compared
-    const daily = spend("c", "2024-01-01", "2026-01-12");
-    expect(rep([...a, ...daily], "2026-04-09")).toMatchObject({ comparedMonths: [2, 3], leftOutAccounts: true });
-  });
-
   it("counts an account that only brings money in", () => {
     const pay = series("2025-06-10", 30, 20, 250000, { accountId: "c", category: "salary", merchant: "ESIMERKKI OY" }).filter((t) => t.bookingDate <= today);
     const rows = [...spend("a", "2024-01-01"), ...pay];
@@ -112,111 +94,6 @@ describe("which accounts two periods can be compared on", () => {
     expect(comparableWith(ctx(-300), earlier, later)).not.toBeNull();
     expect(comparableWith(ctx(-600), earlier, later)).toBeNull();
     expect(sameAccounts(ctx(-300), earlier, later)).toBe(false);
-  });
-});
-
-describe("the year comparison sums the accounts both years have", () => {
-  it("an account starting mid-year: the months before its start compare on the other account, no +100 %", () => {
-    // a spends the same all along; b joins on 1 May last year and spends a tenth of that again
-    const both = yoy([...spend("a", "2024-01-01"), ...spend("b", "2025-05-01", today, -250)]);
-    // no month is dropped: January to April compare a alone, May to September a and b
-    expect(both.comparedMonths).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(both.comparable).toBe(true);
-    expect(both.leftOutAccounts).toBe(true);
-    expect(Math.abs(percent(both))).toBeLessThan(0.05);
-    expect(both.previous.slice(0, 4).every((v) => v !== null)).toBe(true);
-    // near miss: b as large as a carries half of the spending of January to April this year, so those months are not compared; May to September still are
-    const equal = yoy([...spend("a", "2024-01-01"), ...spend("b", "2025-05-01")]);
-    expect(equal).toMatchObject({ comparedMonths: [5, 6, 7, 8, 9], comparableMonths: 5, comparable: true });
-    expect(equal.previous.slice(0, 4)).toEqual([null, null, null, null]);
-  });
-
-  it("a new card linked this year changes nothing while it carries a tenth at most, and tells nothing beyond", () => {
-    const small = yoy([...spend("a", "2024-01-01"), ...spend("n", "2026-02-10", today, -300)]);
-    expect(small.comparedMonths).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(small).toMatchObject({ comparable: true, leftOutAccounts: true });
-    expect(Math.abs(percent(small))).toBeLessThan(0.05);
-    expect(yearComparisonNote(small)).toBe("Vertailussa on 9 kuukautta, joilta on tiedot molempina vuosina. Mukana eivät ole tilit, joilta puuttuu toisen vuoden tiedot.");
-    const large = yoy([...spend("a", "2024-01-01"), ...spend("n", "2026-02-10", today, -3000)]);
-    expect(large).toMatchObject({ comparable: false, shortHistory: false, dataFrom: "2024-01" });
-    expect(yearComparisonNote(large)).toBe("Vertailuun ei ole tarpeeksi kuukausia, joilta on tiedot samoista tileistä molempina vuosina.");
-  });
-
-  it("two accounts with different starts: the months with a shared account compare, and a short history is told when it is why", () => {
-    const y = yoy([...spend("a", "2025-06-01"), ...spend("b", "2025-09-01")]);
-    // a began in June last year: June to September have a shared account in both years, but b carries half of June to August this year, so only September is compared
-    expect(y.comparedMonths).toEqual([9]);
-    const short = yoy([...spend("a", "2025-08-01"), ...spend("b", "2025-09-01")]);
-    expect(short).toMatchObject({ comparable: false, shortHistory: true, dataFrom: "2025-08" });
-    expect(yearComparisonNote(short)).toBe("Vertailuun ei ole vielä tarpeeksi tietoja: tiedot alkavat 8/2025.");
-  });
-
-  describe("the months both years cover with the same accounts", () => {
-    /** An old account with next to no spending, and a main account that began in `main`: the long-standing one makes every month look covered. */
-    const tiny = spend("a", "2024-01-01", today, -50);
-    const withMain = (main: string, extra: Transaction[] = []) => yoy([...tiny, ...spend("b", main), ...extra]);
-
-    it("five shared months are compared and named, though the older account covers all nine", () => {
-      const y = withMain("2025-05-01");
-      expect(y).toMatchObject({ comparedMonths: [5, 6, 7, 8, 9], comparableMonths: 5, comparable: true, shortHistory: false });
-      expect(yearComparisonNote(y)).toBe("Vertailussa on 5 kuukautta, joilta on tiedot molempina vuosina.");
-      // the main account's months of both years are summed, and only those
-      const mainOnly = yoy(spend("b", "2025-05-01"));
-      expect(y.ytdCents - mainOnly.ytdCents).toBeGreaterThan(0);
-      expect(Math.abs(percent(y))).toBeLessThan(0.05);
-    });
-
-    it("two shared months are too few: the section says why and compares nothing", () => {
-      const y = withMain("2025-08-01");
-      expect(y).toMatchObject({ comparedMonths: [8, 9], comparableMonths: 2, comparable: false });
-      expect(yearComparisonNote(y)).toBe("Vertailuun ei ole tarpeeksi kuukausia, joilta on tiedot samoista tileistä molempina vuosina.");
-      // three are enough
-      expect(withMain("2025-07-01")).toMatchObject({ comparedMonths: [7, 8, 9], comparable: true });
-    });
-
-    it("a card linked this year is not counted in the months it has no last year for", () => {
-      const card = spend("c", "2026-03-01", today, -300);
-      const y = withMain("2025-05-01", card);
-      const without = withMain("2025-05-01");
-      expect(y).toMatchObject({ comparedMonths: [5, 6, 7, 8, 9], comparable: true, leftOutAccounts: true });
-      // its purchases are on neither side
-      expect(y.ytdCents).toBe(without.ytdCents);
-      expect(y.previousYtdCents).toBe(without.previousYtdCents);
-      expect(yearComparisonNote(y)).toBe("Vertailussa on 5 kuukautta, joilta on tiedot molempina vuosina. Mukana eivät ole tilit, joilta puuttuu toisen vuoden tiedot.");
-      // a card past a tenth of the spending leaves the months it is in out of the comparison, and too few months are left
-      expect(withMain("2025-05-01", spend("c", "2026-03-01", today, -400))).toMatchObject({ comparedMonths: [], comparable: false });
-    });
-  });
-
-  it("a closed account is left out of the months it was in on one side only", () => {
-    const y = yoy([...spend("a", "2024-01-01"), ...spend("b", "2024-01-01", "2025-06-30")]);
-    expect(y.comparedMonths).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(y.leftOutAccounts).toBe(true);
-    // b carries none of this year's spending, so nothing of it is left out of the later side
-    expect(y.comparable).toBe(true);
-    expect(Math.abs(percent(y))).toBeLessThan(0.05);
-    // closing inside the later period: left out of the months it has not the whole of, on both sides
-    const inside = yoy([...spend("a", "2024-01-01"), ...spend("b", "2024-01-01", "2026-05-31", -300)]);
-    expect(inside.comparedMonths).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(Math.abs(percent(inside))).toBeLessThan(0.05);
-  });
-
-  it("full coverage compares every month, as before", () => {
-    const y = yoy(spend("a", "2024-01-01"));
-    expect(y.comparedMonths).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(y.comparableMonths).toBe(9);
-    expect(y).toMatchObject({ comparable: true, leftOutAccounts: false });
-    expect(y.previous.slice(0, 9).every((v) => v !== null)).toBe(true);
-    expect(y.previous[11]).not.toBeNull();
-  });
-
-  it("tells how many months it rests on, in the singular and the plural, and why when too few", () => {
-    const full = { comparable: true, comparableMonths: 9, dataFrom: "2024-01", shortHistory: false, leftOutAccounts: false };
-    expect(yearComparisonNote(full)).toBe("Vertailussa on 9 kuukautta, joilta on tiedot molempina vuosina.");
-    expect(yearComparisonNote({ ...full, comparableMonths: 1 })).toBe("Vertailussa on 1 kuukausi, jolta on tiedot molempina vuosina.");
-    expect(yearComparisonNote({ ...full, comparable: false, shortHistory: true, dataFrom: "2025-11" })).toBe("Vertailuun ei ole vielä tarpeeksi tietoja: tiedot alkavat 11/2025.");
-    expect(yearComparisonNote({ ...full, comparable: false })).toBe("Vertailuun ei ole tarpeeksi kuukausia, joilta on tiedot samoista tileistä molempina vuosina.");
-    expect(yearComparisonNote({ ...full, comparable: false, dataFrom: null })).toBeNull();
   });
 });
 

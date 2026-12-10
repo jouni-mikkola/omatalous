@@ -6,13 +6,13 @@ import { reportHref } from "../src/pages/reports/Frame.tsx";
 import { REPORT_PAGES } from "../src/pages/reports/registry.ts";
 
 describe("the question Raportit opens", () => {
-  const all: QuestionId[] = ["tulot", "menot"];
+  const all: QuestionId[] = ["tulot", "erittely"];
   it("a bare address opens the first report with something to show", () => {
     expect(questionOf(all, null, undefined)).toBe("tulot");
-    expect(questionOf(["menot"], null, undefined)).toBe("menot");
+    expect(questionOf(["erittely"], null, undefined)).toBe("erittely");
   });
   it("an asked question opens", () => {
-    expect(questionOf(all, "menot", undefined)).toBe("menot");
+    expect(questionOf(all, "erittely", undefined)).toBe("erittely");
   });
   // Kuukausi repeated Yhteenveto and is gone: its question is no report any more
   it("the month question of an old address opens the first report", () => {
@@ -22,16 +22,15 @@ describe("the question Raportit opens", () => {
     expect(questionOf(all, "kertaostot", undefined)).toBe("tulot");
   });
   it("the section an anchor names opens its report", () => {
-    expect(questionOf(["tulot", "menot", "yhteiset"], "tulot", "vuodet")).toBe("menot");
-    expect(questionOf(["tulot", "menot", "yhteiset"], null, "tulot-ja-menot")).toBe("tulot");
+    expect(questionOf(["tulot", "erittely", "yhteiset"], "tulot", "erittely")).toBe("erittely");
+    expect(questionOf(["tulot", "erittely", "yhteiset"], null, "tulot-ja-menot")).toBe("tulot");
   });
 });
 
 describe("the reports of Raportit", () => {
-  it("are Tulot ja menot, Menot kategorioittain, Menojen erittely, Rahan käyttö, Verovuosi and Yhteiset menot, in that order", () => {
+  it("are Tulot ja menot, Menojen erittely, Rahan käyttö, Verovuosi and Yhteiset menot, in that order", () => {
     expect(REPORT_PAGES.map((p) => ({ id: p.id, title: p.title }))).toEqual([
       { id: "tulot", title: "Tulot ja menot" },
-      { id: "menot", title: "Menot kategorioittain" },
       { id: "erittely", title: "Menojen erittely" },
       { id: "kaytto", title: "Rahan käyttö" },
       { id: "verovuosi", title: "Verovuosi" },
@@ -39,7 +38,7 @@ describe("the reports of Raportit", () => {
     ]);
   });
   it("a report's address names its question and keeps the period", () => {
-    expect(reportHref("menot", "6m")).toBe("#/reports?q=menot&period=6m");
+    expect(reportHref("erittely", "6m")).toBe("#/reports?q=erittely&period=6m");
     expect(reportHref("yhteiset", null)).toBe("#/reports?q=yhteiset");
   });
 });

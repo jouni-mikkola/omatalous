@@ -1,21 +1,9 @@
-/* Spending of Raportit (pages/reports/pages/Spending.tsx): the styles of its own sections, which no other page reads. */
+/* The switches under the columns of Velanhoito (sections/DebtPaid.tsx): each in the panel's own tone, with its colour and its sum */
 @layer pages {
-/* Ulkona syöminen: the kinds under the columns are switches in the panel's own tone, each with its colour and its sum */
 .eo-kinds { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 .eo-kinds button { display: inline-flex; align-items: center; gap: var(--sp-8); min-block-size: var(--control-h); padding: 0 var(--sp-12); border: var(--hairline) solid var(--tone-lo); border-radius: var(--radius-pill); background: none; color: var(--tone-fg2); font: inherit; font-size: var(--fs-small); cursor: pointer; }
 .eo-kinds button b { color: var(--tone-fg); font-weight: var(--w-strong); }
 .eo-kinds button[aria-pressed="true"] { background: var(--tone-fg); border-color: var(--tone-fg); color: var(--tone-bg); }
 .eo-kinds button[aria-pressed="true"] b { color: var(--tone-bg); }
 .eo-kinds button:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
-.eo-kind-set { display: inline-flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-12); }
-.eo-kind { display: inline-flex; align-items: center; gap: var(--sp-8); }
-/* Kategoriat: on a phone the line stands under the sum it draws, without its column's name; a category's two tables stand apart */
-.rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label] { justify-content: flex-end; }
-.rt-wrap[data-block] .rt.sm-table > tbody > tr:not(.rt-detail) > td[data-label]::before { display: none; }
-.sm-detail { display: grid; gap: var(--sp-16); }
 }
-.tg-over { color: var(--bad); }
-.tg-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-12); margin-block-start: var(--sp-12); }
-.tg-form label { display: flex; flex: 1 1 12rem; flex-direction: column; gap: var(--sp-4); min-inline-size: 0; }
-.tg-form :is(select, input) { inline-size: 100%; min-inline-size: 0; }
-.tg-form .notice { flex-basis: 100%; }

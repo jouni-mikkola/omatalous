@@ -13,8 +13,6 @@ import type { Language } from "../locale.ts";
 import { NO_INPUTS, type UserInputs } from "../types.ts";
 import { type BalanceInput, balanceReport } from "./balances.ts";
 import { categoryReport } from "./categories.ts";
-import { eatingOutReport } from "./eating-out.ts";
-import { figurePartsReport } from "./figure-parts.ts";
 import { fixedCostsReport } from "./fixed-costs.ts";
 import { incomeReport } from "./income.ts";
 import { loansReport } from "./loans.ts";
@@ -25,12 +23,10 @@ import { spendingChangeReport } from "./spending-change.ts";
 import { spendingMonthsReport } from "./spending-months.ts";
 import { billCalendar } from "./bill-calendar.ts";
 import { upcomingReport } from "./upcoming.ts";
-import { targetsReport } from "./targets.ts";
 import { taxYearDays, taxYearReport } from "./tax-year.ts";
 import { yearFactsReport } from "./year-facts.ts";
 import { bonusPaymentsReport } from "../insights/bonus.ts";
 import { fixedPaymentsReport } from "../insights/fixed.ts";
-import { yearOverYearReport } from "./year-over-year.ts";
 
 export interface ReportInput {
   ctx: AnalysisContext;
@@ -43,8 +39,8 @@ export interface ReportInput {
 }
 
 export const REPORTS = {
+  // the categories as the CSV export of Kategoriat reads them
   categories: ({ ctx, range, lang }: ReportInput) => categoryReport(ctx, range, lang),
-  yearOverYear: ({ ctx, range }: ReportInput) => yearOverYearReport(ctx, range),
   balances: ({ ctx, range, balances, inputs }: ReportInput) => balanceReport(ctx, range, balances, inputs),
   upcoming: ({ ctx, inputs, balances }: ReportInput) => upcomingReport(ctx, inputs, balances),
   billCalendar: ({ ctx, inputs, balances }: ReportInput) => billCalendar(ctx, inputs, balances),
@@ -59,12 +55,6 @@ export const REPORTS = {
   moneyFlow: ({ ctx, range, inputs, lang }: ReportInput) => moneyFlowReport(ctx, range, inputs, lang),
   // Tulot ja menot: the bars, the usual month and the complete months' sums over the period, as Yhteenveto has them for twelve months
   cashflowMonths: ({ ctx, range, lang }: ReportInput) => cashflowMonthsReport(ctx, range, lang),
-  // the parts of the two Menot figures and of the usual month: what their panels open
-  figureParts: ({ ctx, range, lang }: ReportInput) => figurePartsReport(ctx, range, spendingMonthsReport(ctx, range, lang)),
-  // Menot: the viewer's category targets beside the running month so far (ADR 0033)
-  targets: ({ ctx, inputs }: ReportInput) => targetsReport(ctx, inputs),
-  // Menot: eating out by kind and by place
-  eatingOut: ({ ctx, range }: ReportInput) => eatingOutReport(ctx, range),
   // Vuosi: the cards of the year's payees, purchases and monthly payments
   yearFacts: ({ ctx, range }: ReportInput) => yearFactsReport(ctx, range),
   // Laskut: the payees paid every month, a dot per month, with the price steps and the charges after a stop
@@ -99,9 +89,9 @@ export { type FiledWithoutAsking } from "../analysis/filed.ts";
 export { inCostOrder, type LoanRow, type LoansReport, type MaybeTwice } from "./loans.ts";
 
 export { pivotReport } from "./pivot.ts";
+// no section reads these any more, but add-on modules import them through the host (apiVersion 1 keeps every export)
+export { comparisonYearRange, comparisonYears, yearComparisonNote } from "../year-compare.ts";
 
 export type { TaxRow } from "./tax-year.ts";
-
-export { comparisonYearRange, comparisonYears, yearComparisonNote } from "./year-over-year.ts";
 
 export { QUESTIONS, type QuestionId } from "../question-ids.ts";

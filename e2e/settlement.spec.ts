@@ -309,7 +309,7 @@ for (const width of [390, 1440]) {
         await linked.close();
       }
       const { context, page, seen } = await open(browser, pair[0]!, "/#/reports?q=yhteiset", width);
-      await expect(page.getByRole("link", { name: "Menot kategorioittain" }).or(page.getByRole("heading", { level: 2 }).first()).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: "Menojen erittely" }).or(page.getByRole("heading", { level: 2 }).first()).first()).toBeVisible();
       await expect(page.getByRole("heading", { name: "Tasaus", level: 2, exact: true })).toHaveCount(0);
       await expect(page.getByRole("link", { name: /yhteiset/i })).toHaveCount(0);
       expect(seen.problems).toEqual([]);

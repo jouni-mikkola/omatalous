@@ -11,7 +11,6 @@ import { band, linear, points, time } from "../src/charts/kit/scale.ts";
 import { moneyAxis, monthTicks, weekday } from "../src/charts/kit/ticks.ts";
 import { axisRoom, frame, tickTarget } from "../src/charts/kit/layout.ts";
 import { boxPlace, gridStep, lastWhole, nearestIndex, readoutText, stepIndex } from "../src/charts/kit/readout.ts";
-import { spreadLabels } from "../src/charts/kit/annotate.ts";
 import { areaPath, linePath, polyline } from "../src/charts/kit/path.ts";
 import { markKey } from "../src/charts/kit/marks.ts";
 import { decimate } from "../src/charts/kit/decimate.ts";
@@ -343,33 +342,6 @@ describe("a long series", () => {
     const drawn = run().match(/[ML]/g)!.length;
     expect(drawn).toBeLessThanOrEqual(4 * 800);
     expect(drawn).toBeGreaterThan(800);
-  });
-});
-
-describe("end labels of a slope", () => {
-  it("leave labels with room where their data are", () => {
-    const out = spreadLabels([{ key: "a", y: 10 }, { key: "b", y: 80 }], 200);
-    expect(out.map((l) => l.at)).toEqual([10, 80]);
-  });
-
-  it("spread a tight cluster around its data, in order, inside the plot", () => {
-    const ys = [100, 101, 102, 103, 0, 1, 199];
-    const out = spreadLabels(ys.map((y, i) => ({ key: String(i), y })), 200, 14);
-    const shown = out.filter((l) => !l.hidden).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < shown.length; i++) expect(shown[i]!.at - shown[i - 1]!.at).toBeGreaterThanOrEqual(14 - 1e-9);
-    for (const l of shown) {
-      expect(l.at).toBeGreaterThanOrEqual(0);
-      expect(l.at).toBeLessThanOrEqual(200);
-    }
-    // the cluster of four stays centred on its data
-    const mid = out.filter((l) => ["0", "1", "2", "3"].includes(l.key)).map((l) => l.at);
-    expect((mid[0]! + mid[3]!) / 2).toBeCloseTo(101.5, 9);
-  });
-
-  it("hide labels a side has no room for, keeping the order of the rest", () => {
-    const out = spreadLabels(Array.from({ length: 10 }, (_, i) => ({ key: String(i), y: i })), 28, 14);
-    expect(out.filter((l) => !l.hidden)).toHaveLength(3);
-    expect(out[0]!.hidden).toBe(false);
   });
 });
 

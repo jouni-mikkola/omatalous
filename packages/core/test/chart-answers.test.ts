@@ -1,21 +1,10 @@
 /**
  * The figures the charts and tables draw come from core (CLAUDE.md: the web adds up no money): the bar of Tulojen
- * käyttö with its shares and the change of a year comparison. Checked on seeded households, so each holds on any data and not only on one example.
+ * käyttö with its shares.
  */
 import { describe, expect, it } from "vitest";
-import { createContext } from "../src/analysis/context.ts";
 import { bridgeView, roundedShares } from "../src/analysis/bridge-view.ts";
 import { totalsOf } from "../src/analysis/flows.ts";
-import { enrichTransactions } from "../src/pipeline.ts";
-import { buildReports } from "../src/reports/index.ts";
-import { randomHistory } from "./gen.ts";
-
-const today = "2025-11-15";
-const households = Array.from({ length: 8 }, (_, i) => {
-  const { txs, accounts, rules } = randomHistory(i + 1, 400, { months: 24 });
-  const ctx = createContext(enrichTransactions(txs, accounts, rules), accounts, today);
-  return { seed: i + 1, r: buildReports({ ctx, range: { from: "2025-01-01", to: today }, balances: [] }, ["yearOverYear"]) };
-});
 
 describe("the bar of Tulojen käyttö", () => {
   it("prints shares of the income that add up to 100", () => {
@@ -48,14 +37,5 @@ describe("the bar of Tulojen käyttö", () => {
     const v = bridgeView(totalsOf([{ income: 300_000, consumption: -10_000, debt: 0, saved: 0, borrowed: 100_000 }]));
     expect(v.draws).toBe(false);
     expect(v.rows.every((x) => !x.ofIncome && x.incomeUnits === null)).toBe(true);
-  });
-});
-
-describe("the change of a year comparison", () => {
-  it("is this year against the last as a share, null without last year's spending", () => {
-    for (const { r } of households) {
-      const y = r.yearOverYear;
-      expect(y.ytdChange).toBe(y.previousYtdCents ? (y.ytdCents - y.previousYtdCents) / y.previousYtdCents : null);
-    }
   });
 });

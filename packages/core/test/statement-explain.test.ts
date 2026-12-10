@@ -4,7 +4,6 @@ import { type AnalysisContext, createContext, loweredRows, spendRows } from "../
 import { missingCardPurchases } from "../src/analysis/card-bills.ts";
 import { periodProblem, type StatementBill } from "../src/analysis/statement-explain.ts";
 import { dayNumber, monthIndex } from "../src/dates.ts";
-import { eatingOutReport } from "../src/reports/eating-out.ts";
 import { spendingMonthsReport } from "../src/reports/spending-months.ts";
 import { type Account, type AccountUse, NO_INPUTS, type Part, type Transaction } from "../src/types.ts";
 import { cardGaps } from "../src/unconnected-cards.ts";
@@ -59,26 +58,6 @@ describe("a card statement explains one bill", () => {
     // without a statement every sum is the bank's rows
     const plain = spendingMonthsReport(build([first, bill()], []), range);
     expect(plain.categories.every((c) => c.statementCents === 0)).toBe(true);
-  });
-
-  it("eating out counts a statement's meal on its own day, by the name on the statement", () => {
-    const range = { from: "2026-02-01", to: "2026-03-31" };
-    const first = tx({ id: "jan", accountId: "chk", bookingDate: "2026-01-05", amountCents: -1000, category: "other", merchant: "ESIMERKKI" });
-    // 2026-02-07 is a Saturday, so the meal is no lunch
-    const rows = [...caseA(), row("r4", "2026-02-07", 4800, "RAVINTOLA ESIMERKKI", "restaurants"), row("r5", "2026-02-12", 990, "ESIMERKKI BURGER", "restaurants")];
-    const r = eatingOutReport(build([first, bill()], [statement(rows)]), range);
-    expect(r.months).toEqual(["2026-02", "2026-03"]);
-    expect(r.totals).toEqual([5790, 0]);
-    expect(r.kinds.map((k) => [k.kind, k.totalCents])).toEqual([
-      ["restaurant", 4800],
-      ["fast_food", 990],
-    ]);
-    expect(r.places.map((p) => [p.cents, p.visits, p.lastDate])).toEqual([
-      [4800, 1, "2026-02-07"],
-      [990, 1, "2026-02-12"],
-    ]);
-    // without the statement the bill is whole and no row is a meal
-    expect(eatingOutReport(build([first, bill()], []), range).kinds).toEqual([]);
   });
 
   it("spendRows total equals the no-rows total, and without rows the bill counts whole", () => {

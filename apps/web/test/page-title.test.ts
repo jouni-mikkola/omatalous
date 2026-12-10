@@ -4,7 +4,7 @@ import { pageTitle } from "../src/page-title.ts";
 describe("the title of the open page", () => {
   it("names the question page of Raportit that is open", () => {
     expect(pageTitle("Raportit", "reports", "tulot", undefined)).toBe("Raportit: Tulot ja menot");
-    expect(pageTitle("Raportit", "reports", "menot", undefined)).toBe("Raportit: Menot kategorioittain");
+    expect(pageTitle("Raportit", "reports", "erittely", undefined)).toBe("Raportit: Menojen erittely");
     expect(pageTitle("Raportit", "reports", "saldot", undefined)).toBe("Raportit");
     expect(pageTitle("Raportit", "reports", "yhteiset", undefined)).toBe("Raportit: Yhteiset menot");
   });
@@ -18,7 +18,7 @@ describe("the title of the open page", () => {
     expect(pageTitle("Raportit", "reports", null, undefined)).toBe("Raportit");
     expect(pageTitle("Raportit", "reports", "nonsense", undefined)).toBe("Raportit");
     expect(pageTitle("Asetukset", "settings", null, undefined)).toBe("Asetukset");
-    expect(pageTitle("Yhteenveto", "overview", "menot", "banks")).toBe("Yhteenveto");
-    expect(pageTitle(undefined, "reports", "menot", undefined)).toBeUndefined();
+    expect(pageTitle("Yhteenveto", "overview", "erittely", "banks")).toBe("Yhteenveto");
+    expect(pageTitle(undefined, "reports", "erittely", undefined)).toBeUndefined();
   });
 });
