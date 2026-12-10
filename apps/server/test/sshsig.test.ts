@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { trustedKeys, verifySshSignature } from "../src/modules/sshsig.ts";
+import { verifySshSignature } from "../src/modules/sshsig.ts";
 import { scratchDir } from "./helpers.ts";
 
 const NS = "omatalous-module";
@@ -108,7 +108,6 @@ describe("a signature made by ssh-keygen", () => {
     const signature = sign(rsa);
     expect(sshKeygenAccepts(signature, rsaSigners)).toBe(true);
     expect(verifySshSignature(MESSAGE, signature, rsaSigners, NS, NS)).toBe(false);
-    expect(trustedKeys(rsaSigners, NS, NS)).toEqual([]);
   });
 
   it("is refused when it is cut, padded, not a signature or not armored", () => {
@@ -157,13 +156,15 @@ describe("the signers file", () => {
       `someone-else namespaces="${NS}" ${k}`,
     ];
     for (const text of refused) expect(verifySshSignature(MESSAGE, good, `${text}\n`, NS, NS), text).toBe(false);
-    expect(trustedKeys(`${refused.join("\n")}\n`, NS, NS)).toEqual([]);
-    expect(trustedKeys(`\n  ${line}  \n\n${otherLine}\n`, NS, NS)).toHaveLength(2);
+    expect(verifySshSignature(MESSAGE, good, `${refused.join("\n")}\n`, NS, NS)).toBe(false);
+    // the same lines do not hide a good one among them
+    expect(verifySshSignature(MESSAGE, good, `${refused.join("\n")}\n\n  ${line}  \n`, NS, NS)).toBe(true);
   });
 
-  it("the file of this repository is in that form: every line that is not a comment is a trusted key", () => {
+  it("the file of this repository is in that form: every line that is not a comment is one Ed25519 key for the module namespace", () => {
     const text = readFileSync(new URL("../../../release/module_signers", import.meta.url), "utf8");
     const lines = text.split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-    expect(trustedKeys(text, NS, NS)).toHaveLength(lines.length);
+    // 68 characters: the base64 of `ssh-ed25519` and a 32-byte key
+    for (const l of lines) expect(l).toMatch(/^omatalous-module namespaces="omatalous-module" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$/);
   });
 });

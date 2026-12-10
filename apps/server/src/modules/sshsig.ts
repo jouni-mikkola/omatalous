@@ -93,7 +93,7 @@ function parseSignature(armored: Buffer): Signature {
  * The key blobs a signers file trusts for one identity and one namespace. Each line is
  * `<identity> namespaces="<namespace>" ssh-ed25519 <base64 key>`, with an optional comment after the key.
  */
-export function trustedKeys(signers: string, identity: string, namespace: string): Buffer[] {
+function trustedKeys(signers: string, identity: string, namespace: string): Buffer[] {
   const keys: Buffer[] = [];
   for (const raw of signers.split(/\r?\n/)) {
     const line = raw.trim();
