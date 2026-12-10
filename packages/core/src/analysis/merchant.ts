@@ -15,7 +15,7 @@ export interface PayeeRow {
  * The spending rows of every payee over a range, oldest first: the rows the explorer, Kategoriat and Tapahtumat add up
  * (`spendRows`, by the name Tapahtumat filters on), so a payee's figure here is its figure there.
  */
-export function payeeRows(ctx: AnalysisContext, range: { from: IsoDate; to: IsoDate }): Map<string, PayeeRow[]> {
+function payeeRows(ctx: AnalysisContext, range: { from: IsoDate; to: IsoDate }): Map<string, PayeeRow[]> {
   const byPayee = new Map<string, PayeeRow[]>();
   for (const t of spendRows(ctx, toDayRange(range))) {
     if (!t.spend) continue;
@@ -26,7 +26,7 @@ export function payeeRows(ctx: AnalysisContext, range: { from: IsoDate; to: IsoD
 }
 
 /** A price a payee charged and the day it first charged it. */
-export interface PayeeStep {
+interface PayeeStep {
   date: IsoDate;
   cents: number;
 }

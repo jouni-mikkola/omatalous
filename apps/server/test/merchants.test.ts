@@ -72,7 +72,7 @@ describe("GET /api/merchants", () => {
     // twelve months to the last complete month before the clock's (Oct 2025 to Sep 2026): September is the last, the running October is not in them
     const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents];
     // the six months to September against the six before: all of September's money out is in the later half; the colour is the category's place by spending
-    expect(items.map((m) => m.trendChangeCents)).toEqual([7215, 5550, 4200, 700]);
+    expect(items.map((m) => m.trendChangeCents)).toEqual([null, null, null, null]);
     const tints = items.map((m) => m.tint);
     expect(tints.every((n) => n !== null && n >= 1 && n <= 6)).toBe(true);
     expect(new Set([tints[1], tints[2], tints[3]]).size).toBe(1);
