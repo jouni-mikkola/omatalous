@@ -1,5 +1,5 @@
 ﻿; The Windows installer of Omatalous (Inno Setup 6). Built by tools/windows/installer.ps1:
-;   ISCC /DPayload=<payload folder> /DVersion=<X.Y.Z> /DOut=<folder> omatalous.iss
+;   ISCC /DPayload=<payload folder> /DVersion=<X.Y.Z> /DUrl=<the project's address> /DOut=<folder> omatalous.iss
 ;
 ; It unpacks the payload (tools/windows/payload.mjs) under Program Files and calls the helper in it. The helper does the
 ; rest (service, account, access lists, port, shortcut address), so an install, an install over an older one and the
@@ -14,6 +14,9 @@
 #ifndef Version
   #error Version is not set: build with tools/windows/installer.ps1
 #endif
+#ifndef Url
+  #error Url is not set: build with tools/windows/installer.ps1
+#endif
 #ifndef Out
   #define Out "."
 #endif
@@ -24,7 +27,7 @@ AppName=Omatalous
 AppVersion={#Version}
 AppVerName=Omatalous {#Version}
 AppPublisher=Omatalous
-AppPublisherURL=https://github.com/jouni-mikkola/omatalous
+AppPublisherURL={#Url}
 VersionInfoVersion={#Version}
 DefaultDirName={autopf}\Omatalous
 DisableDirPage=yes

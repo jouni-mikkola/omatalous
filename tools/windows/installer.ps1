@@ -27,7 +27,9 @@ $version = (Get-Content (Join-Path $Payload 'manifest.json') -Raw | ConvertFrom-
 if ($version -notmatch '^\d+\.\d+\.\d+$') { Fail "the payload's version is '$version'" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
-& $iscc /Qp "/DPayload=$Payload" "/DVersion=$version" "/DOut=$Out" (Join-Path $PSScriptRoot 'omatalous.iss')
+# the project's address is written once, in project.json
+$project = Get-Content (Join-Path $PSScriptRoot '..\..\project.json') -Raw | ConvertFrom-Json
+& $iscc /Q "/DPayload=$Payload" "/DVersion=$version" "/DUrl=https://github.com/$($project.owner)/$($project.repo)" "/DOut=$Out" (Join-Path $PSScriptRoot 'omatalous.iss')
 if ($LASTEXITCODE -ne 0) { Fail "the Inno Setup compiler ended with $LASTEXITCODE" }
 $file = Join-Path $Out "omatalous-$version-windows-x64-setup.exe"
 if (-not (Test-Path $file)) { Fail "no $file after the build" }
