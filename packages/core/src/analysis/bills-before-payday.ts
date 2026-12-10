@@ -1,7 +1,7 @@
 // Decision: can the money on the accounts pay the bills that fall due before payday, and which bill breaks first, so the household moves money or a due date.
 import type { IsoDate } from "../types.ts";
 import { type AheadData, type AheadRow, isSavingPayment } from "./ahead.ts";
-import { paydayOf } from "./runway.ts";
+import { paydayOf } from "./payday.ts";
 
 /** "covered": the money pays the bill whole. "split": it pays a part. "short": it pays none of it. */
 type BillCover = "covered" | "split" | "short";

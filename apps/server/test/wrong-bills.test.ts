@@ -27,7 +27,8 @@ describe("a bill marked as not recurring", () => {
     expect((await admin.call("POST", "/api/demo")).status).toBe(200);
     const read = async () => {
       const ahead = (await admin.call("GET", "/api/ahead")).body.ahead as { rows: Row[]; upcoming: Row[]; totals: { dueCents: number; recurringCents: number } };
-      const sum = (await admin.call("GET", "/api/dashboard")).body.home.runway.sum as { paymentsCents: number; freeCents: number };
+      const front = (await admin.call("GET", "/api/dashboard")).body.ahead as { totals: { dueCents: number }; balance: { freeCents: number } };
+      const sum = { paymentsCents: front.totals.dueCents, freeCents: front.balance.freeCents };
       const series = (await admin.call("GET", "/api/recurring")).body.series as Series[];
       return { ahead, sum, series };
     };

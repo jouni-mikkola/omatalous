@@ -19,9 +19,7 @@ import { fixedSeriesAt } from "./fixed-share.ts";
 import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
 import { type PeriodTotals, totalsOf } from "./flows.ts";
 import { type MonthPace, monthPace } from "./forecast.ts";
-import { type NytAnswer, nytAnswer } from "./nyt.ts";
 import { buildFront, type Front } from "../front.ts";
-import { buildHome, type Home } from "../home.ts";
 import { buildOverview, type Overview } from "../overview.ts";
 import { type DateRange, previousRange, toDayRange } from "./period.ts";
 import { buildQuestions, type Questions, withoutRowIds } from "./questions.ts";
@@ -68,12 +66,8 @@ export interface DashboardData {
   pace: MonthPace;
   /** The days to the next payday, or 30 days when `ahead.reason` says there is none to wait for: pay days, bills and the three figures. null when the selected period does not include today. */
   ahead: AheadData | null;
-  /** Nyt: the sum left before the payday, the days left, the usual everyday spending of a day and the pace band (`nytAnswer`). null when `ahead` is. */
-  nyt: NytAnswer | null;
   /** Nyt: the largest categories of the period as bars, each against the same days of the period before (`topCategories`). */
   top: TopCategories;
-  /** What the first page says in its five blocks; the page only draws it. */
-  home: Home;
   /** Cost traps and mistakes. */
   alerts: Alert[];
   /** What the household has and owes today: the accounts, the cards with their limit and the loans. The same answer as `BalanceReport.holdings`. */
@@ -176,10 +170,8 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
   const overview = buildOverview(ctx, range, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
-  const nyt = basis && nytAnswer(ctx, basis);
   const tints = categoryTints(ctx);
   const top = topCategories(categories, comparable, lang, tints);
-  const home = buildHome(ctx, { basis, pace, balances, inputs });
   const front = buildFront(ctx, basis?.ahead ?? null, overview, pace);
   const counted = basis ? balances.filter((b) => basis.checking.some((c) => c.id === b.id)) : [];
   // Tulossa's 30 days, then what the second payday period adds (its rows beyond them and its pay, which Tulossa leaves out), so the line reaches the pay after the next one
@@ -202,10 +194,8 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     themes: themesReport(ctx),
     pace,
     ahead: basis?.ahead ?? null,
-    nyt,
     top,
     alerts,
-    home,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
     front,

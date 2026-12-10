@@ -116,16 +116,16 @@ async function mortgagePool(paying: { aino: number; ville: number }): Promise<Wo
 
 /** The figures of the forecast in a member's own view: the mortgage row ahead, the fixed costs, the loans no one has saved and the sum left to the payday. */
 async function forecast(w: World, userId: string) {
-  const { ahead, holdings, nyt } = (await w.as(userId).call("GET", "/api/dashboard?scope=own")).body;
+  const { ahead, holdings } = (await w.as(userId).call("GET", "/api/dashboard?scope=own")).body;
   const { fixedCosts } = (await w.as(userId).call("GET", "/api/reports?scope=own&reports=fixedCosts")).body;
-  expect(nyt.left.known).toBe(true);
+  expect(ahead.balance).not.toBeNull();
   return {
     ahead: ahead.upcoming.filter((u: { name: string }) => /asuntolaina/i.test(u.name)).map((u: { date: string; cents: number }) => [u.date, u.cents]),
     fixedMonthlyCents: fixedCosts.monthlyCents as number,
     unsaved: holdings.unsavedLoans ? [holdings.unsavedLoans.count, holdings.unsavedLoans.paymentCents] : null,
-    billsCents: nyt.left.billsCents as number,
-    leftCents: nyt.left.leftCents as number,
-    balanceCents: nyt.left.balanceCents as number,
+    billsCents: ahead.totals.dueCents as number,
+    leftCents: ahead.balance.freeCents as number,
+    balanceCents: ahead.balance.startCents as number,
   };
 }
 

@@ -11,14 +11,12 @@ import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { fixedShareOn } from "../src/analysis/fixed-share.ts";
 import { createContext, spendTotals } from "../src/analysis/context.ts";
 import { toDayRange } from "../src/analysis/period.ts";
-import { runwayOf } from "../src/analysis/runway.ts";
 import { expectedEverydayPerDay, expectedIncome, expectedSpending } from "../src/analysis/expected.ts";
 import { completeMonthsBefore, earnedIncome } from "../src/analysis/usual.ts";
 import { type CostKind, costKindOf } from "../src/cost-kinds.ts";
 import { debtCost } from "../src/debt-cost.ts";
 import { addMonths, monthEnd, monthOf } from "../src/dates.ts";
 import { FIGURES } from "../src/figures.ts";
-import { lowPoint, plansBeforePayday } from "../src/low-point.ts";
 import { MIN_COMPARE_MONTHS, USUAL_MONTHS } from "../src/thresholds.ts";
 import { median } from "../src/stats.ts";
 import type { Account, ExpectedBill, Loan } from "../src/types.ts";
@@ -117,56 +115,10 @@ const ANSWERS: Record<FigureKey, Answers> = {
     const left = basis.balance ? basis.balance.startCents - basis.totals.dueCents - basis.totals.transferCents - basis.balance.cardDebtCents : null;
     return { dashboard: dash?.balance?.freeCents ?? null, ahead: basis.balance?.freeCents ?? null, parts: left };
   },
-  runway: (h) => {
-    const ctx = contextOf(h);
-    const dash = buildDashboard(ctx, running(h), h.balances, h.inputs).home.runway?.leftOnPayday;
-    const basis = aheadBasis(ctx, h.balances, h.inputs);
-    const plans = plansBeforePayday(billCalendar(ctx, h.inputs, h.balances), basis.ahead);
-    const direct = runwayOf(ctx, basis, plans);
-    return {
-      dashboard: dash?.known ? dash.leftCents : null,
-      runway: direct.known ? direct.leftCents : null,
-      // Käytettävissä less the plans of loans no series pays, what the accounts pay themselves and what the coming bills of cards hold
-      parts: direct.known ? direct.freeCents - plans.reduce((sum, p) => sum + p.cents, 0) - direct.everydayCents - direct.billedCents : null,
-      // the range holds the figure
-      range: direct.known && direct.lowCents <= direct.leftCents && direct.leftCents <= direct.highCents ? direct.leftCents : null,
-    };
-  },
-  lowPoint: (h) => {
-    const ctx = contextOf(h);
-    const direct = lowPoint(ctx, aheadBasis(ctx, h.balances, h.inputs), h.balances, h.inputs);
-    return {
-      lowPoint: direct.known ? direct.cents : null,
-      // the range holds the figure
-      range: direct.known && direct.lowCents <= direct.cents && direct.cents <= direct.highCents ? direct.cents : null,
-    };
-  },
   everyday: (h) => {
     const ctx = contextOf(h);
     const ahead = buildDashboard(ctx, running(h), h.balances, h.inputs).ahead;
     return { dashboard: ahead?.everydayPerDayCents ?? null, expected: expectedEverydayPerDay(ctx, monthOf(h.today)), cashAhead: cashAhead(ctx, h.balances, h.inputs).everydayPerDayCents };
-  },
-  paceGap: (h) => {
-    const ctx = contextOf(h);
-    const dash = buildDashboard(ctx, running(h), h.balances, h.inputs);
-    return {
-      home: dash.home.pace?.expectedCents === undefined ? null : dash.home.pace.diffCents,
-      pace: dash.pace.expected?.diffCents ?? null,
-    };
-  },
-  paceEnd: (h) => {
-    const dash = buildDashboard(contextOf(h), running(h), h.balances, h.inputs);
-    const { expected } = dash.pace;
-    return {
-      home: dash.home.pace?.end?.pointCents ?? null,
-      byHand:
-        expected && dash.home.pace?.end
-          ? Math.min(
-              dash.home.pace.end.highCents,
-              Math.max(dash.home.pace.end.lowCents, dash.pace.currentTotal + expected.curve.at(-1)! - expected.toToday),
-            )
-          : null,
-    };
   },
   fixed: (h) => {
     const ctx = contextOf(h);
