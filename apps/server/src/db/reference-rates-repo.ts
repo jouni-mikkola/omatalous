@@ -10,6 +10,9 @@ import type { Db, Statement } from "./types.ts";
 const CHUNK = 200;
 
 export class ReferenceRatesRepo {
+  /** `all()` kept until the next `upsert`: the rows change once a day and every request reads them. */
+  private kept: Promise<Fixings> | null = null;
+
   constructor(private readonly db: Db) {}
 
   /** Writes the fixings, a day already stored taking the new rate. Returns how many rows were new. */
@@ -25,7 +28,9 @@ export class ReferenceRatesRepo {
         params: chunk.flatMap((r) => [r.reference, r.day, r.rateMilli]),
       });
     }
+    this.kept = null;
     await this.db.batch(statements);
+    this.kept = null;
     return (await this.count()) - before;
   }
 
@@ -38,8 +43,19 @@ export class ReferenceRatesRepo {
     return (await this.db.first<{ day: string | null }>("SELECT MAX(day) AS day FROM reference_rates"))?.day ?? null;
   }
 
-  /** Every fixing of each rate, oldest first. A rate with none is left out. */
-  async all(): Promise<Fixings> {
+  /**
+   * Every fixing of each rate, oldest first. A rate with none is left out. The same object is returned until an `upsert`
+   * stores rows: a caller reads it and never changes it.
+   */
+  all(): Promise<Fixings> {
+    const kept = (this.kept ??= this.read());
+    kept.catch(() => {
+      if (this.kept === kept) this.kept = null;
+    });
+    return kept;
+  }
+
+  private async read(): Promise<Fixings> {
     const rows = await this.db.all<{ reference: EuriborReference; day: IsoDate; rate_milli: number }>("SELECT reference, day, rate_milli FROM reference_rates ORDER BY reference, day");
     const out: Partial<Record<EuriborReference, [IsoDate, number][]>> = {};
     for (const r of rows) (out[r.reference] ??= []).push([r.day, r.rate_milli]);

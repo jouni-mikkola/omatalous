@@ -177,9 +177,9 @@ export function financeRoutes(s: Services) {
   app.get("/ahead", async (c) => {
     const userId = c.get("user").id;
     const { ctx, accounts } = await s.analysis.get(s, userId, parseScope(c.req.query("scope")));
-    const { balances, inputs } = await requestInputs(s, userId, accounts);
+    const { balances, inputs, stamp } = await requestInputs(s, userId, accounts);
     // the same answer on every page that asks while the data, the balances and the member's inputs stay as they are
-    const ahead = memoOn(ctx, "ahead", [balances, inputs], () => {
+    const ahead = memoOn(ctx, "ahead", stamp, () => {
       const walked = cashAhead(withoutWrongBills(ctx, inputs.marks), balances, inputs);
       // Laskut's groups of the bills ahead come with their sums: the page adds up nothing
       return { ...walked, groups: upcomingGroups(walked), elsewhereCents: upcomingElsewhereCents(walked.upcoming), beforePayday: billsBeforePayday(walked) };
@@ -189,12 +189,12 @@ export function financeRoutes(s: Services) {
 
   app.get("/reports", async (c) => {
     const { ctx: all, accounts } = await s.analysis.get(s, c.get("user").id, parseScope(c.req.query("scope")));
-    const { balances, inputs } = await requestInputs(s, c.get("user").id, accounts);
+    const { balances, inputs, stamp } = await requestInputs(s, c.get("user").id, accounts);
     const range = parseRange(c, s.today());
     const lang = c.get("user").language;
     const only = parseReportIds(c.req.query("reports"));
     // a bill the member marked as no recurring bill is in no list and no sum of what is coming
-    return c.json(memoOn(all, "reports", [range, balances, inputs, lang, only], () => buildReports({ ctx: withoutWrongBills(all, inputs.marks), range, balances, inputs, lang }, only)));
+    return c.json(memoOn(all, "reports", [range, stamp, lang, only], () => buildReports({ ctx: withoutWrongBills(all, inputs.marks), range, balances, inputs, lang }, only)));
   });
 
   app.get("/recurring", async (c) => {

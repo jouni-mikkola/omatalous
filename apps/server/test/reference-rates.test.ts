@@ -236,6 +236,9 @@ describe("the fixings of a request and of GET /api/loans", () => {
     expect(filled.inputs.fixings).toEqual({ euribor_12: [["2026-08-31", 2400], ["2026-10-01", 2600]] });
     expect(loansOf(filled.inputs)[0]).toHaveProperty("ratePath");
     expect(filled.stamp).not.toBe(bare.stamp);
+    // read once until the next upsert, and the stamp stands for the same object
+    expect(await t.s.referenceRates.all()).toBe(filled.inputs.fixings);
+    expect((await requestInputs(t.s, t.adminId, [])).stamp).toBe(filled.stamp);
   });
 
   it("answers the loans with the fixings from a year before the oldest balance, and each member the same public fixings", async () => {
