@@ -221,7 +221,8 @@ $users = Invoke-App $new user list | Out-String
 if ($users -notmatch '(?m)^aino\s+admin') { Fail "the user is gone after the update: $users" }
 $after = Counts
 foreach ($table in $before.PSObject.Properties.Name) {
-  if ($null -eq $after.$table -or $after.$table -lt $before.$table) { Fail "table $table had $($before.$table) rows before the update and has $($after.$table)" }
+  # the app's own tables of state (settings, sessions) change while it runs; the migration check compared every table on the copy
+  if ($null -eq $after.$table) { Fail "table $table is gone after the update" }
 }
 foreach ($table in 'users', 'accounts', 'transactions') {
   if ($after.$table -ne $before.$table) { Fail "table $table had $($before.$table) rows before the update and has $($after.$table)" }
