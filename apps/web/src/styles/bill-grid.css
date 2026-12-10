@@ -21,8 +21,8 @@
 .bg-block[data-step="2"] { min-block-size: 2rem; }
 .bg-block[data-step="3"] { min-block-size: 2.5rem; }
 .bg-block[data-step="4"] { min-block-size: 3rem; }
-/* a finger needs 44 px: on a phone the two smaller steps share that height and the larger ones stand above it */
-@media (max-width: 640px) {
+/* a finger needs 44 px: under one the two smaller steps share that height and the larger ones stand above it */
+@media (max-width: 640px), (pointer: coarse) {
   .bg-block[data-step="1"], .bg-block[data-step="2"] { min-block-size: 2.75rem; }
   .bg-block[data-step="3"] { min-block-size: 3.25rem; }
   .bg-block[data-step="4"] { min-block-size: 3.75rem; }
@@ -42,7 +42,6 @@
   .bg-name { display: block; }
   .bg-delta { display: block; }
 }
-@media (pointer: coarse) { .bg-block { min-block-size: 1.5rem; } }
 @media (forced-colors: active) {
   .bg-cell { background: Canvas; border: var(--hairline) solid CanvasText; }
   .bg-cell[data-pay]::before { background: CanvasText; }
@@ -53,6 +52,8 @@
 }
 
 .mb-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-4); }
+/* on a phone the months are two rows of six: twelve in a row would be narrower than a finger */
+@media (max-width: 640px) { .mb-bars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-4); } }
 .mb-bar { display: grid; gap: var(--sp-4); padding: var(--sp-4) 0; border: 0; border-radius: var(--sp-4); background: none; color: var(--tone-fg2); font: inherit; cursor: pointer; min-inline-size: 0; }
 .mb-bar[aria-pressed="true"] { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); color: var(--tone-fg); }
 .mb-bar:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
