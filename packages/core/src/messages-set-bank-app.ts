@@ -58,6 +58,7 @@ export const FI_SET_BANK_APP = {
   "set.app.the_new_key_replaces_the": "Uusi avain korvaa nykyisen. Lataa sen jälkeen uusi varmenne Enable Bankingiin.",
   "set.app.description": "Omatalous: kotitalouden oma taloussovellus",
   "set.app.no_secret": "Palvelimen salausavain puuttuu (<code>/secrets/app_secret</code>). Lokin näet komennolla <code>docker compose logs banking</code>.",
+  "set.app.no_secret_windows": "Palvelimen salausavain puuttuu (<code>C:\\ProgramData\\Omatalous\\secrets\\app_secret</code>). Loki on kansiossa <code>C:\\ProgramData\\Omatalous\\logs</code>.",
   "set.app.in_use": "Käytössä",
   "set.app.saved_on": "Tallennettu {date}.",
   "set.app.press_activate": "Paina Control Panelissa <em>Activate by linking accounts</em> ja lisää tilisi.",

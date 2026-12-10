@@ -49,6 +49,10 @@ describe("sessions and login", () => {
     expect((await byName("olohuone:8080")).status).not.toBe(421);
     expect((await byName("OLOHUONE.local:8080")).status).not.toBe(421);
     expect((await byName("olohuone.lan:8080")).status).toBe(421);
+    // and Asetukset > Palvelin lists those names to the admin
+    const admin = named.client();
+    expect((await admin.call("POST", "/api/auth/login", { username: "aino", password: "aino-salasana-123" })).status).toBe(200);
+    expect(((await admin.call("GET", "/api/admin/instance")).body as { otherNames: string[] }).otherNames).toEqual(["olohuone", "olohuone.local"]);
   });
 
   it("sets an HttpOnly, SameSite=Lax session cookie and logs out", async () => {

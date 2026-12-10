@@ -13,7 +13,7 @@ const RESULT: Record<string, string> = { ok: S.ok, failed: S.failed, expired: S.
  * log. Everything from the host is shown as text. The times the server wrote (the request's, the helper's) are measured
  * against the server's own clock: `serverNow` is its time when it answered, so a browser clock that is off shows no false wait.
  */
-export function OpsProgress({ request, down, downSince, helperSeenAt, helperWakes = false, serverNow = null, onCancel }: { request: OpsRequestView; down: boolean; downSince: number | null; helperSeenAt: number | null; helperWakes?: boolean; serverNow?: string | null; onCancel: (id: string) => void }) {
+export function OpsProgress({ request, down, downSince, helperSeenAt, helperWakes = false, windows = false, serverNow = null, onCancel }: { request: OpsRequestView; down: boolean; downSince: number | null; helperSeenAt: number | null; helperWakes?: boolean; windows?: boolean; serverNow?: string | null; onCancel: (id: string) => void }) {
   // the logs action exists to show its log, so that one opens by itself
   const [log, setLog] = useState(request.action === "logs");
   useEffect(() => setLog(request.action === "logs"), [request.id, request.action]);
@@ -41,7 +41,7 @@ export function OpsProgress({ request, down, downSince, helperSeenAt, helperWake
       {live && (
         <p className="ops-line">
           {down ? `${S.restarting} ${S.waited(elapsed(downMs))}` : request.status === "queued" ? `${queuedSentence(helperSeenAt, serverTime, helperWakes)} ${S.waited(elapsed(waited))}` : S.runningFor(elapsed(waited))}
-          {down && downMs > 180_000 && <span> {S.restartingLong}</span>}
+          {down && downMs > 180_000 && <span> {S.restartingLong(windows)}</span>}
         </p>
       )}
       {!live && (

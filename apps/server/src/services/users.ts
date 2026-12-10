@@ -159,8 +159,10 @@ export async function createFirstAdmin(s: Services, input: { code: string; usern
   if (!(await needsSetup(s))) throw UserError.of("auth.setup_done");
   const check = await checkSetupCode(s, input.code);
   // only a generated code expires; the wrong-code message also covers a SETUP_CODE, for which install.sh prints no link
-  if (check === "expired") throw UserError.of("auth.setup_code_expired");
-  if (check === "wrong") throw UserError.of("auth.setup_code_wrong");
+  // a Windows install has no install.sh and no .env: its installer, run again, opens a new link
+  const windows = process.platform === "win32";
+  if (check === "expired") throw UserError.of(windows ? "auth.setup_code_expired_windows" : "auth.setup_code_expired");
+  if (check === "wrong") throw UserError.of(windows ? "auth.setup_code_wrong_windows" : "auth.setup_code_wrong");
   const username = input.username.trim();
   if (!USERNAME.test(username)) throw UserError.of("auth.username_shape");
   const displayName = parseNameText(input.displayName, MAX_DISPLAY_NAME) || username;

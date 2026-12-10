@@ -88,6 +88,8 @@ const EN: Record<BaseCodes, string> = {
   "auth.setup_done": "The app is already set up.",
   "auth.setup_code_expired": "The setup code has expired. Run ./scripts/install.sh in the install folder for a new link.",
   "auth.setup_code_wrong": "Wrong setup code. If the code is in the .env file (SETUP_CODE), type it as written there. Otherwise run ./scripts/install.sh in the install folder for a new link.",
+  "auth.setup_code_expired_windows": "The setup code has expired. Run the Omatalous installer again for a new link. Your data stays.",
+  "auth.setup_code_wrong_windows": "Wrong setup code. Run the Omatalous installer again for a new link. Your data stays.",
   "auth.username_shape": "A username needs 3–32 characters (a–z, 0–9, . _ -).",
   "auth.username_taken": "The username is already taken.",
   "auth.token_bad": "The service token is not valid.",

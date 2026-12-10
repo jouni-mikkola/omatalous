@@ -74,6 +74,7 @@ export const EN_SET_OPS: Record<keyof typeof FI_SET_OPS, string> = {
   "ops.took": "Took {time}.",
   "ops.step_no": "Step {n}/{m}:",
   "ops.restarting_long": "If the page does not come back, restore the previous version on the server: {command}",
+  "ops.restarting_long_windows": "If the new version does not answer, Omatalous restores the previous version itself. If the page is not back in ten minutes, restart the computer.",
   "ops.checked_at": "Results from {time}",
   "ops.doctor_stale": "These results are from before the update. Run the check again.",
   "ops.doctor_flagged": "The status has findings. Open the technical details to read them.",

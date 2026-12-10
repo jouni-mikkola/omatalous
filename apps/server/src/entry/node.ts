@@ -233,7 +233,7 @@ const announce = async (info: AddressInfo) => {
   const code = await ensureSetupCode(s, { renewExpired: true });
   if (code) {
     console.log(`\n  No users yet. Open ${settings.appBaseUrl} and create the admin with this setup code:\n\n      ${code}\n`);
-    console.log("  (Get a new code with: docker compose exec banking node dist/node.js setup-code)\n");
+    console.log(process.platform === "win32" ? "  (Get a new link by running the Omatalous installer again)\n" : "  (Get a new code with: docker compose exec banking node dist/node.js setup-code)\n");
   }
   // after a version change: re-derive merchant names and categories with the new rules
   track(

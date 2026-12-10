@@ -6,7 +6,7 @@ import type { InstanceState } from "../../types.ts";
 import { GeneralForm } from "./InstanceForms.tsx";
 import { useReportLoaded } from "./use-settings-page.ts";
 import { Notice } from "../../components/ui/Notice.tsx";
-import { t } from "../../text.ts";
+import { rich, t } from "../../text.ts";
 export function ServerSettings({ onChange, onLoaded }: { onChange: () => void; onLoaded?: (failed?: boolean) => void }) {
   const loaded = useApi<InstanceState>("/api/admin/instance");
   const [state, setState] = useState<InstanceState | null>(null);
@@ -29,6 +29,12 @@ export function ServerSettings({ onChange, onLoaded }: { onChange: () => void; o
       </div>
       {loaded.error && <Notice tone="warning">{loaded.error}</Notice>}
       {current && <GeneralForm state={current} submitLabel={t("set.sv.save")} onSaved={update} />}
+      {current && (
+        <p className="muted small">
+          {current.otherNames?.length ? `${t("set.sv.other_names", { names: current.otherNames.join(", ") })} ` : null}
+          {rich(current.windows ? "set.sv.add_name_windows" : "set.sv.add_name")}
+        </p>
+      )}
     </div>
   );
 }

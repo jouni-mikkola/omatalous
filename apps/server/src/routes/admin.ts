@@ -23,6 +23,9 @@ export function adminRoutes(s: Services) {
     settings: s.instance.current,
     bankApp: await bankAppStatus(s),
     secret: { available: !!s.config.appSecret },
+    // the names of ALLOWED_HOSTS the app also opens by, and whether the page names the files of a Windows install
+    otherNames: s.config.extraHosts,
+    windows: process.platform === "win32",
   });
 
   app.get("/instance", async (c) => c.json(await state()));
