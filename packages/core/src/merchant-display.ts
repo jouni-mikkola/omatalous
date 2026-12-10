@@ -26,3 +26,15 @@ export function withoutDomainPrefix(text: string): string {
   const rest = m[2]!;
   return labels.some((label) => rest === label || rest.startsWith(`${label} `)) ? rest : text;
 }
+
+/** A word that is a web address ("WWW.TJ-KATSASTUS.FI") is its name: no "www." in front and no ".fi" at the end. */
+export function withoutWebAddress(word: string): string {
+  const bare = word.replace(/^WWW\./i, "").replace(/\.FI$/i, "");
+  return bare === "" ? word : bare;
+}
+
+/** "Alv" (VAT) at the end of a name tells how the price was written, not who the seller is. */
+export const isVatWord = (word: string): boolean => /^ALV$/i.test(word);
+
+/** The Finnish "ja" (and) between the words of a name is lower case ("Liikenne- ja Viestintävirasto"). */
+export const lowerAnd = (name: string): string => name.replace(/(?<=\S )Ja(?= \S)/g, "ja");

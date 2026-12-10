@@ -9,7 +9,7 @@ import { COUNTRY_CODES, dropCardEnvelope, isCurrencyCode } from "./card-text.ts"
 import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { companyForms, hasPayeeForm, isPersonShaped, MOBILEPAY_SHOP_PREFIX } from "./wording.ts";
 import { withoutSwedishTwin } from "./wording-lenders.ts";
-import { properSpelling, withoutDomainPrefix } from "./merchant-display.ts";
+import { isVatWord, lowerAnd, properSpelling, withoutDomainPrefix, withoutWebAddress } from "./merchant-display.ts";
 import { cardIssuerName } from "./merchant-cards.ts";
 
 export { cardIssuerName, cardIssuerOfAccountText, cardName } from "./merchant-cards.ts";
@@ -230,7 +230,8 @@ const PLACES = [
   "KOTKA", "SALO", "PORVOO", "KOUVOLA", "HYVINKAA", "NURMIJARVI", "JARVENPAA", "KERAVA", "LOHJA", "KIRKKONUMMI",
   "TUUSULA", "RAUMA", "KAJAANI", "KOKKOLA", "SAVONLINNA", "RIIHIMAKI", "SIPOO", "RAISIO", "KAARINA", "NOKIA",
   "YLOJARVI", "KANGASALA", "LEMPAALA", "PIRKKALA", "KEMPELE", "NAANTALI", "STOCKHOLM", "TALLINN", "DUBLIN",
-  "LUXEMBOURG", "AMSTERDAM", "LONDON", "BERLIN",
+  "LUXEMBOURG", "AMSTERDAM", "LONDON", "BERLIN", "BELLEVUE", "CINCINNATI", "KARLSKOGA", "SEATTLE", "SAN FRANCISCO",
+  "MOUNTAIN VIEW",
   // Helsinki
   "KAMPPI", "KALLIO", "ITAKESKUS", "ITIS", "HERTTONIEMI", "MALMI", "PASILA", "TOOLO", "PUNAVUORI", "SORNAINEN",
   "HAKANIEMI", "KANNELMAKI", "VUOSAARI", "MYLLYPURO", "MELLUNMAKI", "OULUNKYLA", "LAUTTASAARI", "MUNKKIVUORI",
@@ -454,12 +455,15 @@ export function normalizeMerchant(counterparty: string | null, description: stri
     // left empty keeps it. A form that would leave the name of a person ("PEKKA ESIMERKKI OY") stays: it is all that tells
     // the company from the person, and the guard before the trade register reads it.
     // The chains of the car trade are listed with their form ("LAAKKONEN OY"): that form stays too.
+    // "SP" with no star is the same payment service as "SP *", in front of the shop's name
+    if (all.length > 1 && fold(all[0]!) === "SP") all.shift();
+    while (all.length > 1 && isVatWord(all[all.length - 1]!)) all.pop();
     while (all.length > 1 && COMPANY_FORMS.has(fold(all[all.length - 1]!)) && !formTellsApart(all)) all.pop();
     // the bank's Swedish word beside the Finnish one it repeats ("LAINAT LÅN") is no part of the name, as in a loan's name
-    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4).map(properSpelling);
+    const words = withoutSwedishTwin(all.join(" ")).split(" ").filter(Boolean).slice(0, 4).map((w) => withoutWebAddress(properSpelling(w)));
     // whole words up to 40 characters
     while (words.length > 1 && words.join(" ").length > 40) words.pop();
-    if (words.length) return titleCase(words.join(" ")).slice(0, 40);
+    if (words.length) return lowerAnd(titleCase(words.join(" "))).slice(0, 40);
   }
   return UNKNOWN_MERCHANT;
 }
