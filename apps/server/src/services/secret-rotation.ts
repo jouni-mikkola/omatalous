@@ -8,6 +8,7 @@ import { AAD, ACTIVE, PENDING } from "../connectors/enable-banking/app-setup.ts"
 import { EXTENSIONS, type ExtensionSealed } from "../extensions.ts";
 import type { Services } from "./context.ts";
 import { AAD as MODULE_AAD, KEY as MODULE_KEY } from "./modules.ts";
+import { REQUEST_AAD, REQUEST_KEY } from "./module-request.ts";
 
 export interface ResealResult {
   userKeys: number;
@@ -24,7 +25,7 @@ async function collect(s: Services): Promise<Sealed[]> {
   const out: Sealed[] = [];
   for (const c of await s.users.allBankCredentials()) out.push({ kind: "user", userId: c.userId, sealed: c.privateKeyEnc });
   // each settings key with the context its value was sealed under
-  for (const [key, aad] of [[ACTIVE, AAD], [PENDING, AAD], [MODULE_KEY, MODULE_AAD]] as const) {
+  for (const [key, aad] of [[ACTIVE, AAD], [PENDING, AAD], [MODULE_KEY, MODULE_AAD], [REQUEST_KEY, REQUEST_AAD]] as const) {
     const raw = await s.settings.get(key);
     if (!raw) continue;
     const json = JSON.parse(raw) as Record<string, unknown>;

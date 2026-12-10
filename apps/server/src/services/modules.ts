@@ -11,12 +11,14 @@ import type { User } from "../db/rows.ts";
 import { TooManyAttempts, UserError } from "../platform/errors.ts";
 import { SecretBox } from "../security/secretbox.ts";
 import { checkBundle, BundleRefused, NotForThisVersion } from "../modules/bundle.ts";
-import { type ModuleCode, moduleCodeText, parseModuleCode } from "../modules/code.ts";
-import { download, FetchFailed, listCandidates } from "../modules/fetch.ts";
+import { moduleCodeText, parseModuleCode } from "../modules/code.ts";
+import { type Access, download, FetchFailed, listCandidates, NotGranted } from "../modules/fetch.ts";
+import { PUBLIC_RELEASES } from "../modules/grant.ts";
 import type { StartState } from "../modules/load.ts";
 import { compareVersions, parseVersion } from "../modules/semver.ts";
 import { install, readActive, removeActive } from "../modules/store.ts";
 import type { Services } from "./context.ts";
+import { hasRequest, openRequest, REQUEST_KEY, requestTextOf } from "./module-request.ts";
 import { checkPassword, type Req } from "./ops.ts";
 import { recordEvent } from "./security.ts";
 
@@ -39,13 +41,14 @@ const START_CHECK_DEADLINE_MS = 20_000;
 /** The least time between two checks the admin asks for. */
 const MANUAL_CHECK_GAP_MS = 30_000;
 
-type Checked = { state: "installed" | "waiting" | "refused"; id?: string; version?: string; reason?: string; appVersion: string; at: string };
+type Checked = { state: "installed" | "waiting" | "refused" | "requested"; id?: string; version?: string; reason?: string; appVersion: string; at: string };
 
 export type ModuleView =
   | { state: "none" }
   | { state: "connected"; id: string; version: string; label?: string; noCode?: true }
   | { state: "pending"; id: string; version: string }
   | { state: "waiting" }
+  | { state: "requested"; request: string }
   | { state: "refused"; reason: string }
   | { state: "checking" };
 
@@ -64,18 +67,25 @@ async function hasCode(s: Services): Promise<boolean> {
   return (await s.settings.get(KEY)) !== null;
 }
 
-async function openCodeFrom(raw: string | null, box: SecretBox | null): Promise<ModuleCode | null> {
-  if (!raw || !box) return null;
-  try {
-    const { keyEnc } = JSON.parse(raw) as { keyEnc?: unknown };
-    if (typeof keyEnc !== "string") return null;
-    return parseModuleCode(await box.open(keyEnc, AAD));
-  } catch {
-    return null;
+/** What the check reads releases with: the saved code, else the household key of a request. */
+async function openAccessFrom(raw: string | null, requestRaw: string | null, box: SecretBox | null): Promise<Access | null> {
+  if (!box) return null;
+  if (raw) {
+    try {
+      const { keyEnc } = JSON.parse(raw) as { keyEnc?: unknown };
+      if (typeof keyEnc !== "string") return null;
+      return { ...parseModuleCode(await box.open(keyEnc, AAD)), household: null };
+    } catch {
+      return null;
+    }
   }
+  const request = await openRequest(requestRaw, box);
+  return request && { repo: PUBLIC_RELEASES, token: null, household: request.key };
 }
 
-const openCode = async (s: Services): Promise<ModuleCode | null> => openCodeFrom(await s.settings.get(KEY), await s.secretBox());
+const openAccess = async (s: Services): Promise<Access | null> => openAccessFrom(await s.settings.get(KEY), await s.settings.get(REQUEST_KEY), await s.secretBox());
+
+const hasAccess = async (s: Services): Promise<boolean> => (await hasCode(s)) || (await hasRequest(s));
 
 const startState = (s: Services): StartState => s.modules?.start ?? { state: "none" };
 
@@ -114,11 +124,13 @@ export async function moduleView(s: Services): Promise<ModuleView> {
   const root = s.modules?.root;
   const active = root ? readActive(root) : null;
   const running = start.state === "connected" && active && active.id === start.id && active.version === start.version ? start : null;
-  if (!(await hasCode(s))) return running ? { state: "connected", id: running.id, version: running.version, label: running.label, noCode: true } : { state: "none" };
+  const asked = (await hasCode(s)) ? null : await requestTextOf(s);
+  if (!asked && !(await hasCode(s))) return running ? { state: "connected", id: running.id, version: running.version, label: running.label, noCode: true } : { state: "none" };
   const status = await readStatus(s);
   if (running) return { state: "connected", id: running.id, version: running.version, label: running.label };
   if (active && (start.state === "none" || start.state === "connected")) return { state: "pending", ...active };
   if (start.state === "refused" && active && active.version === start.version) return { state: "refused", reason: start.reason };
+  if (asked && (!status || status.state === "requested")) return { state: "requested", request: asked };
   if (status?.state === "waiting" || start.state === "waiting") return { state: "waiting" };
   if (status?.state === "refused") return { state: "refused", reason: status.reason ?? "" };
   if (active) return { state: "pending", ...active };
@@ -137,7 +149,7 @@ interface CheckEnv {
   root: string | undefined;
   signersFile: string | null;
   fetch: typeof fetch;
-  code: ModuleCode | null;
+  code: Access | null;
   start: StartState;
   /** Before the database opens a check that fails leaves the status of an installed module as it is: the check after the start looks again. */
   beforeStart: boolean;
@@ -154,7 +166,7 @@ async function servicesEnv(s: Services, userId: string | null): Promise<CheckEnv
     root: s.modules?.root,
     signersFile: s.modules?.signersFile ?? null,
     fetch: s.fetch ?? fetch,
-    code: await openCode(s),
+    code: await openAccess(s),
     start: startState(s),
     beforeStart: false,
     floor: () => readFloor(s),
@@ -186,6 +198,7 @@ async function runCheck(env: CheckEnv): Promise<void> {
   }
   let reason = "no release carries a module";
   let waiting = false;
+  let notGranted = false;
   // an install from before the floor existed brings its version in
   const installedBefore = readActive(root);
   if (installedBefore) await env.raiseFloor(installedBefore.id, installedBefore.version);
@@ -222,6 +235,10 @@ async function runCheck(env: CheckEnv): Promise<void> {
           waiting = true;
           continue;
         }
+        if (err instanceof NotGranted) {
+          notGranted = true;
+          break;
+        }
         if (err instanceof BundleRefused || err instanceof FetchFailed) {
           reason = err.message;
           await env.event("module_refused", `${c.version}: ${err.message}`);
@@ -237,7 +254,7 @@ async function runCheck(env: CheckEnv): Promise<void> {
   // a module that is installed and still fits stays: a release service that does not answer removes nothing
   const active = readActive(root);
   if (active && (env.beforeStart || start.state === "connected")) return;
-  await write(waiting ? { state: "waiting" } : { state: "refused", reason });
+  await write(notGranted ? { state: "requested" } : waiting ? { state: "waiting" } : { state: "refused", reason });
 }
 
 /** What the check before the start found, kept until the database is open (flushStartCheck). */
@@ -267,13 +284,14 @@ export async function checkModuleBeforeStart(o: {
 }): Promise<void> {
   try {
     if (!o.appSecret || !existsSync(o.dbPath)) return;
-    const rows = readSettingRows(o.dbPath, [KEY, STATUS_KEY, FLOOR_KEY]);
+    const rows = readSettingRows(o.dbPath, [KEY, REQUEST_KEY, STATUS_KEY, FLOOR_KEY]);
     const raw = rows.get(KEY) ?? null;
-    if (!raw) return;
+    const requestRaw = rows.get(REQUEST_KEY) ?? null;
+    if (!raw && !requestRaw) return;
     const now = (o.now ?? (() => new Date()))();
     const status = parseStatus(rows.get(STATUS_KEY) ?? null);
     if (status && status.appVersion === o.appVersion && now.getTime() - Date.parse(status.at) < START_CHECK_AGE_MS) return;
-    const code = await openCodeFrom(raw, await SecretBox.fromSecret(o.appSecret));
+    const code = await openAccessFrom(raw, requestRaw, await SecretBox.fromSecret(o.appSecret));
     if (!code) return;
     const deadline = AbortSignal.timeout(o.deadlineMs ?? START_CHECK_DEADLINE_MS);
     const base = o.fetch ?? fetch;
@@ -327,6 +345,7 @@ export async function setModuleCode(s: Services, user: User, o: { code?: unknown
   if (!box) throw new UserError("Palvelimen salausavain puuttuu. Ylläpitäjä löytää syyn palvelimen lokista.");
   // sealed in its own form, read back through parseModuleCode
   await s.settings.set(KEY, JSON.stringify({ keyEnc: await box.seal(moduleCodeText(code), AAD) }));
+  await s.settings.delete(REQUEST_KEY);
   await s.settings.delete(STATUS_KEY);
   await recordEvent(s, { kind: "module_code_set", userId: user.id, ip: req.ip, userAgent: req.userAgent ?? null });
   await checkForModule(s, user.id);
@@ -341,6 +360,7 @@ export async function setModuleCode(s: Services, user: User, o: { code?: unknown
 export async function removeModuleCode(s: Services, user: User, o: { password?: unknown }, req: Req): Promise<ModuleView> {
   await checkPassword(s, user, typeof o.password === "string" ? o.password : "", req, "lisäosan poisto");
   await s.settings.delete(KEY);
+  await s.settings.delete(REQUEST_KEY);
   await s.settings.delete(STATUS_KEY);
   if (s.modules?.root) await removeActive(s.modules.root);
   await recordEvent(s, { kind: "module_code_removed", userId: user.id, ip: req.ip, userAgent: req.userAgent ?? null });
@@ -354,7 +374,7 @@ export async function removeModuleCode(s: Services, user: User, o: { password?: 
  */
 export async function recheckModule(s: Services): Promise<void> {
   await flushStartCheck(s);
-  if (!(await hasCode(s))) return;
+  if (!(await hasAccess(s))) return;
   const status = await readStatus(s);
   const due = !status || status.appVersion !== s.build.version || s.now().getTime() - Date.parse(status.at) >= DAY_MS || startState(s).state === "waiting";
   if (due) await checkForModule(s, null);
@@ -370,7 +390,7 @@ const lastManualCheck = new WeakMap<Services, number>();
  * check does. One every half minute. The answer says which version is installed and whether a restart brings it in.
  */
 export async function checkModuleNow(s: Services, user: User): Promise<{ view: ModuleView; checked: CheckedModule }> {
-  if (!(await hasCode(s))) throw new UserError("Lisäosan koodia ei ole tallennettu.");
+  if (!(await hasAccess(s))) throw new UserError("Lisäosan koodia ei ole tallennettu.");
   const nowMs = s.now().getTime();
   const last = lastManualCheck.get(s);
   if (last !== undefined && nowMs >= last && nowMs - last < MANUAL_CHECK_GAP_MS) throw new TooManyAttempts("Odota hetki ennen seuraavaa tarkistusta.", Math.ceil((MANUAL_CHECK_GAP_MS - (nowMs - last)) / 1000));

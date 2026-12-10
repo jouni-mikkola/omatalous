@@ -54,6 +54,7 @@ export const EVENT_KINDS = [
   // the code of the add-on module and what its check did (services/modules/, docs/MODULES.md)
   "module_code_set",
   "module_code_removed",
+  "module_requested",
   "module_installed",
   "module_refused",
 ] as const;

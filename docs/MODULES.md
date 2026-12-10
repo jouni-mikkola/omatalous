@@ -22,10 +22,31 @@ omt1.<base64url of {"repo":"<owner>/<name>","token":"<read-only token>"}>
 - No other key. The whole code is at most 1024 characters. Anything else is refused with one sentence and nothing is
   stored.
 
-The public tree names no module repository: the code carries it. The server keeps the code sealed with the app secret
+The code carries its repository. The one repository the public tree names is `PUBLIC_RELEASES` (`modules/grant.ts`), for access by request below. The server keeps the code sealed with the app secret
 (settings key `instance_module`, AAD `instance:module`, re-sealed by the secret rotation like the other instance keys).
 It is never returned by any route, written to a log, a security event, an error or the household's export. Only the
 admin can set or remove it.
+
+## Access by request
+
+An install with no code can ask for the module. Asetukset > Lisäosa has a button, Pyydä lisäosaa (`POST /api/modules/request`,
+admin, once). The install makes an X25519 key pair, keeps the private half sealed with the app secret (settings key
+`instance_module_request`, AAD `instance:module-request`, re-sealed by the secret rotation) and shows the request
+`omr1.<base64url of {"key": <public key>, "label"?: <household name>}>`, which holds no secret. The admin sends it to the
+supplier, who lists the key. A saved code replaces the request; Poista lisäosa removes either.
+
+The releases are read from the public repository `PUBLIC_RELEASES`, with no token. A release carries
+`module-<version>.tar.gz.enc`, `module-<version>.tar.gz.sig` and `module-<version>.keys.json`:
+
+- `.enc`: nonce (12) | AES-256-GCM of the tar under a random key of that version | tag (16); the version is the AAD
+  `omatalous-module:<version>`.
+- `.sig`: the signature of the plain tar, as in the next section.
+- `keys.json`: `{"grants": {"<household id>": "<wrapped key>"}}`. The id is 16 hex digits of the SHA-256 of the public key.
+  A wrapped key is the version key sealed to the household's key (X25519, HKDF-SHA256, AES-256-GCM, `modules/grant.ts`).
+
+The check finds its id in `keys.json`, unwraps, decrypts and then verifies the tar like any other bundle. Encryption
+decides who may read; the signature still decides what may run. With no entry the state is `requested` and no bundle
+is downloaded. A household taken off the list keeps the version it has and gets no later one.
 
 ## The bundle
 
@@ -156,13 +177,14 @@ The status the admin sees (`GET /api/modules`, admin only):
 | `connected`, `noCode` | Käytössä, versio X. Koodia ei ole tallennettu, joten uusia versioita ei haeta. |
 | `pending` | Asennettu, käytössä uudelleenkäynnistyksen jälkeen. |
 | `waiting` | Odottaa tähän versioon sopivaa lisäosaa. |
+| `requested` | Pyyntö on tehty ja odottaa hyväksyntää. (`request` is the text to send.) |
 | `refused` | Hylätty: (one reason, never the code). |
 
 The start reads `active.json` before the database opens, so a module whose files were put in place by hand, or whose
 code the database lost (one restored from before the code), runs with no code. Its line then names the running version
 and says that no check looks for a newer one until the code is entered.
 
-Security events: `module_code_set`, `module_code_removed`, `module_installed`, `module_refused`.
+Security events: `module_code_set`, `module_code_removed`, `module_requested`, `module_installed`, `module_refused`.
 
 ## Server half
 

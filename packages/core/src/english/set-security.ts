@@ -42,6 +42,7 @@ export const EN_SET_SECURITY: Record<keyof typeof FI_SET_SECURITY, string> = {
   "set.sec.limits_changed": "Limits changed",
   "set.sec.module_code_set": "Add-on code saved",
   "set.sec.module_code_removed": "Add-on code removed",
+  "set.sec.module_requested": "Add-on requested",
   "set.sec.module_installed": "Add-on installed",
   "set.sec.module_refused": "Add-on refused",
   "set.sec.password": "Password",

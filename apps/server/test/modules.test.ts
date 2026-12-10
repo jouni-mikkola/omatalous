@@ -13,6 +13,7 @@ import { NAV, REVIEW, SETTINGS, SETUP } from "../../web/src/nav.ts";
 import { HELP_WORDS } from "../src/cli-usage.ts";
 import { BundleRefused, checkBundle, NotForThisVersion, RESERVED_IDS } from "../src/modules/bundle.ts";
 import { moduleCodeText, parseModuleCode } from "../src/modules/code.ts";
+import { decryptBundle, encryptBundle, householdId, newHouseholdKey, newVersionKey, parseRequestText, PUBLIC_RELEASES, requestText, unwrapVersionKey, wrapVersionKey } from "../src/modules/grant.ts";
 import { MigrationError } from "../src/db/migrate.ts";
 import { openDatabase } from "../src/db/open.ts";
 import { SettingsRepo } from "../src/db/settings-repo.ts";
@@ -671,5 +672,88 @@ describe("Tarkista päivitys (POST /api/modules/check)", () => {
     expect(nothing.status).toBe(200);
     expect(nothing.body.checked).toBeNull();
     expect(nothing.body.view).toMatchObject({ state: "connected", version: "1.3.0" });
+  });
+});
+
+/** The public release repository as the request flow reads it: encrypted bundles, their signatures and the wrapped keys. */
+function publicService(file: { version: string; enc: Buffer; sig: Buffer; keys: () => string }, seen: { url: string; auth: string | null }[]): typeof fetch {
+  const api = `https://api.github.com/repos/${PUBLIC_RELEASES}`;
+  const assets: Record<string, () => Uint8Array> = { "1": () => file.enc, "2": () => file.sig, "3": () => Buffer.from(file.keys()) };
+  return (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input);
+    seen.push({ url, auth: new Headers(init?.headers).get("authorization") });
+    if (url === `${api}/releases?per_page=30`) {
+      const v = file.version;
+      const list = [{ draft: false, prerelease: false, assets: [`module-${v}.tar.gz.enc`, `module-${v}.tar.gz.sig`, `module-${v}.keys.json`].map((name, i) => ({ name, url: `${api}/releases/assets/${i + 1}` })) }];
+      return new Response(JSON.stringify(list));
+    }
+    const asset = /\/releases\/assets\/(\d)$/.exec(url);
+    return asset ? new Response(new Uint8Array(assets[asset[1]!]!())) : new Response("not found", { status: 404 });
+  }) as typeof fetch;
+}
+
+describe("access by request", () => {
+  it("round trips a wrapped key and an encrypted bundle, and refuses another key, another version and a damaged file", () => {
+    const mine = newHouseholdKey();
+    const other = newHouseholdKey();
+    const versionKey = newVersionKey();
+    const wrapped = wrapVersionKey(versionKey, mine.publicKey);
+    expect(unwrapVersionKey(wrapped, mine)?.equals(versionKey)).toBe(true);
+    expect(unwrapVersionKey(wrapped, other)).toBeNull();
+    const enc = encryptBundle(Buffer.from("tar"), versionKey, "1.2.0");
+    expect(decryptBundle(enc, versionKey, "1.2.0")?.toString()).toBe("tar");
+    expect(decryptBundle(enc, versionKey, "1.2.1")).toBeNull();
+    enc[enc.length - 1]! ^= 1;
+    expect(decryptBundle(enc, versionKey, "1.2.0")).toBeNull();
+    const text = requestText(mine.publicKey, "Esimerkki");
+    expect(parseRequestText(text)).toEqual({ publicKey: mine.publicKey, label: "Esimerkki" });
+    expect(() => parseRequestText(text.slice(0, -4))).toThrow();
+    expect(() => parseRequestText(requestText(Buffer.alloc(8).toString("base64url")))).toThrow();
+  });
+
+  it("asks once, waits unapproved, installs once the key list holds the household, and keeps the module when it is taken off the list", async () => {
+    const root = join(work, "data-request", "modules");
+    const bundle = realBundle("requested");
+    const versionKey = newVersionKey();
+    const file = { version: "1.2.0", enc: encryptBundle(bundle.packed, versionKey, "1.2.0"), sig: bundle.signature, keys: () => JSON.stringify({ grants: {} }) };
+    const seen: { url: string; auth: string | null }[] = [];
+    const app = await setupApp({}, publicService(file, seen), { modules: { root, signersFile: signers, start: { state: "none" } } });
+
+    expect((await app.admin.call("POST", "/api/modules/check")).status).toBe(400);
+    const made = await app.admin.call("POST", "/api/modules/request", { label: "Esimerkki" });
+    expect(made.status).toBe(200);
+    expect(made.body.state).toBe("requested");
+    const again = await app.admin.call("POST", "/api/modules/request", {});
+    expect(again.body).toEqual(made.body);
+    expect((await (await app.member("eero")).call("POST", "/api/modules/request", {})).status).toBe(403);
+    const { publicKey, label } = parseRequestText(made.body.request);
+    expect(label).toBe("Esimerkki");
+    // the private half is sealed, never in the answer
+    expect(JSON.stringify(made.body)).not.toMatch(/privateKey/);
+    expect(await app.s.settings.get("instance_module_request")).not.toContain(publicKey);
+
+    // not approved: the status stays "requested" and no bundle is downloaded
+    const waiting = await app.admin.call("POST", "/api/modules/check");
+    expect(waiting.body).toEqual({ view: { state: "requested", request: made.body.request }, checked: null });
+    expect(seen.some((r) => r.url.endsWith("/assets/1"))).toBe(false);
+    expect(seen.every((r) => r.auth === null)).toBe(true);
+
+    // approved
+    file.keys = () => JSON.stringify({ grants: { [householdId(publicKey)]: wrapVersionKey(versionKey, publicKey), aaaaaaaaaaaaaaaa: wrapVersionKey(versionKey, newHouseholdKey().publicKey) } });
+    await app.s.settings.delete("module_status");
+    await recheckModule(app.s);
+    expect(readActive(root)).toEqual({ id: "example", version: "1.2.0" });
+    expect((await app.admin.call("GET", "/api/modules")).body).toEqual({ state: "pending", id: "example", version: "1.2.0" });
+
+    // taken off the list later: the installed module stays
+    file.keys = () => JSON.stringify({ grants: {} });
+    await app.s.settings.delete("module_status");
+    await recheckModule(app.s);
+    expect(readActive(root)).toEqual({ id: "example", version: "1.2.0" });
+
+    // a pasted code replaces the request
+    expect((await app.admin.call("PUT", "/api/modules/code", { code: CODE, password: PASSWORD })).status).toBe(200);
+    expect(await app.s.settings.get("instance_module_request")).toBeNull();
+    expect((await app.admin.call("POST", "/api/modules/request", {})).status).toBe(400);
   });
 });
