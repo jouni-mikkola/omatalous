@@ -193,7 +193,6 @@ td.better { color: var(--good); }
 .form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .form-row.flush { margin: 0; }
 .form-row.end { justify-content: flex-end; }
-.form-row.pull { margin-top: calc(var(--sp-8) * -1); }
 .muted { color: var(--muted); }
 .lead { margin: 0 0 12px; max-width: 62ch; }
 .small { font-size: var(--fs-small); }
@@ -259,7 +258,6 @@ a.btn-primary { color: var(--on-fill); }
   .kf:nth-child(odd) { border-left: 0; }
   .kf:nth-child(n + 3) { border-top: 1px solid var(--grid); }
 }
-.kf-due::after { content: ""; position: absolute; left: 50%; top: -6px; inline-size: 4px; block-size: 4px; margin-left: -2px; border-radius: 50%; background: var(--warn); }
 
 /* confirmation dialog (member removal): a panel one depth up, its name strip that of a panel */
 dialog.confirm { padding: var(--pad); max-width: min(440px, calc(100vw - 32px)); border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--pop-edge), var(--pop-shadow); }
