@@ -26,7 +26,8 @@ export function CardRows({ text, meta, onChange }: { text: string; meta: Meta; o
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const cards = meta.accounts.filter((a) => a.provider === "cardfile");
+  // a card made from a statement, or a card of the bank's: its statement holds the purchases from before the bank's rows begin
+  const cards = meta.accounts.filter((a) => a.provider === "cardfile" || (a.provider === "enablebanking" && a.type === "credit_card"));
 
   const save = async () => {
     if (!read) return;

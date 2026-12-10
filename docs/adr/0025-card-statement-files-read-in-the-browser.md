@@ -26,7 +26,10 @@ go to the install.
   row once (the ids come from the day, the sum, the text and the row's turn among equal ones).
 - A card bill paid from another account is matched to the card's payment row by the transfer pairing that exists
   (ADR 0015), and the purchases are the spending. Nothing new decides that.
-- Only a card made here takes rows. A bank's account is filled by its own fetch.
+- A card made here takes rows, and so does the household's own connected card: a bank gives a card's rows from some day
+  on, and the statement holds the purchases before it. The rows the card holds already are left out, the older ones are
+  stored on the same card with the source `cardfile`, and a later fetch skips what the statement stored. A connected
+  account that is no card takes no card statement.
 - A statement whose rows mostly sit on a connected card is refused with that card's name, as a bank's file is for a
   connected account: the fetched rows and the statement's would count the same purchases twice. A statement that
   reaches past the fetched rows leaves out the rows the connected card holds already and stores the rest.

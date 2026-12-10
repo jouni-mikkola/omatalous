@@ -70,9 +70,10 @@ export const saveBankFile = (s: Services, userId: string, input: CardFileInput) 
 /**
  * A file whose rows mostly sit on one bank-connected account is that account's file: saving it to a new account would count every payment twice.
  * A card statement is held against the connected cards only, since a checking account holds the card's bill and not its purchases.
- * Returns the rows (by index) that a connected account holds already, which a card statement leaves out.
+ * Returns the rows (by index) that a connected account holds already, which a card statement leaves out. The card the
+ * statement is saved to (`target`) refuses nothing: the rows it holds are left out and the older ones fill its past.
  */
-async function refuseIfConnected(repo: ReturnType<Services["finance"]>, rows: CardFileInput["rows"], kind: StatementKind): Promise<Set<number>> {
+async function refuseIfConnected(repo: ReturnType<Services["finance"]>, rows: CardFileInput["rows"], kind: StatementKind, target: string | null = null): Promise<Set<number>> {
   const covered = new Set<number>();
   if (rows.length < 3) return covered;
   const days = rows.map((r) => r.day).sort();
@@ -97,7 +98,7 @@ async function refuseIfConnected(repo: ReturnType<Services["finance"]>, rows: Ca
         same++;
       }
     }
-    if (same >= 3 && same * 2 >= rows.length) throw UserError.of(kind === CARD ? "card_file.on_card" : "card_file.on_account", { account: account.name });
+    if (account.id !== target && same >= 3 && same * 2 >= rows.length) throw UserError.of(kind === CARD ? "card_file.on_card" : "card_file.on_account", { account: account.name });
   }
   return covered;
 }
@@ -107,14 +108,15 @@ async function saveStatementRows(s: Services, userId: string, input: CardFileInp
   const repo = s.finance(userId);
   if (input.rows.some((r) => r.day > s.today())) throw UserError.of("card_file.future");
   // a card statement is held against the connected cards on every save: one that is mostly theirs is refused, and the rows of a statement that reaches past the fetched ones, which they hold already, are left out
-  const covered = kind === CARD ? await refuseIfConnected(repo, input.rows, kind) : new Set<number>();
+  const covered = kind === CARD ? await refuseIfConnected(repo, input.rows, kind, input.accountId) : new Set<number>();
   let accountId = input.accountId;
   let accountChanged = false;
   let connected = false;
   if (accountId) {
-    // a card made here takes rows; so does the user's own connected checking account, when the file is a bank's (the sync skips what the file holds)
+    // a card made here takes rows; so does the user's own connected account of the file's kind: a checking account takes a bank's file and a
+    // card its statement, which holds the purchases from before the bank's rows begin (the sync skips what the file holds)
     const account = await repo.getAccount(accountId);
-    const filled = account?.provider === kind.source.id || (kind === ACCOUNT && account?.provider === "enablebanking" && account.type === "checking");
+    const filled = account?.provider === kind.source.id || (account?.provider === "enablebanking" && account.type === kind.type);
     if (!account || !filled) throw UserError.of("card_file.bad_account");
     connected = account.provider !== kind.source.id;
   } else {

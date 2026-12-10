@@ -9,6 +9,7 @@ import { payPieces, typeName } from "../analysis/income-series.ts";
 import type { DateRange } from "../analysis/period.ts";
 import { expectedIncome } from "../analysis/expected.ts";
 import { earnedIncome, isCompleteIncomeMonth, monthIncome } from "../analysis/usual.ts";
+import { type ClaimPeriod, claimPeriod } from "../expense-claim.ts";
 import { addDays, addMonths, dayNumber, monthEnd, monthOf, monthRange } from "../dates.ts";
 import { belowWhole } from "../household-debts.ts";
 import { fold } from "../merchant.ts";
@@ -21,6 +22,8 @@ interface IncomeRowRef {
   id: string;
   date: IsoDate;
   amountCents: number;
+  /** The days a travel or expense claim is for, when its text names them (`claimPeriod`). */
+  period?: ClaimPeriod;
 }
 
 interface IncomePayerRow {
@@ -274,7 +277,8 @@ export function incomeReport(ctx: AnalysisContext, range: DateRange, balances: r
     const key = fold(t.merchant);
     let list = row.payers.get(key);
     if (!list) row.payers.set(key, (list = Object.assign([] as IncomeRowRef[], { payer: t.merchant })));
-    list.push({ id: t.id, date: t.bookingDate, amountCents: cents });
+    const period = type === "expense_claim" ? claimPeriod(t.description) : null;
+    list.push({ id: t.id, date: t.bookingDate, amountCents: cents, ...(period ? { period } : {}) });
   }
   const completeMonths = months.filter((m) => m.complete).length;
   const earnedCents = [...typeRows].filter(([type]) => INCOME_TYPES[type].earned).reduce((s, [, r]) => s + r.total, 0);
