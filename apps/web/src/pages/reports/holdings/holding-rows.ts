@@ -1,6 +1,6 @@
 /**
  * The choices HoldingPanels makes about its rows: which accounts and which cards need their number to be told apart, how a
- * card is named, and the figure and address of a row. The name of the figure the block sums up is `components/net-label.ts`.
+ * card is named, and the figure and address of a row.
  * No sum is made here: every total is core's.
  */
 import { cardName } from "@banking/core";
