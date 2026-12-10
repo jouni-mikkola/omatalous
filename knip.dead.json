@@ -10,6 +10,7 @@
     "packages/core": {
       "entry": ["src/index.ts!"],
       "project": ["src/**/*.ts!"],
+      "ignore": ["src/insights/**"],
       "includeEntryExports": true
     },
     "apps/server": {
