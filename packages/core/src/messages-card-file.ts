@@ -6,7 +6,7 @@
  */
 export const FI_CARD_FILE = {
   "card_file.title": "Tuo tiedostosta",
-  "card_file.kinds": "Pankin tai kortin tiliote (CSV tai camt.053) tai Omatalouden oma vientitiedosto. Tunnistamme tiedoston itse.",
+  "card_file.kinds": "Pankin tai kortin tiliote (CSV tai camt.053) tai Omatalouden oma vientitiedosto.",
   "card_file.pick": "Valitse tiedosto",
   "card_file.reading": "Luetaan…",
   "card_file.err_empty": "Tiedostosta ei löytynyt rivejä.",

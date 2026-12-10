@@ -156,7 +156,7 @@ export const FI_BILLS = {
   "holdings.assets": "Varat",
   "holdings.assets_at": "Varat {month}",
   "holdings.assets_today": "Varat tänään",
-  "holdings.no_balance": "Tileiltä ei ole saldoa, joten tässä ei ole mitään näytettävää. Pankkiyhteys hakee saldon itse, ja tiedostosta tuodulle tilille sen voi kirjoittaa.",
+  "holdings.no_balance": "Tileiltä ei ole saldoa. Pankkiyhteys hakee sen, tiedostosta tuodulle tilille sen voi kirjoittaa.",
   "holdings.no_balance_link": "Kirjoita saldo",
   "holdings.change_90": "90 pv",
   "holdings.span": "Jakso",

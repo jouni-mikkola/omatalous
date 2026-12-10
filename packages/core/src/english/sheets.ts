@@ -10,7 +10,7 @@ export const EN_SHEETS: Record<keyof typeof FI_SHEETS, string> = {
   "sheet.amount": "Amount",
   "sheet.total": "Total",
   "tax.title": "Tax-year rows",
-  "tax.intro": "Rows of the accounts for {year} that may be related to the tax return. This is not tax advice and does not say what can be deducted: the tax authority's guidance does.",
+  "tax.intro": "Rows of the accounts for {year} that may relate to the tax return. The tax authority's guidance says what can be deducted.",
   "tax.income": "Income by source",
   "tax.interest": "Interest on loans and credit",
   "tax.loans": "Loan payments",
