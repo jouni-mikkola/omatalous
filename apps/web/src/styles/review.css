@@ -118,6 +118,8 @@
 .review-group-list { margin: 0; padding: 0; list-style: none; border-block-end: var(--hairline) solid var(--grid); }
 .card.review-group { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--sp-4) var(--sp-16); inline-size: 100%; min-height: var(--tap-min); padding: var(--sp-16) 0; background: none; border: 0; border-block-start: var(--hairline) solid var(--grid); box-shadow: none; color: var(--text); font: inherit; font-size: var(--fs-body); text-align: start; cursor: pointer; }
 .review-group:hover .kicker { color: var(--text); }
+@media (hover: hover) { .card.review-group:hover { background: var(--row-hover); } }
+.card.review-group:active { background: var(--row-hover); }
 .review-group .review-group-bar { grid-column: 1 / -1; }
 .review-group:focus-visible { outline: var(--ring) solid var(--accent); outline-offset: var(--ring); }
 .review-group-count { font-size: var(--fs-fig-l); line-height: var(--lh-fig-l); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; letter-spacing: var(--track-fig); }

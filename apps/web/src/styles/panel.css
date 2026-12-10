@@ -8,6 +8,8 @@
 @media (max-width: 640px) { .panel { padding: var(--sp-20) var(--pad); } }
 .panel-ink { --tone-bg: var(--panel-ink); --tone-lo: var(--lo-ink); }
 .panel-teal { --tone-bg: var(--panel-teal); --tone-lo: var(--lo-teal); }
+/* the page's blue ring is 2.4:1 on ink and 1.5:1 on teal: on a dark tone the ring is the tone's own light text colour */
+:is(.panel-ink, .panel-teal) :focus-visible { outline-color: var(--tone-fg); }
 .panel-ink, .panel-teal { --tone-fg: var(--on-dark); --tone-fg2: var(--on-dark-2); --tone-hi: var(--lit-dark); --tone-bad: var(--bad-dark); --tone-good: var(--lit-dark); }
 .panel-sand { --tone-bg: var(--panel-sand); --tone-lo: var(--lo-sand); }
 .panel-lime { --tone-bg: var(--panel-lime); --tone-lo: var(--lo-lime); }

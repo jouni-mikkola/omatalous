@@ -5,8 +5,7 @@ import { t } from "../text.ts";
 /** A failed page request with a way forward. */
 export function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Notice tone="error" title={t("load.failed")} action={<Button onClick={onRetry}>{t("load.retry")}</Button>}>
-      {message}
-    </Notice>
+    // the reason alone: it says what failed, and the button is the way forward, so no second sentence repeats either
+    <Notice tone="error" title={message || t("load.failed")} action={<Button onClick={onRetry}>{t("load.retry")}</Button>} />
   );
 }

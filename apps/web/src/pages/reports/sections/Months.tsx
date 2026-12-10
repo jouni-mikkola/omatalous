@@ -5,6 +5,7 @@ import { MonthStack, type StackMonth, type StackPart } from "../../../charts/for
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
 import { type Month, monthColumns } from "../../../components/table/month-columns.ts";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
+import { css } from "../../../css.ts";
 import { Table } from "../../../components/table/Table.tsx";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
@@ -174,6 +175,9 @@ function Months({ ctx }: SectionProps) {
                   <span className="ms-name">
                     <i className="ms-dot" data-tint={r.tint ?? undefined} aria-hidden="true" />
                     {r.label}
+                  </span>
+                  <span className="ms-bar" data-tint={r.tint ?? undefined} aria-hidden="true">
+                    <i ref={css({ "inline-size": `${Math.max(1, Math.round((r.cents / Math.max(1, ...rows.map((x) => x.cents))) * 100))}%` })} />
                   </span>
                   <span className="ms-share">{percent(r.cents / ownTotal)}</span>
                   <b className="num">{answerMoney(r.cents)}</b>
