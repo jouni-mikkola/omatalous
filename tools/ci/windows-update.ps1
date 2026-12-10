@@ -14,6 +14,11 @@
 #      the old version is kept. NEXT carries one migration more than PAYLOAD, with a floor the old version is under.
 #   6. `rollback`: the old version runs again on the database of before the update (it cannot read the new one), and
 #      the database it replaced is kept as pre-rollback-*. A second rollback has nothing to go back to.
+#   7. The same through the app's maintenance page: an admin asks for the update over HTTP, one run of the helper's
+#      `tick` takes the request, updates and reports, and the scheduled task moves to the new version's helper.
+#   8. The scheduled task itself, as Windows runs it: a restart, the logs and a rollback asked for on the page are
+#      carried out within its minute, and the task moves back to the old version's helper.
+#      In 1 to 7 the task is switched off, as a run of it would ask GitHub and not the stub.
 param([Parameter(Mandatory = $true)][string]$Payload, [Parameter(Mandatory = $true)][string]$Next)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -38,6 +43,8 @@ function Fail($message) {
   if (Test-Path $logs) { Get-ChildItem $logs -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 40 | Write-Host } }
   $journal = Join-Path $dataRoot 'journal\state.json'
   if (Test-Path $journal) { Write-Host '--- journal'; Get-Content $journal | Write-Host }
+  $helperLog = Join-Path $dataRoot 'journal\helper.log'
+  if (Test-Path $helperLog) { Write-Host '--- helper.log'; Get-Content $helperLog -Tail 40 | Write-Host }
   if (Test-Path "$work\stub.log") { Write-Host '--- release stub'; Get-Content "$work\stub.log" -Tail 20 | Write-Host }
   if ($stub) { Stop-Process -Id $stub.Id -Force -ErrorAction SilentlyContinue }
   exit 1
@@ -52,8 +59,50 @@ $name = "omatalous-$new-windows-x64.tar.gz"
 function Port { (Get-Content (Join-Path $dataRoot 'omatalous.env') | Where-Object { $_ -match '^PORT=(\d+)$' } | ForEach-Object { $Matches[1] }) | Select-Object -First 1 }
 function Health { try { return (Invoke-RestMethod -Uri "http://127.0.0.1:$(Port)/api/health" -TimeoutSec 2).ok -eq $true } catch { return $false } }
 # the server's node.exe: the one process started from a version folder with the server bundle
-function ServerProcess { Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*\Omatalous\versions\*dist\node.js*' } | Select-Object -First 1 }
+function ServerProcess { Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*\Omatalous\versions\*dist\node.js*' -and $_.CommandLine -notlike '*dist\node.js" ops *' -and $_.CommandLine -notlike '*dist\node.js ops *' } | Select-Object -First 1 }
 function RunningVersion { $p = ServerProcess; if ($p -and $p.CommandLine -match 'versions\\(\d+\.\d+\.\d+)\\dist') { return $Matches[1] }; return '' }
+$task = 'Omatalous maintenance'
+$schtasks = Join-Path $env:SystemRoot 'System32\schtasks.exe'
+$password = 'laituri-kanootti-7421'
+function TaskXml { (& $schtasks /Query /TN $task /XML 2>&1 | Out-String) }
+# a run of the helper's tick, by the task or by hand
+function HelperTick { Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*win-helper.js* tick*' } | Select-Object -First 1 }
+# the app as the page calls it, with the admin's session
+function Api($method, $path, $body) {
+  $more = @{}
+  if ($null -ne $body) { $more = @{ Body = ($body | ConvertTo-Json); ContentType = 'application/json' } }
+  Invoke-WebRequest -Uri "http://localhost:$(Port)$path" -Method $method -WebSession $web -Headers @{ Origin = "http://localhost:$(Port)"; 'X-Requested-With' = 'fetch' } -SkipHttpErrorCheck -TimeoutSec 30 @more
+}
+function SignIn {
+  $login = Api Post '/api/auth/login' @{ username = 'aino'; password = $password }
+  if ($login.StatusCode -ne 200) { Fail "the admin cannot sign in: $($login.StatusCode) $($login.Content)" }
+}
+function OpsState {
+  $answer = Api Get '/api/ops/state' $null
+  if ($answer.StatusCode -eq 401) { SignIn; $answer = Api Get '/api/ops/state' $null }
+  if ($answer.StatusCode -ne 200) { Fail "the maintenance page's state: $($answer.StatusCode) $($answer.Content)" }
+  return $answer.Content | ConvertFrom-Json
+}
+# asks for an action as the page does; the id of the request
+function Ask($body) {
+  $answer = Api Post '/api/ops/request' $body
+  if ($answer.StatusCode -ne 200) { Fail "the request $($body.action) was refused: $($answer.StatusCode) $($answer.Content)" }
+  return ($answer.Content | ConvertFrom-Json).request.id
+}
+function Asked($id) { (OpsState).requests | Where-Object { $_.id -eq $id } | Select-Object -First 1 }
+# waits until the request has ended, and it must have ended well
+function Done($id, $seconds) {
+  $until = (Get-Date).AddSeconds($seconds)
+  for (;;) {
+    $request = $null
+    try { $request = Asked $id } catch { }
+    if ($request -and $request.status -in 'ok', 'failed') { break }
+    if ((Get-Date) -gt $until) { Fail "request $id did not end in $seconds s: $($request | ConvertTo-Json -Depth 4 -Compress)" }
+    Start-Sleep -Seconds 2
+  }
+  if ($request.status -ne 'ok') { Fail "request $id ended as $($request.status): $($request.summary)`n$($request.output)" }
+  return $request
+}
 function Journal { Get-Content (Join-Path $dataRoot 'journal\state.json') -Raw | ConvertFrom-Json }
 function Counts { & node (Join-Path $repo 'tools\ci\windows-db-counts.mjs') $db | ConvertFrom-Json }
 # the command line of the installed server of one version, with the service's own settings
@@ -132,7 +181,22 @@ Say "four archives of version $new, $([math]::Round((Get-Item $good).Length / 1M
 # ── the install to update ──
 & (Join-Path $Payload 'node.exe') (Join-Path $Payload 'dist\win-helper.js') install
 if ($LASTEXITCODE -ne 0) { Fail "helper install ended with $LASTEXITCODE" }
-Invoke-App $old user create aino --admin --name Aino | Out-Null
+$made = Invoke-App $old user create aino --admin --name Aino | Out-String
+if ($made -notmatch 'Temporary password: (\S+)') { Fail "user create did not say a temporary password: $made" }
+$temporary = $Matches[1]
+# the task is there from the install on, as SYSTEM, with the helper of this version; switched off until 8
+$taskXml = TaskXml
+if ($taskXml -notmatch '<UserId>S-1-5-18</UserId>' -or $taskXml -notmatch "versions\\$([regex]::Escape($old))\\node\.exe" -or $taskXml -notmatch 'win-helper\.js\S* tick<') { Fail "the install made no task for the helper of ${old}: $taskXml" }
+& $schtasks /Change /TN $task /DISABLE | Out-Null
+& $schtasks /End /TN $task | Out-Null
+$until = (Get-Date).AddSeconds(30)
+while (HelperTick) { if ((Get-Date) -gt $until) { Fail 'a run of the task did not end' }; Start-Sleep -Milliseconds 500 }
+# the admin of the page: the temporary password is changed at the first sign-in
+$web = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+$login = Api Post '/api/auth/login' @{ username = 'aino'; password = $temporary }
+if ($login.StatusCode -ne 200) { Fail "the admin cannot sign in: $($login.StatusCode) $($login.Content)" }
+$first = Api Post '/api/auth/first-password' @{ next = $password }
+if ($first.StatusCode -ne 200) { Fail "the admin's password could not be set: $($first.StatusCode) $($first.Content)" }
 $env:DATA_DIR = Join-Path $dataRoot 'data'
 Push-Location $repo
 pnpm --filter '@banking/server' exec tsx --disable-warning=ExperimentalWarning scripts/seed-demo.ts aino
@@ -254,6 +318,65 @@ if ($journal.current -ne $old -or $journal.previous) { Fail 'the journal after t
 $run = Invoke-Helper $old 'rollback'
 Expect 'a second rollback' $run 1 'Edellist.+ versiota ei ole tallessa'
 Say "rolled back to $old in $([int]((Get-Date) - $started).TotalSeconds) s on the database of before the update; the replaced one is $($aside[0].Name)"
+
+# 7
+Remove-Item (Join-Path $dataRoot 'journal\checked') -ErrorAction SilentlyContinue
+$env:OPS_T_TICK = '1'
+$run = Invoke-Helper $old 'tick'
+Expect 'a tick' $run 0 ''
+$page = OpsState
+if ($page.helper.status -ne 'ok' -or $page.helper.windows -ne $true -or $page.helper.tools -ne $true) { Fail "after a tick the page says of the helper: $($page.helper | ConvertTo-Json -Compress)" }
+if ($page.state.version -ne $old -or $page.state.update_available -ne $true -or $page.state.latest_version -ne $new) { Fail "after a tick the page says of the install: $($page.state | ConvertTo-Json -Compress)" }
+$refused = Api Post '/api/ops/request' @{ action = 'doctor' }
+if ($refused.StatusCode -ne 409) { Fail "the system check, which Windows does not have, was answered with $($refused.StatusCode)" }
+$asked = Get-Date
+$id = Ask @{ action = 'update'; password = $password }
+$run = Invoke-Helper $old 'tick'
+Expect 'the tick of the update' $run 0 ''
+$request = Done $id 10
+if ($request.summary -notmatch "$([regex]::Escape($old)) .+ $([regex]::Escape($new))\.") { Fail "the update asked for on the page says: $($request.summary)" }
+if (@($request.steps).Count -ne 4) { Fail "the update asked for on the page shows $(@($request.steps).Count) steps, not 4" }
+if (-not (Health) -or (RunningVersion) -ne $new) { Fail "after the update asked for on the page the server runs '$(RunningVersion)'" }
+$page = OpsState
+if ($page.state.version -ne $new -or $page.state.can_rollback -ne $true -or $page.state.update_available -ne $false) { Fail "after the update the page says of the install: $($page.state | ConvertTo-Json -Compress)" }
+$taskXml = TaskXml
+if ($taskXml -notmatch "versions\\$([regex]::Escape($new))\\node\.exe") { Fail "after the update the task does not run the helper of ${new}: $taskXml" }
+$state = (Get-ScheduledTask -TaskName $task).State
+if ("$state" -eq 'Disabled') { Fail "the task that moved to the new version is switched off: $taskXml" }
+$env:OPS_T_TICK = $null
+Say "asked for on the page, one tick updated $old -> $new and reported 4 steps; the task now runs the helper of $new"
+
+# 8: from here on the task that Windows runs does the work; it has no test settings and needs none
+$wait = 65 - [int]((Get-Date) - $asked).TotalSeconds
+if ($wait -gt 0) { Start-Sleep -Seconds $wait }
+$server = ServerProcess
+$asked = Get-Date
+$id = Ask @{ action = 'restart' }
+$request = Done $id 150
+$seconds = [int]((Get-Date) - $asked).TotalSeconds
+$now = ServerProcess
+if (-not (Health) -or -not $now -or $now.ProcessId -eq $server.ProcessId) { Fail 'the restart asked for on the page did not start the server anew' }
+$id = Ask @{ action = 'logs' }
+$request = Done $id 150
+if ($request.output -notmatch 'omatalous-service') { Fail "the logs asked for on the page are: $($request.output)" }
+$wait = 65 - [int]((Get-Date) - $asked).TotalSeconds
+if ($wait -gt 0) { Start-Sleep -Seconds $wait }
+$id = Ask @{ action = 'rollback'; password = $password; confirm = 'PALAUTA' }
+$until = (Get-Date).AddSeconds(240)
+while ((RunningVersion) -ne $old -or -not (Health) -or (Journal).pending -or (TaskXml) -notmatch "versions\\$([regex]::Escape($old))\\node\.exe") {
+  if ((Get-Date) -gt $until) { Fail "the rollback asked for on the page did not bring version $old and its helper back: the server runs '$(RunningVersion)'`n$(TaskXml)" }
+  Start-Sleep -Seconds 2
+}
+# the database of before the update knows the update as a request under way: the helper tells it again how that ended
+$until = (Get-Date).AddSeconds(150)
+for (;;) {
+  $page = OpsState
+  $open = @($page.requests | Where-Object { $_.status -in 'queued', 'running' })
+  if ($open.Count -eq 0 -and $page.state.version -eq $old -and $page.helper.status -eq 'ok') { break }
+  if ((Get-Date) -gt $until) { Fail "after the rollback the page says: $($page | ConvertTo-Json -Depth 5 -Compress)" }
+  Start-Sleep -Seconds 2
+}
+Say "the scheduled task restarted the app $seconds s after the page asked, read the logs, and rolled back to $old; it runs the helper of $old again"
 
 Stop-Process -Id $stub.Id -Force -ErrorAction SilentlyContinue
 $env:OPS_TEST = $null

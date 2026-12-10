@@ -103,6 +103,17 @@ const LINES: readonly (readonly [string, string])[] = [
   ["SSH-avain ei ole kelvollinen. Mitään ei lähetetty.", "The SSH key is not valid. Nothing was sent."],
   ["{1} Uusi versio on saatavilla.", "{1} A new version is available."],
   ["{1} Uutta versiota ei voitu tarkistaa.", "{1} The new version could not be checked."],
+  // the helper of the Windows install (windows/update.ts, windows/tick.ts)
+  ["Uuden version allekirjoitus ei kelpaa. Mikään ei muuttunut.", "The signature of the new version is not valid. Nothing changed."],
+  ["Päivitetty sovellus ei vastaa. Edellinen versio palautettiin.", "The updated app does not respond. The previous version was restored."],
+  ["Päivitetty sovellus ei vastaa. Palautus ei onnistunut. Syy on lokissa.", "The updated app does not respond. The restore failed. The reason is in the log."],
+  ["Edellistä versiota ei ole tallessa.", "No previous version is kept."],
+  ["Toinen toiminto on kesken.", "Another action is under way."],
+  ["Siivous ei onnistunut. Syy on lokissa.", "The cleanup failed. The reason is in the log."],
+  ["Apuri keskeytyi kesken toiminnon.", "The helper was cut off in the middle of the action."],
+  ["päivitys vaatii {1} Mt", "an update needs {1} MB"],
+  ["palvelun loki", "the service log"],
+  ["Odotetaan sovelluksen vastausta", "Waiting for the app to respond"],
   // the steps
   ["Tarkistetaan uusi versio", "Checking the new version"],
   ["Tarkistetaan", "Checking"],

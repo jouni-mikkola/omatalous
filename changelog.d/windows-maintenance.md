@@ -1,0 +1,2 @@
+section: Maintenance
+- Windows: *Asetukset > Palvelin ja ylläpito* works on a Windows install. The install adds a scheduled task that carries out what an admin asks for on the page: check for a new version, update, go back to the previous version, restart, read the logs and remove old versions. It looks for a new version once an hour. The system check and the helper renewal are not shown on Windows.

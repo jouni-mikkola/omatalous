@@ -42,6 +42,7 @@ const LINES: readonly (readonly [string, string])[] = [
   // maintenance
   ["Salasana ei täsmää.", "The password does not match."],
   ["Ylläpitoapuri ei ole käytössä.", "The maintenance helper is not on."],
+  ["Toiminto ei ole käytössä Windows-asennuksessa.", "This action is not part of the Windows install."],
   ["Ylläpitoapurista on uudempi versio. Päivitä se palvelimella: {1}", "A newer version of the maintenance helper exists. Update it on the server: {1}"],
   ["Käynnistä kopio toiselle koneelle kohdassa Asetukset > Palvelin ja ylläpito.", "The copy to another machine is started under Settings > Server and maintenance."],
   ["Edellistä versiota ei ole tallessa.", "The previous version is not kept."],

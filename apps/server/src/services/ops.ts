@@ -24,6 +24,7 @@ import {
   helperOutdated,
   helperStatus,
   helperWakes,
+  isWindowsHelper,
   mergeState,
   NEEDS_PASSWORD,
   normaliseState,
@@ -113,7 +114,9 @@ async function helperInfo(s: Services) {
   const seenAt = await s.settings.get(HELPER_SEEN_KEY);
   const version = await s.settings.get(VERSION_KEY);
   const { status, reason } = helperStatus(seenAt, s.now());
-  return { status, reason, seenAt, version, outdated: status !== "off" && helperOutdated(version), tools: helperHasTools(version), wakes: helperWakes(version), minVersion: HELPER_MIN_VERSION, enableCommand: ENABLE_COMMAND };
+  // an install on Windows before its helper's first poll is known by the server's own platform
+  const windows = isWindowsHelper(version) || (version === null && process.platform === "win32");
+  return { status, reason, seenAt, version, windows, outdated: status !== "off" && helperOutdated(version), tools: helperHasTools(version), wakes: helperWakes(version), minVersion: HELPER_MIN_VERSION, enableCommand: ENABLE_COMMAND };
 }
 
 // ── what the page shows ──────────────────────────────────
@@ -247,7 +250,9 @@ const newId = () => `op_${randomBytes(8).toString("hex")}`;
 async function helperRefusal(s: Services, action: OpsAction): Promise<Refusal | null> {
   if ((await helperInfo(s)).status === "off") return { why: "apuri ei käytössä", error: new HttpUserError("Ylläpitoapuri ei ole käytössä.", 409) };
   // an older helper would not answer an action it does not know, and the request would sit claimed until it times out
-  if (helperKnows(await s.settings.get(VERSION_KEY), action)) return null;
+  const version = await s.settings.get(VERSION_KEY);
+  if (helperKnows(version, action)) return null;
+  if (isWindowsHelper(version)) return { why: "ei Windowsissa", error: new HttpUserError("Toiminto ei ole käytössä Windows-asennuksessa.", 409) };
   return { why: "apuri vanhentunut", error: new HttpUserError(`Ylläpitoapurista on uudempi versio. Päivitä se palvelimella: ${ENABLE_COMMAND}`, 409) };
 }
 

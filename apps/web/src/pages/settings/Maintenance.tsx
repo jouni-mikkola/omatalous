@@ -76,6 +76,7 @@ export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>
         readDisabled={helperOff || pending || data.readOnlyActive}
         supported={data.helper.tools || helperOff}
         enableCommand={data.helper.enableCommand}
+        windows={data.helper.windows === true}
         last={data.last}
         onDoctor={() => void quick("doctor")}
         onLogs={() => void quick("logs")}

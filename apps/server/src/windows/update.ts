@@ -146,20 +146,38 @@ function copies(c: Ctx, kind: string): string[] {
     .map((name) => join(dir, name));
 }
 
-/** Removes what no rollback needs any more: version folders, old copies, downloads. Nothing here can fail an action. */
-function prune(c: Ctx, journal: Journal): void {
+/** The bytes of a file, or of everything under a folder. */
+function bytesOf(path: string): number {
+  try {
+    const stat = statSync(path);
+    if (!stat.isDirectory()) return stat.size;
+    return readdirSync(path).reduce((sum, name) => sum + bytesOf(join(path, name)), 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** Removes what no rollback needs any more: version folders, old copies, downloads. Nothing here can fail an action. Returns the bytes it freed. */
+function prune(c: Ctx, journal: Journal): number {
   const keep = new Set([journal.current, journal.previous?.version, APP_VERSION]);
   const versions = join(c.layout.root, "versions");
   const gone: string[] = [];
+  let freed = 0;
   try {
     for (const name of readdirSync(versions)) if (!keep.has(name)) gone.push(join(versions, name));
     for (const file of copies(c, "pre-update").slice(KEPT_UPDATE_COPIES)) if (file !== journal.previous?.copy) gone.push(file);
     for (const file of copies(c, "pre-rollback").slice(KEPT_ROLLBACK_COPIES)) gone.push(file, `${file}-wal`, `${file}-shm`);
     for (const name of readdirSync(c.layout.updates)) if (name.startsWith("omatalous-")) gone.push(join(c.layout.updates, name));
-    for (const path of gone) rmSync(path, { recursive: true, force: true });
+    for (const path of gone) {
+      const bytes = bytesOf(path);
+      rmSync(path, { recursive: true, force: true });
+      if (bytes > 0) c.say(`removed ${path}`);
+      freed += bytes;
+    }
   } catch (err) {
     c.say(`cleaning up: ${(err as Error).message}`);
   }
+  return freed;
 }
 
 // ── the version folder ───────────────────────────────────
@@ -311,11 +329,12 @@ async function update(c: Ctx): Promise<Outcome> {
 
   const back: Previous = { version: from, copy };
   writeJournal(c.layout, { ...journal, pending: { ...back, to: offer.version } });
+  // said while the old version still runs on the database as it was: the page hears it through that version
+  c.step(3, 4, "Odotetaan sovelluksen vastausta");
   let up = false;
   try {
     await stopService(c.env);
     pointServiceAt(c.layout, dir);
-    c.step(3, 4, "Odotetaan sovelluksen vastausta");
     up = await startService(c.env, portOf(c.layout), wait);
   } catch (err) {
     c.say((err as Error).message);
@@ -344,6 +363,35 @@ async function rollback(c: Ctx): Promise<Outcome> {
   return { code: 0, summary: `Edellinen versio palautettu: ${to.version}.` };
 }
 
+async function restart(c: Ctx): Promise<Outcome> {
+  c.step(1, 2, "Käynnistetään sovellus uudelleen");
+  await stopService(c.env);
+  if (!(await startService(c.env, portOf(c.layout), 120))) return { code: 1, summary: "Sovellus ei vastaa uudelleenkäynnistyksen jälkeen." };
+  c.step(2, 2, "Valmis");
+  return { code: 0, summary: "Sovellus käynnistyi uudelleen." };
+}
+
+const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / MB))} Mt`;
+
+function clean(c: Ctx): Promise<Outcome> {
+  c.step(1, 1, "Poistetaan vanhat versiot");
+  const freed = prune(c, journalOf(c.layout));
+  return Promise.resolve({ code: 0, summary: freed > 0 ? `Levyltä vapautui ${megabytes(freed)} vanhoista versioista.` : "Ei vapautettavaa." });
+}
+
+/** What the page shows of the install beside a check's answer. */
+export interface InstallFacts {
+  version: string;
+  canRollback: boolean;
+  port: number;
+}
+
+export function installFacts(env: Env): InstallFacts {
+  const layout = layoutOf(env);
+  const journal = journalOf(layout);
+  return { version: journal.current, canRollback: journal.previous !== null && existsSync(versionDir(layout, journal.previous.version)), port: portOf(layout) };
+}
+
 const BUSY: Outcome = { code: 1, summary: "Toinen toiminto on kesken." };
 
 /** Guards an action: one at a time, and whatever it throws becomes a failure with the reason in the log. */
@@ -362,3 +410,19 @@ export const runUpdate = (env: Env, say: (line: string) => void): Promise<Outcom
 
 /** Goes back to the version before the last update, with the database of before it when that version cannot read today's. */
 export const runRollback = (env: Env, say: (line: string) => void): Promise<Outcome> => guarded(env, say, "Palautus ei onnistunut. Syy on lokissa.", rollback);
+
+/** Takes back a change of version that an earlier run left unfinished. Nothing to do when there is none. */
+export const settleInterrupted = (env: Env, say: (line: string) => void): Promise<Outcome> =>
+  // asked without the lock: a tick with nothing to take back must not stand in the way of an update started by hand
+  !journalOf(layoutOf(env)).pending
+    ? Promise.resolve({ code: 0, summary: "" })
+    : guarded(env, say, "an interrupted change of version could not be taken back", async (c) => {
+        await settle(c, journalOf(c.layout));
+        return { code: 0, summary: "" };
+      });
+
+/** Stops the service and starts it again. */
+export const runRestart = (env: Env, say: (line: string) => void): Promise<Outcome> => guarded(env, say, "Uudelleenkäynnistys ei onnistunut.", restart);
+
+/** Removes the version folders, copies and downloads no rollback needs. */
+export const runPrune = (env: Env, say: (line: string) => void): Promise<Outcome> => guarded(env, say, "Siivous ei onnistunut. Syy on lokissa.", clean);

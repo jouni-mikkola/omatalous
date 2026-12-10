@@ -51,6 +51,7 @@ function Uninstall($more) {
   $until = (Get-Date).AddSeconds(90)
   while ((Test-Path $root) -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
   if (Get-Service $service -ErrorAction SilentlyContinue) { Fail 'the service is still there after the uninstall' }
+  if (Get-ScheduledTask -TaskName 'Omatalous maintenance' -ErrorAction SilentlyContinue) { Fail 'the maintenance task is still there after the uninstall' }
   if (Test-Path $root) { Fail "$root is still there after the uninstall: $((Get-ChildItem $root -Recurse -Name | Select-Object -First 10) -join ', ')" }
   foreach ($link in $startMenu, $desktop) { if (Test-Path $link) { Fail "$link is still there after the uninstall" } }
 }
@@ -92,6 +93,7 @@ foreach ($link in $startMenu, $desktop) {
   if ($address -ne "http://localhost:$port/") { Fail "$link opens '$address', the app is on port $port" }
 }
 if (-not (Test-Path (Join-Path $root 'omatalous.ico'))) { Fail 'the shortcuts have no icon file' }
+if (-not (Get-ScheduledTask -TaskName 'Omatalous maintenance' -ErrorAction SilentlyContinue)) { Fail 'the install made no maintenance task' }
 if ((Setting 'HOST') -ne '127.0.0.1') { Fail "a plain install listens on $(Setting 'HOST')" }
 if (Rule) { Fail 'a plain install made a firewall rule' }
 if ($own -and (Health "${own}:$port")) { Fail "a plain install answers on $own" }

@@ -34,6 +34,9 @@ export const S = {
   get helperNeverHelp() {
     return t("ops.helper_never_help");
   },
+  get helperWindowsHelp() {
+    return t("ops.helper_windows_help");
+  },
   get helperStale() {
     return t("ops.helper_stale");
   },

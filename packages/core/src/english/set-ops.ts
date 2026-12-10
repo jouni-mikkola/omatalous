@@ -5,6 +5,7 @@ export const EN_SET_OPS: Record<keyof typeof FI_SET_OPS, string> = {
   "ops.title": "Status",
   "ops.helper_never": "The maintenance helper is not turned on",
   "ops.helper_never_help": "Turn it on on the server:",
+  "ops.helper_windows_help": "The helper is part of the Windows install of Omatalous. Run the installer again: it turns the helper on. Your data stays.",
   "ops.helper_stale": "The helper has not answered in a day. Check the timer on the server:",
   "ops.helper_outdated": "There is a newer version of the helper. Update it on the server:",
   "ops.helper_doc": "Guide",
