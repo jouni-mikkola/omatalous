@@ -90,7 +90,7 @@ export function financeRoutes(s: Services) {
     const { uses, traces } = await usesWithTraces(s, user.id, [...accounts, ...sharedAccounts], reads);
     // the facts of a split: served for what the viewer sees; the questions and answers only to the member who linked the account
     // the reconcile answer of every account the viewer sees: the own ones and those shared with them, nobody else's
-    const reconciled = await reconcileOf(s, user.id, [...accounts, ...sharedAccounts]);
+    const reconciled = await reconcileOf(s, user.id, [...accounts, ...sharedAccounts], own.ctx);
     const split = async (a: { id: string }, own: boolean) => {
       const facts = traces.get(a.id);
       return facts ? tracedFields(s, facts.key, facts.split, own) : {};
@@ -157,7 +157,7 @@ export function financeRoutes(s: Services) {
     const read = await requestInputs(s, userId, accounts);
     const { balances: stated, inputs } = read;
     // what the bank's balances prove of each account's rows: the figures say which part of them is unproven
-    const reconciled = await reconcileOf(s, userId, accounts);
+    const reconciled = await reconcileOf(s, userId, accounts, all);
     const balances = withProof(stated, reconciled);
     // a bill the member marked as no recurring bill is in no list and no sum of what is coming
     const ctx = withoutWrongBills(all, inputs.marks);
