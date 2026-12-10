@@ -117,7 +117,7 @@ describe("an invoice's payee: a payee account, a reference number and a payee fi
   it("is a company's when a shop of that name is also paid by another kind of row", () => {
     for (const [payee, merchant] of [
       ["A&B ESIMERKKI", "A&b Esimerkki"],
-      ["ESIMERKKI.FI VERKKO", "Esimerkki.Fi Verkko"],
+      ["ESIMERKKI.FI", "Esimerkki"],
     ] as const) {
       expect(isBusinessRow(row(payee, INVOICE), NO_CARDS, new Set([merchant])), payee).toBe(true);
       for (const [kind, fields] of Object.entries(EVIDENCE)) {

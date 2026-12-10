@@ -256,9 +256,17 @@ describe("display names of raw bank text", () => {
     // a domain that the name repeats
     ["Help.Uber.Com Uber Eats", "Uber Eats", "food_delivery"],
     ["Pay.Testikauppa.Com Testikauppa Ilo", "Testikauppa Ilo"],
-    // a domain the name does not repeat, and a domain alone, stay
-    ["Www.Testikauppa.Fi Kamppi Ilo", "Www.Testikauppa.Fi Kamppi Ilo"],
+    // a web address of www and .fi is the name; another domain alone stays
+    ["Www.Testikauppa.Fi Kamppi Ilo", "Testikauppa Kamppi Ilo"],
+    ["Www.Esimerkki-Katsastus.Fi", "Esimerkki-Katsastus"],
     ["Testikauppa.Com", "Testikauppa.Com"],
+    // "ja" between words, the VAT word at the end
+    ["Liikenne- Ja Viestintävirasto", "Liikenne- ja Viestintävirasto"],
+    ["Esimerkki Ruutu+ Alv", "Esimerkki Ruutu+"],
+    // a foreign city and the service "SP" in front of a card account's shop
+    ["Osto SWE KARLSKOGA SP ESIMERKKI KAUPPA", "Esimerkki Kauppa"],
+    ["Osto USA CINCINNATI ESIMERKKI KAUPPA", "Esimerkki Kauppa"],
+    ["Osto USA BELLEVUE EXAMPLE.COM", "Example.Com"],
   ])("%s → %s", (raw, expected, category) => {
     expect(name(raw)).toBe(expected);
     if (category) expect(categorize({ merchant: name(raw), counterparty: null, description: raw, mcc: null, amountCents: -2890 }, compileRules([])).category).toBe(category);

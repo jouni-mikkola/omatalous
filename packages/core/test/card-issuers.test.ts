@@ -40,7 +40,7 @@ describe("one display name per card issuer", () => {
     expect(name("Norwegian Air Shuttle ASA")).toBe("Norwegian Air Shuttle Asa");
     expect(name("NORWEGIAN")).toBe("Norwegian");
     expect(name("Komplett ASA")).toBe("Komplett Asa");
-    expect(name("KOMPLETT.FI")).toBe("Komplett.Fi");
+    expect(name("KOMPLETT.FI")).toBe("Komplett");
     expect(name("Resurs Bemanning AB")).toBe("Resurs Bemanning Ab");
     expect(name("Resurssi Oy")).toBe("Resurssi");
     expect(name("Morrow Coffee Oy")).toBe("Morrow Coffee Oy");

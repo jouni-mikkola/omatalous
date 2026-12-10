@@ -77,8 +77,8 @@ describe("card texts in CSV exports", () => {
 describe("longer names", () => {
   it("keeps up to four words and 40 characters, whole words only", () => {
     expect(normalizeMerchant("AS OY VANTAAN HELMIPOLKU", "HOITOVASTIKE")).toBe("As Oy Vantaan Helmipolku");
-    expect(normalizeMerchant("VANTAAN JA KERAVAN HYVINVOINTIALUE", null)).toBe("Vantaan Ja Keravan Hyvinvointialue");
-    expect(normalizeMerchant("LAAKSONEN MIKKO JA ANNA JA LAPSET", null)).toBe("Laaksonen Mikko Ja Anna");
+    expect(normalizeMerchant("VANTAAN JA KERAVAN HYVINVOINTIALUE", null)).toBe("Vantaan ja Keravan Hyvinvointialue");
+    expect(normalizeMerchant("LAAKSONEN MIKKO JA ANNA JA LAPSET", null)).toBe("Laaksonen Mikko ja Anna");
     expect(normalizeMerchant("POHJOIS-SAVON SAIRAANHOITOPIIRIN KUNTAYHTYMÄ LASKUTUS", null)).toBe("Pohjois-Savon Sairaanhoitopiirin");
     expect(normalizeMerchant("SAIRAANHOITOPIIRINKUNTAYHTYMÄNLASKUTUSPALVELUKESKUS", null)).toHaveLength(40);
   });
