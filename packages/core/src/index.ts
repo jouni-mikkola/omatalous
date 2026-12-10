@@ -34,6 +34,7 @@ export * from "./category-names.ts";
 
 export * from "./merchant.ts";
 export * from "./merchant-variants.ts";
+export { type QuestionRoute, type QuestionWords, resolveQuestion } from "./question-box.ts";
 export * from "./card-envelope.ts";
 export * from "./foreign-rows.ts";
 export * from "./reconcile.ts";

@@ -8,6 +8,7 @@ import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./styles/table.css";
 import "./styles/shell.css";
+import "./styles/search-box.css";
 import { App } from "./App.tsx";
 import { markAddOnFailed } from "./extensions.ts";
 import { fallBackToFinnish, language } from "./format.ts";
