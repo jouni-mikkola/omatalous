@@ -5,6 +5,8 @@ http at home. It reads `state`, checks that it names a private, loopback or `.lo
 browser to `<that address>/api/connections/callback` with only `code` (or `error`) and `state`. It stores and loads
 nothing. The workflow `.github/workflows/pages.yml` publishes it from the public repository, on release tags and on pushes to main that change relay/
 
+`index.html` is the front page of the site: what Omatalous is, a link to the README, the install command and links to the two pages below, in Finnish and English like them.
+
 `privacy/index.html` and `terms/index.html` are the privacy and terms pages that Enable Banking's registration form asks
 for. They are plain text, Finnish first and English below, with no script, no cookies and nothing loaded from elsewhere.
 Omatalous shows their addresses in the setup steps, built from the return page's address (`EB_RELAY_URL`), so a copy of

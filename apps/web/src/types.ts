@@ -139,6 +139,8 @@ export interface Meta {
   today: string;
   /** The month Yhteenveto opens on without a period in the address: the last one until the running month's pay has come (core `openingMonth`). */
   opening: "month" | "last-month";
+  /** The day the period presets count from: today, or the end of the newest row's month when the data stops before the running month (core `periodAnchor`). */
+  anchor: string;
   user: User;
   categories: (Category & { groupName?: string })[];
   kinds: Record<string, string>;

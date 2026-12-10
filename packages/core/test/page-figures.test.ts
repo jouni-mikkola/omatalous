@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { cashAhead } from "../src/analysis/ahead.ts";
-import { openingMonth, upcomingElsewhereCents, upcomingGroups } from "../src/analysis/ahead-groups.ts";
+import { openingMonth, periodAnchor, upcomingElsewhereCents, upcomingGroups } from "../src/analysis/ahead-groups.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { type Account, type IsoDate, NO_INPUTS, type Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
@@ -65,6 +65,14 @@ describe("the month Yhteenveto opens on", () => {
     expect(opening("2026-10-14")).toBe("last-month");
     expect(opening("2026-10-15")).toBe("month");
     expect(opening("2026-10-20")).toBe("month");
+  });
+
+  it("a household whose newest row is older than the running month counts its months from that month's end", () => {
+    expect(periodAnchor("2026-12-10", "2026-10-26", "month")).toBe("2026-10-31");
+    expect(periodAnchor("2026-12-10", "2026-12-02", "month")).toBe("2026-12-10");
+    // a pay still to come keeps the last complete month, and a household with no rows keeps today
+    expect(periodAnchor("2026-12-10", "2026-11-26", "last-month")).toBe("2026-12-10");
+    expect(periodAnchor("2026-12-10", null, "month")).toBe("2026-12-10");
   });
 
   it("a household with no regular pay opens on the running month", () => {

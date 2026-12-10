@@ -20,7 +20,7 @@ const ENTRIES = [
 describe("readBankCamt", () => {
   it("gives the exact rows of a statement whose closing balance matches", () => {
     const r = readBankCamt(file("3435.40", ENTRIES));
-    expect(r).toMatchObject({ periodFrom: "2026-09-03", periodTo: "2026-09-06", unread: [] });
+    expect(r).toMatchObject({ periodFrom: "2026-09-03", periodTo: "2026-09-06", iban: "FI2112345600000785", unread: [] });
     expect((r as { rows: unknown[] }).rows).toEqual([
       { day: "2026-09-03", cents: -2340, text: "PRISMA TIKKURILA" },
       { day: "2026-09-05", cents: 250000, text: "ACME OY" },

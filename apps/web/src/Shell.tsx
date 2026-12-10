@@ -238,8 +238,8 @@ export function Shell() {
   // someone with only shared accounts would start on an empty page
   const effectiveScope: Scope = hasHousehold ? (scope ?? (m.accounts.length ? "own" : "household")) : "own";
   const period = periodFor(page, params.get("period"), m.opening);
-  const range = periodRange(period, m.today, m.opening);
-  const presets = !known ? [] : shellPeriodsOf(page, m.today, reportQuestion ?? params.get("q"));
+  const range = periodRange(period, m.anchor, m.opening);
+  const presets = !known ? [] : shellPeriodsOf(page, m.anchor, reportQuestion ?? params.get("q"));
   // whoever can open the Enable Banking application: an admin for the shared one, the user for their own
   const canLinkAccounts = user.role === "admin" || m.bank.source === "user";
 

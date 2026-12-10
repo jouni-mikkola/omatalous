@@ -29,7 +29,7 @@ describe("relay site", () => {
   it("the workflow checks every page before it publishes", () => {
     const listed = /for page in ([a-z ]+); do test -f "relay\/\$page\/index\.html"/.exec(WORKFLOW)?.[1]?.split(" ").sort();
     expect(listed).toEqual(folders);
-    expect(WORKFLOW).toContain("for f in relay/*/index.html");
+    expect(WORKFLOW).toContain("for f in relay/index.html relay/*/index.html");
   });
 
   for (const name of ["privacy", "terms"]) {
@@ -58,6 +58,19 @@ describe("relay site", () => {
       });
     });
   }
+
+  it("the front page has the CSP hash, the repo and policy links and the install command of the README", () => {
+    const html = readFileSync(new URL("index.html", RELAY), "utf8");
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    expect(html).toContain(`style-src 'sha256-${createHash("sha256").update(style).digest("base64")}';`);
+    expect(html).not.toMatch(/<script|<link|<img|<iframe|<form|@import|[^A-Za-z]url\(|https?:\/\/[a-z]/i);
+    expect(html).toContain('href="//github.com/jouni-mikkola/omatalous#readme"');
+    for (const link of ['href="privacy/"', 'href="terms/"']) expect(html.split(link)).toHaveLength(3);
+    const sha = readFileSync(new URL("install.sh.sha256", RELAY), "utf8").split(" ")[0]!;
+    expect(html.split(`echo "${sha}  omatalous-install.sh" | sha256sum -c`)).toHaveLength(3);
+    expect(section(html, "fi")).toContain("omalla koneella");
+    expect(section(html, "en")).toContain("own machine");
+  });
 
   it("the privacy page says where the data goes and who answers questions", () => {
     const html = page("privacy");
