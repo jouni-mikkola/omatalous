@@ -75,38 +75,26 @@ describe("Täydennä lainat", () => {
     expect(totals()).toBe(plain("Velat yhteensä 120 000,00 €"));
   });
 
-  it("asks a saved loan only the fact it lacks, saves the loan's own form, closes the row into its result line and reads the queue again", async () => {
+  it("links a saved loan that lacks a fact to its form at Varat ja velat and edits nothing itself", async () => {
     queryClient.clear();
     const loan = savedLoan({ rateBp: 350, paymentCents: null });
     const other = savedLoan({ id: "loan-8", name: "Toinen laina" });
-    const seen = stubApi({ "GET /api/loans": { loans: [other, loan], fixings: {} }, "PUT /api/loans/loan-7": { loan: { ...loan, paymentCents: 90_000 } } });
-    let reloads = 0;
+    const seen = stubApi({ "GET /api/loans": { loans: [other, loan], fixings: {} } });
     const debts = [
       debtOf({ id: "loan-7", source: "loan", name: "Asuntolaina", loanId: "loan-7", kind: "mortgage", owedCents: 15_000_000, gaps: ["payment"], subject: "question:loan-terms:loan-7" }),
       debtOf({ id: "loan-8", source: "loan", name: "Toinen laina", loanId: "loan-8", kind: "mortgage", gaps: ["end_date"], subject: "question:loan-terms:loan-8" }),
     ];
-    const view = show([listOf(debts, 30_000_000, 0)], metaOf(), () => void reloads++);
-    const payment = await within(openRow(0)).findByLabelText(/^Kuukausierä/, {}, T);
-    // the missing fact alone is asked, never the rate, whose gap lists no saved loan; the rest of the form is behind one button
-    expect(screen.queryAllByLabelText(/^Korko/)).toHaveLength(0);
-    expect(screen.queryAllByLabelText("Nimi")).toHaveLength(0);
-    expect(within(openRow(1)).getByLabelText(/^Viimeinen eräpäivä/)).toBeTruthy();
+    show([listOf(debts, 30_000_000, 0)]);
+    const links = await within(openRow(0)).findAllByRole("link", { name: "Täydennä laina Varat ja velat -sivulla" }, T);
+    expect(links[0]!.getAttribute("href")).toBe(loanEditHash("loan-7"));
+    expect(within(openRow(1)).getByRole("link", { name: "Täydennä laina Varat ja velat -sivulla" }).getAttribute("href")).toBe(loanEditHash("loan-8"));
+    // no form in the review: the loan is edited where the loans are kept
+    expect(screen.queryAllByLabelText(/^Kuukausierä/)).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Tallenna" })).toBeNull();
     // the payment keeps asking: no dismissal on that row, one on the row that lacks its end
     expect(within(openRow(0)).queryByRole("button", { name: "Älä muistuta tästä enää" })).toBeNull();
     expect(within(openRow(1)).getByRole("button", { name: "Älä muistuta tästä enää" })).toBeTruthy();
-    fireEvent.change(payment, { target: { value: "900" } });
-    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Tallenna" }));
-    await waitFor(() => expect(seen.some((s) => s.method === "PUT" && s.path === "/api/loans/loan-7")).toBe(true), T);
-    expect(seen.find((s) => s.method === "PUT")!.body).toMatchObject({ name: "Asuntolaina", rateBp: 350, paymentCents: 90_000 });
-    const line = await screen.findByText(/^Jäljellä [^·]+ · korko 3,5/, {}, T);
-    expect(reloads).toBe(1);
-    // the focus moves from the form that is gone to the line it closed into
-    await waitFor(() => expect(document.activeElement).toBe(line), T);
-    // the question that was answered stays as it was asked, though the queue read again has the other debt's question only
-    view.rerender(createElement(Review, { meta: metaOf(), queue: { data: { items: [listOf(debts.slice(1), 31_000_000, 0)] }, error: null, reload: () => {} } }));
-    expect(totals()).toBe(plain("Velat yhteensä 300 000,00 €"));
-    expect(screen.getByText(/^Jäljellä [^·]+ · korko 3,5/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Seuraava" })).toBeNull();
+    expect(seen.some((s) => s.method === "PUT")).toBe(false);
   });
 
   it("sets a saved loan's row aside with the mark of the item", async () => {
@@ -428,27 +416,12 @@ describe("the fee of a plan at 0 %", () => {
   const free = savedLoan({ id: "loan-5", name: "Osamaksu", kind: "instalment", balanceCents: 60_000, rateBp: 0, repayment: "fixed_instalment", paymentCents: 5_000 });
   const row = debtOf({ id: "loan-5", source: "loan", name: "Osamaksu", loanId: "loan-5", kind: "instalment", owedCents: 60_000, gaps: ["fee"], subject: "question:loan-terms:loan-5" });
 
-  it("asks the fee of each payment alone, with a 0 € answer and no dismissal, and saves a fee of nothing in one tap", async () => {
+  it("links the loan whose fee is missing to its form and offers no dismissal", async () => {
     queryClient.clear();
-    const seen = stubApi({ "GET /api/loans": { loans: [free], fixings: {} }, "PUT /api/loans/loan-5": { loan: { ...free, paymentFeeCents: 0 } } });
+    stubApi({ "GET /api/loans": { loans: [free], fixings: {} } });
     show([listOf([row])]);
-    expect(await within(openRow(0)).findByLabelText("Kulu erää kohden (€)", {}, T)).toBeTruthy();
-    expect(within(openRow(0)).queryByLabelText(/^Korko/)).toBeNull();
+    expect((await within(openRow(0)).findByRole("link", { name: "Täydennä laina Varat ja velat -sivulla" }, T)).getAttribute("href")).toBe(loanEditHash("loan-5"));
+    expect(within(openRow(0)).queryByLabelText(/^Kulu/)).toBeNull();
     expect(within(openRow(0)).queryByRole("button", { name: "Älä muistuta tästä enää" })).toBeNull();
-    fireEvent.click(within(openRow(0)).getByRole("button", { name: /^0\s€$/ }));
-    await waitFor(() => expect(seen.some((s) => s.method === "PUT" && s.path === "/api/loans/loan-5")).toBe(true), T);
-    expect(seen.find((s) => s.method === "PUT")!.body).toMatchObject({ name: "Osamaksu", rateBp: 0, paymentFeeCents: 0 });
-    await screen.findByText(/kulu erää kohden 0,00/, {}, T);
-  });
-
-  it("saves the fee typed and closes the row into it", async () => {
-    queryClient.clear();
-    const seen = stubApi({ "GET /api/loans": { loans: [free], fixings: {} }, "PUT /api/loans/loan-5": { loan: { ...free, paymentFeeCents: 395 } } });
-    show([listOf([row])]);
-    fireEvent.change(await within(openRow(0)).findByLabelText("Kulu erää kohden (€)", {}, T), { target: { value: "3,95" } });
-    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Tallenna" }));
-    await waitFor(() => expect(seen.some((s) => s.method === "PUT")).toBe(true), T);
-    expect(seen.find((s) => s.method === "PUT")!.body).toMatchObject({ paymentFeeCents: 395 });
-    await screen.findByText(/kulu erää kohden 3,95/, {}, T);
   });
 });

@@ -5,12 +5,12 @@
  * payment fact its plan lacks. Each answer goes through its source's route. A saved row closes into its result line and the queue is read again, so the
  * figures at the top are the server's. When every row is answered the list shows what was saved and Seuraava moves on.
  */
-import { type Fixings, type Loan, type LoanKind, loanTermsDismissible, type LoanTermsMissing, loanTermsResult, loanUnknownSubject, planSubject } from "@banking/core";
+import { type Fixings, type Loan, type LoanKind, loanTermsDismissible, loanTermsResult, loanUnknownSubject, planSubject } from "@banking/core";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { api, loanCalls } from "../api.ts";
-import { LoanEditor, LoanLinks, UNIT } from "../components/loans/LoanEditor.tsx";
+import { UNIT } from "../components/loans/LoanEditor.tsx";
 import { formOfCard, formOfLoan, formOfProposal, type LoanBody, type LoanForm, readForm } from "../components/loans/form.ts";
-import { FIELD_LABEL, KIND_LABEL, type LoanFieldKey } from "../components/loans/labels.ts";
+import { FIELD_LABEL, KIND_LABEL } from "../components/loans/labels.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { date, money, monthYear, percent } from "../format.ts";
@@ -24,19 +24,6 @@ import type { LoanTermsDebt, LoanTermsListItem } from "./review-loan-items.ts";
 import { cardGapFacts, CardChoices } from "./ReviewCardChoices.tsx";
 import { EndedChoices } from "./ReviewEndedChoices.tsx";
 import { PlanChoices } from "./ReviewPlanChoices.tsx";
-
-/**
- * The fields of the loan form that give the facts of a saved loan's plan the review asks. Its rate, reference rate,
- * margin and review day and its way of paying back are not asked here: they are edited at the loan.
- */
-const ASKED_FOR: Partial<Record<LoanTermsMissing, LoanFieldKey[]>> = {
-  interval: ["intervalMonths"],
-  payment: ["paymentCents"],
-  end_date: ["endDate"],
-  fee: ["paymentFeeCents"],
-};
-
-const askedFor = (gaps: readonly LoanTermsMissing[]): LoanFieldKey[] => [...new Set(gaps.flatMap((gap) => ASKED_FOR[gap] ?? []))];
 
 /** The line a saved loan's row closes into: what it owes, its rate now, its last instalment and the interest left, as core counts them. */
 export function resultLine(loan: Loan, fixings: Fixings, today: string): string {
@@ -269,63 +256,24 @@ function FieldForm({ form, field, label, fixings, busy, onSave, children }: { fo
   );
 }
 
-/** The loan form in a row, asking `ask` of `initial`. */
-function RowForm({ initial, ask, answer, meta, onSave, onCancel, cancelLabel }: { initial: LoanForm; ask: LoanFieldKey[]; answer: LoansAnswer; meta: Meta; onSave: (body: Omit<Loan, "id">) => Promise<void>; onCancel: () => void; cancelLabel: string }) {
-  return (
-    <LoanLinks.Provider value={{ accounts: meta.accounts, loans: answer.loans, fixings: answer.fixings }}>
-      <div className="review-loan">
-        <LoanEditor initial={initial} today={meta.today} cancelLabel={cancelLabel} ask={ask} onSave={onSave} onCancel={onCancel} />
-      </div>
-    </LoanLinks.Provider>
-  );
-}
-
 /**
- * A saved loan that lacks a fact of its plan: the loan's own form asks it. Älä muistuta tästä enää sets a loan aside,
- * except while its payment is missing, which keeps asking.
+ * A saved loan that lacks a fact of its plan: the loan is edited at Varat ja velat, which the row links to. Älä muistuta
+ * tästä enää sets a loan aside, except while its payment is missing, which keeps asking.
  */
-function SavedRow({ debt, meta, answer, busy, onSend, onSaved }: RowProps) {
-  const [key, setKey] = useState(0);
-  const loan = debt.loanId === null ? undefined : answer.loans.find((l) => l.id === debt.loanId);
-  const initial = loan ? formOfLoan(loan) : null;
-  // the loan was deleted since the queue was read: the read after the next save leaves it out
-  if (!loan || !initial) return null;
+function SavedRow({ debt, busy, onSend }: RowProps) {
+  if (debt.loanId === null) return null;
   const dismissible = debt.subject !== null && debt.gaps.every(loanTermsDismissible);
-  // a plan at 0 % with no fee told: "0 €" saves the loan with a fee of nothing, as typing 0 does
-  const noFee = (saved: Loan) =>
-    onSend(async () => {
-      const { body, errors } = readForm({ ...initial, values: { ...initial.values, paymentFeeCents: "0" } }, answer.fixings);
-      if (!body) throw new Error(Object.values(errors)[0]);
-      return resultLine((await loanCalls.replace(saved.id, body)).loan, answer.fixings, meta.today);
-    });
   return (
-    <>
-      <RowForm
-        key={key}
-        initial={initial}
-        ask={askedFor(debt.gaps)}
-        answer={answer}
-        meta={meta}
-        cancelLabel={t("set.rc.cancel")}
-        onSave={async (body) => onSaved((await loanCalls.replace(loan.id, body)).loan)}
-        // Peruuta empties what was typed: the row asks the same again
-        onCancel={() => setKey((k) => k + 1)}
-      />
-      {debt.gaps.includes("fee") && (
-        <div className="review-choices">
-          <ChoiceButton busy={busy} onClick={() => noFee(loan)}>
-            <span>{money(0, false)}</span>
-          </ChoiceButton>
-        </div>
-      )}
+    <div className="review-choices">
+      <Button className="review-choice" variant="primary" href={loanEditHash(debt.loanId)}>
+        {t("set.rc.open_the_loan")}
+      </Button>
       {dismissible && (
-        <div className="review-choices">
-          <ChoiceButton busy={busy} onClick={() => onSend(() => mark(debt.subject!, "dismissed")().then(() => t("set.rc.lt_set_aside")))}>
-            <span>{t("set.rc.do_not_remind_of_this")}</span>
-          </ChoiceButton>
-        </div>
+        <ChoiceButton busy={busy} onClick={() => onSend(() => mark(debt.subject!, "dismissed")().then(() => t("set.rc.lt_set_aside")))}>
+          <span>{t("set.rc.do_not_remind_of_this")}</span>
+        </ChoiceButton>
       )}
-    </>
+    </div>
   );
 }
 
