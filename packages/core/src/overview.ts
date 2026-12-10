@@ -20,6 +20,8 @@ interface OverviewMonth {
   month: string;
   /** All income (`monthIncome`, Tulot): in the running month the month table's figure. Null in a month the data does not reach (`knownMonths`), as the other two sums are. */
   incomeCents: number | null;
+  /** The part of `incomeCents` that is no earned income (`earnedIncome` is pay and benefits: money from persons and refunds are the rest); null as `incomeCents` is. */
+  otherIncomeCents: number | null;
   /**
    * Spending as the bridge counts it (`flowSpendOf`, the consumption and debt of the flows): in the running month Yhteenveto's
    * Menot. Income less this, less what went to savings, is Tulos. A debt paid from a savings account is not in it
@@ -30,6 +32,8 @@ interface OverviewMonth {
   fromSavingsCents: number | null;
   /** `spendCents` and `fromSavingsCents` together: the month's column of Raportit's Menot kuukausittain, the one Menot of the reports. Null as `spendCents` is. */
   grossSpendCents: number | null;
+  /** `grossSpendCents` without the large purchases of the month's columns (the groups' `large`): the column of Menot kuukausittain with "Ilman isoja hankintoja" on. Null as `grossSpendCents` is. */
+  regularSpendCents: number | null;
   /** The large purchases (`largePurchases`) in `spendCents`: a car or a sofa, which the usual month leaves out. */
   largeCents: number;
   /** Credit drawn to the accounts in the month (the `borrowed` of the flows above zero): money in that is no income. */
@@ -217,7 +221,8 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const months: OverviewMonth[] = spending.months.map((m, i) => {
     const incomeCents = known[i] ? monthIncome(ctx, m) : null;
     const spendCents = spent[i] ?? null;
-    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, borrowedCents: borrowed[i]!, financedCents: financed[i]!, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
+    const gross = spending.totals[i] ?? null;
+    return { month: m, incomeCents, otherIncomeCents: known[i] ? monthIncome(ctx, m) - earnedIncome(ctx, m) : null, regularSpendCents: gross === null ? null : gross - spending.groups.reduce((s, g) => s + (g.large[i] ?? 0), 0), spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, borrowedCents: borrowed[i]!, financedCents: financed[i]!, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
   });
   return {
     months,

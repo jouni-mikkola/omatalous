@@ -34,8 +34,10 @@ export interface YearFactsReport {
   to: IsoDate;
   /** Payees with at least one purchase in the range. */
   payeeCount: number;
-  /** What the range's consumption comes to, refunds off: the payees' `cents` add up to it. */
+  /** What the range's consumption comes to, refunds off: the payees' `cents` and `peopleCents` add up to it. */
   consumptionCents: number;
+  /** What went to private persons (category p2p). They are no merchants, so no payee, purchase or monthly payment names them. */
+  peopleCents: number;
   /** The payees with most purchases, then largest sum. */
   topPayees: YearPayee[];
   /** The largest single purchases, newest first among equals. */
@@ -57,7 +59,8 @@ export interface YearFactsReport {
  * and the year card say the same of a payee.
  */
 export function yearFactsReport(ctx: AnalysisContext, range: DateRange): YearFactsReport {
-  const byPayee = payeeRows(ctx, range, (t) => t.flows.consumption);
+  const byPayee = payeeRows(ctx, range, (t) => (t.category === "p2p" ? 0 : t.flows.consumption));
+  const peopleCents = [...payeeRows(ctx, range, (t) => (t.category === "p2p" ? t.flows.consumption : 0)).values()].reduce((sum, rows) => sum + rows.reduce((s, r) => s + r.cents, 0), 0);
   const cents = (rows: readonly PayeeRow[]) => rows.reduce((sum, r) => sum + r.cents, 0);
   const payees = [...byPayee].map(([name, rows]) => ({ name, rows, count: rows.filter((r) => r.cents > 0).length }));
   const bought = payees.filter((p) => p.count > 0);
@@ -83,7 +86,8 @@ export function yearFactsReport(ctx: AnalysisContext, range: DateRange): YearFac
     from: range.from,
     to: range.to,
     payeeCount: bought.length,
-    consumptionCents: payees.reduce((sum, p) => sum + cents(p.rows), 0),
+    consumptionCents: payees.reduce((sum, p) => sum + cents(p.rows), 0) + peopleCents,
+    peopleCents,
     topPayees,
     largest,
     monthly,

@@ -134,6 +134,8 @@ export interface SpendingMonthsReport {
   categoryMonths: number;
   /** Complete months were left out of the categories' levels: they come before a connected card's rows, which the newest complete month has in their categories. */
   cardGap: boolean;
+  /** The complete months before a connected card's rows begin: their card purchases are in no category, only in the card bills of the debt service. */
+  cardGapMonths: string[];
   /** Index in `months` of the newest complete month; null without one. */
   last: number | null;
   /** Every category with a row in the months shown, largest first. In every month their values add up to the month's total. */
@@ -311,6 +313,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     typicalMonths: completeAt.length,
     categoryMonths: categoryAt.length,
     cardGap: categoryAt.length < completeAt.length,
+    cardGapMonths: last !== null && !gapAt.has(last) ? completeAt.filter((i) => gapAt.has(i)).map((i) => months[i]!) : [],
     last,
     categories,
     groups,

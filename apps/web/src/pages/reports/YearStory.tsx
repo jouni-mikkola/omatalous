@@ -8,7 +8,7 @@ import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
 import { css } from "../../css.ts";
 import { type YearCardInput, yearCardsOf } from "../../extensions.ts";
-import { answerMoney, date, dateRange, monthLabel, monthLong, signedMoney } from "../../format.ts";
+import { answerMoney, date, dateRange, language, monthLabel, monthLong, signedMoney } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
@@ -124,7 +124,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   const intro: CardOf = { id: "year", tone: "ink", kicker: t("story.year"), hero: year, line: introLine, chart: switcher };
   if (!totals || counted.length === 0) return [intro];
   // a month inside the span that is not complete is left out of every sum: the line says so instead of printing a range the sums do not cover
-  const leftOut = cashflow.months.filter((m) => !m.complete && m.month > counted[0]!.month && m.month < counted.at(-1)!.month).map((m) => monthLong(m.month).replace(/ \d{4}$/, ""));
+  const leftOut = cashflow.months.filter((m) => !m.complete && m.month > counted[0]!.month && m.month < counted.at(-1)!.month).map((m) => monthLong(m.month).replace(/ \d{4}$/, "")).map((word) => (language() === "en" ? word : `${word}ta`));
   const span = dateRange(`${counted[0]!.month}-01`, monthEnd(counted.at(-1)!.month), meta.today) + (leftOut.length > 0 ? ` ${t("story.without", { months: leftOut.join(", ") })}` : "");
 
   const bars = (pick: (m: Cashflow["months"][number]) => number | null): Bar[] =>
@@ -133,6 +133,8 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
       return cents === null ? [] : [{ month: m.month, cents, partial: !m.complete }];
     });
   const top = consumption(spending)[0];
+  // the first month after the months whose card purchases sit in card bills only: the categories are short of them before it
+  const gapFrom = spending.cardGapMonths.length > 0 ? spending.months.find((m) => m > spending.cardGapMonths.at(-1)!) : undefined;
   const debt = balances.owedChange;
   const debtMonths = debtBars(balances, meta.today);
   const cards: CardOf[] = [
@@ -140,7 +142,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: span, chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
     { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: `${span} · ${t("story.spent_of")}${totals.financedCents > 0 ? ` · ${t("story.financed", { sum: answerMoney(totals.financedCents) })}` : ""}`, chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
-  if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
+  if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: gapFrom ? `${t("story.largest")} · ${t("story.card_gap", { date: date(`${gapFrom}-01`, meta.today) })}` : t("story.largest"), chart: <Categories spending={spending} /> });
   if (facts.payeeCount > 0) cards.push({ id: "payees", tone: "sand", kicker: t("story.payees"), hero: String(facts.payeeCount), line: t("story.payees_line"), chart: <PayeeList facts={facts} /> });
   const biggest = facts.largest[0];
   if (biggest) cards.push({ id: "biggest", tone: "teal", kicker: t("story.biggest"), hero: answerMoney(biggest.cents), line: t("story.biggest_line", { merchant: biggest.merchant, date: date(biggest.date, meta.today) }), chart: <PurchaseList facts={facts} today={meta.today} /> });
