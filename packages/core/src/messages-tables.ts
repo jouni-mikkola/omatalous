@@ -53,7 +53,7 @@ export const FI_TABLES = {
   "row.tag_pending": "varaus",
   "row.tag_refund": "palautus",
   "row.tag_guess": "arvattu",
-  "row.tag_register": "kaupparekisteri",
+  "row.tag_register": "toimiala kaupparekisteristä",
   "row.tag_itemised": "ostoja eritelty {sum}",
   "row.no_split": "jako kertomatta",
   "row.actions": "Muuta: {name}",

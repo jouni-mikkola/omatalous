@@ -41,7 +41,7 @@ export interface DebtSplit {
   interestCents: number;
   /** Repayments: *Lyhennykset*. */
   principalCents: number;
-  /** Paid on debt with no evidence of its parts: *Velanhoito, erittelemättä*. */
+  /** Paid on debt with no evidence of its parts: *Velanhoito, ei jaettu korkoihin ja lyhennyksiin*. */
   unsplitCents: number;
 }
 

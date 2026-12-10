@@ -66,7 +66,7 @@ export interface MoneyFlowReport {
  * period took and what stayed. Every figure is read from the same flows as Tulos (`totalsOf`), so the two sides are
  * equal to the cent and neither is made to match the other. A refund larger than the spending it comes off is carried
  * down the bands, and what is still below zero stands on the other side (refunds as a source). The picture is cash: a
- * card that is not connected has its bill in the debt band "Velanhoito, erittelemättä", and Rahankäyttö lists the same
+ * card that is not connected has its bill in the debt band "Velanhoito, ei jaettu korkoihin ja lyhennyksiin", and Rahankäyttö lists the same
  * purchases by category from the statement rows.
  */
 export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: UserInputs, lang: Language = DEFAULT_LANGUAGE): MoneyFlowReport {

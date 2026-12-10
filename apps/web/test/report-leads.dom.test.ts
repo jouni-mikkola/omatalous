@@ -38,9 +38,9 @@ describe("Menot kategorioittain: the tiles", () => {
     const withWindow = (more: Record<string, unknown>) => lead(spending.Lead!, { ...categories({}), ...window(more) });
 
     it("names the months left out once, and the running month as its own figure", () => {
-      expect(withWindow({ left: [{ month: "2026-09", running: false }] })).toBe("Kaikki menot, päättyneet kuukaudet 2 500 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä)");
+      expect(withWindow({ left: [{ month: "2026-09", running: false }] })).toBe("Kaikki menot, päättyneet kuukaudet 2 500 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (tapahtumia puuttuu)");
       expect(withWindow({ left: [{ month: "2026-09", running: false }, { month: "2026-12", running: true }], runningCents: 123_400 })).toBe(
-        "Kaikki menot, päättyneet kuukaudet 2 500 € joulukuu 2026, kesken 1 234 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (puuttuvia rivejä), joulukuu 2026 (kesken)",
+        "Kaikki menot, päättyneet kuukaudet 2 500 € joulukuu 2026, kesken 1 234 € 11 päättynyttä kuukautta, ei mukana syyskuu 2026 (tapahtumia puuttuu), joulukuu 2026 (kesken)",
       );
     });
 

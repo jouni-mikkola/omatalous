@@ -10,7 +10,7 @@ account booked, or the plan of a loan the household saved.
 ## Decision
 
 `debtSplit` in `analysis/debt-split.ts` tells the debt service of a range, `PeriodTotals.debtCents`, in three sums that
-add up to it to the cent: *Korot ja luottokulut*, *Lyhennykset* and *Velanhoito, erittelemättä*. Each debt row of the range
+add up to it to the cent: *Korot ja luottokulut*, *Lyhennykset* and *Velanhoito, ei jaettu korkoihin ja lyhennyksiin*. Each debt row of the range
 counts once, in one of them. The split is computed per request and stored nowhere.
 
 The evidence for a row, in order:
@@ -35,7 +35,7 @@ loan with no known rate, stay unsplit: an unknown part is never counted as 0. Th
 row and the whole loan, and the result is cut once to the viewer's part (ADR 0016).
 
 *Tulos* stays cash (ADR 0014). The split moves no total. Yhteenveto shows it: the table reads Tulot, Kulutus, Korot ja
-luottokulut, Velanhoito, erittelemättä (only when it is not 0), a subtotal of the income less the spending and these
+luottokulut, Velanhoito, ei jaettu korkoihin ja lyhennyksiin (only when it is not 0), a subtotal of the income less the spending and these
 costs, Lyhennykset, the rows for saving and credit, and Tulos. The cash flow report data carries the same sums, and no
 page shows them there yet. A
 household whose split tells no interest and no repayment sees the debt as one row, *Maksettu velanhoito*, as before.

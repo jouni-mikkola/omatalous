@@ -91,7 +91,7 @@ euros shown add up. The cash flow report's row of the month has the same Tulos
 
 `debtSplit` in `analysis/debt-split.ts` tells the debt service of a range (`PeriodTotals.debtCents`) in three sums that add
 up to it to the cent: interest and fees (*Korot ja luottokulut*), repayments (*Lyhennykset*) and what no evidence splits
-(*Velanhoito, erittelemättä*). Each debt row counts once, in one of them. The evidence, in order: the payment parts a
+(*Velanhoito, ei jaettu korkoihin ja lyhennyksiin*). Each debt row counts once, in one of them. The evidence, in order: the payment parts a
 loan document stated (the payment of a part's due date, within `LOAN_ROW_DAYS`, when the parts add up to the row within
 the tolerance; the interest and the fee are the document's cents and the rest repays); the interest rows the
 connected loan account booked on the day of the payment (not when the payer's account has a row of interest of its own
@@ -160,7 +160,7 @@ with both never shows less borrowing than there was. Drawn money that paid for n
 
 Sources and uses (`moneyFlowReport`, *Rahan lähteet ja käyttö*) is that equation for the complete months of the range,
 the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut tulot*, *Otettu säästöistä*, *Luottoa nostettu*
-(the credit drawn) and *Tileiltä tai korteilta*. Uses: the largest spending categories and the rest of the spending,
+(the credit drawn) and *Omilta tileiltä ja korteilta*. Uses: the largest spending categories and the rest of the spending,
 *Korot ja luottokulut*, *Lyhennykset* and the debt service no evidence splits, *Säästöön siirretty*, *Luottoa maksettu
 takaisin* and what stayed on the accounts. Every band is read from the same flows as *Tulos*, so the two sides are equal
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
@@ -821,7 +821,7 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   complete months, with the money that came back for them. The bars, the totals and the categories' own sums keep them.
   *Tavallinen kuukausi* has one source, `typicalFlowCents`: the line under the bars of *Tulot ja menot* reads it. On Yhteenveto it is
   worked out over the twelve months before the running month, the months Raportit's 12 kk holds, so the two pages tell the same figure. The level of a
-  category (the dashed line of *Kehitys* and the base of *Ero kategorian tavalliseen* in the category table) is the level of its own sums, which keep a debt paid from savings, and the line of *Tulot kuukausittain* is the
+  category (the dashed line of *Kehitys* and the base of *Ero tavalliseen kuukauteen* in the category table) is the level of its own sums, which keep a debt paid from savings, and the line of *Tulot kuukausittain* is the
   mean of the income months under that label. The buffer's *Menot ja lainanmaksut kuukaudessa* is another figure, the
   *Odotettu* month with its loan payments, and does not carry the label. `apps/web/test/usual-month-label.test.ts` lists every reader of the label.
   `spendingChangeReport` (`reports/spending-change.ts`) is an older bridge of a month against its *Odotettu* plan with

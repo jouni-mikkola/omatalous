@@ -35,7 +35,7 @@ export const EN_SET_RI: Record<keyof typeof FI_SET_RI, string> = {
   "set.ri.unresolved_card_unseen_line": "Available subtracts the debt of {sum} in full, because we have seen no payment from any account. Cards: {names}.",
   "set.ri.price_rose": "The price rose",
   "set.ri.new_charge": "New regular charge",
-  "set.ri.moved_off_eyebrow": "Money moved off a card",
+  "set.ri.moved_off_eyebrow": "Money withdrawn or moved off a card",
   "set.ri.moved_off_question": "What was the money moved off the card ({name})?",
   "set.ri.moved_off_one": "Moved off the card {card} once, {last}",
   "set.ri.moved_off_many": "Moved off the card {card} {count} times, last {last}",
