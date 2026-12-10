@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categorize, compileRules, isUsablePattern, patternProblem } from "../src/categorize.ts";
+import { categorize, compileRules } from "../src/categorize.ts";
+import { isUsablePattern, patternProblem } from "../src/categorize-patterns.ts";
 import { categoryForMcc } from "../src/categorize-mcc.ts";
 import { isUnknownMerchant, namesUnknownMerchant, UNKNOWN_MERCHANT } from "../src/merchant.ts";
 
@@ -54,9 +55,15 @@ describe("categorize", () => {
     ["SYNSAM", null, -18900, "health"],
     ["PSYKOTERAPIA VIRTA", null, -9000, "health"],
     ["HELSINGIN KAUPUNKI", "VARHAISKASVATUS ASIAKASMAKSU", -29500, "kids"],
-    ["ESPOON KAUPUNKI", "LASKU 123456", -4500, "taxes"],
-    ["PARKKIPATE OY", "VALVONTAMAKSU", -6000, "taxes"],
-    ["MAANMITTAUSLAITOS", null, -15000, "taxes"],
+    // Verot holds taxes only: a city's invoice and an office's fee are fees, a parking fine is a cost of the car
+    ["ESPOON KAUPUNKI", "LASKU 123456", -4500, "public_fees"],
+    ["TAMPEREEN KAUPUNKI", "LASKU 99", -2100, "public_fees"],
+    ["PARKKIPATE OY", "VALVONTAMAKSU", -6000, "car"],
+    ["HELSINGIN KAUPUNKI", "PYSÄKÖINTIVIRHEMAKSU", -8000, "car"],
+    ["MAANMITTAUSLAITOS", null, -15000, "public_fees"],
+    ["POLIISI", "PASSI", -4400, "public_fees"],
+    ["VEROHALLINTO", "JÄÄNNÖSVERO", -19000, "taxes"],
+    ["LIIKENNE- JA VIESTINTÄVIRASTO", "AJONEUVOVERO", -23500, "taxes"],
     ["TOUHULA PÄIVÄKODIT", null, -30000, "kids"],
     ["KANSALAISOPISTO", "KURSSIMAKSU", -6500, "education"],
     ["HELSINGIN YLIOPISTO", null, -10000, "education"],

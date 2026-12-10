@@ -141,6 +141,13 @@ export class MerchantsRepo {
     return rows.map((r) => ({ counterparty: r.counterparty === null ? null : String(r.counterparty), description: r.description === null ? null : String(r.description), counterpartyIban: r.counterparty_iban === null ? null : String(r.counterparty_iban), amountCents: Number(r.amount_cents), bookingDate: String(r.booking_date) }));
   }
 
+  /** The sum and day of every row outside the given merchants that is no own transfer: what money passing through is paired by (core pass-through.ts). */
+  async movedSumsOutside(merchants: readonly string[]): Promise<Pick<Transaction, "amountCents" | "bookingDate">[]> {
+    const rows = await this.ctx.db.all<Row>("SELECT amount_cents, booking_date, merchant FROM transactions WHERE user_id = ? AND is_transfer = 0", [this.ctx.userId]);
+    const inside = new Set(merchants);
+    return rows.filter((r) => !inside.has(String(r.merchant))).map((r) => ({ amountCents: Number(r.amount_cents), bookingDate: String(r.booking_date) as Transaction["bookingDate"] }));
+  }
+
   /** The distinct merchant names of the user's rows. */
   async merchantNames(): Promise<string[]> {
     return (await this.ctx.db.all<{ merchant: string }>("SELECT merchant FROM transactions WHERE user_id = ? GROUP BY merchant", [this.ctx.userId])).map((r) => String(r.merchant));

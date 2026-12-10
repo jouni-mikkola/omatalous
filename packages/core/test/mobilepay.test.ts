@@ -139,6 +139,15 @@ describe("shares that friends send back by MobilePay", () => {
     expect(matchMobilePayShares(buy, [{ id: "a", day: 101, cents: 1800 }, { id: "b", day: 102, cents: 1800 }]).size).toBe(2);
   });
 
+  it("a row that equals a purchase to the cent pays it back whole, before any share is looked for; a sum in whole euros does not", () => {
+    const buys = [{ id: "lunch", day: 100, cents: 2996 }, { id: "big", day: 101, cents: 8988 }, { id: "round", day: 101, cents: 3000 }];
+    // 29,96 is a third of 89,88 too: the purchase of the same sum takes it
+    expect([...matchMobilePayShares(buys, [{ id: "a", day: 101, cents: 2996 }])]).toEqual([["a", "lunch"]]);
+    expect(matchMobilePayShares(buys, [{ id: "a", day: 102, cents: 3000 }]).size).toBe(0);
+    // one purchase is paid back whole once
+    expect([...matchMobilePayShares(buys, [{ id: "a", day: 101, cents: 2996 }, { id: "b", day: 102, cents: 2996 }])]).toEqual([["a", "lunch"]]);
+  });
+
   it("a lone payment in beside a grocery purchase stays income, and wallet money with no sender is not asked about", () => {
     const rows = [tx({ id: "g", bookingDate: "2026-09-03", amountCents: -5400, merchant: "Prisma", counterparty: "PRISMA", description: "KORTTIOSTO" }), friend("a", "2026-09-04", 18), friend("b", "2026-09-20", 40), friend("c", "2026-09-28", 50)];
     const final = run(rows);

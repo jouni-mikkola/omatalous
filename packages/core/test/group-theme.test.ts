@@ -49,7 +49,7 @@ describe("a household with car costs in several categories", () => {
 
   it("puts the car's part of a category in Auto, named so, and the rest in its own group", () => {
     const auto = categories.groups.find((g) => g.group === "Auto")!;
-    expect(auto.categories.map((c) => c.label).sort()).toEqual(["Auto, polttoaine ja pysäköinti", "Vakuutukset (Auto)", "Verot, maksut ja sakot (Auto)"]);
+    expect(auto.categories.map((c) => c.label).sort()).toEqual(["Auto, polttoaine ja pysäköinti", "Vakuutukset (Auto)", "Verot (Auto)"]);
     const insurance = categories.groups.find((g) => g.group === "Vakuutukset")!;
     expect(insurance.totalCents).toBe(12 * 2_500);
     // the table of Menot kuukausittain has the same rows

@@ -57,8 +57,8 @@ describe("a trade in front of a name is a trade, not a person", () => {
     ["FYSIO VIRTANEN", "health"],
     ["KENNEL ESIMERKKI", "pets"],
     ["PIZZERIA MARIO", "restaurants"],
-    ["HELSINGIN KAUPUNKI", "taxes"],
-    ["KERAVAN KAUPUNKI", "taxes"],
+    ["HELSINGIN KAUPUNKI", "public_fees"],
+    ["KERAVAN KAUPUNKI", "public_fees"],
   ])("%s with a bare message is %s", (payee, category) => {
     expect(paid(payee)).toBe(category);
   });
