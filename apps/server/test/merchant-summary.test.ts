@@ -49,15 +49,16 @@ describe("GET /api/merchants/summary", () => {
     expect(listed.find((m) => m.merchant === "Xyzzy Tuntematon")!.monthlyCents).toBe((await summary(admin, "Xyzzy Tuntematon")).body.summary.monthly.monthlyCents);
   });
 
-  it("gives a figure per month for a merchant paid in at least three of the complete months", async () => {
+  it("gives a figure per month for a merchant paid in at least half of the complete months, and none for fewer", async () => {
     const { admin, s } = await setupApp();
-    const rows = [`2025/12/24;-10,00;${CHECKING};;;XYZZY TUNTEMATON;;EUR`, `2026/02/14;-20,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/04/03;-35,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/08/22;-10,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`];
+    const rows = [`2025/12/24;-10,00;${CHECKING};;;XYZZY TUNTEMATON;;EUR`, `2026/01/09;-5,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/02/14;-20,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/04/03;-35,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/06/09;-5,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/08/22;-10,00;${CHECKING};;;KIOSKI ESIMERKKI;;EUR`, `2026/02/20;-40,00;${CHECKING};;;KAUPPA SATUNNAINEN;;EUR`, `2026/03/03;-40,00;${CHECKING};;;KAUPPA SATUNNAINEN;;EUR`, `2026/08/18;-40,00;${CHECKING};;;KAUPPA SATUNNAINEN;;EUR`];
     await seedCsv(s, admin, { content: [HEADER, ...rows].join("\n"), accountName: "Käyttötili" });
-    // 65 € in three of the nine complete months
+    // 75 € in five of the nine complete months; 120 € in three of them is a payee bought from now and then
     const kiosk = (await summary(admin, "Kioski Esimerkki")).body.summary;
-    expect(kiosk.monthly).toEqual({ monthlyCents: 722, yearCents: 6500, months: 9, fromSeries: false });
+    expect(kiosk.monthly).toEqual({ monthlyCents: 833, yearCents: 7500, months: 9, fromSeries: false });
+    expect((await summary(admin, "Kauppa Satunnainen")).body.summary.monthly).toMatchObject({ monthlyCents: null, yearCents: 12000 });
     const listed = (await admin.call("GET", "/api/merchants")).body.items as { merchant: string; monthlyCents: number | null }[];
-    expect(listed.find((m) => m.merchant === "Kioski Esimerkki")!.monthlyCents).toBe(722);
+    expect(listed.find((m) => m.merchant === "Kioski Esimerkki")!.monthlyCents).toBe(833);
   });
 
   it("counts own transfers as rows but not in the sums or the category", async () => {
