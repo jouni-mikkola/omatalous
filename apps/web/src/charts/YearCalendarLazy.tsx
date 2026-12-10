@@ -5,7 +5,7 @@ const Calendar = lazy(async () => ({ default: (await import("./YearCalendar.tsx"
 
 export function YearCalendar(props: ComponentProps<typeof Calendar>) {
   return (
-    <Suspense fallback={<div className="yc" aria-hidden="true" />}>
+    <Suspense fallback={<div aria-hidden="true" />}>
       <Calendar {...props} />
     </Suspense>
   );
