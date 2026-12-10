@@ -5010,62 +5010,6 @@
     ],
     "otherPayeesCents": 0,
     "statementCents": 0
-   },
-   {
-    "category": "health",
-    "label": "Terveys ja apteekki",
-    "tint": null,
-    "group": "Muut",
-    "values": [
-     0
-    ],
-    "large": [
-     0
-    ],
-    "totalCents": 0,
-    "typicalCents": null,
-    "lastDiffCents": null,
-    "lastOff": false,
-    "previous": [
-     1545
-    ],
-    "monthPayees": [
-     []
-    ],
-    "otherMonthCents": [
-     0
-    ],
-    "payees": [],
-    "otherPayeesCents": 0,
-    "statementCents": 0
-   },
-   {
-    "category": "telecom",
-    "label": "Puhelin ja netti",
-    "tint": null,
-    "group": "Muut",
-    "values": [
-     0
-    ],
-    "large": [
-     0
-    ],
-    "totalCents": 0,
-    "typicalCents": null,
-    "lastDiffCents": null,
-    "lastOff": false,
-    "previous": [
-     1990
-    ],
-    "monthPayees": [
-     []
-    ],
-    "otherMonthCents": [
-     0
-    ],
-    "payees": [],
-    "otherPayeesCents": 0,
-    "statementCents": 0
    }
   ],
   "groups": [

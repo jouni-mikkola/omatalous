@@ -12,7 +12,7 @@ import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
 import { roundedShares } from "../analysis/bridge-view.ts";
 import { SHARE_CATEGORIES, SPENDING_PAYEES, TINTED_CATEGORIES } from "../thresholds.ts";
-import { monthSpan, sameAccounts } from "../analysis/coverage.ts";
+import { comparableWith, monthSpan } from "../analysis/coverage.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, reportWindow, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
@@ -45,7 +45,7 @@ interface SpendingCategory {
   lastDiffCents: number | null;
   /** The newest complete month stands off `typicalCents` by at least the gate of the level (`gateFor`), on either side. False without a level. */
   lastOff: boolean;
-  /** The same month a year earlier, one per month of `months`; null where that month is not in the data on the same accounts (`sameAccounts`). */
+  /** The same month a year earlier, one per month of `months`; null where that month is not comparable (`comparableWith`). Its sum is of the accounts both months have. */
   previous: (number | null)[];
   /** Per month of `months`: the largest payees of the category in that month (`SPENDING_PAYEES`); with `otherMonthCents` they add up to `values`. */
   monthPayees: SpendingPayee[][];
@@ -94,7 +94,7 @@ export interface SpendingMonthsReport {
   complete: boolean[];
   /** Spending per month (`spendRows`: consumption and debt service, a card's purchases on their own days); null in a month the data does not reach, which is no month's spending and in no average. */
   totals: (number | null)[];
-  /** The same month a year earlier, one per month of `months`: its spending on the same accounts; null where that month is not in the data on the same accounts. */
+  /** The same month a year earlier, one per month of `months`: its spending on the accounts both months have; null where that month is not comparable (`comparableWith`: the accounts left out carry at most a tenth of this month's spending). */
   previousTotals: (number | null)[];
   /** The sum of the rows of the window's months (`window`): the complete months of the range, so it is the figure Rahan lähteet ja käyttö and Tulot ja menot count over. In a `window.fallback` it is the whole range. */
   totalCents: number;
@@ -169,7 +169,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   const byCategory = new Map<string, { values: number[]; largeValues: number[]; previous: number[]; payees: Map<string, SpendingPayee>; monthPayees: Map<string, SpendingPayee>[]; statementCents: number; cardLinked: boolean }>();
   const blank = (category: string) => ({ values: indexes.map(() => 0), largeValues: indexes.map(() => 0), previous: indexes.map(() => 0), payees: new Map<string, SpendingPayee>(), monthPayees: indexes.map(() => new Map<string, SpendingPayee>()), statementCents: 0, cardLinked: category === "card_bill" });
   // last year's months on the accounts both years hold; a month they do not hold has no outline
-  const sameAt = months.map((m) => sameAccounts(ctx, monthSpan(addMonths(m, -12)), monthSpan(m)));
+  const sameAt = months.map((m) => comparableWith(ctx, monthSpan(addMonths(m, -12)), monthSpan(m))?.shared ?? null);
   const previousTotals = indexes.map(() => 0);
   const offStatement = new Set<unknown>(ctx.explained);
   const cards = new Set(ctx.accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
@@ -206,9 +206,11 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   }
   for (const t of spendRows(ctx, toDayRange({ from: `${fromMonthIndex(first - 12)}-01`, to: monthEnd(fromMonthIndex(indexes[indexes.length - 1]! - 12)) }))) {
     const i = t.month + 12 - first;
-    if (!t.spend || i < 0 || i >= indexes.length || !sameAt[i]) continue;
+    if (!t.spend || i < 0 || i >= indexes.length || !sameAt[i]?.has(t.accountId)) continue;
     previousTotals[i]! += t.spend;
-    (byCategory.get(t.category) ?? byCategory.set(t.category, blank(t.category)).get(t.category)!).previous[i]! += t.spend;
+    // a category with no row in the months shown is no row of the list, so last year's rows of it have no outline to draw
+    const e = byCategory.get(t.category);
+    if (e) e.previous[i]! += t.spend;
   }
   const completeAt = indexes.map((_, i) => i).filter((i) => complete[i]);
   const last = completeAt.length ? completeAt[completeAt.length - 1]! : null;
