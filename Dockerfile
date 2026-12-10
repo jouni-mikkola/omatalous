@@ -44,6 +44,8 @@ RUN apk add --no-cache openssh-keygen
 WORKDIR /app
 COPY release/module_signers ./module_signers
 COPY --from=build /app/apps/server/dist/node.js ./dist/node.js
+# the helper of a Windows install: the release workflow takes it and the rest of /app from the tested image for the Windows files
+COPY --from=build /app/apps/server/dist/win-helper.js ./dist/win-helper.js
 COPY --from=build /app/apps/server/migrations ./migrations
 COPY --from=build /app/apps/server/dist/private-migrations ./dist/private-migrations
 COPY --from=build /app/apps/web/dist ./public

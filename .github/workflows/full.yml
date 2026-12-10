@@ -230,6 +230,20 @@ jobs:
         # started as root, the proof runs the drills' own install beside the rehearsal (BESIDE in local-proof.sh): its legs run as two
         # other users, so the watchdog that counts each user's updates sees them apart. PATH and the token pass through sudo.
         run: sudo --preserve-env=GITHUB_TOKEN env "PATH=$PATH" TMPDIR=/tmp tools/ci/local-proof.sh --jobs 2 tools/ci/upgrade-baselines.txt
+      # what the release workflow does after its smoke test (release.yml, the jobs smoke and dry-run): the Windows files
+      # are made from the image's own /app folder. Here it is the image the proof has just built and tested.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+      - name: The Windows files come out of the image
+        run: |
+          docker image inspect banking-app:ci >/dev/null 2>&1 || docker build --quiet --tag banking-app:ci .
+          version=$(sed -n 's/^export const APP_VERSION = "\(.*\)";$/\1/p' apps/server/src/version.ts)
+          tools/ci/windows-payload.sh banking-app:ci "$version" "$GITHUB_SHA" "$RUNNER_TEMP/windows"
+          tar -tzf "$RUNNER_TEMP/windows/omatalous-$version-windows-x64.tar.gz" >"$RUNNER_TEMP/windows/names"
+          for part in ./node.exe ./dist/node.js ./dist/win-helper.js ./service/omatalous-service.exe ./public/index.html ./omatalous.ico ./manifest.json; do
+            grep -qxF "$part" "$RUNNER_TEMP/windows/names" || { echo "The archive has no $part"; exit 1; }
+          done
       - name: Keep the baseline images
         id: keep
         if: ${{ success() && steps.baselines.outputs.cache-hit != 'true' }}
@@ -302,12 +316,17 @@ jobs:
           Write-Host $out
           if ($LASTEXITCODE -ne 1 -or $out -notmatch 'the signature is refused: certificate identity error') { Write-Host "expected a refusal by identity, got exit code $LASTEXITCODE"; exit 1 }
           exit 0
-      - name: Windows installer
+      # the path of a release (release.yml, the job windows): the payload packed as one archive, the installer built from
+      # what the archive holds and run through install, shortcuts, setup link, uninstall, reinstall and purge
+      - name: The archive of a release, the installer built from it and run
         if: ${{ !cancelled() }}
-        run: ./tools/windows/installer.ps1 "$env:RUNNER_TEMP\payload" "$env:RUNNER_TEMP\installer"
-      - name: The installer installs, makes its shortcuts and setup link, and uninstalls with and without the data
-        if: ${{ !cancelled() }}
-        run: ./tools/ci/windows-installer.ps1 (Get-ChildItem "$env:RUNNER_TEMP\installer\*-setup.exe").FullName
+        run: |
+          $version = (Get-Content "$env:RUNNER_TEMP\payload\manifest.json" -Raw | ConvertFrom-Json).version
+          $archive = "$env:RUNNER_TEMP\archive\omatalous-$version-windows-x64.tar.gz"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\archive" | Out-Null
+          & "$env:SystemRoot\System32\tar.exe" -czf $archive -C "$env:RUNNER_TEMP\payload" .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./tools/ci/windows-release.ps1 $archive "$env:RUNNER_TEMP\installer"
       - name: Keep the installer for a look
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

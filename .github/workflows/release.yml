@@ -9,6 +9,10 @@ name: Release
 # commit check, both builds and both smoke tests have passed, one index of the two gets the version tag, is signed by
 # digest (keyless, through GitHub OIDC) and verified with the check installs run, and the release is written. A check
 # or a smoke test that fails leaves no tag, no signature and no release, only untagged digests that nothing can find.
+# The Windows files are made from the amd64 image that passed its smoke test (its /app folder, node.exe and the service
+# wrapper by pinned hashes); the job windows builds the installer from them and runs it on a Windows runner, publish
+# waits for it, signs the installer and the update archive as files and checks both signatures with the function a
+# Windows install runs, and release attaches them (docs/RELEASING.md, The Windows files).
 # On main the version comes from the tree and the release creates the tag vX.Y.Z on that commit; a push to main
 # whose version has a tag already does nothing. A push to a branch candidate/X.Y.Z-<short>, the commit that main
 # moves to later (its parent is main, its version has no tag), builds both images, smoke tests them and writes the
@@ -216,6 +220,46 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: tools/ci/smoke-image.sh omatalous:dry-run "$VERSION" "$GITHUB_SHA"
+      # the Windows files are made once, from the amd64 image that has just passed
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.arch == 'amd64'
+        with:
+          node-version: 24.22.2
+      - name: Windows files from the tested image
+        if: matrix.arch == 'amd64'
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: tools/ci/windows-payload.sh omatalous:dry-run "$VERSION" "$GITHUB_SHA" "$RUNNER_TEMP/windows"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.arch == 'amd64'
+        with:
+          name: windows-payload
+          path: ${{ runner.temp }}/windows/*.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+  windows-dry-run:
+    # The rehearsal's Windows leg: the installer is built from the files of the image the rehearsal tested and run on a
+    # Windows runner, as the job windows does for a release. Reads the repository and nothing else.
+    needs: [plan, dry-run]
+    if: github.repository == 'jouni-mikkola/omatalous' && needs.plan.outputs.dry_run == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-payload
+          path: ${{ runner.temp }}/windows-payload
+      - name: Build the installer and run it
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: ./tools/ci/windows-release.ps1 "$env:RUNNER_TEMP\windows-payload\omatalous-$env:VERSION-windows-x64.tar.gz" "$env:RUNNER_TEMP\windows-release"
 
   smoke:
     # Each pushed image is pulled by its digest on a runner of its own processor and started there, as a new install and
@@ -252,6 +296,58 @@ jobs:
           [[ $DIGEST =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "The build gave no digest for this processor: \"$DIGEST\""; exit 1; }
           docker pull -q "$IMAGE@$DIGEST"
           tools/ci/smoke-image.sh "$IMAGE@$DIGEST" "$VERSION" "$GITHUB_SHA"
+      # the Windows files are made once, from the amd64 image that has just passed
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.arch == 'amd64'
+        with:
+          node-version: 24.22.2
+      - name: Windows files from the tested image
+        if: matrix.arch == 'amd64'
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          DIGEST: ${{ needs.build.outputs[matrix.arch] }}
+        run: tools/ci/windows-payload.sh "$IMAGE@$DIGEST" "$VERSION" "$GITHUB_SHA" "$RUNNER_TEMP/windows"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.arch == 'amd64'
+        with:
+          name: windows-payload
+          path: ${{ runner.temp }}/windows/*.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+          # a job that is run again replaces what its first attempt kept
+          overwrite: true
+
+  windows:
+    # The installer is built from the files of the amd64 image that passed its smoke test, and run on a Windows runner:
+    # install, shortcuts, setup link, uninstall, an install over kept data, purge (tools/ci/windows-installer.ps1). What
+    # passed is kept as the artifact windows-release: the archive an install updates from, byte for byte as the smoke job
+    # made it, and the installer. Nothing is signed or published here; publish and index wait for this job, so a red
+    # Windows leg stops a release and a candidate. Reads the repository and nothing else.
+    needs: [plan, smoke]
+    if: github.repository == 'jouni-mikkola/omatalous' && (needs.plan.outputs.release == 'true' || needs.plan.outputs.candidate == 'true')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-payload
+          path: ${{ runner.temp }}/windows-payload
+      - name: Build the installer and run it
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: ./tools/ci/windows-release.ps1 "$env:RUNNER_TEMP\windows-payload\omatalous-$env:VERSION-windows-x64.tar.gz" "$env:RUNNER_TEMP\windows-release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-release
+          path: ${{ runner.temp }}/windows-release/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
 
   index:
     # A candidate only. The runner's buildx pushes an index only under a tag ("can't push with no tags specified"), and a
@@ -259,7 +355,7 @@ jobs:
     # keep it (--dry-run prints it, pushes nothing), checked like the one publish makes, and its digest is written down with
     # both image digests. The publish job makes the real index under the version tag and must find the same digest. This job
     # can read the registry and nothing else.
-    needs: [plan, build, smoke]
+    needs: [plan, build, smoke, windows]
     if: github.repository == 'jouni-mikkola/omatalous' && needs.plan.outputs.candidate == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -295,8 +391,10 @@ jobs:
 
   publish:
     # Every check passed and both images were built and started. One index of the two gets the version tag and is signed
-    # by its digest. This job and release are the only ones that make a tag, a signature or a release.
-    needs: [plan, verify, build, smoke]
+    # by its digest. The two Windows files that passed on the Windows runner are signed as files, each with a Sigstore
+    # bundle beside it, and checked with the function a Windows install runs. This job and release are the only ones that
+    # make a tag, a signature or a release.
+    needs: [plan, verify, build, smoke, windows]
     if: github.repository == 'jouni-mikkola/omatalous' && needs.plan.outputs.release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -370,6 +468,24 @@ jobs:
           [[ $c == "$GITHUB_SHA" ]] || { echo "The label talous.commit says \"$c\", not $GITHUB_SHA"; exit 1; }
           [[ -n $n && $n == "$(compose_compat "$GITHUB_SHA")" ]] || { echo "The label talous.compose says \"$n\", not the layout of docker-compose.yml"; exit 1; }
           echo "Verified $IMAGE@$DIGEST" >>"$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-release
+          path: ${{ runner.temp }}/windows-release
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+      - name: Sign the Windows files and verify with the check a Windows install runs
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: tools/ci/windows-sign.sh "$RUNNER_TEMP/windows-release" "$VERSION" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-signed
+          path: ${{ runner.temp }}/windows-release/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
 
   release:
     # A job of its own: it may write the repository's releases, which the job that signs and pushes images must not.
@@ -382,6 +498,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-signed
+          path: ${{ runner.temp }}/windows-signed
       - name: Release notes
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -389,12 +509,21 @@ jobs:
         run: |
           awk -v v="$VERSION" '/^## /{p = ($2 == v); next} p' CHANGELOG.md >notes.md
           [[ -s notes.md ]] || { echo "CHANGELOG has no section for $VERSION"; exit 1; }
+          setup=omatalous-$VERSION-windows-x64-setup.exe
           {
             echo
             echo "Image: \`$IMAGE:$VERSION@$DIGEST\`"
             echo
             echo "Verify: \`cosign verify --certificate-identity-regexp '$SIGN_IDENTITY_REGEXP' --certificate-oidc-issuer $SIGN_ISSUER $IMAGE@$DIGEST\`"
+            echo
+            echo "Windows: \`$setup\` below installs Omatalous as a Windows service (64-bit Windows 10 or later)."
+            echo
+            echo "Verify: \`cosign verify-blob --bundle $setup.sigstore.json --certificate-identity-regexp '$SIGN_IDENTITY_REGEXP' --certificate-oidc-issuer $SIGN_ISSUER $setup\`"
           } >>notes.md
+          # the four files of the Windows leg, and nothing else, go to the release
+          files=("$RUNNER_TEMP/windows-signed/omatalous-$VERSION-windows-x64"{-setup.exe,-setup.exe.sigstore.json,.tar.gz,.tar.gz.sigstore.json})
+          for f in "${files[@]}"; do [[ -s $f ]] || { echo "No $f among the signed Windows files"; exit 1; }; done
+          [[ $(find "$RUNNER_TEMP/windows-signed" -type f | wc -l) == 4 ]] || { echo "The signed Windows files are not exactly four"; exit 1; }
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -405,7 +534,7 @@ jobs:
           # the release is the latest one at once: /releases/latest names it and installs are offered it. To hold a release
           # back, make it a draft (docs/RELEASING.md)
           if [[ $NEW_TAG == true ]]; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md "$RUNNER_TEMP"/windows-signed/omatalous-*
           else
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md "$RUNNER_TEMP"/windows-signed/omatalous-*
           fi
