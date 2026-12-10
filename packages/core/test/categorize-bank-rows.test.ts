@@ -392,7 +392,8 @@ describe("a person's payout", () => {
   });
 
   it("a payee shaped like a person is no lender by what it paid", () => {
-    expect(run(person("LIISA VIRTANEN")).categories).toEqual(["credit_draw", "other", "other"]);
+    // what is paid to a person who sent money is money between people (people-guess.ts)
+    expect(run(person("LIISA VIRTANEN")).categories).toEqual(["credit_draw", "p2p", "p2p"]);
   });
 
   it("a company that paid credit out is still a lender", () => {
