@@ -161,8 +161,6 @@ packages/core/src/figures.ts *
 packages/core/src/loan-intake/values.ts repairDigits
 packages/core/src/loan-tracked.ts LedgerRow
 packages/core/src/loan-tracked.ts trackedBalance
-packages/core/src/low-point.ts LowPoint
-packages/core/src/low-point.ts lowPoint
 packages/core/src/merchant-knowledge.ts knownBrand
 packages/core/src/merchant-knowledge.ts moneyInKnowledge
 packages/core/src/merchant-knowledge.ts webPurchaseGuess

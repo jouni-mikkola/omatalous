@@ -367,7 +367,7 @@ interface ExpectedEveryday {
 }
 
 /** Why there is no expected everyday spending: under `MIN_COMPARE_MONTHS` complete months, or the base starts at a card connected later. */
-export type EverydayGap = "history" | "cards";
+type EverydayGap = "history" | "cards";
 
 /**
  * The expected everyday spending of the days `from` to `until` (inclusive, `until` before `from` is none): what the
@@ -383,7 +383,7 @@ export type EverydayGap = "history" | "cards";
  * month is not spread (`paysCardWithRows`). Only a base too short, or one that starts at a card connected later, leaves it
  * without.
  */
-export function expectedEveryday(ctx: AnalysisContext, from: IsoDate, until: IsoDate, keep: (t: AnalysisTx) => boolean = () => true, month: string = monthOf(from), planned: (t: AnalysisTx) => boolean = () => false): ExpectedEveryday | EverydayGap {
+function expectedEveryday(ctx: AnalysisContext, from: IsoDate, until: IsoDate, keep: (t: AnalysisTx) => boolean = () => true, month: string = monthOf(from), planned: (t: AnalysisTx) => boolean = () => false): ExpectedEveryday | EverydayGap {
   const span = everydaySpans(ctx, keep, month, planned);
   return typeof span === "string" ? span : span(from, until);
 }
@@ -392,7 +392,7 @@ export function expectedEveryday(ctx: AnalysisContext, from: IsoDate, until: Iso
  * `expectedEveryday` of one set of rows for many spans: the base months' days are read once and each span sums them, so a
  * walk that asks for a span to each of its days reads the rows once. The same figure as `expectedEveryday` for the same span.
  */
-export function everydaySpans(ctx: AnalysisContext, keep: (t: AnalysisTx) => boolean, month: string, planned: (t: AnalysisTx) => boolean = () => false): ((from: IsoDate, until: IsoDate) => ExpectedEveryday) | EverydayGap {
+function everydaySpans(ctx: AnalysisContext, keep: (t: AnalysisTx) => boolean, month: string, planned: (t: AnalysisTx) => boolean = () => false): ((from: IsoDate, until: IsoDate) => ExpectedEveryday) | EverydayGap {
   const figure = expectedFor(ctx, month);
   // the reason Yhteenveto's month gives, so the runway's cannot say "history" beside their "cards"
   if (!figure) return usualGap(ctx, month) ?? "history";

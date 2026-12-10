@@ -766,16 +766,6 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   in view, so the purchases on a card that is paid by a monthly bill are in it, and it is 0 under three complete months
   or when a linked card's purchases are missing from them. It is in the answer, on no page and taken off none of the
   window's figures.
-- **Jää palkkapäivänä** (`runwayOf` in `analysis/runway.ts`, the `runway` of the dashboard answer) is what the counted
-  accounts hold on the day before the next payday: today's balance, less the payments and own transfers of the window
-  (*Käytettävissä*, the card's bill among them), less the everyday spending expected on the days from today to the day
-  before the payday (`expectedEveryday`) that the counted accounts pay themselves (their own rows and the cards they
-  pay as it goes). Each base month counts as its even daily rate, its spending over its length, so a span of days is that many days of the pace. The debt part of a row of a saved loan with a plan is left out of that spending, as in *Alin saldo edessä* and *Arkimenot päivässä*. A loan a series pays is taken off by the series' charges up to the loan's last day (its end date, else the plan's last due date); the plan's rows of a loan no series pays or whose series is overdue that fall before the payday, and a bullet loan's lump sum on its last day, are taken off with the bills in their place (`plannedLoanPayments`). Its range runs from the lower to the upper quartile of the base months' everyday spending. A card's
-  purchases leave the account once, with the bill that pays them. A purchase already made is in the bill of the window.
-  A card paid in full has a bill that holds what it owes today and the purchases after today up to the bill's day, so
-  when that bill falls before the payday those expected purchases are taken off too (`billedCents`). A purchase after
-  that day waits for a bill after the payday, so it is told (`laterCents`) and taken off nothing. In the same way the debt of a card whose next bill falls after the payday is told (`parts.laterCards`) and taken off nothing. The answer carries its parts (`parts`), each negative when it leaves the accounts: the balance, the bills and own transfers of the window, the regular saving of the window apart from them (`parts.saving`, the same test as *Laskut*), the card bills of the window with the debts taken off at once, and the expected spending (`everydayCents` and `billedCents`, with its range). They add up to `leftCents` to the cent. The payday is the pay the window waits for. If it is unknown, or a counted account has no balance, or there are
-  under three complete months, the answer is `known: false` with the reason and no figure.
 - **A coming pay is an estimate, never a bare sum** (`payEstimate` in `analysis/pay-estimate.ts`). It rests on the
   series' regular pays only (holiday pay and other pay are left out), the newest twelve after the newest step in the
   level (`levelStep`: a new tax card or a raise makes older pays no evidence), and on three at least; with fewer the row

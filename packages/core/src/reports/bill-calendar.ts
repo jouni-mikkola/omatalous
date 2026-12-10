@@ -142,14 +142,7 @@ interface BillCalendar {
   unknowns: UnknownSum[];
 }
 
-/**
- * Whether a bill, loan payment or saving whose sum is not known may fall on or before `last`: one with no day may, as may a dated one.
- * A card's or an outside account's is no payment of the balance, and a pay that is not known cannot lower it, so neither counts.
- */
-export const unknownPaymentBy = (calendar: Pick<BillCalendar, "unknowns">, last: IsoDate): boolean =>
-  calendar.unknowns.some((u) => !u.onCard && u.kind !== "income" && (u.days.length === 0 || u.days.some((d) => d <= last)));
-
-export const byDay = (a: BillRow, b: BillRow) =>
+const byDay = (a: BillRow, b: BillRow) =>
   a.date.localeCompare(b.date) || Number(a.kind === "income") - Number(b.kind === "income") || b.cents - a.cents || a.payee.localeCompare(b.payee);
 
 /**
@@ -262,7 +255,7 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
 
   for (const loan of loans) {
     const paidBy = paying.get(loan.id);
-    // an overdue series has no charges to walk: the plan's rows stand for the loan, as the runway takes them (`plannedLoanPayments`)
+    // an overdue series has no charges to walk: the plan's rows stand for the loan, as the plan's rows stand for it
     const series = paidBy?.overdue ? undefined : paidBy;
     const rowFor = (by: RecurringSeries | undefined) => (date: IsoDate, cents: number, state: BillState = "known", monthly = by?.cadence === "monthly"): BillRow => ({
       date, payee: loan.name, category: by?.category ?? null, cents, state, kind: "loan", seriesId: by?.id ?? null, ...(monthly ? { monthly: true as const } : {}), ...(paidBy ? offOf(paidBy) : {}),
