@@ -4,6 +4,7 @@
  */
 import { api } from "../../api.ts";
 import { t } from "../../text.ts";
+import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { BankApp } from "./BankApp.tsx";
 import { Accounts } from "./Accounts.tsx";
@@ -52,7 +53,7 @@ export function BanksPage({ meta, params, anchor, onChange }: SettingsPageProps)
         {/* the questions of Aloitus again: every answer given there can be changed there */}
         {meta.accounts.length > 0 && (
           <p className="setup-link">
-            <a href="#/setup">{t("set.start.open_link")}</a>
+            <Button href="#/setup">{t("set.start.open_link")}</Button>
           </p>
         )}
         <StatementFile meta={meta} onChange={onChange} />

@@ -53,7 +53,7 @@ function firstOpen(q: SetupQuestions, screens: readonly Screen[]): number {
 
 function Choice({ pressed, guess, busy, onClick, children }: { pressed: boolean; guess: boolean; busy: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button className={`review-choice setup-choice${guess ? " is-guess" : ""}`} aria-pressed={pressed} disabled={busy} onClick={onClick}>
+    <Button className={`review-choice setup-choice${guess ? " is-guess" : ""}`} aria-pressed={pressed} busy={busy} onClick={onClick}>
       {children}
     </Button>
   );
@@ -141,7 +141,7 @@ function LoanScreen({ loan, saved, meta, answer, busy, onSend, onSaved }: { loan
       </h2>
       {answer && (
         <LenderFields key={loan.key} lender={loan} today={meta.today} answer={answer} onSaved={onSaved}>
-          <Button disabled={busy} onClick={() => onSend(() => loanCalls.notLoan(loan.key))}>
+          <Button busy={busy} onClick={() => onSend(() => loanCalls.notLoan(loan.key))}>
             {t("set.start.not_loan")}
           </Button>
         </LenderFields>
@@ -257,7 +257,7 @@ export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) 
             {t("set.start.prev")}
           </Button>
           {later && (
-            <Button disabled={busy} onClick={() => send(() => api("/api/marks", { method: "PUT", body: { subject: setupSubject(screen.step as SetupStep, (screen as { id: string }).id), mark: "dismissed" } }))}>
+            <Button busy={busy} onClick={() => send(() => api("/api/marks", { method: "PUT", body: { subject: setupSubject(screen.step as SetupStep, (screen as { id: string }).id), mark: "dismissed" } }))}>
               {t("set.start.later")}
             </Button>
           )}
