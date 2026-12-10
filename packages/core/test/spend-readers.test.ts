@@ -45,6 +45,7 @@ const USES_SPEND_ROWS = [
 /** Reads `spend` of the bill whole on purpose: the series, the returns, a change plan, a bill's own cost, a single-merchant list. */
 const BILL_WHOLE = [
   "analysis/alerts.ts",
+  "analysis/merchant.ts",
   "analysis/change-plan.ts",
   "analysis/change-signal.ts",
   "analysis/change-split.ts",

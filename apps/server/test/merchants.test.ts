@@ -72,7 +72,7 @@ describe("GET /api/merchants", () => {
     // twelve months to the last complete month before the clock's (Oct 2025 to Sep 2026): September is the last, the running October is not in them
     const sept = (cents: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, cents];
     // the six months to September against the six before: all of September's money out is in the later half; the colour is the category's place by spending
-    expect(items.map((m) => m.trendChangeCents)).toEqual([7215, 5550, 4200, 700]);
+    expect(items.map((m) => m.trendChangeCents)).toEqual([null, null, null, null]);
     const tints = items.map((m) => m.tint);
     expect(tints.every((n) => n !== null && n >= 1 && n <= 6)).toBe(true);
     expect(new Set([tints[1], tints[2], tints[3]]).size).toBe(1);
@@ -138,6 +138,19 @@ describe("GET /api/merchants", () => {
     expect(await list(eero)).toEqual([]);
     expect(await list(eero, "?scope=household")).toEqual([]);
     expect(await list(admin)).toHaveLength(4);
+  });
+});
+
+describe("GET /api/merchants/one", () => {
+  it("tells a payee's months and rows, and the price steps of one paid once a month", async () => {
+    const { admin, s } = await setupApp();
+    const rows = [["07", "29,90"], ["08", "29,90"], ["09", "34,90"], ["10", "34,90"]].map(([m, sum]) => `2026/${m}/03;-${sum};${CHECKING};;;NETFLIX;;EUR`);
+    await seedCsv(s, admin, { content: file(...rows, `2026/09/05;-44,15;${CHECKING};;;LIDL TIKKURILA;;EUR`), accountName: "Käyttötili" });
+    const page = (await admin.call("GET", "/api/merchants/one?merchant=Netflix")).body.page;
+    expect(page.rows.map((r: { cents: number }) => r.cents)).toEqual([2990, 2990, 3490, 3490]);
+    expect(page.yearCents).toBe(12960);
+    expect(page.monthly).toEqual({ months: 4, steps: [{ date: "2026-07-03", cents: 2990 }, { date: "2026-09-03", cents: 3490 }] });
+    expect((await admin.call("GET", "/api/merchants/one?merchant=Lidl")).body.page.monthly).toBeNull();
   });
 });
 

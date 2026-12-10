@@ -300,7 +300,7 @@ test("the merchants of the month on Tapahtumat, and a merchant there has a summa
   const summary = page.getByRole("region", { name: `Yhteenveto: ${merchant}` });
   await expect(summary).toBeVisible();
   await expect(summary.getByRole("heading", { name: merchant })).toBeVisible();
-  for (const term of ["Ensimmäinen", "Viimeisin"]) await expect(summary.getByText(term, { exact: true })).toBeVisible();
+  for (const term of ["Ensimmäinen", "Suurin"]) await expect(summary.getByText(term, { exact: true })).toBeVisible();
   // the list below is the same merchant
   await expect(page.locator("tbody tr").first()).toBeVisible();
   // the strip above states the filtered sums; the card's whole history stands once, and not at all when the merchant is

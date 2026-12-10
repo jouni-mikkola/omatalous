@@ -339,8 +339,10 @@ export class MerchantsRepo {
     const trend = await this.outByMonth({ from: `${first}-01`, to: monthEnd(f.lastMonth) }, f.own);
     for (const m of items) {
       const paid = out.get(m.merchant);
-      m.monthlyCents = merchantMonthly(basis, m.merchant, paid?.outCents ?? 0, paid?.months ?? 0).monthlyCents;
       const byMonth = trend.get(m.merchant);
+      // a payee with nothing out in the last two complete months has stopped
+      const recent = (byMonth?.get(f.lastMonth) ?? 0) + (byMonth?.get(addMonths(f.lastMonth, -1)) ?? 0);
+      m.monthlyCents = merchantMonthly(basis, m.merchant, paid?.outCents ?? 0, paid?.months ?? 0, recent).monthlyCents;
       m.trendCents = Array.from({ length: 12 }, (_, i) => byMonth?.get(addMonths(first, i)) ?? 0);
     }
     return { items, months };

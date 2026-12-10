@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sixMonthChange } from "../src/commitments.ts";
+import { merchantMonthly, sixMonthChange } from "../src/commitments.ts";
 
 describe("sixMonthChange: the merchant's last six months against the six before", () => {
   it("is the difference of the two halves in cents", () => {
@@ -10,5 +10,17 @@ describe("sixMonthChange: the merchant's last six months against the six before"
   it("is nothing for a merchant with no spending or a change under a euro", () => {
     expect(sixMonthChange(Array(12).fill(0))).toBeNull();
     expect(sixMonthChange([0, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 0, 1050])).toBeNull();
+  });
+
+  it("is nothing for a single purchase", () => {
+    expect(sixMonthChange([0, 0, 0, 0, 0, 0, 0, 0, 1329900, 0, 0, 0])).toBeNull();
+  });
+});
+
+describe("merchantMonthly: a payee that has stopped has no cost per month", () => {
+  const basis = { months: Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`), series: new Map() };
+  it("is told for a payee paid in the newest months and not for one with nothing in the last two", () => {
+    expect(merchantMonthly(basis, "Lender", 120000, 6, 20000).monthlyCents).toBe(10000);
+    expect(merchantMonthly(basis, "Lender", 120000, 6, 0).monthlyCents).toBeNull();
   });
 });
