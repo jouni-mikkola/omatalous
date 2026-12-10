@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { query } from "../api.ts";
 import { ErrorCard } from "../components/ErrorCard.tsx";
+import { PanelSkeleton } from "../components/PanelSkeleton.tsx";
 import { useApi } from "../hooks.ts";
 import { periodRange } from "../period.ts";
 import { t } from "../text.ts";
@@ -36,7 +37,13 @@ export function Balances({ meta, scope, anchor, start }: { meta: Meta; scope: Sc
     document.getElementById(anchor)?.scrollIntoView({ block: "start" });
   }, [anchor, data]);
   if (error && !data) return <ErrorCard message={error} onRetry={reload} />;
-  if (!data) return <div className="stack" aria-busy="true" aria-label={t("rpt.reports_loading")} />;
+  // the picture's panel at its size while the answer is on the way, so the page is not empty and the lists come under it where they will stand
+  if (!data)
+    return (
+      <div className="q-page stack" aria-busy="true" aria-label={t("rpt.reports_loading")}>
+        <PanelSkeleton tone="sand" className="balances-wait" />
+      </div>
+    );
   const ctx = { ...reportContext(data, meta, range, scope, reload), loanSaid, sayLoan };
   return (
     <div className={loading ? "loading" : undefined}>

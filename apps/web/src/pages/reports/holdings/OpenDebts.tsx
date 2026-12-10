@@ -1,6 +1,6 @@
 // Decision: which debts the page cannot show yet and are asked in Tarkistettavat: a card whose purchases are missing and payments that stopped
 import type { LoansReport } from "@banking/core";
-import { date, money } from "../../../format.ts";
+import { answerMoney, date } from "../../../format.ts";
 import { LOAN_TERMS_HASH } from "../../../routes.ts";
 import { t } from "../../../text.ts";
 import { FigureRow } from "./FigureRow.tsx";
@@ -14,7 +14,7 @@ export function OpenDebts({ open }: { open: LoansReport["open"] }) {
       <dl className="st-rows balance-rows">
         {open.map((d) => (
           <FigureRow key={`${d.kind} ${d.name}`} label={d.name}>
-            {[d.cents === null ? null : t("set.rc.card_bills_year", { amount: money(d.cents) }), d.date === null ? null : t(d.kind === "gap" ? "set.rc.card_rows_from" : "rpt.ln_ended_row", { date: date(d.date) })].filter(Boolean).join(" · ")}
+            {[d.cents === null ? null : t("set.rc.card_bills_year", { amount: answerMoney(d.cents) }), d.date === null ? null : t(d.kind === "gap" ? "set.rc.card_rows_from" : "rpt.ln_ended_row", { date: date(d.date) })].filter(Boolean).join(" · ")}
           </FigureRow>
         ))}
       </dl>

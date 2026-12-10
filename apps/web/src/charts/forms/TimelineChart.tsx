@@ -81,8 +81,9 @@ export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zer
           ))}
           {zero && y.domain[0] < 0 && y.domain[1] > 0 && <line className="tl-zero" x1={0} x2={plotW} y1={crisp(y(0))} y2={crisp(y(0))} />}
           <path className="tl-area" d={areaPath(days.map(() => floor), cents.map((c, i) => (i <= today ? c : null)), x, y)} fill={`url(#${gradient})`} />
-          <path key={`past-${days[0]?.date}`} className="tl-line draw" d={linePath(cents, x, y, pastKeep)} />
-          <path key={`ahead-${days[0]?.date}`} className="tl-line tl-ahead draw" d={linePath(cents, x, y, aheadKeep)} />
+          {/* the two paths stay the same elements over a change of the span or the view, so the line is wiped in once, when its data first shows, and is then redrawn in place */}
+          <path className="tl-line draw" d={linePath(cents, x, y, pastKeep)} />
+          <path className="tl-line tl-ahead draw" d={linePath(cents, x, y, aheadKeep)} />
           {/* a line that ends on the newest row, before today, has no day ahead to divide from */}
           {today < days.length - 1 && (
             <>

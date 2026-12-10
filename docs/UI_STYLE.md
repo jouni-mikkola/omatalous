@@ -212,6 +212,11 @@ they are the name and are small otherwise ("tapahtumat" for the transactions in 
   that differ only by rounding (32 202 and 32 203) are not shown on one page. Figures that differ by what they count get
   different names that say so.
 - One block does not say one figure in both forms: a sentence or a title holds whole euros or cents, not both.
+- What a figure is decides its form, on every page. One payment, one price, one bill and a balance the bank gives have
+  cents. A sum of several payments (a category, a payee, a month, a year) and an estimate are whole euros, also as a
+  table column (`precision: "euros"`). A total printed with its own rows follows the rows. Rows that are checked against
+  a document to the cent (Verovuosi) keep cents.
+- Money coming in carries a plus in a list that mixes both directions (`+4 184,38 €`); the colour alone does not say it.
 - A percentage is `12 %`, with a space.
 - A rate is `113 €/kk` in a column of values and "113 € kuussa" in a sentence. *vuodessa* follows the same rule.
   `kk`, `krt`, `kpl`, `esim.` and `vs.` are not written in a sentence.

@@ -37,7 +37,7 @@ function IncomeRows({ caption, rows, totalCents }: { caption: string; rows: read
   if (rows.length === 0) return null;
   return (
     <>
-      <h3 className="sheet-part">{caption}</h3>
+      <h3 className="list-title sheet-part">{caption}</h3>
       <Table<TaxIncomeRow> caption={caption} rows={rows} rowKey={(x) => x.type} columns={incomeColumns()} total={{ label: t("sheet.total"), cells: { amount: money(totalCents) } }} toolbar={false} />
     </>
   );
@@ -48,7 +48,7 @@ function Rows({ caption, rows, total }: { caption: string; rows: readonly TaxRow
   if (rows.length === 0 && total?.cents !== null) return null;
   return (
     <>
-      <h3 className="sheet-part">{caption}</h3>
+      <h3 className="list-title sheet-part">{caption}</h3>
       <Table<TaxRow> caption={caption} rows={rows} rowKey={(r) => r.id} columns={rowColumns()} total={total && { label: total.label, cells: { amount: total.cents === null ? "–" : money(total.cents) } }} toolbar={false} />
     </>
   );
@@ -85,7 +85,7 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
         <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
         {r.loanPayments.length > 0 && (
           <>
-            <h3 className="sheet-part">{t("tax.loans")}</h3>
+            <h3 className="list-title sheet-part">{t("tax.loans")}</h3>
             <Table<(typeof r.loanPayments)[number]>
               caption={t("tax.loans")}
               rows={r.loanPayments}

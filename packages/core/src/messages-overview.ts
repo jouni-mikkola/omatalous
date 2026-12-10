@@ -18,6 +18,8 @@ export const FI_OVERVIEW = {
   "home.tl_more_many": "{count} muuta",
   "home.tl_chart": "Käyttötilien saldo päivä päivältä",
   "home.num_spend": "Menot {month}",
+  "home.num_spend_base": "muutos {month}n samoista päivistä",
+  "home.num_spend_base_whole": "muutos koko {month}sta",
   "home.num_income": "Tulot {month}",
   "home.num_cards": "Korttivelka",
   "home.num_low": "Alimmillaan ennen seuraavaa palkkaa, arvio",

@@ -1,5 +1,5 @@
 import { type RoundView, WARN_DAYS } from "@banking/core";
-import { accountNumber, date, fullDate, localDay } from "./format.ts";
+import { accountNumber, date, fullDate, lastFourMask, localDay } from "./format.ts";
 import type { Account, Connection } from "./types.ts";
 import { t, tn } from "./text.ts";
 
@@ -115,7 +115,7 @@ interface UnlinkedAccount {
  */
 export function maskedNumber(a: { iban: string | null; cardMask?: string | null }): string {
   const iban = (a.iban ?? "").replace(/\s/g, "");
-  return iban.length >= 4 ? `•••• ${iban.slice(-4)}` : (a.cardMask ?? "");
+  return iban.length >= 4 ? lastFourMask(iban.slice(-4)) : (a.cardMask ?? "");
 }
 
 /**

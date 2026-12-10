@@ -302,8 +302,6 @@ export const FI_REPORTS_5 = {
   "story.fixed_was": "{month} {sum}",
   "bonus.title": "Bonukset",
   "bonus.chart": "Bonukset kuukausittain, yksi lohko maksua kohden",
-  "bonus.payments_one": "{count} maksu",
-  "bonus.payments_many": "{count} maksua",
   "story.days": "Päivät",
   "story.days_line": "{count} päivästä ostettiin",
   "story.days_name": "Päivät, joina ostettiin",

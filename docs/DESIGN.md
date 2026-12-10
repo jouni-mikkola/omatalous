@@ -112,6 +112,20 @@ token fails, move the colour and leave the test.
   while they fit. A row is 32 px high (`--row-h`) with a hairline under it, and Tapahtumat shows at least twelve rows
   on a 1440 x 900 screen. A short summary list inside a panel (the top categories, the coming payments) may be a visual
   list with a bar per row; a full list of rows is the table.
+- Measure: a table of three columns or fewer, and a list of a name and a sum, is at most `--measure-list` wide
+  (`.rt-wrap[data-few]`), so the eye does not cross the page from a name to its sum. A wider list fills its middle with
+  a bar of the row's share.
+- Titles have two levels. The display face is the finding of a tinted panel (`.finding`). A list or a table on the
+  page's own ground is named by `.list-title`, one sans size, and starts with a capital (`monthTitle` for a month).
+- A row that opens shows a chevron that turns, at its end in a list (`.ms-group`, `.review-group`) and at its start in
+  a table (`.rt-drill`), and takes the hover ground of a table row.
+- Selected state of a choice: the pressed key of `Segmented` in the colours of its ground (lime on ink, ink on sand and
+  lime, white with the accent underline on the page). A choice never draws its keys as separate boxes; on a phone the
+  keys of a long one stand under each other inside the one box.
+- A shortened account or card number is `lastFourMask` (`format.ts`): four dots and the last four characters.
+- Loading frame: a page that opens on a tinted panel waits as that panel in its own tone at its drawn height
+  (`PanelSkeleton`, the page's rule gives the height), with bars in a shade of the tone. A loader that follows another
+  shows its frame at once, and the frame says nothing in words until the wait is long (`Loading`).
 - Table toolbar: a table whose columns define something to choose, or that has more than ten rows to search, has one
   toolbar above it (`components/table/Toolbar.tsx`, `styles/toolbar.css`). On the left stand a search box and filter
   chips with the number of rows each leaves ("Kaikki 21"). On the right stands the grouping menu. The search box shows

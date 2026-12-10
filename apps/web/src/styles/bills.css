@@ -32,6 +32,10 @@ dialog.bill-dialog .bill-form p { color: var(--text-2); }
 .rec-table tr.rt-group > td { white-space: normal; }
 .bill-subscriptions { margin: var(--sp-12) 0 0; font-variant-numeric: tabular-nums; }
 
+/* the calendar's panel while the page loads (PanelSkeleton): its drawn height */
+.bills-wait { min-block-size: 65.1875rem; }
+@media (max-width: 640px) { .bills-wait { min-block-size: 80.125rem; } }
+
 /* ── The head of a card with its one secondary action */
 .bills-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12); margin: 0 0 var(--sp-16); }
 .bills-head h2 { margin: 0; min-inline-size: 0; }

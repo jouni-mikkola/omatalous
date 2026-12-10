@@ -95,7 +95,7 @@ describe("the choices", () => {
     const sub: ReviewItem = { kind: "subscription", id: "s", cents: 15_588, seriesId: "out:chk:Max", subject: "series:out:chk:Max#1299", merchant: "Max", monthlyCents: 1299, lastDate: "2026-10-08" };
     const f = figureOf(sub);
     expect([f.text.replace(/\s/g, " "), f.unit]).toEqual(["12,99 €", "kuussa"]);
-    expect(f.line.replace(/\s/g, " ")).toBe("155,88 € vuodessa, viimeksi 8.10.");
+    expect(f.line.replace(/\s/g, " ")).toBe("156 € vuodessa, viimeksi 8.10.");
   });
 
   it("say that a price rose, with the old and the new charge, and that a charge is new, with its first day", () => {
@@ -108,7 +108,7 @@ describe("the choices", () => {
     // a charge that began two months ago is asked whether it is in use; "vielä" stays for one that has run longer
     // a price rise asks of the price, not of the subscription
     expect([questionOf(fresh), questionOf(rise), questionOf({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })]).toEqual(["Onko tilaus käytössä?", "Onko uusi hinta oikein?", "Onko tilaus vielä käytössä?"]);
-    expect(figureOf(fresh).line.replace(/\s/g, " ")).toBe("238,80 € vuodessa, ensimmäinen veloitus 1.8.");
+    expect(figureOf(fresh).line.replace(/\s/g, " ")).toBe("239 € vuodessa, ensimmäinen veloitus 1.8.");
     expect(eyebrow({ ...base, cents: 15_588, monthlyCents: 1299, reason: "quiet" })).toBe("Tilaus");
   });
 

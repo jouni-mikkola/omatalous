@@ -34,7 +34,7 @@ function Payers({ row }: { row: Row }) {
   const columns: Column<Payer>[] = [
     { key: "payer", label: t("rpt.in_payer"), kind: "text", rowHead: true, cell: (p) => p.payer },
     { key: "count", label: t("rpt.in_payment_count"), kind: "count", cell: (p) => p.payments },
-    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (p) => p.totalCents },
+    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "euros", cents: (p) => p.totalCents },
   ];
   return <Table<Payer> caption={t("rpt.in_payers", { label: row.label })} rows={row.payers} rowKey={(p) => p.payer} columns={columns} drill={(p) => <Payments payer={p} />} drillLabel={(p) => p.payer} toolbar={false} csv={false} />;
 }
@@ -46,11 +46,11 @@ function Income({ ctx }: SectionProps) {
   const columns: Column<Row>[] = [
     { key: "type", label: t("rpt.in_type"), kind: "text", rowHead: true, cell: (ty) => ty.label },
     { key: "share", label: t("rpt.fd_share"), kind: "share", className: () => "in-share-bar", cell: (ty) => percent(ty.shareOfAll), bar: { tone: "income", value: (ty) => ty.shareOfAll, max: 1 } },
-    { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "cents", cents: (ty) => ty.totalCents },
+    { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "euros", cents: (ty) => ty.totalCents },
   ];
   return (
     <section className="ms-list" id={section.id} aria-labelledby={`${section.id}-h`}>
-      <h3 className="ms-list-title" id={`${section.id}-h`}>
+      <h3 className="list-title" id={`${section.id}-h`}>
         {section.title}
       </h3>
       <Table<Row>

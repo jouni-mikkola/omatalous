@@ -5,7 +5,8 @@ import { MonthStack, type StackMonth, type StackPart } from "../../../charts/for
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
 import { query } from "../../../api.ts";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
-import { answerMoney, monthLabel, monthLong, percent } from "../../../format.ts";
+import { css } from "../../../css.ts";
+import { answerMoney, monthLabel, monthLong, monthTitle, percent } from "../../../format.ts";
 import { monthName } from "../../../month-name.ts";
 import { t, tn } from "../../../text.ts";
 import type { ReportsData } from "../../../types.ts";
@@ -149,7 +150,7 @@ function Explorer({ ctx }: SectionProps) {
       </section>
       {category ? (
         <section className="ms-list" aria-label={t("rpt.ex_payees_of", { name: category.label, month: monthLong(own.month) })}>
-          <h3 className="ms-list-title">{monthLong(own.month)}</h3>
+          <h3 className="list-title">{monthTitle(own.month)}</h3>
           <ul className="ms-groups ex-payees">
             {category.monthPayees[picked]!.map((p) => (
               <li key={p.name}>
@@ -176,16 +177,21 @@ function Explorer({ ctx }: SectionProps) {
         </section>
       ) : (
         <section className="ms-list" aria-label={monthLong(own.month)}>
-          <h3 className="ms-list-title">{monthLong(own.month)}</h3>
+          <h3 className="list-title">{monthTitle(own.month)}</h3>
           <ul className="ms-groups">
             {groups.map((r) => {
               const open = part === r.key;
+              // the bar is the row's share of the largest row, so the largest fills its track
+              const largest = Math.max(1, ...groups.map((x) => x.cents));
               return (
                 <li key={r.key}>
                   <button type="button" className="ms-group" aria-expanded={open} onClick={() => setPart(open ? null : r.key)}>
                     <span className="ms-name">
                       <i className="ms-dot" data-tint={r.tint ?? undefined} aria-hidden="true" />
                       {r.label}
+                    </span>
+                    <span className="ms-bar" data-tint={r.tint ?? undefined} aria-hidden="true">
+                      <i ref={css({ "inline-size": `${Math.max(1, Math.round((r.cents / largest) * 100))}%` })} />
                     </span>
                     <span className="ms-share">{percent(r.cents / ownTotal)}</span>
                     <b className="num">{answerMoney(r.cents)}</b>

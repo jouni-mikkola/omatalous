@@ -12,6 +12,7 @@ import { answerMoney, date, dateRange, language, monthLabel, monthLong, signedMo
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
+import { StoryWait } from "./StoryWait.tsx";
 import { FIXED_CARD_MIN, FixedList, PayeeList, PurchaseList, type YearFacts } from "./YearPayees.tsx";
 import "../../styles/panel.css";
 import "../../styles/year-story.css";
@@ -196,7 +197,7 @@ export function YearStory({ meta, scope }: { meta: Meta; scope: Scope }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [step]);
   if (error && !data) return <ErrorCard message={error} onRetry={reload} />;
-  if (!data) return <div className="ys" aria-busy="true" aria-label={t("story.loading")} />;
+  if (!data) return <StoryWait />;
   const card = cards[at]!;
   const onUp = (e: PointerEvent) => {
     const from = swipeFrom.current;

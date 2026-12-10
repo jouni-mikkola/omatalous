@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import { api } from "../../api.ts";
-import { answerMoney, date, money, percent, seriesName } from "../../format.ts";
+import { answerMoney, date, percent, seriesName } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { Recurring as Series, Scope } from "../../types.ts";
 import { ConfirmDialog } from "../ConfirmDialog.tsx";
@@ -161,7 +161,7 @@ export function RecurringList({
     : undefined;
   return (
     <section className="span-12 rec-card" id="laskut-taulukko" aria-labelledby="recurring-h">
-      <h2 id="recurring-h">{t("bills.title")}</h2>
+      <h2 id="recurring-h" className="list-title">{t("bills.title")}</h2>
       {error && <Notice tone="error">{error}</Notice>}
       <Table<Item>
         className="rec-table"
@@ -179,7 +179,7 @@ export function RecurringList({
         drill={(r) => <RecurringDrill item={r} name={nameOf(r)} controls={marking} scope={scope} loanPays={r.series ? loanSeries.has(r.series.id) : false} onRemove={(b) => setRemoving({ id: b.id, name: b.name })} onWrong={(series) => setWrong({ series, name: nameOf(r) })} />}
         drillLabel={(r) => t("bills.details", { name: nameOf(r) })}
       />
-      {calendar.subscriptionsMonthlyCents > 0 && <p className="muted small bill-subscriptions">{t("bills.subscriptions_total", { month: money(calendar.subscriptionsMonthlyCents), year: money(calendar.subscriptionsYearCents) })}</p>}
+      {calendar.subscriptionsMonthlyCents > 0 && <p className="muted small bill-subscriptions">{t("bills.subscriptions_total", { month: answerMoney(calendar.subscriptionsMonthlyCents), year: answerMoney(calendar.subscriptionsYearCents) })}</p>}
       {removing && <ConfirmDialog title={t("bills.remove_ask", { name: removing.name })} confirmLabel={t("bills.remove")} onConfirm={() => void remove(removing.id)} onCancel={() => setRemoving(null)} />}
       {wrong && <ConfirmDialog title={t("bills.remove_ask", { name: wrong.name })} confirmLabel={t("bills.remove")} onConfirm={() => void markWrong(wrong)} onCancel={() => setWrong(null)} />}
     </section>

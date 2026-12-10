@@ -9,7 +9,7 @@
  */
 import { type MarkKind, parseSeriesId, seriesOfMarkSubject, type UserMark } from "@banking/core";
 import { useEffect, useState } from "react";
-import { CADENCE_LABEL, date, money } from "../../format.ts";
+import { answerMoney, CADENCE_LABEL, date } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { Recurring as Series, Scope } from "../../types.ts";
 import { DrillRows } from "../table/DrillRows.tsx";
@@ -73,7 +73,7 @@ export function RecurringDrill({ item, name, controls, scope, loanPays, onRemove
         </div>
         <div>
           <dt>{t("bills.per_year")}</dt>
-          <dd>{money(s.yearlyCents)}</dd>
+          <dd>{answerMoney(s.yearlyCents)}</dd>
         </div>
         <div>
           <dt>{t("bills.last")}</dt>

@@ -80,11 +80,24 @@
 }
 
 /* the picked month's list */
-.ms-list-title { margin: 0 0 var(--sp-8); font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
 .ms-groups, .ms-cats { margin: 0; padding: 0; list-style: none; }
 .ms-groups { border-block-start: var(--hairline) solid var(--grid); }
 .ms-groups > li { border-block-end: var(--hairline) solid var(--grid); }
-.ms-group { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 7rem; align-items: baseline; gap: var(--sp-16); inline-size: 100%; padding: var(--sp-12) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+/* a row that opens says so: the hover ground of a table row and a chevron at its end that turns; a bar of its share of the largest group stands between the name and the figures */
+.ms-group::after { content: ""; box-sizing: border-box; align-self: center; justify-self: end; inline-size: var(--tick-l); block-size: var(--tick-l); border-inline-end: var(--stroke) solid var(--text-2); border-block-end: var(--stroke) solid var(--text-2); transform: rotate(-45deg); }
+.ms-group[aria-expanded="true"]::after { transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) { .ms-group::after { transition: transform var(--t-state) var(--ease-out); } }
+@media (hover: hover) { .ms-group:hover { background: var(--row-hover); } }
+.ms-group:active { background: var(--row-hover); }
+.ms-bar { align-self: center; block-size: var(--bar-h); border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; }
+.ms-bar i { display: block; block-size: 100%; border-radius: var(--radius-pill); background: var(--series-rest); }
+.ms-bar[data-tint="1"] i { background: var(--series-1); }
+.ms-bar[data-tint="2"] i { background: var(--series-2); }
+.ms-bar[data-tint="3"] i { background: var(--series-3); }
+.ms-bar[data-tint="4"] i { background: var(--series-4); }
+.ms-bar[data-tint="5"] i { background: var(--series-5); }
+.ms-bar[data-tint="6"] i { background: var(--series-6); }
+.ms-group { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 4rem 7rem 0.75rem; align-items: baseline; gap: var(--sp-16); inline-size: 100%; padding: var(--sp-12) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .ms-group b, .ms-cats b { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
 .ms-share { text-align: end; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .ms-name { display: inline-flex; align-items: center; gap: var(--sp-8); min-inline-size: 0; }
@@ -99,5 +112,5 @@
 .ms-cats li { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: var(--sp-16); padding: var(--sp-8) 0 var(--sp-8) var(--sp-24); color: var(--text-2); }
 .ms-cats a { color: inherit; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-cats b { color: var(--text); }
-@media (max-width: 640px) { .ms-group { grid-template-columns: minmax(0, 1fr) 3rem 5.5rem; gap: var(--sp-8); } .ms-cats li { grid-template-columns: minmax(0, 1fr) 5.5rem; } }
+@media (max-width: 640px) { .ms-group { grid-template-columns: minmax(0, 1fr) 3rem 5.5rem 0.75rem; gap: var(--sp-8); } .ms-bar { grid-row: 2; grid-column: 1 / -1; } .ms-cats li { grid-template-columns: minmax(0, 1fr) 5.5rem; } }
 }

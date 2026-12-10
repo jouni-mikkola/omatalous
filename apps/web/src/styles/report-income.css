@@ -14,9 +14,6 @@
 .bo-stack { display: flex; flex-direction: column-reverse; gap: var(--stroke); }
 .bo-stack > i { min-block-size: var(--stroke); border-radius: var(--stroke); background: var(--tone-fg); }
 .bo-label { min-block-size: var(--lh-label); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--tone-fg2); text-align: center; white-space: nowrap; overflow: hidden; }
-.bo-rows { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
-.bo-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-16); color: var(--tone-fg2); }
-.bo-rows b { color: var(--tone-fg); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 /* on a phone the bars are too narrow for every month's name: every other one is left out */
 @media (max-width: 640px) { .bo-plot { block-size: 7rem; } .bo-label[data-odd] { visibility: hidden; } }
 @media (forced-colors: active) { .bo-stack > i { background: CanvasText; } }

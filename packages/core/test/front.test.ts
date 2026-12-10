@@ -46,6 +46,13 @@ describe("front", () => {
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
   });
 
+  it("sets the month's spending against the same days of the month before", () => {
+    const data = dashboard();
+    const { month } = data.front!;
+    const before = data.pace.previous!;
+    expect(month.spendChange).toMatchObject({ cents: month.spendCents! - before.toToday, month: before.month });
+  });
+
   it("draws the balance as a line a day: walked back to today's balance, then moved by the coming rows and the day's everyday spending", () => {
     const data = dashboard();
     const days = data.timeline!.days;
@@ -156,7 +163,8 @@ describe("front", () => {
     const stale = buildDashboard(createContext(rows, [own], "2026-12-10"), RANGE, [bal(200_000)], NO_INPUTS);
     expect(stale.running).toBe(false);
     expect(stale.ahead).toBeNull();
-    expect(stale.front!.month).toEqual(fresh.front!.month);
+    // an ended month's spending is compared with the whole month before it, not with the same days
+    expect(stale.front!.month).toEqual({ ...fresh.front!.month, spendChange: { cents: -16_000, month: "2026-09", whole: true } });
     expect(stale.front!.upcoming.rows).toEqual([]);
     expect(stale.timeline!.days.at(-1)).toMatchObject({ date: TODAY, forecast: false, cents: 200_000 });
     expect(stale.timeline!.low).toBeNull();

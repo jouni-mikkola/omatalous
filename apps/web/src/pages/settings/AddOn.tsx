@@ -18,6 +18,7 @@ import "../../styles/settings.css";
 import { t } from "../../text.ts";
 import { addOnLine, type AddOnView } from "./addon-line.ts";
 import { AddOnRequest } from "./AddOnRequest.tsx";
+import { useReportLoaded } from "./use-settings-page.ts";
 
 type Busy = "save" | "remove" | "check" | "request" | null;
 
@@ -91,10 +92,12 @@ export function AddOnForm({ view, busy, error, onSend }: { view: AddOnView; busy
   );
 }
 
-export function AddOn() {
+export function AddOn({ onLoaded }: { onLoaded?: (failed?: boolean) => void } = {}) {
   const loaded = useApi<AddOnView>("/api/modules");
   const [state, setState] = useState<AddOnView | null>(null);
   const view = state ?? loaded.data;
+  // the target draws its cards once this one has its lines (use-settings-page.ts)
+  useReportLoaded(!!view || loaded.error !== null, onLoaded, loaded.error !== null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [found, setFound] = useState<FoundVersion | undefined>(undefined);

@@ -13,10 +13,6 @@ const ENTRY = `${WEB}main.tsx`;
  * (or the class moves to a sheet its chunk loads) and its line goes.
  */
 const KNOWN = [
-  "apps/web/src/components/Loading.tsx .sk-plot",
-  "apps/web/src/components/Loading.tsx .sk-row",
-  "apps/web/src/pages/Bills.tsx .sk-row",
-  "apps/web/src/components/home/Skeleton.tsx .sk-line",
   "apps/web/src/components/ui/DeviceLanguage.tsx .field",
   "apps/web/src/components/ui/DeviceLanguage.tsx .field-inline",
 ];

@@ -40,7 +40,7 @@ const unsplitMissing = (reason: Unsplit["reason"]): string => {
 function UnsplitTable({ groups }: { groups: Unsplit[] }) {
   const columns: Column<Unsplit>[] = [
     { key: "payee", label: t("rpt.mf_unsplit_payee"), kind: "text", rowHead: true, cell: (g) => g.label, csv: (g) => g.label },
-    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (g) => g.cents },
+    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "euros", cents: (g) => g.cents },
     {
       key: "missing",
       label: t("rpt.mf_unsplit_missing"),

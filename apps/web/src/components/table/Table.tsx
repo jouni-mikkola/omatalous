@@ -303,7 +303,8 @@ export function Table<R>({
           extra={toolbarExtra}
         />
       )}
-      <div className="rt-wrap" ref={wrap} data-block={block ? "" : undefined} data-plain={!searchWanted && csvWanted === false ? "" : undefined} onFocusCapture={win?.onFocus}>
+      {/* `data-few`: a table of three columns or fewer keeps a measure, so the eye does not cross the whole page from a name to its sum (table.css) */}
+      <div className="rt-wrap" ref={wrap} data-block={block ? "" : undefined} data-few={columns.length <= 3 ? "" : undefined} data-plain={!searchWanted && csvWanted === false ? "" : undefined} onFocusCapture={win?.onFocus}>
         <table className={["rt", className ?? ""].filter(Boolean).join(" ")}>
           <caption className={captionVisible ? captionClass : "sr-only"}>
             {caption}

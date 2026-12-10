@@ -5,7 +5,7 @@
 import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type UnresolvedReason } from "@banking/core";
 import { KIND_LABEL } from "../components/loans/labels.ts";
 import { PAYER_ROLE_LABEL } from "../components/questions.ts";
-import { date, dateTime, money } from "../format.ts";
+import { answerMoney, date, dateTime, money } from "../format.ts";
 import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
@@ -388,7 +388,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
     case "payee_in":
     case "payer":
       // the sum of the rows of the last 365 days: one payment, or a few weeks of history, would read as a year's figure with "vuodessa"
-      return { text: money(item.cents), unit: t("set.ri.in_total"), line: tn(item.count, "set.ri.payments_year_one", "set.ri.payments_year_many", { last: date(item.lastDate) }) };
+      return { text: item.count > 1 ? answerMoney(item.cents) : money(item.cents), unit: t("set.ri.in_total"), line: tn(item.count, "set.ri.payments_year_one", "set.ri.payments_year_many", { last: date(item.lastDate) }) };
     case "loan_terms_list":
       // the totals are in the list itself, read again after each save; a figure here would stay as the queue was first read
       return { text: "", line: "" };
@@ -400,8 +400,8 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
         item.reason === "price" && item.price
           ? t("set.ri.before_amount_from_date_now", { before: money(item.price.fromCents), date: date(item.price.date), now: money(item.price.toCents) })
           : item.reason === "new" && item.since
-            ? t("set.ri.amount_a_year_first_date", { amount: money(item.cents), date: date(item.since) })
-            : t("set.ri.amount_a_year_last_date", { amount: money(item.cents), date: date(item.lastDate) });
+            ? t("set.ri.amount_a_year_first_date", { amount: answerMoney(item.cents), date: date(item.since) })
+            : t("set.ri.amount_a_year_last_date", { amount: answerMoney(item.cents), date: date(item.lastDate) });
       return { text: money(item.monthlyCents), unit: t("set.ri.a_month"), line };
     }
     case "loan_drift":
