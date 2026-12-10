@@ -4,7 +4,7 @@
  * product files alone (`knip.dead.json`, production mode, the web module host left out of the graph), then gives back
  * the exports an installed add-on may call: the names `contracts/<version>/module-host.json` freezes.
  *
- * `packages/core/src/insights/` is core's public surface for the add-on's receipt answers (`ignore` in `knip.dead.json`,
+ * `packages/core/src/insights/` is core's public surface for the add-on module (`ignore` in `knip.dead.json`,
  * which has no comments): the add-on calls it, so a test may be its only user in this repository.
  *
  * What is left and not in `tools/dead-code-baseline.txt` is new: an export or a file only a test uses. A test-only
