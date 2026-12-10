@@ -103,7 +103,7 @@ function hostnameOf(host: string): string | null {
 }
 
 /**
- * Refuses (421) a request whose Host is not the configured address, localhost or an IP address, so a page on another name
+ * Refuses (421) a request whose Host is not the configured address, a name of ALLOWED_HOSTS, localhost or an IP address, so a page on another name
  * that was rebound to this server cannot talk to it (DNS rebinding). Not applied until the first user exists, so setup
  * works by any name, and not to the health check.
  */
@@ -117,7 +117,7 @@ export function hostGuard(s: Services): MiddlewareHandler<AppEnv> {
     }
     const name = hostnameOf(c.req.header("host") ?? new URL(c.req.url).host);
     const configured = [s.instance.current.appBaseUrl, s.config.defaults.appBaseUrl].map((base) => new URL(base).hostname.toLowerCase());
-    if (name !== null && (name === "localhost" || isIP(name) !== 0 || configured.includes(name))) return next();
+    if (name !== null && (name === "localhost" || isIP(name) !== 0 || configured.includes(name) || s.config.extraHosts.includes(name))) return next();
     return c.json({ ...codedFor(c, "app.bad_host"), code: "bad_host" }, 421);
   };
 }

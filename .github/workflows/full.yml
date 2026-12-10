@@ -9,7 +9,7 @@ name: full
 #   proof   tools/ci/local-proof.sh: the image, its smoke test, the container checks, the signature of the newest
 #           release, an upgrade rehearsal from the public releases in tools/ci/upgrade-baselines.txt, and the drills
 #   windows the core and server tests on Windows, then the built server: it answers, stays idle and stops on Ctrl+C
-#           (tools/ci/windows-server.ps1)
+#           (tools/ci/windows-server.ps1), and the service installed from the payload (tools/ci/windows-service.ps1)
 #   scope   decides whether proof and windows run: always on main and by hand; on a pull request only when it changes what the
 #           proof exercises (the image and its inputs, the scripts, the migrations, the entry points, the database layer,
 #           the proof's own tools and this file)
@@ -66,7 +66,7 @@ jobs:
                 proof=false
               fi
               # what runs on Windows: the server and core, their tests' tools, the Windows scripts and this file
-              if ! grep -Eq '^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vitest\.config\.ts|\.github/workflows/full\.yml|tools/ci/windows[^/]*)$|^(apps/server|packages/core|scripts/windows|tools/lib)/' <<<"$files"; then
+              if ! grep -Eq '^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vitest\.config\.ts|\.github/workflows/full\.yml|tools/ci/windows[^/]*)$|^(apps/server|apps/web|packages/core|tools/windows|tools/lib|release)/' <<<"$files"; then
                 windows=false
               fi
             fi
@@ -277,6 +277,12 @@ jobs:
       - name: The built server answers, idles and stops on Ctrl+C
         if: ${{ !cancelled() }}
         run: ./tools/ci/windows-server.ps1
+      - name: Windows payload
+        if: ${{ !cancelled() }}
+        run: node tools/windows/payload.mjs "$env:RUNNER_TEMP\payload"
+      - name: The service installs, runs under its own account, comes back and uninstalls
+        if: ${{ !cancelled() }}
+        run: ./tools/ci/windows-service.ps1 "$env:RUNNER_TEMP\payload"
 
   shots:
     # pictures of the top pages at 1440 and 390 px on made-up households, kept 7 days for a look before merge. Not in full-ok.
