@@ -4,7 +4,7 @@
  */
 import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type UnresolvedReason } from "@banking/core";
 import { KIND_LABEL } from "../components/loans/labels.ts";
-import { PAYER_ROLE_LABEL, WALLET_ROLE_LABEL } from "../components/questions.ts";
+import { PAYER_ROLE_LABEL } from "../components/questions.ts";
 import { date, dateTime, money } from "../format.ts";
 import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
@@ -54,7 +54,6 @@ export interface PayerItem extends Base {
   lastDate: string;
   options: PayerRole[];
   proposal: PayerRole | null;
-  wallet?: true;
 }
 
 interface SplitItem extends Base {
@@ -296,9 +295,8 @@ export function nameOf(item: ReviewItem): string {
     case "subscription":
     case "money_back":
     case "moved_off":
-      return item.merchant;
     case "payer":
-      return item.wallet ? "MobilePay" : item.merchant;
+      return item.merchant;
     case "loan_terms_list":
       // a lone debt names its card; the list of several, the balances form and a list with no debt are "Lainat ja kortit"
       return (item.debts.length === 1 && !isBalancesItem(item) ? item.debts[0]?.name : undefined) ?? t("set.ri.loans_and_cards");
@@ -452,8 +450,7 @@ const guessFirst = <T>(choices: Choice<T>[]): Choice<T>[] => [...choices.filter(
 
 /** A payer's roles, the proposal first. */
 export function payerChoices(item: PayerItem): Choice<PayerRole>[] {
-  const label = (role: PayerRole) => (item.wallet ? (WALLET_ROLE_LABEL[role] ?? PAYER_ROLE_LABEL[role]) : PAYER_ROLE_LABEL[role]);
-  return guessFirst(item.options.map((role) => ({ value: role, label: label(role), guess: role === item.proposal })));
+  return guessFirst(item.options.map((role) => ({ value: role, label: PAYER_ROLE_LABEL[role], guess: role === item.proposal })));
 }
 
 /** The kind of a credit the rows tell no kind of: one of three, none of them a guess. A loan the rows name keeps that kind, changed at the loan's own form. */

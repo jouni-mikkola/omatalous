@@ -8,7 +8,7 @@ import { fold, namesUnknownMerchant } from "./merchant.ts";
 import { payeeRules } from "./payees.ts";
 import { tradeWordCategory } from "./trade-words.ts";
 import type { Account, CategoryRule, CategorySource, RuleField } from "./types.ts";
-import { BONUS_PAYER_WORDS, CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OTHER_INCOME_PAYER_WORDS, OWN_ACCOUNT_TRANSFER_WORDS, TAX_REFUND_WORDS } from "./wording-moves.ts";
+import { BONUS_PAYER_WORDS, CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OTHER_INCOME_PAYER_WORDS, OWN_ACCOUNT_TRANSFER_WORDS, OWN_MONEY_SERVICE_WORDS, TAX_REFUND_WORDS } from "./wording-moves.ts";
 import { GAMBLING_NAME, isGamblingMcc, isGamblingOperator } from "./wording-gambling.ts";
 import { dealerCategory, isCarBrandDealer, isCarBrandName, isCarDealerName, isCarTradeName } from "./wording-car.ts";
 import { HOME_LOAN_WORDS, STUDENT_LOAN_WORDS } from "./wording-loan-pages.ts";
@@ -102,7 +102,7 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
 
   { category: "transfer", re: w(OWN_ACCOUNT_TRANSFER_WORDS), when: (text) => !isSavingsAccountText(text) },
   // own money moved to an own account abroad, either way: no spending, and no lender for the word BANK GMBH
-  { category: "transfer", re: declinedWords(String.raw`REVOLUT|WISE EUROPE|WISE PAYMENTS|TRANSFERWISE|N26 BANK|BUNQ`) },
+  { category: "transfer", re: declinedWords(OWN_MONEY_SERVICE_WORDS) },
 
   // ── debt service (money in from a lender becomes credit_draw, see categorize()) ──
   { category: "mortgage", re: w(HOME_LOAN_WORDS) },

@@ -3,7 +3,7 @@
  * keeps its own answer route (rules, payer roles, marks, loans, account answers); this only gathers and orders, so an
  * answer given here changes what the old card's answer changed.
  */
-import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
+import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isOwnMoneyService, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
 import type { User } from "../db/rows.ts";
 import { extensionQuestions } from "../extensions.ts";
 import { connectionView } from "./accounts.ts";
@@ -186,11 +186,12 @@ const cardBalances: Source = async (s, _userId, { ctx, balances }) => {
 };
 
 // money the member's own cards sent off (a rule took it for a move to the household's own account, and no connected
-// account has the other leg: a paired one is `transfer`-sourced), per card and payee, until the household has a rule for the payee
+// account has the other leg: a paired one is `transfer`-sourced), per card and payee, until the household has a rule for the
+// payee. A service that holds own money (Revolut, Wise) is not asked of: money topped up there is the household's own still
 const movedOff: Source = async (s, userId, { ctx, balances }) => {
   const from = addDays(s.today(), -364);
   const cards = new Map(balances.filter((b) => b.type === "credit_card" && !b.ownerName).map((b) => [b.id, b.name]));
-  const sent = ctx.txs.filter((t) => cards.has(t.accountId) && t.bookingDate >= from && t.status === "booked" && t.amountCents < 0 && t.category === "transfer" && t.categorySource === "rule");
+  const sent = ctx.txs.filter((t) => cards.has(t.accountId) && t.bookingDate >= from && t.status === "booked" && t.amountCents < 0 && t.category === "transfer" && t.categorySource === "rule" && !isOwnMoneyService(t.merchant));
   // the rules are read only when a row asks for them: a household with no such row costs the queue no statement
   if (!sent.length) return [];
   const rules = await s.finance(userId).listRules();

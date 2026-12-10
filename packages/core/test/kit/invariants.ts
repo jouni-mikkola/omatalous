@@ -47,7 +47,7 @@ export type Check =
   | "I3.labelled-flow"
   | "I3a.money-in"
   | "I3b.prefix"
-  | "I3c.wallet-role"
+  | "I3c.wallet-unasked"
   | "I3d.namesake"
   | "I4.loan-parts"
   | "I5.unproven"
@@ -238,9 +238,9 @@ export function walletQuestions(h: GeneratedHousehold, v: HouseholdView): Wallet
   return asked.items.filter((i): i is WalletQuestion => i.kind === "payer" && i.key === WALLET_PAYER_KEY);
 }
 
-/** I3c: the payer of the wallet has no account, so the question never offers it as the member's own money. */
-export function walletRole(h: GeneratedHousehold, v: HouseholdView, asked: readonly WalletQuestion[] = walletQuestions(h, v)): Violation[] {
-  return asked.filter((i) => i.options.includes("own_money") || i.proposal === "own_money").map(() => found("I3c.wallet-role", h, v, "the wallet payer is offered own_money"));
+/** I3c: wallet money that names no sender is never asked about: the row holds nothing an answer could be checked against. */
+export function walletUnasked(h: GeneratedHousehold, v: HouseholdView, asked: readonly WalletQuestion[] = walletQuestions(h, v)): Violation[] {
+  return asked.map(() => found("I3c.wallet-unasked", h, v, "the wallet payer is asked about"));
 }
 
 /** The monthly sum of each loan the views propose, by the loan's key. */
@@ -364,5 +364,5 @@ export function monthResult(h: GeneratedHousehold, v: HouseholdView, dashboard: 
 /** Every violation of a household, in each view; `twin` is the same household with reference days, for I5. */
 export function violationsOf(h: GeneratedHousehold, twin?: GeneratedHousehold): Violation[] {
   const views = viewsOf(h);
-  return [...views.flatMap((v) => [...conservation(h, v), ...onePool(h, v), ...memberLegs(h, v), ...ownTransfers(h, v), ...labelledFlow(h, v), ...moneyIn(h, v), ...prefix(h, v), ...namesake(h, v), ...walletRole(h, v), ...unknownMonth(h, v), ...monthResult(h, v)]), ...loanParts(h, views), ...(twin ? unproven(h, twin) : [])];
+  return [...views.flatMap((v) => [...conservation(h, v), ...onePool(h, v), ...memberLegs(h, v), ...ownTransfers(h, v), ...labelledFlow(h, v), ...moneyIn(h, v), ...prefix(h, v), ...namesake(h, v), ...walletUnasked(h, v), ...unknownMonth(h, v), ...monthResult(h, v)]), ...loanParts(h, views), ...(twin ? unproven(h, twin) : [])];
 }

@@ -34,11 +34,5 @@ export const PAYER_ROLE_LABEL = labelTable<PayerRole>({
   pay: () => t("payers.role_pay"),
 });
 
-/** The same roles for MobilePay money that names no sender: shares of shared purchases, sales, other income. */
-export const WALLET_ROLE_LABEL: Partial<Record<PayerRole, string>> = labelTable<"cost_share" | "sales" | "gift">({
-  cost_share: () => t("payers.wallet_cost_share"),
-  sales: () => t("payers.wallet_sales"),
-  gift: () => t("payers.wallet_gift"),
-});
 
 

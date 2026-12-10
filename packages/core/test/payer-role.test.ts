@@ -498,8 +498,8 @@ describe("the questions about a payer", () => {
     expect(payersOf(ask([anchor(), ...villeRows(), fromVille(50, "2026-10-08")], []))[0]!.offMedianCents).toEqual([eur(50)]);
     expect(payersOf(ask([anchor(), fromVille(50, "2026-10-08"), fromVille(40, "2026-09-08")], []))).toEqual([]);
     // reaching the limit asks, with no proposal: not steady
-    const big = payersOf(ask([anchor(), fromVille(60, "2026-10-08"), fromVille(40, "2026-09-08")], []));
-    expect(big).toMatchObject([{ cents: eur(100), steady: false, proposal: null }]);
+    const big = payersOf(ask([anchor(), fromVille(260, "2026-10-08"), fromVille(40, "2026-09-08")], []));
+    expect(big).toMatchObject([{ cents: eur(300), steady: false, proposal: null }]);
   });
 
   it("does not ask when the payer has an answer in either scope, and asks again for a member who has none", () => {

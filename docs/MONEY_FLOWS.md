@@ -626,13 +626,15 @@ income is not part of the share, a transfer is no money, and a refund lowers the
 asked or under 95 % is classified. A question has one of five kinds:
 
 - `payee_out`: a payee whose spending is in Muut menot by the default (a payment service such as Trustly is asked per
-  service). A category for it moves every row of the payee out of the unknown; *Ohita* keeps its money among the unknown and ends the question.
-- `payee_in`: a payee whose money the default left in Muut tulot; a category, or *Ohita*, as above.
+  service), asked only when it was paid three times or more in the window or its money reaches 300 € (`ASK_PAYEE_PAYMENTS`,
+  `ASK_PAYEE_CENTS`). Any other stays in Muut menot and is asked by nobody. A category for it moves every row of the payee out of the unknown; *Ohita* keeps its money among the unknown and ends the question.
+- `payee_in`: a payee whose money the default left in Muut tulot, by the same two limits; a category, or *Ohita*, as above.
 - `loan`: a monthly payment that looks like a loan the app cannot place. A kind saves it as a loan (Raportit > Varat ja velat > Lainat). *Ei ole laina* ends the question.
 - `plan`: an instalment plan of a payment service whose end the household has not said; it is answered with the payments left, the last month or *En tiedä*.
 - `payer`: only when the inputs carry payer roles. A payer that is steady (about the same sum in three months or more) or
-  reaches `ASK_LIMIT`, with no role yet; it takes the place of the payee questions about the same money. A role
-  (`PAYER_ROLES`; MobilePay money with no sender is asked only as cost share, sale or gift) rewrites every row of the payer, the past ones too.
+  reaches `ASK_PAYEE_CENTS`, with no role yet; it takes the place of the payee questions about the same money. A role
+  (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
+  about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
 
 The questions come largest sum first (the window's sum; a loan's is twelve payments, or with no monthly figure what it owes at least or its latest payment, `proposalWeight`), ties by kind and name. The block lists five, or three when the inputs
 carry payer roles; `total` counts them all. A card bill is told in a line of its own (the issuers of the largest two), not as a question.

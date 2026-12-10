@@ -331,6 +331,17 @@
         "SIIRTO OMALLE TILILLE"
       ]
     },
+    "OWN_MONEY_SERVICE_WORDS": {
+      "about": "Services that hold the household's own money outside its bank: money sent there or back is a move of own money.",
+      "alternatives": [
+        "REVOLUT",
+        "WISE EUROPE",
+        "WISE PAYMENTS",
+        "TRANSFERWISE",
+        "N26 BANK",
+        "BUNQ"
+      ]
+    },
     "CARD_CASH_WORDS": {
       "about": "A cash withdrawal the bank types as a card payment.",
       "alternatives": [

@@ -372,7 +372,7 @@ describe("what is wrong, in the same queue", () => {
     await repo.upsertAccount({ id: "chk", connectionId: null, provider: "csv", externalId: null, identity: null, name: "Käyttötili", iban: null, currency: "EUR", type: "checking" });
     const unnamed = (day: string, euros: number, iban: string | null) => ({ ...raw(day, euros, "", ""), counterparty: null, counterpartyIban: iban, description: null });
     // one with nothing to know its payer by, one whose payer has an IBAN
-    await ingestTransactions(repo, "chk", [unnamed("2026-10-02", 120, null), unnamed("2026-10-03", 150, "FI2112345600000785")], "csv");
+    await ingestTransactions(repo, "chk", [unnamed("2026-10-02", 120, null), unnamed("2026-10-03", 350, "FI2112345600000785")], "csv");
     await reprocess(repo, t.s.settings);
     // the IBAN's row is the payer's question alone: the same money is not asked twice
     expect(await wrong(t.admin)).toEqual([expect.objectContaining({ kind: "row", side: "in", cents: 12000, date: "2026-10-02", rowCount: 1 })]);
@@ -454,15 +454,18 @@ describe("what is wrong, in the same queue", () => {
 });
 
 describe("money moved off a card", () => {
-  it("is asked once for each card and payee, and a rule for the payee answers it", async () => {
+  it("is asked once for each card and payee, never of a service that holds own money, and a rule for the payee answers it", async () => {
     const t = await setupApp();
     const repo = t.s.finance(t.adminId);
     await repo.upsertAccount({ id: "card", connectionId: null, provider: "csv", externalId: null, identity: null, name: "Esimerkkikortti", iban: null, currency: "EUR", type: "credit_card" });
-    await ingestTransactions(repo, "card", [raw("2026-10-01", -65, "Siirto kortilta IRL Dublin Revolut**1234*", ""), raw("2026-10-05", -10, "Siirto kortilta IRL Dublin Revolut**1234*", "")], "csv");
+    await ingestTransactions(repo, "card", [raw("2026-10-01", -65, "Siirto kortilta IRL Dublin Revolut**1234*", ""), raw("2026-10-05", -10, "Siirto kortilta IRL Dublin Revolut**1234*", ""), raw("2026-10-02", -65, "Siirto omalle tilille", ""), raw("2026-10-06", -10, "Siirto omalle tilille", "")], "csv");
     await reprocess(repo, t.s.settings);
     const moved = async () => (await queue(t.admin)).filter((i) => i.kind === "moved_off");
-    expect(await moved()).toEqual([expect.objectContaining({ id: "moved_off:card:Revolut", cents: 7500, count: 2, accountName: "Esimerkkikortti", lastDate: "2026-10-05", picks: expect.arrayContaining(["transfer"]), rowCount: 2 })]);
-    expect((await t.admin.call("POST", "/api/rules", { field: "merchant_exact", pattern: "Revolut", category: "transfer" })).status).toBe(200);
+    const [item, ...rest] = await moved();
+    expect(rest).toEqual([]);
+    expect(item).toEqual(expect.objectContaining({ cents: 7500, count: 2, accountName: "Esimerkkikortti", lastDate: "2026-10-06", picks: expect.arrayContaining(["transfer"]), rowCount: 2 }));
+    expect(item).not.toMatchObject({ merchant: "Revolut" });
+    expect((await t.admin.call("POST", "/api/rules", { field: "merchant_exact", pattern: item!.merchant as string, category: "transfer" })).status).toBe(200);
     expect(await moved()).toEqual([]);
   });
 });
