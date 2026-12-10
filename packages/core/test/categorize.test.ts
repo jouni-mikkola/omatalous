@@ -196,12 +196,25 @@ describe("categorize", () => {
   });
 
   it.each([
+    ["HOTELLI SEURAHUONE", -12900, "travel"],
+    ["HOTELLI SEURAHUONE", -3000, "travel"],
+    // under 30 e is a meal or a drink at the hotel, no night
+    ["HOTELLI SEURAHUONE", -2999, "restaurants"],
+    ["HOTELLI SEURAHUONE", -1720, "restaurants"],
+    // money back from a hotel is of the stay
+    ["HOTELLI SEURAHUONE", 1720, "travel"],
+    // a spa's ticket is no meal
+    ["NAANTALIN KYLPYLA", -2000, "travel"],
+  ])("a hotel by the sum: %s %i → %s", (counterparty, amountCents, expected) => {
+    expect(categorize({ merchant: counterparty, counterparty, description: null, mcc: null, amountCents }, rules).category).toBe(expected);
+  });
+
+  it.each([
     ["SUOMEN SYDÄNLIITTO RY", "LAHJOITUS", "gifts_donations"],
     ["MANNERHEIMIN LASTENSUOJELULIITTO RY", null, "gifts_donations"],
     ["SUOMEN LUONNONSUOJELULIITTO RY", null, "gifts_donations"],
     ["SÄHKÖPALVELU VIRTANEN", null, "home"],
     ["SÄHKÖURAKOINTI MÄKI OY", null, "home"],
-    ["HOTELLI SEURAHUONE", null, "travel"],
     ["HOTELLI SEURAHUONE", "RAVINTOLA", "restaurants"],
     ["BUFFA KESKUSTA", null, "restaurants"],
     ["VFI*FAST FOOD MAKERS", null, "restaurants"],
