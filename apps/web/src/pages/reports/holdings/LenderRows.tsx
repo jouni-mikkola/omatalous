@@ -39,7 +39,7 @@ export function LenderRows({ lenders, today, onSaved }: { lenders: readonly Lend
         {lenders.map((l) => (
           <li key={l.key}>
             <div className="lender-row-head">
-              <span className="loan-name">{l.name}</span>
+              <span className="lender-row-name">{l.name}</span>
               {l.monthlyCents !== null && <span className="lender-row-sum">{t("rpt.ln_per_month", { amount: money(l.monthlyCents) })}</span>}
               {open !== l.key && (
                 <Button aria-label={`${t("set.start.loan_q")}: ${l.name}`} onClick={() => setPicked(l.key)}>
