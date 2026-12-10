@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { contextOf, demoHousehold } from "../../../tools/findings/households.ts";
 import { createContext } from "../src/analysis/context.ts";
+import { buildBalanceTimeline } from "../src/analysis/balance-timeline.ts";
+import { comingList } from "../src/analysis/coming.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { expectedEveryday } from "../src/analysis/expected.ts";
 import { formatEur } from "../src/analysis/format.ts";
@@ -185,6 +187,38 @@ describe("front", () => {
     expect(front([{ ...row, onCard: true }, { ...row, name: "Esimerkki Vuokra" }], null).rows.map((r) => r.name)).toEqual(["Esimerkki Vuokra"]);
     expect(front([row], { ...ahead.payday!, date: "2026-12-10" }).rows.map((r) => r.source)).toEqual(["recurring"]);
     expect(front([row], { ...ahead.payday!, date: "2026-10-20" }).rows.map((r) => r.source)).toEqual(["recurring"]);
+  });
+
+  it("counts the pay due today and not booked yet in every day after today, and today's point stays the balance", () => {
+    const day = PAYDAY;
+    const data = buildDashboard(createContext([...pays(), ...rents()], [own], day), { from: "2026-11-01", to: "2026-11-30" }, [{ ...bal(200_000), balanceAt: `${day}T06:00:00Z` }], NO_INPUTS);
+    const days = data.timeline!.days;
+    const at = days.findIndex((d) => d.date === day);
+    expect(days[at]).toMatchObject({ pay: true, cents: 200_000 });
+    expect(days[at + 1]!.cents).toBe(500_000);
+  });
+
+  it("marks only a salary or a benefit as pay on the line, not a cashback", () => {
+    const coming = [
+      { date: "2026-10-30", name: "Esimerkki Cashback", cents: 1103, source: "income", category: "reimbursements" },
+      { date: "2026-10-31", name: "Esimerkki Oy", cents: 300_000, source: "income", category: "salary" },
+    ];
+    const days = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(200_000)], coming, 0, "2026-11-30")!.days;
+    expect(days.find((d) => d.date === "2026-10-30")).toMatchObject({ pay: false });
+    expect(days.find((d) => d.date === "2026-10-31")).toMatchObject({ pay: true });
+  });
+
+  it("gives the coming pay one sum on Tulossa, the line and the list of coming rows", () => {
+    // a raise in the last four pays: the regular pays after the step are the evidence of the estimate, the series' median is lower
+    const varying = [...pays().map((p, i) => ({ ...p, amountCents: i < 4 ? 250_000 : 400_000 })), ...rents(), ...shopping("2026-03-01", 4000)];
+    const ctx = createContext(varying, [own], TODAY);
+    const data = buildDashboard(ctx, RANGE, [bal(200_000)], NO_INPUTS);
+    const usual = data.ahead!.payday!.pay!.usualCents;
+    const coming = comingList(ctx, NO_INPUTS).flatMap((p) => p.rows).filter((r) => r.source === "income");
+    const tulossa = data.front!.upcoming.rows.find((r) => r.source === "income")!;
+    expect(tulossa.cents).toBe(usual);
+    expect(coming.map((r) => r.cents)).toEqual(coming.map(() => usual));
+    expect(data.timeline!.days.find((d) => d.date === tulossa.date)!.rows.find((r) => (r.cents ?? 0) > 0)!.cents).toBe(usual);
   });
 
   it("is null when the range does not include today", () => {

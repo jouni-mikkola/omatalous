@@ -586,6 +586,7 @@
   "payday": {
    "date": "2026-10-23",
    "name": "Acme",
+   "category": "salary",
    "pay": {
     "count": 12,
     "lowCents": 352000,
@@ -1264,7 +1265,7 @@
     {
      "date": "2026-10-23",
      "name": "Acme",
-     "category": null,
+     "category": "salary",
      "cents": 352000,
      "source": "income"
     },
@@ -1306,7 +1307,8 @@
      "source": "recurring"
     }
    ],
-   "dueCents": 274377
+   "dueCents": 274377,
+   "to": "2026-11-14"
   }
  },
  "timeline": {

@@ -183,6 +183,9 @@ export function incomeTypeOf(t: IncomeRow, role: PayerRole | null = null): Incom
 /** Rows that count as income in the money flows: the same rows the cash flow report sums. */
 export const isIncomeRow = (t: Pick<AnalysisTx, "flows">) => t.flows.income !== 0;
 
+/** A coming income that is a pay: a salary or a benefit or pension. A cashback, a refund or a bonus is money in, not pay. */
+export const isPayCategory = (category: string | null): boolean => category === "salary" || category === "benefits";
+
 /**
  * Earned income: an income row whose type is earned (`INCOME_TYPES`): not money from people, not a refund, and not the
  * member's own money, whether the category says so or it is money in on a spending category (`moneyIn`). The one

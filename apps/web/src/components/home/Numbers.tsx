@@ -1,6 +1,6 @@
 // Decision: what has the month cost and brought so far, what the cards owe and what the next 30 days take
 import { Figure } from "../Figure.tsx";
-import { answerMoney, monthLong } from "../../format.ts";
+import { answerMoney, dayMonth, monthLong } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 
@@ -12,7 +12,7 @@ export function Numbers({ data, today }: { data: DashboardData; today: string })
     { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents },
     { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "bills", label: t("home.num_bills"), cents: front?.upcoming.dueCents },
+    { key: "bills", label: t("home.num_bills", { from: dayMonth(today), to: dayMonth(front?.upcoming.to ?? today) }), cents: front?.upcoming.dueCents },
   ];
   return (
     <dl className="numbers">

@@ -3,7 +3,7 @@ import { dayNumber, fromDayNumber } from "../dates.ts";
 import type { BalanceInput, IsoDate } from "../types.ts";
 import { balanceWalk } from "./balance-walk.ts";
 import type { AnalysisContext } from "./context.ts";
-import { isEarnedIncome } from "./income.ts";
+import { isEarnedIncome, isPayCategory } from "./income.ts";
 import { AHEAD_DAYS, TIMELINE_DAYS, TIMELINE_ROWS } from "../thresholds.ts";
 
 /** A coming row: a pay, a bill or a payment, dated, money in positive. */
@@ -12,6 +12,7 @@ export interface ComingMove {
   name: string;
   cents: number | null;
   source: string;
+  category: string | null;
 }
 
 interface TimelineRow {
@@ -22,7 +23,7 @@ interface TimelineRow {
 
 interface TimelineDay {
   date: IsoDate;
-  /** The balance at the end of the day: walked back from the banks' balances in the past, expected from today on. */
+  /** The balance at the end of the day: walked back from the banks' balances in the past; today's is the banks' balance as it is, and the days after are expected, with the rows still due today in them. */
   cents: number;
   /** After today: the balance is an expectation. */
   forecast: boolean;
@@ -59,7 +60,7 @@ function flagsOf(entry: DayRows | undefined): Pick<TimelineDay, "pay" | "bill" |
 }
 
 /**
- * `counted` are the balances of the checking accounts the window counts, `coming` the rows after today (Tulossa's 30 days and
+ * `counted` are the balances of the checking accounts the window counts, `coming` the rows from today (Tulossa's 30 days and
  * the second payday period's rows) and `until` the last day drawn (at least `AHEAD_DAYS` after today). null without a known
  * balance on every counted account or without a day before today.
  */
@@ -102,15 +103,17 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   }
   for (const r of coming) {
     const day = dayNumber(r.date);
-    if (day <= today || day > last) continue;
+    if (day < today || day > last) continue;
     const entry = dayOf(day);
     entry.rows.push({ name: r.name, cents: r.cents });
-    if (r.source === "income") entry.pay = true;
-    else entry.bill = true;
+    if (r.source !== "income") entry.bill = true;
+    else if (isPayCategory(r.category)) entry.pay = true;
   }
 
   const days: TimelineDay[] = past.map(({ day, cents }) => ({ date: fromDayNumber(day), cents, forecast: false, ...flagsOf(rowsOf.get(day)) }));
-  let level = past.at(-1)!.cents;
+  // a row due today and not booked yet (a pay, a bill) is not in the bank's balance: today's point is that balance, the days after hold the row
+  const dueToday = coming.filter((r) => dayNumber(r.date) === today).reduce((total, r) => total + (r.cents ?? 0), 0);
+  let level = past.at(-1)!.cents + dueToday;
   for (let day = today + 1; day <= last; day++) {
     const entry = rowsOf.get(day);
     level += (entry?.rows.reduce((total, r) => total + (r.cents ?? 0), 0) ?? 0) - everydayPerDayCents;

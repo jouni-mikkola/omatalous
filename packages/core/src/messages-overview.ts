@@ -20,7 +20,7 @@ export const FI_OVERVIEW = {
   "home.num_spend": "Menot {month}",
   "home.num_income": "Tulot {month}",
   "home.num_cards": "Korttivelka",
-  "home.num_bills": "Laskut 30 päivältä",
+  "home.num_bills": "Laskut {from}–{to}",
   "home.coming_pay": "Palkka",
   "home.fetching_accounts": "haemme tilejä",
   "home.waiting_one": "{count} tili odottaa hakua",
