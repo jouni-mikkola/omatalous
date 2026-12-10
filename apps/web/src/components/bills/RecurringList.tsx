@@ -120,7 +120,8 @@ export function RecurringList({
       main: true,
       cell: (r) => {
         const s = r.series;
-        if (!s) return "–";
+        // a bill typed in has no series yet: its own amount is the figure
+        if (!s) return answerMoney(r.cents);
         // core's last price move of the series, as a share: no sum of money is made here
         const move = s.priceChange && s.priceChange.fromCents > 0 ? s.priceChange.toCents / s.priceChange.fromCents - 1 : 0;
         return (
@@ -130,7 +131,7 @@ export function RecurringList({
           </span>
         );
       },
-      csv: (r) => (r.series ? r.series.lastAmountCents / 100 : ""),
+      csv: (r) => (r.series ? r.series.lastAmountCents : r.cents) / 100,
     },
     { key: "cadence", label: t("bills.frequency"), kind: "text", cell: (r) => (r.series ? frequency(r.series) : r.typed ? cadenceLabel(r.typed.cadence) : "–"), phone: "hide" },
     {
