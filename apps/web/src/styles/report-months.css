@@ -50,7 +50,12 @@
 .stk-seg[data-tint="6"] { background: var(--series-6); }
 .stk-seg[data-off] { opacity: 0.25; }
 /* the value lines run behind the columns; their values stand in a gutter at the right (not on a phone, where twelve columns need the room) */
-.stk { --stk-axis: 3.75rem; padding-inline-end: var(--stk-axis); position: relative; }
+.stk { --stk-axis: 3.75rem; padding-inline-end: var(--stk-axis); position: relative; container-type: inline-size; }
+/* twelve month names need about four rem each: when the chart is narrower than that, in rem so enlarged text counts, the first letters stand there and the pick names the month in full */
+@container (max-width: 48rem) {
+  .stk-tick-full { display: none; }
+  .stk-tick-first { display: inline; }
+}
 .stk-grid span { position: absolute; inset-inline: 0; block-size: 0; border-block-start: var(--hairline) solid color-mix(in srgb, var(--tone-fg2) 35%, transparent); }
 .stk-grid em { position: absolute; inset-inline-start: calc(100% + var(--sp-8)); inset-block-start: 0; transform: translateY(-50%); font-style: normal; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
 .stk-key { display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); }
@@ -70,9 +75,6 @@
   .stk { --stk-gap: calc(2 * var(--hairline)); --stk-axis: 0px; margin-inline: calc(-1 * var(--sp-8)); }
   .stk-grid { display: none; }
   .ms-panel { padding-inline: var(--sp-16); }
-  /* twelve names do not fit under twelve columns: the first letter of each stands there, the pick names the month in full */
-  .stk-tick-full { display: none; }
-  .stk-tick-first { display: inline; }
 }
 
 /* the picked month's list */

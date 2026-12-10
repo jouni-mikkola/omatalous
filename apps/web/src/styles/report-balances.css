@@ -8,7 +8,7 @@
 /* what the last change of a loan did, one line under the head */
 .loan-said { margin: 0 0 var(--sp-12); font-size: var(--fs-body); font-weight: 600; }
 
-.hm { --hm-gap: var(--sp-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); min-inline-size: 0; }
+.hm { container-type: inline-size; --hm-gap: var(--sp-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); min-inline-size: 0; }
 .hm-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); }
 .hm-cols { display: flex; gap: var(--hm-gap); block-size: 100%; }
 .hm-col { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
@@ -27,10 +27,14 @@
 .hm-ticks > span { flex: 1 1 0; min-inline-size: 0; text-align: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
 .hm-ticks > span[data-lit] { color: var(--tone-fg); }
 .hm-tick-first { display: none; }
+/* twelve month names need about four rem each: when the chart is narrower than that, in rem so enlarged text counts, the first letters stand there */
+@container (max-width: 48rem) {
+  .hm-tick-full { display: none; }
+  .hm-tick-first { display: inline; }
+}
 /* twelve columns must each stay a target of 24 px wide at text enlarged to 200 %: little gap and little side padding on a phone */
 @media (max-width: 640px) {
   .hm { --hm-gap: calc(2 * var(--hairline)); margin-inline: calc(-1 * var(--sp-8)); }
-  .hm-tick-full { display: none; }
-  .hm-tick-first { display: inline; }
+
 }
 }
