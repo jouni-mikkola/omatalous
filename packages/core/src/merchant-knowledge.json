@@ -34,6 +34,7 @@
       ]
     }
   ],
+  "agencies": ["TRAFICOM", "TRAFI", "POLIISI", "POLIISILAITOS", "TULLI", "MAANMITTAUSLAITOS", "OIKEUSREKISTERIKESKUS", "ELY-KESKUS", "MIGRI", "MAAHANMUUTTOVIRASTO"],
   "domainEndings": ["COM", "NET", "ORG", "FI", "SE", "DE", "EU", "IO", "SHOP", "STORE", "CO.UK"],
   "webServices": [
     { "category": "subscriptions", "services": ["Paddle"] },

@@ -207,6 +207,9 @@ function whyCategory(t: ListedRow, categoryLabel: string): ReactNode {
     case "industry":
       return t.industry?.companyName ? (t.industry.label ? msg("row.why_industry", { company: t.industry.companyName, label: t.industry.label.toLocaleLowerCase("fi"), category }) : msg("row.why_industry_company", { company: t.industry.companyName, category })) : msg("row.why_industry_word", { category });
     case "guess":
+      // what the guess read: a person both ways, a deposit machine, an agency, else the shape of a web purchase
+      if (t.category === "p2p") return msg("row.why_guess_person", { merchant, category });
+      if (incoming) return msg(t.category === "cash" ? "row.why_guess_cash" : "row.why_guess_agency", { merchant, category });
       return msg("row.why_guess", { merchant, category });
     case "default":
       return msg(incoming ? "row.why_default_in" : "row.why_default", { merchant, category });
