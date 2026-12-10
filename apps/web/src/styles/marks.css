@@ -59,7 +59,7 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
    disc and --tick of room (m, the size of a chain mark), a dense row is s and the item a page is about l; an account line
    takes the wide plate, which a bank logo fills, so its name starts at one place. The disc is neutral: the
    series colours belong to categories alone */
-.mk-plate { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; --mk-disc: var(--avatar); inline-size: calc(var(--mk-disc) + var(--tick)); block-size: calc(var(--mk-disc) + var(--tick));
+.mk-plate { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; --mk-disc: max(var(--avatar), 1.4em); inline-size: calc(var(--mk-disc) + var(--tick)); block-size: calc(var(--mk-disc) + var(--tick));
   border-radius: var(--radius-m); background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); overflow: hidden; }
 .mk-s { --mk-disc: var(--avatar-s); }
 .mk-l { --mk-disc: calc(var(--avatar) + var(--sp-16)); }

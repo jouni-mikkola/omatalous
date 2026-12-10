@@ -22,6 +22,8 @@ const BOTTOM = 26;
 const UNMEASURED = 640;
 /** A pay's name is left out when another mark stands closer than this many pixels. */
 const LABEL_ROOM = 56;
+/** A pay at the right edge ends its name at the dot, so the name does not run into the values of the grid lines. */
+const PAY_NAME_HALF = 28;
 
 /**
  * The balance as a line a day over `days` (oldest first): solid up to today, dotted on a tinted band after it, the pays as
@@ -90,7 +92,7 @@ export function TimelineChart({ days, today, at, onAt, label }: { days: readonly
             <g key={i}>
               <circle className={pay ? "tl-mark tl-pay" : "tl-mark tl-bill"} cx={x(i)} cy={y(cents[i]!)} r={pay ? 4.5 : 3.5} />
               {labelled.has(i) && (
-                <text className="tl-name" x={x(i)} y={y(cents[i]!) - 12} textAnchor="middle">
+                <text className="tl-name" x={x(i)} y={y(cents[i]!) - 12} textAnchor={x(i) > plotW - PAY_NAME_HALF ? "end" : "middle"}>
                   {t("home.coming_pay")}
                 </text>
               )}

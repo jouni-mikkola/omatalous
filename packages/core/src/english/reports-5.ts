@@ -135,6 +135,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.ms_all": "All",
   "rpt.ms_regular": "Without large purchases",
   "rpt.ms_chart": "Spending by month and group, and income",
+  "rpt.ms_income_key": "Income",
   "rpt.strip_income": "Income",
   "rpt.tile_spend": "All spending",
   "rpt.tile_spend_window": "All spending, complete months",

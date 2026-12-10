@@ -1,5 +1,8 @@
 // Decision: what each month's money went to and how it compares with what came in, one month picked for the list under it
 import { css } from "../../css.ts";
+import { moneyTick } from "../../format.ts";
+import { t } from "../../text.ts";
+import { barTicks } from "../scale.ts";
 import { useTween } from "../kit/tween.ts";
 import "../../styles/report-months.css";
 
@@ -46,12 +49,21 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
   const top = Math.max(1, ...months.map((m) => Math.max(m.cents.reduce((s, v) => s + v, 0), m.income ?? 0))) * 1.08;
   const reach = useTween([top])[0]!;
   const lit = hovered ?? picked;
+  // faint lines with their value in the gutter at the right, so the height of a column and of the income line has a scale
+  const grid = barTicks(top, 3).ticks.filter((v) => v > 0 && v < reach);
   const n = months.length;
   const known = months.flatMap((m, i) => (m.income === null ? [] : [i]));
   const line = known.map((i, k) => `${k === 0 || known[k - 1] !== i - 1 ? "M" : "L"}${i + 0.5} ${100 - (incomes[i]! / reach) * 100}`).join("");
   return (
     <div className="stk" role="group" aria-label={label}>
       <div className="stk-plot" onPointerLeave={(e) => e.pointerType === "mouse" && onHover(null)}>
+        <div className="stk-grid" aria-hidden="true">
+          {grid.map((v) => (
+            <span key={v} ref={css({ bottom: `${(v / reach) * 100}%` })}>
+              <em>{moneyTick(v)}</em>
+            </span>
+          ))}
+        </div>
         <div className="stk-cols">
           {months.map((m, i) => {
             const own = parts.map((_, k) => shownCents[i * parts.length + k]!);
@@ -100,6 +112,12 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
           </span>
         ))}
       </div>
+      {known.length > 0 && (
+        <div className="stk-key" aria-hidden="true">
+          <i />
+          {t("rpt.ms_income_key")}
+        </div>
+      )}
     </div>
   );
 }
