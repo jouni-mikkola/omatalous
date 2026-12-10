@@ -25,7 +25,9 @@ export function parseRequestText(input: string): { publicKey: string; label: str
   const keys = Object.keys(o ?? {}).sort().join();
   if (typeof o !== "object" || o === null || Array.isArray(o) || (keys !== "key" && keys !== "key,label")) throw bad;
   if (typeof o.key !== "string" || !BASE64URL.test(o.key) || Buffer.from(o.key, "base64url").length !== 32) throw bad;
-  return { publicKey: o.key, label: parseLabel(o.label) };
+  const label = parseLabel(o.label);
+  if (label === undefined) throw bad;
+  return { publicKey: o.key, label };
 }
 
 /** `versionKey` wrapped so that only the holder of `publicKey`'s private half opens it. */
