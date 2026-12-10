@@ -548,7 +548,7 @@ Table `contract_terms`, one object per row.
 
 ## Import
 
-Asetukset > Vienti ja tuonti > "Tuo tiedot" reads the file back into the signed-in user's own data (`apps/server/src/services/data-import.ts`,
+Asetukset > Pankit ja tilit > "Tuo tiedostosta" (which Vienti ja tuonti links to) recognises the file and reads it back into the signed-in user's own data (`apps/server/src/services/data-import.ts`,
 the checks of each store in `data-import-stores.ts`, the routes in `apps/server/src/routes/data.ts`). A member and an
 administrator alike import into their own data only. The import is a dry run first: nothing is written until the commit.
 

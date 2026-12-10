@@ -40,7 +40,6 @@ export const FI_SET_IMPORT = {
   "set.imp.not_imported_does_not_match": "Ei tuotu: ei täsmää tai kuukausi ei ole päättynyt",
   "set.imp.the_file_is_not_an": "Tiedosto ei ole Omatalouden tietotiedosto.",
   "set.imp.no_export_date": "viennin päiväystä ei ole",
-  "set.imp.import_data": "Tuo tiedot",
   "set.imp.import": "Tuonti",
   "set.imp.file": "Tiedosto",
   "set.imp.total": "Yhteensä",

@@ -53,8 +53,8 @@ test.beforeAll(async ({ browser }) => {
 
   const context = await browser.newContext({ storageState: member.state, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
-  await page.goto("/#/settings/data");
-  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tiedot", exact: true }) });
+  await page.goto("/#/settings/banks");
+  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tuo tiedostosta", exact: true }) });
   await card.locator("input[type=file]").setInputFiles({ name: "omatalous.json", mimeType: "application/json", buffer: Buffer.from(file) });
   await card.getByRole("button", { name: "Tuo", exact: true }).click();
   await expect(card.getByRole("status")).toContainText("Tiedot tuotu");

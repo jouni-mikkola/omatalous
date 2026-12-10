@@ -158,13 +158,15 @@ describe("Tilit: what tells accounts apart", () => {
     expect(markupOf([account({})])).not.toContain("jako\"");
   });
 
-  it("has no Haettu column and names no provider after the number: the table is the account, its balance and Muokkaa", () => {
+  it("has no Haettu column and names no provider after the number: the table is the account and Muokkaa, and its money is Varat ja velat's", () => {
     const out = render([account({ iban: "FI2112345600000785", lastSyncedAt: "2026-10-03T08:00:00Z" }), account({ id: "a2", provider: "demo", connectionId: null })]);
     expect(out).not.toContain("Haettu");
     expect(out).not.toContain("3.10.2026");
     // the toolbar of every table offers "Lataa CSV", which is not an import
     expect(out.replace("Lataa CSV", "")).not.toMatch(/pankkiyhteys|demo|CSV/);
-    expect(out).toMatch(/Tili Saldo/);
+    expect(out).toMatch(/Tili/);
+    expect(out).not.toContain("Saldo ");
+    expect(markupOf([account({})])).toContain('href="#/balances"');
     // the type is chosen in the edit form of the row
     expect(out).not.toContain("Tyyppi");
   });
@@ -172,7 +174,7 @@ describe("Tilit: what tells accounts apart", () => {
   it("says what to do, with no column heads, when there is no account", () => {
     // a household whose bank has no connection fills an account from a statement file: the line names both ways
     expect(render([])).toContain("Tilit tulevat tähän, kun yhdistät pankin tai tuot tiliotteen tiedostosta. Kokeile esimerkkitiedoilla.");
-    expect(render([])).not.toContain("Tili Saldo");
+    expect(markupOf([])).not.toContain('href="#/balances"');
     // the link goes to the card that loads the data, on Tiedot
     const markup = renderToStaticMarkup(createElement(Accounts, { meta: metaOf([], [connection("c1")]), onChange: () => {} }));
     expect(markup).toContain(`href="#/settings/data#${SETTINGS_ANCHOR.exampleData}"`);

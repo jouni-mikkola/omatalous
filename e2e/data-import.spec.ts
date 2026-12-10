@@ -2,7 +2,7 @@ import { type Browser, expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { makeMember, removeMember, watch } from "./helpers.ts";
 
-// Asetukset > Vienti ja tuonti > "Tuo tiedot": the file of "Vie kaikki tiedot" comes back in, checked first. The administrator's
+// Asetukset > Pankit ja tilit > "Tuo tiedostosta": the file of "Vie kaikki tiedot" comes back in, checked first. The administrator's
 // demo household is the data; a fresh member imports the same file under their own name.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const FETCH = { "X-Requested-With": "fetch" };
@@ -31,8 +31,8 @@ async function open(browser: Browser, width = 1280) {
   const context = await browser.newContext({ storageState: member.state, viewport: { width, height: 800 } });
   const page = await context.newPage();
   const seen = watch(page);
-  await page.goto("/#/settings/data");
-  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tiedot", exact: true }) });
+  await page.goto("/#/settings/banks");
+  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tuo tiedostosta", exact: true }) });
   return { context, page, seen, card };
 }
 
@@ -75,7 +75,7 @@ test("Peruuta leaves nothing behind", async ({ browser }) => {
   await expect(card.getByRole("button", { name: "Tuo", exact: true })).toBeVisible();
   await card.getByRole("button", { name: "Peruuta" }).click();
   await expect(card.getByRole("button", { name: "Tuo", exact: true })).toHaveCount(0);
-  await expect(card.getByRole("button", { name: "Tuo tiedot" })).toBeEnabled();
+  await expect(card.getByRole("button", { name: "Valitse tiedosto" })).toBeEnabled();
   expect((await exported(context)).transactions).toEqual([]);
   await context.close();
 });
@@ -118,8 +118,8 @@ test("the administrator's own file finds everything there and changes nothing", 
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const seen = watch(page);
-  await page.goto("/#/settings/data");
-  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tiedot", exact: true }) });
+  await page.goto("/#/settings/banks");
+  const card = page.locator(".card", { has: page.getByRole("heading", { level: 2, name: "Tuo tiedostosta", exact: true }) });
   const own = await (await context.request.post("/api/data/export", { headers: FETCH })).text();
   await pick(card, own);
   const rows = card.locator(".data-import-plan > div", { has: page.locator("dt", { hasText: /^Tapahtumat$/ }) });

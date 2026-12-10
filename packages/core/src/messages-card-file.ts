@@ -1,11 +1,12 @@
 /**
- * The catalogue of the card statement file (Asetukset > Pankit ja tilit > Tiliote tiedostosta, for a bank file and a card statement) and of the refusals of
+ * The catalogue of the card statement file (Asetukset > Pankit ja tilit > Tuo tiedostosta, for a bank file and a card statement) and of the refusals of
  * the route that stores its rows. Same shape as the tables of `messages.ts`: the Finnish table gives the codes and the
  * English one must have the same codes and holes.
  * Decision: the household is told that the file is read in this browser and that only the rows go to the install.
  */
 export const FI_CARD_FILE = {
-  "card_file.title": "Tiliote tiedostosta",
+  "card_file.title": "Tuo tiedostosta",
+  "card_file.kinds": "Pankin tai kortin tiliote (CSV tai camt.053) tai Omatalouden oma vientitiedosto. Tunnistamme tiedoston itse.",
   "card_file.pick": "Valitse tiedosto",
   "card_file.reading": "Luetaan…",
   "card_file.err_empty": "Tiedostosta ei löytynyt rivejä.",

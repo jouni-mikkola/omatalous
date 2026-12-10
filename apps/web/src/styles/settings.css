@@ -139,10 +139,8 @@
 .renewal ul { margin: 0 0 12px; padding-left: 0; list-style: none; }
 .renewal li { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .renewal li .badge { margin-left: 0; }
-/* Tuo tiedot sits in the Tiedot card head; its progress, dry run and answer take whole lines under the buttons */
-.data-import-line { flex: 0 0 100%; min-width: 0; }
-/* with such a line the buttons and the lines leave the side of the heading and take the card's width under it */
-.card-head > .form-row:has(> .data-import-line) { flex: 1 1 100%; }
+/* the import of the app's own file, in Tuo tiedostosta: its progress, dry run and answer take whole lines */
+.data-import-line { min-width: 0; }
 .data-import-plan { margin-bottom: 8px; }
 .data-import-actions { display: flex; gap: 8px; }
 .recovery-codes { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 4px 24px; font-variant-numeric: tabular-nums; }
