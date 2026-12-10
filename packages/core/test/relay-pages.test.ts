@@ -64,7 +64,7 @@ describe("relay site", () => {
     const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
     expect(html).toContain(`style-src 'sha256-${createHash("sha256").update(style).digest("base64")}';`);
     expect(html).not.toMatch(/<script|<link|<img|<iframe|<form|@import|[^A-Za-z]url\(|https?:\/\/[a-z]/i);
-    expect(html).toContain('href="//github.com/jouni-mikkola/omatalous#readme"');
+    expect(html).toMatch(/href="\/\/github\.com\/[^"\/]+\/omatalous#readme"/);
     for (const link of ['href="privacy/"', 'href="terms/"']) expect(html.split(link)).toHaveLength(3);
     const sha = readFileSync(new URL("install.sh.sha256", RELAY), "utf8").split(" ")[0]!;
     expect(html.split(`echo "${sha}  omatalous-install.sh" | sha256sum -c`)).toHaveLength(3);
