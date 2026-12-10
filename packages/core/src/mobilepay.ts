@@ -26,7 +26,7 @@ export function isUnnamedMobilePay(t: { counterparty?: string | null; descriptio
 }
 
 /** Categories a friend's share is never set against: bills and contracts, cash, people and card bills are no shared purchase. */
-const NOT_SHARED = new Set(["housing", "utilities", "telecom", "insurance", "taxes", "public_fees", "fees", "memberships", "cash", "p2p", "card_bill", "gambling"]);
+const NOT_SHARED = new Set(["housing", "utilities", "telecom", "insurance", "taxes", "public_fees", "fees", "memberships", "cash", "p2p", "card_bill"]);
 export const isSharedPurchase = (category: string): boolean => !NOT_SHARED.has(category);
 
 /** Sources that say no rule read the row: what it pays is a guess of the merchant's other rows or its register entry at most. */
@@ -34,10 +34,12 @@ const UNREAD_SOURCES: ReadonlySet<string> = new Set(["default", "merchant", "ind
 /**
  * Whether an unnamed wallet share may be set against a payment: a shared purchase by its category, and no payment to an
  * account that no rule read. Such a row is an invoice of something unknown, a card's bill paid to the bank among them,
- * and a share set against it would keep it out of the pairing that tells what it is.
+ * and a share set against it would keep it out of the pairing that tells what it is. Nor is it a stake: a household that
+ * plays has many small deposits, a wallet row meets one of them by chance, and a stake put in together is asked about
+ * instead (behaviour/split.ts).
  */
 export const takesWalletShares = (t: { category: string; categorySource: string; counterpartyIban?: string | null }): boolean =>
-  isSharedPurchase(t.category) && !(UNREAD_SOURCES.has(t.categorySource) && !!t.counterpartyIban?.trim());
+  isSharedPurchase(t.category) && t.category !== "gambling" && !(UNREAD_SOURCES.has(t.categorySource) && !!t.counterpartyIban?.trim());
 
 /** How many days before an answered share the purchase it belongs to may be. */
 const ANSWERED_DAYS = 14;

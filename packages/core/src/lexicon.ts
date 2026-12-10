@@ -22,6 +22,7 @@
 import { type LexiconEntry, LEXICON } from "./lexicon-data.ts";
 import { fold } from "./merchant.ts";
 import { partyKind } from "./party-kind.ts";
+import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { endsAsStreetOrPlace, isFinancingText } from "./wording-lenders.ts";
 import { words } from "./wording.ts";
 
@@ -84,14 +85,16 @@ const withoutServices = (text: string, payeeOnly: boolean) => INTERMEDIARIES.red
 export const isIntermediaryPayee = (name: string): boolean => INTERMEDIARIES.some((row) => new RegExp(row.re.source).test(fold(name)));
 
 /**
- * Whether a payee's name is such a service and nothing else ("Epassi", not "Bambora Rusta"): the rows under it are
- * purchases of whatever was bought through the service, not the payments of one contract.
+ * Whether a payee's name is a benefit wallet's or a bank-transfer service's and nothing else ("Epassi", "Trustly", not
+ * "Bambora Rusta"): the rows under it are purchases or top-ups of whatever was bought through it, not the payments of
+ * one contract. A service that sends invoices of its own (Klarna, PayPal) is none: its name alone can be an instalment plan.
  */
-export function isIntermediaryAlone(name: string): boolean {
+export function isWalletAlone(name: string): boolean {
   let alone = ALONE.get(name);
-  if (alone === undefined) ALONE.set(name, (alone = isIntermediaryPayee(name) && !/\p{L}/u.test(withoutServices(fold(name), true))));
+  if (alone === undefined) ALONE.set(name, (alone = NO_CONTRACT.test(fold(name)) && !/\p{L}/u.test(withoutServices(fold(name), true))));
   return alone;
 }
+const NO_CONTRACT = words(["EPASSI", "SMARTUM", "EDENRED", "PAYSAFECARD", ...PAYMENT_SERVICES.filter((s) => s.textMerchant).flatMap((s) => s.names)].map(spell).join("|"));
 // asked of every row of a history, and a household's payee names are few
 const ALONE = new Map<string, boolean>();
 

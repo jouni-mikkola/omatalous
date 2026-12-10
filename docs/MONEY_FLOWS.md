@@ -207,9 +207,9 @@ without saying how the difference was paid.
 | Union or unemployment fund fee | spending ("Jäsenmaksut") | |
 | An invoice with a reference number to an account that another row names a lender for (the shop's name on a purchase paid in instalments, the finance company's on the later invoices) | debt ("Muut lainat ja luotot") | one contract is one payee: the account's holder is the lender whatever the bank calls the payee that month. A payment with no reference and a shop's own account stay the shop's |
 | A sum from someone outside the household and the same sum out to another party (a bill a friend pays through the household, a sale paid on, a purchase a relative pays back the same day) | neither income nor spending ("Välitetyt maksut", group Siirrot), both rows | see *Money that passes through* |
-| Another holder of a joint account moving money between it and an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no income of the user's. A payment with a reference is a bill |
+| Another holder of a joint account moving money out of it to an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no spending of the user's. A payment with a reference is a bill. Money she pays in stays money from a person: whose money it was is the account's use and the question "Kenen rahaa?" to say |
 | A top-up of a benefit wallet (Epassi, Smartum, Edenred) | spending ("Muut menot") under the wallet's one name, never a bill or a series | what was bought with the balance is not in the bank's rows |
-| Money in from a payment service that also carries gambling money (Trustly, Zimpler), with no gambling row from it | the category of the household's own payments to the service, no income | the household's own money coming back; with a gambling row from the service it is "Rahapelit". A friend's wallet share is never set against "Rahapelit" |
+| Money in from a payment service that also carries gambling money (Trustly, Zimpler), with no gambling row from it | the category of the household's own payments to the service, no income | the household's own money coming back; with a gambling row from the service it is "Rahapelit". A friend's wallet share is not set against "Rahapelit" by itself: a stake put in together is asked about |
 | Rent received from a tenant | income ("Muut tulot") | a sender who pays about the same amount in three or more months is regular income |
 | Refund from a shop | spending goes down in the category of the purchase when the shop was paid in the 120 days before and the refund is not larger than what is left of those payments; otherwise it is income ("Hyvitykset") | a refund cancels a purchase, see *Money that comes back* |
 | MobilePay to or from a person | spending / income ("Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä") | names like Elisa or Helen are people here, not companies |
@@ -355,8 +355,8 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
 - **An own transfer, and money from a co-holder.** Money in from another holder of any of your accounts is money from a
   person (*Maksut yksityishenkilöiltä*, income that is not earned), whatever the text says, and also when the bank calls it an
   own transfer. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
-  from you, or from a sender the row does not name, stays your saving. An own transfer out stays your saving, also to a
-  co-holder's account. Where the co-holder's account is one that another member of the household connected, the
+  from you, or from a sender the row does not name, stays your saving. An own transfer out stays your saving; out of a joint
+  account to its other holder it is that holder's own move, a transfer. Where the co-holder's account is one that another member of the household connected, the
   money between the two is a transfer in both members' views: a member's categorisation reads the IBANs of the other
   members' accounts, and nothing else of them, to tell it. When a member connects or removes an account, the other
   members' rows are categorised again.

@@ -2,7 +2,7 @@ import { getCategory, SUBSCRIPTION_CATEGORIES } from "./categories.ts";
 import type { Contract } from "./contract.ts";
 import { addDays, addMonths, dateIn, DAYS_PER_MONTH, daysBetween, monthEnd, monthIndex, monthOf } from "./dates.ts";
 import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
-import { isIntermediaryAlone } from "./lexicon.ts";
+import { isWalletAlone } from "./lexicon.ts";
 import { followDay, type PayFollow, payFollowOf } from "./pay-follow.ts";
 import { addMonthsKeepDay, CADENCES, type Cadence, type CadenceDef, fitCadence, nextDateOf, SEMIMONTHLY } from "./recurring-cadence.ts";
 import { chargesPerYear, isFixedAmount, latestPriceChange, priceStepsOf, typicalAmountOf, yearlyCostOf } from "./recurring-cost.ts";
@@ -267,8 +267,8 @@ export function detectRecurring(txs: readonly SeriesInput[], today: IsoDate): Re
   // the household's first charge of each merchant on any account: a series that starts after it has moved, not started
   const firstPaid = new Map<string, IsoDate>();
   for (const t of txs) {
-    // a benefit wallet or a payment service named alone (Epassi, Smartum, Edenred): each row is another purchase or top-up, no contract
-    if (t.isTransfer || t.status !== "booked" || t.amountCents === 0 || t.merchant === UNKNOWN_MERCHANT || isIntermediaryAlone(t.merchant)) continue;
+    // a benefit wallet or a bank-transfer service named alone (Epassi, Smartum, Edenred, Trustly): each row is another purchase or top-up, no contract
+    if (t.isTransfer || t.status !== "booked" || t.amountCents === 0 || t.merchant === UNKNOWN_MERCHANT || isWalletAlone(t.merchant)) continue;
     if (NEVER_RECURRING.has(t.category) || getCategory(t.category).kind === "transfer") continue;
     if (t.bookingDate > today || daysBetween(t.bookingDate, today) > LOOKBACK_DAYS) continue;
     const direction = t.amountCents < 0 ? "out" : "in";

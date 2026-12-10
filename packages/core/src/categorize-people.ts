@@ -96,9 +96,8 @@ function isCoHolder(input: CategorizeInput, holders: Holders): boolean {
 /**
  * The rules about people. `namedLikeBusiness`, `shopMcc` and `namesShopOrService` are the category rules' own knowledge
  * of shops.
- *   first: before every built-in rule. MobilePay to or from a person, a co-holder's move on an account that is hers too
- *          (`holderOfAccount`: her own money put into or taken out of the joint account, so no income, saving or spending
- *          of the user's), and money in from a co-holder on another account: an own transfer by the bank's words or code
+ *   first: before every built-in rule. MobilePay to or from a person, a co-holder's money out of an account that is hers too
+ *          (`holderOfAccount`: her own money taken out of the joint account, so no saving or spending of the user's), and money in from a co-holder on another account: an own transfer by the bank's words or code
  *          is the sender's own, so from a co-holder it is no saving of the user's drawn.
  *   plain: after the rules that read a purpose (pay, benefits, loans, the bank's codes) and before the shops.
  */
@@ -184,8 +183,9 @@ export function peopleRules(
     first: [
       rule("p2p_in", "in", (_text, input) => viaMobilePay(input)),
       rule("p2p", "out", (_text, input) => viaMobilePay(input)),
-      // either way; a payment with a reference number is a bill she is paid for, not her own move
-      { category: "transfer", income: false, field: "any", test: (_text, input, holders) => !!input.holderOfAccount && !input.reference?.trim() && noCard(input) && isCoHolder(input, holders) },
+      // money in from her stays money from a person below: who paid into the account is the money trace's to say (ADR 0017).
+      // A payment with a reference number is a bill she is paid for, not her own move
+      { category: "transfer", income: false, field: "any", direction: "out", test: (_text, input, holders) => !!input.holderOfAccount && !input.reference?.trim() && noCard(input) && isCoHolder(input, holders) },
       rule("p2p_in", "in", (_text, input, holders) => noCard(input) && isCoHolder(input, holders)),
     ],
     // rent paid to a person is rent: a private landlord, or the share paid to the one who pays it

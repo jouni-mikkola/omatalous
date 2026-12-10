@@ -6,9 +6,12 @@ import { detectRecurring } from "../src/recurring.ts";
 import type { Account, Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
 
+/** A Finnish account number made up here, with the check digits its fourteen digits give. */
+const madeUp = (digits: string) => `FI${String(98n - (BigInt(`${digits}151800`) % 97n)).padStart(2, "0")}${digits}`;
+const OTHER_IBAN = madeUp("10171000000122");
 const checking: Account = { id: "acc-1", name: "Käyttötili", iban: "FI2112345600000785", currency: "EUR", type: "checking", holder: "MEIKÄLÄINEN MATTI" };
-const joint: Account = { id: "acc-2", name: "Yhteinen", iban: "FI4250001510000023", currency: "EUR", type: "savings", holder: "MEIKÄLÄINEN MATTI, MEIKÄLÄINEN MAIJA" };
-const LENDER_IBAN = "FI7944052020036082";
+const joint: Account = { id: "acc-2", name: "Yhteinen", iban: madeUp("50001510000023"), currency: "EUR", type: "savings", holder: "MEIKÄLÄINEN MATTI, MEIKÄLÄINEN MAIJA" };
+const LENDER_IBAN = madeUp("30520200360801");
 type Extra = Partial<Pick<Transaction, "counterpartyIban" | "reference" | "accountId" | "bankTxnCode" | "mcc">>;
 const row = (id: string, bookingDate: string, euros: number, counterparty: string, description: string | null = null, extra: Extra = {}): Transaction =>
   tx({ id, bookingDate, amountCents: Math.round(euros * 100), merchant: normalizeMerchant(counterparty, description), counterparty, description, reference: null, ...extra });
@@ -22,7 +25,7 @@ describe("a bill someone else pays through the household", () => {
   const months = ["03", "04", "05", "06"];
   // the shop's name on the first invoices, the finance company's on the later ones: the same account and reference
   const instalments = months.map((m, i) => invoice(`out${m}`, `2026-${m}-16`, 35.5, i < 2 ? "KODINKONE ILO" : "ESIMERKKI RAHOITUS OY", "10130626630"));
-  const fromFriend = months.map((m, i) => row(`in${m}`, `2026-${m}-${i % 2 ? "16" : "15"}`, 35.5, "Virtanen Ville", "Soundbar", { counterpartyIban: "FI5810171000000122" }));
+  const fromFriend = months.map((m, i) => row(`in${m}`, `2026-${m}-${i % 2 ? "16" : "15"}`, 35.5, "Virtanen Ville", "Soundbar", { counterpartyIban: OTHER_IBAN }));
 
   it("is neither income nor spending when the sums meet to the cent in three months or more", () => {
     const by = run([...instalments, ...fromFriend]);
@@ -51,7 +54,7 @@ describe("a sum in and the same sum out between two outside parties", () => {
   it("a marketplace pays a sale out and it goes on to a person the same day; a purchase a relative pays back the same day", () => {
     const by = run([
       row("sale", "2026-10-27", 637.01, "Kauppapaikka Oy", "Ilmoituksen tunnus 311"),
-      row("on", "2026-10-27", -637.01, "Meikäläinen Jussi", "Mobiilimaksu", { counterpartyIban: "FI5810171000000122" }),
+      row("on", "2026-10-27", -637.01, "Meikäläinen Jussi", "Mobiilimaksu", { counterpartyIban: OTHER_IBAN }),
       // on another account than the money back: on the same one it is a bill paid back whole (returns)
       row("tool", "2026-09-21", -280, "TYÖKALU ILO OY", "KORTTIOSTO", { accountId: "acc-3" }),
       row("back", "2026-09-21", 280, "Meikäläinen Jussi", "Siirto-maksu"),
@@ -64,7 +67,7 @@ describe("a sum in and the same sum out between two outside parties", () => {
     expect(two.in).not.toBe("pass_through");
     const round = run([row("a", "2026-09-21", -300, "TYÖKALU ILO OY", "KORTTIOSTO"), row("in", "2026-09-22", 300, "Virtanen Ville", "Siirto-maksu")]);
     expect(round.in).not.toBe("pass_through");
-    const partner = run([row("a", "2026-09-21", -280.5, "TYÖKALU ILO OY", "KORTTIOSTO", { accountId: "acc-2" }), row("in", "2026-09-21", 280.5, "MEIKÄLÄINEN MAIJA", null, { accountId: "acc-2", counterpartyIban: "FI5810171000000122" })], [checking, joint]);
+    const partner = run([row("a", "2026-09-21", -280.5, "TYÖKALU ILO OY", "KORTTIOSTO", { accountId: "acc-2" }), row("in", "2026-09-21", 280.5, "MEIKÄLÄINEN MAIJA", null, { accountId: "acc-2", counterpartyIban: OTHER_IBAN })], [checking, joint]);
     expect(partner.in).not.toBe("pass_through");
   });
 
@@ -79,16 +82,16 @@ describe("a sum in and the same sum out between two outside parties", () => {
 });
 
 describe("a holder of a joint account moving money of their own", () => {
-  it("is a transfer and no saving of the user's, in and out; a payment with a reference is a bill", () => {
+  it("out of it is a transfer and no saving of the user's; money in is from a person, and a payment with a reference is a bill", () => {
     const by = run(
       [
-        row("out", "2026-05-04", -150, "MEIKÄLÄINEN MAIJA", "Oma siirto", { accountId: "acc-2", counterpartyIban: "FI5810171000000122" }),
-        row("in", "2026-05-11", 400, "MEIKÄLÄINEN MAIJA", "Oma siirto", { accountId: "acc-2", counterpartyIban: "FI5810171000000122" }),
-        row("bill", "2026-05-12", -60, "MEIKÄLÄINEN MAIJA", "Lasku", { accountId: "acc-2", counterpartyIban: "FI5810171000000122", reference: "1232" }),
+        row("out", "2026-05-04", -150, "MEIKÄLÄINEN MAIJA", "Oma siirto", { accountId: "acc-2", counterpartyIban: OTHER_IBAN }),
+        row("in", "2026-05-11", 400, "MEIKÄLÄINEN MAIJA", "Oma siirto", { accountId: "acc-2", counterpartyIban: OTHER_IBAN }),
+        row("bill", "2026-05-12", -60, "MEIKÄLÄINEN MAIJA", "Lasku", { accountId: "acc-2", counterpartyIban: OTHER_IBAN, reference: "1232" }),
       ],
       [checking, joint],
     );
-    expect([by.out, by.in]).toEqual(["transfer", "transfer"]);
+    expect([by.out, by.in]).toEqual(["transfer", "p2p_in"]);
     expect(by.bill).not.toBe("transfer");
   });
 });
