@@ -1,6 +1,7 @@
 import { dayNumber } from "../dates.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { isUnknownMerchant } from "../merchant.ts";
+import { isUnnamedMobilePay } from "../mobilepay.ts";
 import { isOffMedian, isPersonName, PAYER_ROLES, payerKeyOf, payerKeysOf, payerRoleOf, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
 import { serviceNamed } from "../payment-services.ts";
 import { nameOf, userNameOf } from "../person-names.ts";
@@ -215,7 +216,8 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     if (!open.length) continue;
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
-    if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
+    // the wallet is known by its own key or, when the bank prints the wallet company as the payer, by that company's name
+    if (key === WALLET_PAYER_KEY || open.every(isUnnamedMobilePay) || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));

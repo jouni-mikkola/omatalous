@@ -283,7 +283,7 @@ describe("what is left is asked once", () => {
   const asked = (rows: Transaction[], payers?: PayerInput) => buildQuestions(createContext(run(rows, payers), [checking], today), { from: "2026-09-01", to: today }, { ...NO_INPUTS, ...(payers ? { payers } : {}) }).items;
 
   it("unmatched MobilePay money in is no question, by the wallet or by its rows, whatever the wallet company's legal form", () => {
-    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), { ...friend("c", "2026-09-20", 80), counterparty: "VIPPS MOBILEPAY AS," }];
+    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), ...["c", "d", "e"].map((id, n) => ({ ...friend(id, `2026-09-2${n}`, 400), counterparty: "VIPPS MOBILEPAY AS," }))];
     expect(asked(rows, { memberId: "m", roles: [] })).toEqual([]);
     expect(asked(rows)).toEqual([]);
   });
