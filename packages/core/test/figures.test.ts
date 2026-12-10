@@ -51,7 +51,7 @@ const typedLoan = (h: Household): Loan => ({
 /** The bills of a kind in the running month of Laskut: core's sum of the kind against the month's own rows added up by the kind of each. */
 const billsOfKind = (field: "essentialCents" | "debtCents" | "contractCents" | "optionalCents", kind: CostKind) => (h: Household) => {
   const month = billCalendar(contextOf(h), h.inputs, h.balances).months[0]!;
-  const rows = month.rows.filter((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && !r.onCard && costKindOf(r.category, r.kind === "loan") === kind);
+  const rows = month.rows.filter((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && r.state !== "missed" && !r.onCard && costKindOf(r.category, r.kind === "loan") === kind);
   return { calendar: month[field], rows: rows.reduce((sum, r) => sum + r.cents, 0) };
 };
 

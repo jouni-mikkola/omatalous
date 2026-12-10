@@ -74,7 +74,7 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
         )}
       </p>
       <MonthBars
-        bars={calendar.months.map((m) => ({ month: m.month, solidCents: m.wholeBillsCents - m.estimateCents, estimateCents: m.estimateCents }))}
+        bars={calendar.months.map((m) => ({ month: m.month, totalCents: m.wholeBillsCents, estimateCents: m.estimateCents }))}
         picked={month.month}
         onPick={(next) => {
           setMonthKey(next);

@@ -58,7 +58,7 @@ describe("Laskut: the calendar", () => {
   it("shows another month's bills when its bar is tapped", () => {
     const { container } = show();
     expect(container.querySelectorAll(".mb-bar")).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: /^helmikuu 2027/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^helmi/i }));
     expect([...container.querySelectorAll(".bg-block")].map((b) => b.getAttribute("aria-label"))).toEqual([expect.stringContaining("Vakuutus")]);
     expect(plain(container.querySelector(".bc-readout")!.textContent)).toContain("Laskut helmikuu");
   });

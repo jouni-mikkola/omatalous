@@ -29,7 +29,7 @@ export interface MarkControls {
 }
 
 /** "kuukausittain", or "11 kertaa vuodessa" for a monthly fee with a summer break. */
-export function frequency(s: Series): string {
+function frequency(s: Series): string {
   if (!s.cadence) return "–";
   const perYear = Math.round(s.perMonth * 12);
   return s.cadence === "monthly" && perYear < 12 ? t("bills.times_year", { n: perYear }) : (CADENCE_LABEL[s.cadence] ?? "–");

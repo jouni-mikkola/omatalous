@@ -17,22 +17,28 @@
 .bg-cell[data-pay]::before { content: ""; position: absolute; inset: 0 0 auto 0; block-size: var(--sp-4); border-radius: var(--sp-4) var(--sp-4) 0 0; background: var(--tone-hi); }
 
 .bg-block { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); inline-size: 100%; box-sizing: border-box; padding: 0 var(--sp-4); border: var(--hairline) solid var(--tone-hi); border-radius: var(--sp-4); background: transparent; color: var(--tone-fg); font: inherit; font-size: var(--fs-label); line-height: var(--lh-label); text-align: start; cursor: pointer; overflow: hidden; }
-.bg-block[data-step="1"] { min-block-size: 1rem; }
-.bg-block[data-step="2"] { min-block-size: 1.5rem; }
-.bg-block[data-step="3"] { min-block-size: 2rem; }
-.bg-block[data-step="4"] { min-block-size: 2.5rem; }
+.bg-block[data-step="1"] { min-block-size: 1.5rem; }
+.bg-block[data-step="2"] { min-block-size: 2rem; }
+.bg-block[data-step="3"] { min-block-size: 2.5rem; }
+.bg-block[data-step="4"] { min-block-size: 3rem; }
+/* a finger needs 44 px: on a phone the two smaller steps share that height and the larger ones stand above it */
+@media (max-width: 640px) {
+  .bg-block[data-step="1"], .bg-block[data-step="2"] { min-block-size: 2.75rem; }
+  .bg-block[data-step="3"] { min-block-size: 3.25rem; }
+  .bg-block[data-step="4"] { min-block-size: 3.75rem; }
+}
 .bg-block[data-state="estimate"] { border-style: dashed; }
 .bg-block[data-state="paid"] { background: var(--tone-hi); color: var(--panel-ink); }
 .bg-block[data-state="missed"] { border-color: var(--tone-bad); background: var(--tone-bad); color: var(--panel-ink); }
 .bg-block[aria-pressed="true"] { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
 .bg-block:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
-.bg-name, .bg-initials, .bg-delta { display: none; min-inline-size: 0; white-space: nowrap; }
+.bg-name, .bg-delta { display: none; min-inline-size: 0; white-space: nowrap; }
 .bg-name { overflow: hidden; text-overflow: ellipsis; }
 .bg-delta { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 /* the cell decides what a block says: the payee when there is room, the initials in a narrower one, nothing at a phone's width */
-@container (min-width: 3.5rem) { .bg-initials { display: block; } }
+@container (min-width: 3.5rem) { .bg-block::before { content: attr(data-initials); } }
 @container (min-width: 5.5rem) {
-  .bg-initials { display: none; }
+  .bg-block::before { content: none; }
   .bg-name { display: block; }
   .bg-delta { display: block; }
 }
@@ -51,12 +57,12 @@
 .mb-bar[aria-pressed="true"] { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); color: var(--tone-fg); }
 .mb-bar:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
 .mb-plot { display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center; block-size: 3.5rem; }
-.mb-solid, .mb-estimate { display: block; inline-size: 60%; background: var(--tone-hi); }
-.mb-solid { min-block-size: 0; border-radius: var(--sp-4) var(--sp-4) 0 0; }
-.mb-estimate { opacity: 0.4; border-radius: var(--sp-4) var(--sp-4) 0 0; }
+.mb-whole { display: flex; flex-direction: column; inline-size: 60%; background: var(--tone-hi); border-radius: var(--sp-4) var(--sp-4) 0 0; overflow: hidden; }
+/* the guessed part of the month's bills, at the top of its bar and lighter */
+.mb-estimate { display: block; block-size: var(--estimate, 0%); background: var(--tone-bg); opacity: 0.6; }
 .mb-label { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); text-align: center; overflow: hidden; text-overflow: clip; }
 @media (forced-colors: active) {
-  .mb-solid { background: CanvasText; }
+  .mb-whole { background: CanvasText; }
   .mb-estimate { background: Canvas; border: var(--hairline) dashed CanvasText; opacity: 1; }
 }
 }

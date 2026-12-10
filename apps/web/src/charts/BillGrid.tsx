@@ -38,7 +38,7 @@ export function billDelta(cents: number): string | null {
 /**
  * A month as a calendar: seven columns from Monday, a row a week, today ringed and a pay day marked by a bar on the top edge of its
  * cell. Each bill is a block in the cell of its day, its height by sum in four steps, the payee in it when the cell is wide enough
- * and its initials when narrower, none at a phone's width. The state is the fill: paid solid, coming outlined, an estimate dashed,
+ * and its initials (drawn from `data-initials`, so the name of the button stays the payee, sum and day) when narrower, none at a phone's width. The state is the fill: paid solid, coming outlined, an estimate dashed,
  * a bill that did not come in the alert tone. A paid bill that came at another sum carries the difference. The bills and pays are
  * the answer's; the grid adds up nothing. A block is a button: the pick goes to `onPick`, and a second tap on it lets go.
  */
@@ -70,14 +70,12 @@ export function BillGrid({ month, bills, payDays, today, pickedKey, onPick }: { 
                     className="bg-block"
                     data-state={b.state}
                     data-step={heightStep(b.cents)}
+                    data-initials={initials(b.payee)}
                     aria-pressed={b.key === pickedKey}
                     aria-label={`${b.payee} ${answerMoney(b.cents)} ${dayMonth(b.date)}`}
                     onClick={() => onPick(b.key === pickedKey ? null : b.key)}
                   >
                     <span className="bg-name">{b.payee}</span>
-                    <span className="bg-initials" aria-hidden="true">
-                      {initials(b.payee)}
-                    </span>
                     {change && <span className="bg-delta">{change}</span>}
                   </button>
                 );
