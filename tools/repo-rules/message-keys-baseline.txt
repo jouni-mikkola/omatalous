@@ -37,11 +37,9 @@ rep.gap_previous
 rep.gap_year_ago
 rep.spending_question
 rep.spending_none
-rep.spending_method
 rep.income_no_expected
 rep.income_question
 rep.income_running
-rep.income_method
 rep.debt_card
 rep.debt_no_buffer
 rep.debt_cash
@@ -51,7 +49,6 @@ rep.debt_question
 rep.debt_total
 rep.debt_owed
 rep.debt_none
-rep.debt_method
 rep.balances_debts
 rep.balances_no_previous
 rep.balances_no_expected
@@ -59,14 +56,11 @@ rep.balances_no_year
 rep.balances_missing
 rep.balances_question
 rep.balances_debts_unknown
-rep.balances_method
 rep.shared_question
 rep.shared_figure
 rep.shared_no_expected
-rep.shared_method
 rep.fixed_no_expected
 rep.fixed_question
-rep.fixed_method
 rep.drift_one
 rep.rows_one
 rep.rows_many
