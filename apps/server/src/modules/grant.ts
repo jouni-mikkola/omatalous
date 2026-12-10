@@ -10,9 +10,6 @@
 import { createCipheriv, createDecipheriv, createHash, createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes } from "node:crypto";
 import { UserError } from "../platform/errors.ts";
 
-/** The public repository whose releases carry the encrypted bundles. A name only; what opens a file is the household's key. */
-export const PUBLIC_RELEASES = "jouni-mikkola/omatalous-modules";
-
 /** The household's key pair: `privateKey` is PKCS#8 DER in base64, `publicKey` the raw 32 bytes in base64url. */
 export interface HouseholdKey {
   privateKey: string;

@@ -65,6 +65,8 @@ const LINES: readonly (readonly [string, string])[] = [
   ["Syöte on liian pitkä.", "The input is too long."],
   ["Syöte ei ole kelvollista JSONia.", "The input is not valid JSON."],
   ["Lisäosan koodia ei ole tallennettu.", "No add-on code is saved."],
+  ["Lisäosan koodi on jo tallennettu. Poista se ensin.", "An add-on code is already saved. Remove it first."],
+  ["Nimi saa olla enintään 40 kirjainta tai numeroa.", "The name can be at most 40 letters or digits."],
   ["Odota hetki ennen seuraavaa tarkistusta.", "Wait a moment before the next check."],
   ["Palvelimen salausavain puuttuu. Ylläpitäjä löytää syyn palvelimen lokista.", "The server's encryption key is missing. The admin finds the cause in the server log."],
   ["Palvelimen salausavain on vaihdettu. Käynnistä sovellus uudelleen ja yritä sitten uudelleen.", "The server's encryption key was changed. Restart the app and try again."],

@@ -13,7 +13,7 @@ import { SecretBox } from "../security/secretbox.ts";
 import { checkBundle, BundleRefused, NotForThisVersion } from "../modules/bundle.ts";
 import { moduleCodeText, parseModuleCode } from "../modules/code.ts";
 import { type Access, download, FetchFailed, listCandidates, NotGranted } from "../modules/fetch.ts";
-import { PUBLIC_RELEASES } from "../modules/grant.ts";
+import { PUBLIC_RELEASES } from "../modules/release-repo.ts";
 import type { StartState } from "../modules/load.ts";
 import { compareVersions, parseVersion } from "../modules/semver.ts";
 import { install, readActive, removeActive } from "../modules/store.ts";

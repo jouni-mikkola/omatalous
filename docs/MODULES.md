@@ -22,7 +22,7 @@ omt1.<base64url of {"repo":"<owner>/<name>","token":"<read-only token>"}>
 - No other key. The whole code is at most 1024 characters. Anything else is refused with one sentence and nothing is
   stored.
 
-The code carries its repository. The one repository the public tree names is `PUBLIC_RELEASES` (`modules/grant.ts`), for access by request below. The server keeps the code sealed with the app secret
+The code carries its repository. The one repository the public tree names is `PUBLIC_RELEASES` (`modules/release-repo.ts`), for access by request below. The server keeps the code sealed with the app secret
 (settings key `instance_module`, AAD `instance:module`, re-sealed by the secret rotation like the other instance keys).
 It is never returned by any route, written to a log, a security event, an error or the household's export. Only the
 admin can set or remove it.
