@@ -23,7 +23,7 @@ export interface ExtensionSealed {
 }
 
 /** A bank row as a module reads it to add to it. */
-type ExtensionRow = Pick<StoredTransaction, "id" | "accountId" | "bookingDate" | "amountCents" | "merchant" | "category" | "categorySource">;
+type ExtensionRow = Pick<StoredTransaction, "id" | "accountId" | "bookingDate" | "purchaseDate" | "amountCents" | "merchant" | "category" | "categorySource">;
 
 /**
  * A question a module puts in Tarkistettavat. Each choice is an answer the page sends to a route under /api, or a link to
