@@ -195,8 +195,8 @@ while (HelperTick) { if ((Get-Date) -gt $until) { Fail 'a run of the task did no
 $web = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $login = Api Post '/api/auth/login' @{ username = 'aino'; password = $temporary }
 if ($login.StatusCode -ne 200) { Fail "the admin cannot sign in: $($login.StatusCode) $($login.Content)" }
-$changed = Api Post '/api/auth/first-password' @{ next = $password }
-if ($changed.StatusCode -ne 200) { Fail "the admin's password could not be set: $($changed.StatusCode) $($changed.Content)" }
+$first = Api Post '/api/auth/first-password' @{ next = $password }
+if ($first.StatusCode -ne 200) { Fail "the admin's password could not be set: $($first.StatusCode) $($first.Content)" }
 $env:DATA_DIR = Join-Path $dataRoot 'data'
 Push-Location $repo
 pnpm --filter '@banking/server' exec tsx --disable-warning=ExperimentalWarning scripts/seed-demo.ts aino
