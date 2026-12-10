@@ -17,7 +17,8 @@ const rows = [
   bill({ date: "2026-12-02", payee: "Vesi", cents: 18_000, state: "paid" }),
   bill({ date: "2026-12-12", payee: "Sähkö", cents: 13_000 }),
   bill({ date: "2026-12-12", payee: "Kortti", cents: 900, onCard: true }),
-  bill({ date: "2026-12-10", payee: "Palkka", cents: 300_000, kind: "income" }),
+  bill({ date: "2026-12-10", payee: "Palkka", cents: 300_000, kind: "income", category: "salary" }),
+  bill({ date: "2026-12-15", payee: "Kortin hyvitys", cents: 1_103, kind: "income", category: "reimbursements" }),
 ];
 const december = month("2026-12", rows, { paidCents: 18_000, billsCents: 13_000, wholeBillsCents: 31_000, billDays: [{ date: "2026-12-12", cents: 13_000 }] });
 const before: BillsBeforePayday = { payday: "2026-12-20", moneyCents: 5_000, bills: [], billsCents: 13_000, savingCents: 0, coveredCents: 5_000, missingCents: 8_000, leftOverCount: 1 };

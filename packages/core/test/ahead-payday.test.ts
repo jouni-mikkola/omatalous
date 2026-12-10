@@ -95,7 +95,7 @@ describe("the window to the next payday", () => {
   it("a monthly pay on the 15th, today the 3rd: the window ends on the 14th and the pay is not a row", () => {
     const d = run(history, "2026-10-03");
     expect(d.reason).toBe("payday");
-    expect(d.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
     expect([d.from, d.to, d.days]).toEqual(["2026-10-03", "2026-10-14", 11]);
     expect(d.rows.some((r) => r.source === "income")).toBe(false);
     expect(d.totals.incomeCents).toBe(0);
@@ -143,12 +143,12 @@ describe("the window to the next payday", () => {
     // the pay of Thursday 15.10. has not come; the next one is that of Friday 13.11., since the 15th is a Sunday
     const d = run(history, "2026-10-16");
     expect(d).toMatchObject({ reason: "payday", days: 27, from: "2026-10-16", to: "2026-11-12" });
-    expect(d.payday).toEqual({ date: "2026-10-16", expected: "2026-10-15", next: "2026-11-13", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-16", expected: "2026-10-15", next: "2026-11-13", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
     // the pay that has not come is no row, and the rent of 2.11. is due
     expect(d.rows.map((r) => [r.date, r.source, r.cents])).toEqual([["2026-11-02", "recurring", -90_000]]);
     // near misses: on the day itself and the day before nothing has gone by, so there is no second day to tell
-    expect(run(history, "2026-10-15").payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
-    expect(run(history, "2026-10-14").payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(run(history, "2026-10-15").payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(run(history, "2026-10-14").payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
   });
 
   const everyOtherMonth = ["02", "04", "06", "08"].map((m) => tx({ bookingDate: `2026-${m}-10`, amountCents: 150_000, merchant: "Kausi Esimerkki Oy", category: "salary" }));
@@ -166,7 +166,7 @@ describe("the window to the next payday", () => {
 
   it("that payer's pay two days behind, the one after it 59 days away: the payday names no next pay, and the window is the 30 days", () => {
     const d = run([...living("2026-01-01", "2026-12-31"), ...everyOtherMonth], "2026-10-12");
-    expect(d.payday).toEqual({ date: "2026-10-12", expected: "2026-10-10", name: "Kausi Esimerkki Oy", pay: expect.objectContaining({ usualCents: 150_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-12", expected: "2026-10-10", name: "Kausi Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 150_000, kind: "steady" }) });
     expect(d).toMatchObject({ reason: "payday", days: 30, to: "2026-11-11" });
   });
 
@@ -229,11 +229,11 @@ describe("the pays to wait for", () => {
     const rows = [...home, ...pays(FIRST, "2026-03", "2026-10"), ...pays(SECOND, "2026-03", "2026-10")];
     // on 9.10. the pay of the 5th has come: the 23rd is next, and the smaller salary of 5.11. is far behind it
     const d = run(rows, "2026-10-09");
-    expect(d.payday).toEqual({ date: "2026-10-23", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 278_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-23", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 278_000, kind: "steady" }) });
     expect([d.reason, d.to]).toEqual(["payday", "2026-10-22"]);
     // on 26.10. the larger pay has come: the smaller salary of 5.11. ends the window, and it is named
     const later = run(rows, "2026-10-26");
-    expect(later.payday).toEqual({ date: "2026-11-05", name: "Toinen Esimerkki Oy", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
+    expect(later.payday).toEqual({ date: "2026-11-05", name: "Toinen Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
     expect([later.reason, later.to, later.days]).toEqual(["payday", "2026-11-04", 9]);
     // neither pay is a row: one ends the window, the other comes after it
     expect([...d.rows, ...later.rows].some((r) => r.source === "income")).toBe(false);
@@ -252,14 +252,14 @@ describe("the pays to wait for", () => {
     expect(under.payday).toMatchObject({ date: "2026-10-15", name: "Esimerkki Oy" });
     expect(under.rows.filter((r) => r.source === "income").map((r) => [r.date, r.cents])).toEqual([["2026-10-12", 147_000]]);
     const half = run([...home, ...pays(BIG, "2026-03", "2026-09"), ...other(150_000)], "2026-10-03");
-    expect(half.payday).toEqual({ date: "2026-10-12", name: "Pieni Esimerkki Oy", pay: expect.objectContaining({ usualCents: 150_000, kind: "steady" }) });
+    expect(half.payday).toEqual({ date: "2026-10-12", name: "Pieni Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 150_000, kind: "steady" }) });
     expect(half.to).toBe("2026-10-11");
     expect(half.rows.some((r) => r.source === "income")).toBe(false);
   });
 
   it("of two pays to wait for on one day the larger one is named, and the other is no row of a window that ends before it", () => {
     const same = run([...home, ...pays(BIG, "2026-03", "2026-09"), ...pays({ name: "Pieni Esimerkki Oy", cents: 150_000, day: 15 }, "2026-03", "2026-09")], "2026-10-03");
-    expect(same.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(same.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
     expect(same.rows.some((r) => r.source === "income")).toBe(false);
   });
 
@@ -281,14 +281,14 @@ describe("the pays to wait for", () => {
     // Wednesday 7.10.: the pay of Monday 5.10. has not come and is not late yet; the next pay to wait for is that of the 23rd
     const rows = [...home, ...pays(FIRST, "2026-03", "2026-09"), ...pays(SECOND, "2026-03", "2026-09")];
     const d = runOn(rows, "2026-10-07", typed("Autovakuutus", 90_000, "2026-10-08"), 40_000);
-    expect(d.payday).toEqual({ date: "2026-10-07", expected: "2026-10-05", next: "2026-10-23", name: "Toinen Esimerkki Oy", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-07", expected: "2026-10-05", next: "2026-10-23", name: "Toinen Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
     expect([d.reason, d.to, d.days]).toEqual(["payday", "2026-10-22", 15]);
     // the pay that has not come is no row and covers nothing: 400 euros do not reach the 900 of tomorrow
     expect(d.rows.map((r) => [r.date, r.source, r.cents])).toEqual([["2026-10-08", "expected", -90_000]]);
     expect(d.balance).toMatchObject({ freeCents: -50_000, shortCents: 50_000, shortOn: "2026-10-08" });
     // near miss: on the day itself nothing has gone by, the pay ends the window and the bill of the 8th is after it
     const onDay = runOn(rows, "2026-10-05", typed("Autovakuutus", 90_000, "2026-10-08"), 40_000);
-    expect(onDay.payday).toEqual({ date: "2026-10-05", name: "Toinen Esimerkki Oy", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
+    expect(onDay.payday).toEqual({ date: "2026-10-05", name: "Toinen Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 210_000, kind: "steady" }) });
     expect([onDay.to, onDay.rows.length]).toEqual(["2026-10-05", 0]);
   });
 
@@ -296,7 +296,7 @@ describe("the pays to wait for", () => {
     // the smaller salary came last on 5.8.; on 14.9. the pay of Friday 4.9. is ten days late
     const rows = [...home, ...pays(FIRST, "2026-03", "2026-08"), ...pays(SECOND, "2026-03", "2026-08")];
     const d = run(rows, "2026-09-14");
-    expect(d.payday).toEqual({ date: "2026-09-23", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 278_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-09-23", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 278_000, kind: "steady" }) });
     expect([d.reason, d.to]).toEqual(["payday", "2026-09-22"]);
     expect(d.rows.some((r) => r.source === "income")).toBe(false);
   });
@@ -304,7 +304,7 @@ describe("the pays to wait for", () => {
   it("money a shop pays back every month is no pay, however large", () => {
     const refunds = pays({ name: "Verkkokauppa", cents: 350_000, day: 10 }, "2026-03", "2026-09").map((t) => ({ ...t, category: "shopping" }));
     const d = run([...home, ...pays(BIG, "2026-03", "2026-09"), ...refunds], "2026-10-03");
-    expect(d.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
+    expect(d.payday).toEqual({ date: "2026-10-15", name: "Esimerkki Oy", category: "salary", pay: expect.objectContaining({ usualCents: 300_000, kind: "steady" }) });
     expect(d.rows.map((r) => r.name)).not.toContain("Verkkokauppa");
     expect(d.totals.incomeCents).toBe(0);
     // alone it gives no payday at all

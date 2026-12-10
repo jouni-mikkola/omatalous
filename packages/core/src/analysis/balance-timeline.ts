@@ -23,7 +23,7 @@ interface TimelineRow {
 
 interface TimelineDay {
   date: IsoDate;
-  /** The balance at the end of the day: walked back from the banks' balances in the past; today's is the balance with the rows still due today, and the days after are expected. */
+  /** The balance at the end of the day: walked back from the banks' balances in the past; today's is the banks' balance as it is, and the days after are expected, with the rows still due today in them. */
   cents: number;
   /** After today: the balance is an expectation. */
   forecast: boolean;
@@ -110,10 +110,10 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     else if (isPayCategory(r.category)) entry.pay = true;
   }
 
-  // a row due today and not booked yet (a pay, a bill) is in the day's end balance: the balance read from the bank does not hold it
+  const days: TimelineDay[] = past.map(({ day, cents }) => ({ date: fromDayNumber(day), cents, forecast: false, ...flagsOf(rowsOf.get(day)) }));
+  // a row due today and not booked yet (a pay, a bill) is not in the bank's balance: today's point is that balance, the days after hold the row
   const dueToday = coming.filter((r) => dayNumber(r.date) === today).reduce((total, r) => total + (r.cents ?? 0), 0);
-  const days: TimelineDay[] = past.map(({ day, cents }) => ({ date: fromDayNumber(day), cents: day === today ? cents + dueToday : cents, forecast: false, ...flagsOf(rowsOf.get(day)) }));
-  let level = days.at(-1)!.cents;
+  let level = past.at(-1)!.cents + dueToday;
   for (let day = today + 1; day <= last; day++) {
     const entry = rowsOf.get(day);
     level += (entry?.rows.reduce((total, r) => total + (r.cents ?? 0), 0) ?? 0) - everydayPerDayCents;

@@ -189,12 +189,12 @@ describe("front", () => {
     expect(front([row], { ...ahead.payday!, date: "2026-10-20" }).rows.map((r) => r.source)).toEqual(["recurring"]);
   });
 
-  it("counts the pay due today and not booked yet in today's balance and in every day after it", () => {
+  it("counts the pay due today and not booked yet in every day after today, and today's point stays the balance", () => {
     const day = PAYDAY;
     const data = buildDashboard(createContext([...pays(), ...rents()], [own], day), { from: "2026-11-01", to: "2026-11-30" }, [{ ...bal(200_000), balanceAt: `${day}T06:00:00Z` }], NO_INPUTS);
     const days = data.timeline!.days;
     const at = days.findIndex((d) => d.date === day);
-    expect(days[at]).toMatchObject({ pay: true, cents: 500_000 });
+    expect(days[at]).toMatchObject({ pay: true, cents: 200_000 });
     expect(days[at + 1]!.cents).toBe(500_000);
   });
 
