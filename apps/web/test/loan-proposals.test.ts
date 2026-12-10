@@ -5,7 +5,6 @@
 import "@banking/core/late";
 import { describe, expect, it } from "vitest";
 import { emptyForm, formOfLoan, formOfProposal, rateNow, readForm, setValue, shownFields } from "../src/components/loans/form.ts";
-import { proposalQuestion } from "../src/components/loans/proposal-words.ts";
 import { eurosText } from "../src/format.ts";
 import type { Account, LoanProposalRow } from "../src/types.ts";
 import type { Fixings, InferredLoanTerms, Loan } from "@banking/core";
@@ -159,23 +158,5 @@ describe("the form of a proposal with the terms its rows tell", () => {
     const edited = formOfLoan(saved);
     expect(shownFields(edited, fixings)).toContain("rateBp");
     expect(readForm(edited, fixings).body).toMatchObject({ rateBp: 339, marginBp: 65, rateReviewDate: null });
-  });
-});
-
-describe("the words", () => {
-  // built from code points: the repo rule that keeps em dashes out of text files reads the characters in a regex too
-  const DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
-  const texts = [proposalQuestion()];
-
-  it("are plain: no dash for a pause, no exclamation mark, no 'ei X vaan Y'", () => {
-    for (const text of texts) {
-      expect(text).not.toMatch(DASHES);
-      expect(text).not.toContain("!");
-      expect(text).not.toMatch(/\bei\b[^.]*\bvaan\b/i);
-    }
-  });
-
-  it("ask the question a neighbour would", () => {
-    expect(proposalQuestion()).toBe("Onko tämä lainan maksu?");
   });
 });

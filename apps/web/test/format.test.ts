@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { answerMoney, monthInside, monthOnto, monthStarting, clockTime, date, dateRange, dayHeading, dayMonth, initialsOf, percent, signedMoney, dateTime, eurosText, localDay, money, parseEuros, parseRate, rateText, roundedShares, rowMoney, seriesName, setLanguage, setTimeZone, shareText, timeZone } from "../src/format.ts";
+import { answerMoney, monthInside, monthStarting, clockTime, date, dateRange, dayHeading, dayMonth, initialsOf, percent, signedMoney, dateTime, eurosText, localDay, money, parseEuros, parseRate, rateText, roundedShares, rowMoney, seriesName, setLanguage, setTimeZone, shareText, timeZone } from "../src/format.ts";
 import { seriesId } from "@banking/core";
 import { addedOn } from "../src/pages/settings/Members.tsx";
 import { factLine } from "../src/pages/settings/SecondFactor.tsx";
@@ -238,7 +238,6 @@ describe("a month named inside a sentence", () => {
   it("is lower case after a word and capitalised at the start, without the year", () => {
     expect(monthInside("2026-11")).toBe("marraskuussa");
     expect(monthStarting("2026-12")).toBe("Joulukuussa");
-    expect(monthOnto("2026-12")).toBe("Joulukuulle");
     setLanguage("en");
     expect(monthInside("2026-11")).toBe("November");
     expect(monthStarting("2026-12")).toBe("December");

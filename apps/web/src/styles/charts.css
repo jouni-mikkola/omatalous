@@ -2,11 +2,6 @@
 
 @layer components {
 /* The line above a monthly chart: the month and each series with its colour and sum, in place of a legend. */
-.readout-line { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: var(--sp-4) var(--sp-16); min-block-size: var(--row-h-roomy); margin-block-end: var(--sp-8); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.readout-title { font-weight: var(--w-strong); color: var(--text); }
-.readout-part { display: inline-flex; align-items: baseline; gap: var(--sp-8); }
-.readout-part .swatch, .readout-part .ms-key { align-self: center; }
-.readout-part strong { font-weight: var(--w-strong); color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
 .swatch { width: 10px; height: 10px; border-radius: 1px; display: inline-block; flex: none; }
 .line-key { width: 16px; height: 2px; border-radius: 0; display: inline-block; flex: none; }
 
@@ -16,10 +11,6 @@
 .chart .grid-line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
 .chart .axis-line, .chart .tick { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
 /* a column cut at the plot's end (charts/kit/cap.tsx): a break in the page colour across it and its sum written over it (a cut bottom end has the sum inside the plot, on a halo of the page colour) */
-.chart .cap-break { fill: none; stroke: var(--page); stroke-width: 2; pointer-events: none; }
-.chart text.cap-sum { fill: var(--text); font-weight: var(--w-strong); pointer-events: none; paint-order: stroke; stroke: var(--page); stroke-width: 3; stroke-linejoin: round; }
-.chart text.usual-label { fill: var(--text-2); pointer-events: none; }
-.chart .usual-sample { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 6 3; pointer-events: none; }
 .chart .hit { fill: transparent; cursor: default; outline: none; }
 .chart .hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; }
 .chart .hit-pick { cursor: pointer; }
@@ -29,11 +20,9 @@
 .chart .sel-line { stroke: var(--accent); stroke-width: 2; shape-rendering: crispEdges; }
 .chart .sel-band { fill: var(--accent); fill-opacity: 0.14; }
 /* the month the readout names: a tenth of the accent over the whole slice of the month */
-.chart .pick-band { fill: var(--accent); fill-opacity: 0.1; pointer-events: none; }
 
 /* monthly totals: one colour, period in full strength, the rest lighter */
 .chart .bar { fill: var(--series-1); }
-.chart .avg-line { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 5 4; shape-rendering: crispEdges; }
 
 .tooltip {
   position: absolute; pointer-events: none; z-index: var(--z-pop); min-width: 150px; max-width: 260px;
@@ -111,6 +100,4 @@
 
 /* The chart kit (charts/kit): events, reference lines and bands. No chart draws them yet; VD0's tokens set them later. */
 .chart .kit-event-rule { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
-.chart .kit-event-label { fill: var(--text-2); }
-.chart .kit-ref-label { fill: var(--text-2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 }

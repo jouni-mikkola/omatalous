@@ -32,22 +32,6 @@ export function linePath(values: readonly (number | null)[], x: Px, y: (v: numbe
   return d;
 }
 
-/** A step line: the value holds until the next one (a price, a payment), then changes at once. */
-export function stepPath(values: readonly (number | null)[], x: Px, y: (v: number) => number): string {
-  let d = "";
-  let prev: number | null = null;
-  values.forEach((v, i) => {
-    if (undrawn(v)) {
-      prev = null;
-      return;
-    }
-    const px = x(i).toFixed(1);
-    d += prev === null ? `M${px},${y(v).toFixed(1)}` : `H${px}V${y(v).toFixed(1)}`;
-    prev = v;
-  });
-  return d;
-}
-
 /** The area between two lines (a stack's layer, a usual band): `lower` and `upper` index for index, a gap ends a piece. */
 export function areaPath(lower: readonly (number | null)[], upper: readonly (number | null)[], x: Px, y: (v: number) => number): string {
   const pieces: number[][] = [];

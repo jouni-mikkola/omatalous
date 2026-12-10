@@ -23,8 +23,6 @@
 .chart .qc-note { fill: var(--text); font-size: var(--fs-label); font-weight: 600; }
 /* a label on the line: the grid passes behind it */
 .chart .qc-note { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-.chart .qc-low { fill: var(--bad); stroke: var(--surface); stroke-width: 2; }
-.chart .qc-area { fill: var(--series-1); fill-opacity: 0.1; }
 
 /* small multiples: one tile per category on one shared scale */
 .sm-name { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -37,8 +35,6 @@
 .heat-key-2 { background: var(--heat-2); }
 .heat-key-3 { background: var(--heat-3); }
 .heat-key-4 { background: var(--heat-4); }
-
-.qc-cap { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text); font-weight: 600; margin: 0 0 var(--sp-4); }
 
 /* marks.css sets the head's flex in the utilities layer, so this rule stands in it too to be read after it */
 @layer utilities {

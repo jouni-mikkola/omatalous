@@ -132,8 +132,6 @@ input[type="checkbox"], input[type="radio"], progress { accent-color: var(--fill
 /* the comparison of a figure: a small pill with a sign and a figure, good or bad by the meaning of the change */
 .delta { display: inline-flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-8); border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .delta-bad { background: var(--bad-bg); color: var(--bad); }
-.delta-good { background: var(--good-bg); color: var(--good); }
-.delta-new { background: var(--surface-2); color: var(--text-2); }
 /* the name strip: the name in sentence case at the size of a heading, the tools beside it */
 .card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 0; margin: 0 0 var(--sp-16); padding: 0; }
 /* a section with only its name (Salasana; a fold that is shut) has no empty body under it */

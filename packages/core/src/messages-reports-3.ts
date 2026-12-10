@@ -26,8 +26,6 @@ export const FI_REPORTS_3 = {
   "rpt.sa_debt": "Muu velanhoito",
   "rpt.sa_fixed_share": "kiinteät {share} %",
   "rpt.sa_readout": "Menot kuukausittain osina. Nuolinäppäimillä siirryt kuukaudesta toiseen.",
-  "rpt.sl_enter": " Enter näyttää rivin taulukossa.",
-  "rpt.sl_aria": "{label}: {from} → {to}.{enter} Nuolinäppäimet siirtyvät riviltä toiselle.",
   "rpt.qt_under": "alle {n} %",
   "rpt.qt_filed": "Sovellus luokitteli automaattisesti {share} viimeisen 12 kuukauden menoista{guess}.",
   "rpt.qt_guess": ", joista {share} arvauksena",

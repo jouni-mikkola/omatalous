@@ -3,7 +3,7 @@
  * never weighed as 0, and a saved loan that is complete leaves it. Made-up debts and sums.
  */
 import { describe, expect, it } from "vitest";
-import { loanFeeGaps, loanTermsList, loanTermsListCents, loanTermsResult, openLoanGaps, savedLoanYearCents, type ListedDebt } from "../src/loan-terms-list.ts";
+import { loanFeeGaps, loanTermsList, loanTermsResult, openLoanGaps, savedLoanYearCents, type ListedDebt } from "../src/loan-terms-list.ts";
 import type { Loan } from "../src/types.ts";
 
 const loan = (over: Partial<Loan> = {}): Loan => ({
@@ -26,11 +26,6 @@ describe("the debts of the list", () => {
   });
   it("keeps a debt with no known payment, which counts as no payment and not as 0", () => {
     expect(loanTermsList([debt("zero", 0), debt("unknown", null)]).map((d) => d.id)).toEqual(["zero", "unknown"]);
-  });
-  it("adds only the known years of payments, and tells no sum when none is known", () => {
-    expect(loanTermsListCents([debt("a", 120_000), debt("b", null), debt("c", 5_000)])).toBe(125_000);
-    expect(loanTermsListCents([debt("a", null)])).toBeNull();
-    expect(loanTermsListCents([])).toBeNull();
   });
 });
 

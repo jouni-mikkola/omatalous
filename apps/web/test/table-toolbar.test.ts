@@ -6,7 +6,7 @@ import { type Column, chipsOf, csvValueOf, figureOf, searchFns, searchOf, setMar
 import { csvLines, csvName, tableCsv } from "../src/components/table/csv.ts";
 import { matchesQuery, searchWords } from "../src/components/table/model.ts";
 import { Table } from "../src/components/table/Table.tsx";
-import { EMPTY_VIEW, LONG_LIST_ROWS, viewFromParams, viewToParams } from "../src/components/table/view.ts";
+import { EMPTY_VIEW, LONG_LIST_ROWS } from "../src/components/table/view.ts";
 import { PageAddressContext } from "../src/page-address.ts";
 
 type Row = { id: string; name: string; cents: number; up: boolean };
@@ -20,22 +20,6 @@ const columns: Column<Row>[] = [
   { key: "sum", label: "Yhteensä", kind: "money", cents: (r) => r.cents, sort: true, group: (r) => (r.up ? "Ylös" : "Alas") },
   { key: "open", label: "Avaa", kind: "text", headHidden: true, cell: () => "x" },
 ];
-
-describe("the view in the address", () => {
-  const known = { sort: ["name", "sum"], chips: ["up"], groups: ["sum"] };
-
-  it("writes only what differs from the empty view", () => {
-    expect(viewToParams(EMPTY_VIEW)).toEqual({});
-    expect(viewToParams({ query: "ruok", chip: "up", group: "sum", sort: { key: "sum", dir: "descending" } })).toEqual({ q: "ruok", chip: "up", group: "sum", sort: "sum:desc" });
-    expect(viewToParams({ ...EMPTY_VIEW, sort: { key: "name", dir: "ascending" } }, "menot")).toEqual({ "menot.sort": "name:asc" });
-  });
-
-  it("reads it back, and drops a key the table does not have", () => {
-    const view = { query: "ruok", chip: "up", group: "sum", sort: { key: "sum", dir: "descending" } } as const;
-    expect(viewFromParams(viewToParams(view), known)).toEqual(view);
-    expect(viewFromParams({ chip: "gone", group: "gone", sort: "gone:asc" }, known)).toEqual(EMPTY_VIEW);
-  });
-});
 
 describe("the search", () => {
   it("wants every word, in any case, anywhere in the searched texts", () => {

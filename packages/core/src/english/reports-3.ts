@@ -23,8 +23,6 @@ export const EN_REPORTS_3: Record<keyof typeof FI_REPORTS_3, string> = {
   "rpt.sa_debt": "Other debt payments",
   "rpt.sa_fixed_share": "fixed {share}%",
   "rpt.sa_readout": "Spending by month in parts. Use the arrow keys to move from month to month.",
-  "rpt.sl_enter": " Enter shows the row in the table.",
-  "rpt.sl_aria": "{label}: {from} → {to}.{enter} The arrow keys move from row to row.",
   "rpt.qt_under": "under {n}%",
   "rpt.qt_filed": "{share} of spending in the last 12 months was categorised automatically{guess}.",
   "rpt.qt_guess": ", of which {share} by guess",

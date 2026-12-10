@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MerchantAvatar } from "../src/components/MerchantAvatar.tsx";
 import { barShare, deltaTone, sparkGeometry } from "../src/components/table/cells.ts";
-import { nextSort, sortBy, sortMessage, sortRows } from "../src/components/table/sort.ts";
+import { nextSort, sortMessage, sortRows } from "../src/components/table/sort.ts";
 import { BarCell, DeltaChip, MarkCell, SortHead, SparkCell } from "../src/components/table/Cells.tsx";
 
 describe("an inline bar", () => {
@@ -154,10 +154,7 @@ describe("sorting", () => {
     });
   });
 
-  it("keeps the server's order without a sort and says each state to a screen reader", () => {
-    const list = [{ v: 2 }, { v: 3 }];
-    expect(sortBy(list, null, (r) => r.v)).toBe(list);
-    expect(sortBy(list, { key: "v", dir: "descending" }, (r) => r.v).map((r) => r.v)).toEqual([3, 2]);
+  it("says each state of the sort to a screen reader", () => {
     expect(sortMessage("Summa", "descending", false)).toBe("Järjestetty: Summa, suurin ensin");
     expect(sortMessage("Summa", "ascending", false)).toBe("Järjestetty: Summa, pienin ensin");
     expect(sortMessage("Saaja", "ascending", true)).toBe("Järjestetty: Saaja, aakkosjärjestys");

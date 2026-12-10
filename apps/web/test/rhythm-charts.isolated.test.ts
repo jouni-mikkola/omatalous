@@ -16,8 +16,7 @@ vi.mock("../src/hooks.ts", async (orig) => ({
 
 const { CalendarHeat } = await import("../src/charts/CalendarHeat.tsx");
 const { SlopeChart } = await import("../src/charts/SlopeChart.tsx");
-const { Slope } = await import("../src/charts/forms/Slope.tsx");
-const { ChartWithTable } = await import("../src/components/table/selection.tsx");
+
 
 const days = Array.from({ length: 28 }, (_, i) => ({ date: `2026-09-${String(i + 1).padStart(2, "0")}`, cents: i % 7 === 5 ? 9000 : i % 3 ? 2000 : 0, count: i % 3 ? 1 : 0 }));
 const text = (html: string) => html.replace(/[  ]/g, " ");
@@ -92,23 +91,5 @@ describe("SlopeChart", () => {
     const html = text(renderToStaticMarkup(createElement(SlopeChart, { items: [{ ...item("Kahvi", 4000, 5200, true), change: 1200 }], fromLabel: "2025", toLabel: "2026", label: "x" })));
     expect(html).toContain("+12 €");
     expect(html).toMatch(/tabindex="0" role="group"/);
-  });
-});
-
-describe("Slope (forms)", () => {
-  it("makes every line a mark with one tab stop, a label that names both figures and the way to the table", () => {
-    measured = 900;
-    const lines = [
-      { key: "a", label: "Kahvi", from: 4000, to: 5200, strong: true, tone: "bad" as const },
-      { key: "b", label: "Leipä", from: 3000, to: 3100, strong: false, tone: "flat" as const },
-    ];
-    const html = text(renderToStaticMarkup(createElement(Slope, { items: lines, fromLabel: "2025", toLabel: "2026", format: (v: number) => `${v / 100} €`, label: "x" })));
-    expect(html.match(/class="slope-mark/g)).toHaveLength(2);
-    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
-    expect(html.match(/tabindex="-1"/g)).toHaveLength(1);
-    // outside a table's scope Enter picks nothing, so the label does not promise it
-    expect(html).toContain("Kahvi: 40 € → 52 €. Nuolinäppäimet");
-    const scoped = text(renderToStaticMarkup(createElement(ChartWithTable, { chart: createElement(Slope, { items: lines, fromLabel: "2025", toLabel: "2026", format: (v: number) => `${v / 100} €`, label: "x" }), table: createElement("p", null, "t") })));
-    expect(scoped).toContain("Kahvi: 40 € → 52 €. Enter näyttää rivin taulukossa.");
   });
 });

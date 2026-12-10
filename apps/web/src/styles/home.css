@@ -94,7 +94,6 @@
 .home-dot[data-tint="4"] { background: var(--series-4); }
 .home-dot[data-tint="5"] { background: var(--series-5); }
 .home-dot[data-tint="6"] { background: var(--series-6); }
-.home-payee { display: inline-flex; align-items: center; gap: var(--sp-8); }
 
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }

@@ -1,6 +1,6 @@
 import type { AccountUse, Part } from "@banking/core";
 import { describe, expect, it } from "vitest";
-import { hasJointAccount, ownPart, partText, viewsParts } from "../src/part.ts";
+import { partText, viewsParts } from "../src/part.ts";
 import type { Account, Meta, SharedAccount } from "../src/types.ts";
 
 /** The percent sign has a no-break space before it. */
@@ -55,7 +55,6 @@ describe("the words on a joint account nobody split", () => {
   it("count as no part below the whole: the own view cuts nothing", () => {
     const view = { accounts: [{ id: "a1", part: UNTOLD }] } as unknown as Pick<Meta, "accounts">;
     expect(viewsParts(view)).toBe(false);
-    expect(ownPart(view, "a1")).toBeUndefined();
   });
 });
 
@@ -71,16 +70,4 @@ describe("whether the viewer has a part below the whole", () => {
     expect(viewsParts(meta([]))).toBe(false);
   });
 
-  it("gives the part of one own account, and nothing for a whole one or one that is not theirs", () => {
-    const m = meta([account("a", ONE, WHOLE), account("j", TWO, HALF)]);
-    expect(ownPart(m, "j")).toEqual(HALF);
-    expect(ownPart(m, "a")).toBeUndefined();
-    expect(ownPart(m, "missing")).toBeUndefined();
-  });
-
-  it("knows a joint account by its users, in view as own or shared", () => {
-    expect(hasJointAccount(meta([account("j", TWO, HALF)]))).toBe(true);
-    expect(hasJointAccount(meta([account("a", ONE, WHOLE)], [{ ...shared("s", "Aino"), use: TWO } as SharedAccount]))).toBe(true);
-    expect(hasJointAccount(meta([account("a", ONE, WHOLE)], [shared("s", "Aino")]))).toBe(false);
-  });
 });

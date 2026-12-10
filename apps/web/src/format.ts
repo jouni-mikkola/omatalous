@@ -316,12 +316,6 @@ export function monthStarting(month: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-/** "2026-12" as "Joulukuulle" (in English "December"): the month alone, to start a sentence that says what is left for it. */
-export function monthOnto(month: string): string {
-  const word = monthStarting(month);
-  return lang === "en" ? word : word.replace(/ssa$/, "lle");
-}
-
 /** Labels by key whose text follows the member's language: each read asks the catalogue, so a table built once stays right. */
 function labelsOf<C extends MessageCode>(entries: Record<string, C>): Record<string, string> {
   const out: Record<string, string> = {};
