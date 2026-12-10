@@ -113,7 +113,7 @@
 .home-skeleton .sk-timeline { min-block-size: 39.6875rem; }
 @media (max-width: 640px) { .home-skeleton .sk-timeline { min-block-size: 46.25rem; } }
 .home-skeleton .numbers { min-block-size: 5.1875rem; }
-@media (max-width: 640px) { .home-skeleton .numbers { min-block-size: 10.625rem; } }
+@media (max-width: 640px) { .home-skeleton .numbers { min-block-size: 14.375rem; } }
 .home-skeleton .sk-timeline .sk-chart { display: block; block-size: 16rem; }
 .home-skeleton .sk-rows { block-size: calc(var(--row-h-roomy) * 5); }
 }

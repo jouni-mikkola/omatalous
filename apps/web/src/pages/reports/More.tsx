@@ -24,7 +24,10 @@ import "../../styles/reports.css";
 function ReportsSkeleton({ periodSwitch }: { periodSwitch?: ReactNode }) {
   return (
     <div className="q-frame" aria-busy="true" aria-label={t("rpt.reports_loading")}>
-      <div className="q-bar">{periodSwitch}</div>
+      <div className="q-bar">
+        <div className="q-tabs q-tabs-wait" />
+        {periodSwitch}
+      </div>
       <PanelSkeleton tone="lime" className="reports-wait" />
     </div>
   );

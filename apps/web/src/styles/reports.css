@@ -49,8 +49,11 @@
 @media (max-width: 640px) { .kv { grid-template-columns: repeat(auto-fit, minmax(max(8rem, calc(50% - 1px)), 1fr)); } .kv .v .fig { white-space: normal; } }
 
 /* loading: the first panel in its own tone at its drawn height (PanelSkeleton), so nothing under it moves when the figures come */
-.reports-wait { min-block-size: 36rem; }
-.balances-wait { min-block-size: 36rem; }
+.reports-wait { min-block-size: 41.9375rem; }
+.balances-wait { min-block-size: 45.1875rem; }
+@media (max-width: 640px) { .reports-wait { min-block-size: 45.25rem; } .balances-wait { min-block-size: 45.5rem; } }
+/* the row of tabs before the questions are known */
+.q-tabs-wait { block-size: 2.8125rem; }
 /* Vuosi before its first card (StoryWait): the size of a card of year-story.css */
 .story-wait { display: grid; justify-items: center; min-inline-size: 0; }
 .story-wait > .panel { inline-size: min(100%, 55rem); min-block-size: min(46rem, calc(100dvh - 11rem)); }
