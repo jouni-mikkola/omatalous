@@ -15,6 +15,7 @@ export const FI_SHELL = {
   "nav.reports": "Raportit",
   "nav.review": "Tarkistettavat",
   "nav.settings": "Asetukset",
+  "nav.setup": "Aloitus",
   "nav.review_open": "avoinna",
   // the three kinds of a figure: what has happened, what the app expects, what is usual (ADR 0030)
   // read aloud before a sum marked only by the dotted line

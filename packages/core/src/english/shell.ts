@@ -11,6 +11,7 @@ export const EN_SHELL: Record<keyof typeof FI_SHELL, string> = {
   "nav.reports": "Reports",
   "nav.review": "To review",
   "nav.settings": "Settings",
+  "nav.setup": "Getting started",
   "nav.review_open": "open",
   "est.about": "about",
   // the header

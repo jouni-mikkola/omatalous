@@ -73,6 +73,7 @@ export * from "./bill-answer.ts";
 export * from "./unresolved-answer.ts";
 export * from "./loan-terms-answer.ts";
 export * from "./loan-terms-list.ts";
+export * from "./setup.ts";
 export { euriborRateBp } from "./loan-schedule.ts";
 export * from "./loan-terms-infer.ts";
 export * from "./pipeline.ts";

@@ -97,6 +97,12 @@ const reviewRoute = createRoute({
   validateSearch: searchOf("review"),
   component: lazyRouteComponent(() => import("./views/ReviewView.tsx"), "ReviewView"),
 });
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/setup",
+  validateSearch: searchOf("setup"),
+  component: lazyRouteComponent(() => import("./views/SetupView.tsx"), "SetupView"),
+});
 // Asetukset is a frame with the five targets and the add-on target as children (`#/settings/security`); the bare
 // `#/settings` is rewritten to the first target by the root route (`redirectRoute`), which also sends a member away from
 // the admin's target, and anyone away from the add-on target while no module is loaded
@@ -139,6 +145,7 @@ const routeTree = rootRoute.addChildren([
   balancesRoute,
   reportsRoute,
   reviewRoute,
+  setupRoute,
   settingsRoute.addChildren(settingsTargetRoutes),
   extensionRoute,
 ]);

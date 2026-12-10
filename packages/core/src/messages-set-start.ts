@@ -1,0 +1,42 @@
+/**
+ * The catalogue of Aloitus, the questions a new household is asked.
+ * Decision: a question is a name, its figures and the buttons that answer it. No sentence explains it.
+ * Same shape as the tables of `messages.ts`: the Finnish table gives the codes and the English one must have the same codes and holes.
+ */
+export const FI_SET_START = {
+  "set.start.steps": "Vaiheet",
+  "set.start.step_account": "Tilit",
+  "set.start.step_loan": "Lainat",
+  "set.start.place": "{at} / {of}",
+  "set.start.whose": "Tilin käyttäjä",
+  "set.start.own": "Oma",
+  "set.start.joint": "Yhteinen",
+  "set.start.other": "Jonkun muun",
+  "set.start.with": "Käyttäjät",
+  "set.start.other_holder": "Muu tilinomistaja",
+  "set.start.split": "Jako",
+  "set.start.split_equal": "Tasan",
+  "set.start.split_source": "Maksajan mukaan",
+  "set.start.balance": "Saldo",
+  "set.start.answered": "Vastattu",
+  "set.start.later": "Myöhemmin",
+  "set.start.prev": "Edellinen",
+  "set.start.next": "Seuraava",
+  "set.start.loan_q": "Velan tiedot",
+  "set.start.last_payment": "Viimeisin maksu",
+  "set.start.kind": "Laji",
+  "set.start.choose_kind": "Valitse laji",
+  "set.start.balance_left": "Velkaa jäljellä (€)",
+  "set.start.balance_date": "Päivä",
+  "set.start.rate": "Korko (%)",
+  "set.start.payment": "Erä (€)",
+  "set.start.save": "Tallenna",
+  "set.start.not_loan": "Ei ole laina",
+  "set.start.need_balance": "Anna jäljellä oleva velka euroina.",
+  "set.start.need_kind": "Valitse laji.",
+  "set.start.done": "Valmis",
+  "set.start.count_accounts": "Tilit {done} / {total}",
+  "set.start.count_loans": "Lainat {done} / {total}",
+  "set.start.to_overview": "Yhteenvetoon",
+  "set.start.open_link": "Aloituksen kysymykset",
+} as const;

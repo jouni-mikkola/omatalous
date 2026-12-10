@@ -43,5 +43,8 @@ export const namesItself = (page: string): boolean => readsScope(page) || page =
  */
 export const REVIEW: NavEntry = { id: "review", get label() { return t("nav.review"); } };
 
+/** Aloitus, the questions a new household is asked: opened by a link of Asetukset, in no menu. */
+export const SETUP: NavEntry = { id: "setup", get label() { return t("nav.setup"); } };
+
 /** Asetukset is in the user menu: a page every member has, but not a question about money. */
 export const SETTINGS: NavEntry = { id: "settings", get label() { return t("nav.settings"); } };
