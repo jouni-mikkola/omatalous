@@ -33,6 +33,7 @@ const ALLOWED: Record<string, string> = {
   "docs/WINDOWS.md": "the address of the installer and the signature check of the download",
   Dockerfile: "the image source label (checked below)",
   "docker-compose.yml": "a comment",
+  "relay/index.html": "the install command and the source link of the public front page",
   "relay/install.sh": "runs before any clone exists (checked below)",
   "scripts/lib/release.sh": "what an install verifies with; a copy, checked below",
   "apps/server/test/instance.test.ts": "pins the default return address of existing installs",
