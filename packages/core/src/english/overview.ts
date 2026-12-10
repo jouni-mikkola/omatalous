@@ -18,7 +18,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.num_spend": "Spending {month}",
   "home.num_income": "Income {month}",
   "home.num_cards": "Card debt",
-  "home.num_bills": "Bills, 30 days",
+  "home.num_bills": "Bills {from}–{to}",
   "home.coming_pay": "Pay",
   "home.fetching_accounts": "fetching the accounts",
   "home.waiting_one": "{count} account is waiting to be fetched",

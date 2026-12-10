@@ -9,6 +9,7 @@ import type { MonthPace } from "./analysis/forecast.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
 import { addDays, monthOf } from "./dates.ts";
 import type { Overview } from "./overview.ts";
+import type { IsoDate } from "./types.ts";
 
 /** How many days ahead the list of coming payments reaches (the days of `AheadData.upcoming`). */
 const UPCOMING_DAYS = 30;
@@ -27,8 +28,10 @@ export interface Front {
      * three pays), the pay before the payments of its day.
      */
     rows: AheadRow[];
-    /** The payments of `rows` added up, in positive cents. */
+    /** The payments of `rows` added up, in positive cents. A bill that comes monthly can fall twice in the window, so the figure is named by its dates. */
     dueCents: number;
+    /** The last day of the window, 30 days after today: the figure's label names today and this day. */
+    to: IsoDate;
   };
 }
 
@@ -47,6 +50,6 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
   const dueCents = payments.reduce((sum, r) => sum + Math.abs(r.cents ?? 0), 0);
   return {
     month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents },
-    upcoming: { rows, dueCents },
+    upcoming: { rows, dueCents, to: last },
   };
 }
