@@ -54,7 +54,7 @@ export const RESERVED_IDS: ReadonlySet<string> = new Set([
   // shared pages
   "overview", "bills", "balances", "settings",
   // shared CLI commands
-  "address", "help", "secret", "service-token", "sessions", "setup-code", "user", "version",
+  "address", "copy", "help", "secret", "service-token", "sessions", "setup-code", "user", "version",
 ]);
 const MIGRATION = /^migrations\/(9[0-8]\d\d)_[a-z0-9_]{1,60}\.sql$/;
 const ASSET = /^assets\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}\.(mjs|css|svg|png|woff2)$/;

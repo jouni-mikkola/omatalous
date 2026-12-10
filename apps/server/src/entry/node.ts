@@ -15,7 +15,7 @@ import { Cron } from "croner";
 import { createApp } from "../app.ts";
 import { runCli } from "../cli.ts";
 import { listenPort, loadConfig } from "../platform/config.ts";
-import { SECRET_ROTATE_LABEL } from "../db/backup-keep.ts";
+import { SECRET_ROTATE_LABEL, UPDATE_LABEL } from "../db/backup-keep.ts";
 import { MigrationError } from "../db/migrate.ts";
 import { runMigrateCheck } from "../db/migrate-check.ts";
 import { optimizeDatabase } from "../db/pragmas.ts";
@@ -152,6 +152,7 @@ if (process.argv.length > 2) {
   const cliServices = createServices({ db, config, build, backupDir: join(dirname(dbPath), "backups"), modules });
   const code = await runCli(cliServices, process.argv.slice(2), {
     secretFile,
+    copyBeforeUpdate: () => takeSnapshot(db, dbPath, UPDATE_LABEL, new Date()),
     readStdin: async () => {
       const chunks: Buffer[] = [];
       for await (const c of process.stdin) chunks.push(c as Buffer);

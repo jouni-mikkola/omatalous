@@ -3,13 +3,14 @@
  * take this one path. Every program started here is named by its full path under the Windows folder, with fixed
  * arguments and no shell.
  */
-import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { hostname } from "node:os";
 import { win32 } from "node:path";
 import { APP_VERSION } from "../version.ts";
+import { readJournal, writeJournal } from "./journal.ts";
 import { type Layout, layoutOf, SERVICE_ACCOUNT, SERVICE_NAME, versionDir, WRAPPER_EXE } from "./layout.ts";
+import { type Env, run, serviceState, startService, stopService, system32 } from "./service.ts";
 import { newEnvFile, parseEnvFile, serviceXml, withEnvValue } from "./service-config.ts";
 
 const { join, resolve } = win32;
@@ -17,54 +18,6 @@ const { join, resolve } = win32;
 /** SYSTEM and the Administrators group by their fixed ids: their names differ by the language of Windows. */
 const SYSTEM = "*S-1-5-18";
 const ADMINISTRATORS = "*S-1-5-32-544";
-/** `sc.exe` answers this when no service has the name. */
-const NO_SUCH_SERVICE = 1060;
-/** The state numbers of `sc.exe query`. */
-const STOPPED = 1;
-const RUNNING = 4;
-
-type Env = Record<string, string | undefined>;
-const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
-/** Runs a program to its end. The exit code is returned when it is one of `allow`, any other throws with the program's own words. */
-function run(file: string, args: string[], allow: number[] = [], childEnv?: Env): { code: number; out: string } {
-  try {
-    return { code: 0, out: execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: childEnv }) };
-  } catch (err) {
-    const e = err as { status?: number | null; stdout?: string; stderr?: string; message: string };
-    if (typeof e.status === "number" && allow.includes(e.status)) return { code: e.status, out: e.stdout ?? "" };
-    throw new Error(`${win32.basename(file)} ${args[0] ?? ""} failed (${e.status ?? "not started"}): ${(e.stderr || e.stdout || e.message).trim().slice(0, 500)}`);
-  }
-}
-
-const system32 = (env: Env, exe: string) => join(env.SystemRoot ?? "C:\\Windows", "System32", exe);
-
-/** The state number of the service, or null when Windows has no such service. */
-function serviceState(env: Env): number | null {
-  const r = run(system32(env, "sc.exe"), ["query", SERVICE_NAME], [NO_SUCH_SERVICE]);
-  if (r.code === NO_SUCH_SERVICE) return null;
-  const m = /STATE\s*:\s*(\d+)/.exec(r.out);
-  if (!m) throw new Error("sc.exe query gave no state");
-  return Number(m[1]);
-}
-
-async function waitForState(env: Env, wanted: number, seconds: number): Promise<boolean> {
-  for (let i = 0; i < seconds * 2; i++) {
-    if (serviceState(env) === wanted) return true;
-    await sleep(500);
-  }
-  return false;
-}
-
-/** Stops the service and waits until Windows says it has stopped. Nothing to do when it is not there or not running. */
-async function stopService(env: Env): Promise<void> {
-  const state = serviceState(env);
-  if (state === null || state === STOPPED) return;
-  // 1062: it was not started
-  run(system32(env, "sc.exe"), ["stop", SERVICE_NAME], [1062]);
-  if (!(await waitForState(env, STOPPED, 60))) throw new Error("the service did not stop within 60 s");
-}
-
 /**
  * Moves the service to its virtual account. `sc.exe` is asked first. Where it refuses the account without a password
  * (1057), Windows' own management interface is asked through PowerShell, with a fixed command.
@@ -89,17 +42,20 @@ async function freePort(from: number): Promise<number> {
   throw new Error(`no free port from ${from} to ${from + 99}`);
 }
 
-async function healthy(port: number, seconds: number): Promise<boolean> {
-  for (let i = 0; i < seconds; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(2000) });
-      if (r.ok && ((await r.json()) as { ok?: boolean }).ok === true) return true;
-    } catch {
-      // not up yet
-    }
-    await sleep(1000);
-  }
-  return false;
+/** Makes the service run the version in `dir` from its next start: the wrapper that version shipped with, and its XML. The service is stopped. */
+export function pointServiceAt(layout: Layout, dir: string): void {
+  copyFileSync(join(dir, "service", WRAPPER_EXE), layout.wrapperExe);
+  writeFileSync(layout.wrapperXml, serviceXml(layout, dir));
+}
+
+/**
+ * The command line of the server in the version folder `dir`, run with the service's own settings and data. `input` is
+ * its stdin. The exit code is returned when it is one of `allow`.
+ */
+export function appCli(layout: Layout, dir: string, args: string[], env: Env, opts: { allow?: number[]; input?: string; seconds?: number } = {}): { code: number; out: string } {
+  const words = ["--disable-warning=ExperimentalWarning", `--env-file-if-exists=${layout.envFile}`, join(dir, "dist", "node.js"), ...args];
+  const childEnv = { ...env, DATA_DIR: layout.data, APP_SECRET_FILE: join(layout.secrets, "app_secret") };
+  return run(join(dir, "node.exe"), words, opts.allow ?? [], { env: childEnv, input: opts.input, seconds: opts.seconds ?? 300 });
 }
 
 /**
@@ -147,8 +103,7 @@ export async function installService(payloadDir: string, lan: boolean, env: Env 
     mkdirSync(target, { recursive: true });
     cpSync(payload, target, { recursive: true });
   }
-  copyFileSync(join(target, "service", WRAPPER_EXE), layout.wrapperExe);
-  writeFileSync(layout.wrapperXml, serviceXml(layout, target));
+  pointServiceAt(layout, target);
 
   for (const dir of [layout.data, layout.secrets, layout.logs, layout.updates, layout.journal]) mkdirSync(dir, { recursive: true });
   if (!existsSync(layout.envFile)) writeFileSync(layout.envFile, newEnvFile(await freePort(8080), hostname()));
@@ -166,16 +121,18 @@ export async function installService(payloadDir: string, lan: boolean, env: Env 
   }
   setAccess(env, layout);
 
-  run(system32(env, "sc.exe"), ["start", SERVICE_NAME]);
-  if (!(await waitForState(env, RUNNING, 30)) || !(await healthy(port, 120))) {
+  if (!(await startService(env, port, 120))) {
     console.error(`Omatalous ${APP_VERSION} was installed but did not answer on port ${port}. The log is in ${layout.logs}.`);
     return 1;
   }
+  // the updater's record: this version runs. An install over another version leaves nothing to go back to
+  const before = readJournal(layout);
+  writeJournal(layout, before?.current === APP_VERSION ? { ...before, pending: null } : { current: APP_VERSION, previous: null, pending: null });
   console.log(`Omatalous ${APP_VERSION} runs at http://localhost:${port}`);
   return 0;
 }
 
-const portOf = (layout: Layout): number => Number(parseEnvFile(readFileSync(layout.envFile, "utf8")).PORT ?? "8080");
+export const portOf = (layout: Layout): number => Number(parseEnvFile(readFileSync(layout.envFile, "utf8")).PORT ?? "8080");
 
 /**
  * Prints the address to open after an install: with the one-time code of the first admin while no user exists (the page
@@ -185,8 +142,7 @@ const portOf = (layout: Layout): number => Number(parseEnvFile(readFileSync(layo
 export function printSetupLink(payloadDir: string, env: Env = process.env): number {
   const layout = layoutOf(env);
   const address = `http://localhost:${portOf(layout)}/`;
-  const args = ["--disable-warning=ExperimentalWarning", `--env-file-if-exists=${layout.envFile}`, join(resolve(payloadDir), "dist", "node.js"), "setup-code"];
-  const { out } = run(process.execPath, args, [], { ...env, DATA_DIR: layout.data, APP_SECRET_FILE: join(layout.secrets, "app_secret") });
+  const { out } = appCli(layout, resolve(payloadDir), ["setup-code"], env);
   const code = out.trim().split(/\r?\n/).pop() ?? "";
   console.log(/^[a-z0-9]{4}(-[a-z0-9]{4}){3}$/.test(code) ? `${address}#koodi=${code}` : address);
   return 0;

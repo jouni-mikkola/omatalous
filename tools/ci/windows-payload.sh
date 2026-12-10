@@ -25,5 +25,6 @@ VERSION=$version COMMIT=$commit node "$root/tools/windows/payload.mjs" "$work/pa
 mkdir -p "$out"
 file=$out/omatalous-$version-windows-x64.tar.gz
 when=$(git -C "$root" log -1 --format=%cI "$commit" 2>/dev/null || echo "2020-01-01T00:00:00Z")
-tar -C "$work/payload" --sort=name --owner=0 --group=0 --numeric-owner --mtime="$when" -cf - . | gzip -n -9 >"$file"
+# plain ustar: the updater's own reader (apps/server/src/modules/tar.ts) takes nothing else
+tar -C "$work/payload" --format=ustar --sort=name --owner=0 --group=0 --numeric-owner --mtime="$when" -cf - . | gzip -n -9 >"$file"
 echo "windows-payload: $file, $(($(stat -c %s "$file") / 1024 / 1024)) MB, SHA-256 $(sha256sum "$file" | cut -d' ' -f1)"
