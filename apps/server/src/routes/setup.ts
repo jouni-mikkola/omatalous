@@ -16,7 +16,8 @@ export function setupRoutes(s: Services) {
   app.get("/setup", async (c) => {
     const user = c.get("user");
     const reads = new RequestReads();
-    const [{ asked, marks }, proposals, loans, { items }] = await Promise.all([setupAccounts(s, user.id, reads), proposalsFor(s, user.id, "own", reads), s.finance(user.id).listLoans(), reviewQueue(s, user)]);
+    const repo = s.finance(user.id);
+    const [asked, marks, proposals, loans, { items }] = await Promise.all([setupAccounts(s, user.id, reads), repo.listMarks(), proposalsFor(s, user.id, "own", reads), repo.listLoans(), reviewQueue(s, user)]);
     const queue = { income: items.filter((i) => i.kind === "payer"), transfers: items.filter((i) => i.kind === "moved_off" || i.kind === "split") };
     return c.json(setupQuestions<ReviewItem>(user.id, asked, proposals, loans.length, marks, queue));
   });
