@@ -4,6 +4,7 @@ import type { BalanceInput, IsoDate } from "../types.ts";
 import { balanceWalk } from "./balance-walk.ts";
 import type { AnalysisContext } from "./context.ts";
 import { isEarnedIncome, isPayCategory } from "./income.ts";
+import { transferAllocations } from "../pairing.ts";
 import { AHEAD_DAYS, TIMELINE_DAYS, TIMELINE_ROWS } from "../thresholds.ts";
 
 /** A coming row: a pay, a bill or a payment, dated, money in positive. */
@@ -114,8 +115,16 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     rowsOf.set(day, found);
     return found;
   };
+  // a transfer from one counted account to another moves nothing in the sum the line draws, so neither leg is a row of the day
+  const legs = new Set<string>();
+  // the settled legs pair again among themselves, as `householdAllocations` does
+  const moved = ctx.txs.filter((t) => t.isTransfer && t.status === "booked" && ids.has(t.accountId)).map((t) => (t.categorySource === "transfer" ? { ...t, categorySource: "default" as const } : t));
+  const accountOf = new Map(moved.map((t) => [t.id, t.accountId]));
+  for (const [id, parts] of transferAllocations(moved, ctx.accounts).allocations) {
+    if (ids.has(accountOf.get(id) ?? "") && parts.every((p) => ids.has(accountOf.get(p.partnerId) ?? ""))) legs.add(id);
+  }
   for (const t of ctx.txs) {
-    if (t.status !== "booked" || !ids.has(t.accountId) || t.day < past[0]!.day || t.day > today) continue;
+    if (t.status !== "booked" || !ids.has(t.accountId) || t.day < past[0]!.day || t.day > today || legs.has(t.id)) continue;
     const entry = dayOf(t.day);
     entry.rows.push({ name: t.merchant, cents: t.amountCents });
     if (isEarnedIncome(t)) entry.pay = true;

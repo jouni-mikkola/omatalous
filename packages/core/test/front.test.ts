@@ -111,6 +111,17 @@ describe("front", () => {
     expect(data.timeline!.low.date > day).toBe(true);
   });
 
+  it("leaves a transfer between two counted accounts out of the day's rows", () => {
+    const joint: Account = { ...own, id: "joint", name: "Yhteistili", iban: "FI21 1234 5600 0007 93" };
+    const move = (accountId: string, amountCents: number) => tx({ accountId, bookingDate: TODAY, amountCents, merchant: "Esimerkki Henkilö", category: "transfer", categorySource: "transfer", isTransfer: true });
+    const opening = tx({ accountId: joint.id, bookingDate: "2026-09-01", amountCents: 1000, merchant: "Esimerkki Oy", category: "salary" });
+    const both = [...rows, opening, move(own.id, -86_100), move(joint.id, 86_100), move(own.id, -5_000)];
+    const balances = [bal(200_000), { ...bal(100_000), id: joint.id, name: joint.name }];
+    const days = buildBalanceTimeline(createContext(both, [own, joint], TODAY), balances, [], [], 0, "2026-11-30")!.days;
+    // the pair is gone; a transfer out to an account the line does not count stays
+    expect(days.find((d) => d.date === TODAY)!.rows.map((r) => r.cents)).toEqual([-5000, -4000]);
+  });
+
   it("marks only a salary or a benefit as pay on the line, not a cashback", () => {
     const coming = [
       { date: "2026-10-30", name: "Esimerkki Cashback", cents: 1103, source: "income", category: "reimbursements" },
