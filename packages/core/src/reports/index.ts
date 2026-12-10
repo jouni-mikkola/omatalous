@@ -89,6 +89,8 @@ export { type FiledWithoutAsking } from "../analysis/filed.ts";
 export { inCostOrder, type LoanRow, type LoansReport, type MaybeTwice } from "./loans.ts";
 
 export { pivotReport } from "./pivot.ts";
+// no section reads these any more, but add-on modules import them through the host (apiVersion 1 keeps every export)
+export { comparisonYearRange, comparisonYears, yearComparisonNote } from "../year-compare.ts";
 
 export type { TaxRow } from "./tax-year.ts";
 
