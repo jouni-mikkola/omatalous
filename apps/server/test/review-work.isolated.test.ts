@@ -85,7 +85,7 @@ describe("the work behind the review queue", () => {
 
     const before = calls.loanProposals;
     const repo = t.s.finance(t.adminId);
-    await ingestTransactions(repo, "chk", [raw("2026-10-08", -61.2, "TOINEN KAUPPA XYZ", "KORTTIOSTO")], "csv");
+    await ingestTransactions(repo, "chk", [raw("2026-10-08", -361.2, "TOINEN KAUPPA XYZ", "KORTTIOSTO")], "csv");
     await reprocess(repo, t.s.settings);
     const after = await frontPage(t);
     expect(after.count).toBe(after.items.length);

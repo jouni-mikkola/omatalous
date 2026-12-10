@@ -56,23 +56,23 @@ describe("how much of the spending is known (knownSpending)", () => {
 
   it("nets a payment that came back: whole it moves nothing, in part it counts what was left", () => {
     const back = (euros: number) => tx({ bookingDate: "2026-09-28", amountCents: eur(euros), merchant: "Kioski Oy" });
-    const whole = questionsOf([...base(), unknownOut(100, "Kioski Oy"), back(100)]);
+    const whole = questionsOf([...base(), unknownOut(500, "Kioski Oy"), back(500)]);
     expect(whole).toMatchObject({ share: 1, items: [] });
-    const part = questionsOf([...base(), unknownOut(100, "Kioski Oy"), back(40)]);
-    expect(part).toMatchObject({ share: 1 - 6000 / 86000, items: [{ kind: "payee_out", merchant: "Kioski Oy", cents: 6000, count: 1 }] });
+    const part = questionsOf([...base(), unknownOut(500, "Kioski Oy"), back(100)]);
+    expect(part).toMatchObject({ share: 1 - 40000 / 120000, items: [{ kind: "payee_out", merchant: "Kioski Oy", cents: 40000, count: 1 }] });
   });
 
   it("asks one question for a person written both ways, and none for one small payment out", () => {
-    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownOut(30, "Kaveri Kolmas")];
+    const rows = [...base(), unknownOut(40, "Liisa Esimerkki"), unknownOut(70, "Esimerkki Liisa", { bookingDate: "2026-09-25" }), unknownOut(20, "Liisa Esimerkki", { bookingDate: "2026-09-28" }), unknownOut(30, "Kaveri Kolmas")];
     const { items } = questionsOf(rows);
-    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", names: expect.arrayContaining(["Liisa Esimerkki", "Esimerkki Liisa"]), cents: 11000, count: 2 }]);
+    expect(items).toMatchObject([{ kind: "payee_out", merchant: "Esimerkki Liisa", names: expect.arrayContaining(["Liisa Esimerkki", "Esimerkki Liisa"]), cents: 13000, count: 3 }]);
   });
 
   it("names the refund among the rows of the payee's question, so the rows add up to its sum", () => {
-    const rows = [...base(), unknownOut(150, "Kioski Oy", { bookingDate: "2026-08-08" }), unknownOut(150, "Kioski Oy", { bookingDate: "2026-09-08" }), tx({ bookingDate: "2026-08-18", amountCents: eur(50), merchant: "Kioski Oy" })];
+    const rows = [...base(), unknownOut(200, "Kioski Oy", { bookingDate: "2026-08-08" }), unknownOut(200, "Kioski Oy", { bookingDate: "2026-09-08" }), tx({ bookingDate: "2026-08-18", amountCents: eur(50), merchant: "Kioski Oy" })];
     const [q] = questionsOf(rows).items as { cents: number; count: number; rowIds?: string[] }[];
     // two payments, one of them paid back in part: the figure is what is left, and so is the sum of the rows shown
-    expect([q!.cents, q!.count, q!.rowIds?.length]).toEqual([eur(250), 2, 3]);
+    expect([q!.cents, q!.count, q!.rowIds?.length]).toEqual([eur(350), 2, 3]);
     const byId = new Map(rows.map((t) => [t.id, t.amountCents]));
     expect(q!.rowIds!.reduce((sum, id) => sum + byId.get(id)!, 0)).toBe(-q!.cents);
   });
@@ -82,12 +82,12 @@ describe("how much of the spending is known (knownSpending)", () => {
       const [q] = questionsOf(rows).items as { cents: number; count: number; rowIds?: string[] }[];
       return [q!.cents, q!.count, q!.rowIds!.map((id) => rows.find((t) => t.id === id)!.bookingDate)];
     };
-    // a refund of 100 took the later payment back whole and 40 of the earlier: the 20 left is the earlier one's
-    const spread = [...base(), unknownOut(180, "Kioski Oy", { bookingDate: "2026-08-01" }), unknownOut(180, "Kioski Oy", { bookingDate: "2026-08-05" }), tx({ bookingDate: "2026-08-18", amountCents: eur(300), merchant: "Kioski Oy" })];
-    expect(rowsOf(spread)).toEqual([eur(60), 1, ["2026-08-01"]]);
+    // a refund of 600 took the later payment back whole and 120 of the earlier: the 360 left is the earlier one's
+    const spread = [...base(), unknownOut(480, "Kioski Oy", { bookingDate: "2026-08-01" }), unknownOut(480, "Kioski Oy", { bookingDate: "2026-08-05" }), tx({ bookingDate: "2026-08-18", amountCents: eur(600), merchant: "Kioski Oy" })];
+    expect(rowsOf(spread)).toEqual([eur(360), 1, ["2026-08-01"]]);
     // the refund took back part of a payment from before the window, which the question does not count
-    const early = [...base(), unknownOut(60, "Kioski Oy", { bookingDate: "2025-10-01" }), tx({ bookingDate: "2025-10-20", amountCents: eur(20), merchant: "Kioski Oy" }), unknownOut(80, "Kioski Oy", { bookingDate: "2026-09-01" })];
-    expect(rowsOf(early)).toEqual([eur(80), 1, ["2026-09-01"]]);
+    const early = [...base(), unknownOut(60, "Kioski Oy", { bookingDate: "2025-10-01" }), tx({ bookingDate: "2025-10-20", amountCents: eur(20), merchant: "Kioski Oy" }), unknownOut(380, "Kioski Oy", { bookingDate: "2026-09-01" })];
+    expect(rowsOf(early)).toEqual([eur(380), 1, ["2026-09-01"]]);
   });
 
   it("reads the twelve complete months up to the period's end: the month still running is not one", () => {
@@ -104,20 +104,22 @@ describe("what would mend it most", () => {
   it("ranks by the sum, then kind, then name, and gives each payee its sum, count and last day", () => {
     const rows = [
       ...base(),
-      unknownOut(50, "Beta Oy"),
-      unknownOut(50, "Alfa Oy"),
-      unknownIn(50, "Alfa Oy"),
-      unknownOut(30, "Gamma Oy", { bookingDate: "2026-08-01" }),
+      unknownOut(500, "Beta Oy"),
+      unknownOut(500, "Alfa Oy"),
+      unknownIn(500, "Alfa Oy"),
+      unknownOut(20, "Gamma Oy", { bookingDate: "2026-08-01" }),
+      unknownOut(10, "Gamma Oy", { bookingDate: "2026-08-15" }),
       unknownOut(10, "Gamma Oy", { bookingDate: "2026-09-02" }),
-      unknownOut(90, "Delta Oy"),
+      unknownOut(900, "Delta Oy"),
     ];
     const items = questionsOf(rows).items as { rowIds?: string[]; names?: string[] }[];
     expect(items.map(({ rowIds: _ids, names: _names, ...rest }) => rest)).toEqual([
-      { kind: "payee_out", merchant: "Delta Oy", cents: 9000, count: 1, lastDate: "2026-09-21" },
-      { kind: "payee_in", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-22" },
-      { kind: "payee_out", merchant: "Alfa Oy", cents: 5000, count: 1, lastDate: "2026-09-21" },
-      { kind: "payee_out", merchant: "Beta Oy", cents: 5000, count: 1, lastDate: "2026-09-21" },
-      { kind: "payee_out", merchant: "Gamma Oy", cents: 4000, count: 2, lastDate: "2026-09-02" },
+      { kind: "payee_out", merchant: "Delta Oy", cents: 90000, count: 1, lastDate: "2026-09-21" },
+      { kind: "payee_in", merchant: "Alfa Oy", cents: 50000, count: 1, lastDate: "2026-09-22" },
+      { kind: "payee_out", merchant: "Alfa Oy", cents: 50000, count: 1, lastDate: "2026-09-21" },
+      { kind: "payee_out", merchant: "Beta Oy", cents: 50000, count: 1, lastDate: "2026-09-21" },
+      // three small payments: a payee that comes back is asked about whatever its sum
+      { kind: "payee_out", merchant: "Gamma Oy", cents: 4000, count: 3, lastDate: "2026-09-02" },
     ]);
     // each question names exactly the rows it counts, for Tarkistettavat to show
     for (const q of items) expect((q as { rowIds?: string[] }).rowIds, (q as { merchant: string }).merchant).toHaveLength((q as { count: number }).count);
@@ -131,7 +133,7 @@ describe("what would mend it most", () => {
   });
 
   it("leaves a payee the household set aside without a row, and the share as it was", () => {
-    const rows = [...base(), unknownOut(100, "Kioski Oy"), unknownIn(50, "Kaveri")];
+    const rows = [...base(), unknownOut(400, "Kioski Oy"), unknownIn(350, "Kaveri")];
     const before = questionsOf(rows);
     const after = questionsOf(rows, dismiss("Kioski Oy"));
     expect(names(before.items)).toEqual(["Kioski Oy", "Kaveri"]);
@@ -147,9 +149,9 @@ describe("what would mend it most", () => {
   });
 
   it("gives five of six and says six", () => {
-    const rows = [...base(), ...[50, 60, 70, 80, 90, 100].map((euros, i) => unknownOut(euros, `Kauppa ${i}`))];
+    const rows = [...base(), ...[500, 600, 700, 800, 900, 1000].map((euros, i) => unknownOut(euros, `Kauppa ${i}`))];
     const q = questionsOf(rows);
-    expect(q.items.map((i) => i.cents)).toEqual([10000, 9000, 8000, 7000, 6000]);
+    expect(q.items.map((i) => i.cents)).toEqual([100000, 90000, 80000, 70000, 60000]);
     expect(q.total).toBe(6);
   });
 
@@ -175,21 +177,21 @@ describe("what would mend it most", () => {
   });
 
   it("differs by scope where a row is on a member's own account", () => {
-    const joint = [...base(), unknownOut(100, "Kioski Oy")];
+    const joint = [...base(), unknownOut(300, "Kioski Oy")];
     const second: Account = { id: "acc-2", name: "Oma", iban: null, currency: "EUR", type: "checking" };
     const own = buildQuestions(createContext(joint, [checking], today), range, NO_INPUTS);
-    const household = buildQuestions(createContext([...joint, unknownOut(300, "Oma Kauppa", { accountId: "acc-2" })], [checking, second], today), range, NO_INPUTS);
-    expect(own.share).toBe(1 - 10000 / 90000);
-    expect(household.share).toBe(1 - 40000 / 120000);
+    const household = buildQuestions(createContext([...joint, unknownOut(400, "Oma Kauppa", { accountId: "acc-2" })], [checking, second], today), range, NO_INPUTS);
+    expect(own.share).toBe(1 - 30000 / 110000);
+    expect(household.share).toBe(1 - 70000 / 150000);
     expect(names(household.items)).toEqual(["Oma Kauppa", "Kioski Oy"]);
     expect(own.share).not.toBe(household.share);
   });
 });
 
-describe("one small payment to a payee nothing recognised", () => {
-  it("is not asked at 49,99 euros and is asked at 50 euros", () => {
-    expect(questionsOf([...base(), unknownOut(49.99, "Kioski Oy")]).items).toEqual([]);
-    expect(names(questionsOf([...base(), unknownOut(50, "Kioski Oy")]).items)).toEqual(["Kioski Oy"]);
+describe("a payee nothing recognised that neither comes back nor is large", () => {
+  it("is not asked at 299,99 euros and is asked at 300 euros", () => {
+    expect(questionsOf([...base(), unknownOut(299.99, "Kioski Oy")]).items).toEqual([]);
+    expect(names(questionsOf([...base(), unknownOut(300, "Kioski Oy")]).items)).toEqual(["Kioski Oy"]);
   });
 
   it("stays in Muut menot: the share of known spending still counts it once", () => {
@@ -197,15 +199,16 @@ describe("one small payment to a payee nothing recognised", () => {
     expect(q).toMatchObject({ items: [], total: 0, share: 1 - 4999 / 84999 });
   });
 
-  it("is asked again when a second payment arrives, however small", () => {
-    const rows = [...base(), unknownOut(10, "Kioski Oy", { bookingDate: "2026-08-01" })];
+  it("is asked when a third payment arrives, however small", () => {
+    const rows = [...base(), unknownOut(10, "Kioski Oy", { bookingDate: "2026-08-01" }), unknownOut(10, "Kioski Oy", { bookingDate: "2026-08-20" })];
     expect(questionsOf(rows).items).toEqual([]);
     const [q] = questionsOf([...rows, unknownOut(10, "Kioski Oy")]).items;
-    expect(q).toMatchObject({ kind: "payee_out", merchant: "Kioski Oy", cents: 2000, count: 2 });
+    expect(q).toMatchObject({ kind: "payee_out", merchant: "Kioski Oy", cents: 3000, count: 3 });
   });
 
-  it("leaves a small sum of money in alone: the rule is for payments out", () => {
-    expect(names(questionsOf([...base(), unknownIn(10, "Kaveri")]).items)).toEqual(["Kaveri"]);
+  it("holds money in to the same limits", () => {
+    expect(questionsOf([...base(), unknownIn(10, "Kaveri")]).items).toEqual([]);
+    expect(names(questionsOf([...base(), unknownIn(300, "Kaveri")]).items)).toEqual(["Kaveri"]);
   });
 });
 

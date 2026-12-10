@@ -11,7 +11,7 @@ import { monthKnown } from "../src/analysis/coverage.ts";
 import { addMonths, dateIn, monthOf } from "../src/dates.ts";
 import { buildReports, cashflowReport } from "../src/reports/index.ts";
 import { generateHousehold } from "./kit/generate.ts";
-import { conservation, labelledFlow, loanParts, memberLegs, monthlyLoans, moneyIn, monthResult, namesake, onePool, ownTransfers, prefix, unknownMonth, walletQuestions, walletRole } from "./kit/invariants.ts";
+import { conservation, labelledFlow, loanParts, memberLegs, monthlyLoans, moneyIn, monthResult, namesake, onePool, ownTransfers, prefix, unknownMonth, walletQuestions, walletUnasked } from "./kit/invariants.ts";
 import type { GeneratedHousehold } from "./kit/truth.ts";
 import { tx } from "./helpers.ts";
 import { type HouseholdView, viewsOf } from "../../../tools/findings/households.ts";
@@ -91,12 +91,11 @@ describe("the invariant checks catch a household made wrong", () => {
     expect(moneyIn(h, bad).some((v) => v.line.includes("as groceries"))).toBe(true);
   });
 
-  it("I3c wallet role: a question that offers the wallet payer as the member's own money is found", () => {
-    const asked = walletQuestions(h, whole());
-    expect(asked.length).toBeGreaterThan(0);
-    expect(walletRole(h, whole(), asked)).toEqual([]);
-    expect(walletRole(h, whole(), asked.map((q) => ({ ...q, options: [...q.options, "own_money" as const] }))).map((v) => v.check)).toContain("I3c.wallet-role");
-    expect(walletRole(h, whole(), asked.map((q) => ({ ...q, proposal: "own_money" as const }))).map((v) => v.check)).toContain("I3c.wallet-role");
+  it("I3c wallet unasked: a question about the wallet payer is found", () => {
+    expect(walletQuestions(h, whole())).toEqual([]);
+    expect(walletUnasked(h, whole())).toEqual([]);
+    const question = [{ kind: "payer", key: "name:MOBILEPAY" }] as unknown as Parameters<typeof walletUnasked>[2];
+    expect(walletUnasked(h, whole(), question).map((v) => v.check)).toEqual(["I3c.wallet-unasked"]);
   });
 
   it(

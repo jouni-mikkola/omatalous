@@ -75,7 +75,7 @@ describe("the review count and the queue read once", () => {
 
     // a new payee is asked about
     const repo = t.s.finance(t.adminId);
-    await ingestTransactions(repo, "chk", [raw("2026-10-08", -61.2, "TOINEN KAUPPA XYZ", "KORTTIOSTO")], "csv");
+    await ingestTransactions(repo, "chk", [raw("2026-10-08", -361.2, "TOINEN KAUPPA XYZ", "KORTTIOSTO")], "csv");
     await reprocess(repo, t.s.settings);
     const grown = await items(t.adminId);
     expect(grown.map((i) => i.id)).toContain("payee_out:Toinen Kauppa Xyz");

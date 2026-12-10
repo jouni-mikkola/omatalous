@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { generatedSet, generateHousehold } from "./kit/generate.ts";
-import { type Check, monthlyLoans, type Violation, violationsOf, walletQuestions } from "./kit/invariants.ts";
+import { type Check, monthlyLoans, type Violation, violationsOf } from "./kit/invariants.ts";
 import { foundIdentities, KNOWN_VIOLATIONS, listedIdentities } from "./kit/known-violations.ts";
 import type { GeneratedHousehold, Spec } from "./kit/truth.ts";
 import { viewsOf } from "../../../tools/findings/households.ts";
@@ -54,16 +54,17 @@ describe("the invariants over the generated households", () => {
   });
 
   it(
-    "hold the checks that already pass: the wallet role, the loan parts and the unknown months, each over input that is not empty",
+    "hold the checks that already pass: the wallet never asked about, the loan parts and the unknown months, each over input that is not empty",
     () => {
-      const held: Check[] = ["I3c.wallet-role", "I4.loan-parts", "I7.unknown-month"];
+      const held: Check[] = ["I3c.wallet-unasked", "I4.loan-parts", "I7.unknown-month"];
       expect(violations().filter((v) => held.includes(v.check))).toEqual([]);
       expect(KNOWN_VIOLATIONS.filter((k) => held.includes(k.check))).toEqual([]);
       // a pass means something only when the checks had something to look at
       for (const h of households()) {
         const [whole, ...members] = viewsOf(h);
-        // the wallet's payments in are the first member's, so the household view and that member's view ask about them
-        if (h.spec.events?.includes("payment-app")) for (const v of [whole!, members[0] ?? whole!]) expect(walletQuestions(h, v).length, `${h.name} ${v.member ?? "household"}: wallet payer questions`).toBeGreaterThan(0);
+        // the wallet's payments in are the first member's, so the household view and that member's view hold them
+        const fromWallet = (v: (typeof whole & {})) => v.txs.filter((t) => h.truth.get(t.id)?.event === "payment-app" && t.amountCents > 0);
+        if (h.spec.events?.includes("payment-app")) for (const v of [whole!, members[0] ?? whole!]) expect(fromWallet(v).length, `${h.name} ${v.member ?? "household"}: wallet payments in`).toBeGreaterThan(0);
         if (h.spec.loan && h.spec.loan !== "none") expect(monthlyLoans(whole!).size, `${h.name}: loan proposals of the household view`).toBeGreaterThan(0);
       }
     },

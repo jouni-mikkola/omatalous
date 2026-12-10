@@ -15,8 +15,8 @@ const SHARE_PART = 5;
 const MIN_PAYERS = 2;
 const MAX_PAYERS = 10;
 
-/** The words a bank writes around a MobilePay payment that names nobody. */
-const NAMELESS_WORDS = new Set(["TIEDOT", "MOBILEPAY", "MOBILE", "PAY", "SOVELLUKSESSA", "SOVELLUKSEN", "SOVELLUS", "APPISSA", "MAKSU", "SIIRTO", "VIPPS", "PIVO", "SAAPUNUT", "SAAPUVA", "DETAILS", "IN", "THE", "APP", "SEE"]);
+/** The words a bank writes around a MobilePay payment that names nobody, the wallet company's legal form ("Vipps MobilePay AS") among them. */
+const NAMELESS_WORDS = new Set(["AS", "TIEDOT", "MOBILEPAY", "MOBILE", "PAY", "SOVELLUKSESSA", "SOVELLUKSEN", "SOVELLUS", "APPISSA", "MAKSU", "SIIRTO", "VIPPS", "PIVO", "SAAPUNUT", "SAAPUVA", "DETAILS", "IN", "THE", "APP", "SEE"]);
 const WALLET_WORDS = new Set(["MOBILEPAY", "VIPPS", "PIVO"]);
 
 /** Whether a payment's counterparty and text name only the wallet and no one: nothing but the words a bank writes around it. */

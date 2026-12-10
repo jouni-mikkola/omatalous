@@ -1,13 +1,13 @@
 import { dayNumber } from "../dates.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { isUnknownMerchant } from "../merchant.ts";
-import { ASK_LIMIT } from "../money-trace.ts";
+import { isUnnamedMobilePay } from "../mobilepay.ts";
 import { isOffMedian, isPersonName, PAYER_ROLES, payerKeyOf, payerKeysOf, payerRoleOf, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
 import { serviceNamed } from "../payment-services.ts";
 import { nameOf, userNameOf } from "../person-names.ts";
 import { steadyBy } from "../returns.ts";
 import { proposalWeight } from "../shared.ts";
-import { QUIET_PAYMENT_CENTS } from "../thresholds.ts";
+import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS } from "../thresholds.ts";
 import { normalizeIban } from "../transfers.ts";
 import type { IsoDate, PayerInput, PayerRole, UserInputs } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, netSpend, spendRows } from "./context.ts";
@@ -23,17 +23,16 @@ const UNTOLD_IN: ReadonlySet<IncomeType> = new Set(["unknown", "other_income"]);
 export const QUESTION_PAYEE = "question:payee:";
 
 const WINDOW_DAYS = 365;
-/** The payer key of MobilePay money that names no sender, and the roles it is asked about. */
-const WALLET_ROLES: readonly PayerRole[] = ["cost_share", "sales", "gift"];
 const MAX_ITEMS = 5;
 /** With payer roles in the inputs a visit asks at most this many questions, of every kind together. */
 const MAX_ITEMS_WITH_PAYERS = 3;
 
 /**
- * A payee of Muut menot with one payment of the window under `QUIET_PAYMENT_CENTS` is not asked about: the money stays
- * in Muut menot and counts once in the spending. A second payment or one of the limit asks it.
+ * A payee nothing recognised is asked about only when the answer matters: it came back (`ASK_PAYEE_PAYMENTS` payments in
+ * the window) or its money reaches `ASK_PAYEE_CENTS`. Any other stays in Muut menot or Muut tulot, counted once and
+ * shown there, and no question is made of it.
  */
-const isQuietPayment = (g: Group): boolean => g.count === 1 && g.cents < QUIET_PAYMENT_CENTS;
+const isWorthAsking = (g: Pick<Group, "count" | "cents">): boolean => g.count >= ASK_PAYEE_PAYMENTS || g.cents >= ASK_PAYEE_CENTS;
 
 /** A payee whose money nothing classified: the household picks it a category, or sets it aside. */
 interface PayeeQuestion {
@@ -74,7 +73,7 @@ interface PlanQuestion {
 }
 
 /**
- * A steady payer, or one whose money reaches `ASK_LIMIT` in the window, that no role answers: what is this money
+ * A steady payer, or one whose money reaches `ASK_PAYEE_CENTS` in the window, that no role answers: what is this money
  * (`PAYER_ROLES`). The answer moves every row of the payer, so the page says it rewrites the past.
  */
 interface PayerQuestion {
@@ -97,8 +96,6 @@ interface PayerQuestion {
   proposal: PayerRole | null;
   /** Sums of the window's rows of a steady payer that are off its usual sum: a role of cost share or gift leaves them out. */
   offMedianCents: number[];
-  /** MobilePay money that names no sender (all of it is one payer): the page asks what it is in its own words. */
-  wallet?: true;
 }
 
 type FrontQuestion = PayeeQuestion | LoanQuestion | PlanQuestion | PayerQuestion;
@@ -184,14 +181,19 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
   return steady && t.category === "p2p_in" ? "cost_share" : null;
 }
 
-/** One question per payer that no role answers and that is steady or reaches `ASK_LIMIT`; `covered`: the merchants whose own question they take over. */
+/**
+ * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
+ * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
+ * holds nothing to check an answer against, so it stays money from people.
+ */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);
   // one person is one payer, however their rows name them (the same keys Tarkistettavat's member money reads)
   const incoming = ctx.txs.filter((t) => t.amountCents > 0);
   const keyOf = payerKeysOf(incoming, ctx.pooled);
   // the run's median: every row of the member's, not the window's (applyPayerRoles reads the same rows)
-  const steady = steadyBy(incoming, keyOf);
+  // wallet rows that name no sender are many people's money: they make no payer steady
+  const steady = steadyBy(incoming.filter((t) => !isUnnamedMobilePay(t)), keyOf);
   // the keys a payer's rows were known by before they were one: a payer put aside under any of them stays aside
   const rawKeys = new Map<string, Set<string>>();
   for (const t of incoming) {
@@ -211,23 +213,21 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const covered = new Set<string>();
   for (const [key, all] of byPayer) {
     // a row an answer reaches is the answer's to say; a payer whose rows were answered by account number may have others by name
-    const open = all.filter((t) => isOpenIncome(t, ctx.netted) && !payerRoleOf(payers.roles, t, payers.memberId));
+    // the bank may print the wallet company as the payer: a row that names no sender is not asked about under that name either
+    const open = all.filter((t) => isOpenIncome(t, ctx.netted) && !isUnnamedMobilePay(t) && !payerRoleOf(payers.roles, t, payers.memberId));
     if (!open.length) continue;
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
-    if (typical === undefined && cents < ASK_LIMIT) continue;
+    if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));
     const largest = all.reduce((a, b) => (b.amountCents > a.amountCents ? b : a));
     const lastDate = open.reduce((d, t) => (t.bookingDate > d ? t.bookingDate : d), open[0]!.bookingDate);
     const offMedianCents = typical === undefined ? [] : open.filter((t) => isOffMedian(t.amountCents, typical)).map((t) => incomeAsAsked(t, ctx.netted));
-    // money from the wallet with no sender is shares, sales or other income: never pay, never the member's own money
-    const wallet = key === WALLET_PAYER_KEY;
-    const options = wallet ? WALLET_ROLES : isPerson ? PAYER_ROLES : PAYER_ROLES.filter((r) => r !== "own_money");
-    // a proposal is one of the options: the wallet has no account, so it is never proposed as the member's own money
+    const options: readonly PayerRole[] = isPerson ? PAYER_ROLES : PAYER_ROLES.filter((r) => r !== "own_money");
     const proposed = roleProposal(largest, typical !== undefined, own, ownIbans);
-    items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents, ...(wallet ? { wallet: true as const } : {}) });
+    items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents });
     for (const t of open) covered.add(t.merchant);
   }
   return { items, covered };
@@ -272,7 +272,7 @@ export function buildQuestions(ctx: AnalysisContext, range: DateRange, inputs: U
     for (const g of groups.values()) {
       const merchant = groupName(g);
       const named = [...g.names.keys()];
-      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && !(kind === "payee_out" && isQuietPayment(g))) items.push({ kind, merchant, names: named, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
+      if (g.cents > 0 && !named.some((n) => dismissed.has(n)) && !(kind === "payee_in" && named.some((n) => asked.covered.has(n))) && isWorthAsking(g)) items.push({ kind, merchant, names: named, cents: g.cents, count: g.count, rowIds: g.rowIds, lastDate: g.lastDate, ...(kind === "payee_out" && serviceNamed(merchant) ? { service: serviceNamed(merchant)! } : {}) });
     }
   }
   for (const p of proposals) {

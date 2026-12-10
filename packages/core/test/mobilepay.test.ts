@@ -69,11 +69,11 @@ describe("the payment service in a row", () => {
   it("no shop found: the row stays with the service under one merchant, and is asked once per service", () => {
     const rows = run([
       ...[1, 2, 3].map((d) => tx({ bookingDate: `2026-09-0${d}`, amountCents: -eur(40), merchant: normalizeMerchant("TRUSTLY GROUP AB", `Viite 1234${d}`), counterparty: "TRUSTLY GROUP AB", description: `Viite 1234${d}` })),
-      tx({ bookingDate: "2026-09-04", amountCents: -eur(60), merchant: "PayPal", counterparty: "PAYPAL" }),
+      tx({ bookingDate: "2026-09-04", amountCents: -eur(360), merchant: "PayPal", counterparty: "PAYPAL" }),
     ]);
     expect(new Set(rows.map((t) => t.merchant))).toEqual(new Set(["Trustly", "PayPal"]));
     const items = buildQuestions(createContext(rows, [checking], "2026-10-09"), { from: "2026-09-01", to: "2026-10-09" }, NO_INPUTS).items;
-    expect(items.map((i) => (i.kind === "payee_out" ? [i.service, i.count, i.cents] : null))).toEqual([["Trustly", 3, 12000], ["PayPal", 1, 6000]]);
+    expect(items.map((i) => (i.kind === "payee_out" ? [i.service, i.count, i.cents] : null))).toEqual([["PayPal", 1, 36000], ["Trustly", 3, 12000]]);
   });
 
   it("MobilePay to a person is a transfer to a person, to a company the normal chain", () => {
@@ -139,12 +139,12 @@ describe("shares that friends send back by MobilePay", () => {
     expect(matchMobilePayShares(buy, [{ id: "a", day: 101, cents: 1800 }, { id: "b", day: 102, cents: 1800 }]).size).toBe(2);
   });
 
-  it("a lone payment in beside a grocery purchase stays income and is asked about", () => {
+  it("a lone payment in beside a grocery purchase stays income, and wallet money with no sender is not asked about", () => {
     const rows = [tx({ id: "g", bookingDate: "2026-09-03", amountCents: -5400, merchant: "Prisma", counterparty: "PRISMA", description: "KORTTIOSTO" }), friend("a", "2026-09-04", 18), friend("b", "2026-09-20", 40), friend("c", "2026-09-28", 50)];
     const final = run(rows);
     expect([final[1]!.category, incomeOf(final), spendOf(final, "groceries")]).toEqual(["p2p_in", 10800, 5400]);
     const questions = buildQuestions(createContext(final, [checking], "2026-10-09"), { from: "2026-09-01", to: "2026-10-09" }, { ...NO_INPUTS, payers: { memberId: "m", roles: [] } }).items.filter((i) => i.kind === "payer");
-    expect(questions).toMatchObject([{ key: "name:MOBILEPAY", count: 3, cents: 10800, wallet: true, options: ["cost_share", "sales", "gift"], proposal: null }]);
+    expect(questions).toEqual([]);
   });
 
   it("a row 7 days after matches, one 8 days after does not, and nor does one before", () => {
@@ -282,16 +282,18 @@ describe("what is left is asked once", () => {
   const today = "2026-10-09";
   const asked = (rows: Transaction[], payers?: PayerInput) => buildQuestions(createContext(run(rows, payers), [checking], today), { from: "2026-09-01", to: today }, { ...NO_INPUTS, ...(payers ? { payers } : {}) }).items;
 
-  it("unmatched MobilePay money in is one question with the three answers' roles, never one per row", () => {
-    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), friend("c", "2026-09-20", 80)];
-    const items = asked(rows, { memberId: "m", roles: [] }).filter((i) => i.kind === "payer");
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({ key: "name:MOBILEPAY", count: 3, cents: 21000, wallet: true, options: ["cost_share", "sales", "gift"] });
+  it("unmatched MobilePay money in is no question, by the wallet or by its rows, whatever the wallet company's legal form", () => {
+    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), ...["c", "d", "e", "g", "h"].map((id, n) => ({ ...friend(id, `2026-0${5 + n}-20`, 400), counterparty: "VIPPS MOBILEPAY AS," }))];
+    expect(asked(rows, { memberId: "m", roles: [] })).toEqual([]);
+    // one row of the wallet company's that does name its sender does not bring the nameless ones back
+    const named = { ...friend("f", "2026-09-25", 20), counterparty: "VIPPS MOBILEPAY AS,", description: "MobilePay Matti Meikalainen" };
+    expect(asked([...rows, named], { memberId: "m", roles: [] })).toEqual([]);
+    expect(asked(rows)).toEqual([]);
   });
 
-  it("matched rows are not in the question, an answered group is not asked again", () => {
+  it("neither matched rows nor the row left over are asked about, answered or not", () => {
     const rows = [dinner("p", "2026-09-03", 400), friend("a", "2026-09-04", 100), friend("b", "2026-09-04", 100), friend("c", "2026-09-04", 100), friend("x", "2026-09-20", 190)];
-    expect(asked(rows, { memberId: "m", roles: [] }).filter((i) => i.kind === "payer")).toMatchObject([{ count: 1, cents: 19000 }]);
+    expect(asked(rows, { memberId: "m", roles: [] }).filter((i) => i.kind === "payer")).toEqual([]);
     const answered: PayerInput = { memberId: "m", roles: [{ scope: "member", userId: "m", counterpartyKey: "name:MOBILEPAY", role: "sales" }] };
     expect(asked(rows, answered).filter((i) => i.kind === "payer")).toEqual([]);
   });

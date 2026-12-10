@@ -96,7 +96,8 @@ export const THRESHOLDS = {
   spikeMinCents: threshold(5000, "cents", "A judgement: a rise under 50 € is worth a line in the report, not a warning."),
   spikeMinPurchases: threshold(3, "count", "A judgement: a spike is more of the same, so at least three purchases make it."),
   cardFlowDays: threshold(90, "days", "A judgement: three months of a card's own rows tell whether its debt grows; one month is a swing of the pay cycle."),
-  quietPaymentCents: threshold(5000, "cents", "A judgement: one payment under 50 € to a payee nothing recognised stays in Muut menot and is not asked about, since the answer moves too little to be worth a question. A second payment or one of 50 € or more asks it."),
+  askPayeeCents: threshold(30000, "cents", "A judgement: a payee or a payer nothing recognised is asked about from 300 € in a year. Under it the answer moves too little to be worth a question, and the money stays in Muut menot or Muut tulot."),
+  askPayeePayments: threshold(3, "count", "A judgement: a payee paid three times in a year comes back, so one answer sorts what follows too. One or two payments under the sum limit are not asked about."),
 } as const;
 
 export const USUAL_MONTHS = THRESHOLDS.usualMonths.value;
@@ -170,7 +171,8 @@ export const ONE_OFF_TIMES = THRESHOLDS.oneOffTimes.value;
 export const REGULAR_LEVEL_SHARE = THRESHOLDS.regularLevelShare.value;
 export const LOAN_ROW_TOLERANCE_CENTS = THRESHOLDS.loanRowToleranceCents.value;
 export const LOAN_ROW_TOLERANCE_SHARE = THRESHOLDS.loanRowToleranceShare.value;
-export const QUIET_PAYMENT_CENTS = THRESHOLDS.quietPaymentCents.value;
+export const ASK_PAYEE_CENTS = THRESHOLDS.askPayeeCents.value;
+export const ASK_PAYEE_PAYMENTS = THRESHOLDS.askPayeePayments.value;
 export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;
 export const SPIKE_MIN_CENTS = THRESHOLDS.spikeMinCents.value;
 export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;
