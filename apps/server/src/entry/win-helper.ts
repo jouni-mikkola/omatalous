@@ -4,16 +4,38 @@
  *   node.exe dist\win-helper.js install [--lan]      (this version: files, service, access lists, start; --lan opens it to the home network)
  *   node.exe dist\win-helper.js setup-link           (the address to open, with the first admin's one-time code while no user exists)
  *   node.exe dist\win-helper.js uninstall [--purge]  (the service away; --purge removes the household's data too)
+ *   node dist/win-helper.js verify FILE BUNDLE REVISION (is FILE signed by this project's release workflow in a run on the commit REVISION)
  *
- * It takes no other word and reads nothing from the database.
+ * It takes no other word and reads nothing from the database. `verify` runs on any system: the release workflow asks it
+ * about the files it has just signed, so a signature an install would refuse stops the release.
  */
-import { dirname, resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { installService, printSetupLink, uninstallService } from "../windows/install.ts";
+import { fetchTrustedRoot, verifyReleaseFile } from "../windows/release-signature.ts";
 
-const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge]";
+const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge] | verify FILE BUNDLE REVISION";
+
+/** Exit code 0 and one line when the signature holds, 1 and the reason when it does not. */
+async function verify(file: string, bundle: string, commit: string): Promise<number> {
+  // a folder of this run alone: what Sigstore's root is fetched into is trusted on the next read
+  const cache = mkdtempSync(join(tmpdir(), "omatalous-sigstore-"));
+  try {
+    const root = await fetchTrustedRoot(cache).catch((err: Error) => {
+      throw new Error(`Sigstore's trusted root could not be fetched: ${err.message}`);
+    });
+    const signer = verifyReleaseFile(readFileSync(file), readFileSync(bundle, "utf8"), commit, root);
+    console.log(`${file} is signed by ${signer} on revision ${commit}`);
+    return 0;
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+}
 
 async function main(args: string[]): Promise<number> {
+  if (args[0] === "verify" && args.length === 4) return verify(args[1] ?? "", args[2] ?? "", args[3] ?? "");
   if (process.platform !== "win32") {
     console.error("This helper runs on Windows only.");
     return 2;

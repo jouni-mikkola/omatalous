@@ -292,6 +292,16 @@ jobs:
       - name: The service installs, runs under its own account, comes back and uninstalls
         if: ${{ !cancelled() }}
         run: ./tools/ci/windows-service.ps1 "$env:RUNNER_TEMP\payload"
+      - name: The helper's signature check fetches Sigstore's root and refuses a file another project signed
+        if: ${{ !cancelled() }}
+        run: |
+          $f = 'apps/server/test/fixtures/sigstore'
+          $bundle = "$env:RUNNER_TEMP\bundle.sigstore.json"
+          [IO.File]::WriteAllBytes($bundle, [Convert]::FromBase64String((Get-Content "$f/bundle.sigstore.json.b64" -Raw)))
+          $out = & "$env:RUNNER_TEMP\payload\node.exe" "$env:RUNNER_TEMP\payload\dist\win-helper.js" verify "$f/a.txt" $bundle c7b3dfb335f051e1c86bda4c716fac97df62ad81 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 1 -or $out -notmatch 'the signature is refused: certificate identity error') { Write-Host "expected a refusal by identity, got exit code $LASTEXITCODE"; exit 1 }
+          exit 0
       - name: Windows installer
         if: ${{ !cancelled() }}
         run: ./tools/windows/installer.ps1 "$env:RUNNER_TEMP\payload" "$env:RUNNER_TEMP\installer"
