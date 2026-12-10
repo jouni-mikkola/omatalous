@@ -1,5 +1,5 @@
 import { fold } from "./merchant.ts";
-import { userPhrases } from "./categorize.ts";
+import { userPhrases } from "./categorize-patterns.ts";
 import type { CategoryRule } from "./types.ts";
 
 /** What matching compares of a rule's pattern: two rules of one field with the same key match the same rows. */

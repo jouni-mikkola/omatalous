@@ -44,6 +44,7 @@ export * from "./bank-freshness.ts";
 export * from "./connection-health.ts";
 export * from "./categorize.ts";
 export * from "./categorize-direction.ts";
+export * from "./categorize-patterns.ts";
 export * from "./categorize-own-rule.ts";
 export * from "./rule-key.ts";
 export * from "./industry.ts";
