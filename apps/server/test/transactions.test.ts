@@ -56,6 +56,10 @@ describe("the rule a row's category came from", () => {
     expect(mine.find((t) => t.merchant === "Qwerty Puoti")).toMatchObject({ category: "shopping", categorySource: "rule", ownRule: { field: "merchant", pattern: "Qwerty" } });
     // a rule of the app took the grocery row: no rule of the user's is named
     expect(mine.find((t) => t.merchant !== "Qwerty Puoti")).not.toHaveProperty("ownRule");
+    // read again from what the context kept, then a new rule replaces the context and the row's answer
+    expect(await rows(admin)).toEqual(mine);
+    await admin.call("POST", "/api/rules", { field: "merchant", pattern: "Lidl", category: "groceries" });
+    expect((await rows(admin)).find((t) => t.merchant !== "Qwerty Puoti")).toMatchObject({ ownRule: { field: "merchant", pattern: "Lidl" } });
 
     // a member who sees the account shared does not read the owner's rules
     const eero = await member("eero");
