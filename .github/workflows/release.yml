@@ -237,6 +237,7 @@ jobs:
           path: ${{ runner.temp }}/windows/*.tar.gz
           retention-days: 3
           if-no-files-found: error
+          overwrite: true
 
   windows-dry-run:
     # The rehearsal's Windows leg: the installer is built from the files of the image the rehearsal tested and run on a
@@ -313,6 +314,8 @@ jobs:
           path: ${{ runner.temp }}/windows/*.tar.gz
           retention-days: 3
           if-no-files-found: error
+          # a job that is run again replaces what its first attempt kept
+          overwrite: true
 
   windows:
     # The installer is built from the files of the amd64 image that passed its smoke test, and run on a Windows runner:
@@ -344,6 +347,7 @@ jobs:
           path: ${{ runner.temp }}/windows-release/
           retention-days: 3
           if-no-files-found: error
+          overwrite: true
 
   index:
     # A candidate only. The runner's buildx pushes an index only under a tag ("can't push with no tags specified"), and a
@@ -481,6 +485,7 @@ jobs:
           path: ${{ runner.temp }}/windows-release/
           retention-days: 3
           if-no-files-found: error
+          overwrite: true
 
   release:
     # A job of its own: it may write the repository's releases, which the job that signs and pushes images must not.
