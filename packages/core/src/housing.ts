@@ -33,6 +33,7 @@ import { dayNumber } from "./dates.ts";
 import type { Debt } from "./debt-part.ts";
 import { heldLoans } from "./holdings.ts";
 import { belowWhole, householdDebts } from "./household-debts.ts";
+import { trackedInputs } from "./loan-tracked.ts";
 import { fitsPayment, loanProposals, takenSeries } from "./loan-detect.ts";
 import { typedRateBpOn } from "./loan-schedule.ts";
 import { endOf, hasReferenceRate, loanNextPayment, loansOf, type NextPayment, typedBill } from "./loans.ts";
@@ -138,7 +139,7 @@ export function buildHousing(ctx: AnalysisContext, balances: readonly BalanceInp
   const running = ctx.recurring.filter((s) => isContract(s) && !isCancelled(cancelled, s));
   const bySum = (a: RecurringSeries, b: RecurringSeries) => b.monthlyCents - a.monthlyCents || (a.id < b.id ? -1 : 1);
 
-  const debts = householdDebts(balances, inputs, today);
+  const debts = householdDebts(balances, trackedInputs(ctx, inputs), today);
   const homeLoans = (of: typeof debts) => heldLoans(balances, of).filter(({ row }) => row.kind === "mortgage" && row.leftCents !== 0);
   let saved = homeLoans(debts);
   // a series the household said is its home loan, or that a home owner's big instalment places, is paid for the home as a mortgage is

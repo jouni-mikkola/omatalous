@@ -91,7 +91,7 @@ const nameWords = (name: string): string[] => fold(name).split(/\s+/).filter((w)
  * Rahoitus Joustoluotot") and is paid under its company's name ("Esimerkki Rahoitus Oy"), so one name, without its
  * words of a loan, begins the other with two words or more, or the two are the same.
  */
-function drawnBy(drawName: string, payee: string): boolean {
+export function drawnBy(drawName: string, payee: string): boolean {
   const [a, b] = [nameWords(drawName), nameWords(payee)];
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   return short.length > 0 && (short.length >= 2 || short.length === long.length) && short.every((w, i) => long[i] === w);

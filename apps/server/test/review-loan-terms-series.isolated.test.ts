@@ -25,6 +25,7 @@ const proposal = (key: string): LoanProposal => ({
   payee: "Esimerkkirahoitus",
   accountId: "chk",
   paymentCents: 90_000,
+  baseCents: 90_000,
   monthlyCents: 90_000,
   months: 3,
   firstDate: "2026-08-02",

@@ -37,6 +37,8 @@ import {
 } from "../loans.ts";
 import type { AccountType, BalanceInput, IsoDate, Loan, Part, UserInputs } from "../types.ts";
 
+import { type DebtPaid, debtPaid } from "./debt-paid.ts";
+
 export type { MaybeTwice };
 
 /** The reference rate moves the scenario lines tell, in hundredths of a percent: one percentage point down and up. */
@@ -101,6 +103,8 @@ export interface LoanRow {
    * has passed or when the account's balance is the older of the two (the row then holds the typed balance).
    */
   balanceDate: IsoDate;
+  /** The day the household typed the balance, on a loan whose balance the booked payments since moved to `balanceDate` (`trackedInputs`). Left out on every other row. */
+  trackedFrom?: IsoDate;
   /** The typed rate in force on the day: after the day of a step in it, the step's rate. Not the cost: that is `cost.rateMilli`. */
   rateBp: number | null;
   reference: Loan["reference"];
@@ -174,6 +178,8 @@ export interface LoansReport {
   overdraftTwice: readonly MaybeTwice[];
   /** The credits whose payments stopped inside the twelve complete months and that the household answered "Maksettu pois" for, the latest payment first: no debt, listed under Päättyneet so they do not vanish. */
   ended: readonly EndedCredit[];
+  /** What each lender was paid in the last twelve months, the base instalment and what was paid on top apart (`debtPaid`). */
+  paid: DebtPaid;
 }
 
 /** Korot ja kulut 12 kk of all the debts, and its parts where every debt splits them. */
@@ -268,6 +274,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
       ...(part ? { part } : {}),
       balance,
       balanceDate: loan.balanceDate,
+      ...(loan.trackedFrom ? { trackedFrom: loan.trackedFrom } : {}),
       rateBp: typedRateBpOn(loan, day),
       reference: loan.reference,
       repayment: loan.repayment,
@@ -310,5 +317,6 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     maybeTwice: maybeTwice(balances, debts),
     overdraftTwice: overdraftTwice(balances, debts),
     ended: paidOffCredits(ctx, inputs),
+    paid: debtPaid(ctx),
   };
 }

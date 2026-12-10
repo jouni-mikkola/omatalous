@@ -32,6 +32,7 @@ import { isCut } from "./shared.ts";
 import { cancelledSubjects, isCancelled, isContract } from "./commitments.ts";
 import { monthOf } from "./dates.ts";
 import { creditDraws, drawnKind, fewPayments, INSTALMENT_SERVICE, isKnownLender, isLenderPayment, LOAN_CATEGORIES, MIN_LOAN_PAYMENT_CENTS, owedAtLeast, planRuns } from "./lender-runs.ts";
+import { baseInstalment } from "./loan-base.ts";
 import { loansOf, typedBill } from "./loans.ts";
 import { planAnswers } from "./plan-answer.ts";
 import { fold } from "./merchant.ts";
@@ -56,6 +57,12 @@ export interface LoanProposal {
   accountId: string;
   /** The usual payment, positive, as the bank charges it: whole, also where the rows are cut to a part. It matches and names the loan; no total reads it. */
   paymentCents: number;
+  /**
+   * The base instalment the payee is paid (`baseInstalment`), whole as the bank charges it, for the payment field of the
+   * loan's form. It reads every payment to the payee on the account where this is the payee's one proposal there, else
+   * the proposal's own charges. Null when the rows show no base: the household types the payment.
+   */
+  baseCents: number | null;
   /**
    * What the series costs a month in this view, positive: its `monthlyCents`, the figure Kiinteät and Laskut add up. It is
    * the viewer's part where the account is a joint one with a told split (ADR 0016) and the bank's whole payment
@@ -267,6 +274,7 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
   const owner = ownsHome(ctx);
 
   const out: LoanProposal[] = [];
+  const chargesOf = new Map<string, AnalysisTx[]>();
   for (const s of candidates) {
     const parts = parseSeriesId(s.id);
     if (!parts || parts.direction !== "out" || parts.product === "habit") continue;
@@ -323,6 +331,7 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
     const kindUnknown = issuer && !steady && told === null && drawn === null && !placing.placed && !plan;
     const home = !kindUnknown && !placing.placed && drawn === null && owner && paymentCents > MORTGAGE_PAYMENT_CENTS;
     const owed = isFew ? fewOwed : (owedAtLeast(txs, draws, s.merchant, ctx.today)?.cents ?? null);
+    chargesOf.set(s.id, charges);
     out.push({
       // a sum that changes is no product: the key names every series of the payee on the account, as a card's does (unconnected-cards.ts)
       key: seriesId({ ...parts, product: kindUnknown ? null : cut ? paymentCents : (parts.product ?? paymentCents) }),
@@ -330,6 +339,7 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
       payee: withoutSwedishTwin(s.merchant),
       accountId: parts.accountId,
       paymentCents,
+      baseCents: null,
       monthlyCents: isFew ? null : s.monthlyCents,
       ...(owed ? { owedAtLeastCents: owed } : {}),
       ...(isFew ? { rowIds: s.transactionIds } : {}),
@@ -344,6 +354,12 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
       planAnswer: plan ? planned(s, charges) : null,
       reference: references.size === 1 ? [...references][0]! : null,
     });
+  }
+  for (const p of out) {
+    const alone = out.every((o) => o === p || o.accountId !== p.accountId || o.payee !== p.payee);
+    const merchant = parseSeriesId(p.seriesId)?.merchant;
+    const rows = alone ? txs.filter((t) => t.amountCents < 0 && !t.isTransfer && t.bookingDate <= ctx.today && t.accountId === p.accountId && t.merchant === merchant && LOAN_CATEGORIES.has(t.category)) : [];
+    p.baseCents = baseInstalment((rows.length ? rows : (chargesOf.get(p.seriesId) ?? [])).map((t) => ({ date: t.bookingDate, cents: -billCents(t) }))).cents;
   }
   return out.sort((a, b) => b.paymentCents - a.paymentCents || (a.key < b.key ? -1 : 1));
 }
