@@ -1,8 +1,8 @@
 // Decision: which rows of one calendar year the household checks against the pre-filled tax return, and whether a refund or a residual tax is on the accounts
-import { type AnalysisContext, historyCovers } from "../analysis/context.ts";
+import { type AnalysisContext, COVER_SLACK_DAYS } from "../analysis/context.ts";
 import { spendSelect } from "../analysis/counted.ts";
 import { debtRowParts, savedLoanPaidBy } from "../analysis/debt-split.ts";
-import { monthOf } from "../dates.ts";
+import { daysBetween, monthOf } from "../dates.ts";
 import { type DateRange, toDayRange } from "../analysis/period.ts";
 import type { IncomeGroup, IncomeType } from "../analysis/income.ts";
 import { paysHouseholdCreditWork } from "../household-credit.ts";
@@ -149,7 +149,7 @@ export function taxYearReport(ctx: AnalysisContext, range: DateRange, income: Ta
     year,
     range: days,
     partial: days.to < `${year}-12-31`,
-    dataFrom: ctx.dataFrom !== null && !historyCovers(ctx, days.from) ? ctx.dataFrom : null,
+    dataFrom: ctx.dataFrom !== null && daysBetween(days.from, ctx.dataFrom) > COVER_SLACK_DAYS ? ctx.dataFrom : null,
     income: { totalCents: types.reduce((a, t) => a + t.totalCents, 0), earnedCents: types.filter((t) => t.earned).reduce((a, t) => a + t.totalCents, 0), types },
     refunds: { cents: income.types.find((t) => t.type === "tax_refund")?.totalCents ?? 0, rows: refundRows },
     residual: { cents: sum(residualRows), rows: residualRows },

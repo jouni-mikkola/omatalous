@@ -184,7 +184,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_source_accounts": "Omilta tileiltä ja korteilta",
   "rpt.mf_interest": "Korot ja luottokulut",
   "rpt.mf_principal": "Lyhennykset",
-  "rpt.mf_card_purchases": "Kortilla ostettu, ei luokissa",
+  "rpt.mf_card_purchases": "Kortilla ostettu, ei kategorioissa",
   "rpt.mf_unsplit": "Velanhoito, ei jaettu korkoihin ja lyhennyksiin",
   "rpt.mf_unsplit_by": "Velanhoito, ei jaettu korkoihin ja lyhennyksiin, maksunsaajittain",
   "rpt.mf_unsplit_payee": "Maksunsaaja",
