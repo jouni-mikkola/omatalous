@@ -1060,6 +1060,7 @@
      "monthlyCents": 61240,
      "baseCents": 61240,
      "key": "out:chk:Nordea Bank Abp#61240",
+     "kind": "mortgage",
      "card": false
     }
    ]

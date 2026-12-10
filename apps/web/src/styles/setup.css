@@ -17,5 +17,11 @@
 .lender-fields-row input, .lender-fields select { min-height: var(--tap-min); }
 .lender-fields select { max-inline-size: 18rem; }
 .lender-fields-actions { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
+/* the lenders of Varat ja velat: a row each, the fields of one open under its name */
+.lender-rows { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
+.lender-rows > li { display: grid; gap: var(--sp-12); padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--border); }
+.lender-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-16); }
+.lender-row-name { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; font-weight: var(--w-strong); }
+.lender-row-sum { font-variant-numeric: tabular-nums; color: var(--text-2); }
 .lender-fields-actions > * { min-height: calc(var(--tap-min) + var(--sp-12)); padding-inline: var(--sp-16); }
 }

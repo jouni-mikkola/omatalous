@@ -105,4 +105,12 @@ export const FI_REPORTS_3 = {
   "rpt.eo_place": "Paikka",
   "rpt.eo_last": "Viimeksi",
   "rpt.eo_per_visit": "Käyntiä kohti",
+  "rpt.dp_title": "Lainojen maksut",
+  "rpt.dp_base": "Erä",
+  "rpt.dp_extra": "Ylimääräinen",
+  "rpt.dp_chart": "Lainojen maksut kuukausittain, erä ja ylimääräinen",
+  "rpt.dp_lender": "Lainanantaja",
+  "rpt.dp_caption": "Lainojen maksut lainanantajittain, 12 kk",
+  "rpt.dp_base_now": "Erä nyt",
+  "rpt.dp_ended": "Päättynyt",
 } as const;

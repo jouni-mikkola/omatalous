@@ -295,6 +295,7 @@ export const FI_REPORTS_5 = {
   "rpt.dl_slider": "Maksa velkoja kuussa enemmän",
   "rpt.dl_extra": "+{amount} / kk",
   "rpt.dl_saved": "Korkoja säästyy {amount}",
+  "rpt.dl_earlier": "{months} kk aiemmin",
   "rpt.dl_q": "Velkojen päättymisaika",
   "rpt.dl_aria": "Jokaisen velan viimeinen maksu vuosiakselilla",
   "rpt.dl_own": "Pisteviiva: päättyisi omilla maksuilla",

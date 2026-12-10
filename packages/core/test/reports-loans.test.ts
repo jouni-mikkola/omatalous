@@ -310,6 +310,9 @@ describe("the plan of the debts and the slider steps", () => {
     expect(r.planSteps.map((s) => s.extraCents)).toEqual([5_000, 10_000, 15_000, 20_000, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000]);
     r.planSteps.forEach((s, i) => {
       expect(s.savedMoreCents).toBe(s.plan.savedCents - r.plan!.savedCents);
+      // the months the step brings the last payment nearer, counted month to month
+      const months = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+      expect(s.monthsEarlier).toBe(months(r.plan!.debtFreeDate) - months(s.plan.debtFreeDate));
       expect(s.plan.debts.map((d) => d.id)).toEqual(["a"]);
       expect(s.plan.debts[0]!.baseEndDate).toBe(r.plan!.debts[0]!.baseEndDate);
       if (i > 0) {
@@ -318,6 +321,7 @@ describe("the plan of the debts and the slider steps", () => {
       }
     });
     expect(r.planSteps[0]!.plan.debtFreeDate < r.plan!.debtFreeDate).toBe(true);
+    expect(r.planSteps[0]!.monthsEarlier).toBeGreaterThan(0);
   });
 
   it("is empty while a debt has no plan, so no date tells a part of the debt as all of it", () => {

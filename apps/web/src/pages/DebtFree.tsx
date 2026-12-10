@@ -49,6 +49,7 @@ function DebtPlan({ plan, steps, loans, today }: { plan: Plan; steps: Loans["pla
         {step && moved && <del className="debt-was">{monthYear(plan.debtFreeDate)}</del>}
         {monthYear(shown.debtFreeDate)}
       </p>
+      {step && step.monthsEarlier > 0 && <p className="debt-saved">{t("rpt.dl_earlier", { months: step.monthsEarlier })}</p>}
       {step && step.savedMoreCents > 0 && <p className="debt-saved">{t("rpt.dl_saved", { amount: money(step.savedMoreCents, false) })}</p>}
       {steps.length > 0 && (
         <div className="debt-slider">

@@ -244,6 +244,23 @@ describe("Raportit: Lainat", () => {
     expect(out).not.toContain("tiedossa");
   });
 
+  it("gives a lender the rows show a row of its own to type in, and sends nobody to Tarkistettavat for it", () => {
+    const unsaved = [
+      { debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, baseCents: 10_000, key: "out:a:Esimerkkirahoitus#10000", kind: "car" as const, card: false },
+      { debtId: "proposal:c", name: "Mallirahoitus", monthlyCents: 4_600, baseCents: null, key: "out:a:Mallirahoitus", kind: "consumer" as const, kindUnknown: true as const, card: false },
+      { debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true },
+    ];
+    const out = html(loans, context(report([row()], { unsaved })));
+    // the lenders have rows, the second closed behind its button; the card stays in the short list and keeps the link to its question
+    expect(out).toContain('id="velan-tiedot"');
+    expect(out).toMatch(/<span class="lender-row-name">Esimerkkirahoitus<\/span><span class="lender-row-sum">100,00 €\/kk<\/span><\/div>/);
+    expect(out).toContain('aria-label="Velan tiedot: Mallirahoitus"');
+    expect(words(out)).toContain("Saldo puuttuu Esimerkkikauppa");
+    expect(out).toContain(">Lisää velan määrä</a>");
+    // with the lenders alone nothing links to the list of Tarkistettavat
+    expect(html(loans, context(report([row()], { unsaved: unsaved.slice(0, 2) })))).not.toContain("#/review?item=loan-terms");
+  });
+
   it("shows a dash, never 0, for an unsaved debt with no monthly figure", () => {
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkierä", monthlyCents: null, card: false }];
     const out = html(loans, context(report([], { unsaved, payments: { monthlyCents: 0, counted: 0, unknown: 0, bullets: 0 } })));

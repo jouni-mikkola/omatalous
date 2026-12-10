@@ -162,8 +162,9 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   await expect(section.locator(".loan-blank a")).toHaveCount(0);
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
-  // the links to what is missing (in the tiles, the debt line and the head of Lainat) all go to the same list
-  await expect(page.locator("main").getByRole("link", { name: /Lisää (velan määrä|velkojen määrät)/ })).toHaveAttribute("href", /item=loan-terms/);
+  // the loan nobody saved is typed in its own row here, so nothing sends the reader to the list of Tarkistettavat for it
+  await expect(section.locator("#velan-tiedot").getByRole("button", { name: "Tallenna" })).toHaveCount(1);
+  await expect(page.locator("main").getByRole("link", { name: /Lisää (velan määrä|velkojen määrät)/ })).toHaveCount(0);
 
   // the mortgage's drill: the payment split into its interest and amortisation, and what a point of the reference rate does
   const cost = cents(plain(await rows.nth(0).locator("td").last().innerText()));
