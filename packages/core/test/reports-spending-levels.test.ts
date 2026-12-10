@@ -21,6 +21,12 @@ describe("reports: spending levels", () => {
     const s = r.spendingMonths;
     for (const c of s.categories) expect(c.lastOff).toBe(Math.abs(c.lastDiffCents!) >= gateFor(c.typicalCents!));
   });
+
+  it("a category's payees of each month add up to its month, and the outlines of the categories are no more than the month's", () => {
+    const s = r.spendingMonths;
+    s.previousTotals.forEach((v, i) => v !== null && expect(s.categories.reduce((sum, c) => sum + (c.previous[i] ?? 0), 0)).toBeLessThanOrEqual(v));
+    for (const c of s.categories) s.months.forEach((_, i) => expect(c.monthPayees[i]!.reduce((sum, p) => sum + p.cents, 0) + c.otherMonthCents[i]!).toBe(c.values[i]));
+  });
 });
 
 describe("reports: the two usual figures of Menot kategorioittain", () => {

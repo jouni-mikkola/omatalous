@@ -4534,6 +4534,9 @@
   "totals": [
    276614
   ],
+  "previousTotals": [
+   309880
+  ],
   "totalCents": 276614,
   "fromSavings": [
    0
@@ -4573,6 +4576,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     105000
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Sato",
+       "cents": 105000,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Sato",
@@ -4598,6 +4616,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     61240
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Nordea Bank Abp",
+       "cents": 61240,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Nordea Bank Abp",
@@ -4623,6 +4656,31 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     59781
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "S-Market",
+       "cents": 27319,
+       "count": 6
+      },
+      {
+       "name": "Lidl",
+       "cents": 6029,
+       "count": 1
+      },
+      {
+       "name": "K-Citymarket",
+       "cents": 5481,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "S-Market",
@@ -4658,6 +4716,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     27990
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Helsingin Kaupunki",
+       "cents": 27990,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Helsingin Kaupunki",
@@ -4683,6 +4756,26 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     7457
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Neste",
+       "cents": 8313,
+       "count": 1
+      },
+      {
+       "name": "St1",
+       "cents": 7165,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Neste",
@@ -4713,6 +4806,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     14230
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "If Vahinkovakuutus Oy",
+       "cents": 14230,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "If Vahinkovakuutus Oy",
@@ -4738,6 +4846,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     4478
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Helen",
+       "cents": 5077,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Helen",
@@ -4763,6 +4886,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     14701
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Wolt",
+       "cents": 3164,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Wolt",
@@ -4788,6 +4926,26 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     5380
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Espresso House",
+       "cents": 2118,
+       "count": 3
+      },
+      {
+       "name": "Robert's Coffee",
+       "cents": 690,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Espresso House",
@@ -4818,6 +4976,26 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     6088
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Netflix",
+       "cents": 1599,
+       "count": 1
+      },
+      {
+       "name": "Spotify",
+       "cents": 1199,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Netflix",

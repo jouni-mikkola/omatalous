@@ -72,7 +72,7 @@ export function More({ meta, range, scope, params, anchor, onQuestion }: Reports
     document.getElementById(anchor)?.scrollIntoView({ block: "start" });
   }, [anchor, data]);
   const open = params ?? new URLSearchParams();
-  const ctx = data ? { ...reportContext(data, meta, range, scope, reload), compare: open.get("compare") } : null;
+  const ctx = data ? { ...reportContext(data, meta, range, scope, reload), compare: open.get("compare"), address: open } : null;
   const questions = ctx ? openQuestions(ctx) : [];
   const shown = ctx ? questionOf(questions, open.get("q"), anchor) : null;
   useEffect(() => {

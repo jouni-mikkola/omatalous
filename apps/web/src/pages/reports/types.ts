@@ -20,6 +20,8 @@ export interface ReportContext {
   reload?: () => void;
   /** The comparison the address names (`?compare=`), raw: a section that reads per-row figures for it asks `chosenKind`. */
   compare?: string | null;
+  /** The address's parameters: the explorer keeps its month and category there, so Back climbs one level. */
+  address?: URLSearchParams;
   /** What the last change of a loan did ('Laina poistettu'), told under the head of Saldot; null when nothing is to tell. Varat ja velat keeps it, so it stays when the change hides the section that made it. */
   loanSaid?: string | null;
   /** Tells a change of a loan in that line, or empties it with null. */
