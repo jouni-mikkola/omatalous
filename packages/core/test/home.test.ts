@@ -209,8 +209,8 @@ describe("front", () => {
   });
 
   it("gives the coming pay one sum on Tulossa, the line and the list of coming rows", () => {
-    // a raise in the last three pays: the regular pays after the step are the evidence of the estimate, the series' median is lower
-    const varying = [...pays().map((p, i) => ({ ...p, amountCents: i < 5 ? 250_000 : 400_000 })), ...rents(), ...shopping("2026-03-01", 4000)];
+    // a raise in the last four pays: the regular pays after the step are the evidence of the estimate, the series' median is lower
+    const varying = [...pays().map((p, i) => ({ ...p, amountCents: i < 4 ? 250_000 : 400_000 })), ...rents(), ...shopping("2026-03-01", 4000)];
     const ctx = createContext(varying, [own], TODAY);
     const data = buildDashboard(ctx, RANGE, [bal(200_000)], NO_INPUTS);
     const usual = data.ahead!.payday!.pay!.usualCents;
