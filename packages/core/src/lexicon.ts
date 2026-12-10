@@ -80,6 +80,9 @@ function longest(rows: readonly Compiled[], payees: string, all: string): { entr
 /** A payment service is not the answer: its name is taken out of the text and the rest is read ("BAMBORA RUSTA KANGASALA"). */
 const withoutServices = (text: string, payeeOnly: boolean) => INTERMEDIARIES.reduce((rest, row) => (row.payeeOnly && !payeeOnly ? rest : rest.replace(row.re, " ")), text);
 
+/** Whether a payee's name is a payment service's or a service that holds the payer's money (the `intermediary` rows): its category is by what was bought. */
+export const isIntermediaryPayee = (name: string): boolean => INTERMEDIARIES.some((row) => new RegExp(row.re.source).test(fold(name)));
+
 /**
  * The category of a row's payee by the lexicon, and where it came from ("rule": a company row, certain; "industry": a
  * trade word, a guess), or null. The text of a row with a payee account (an invoice, a transfer) is the payer's message

@@ -1,0 +1,42 @@
+{
+  "comment": "Brands any household may meet that the built-in rules and the Finnish lexicon do not hold. A name is folded text (A to Z, digits, '.', '-' and a space) looked for as whole words in the payee; '=' in front means the cleaned merchant name is exactly this. Nothing of one household belongs here.",
+  "brands": [
+    {
+      "category": "subscriptions",
+      "names": [
+        "FASTMAIL", "PROTON", "PROTONMAIL", "PROTONVPN", "NORDVPN", "EXPRESSVPN", "MULLVAD", "SURFSHARK", "BITWARDEN", "LASTPASS", "NOTION", "CANVA",
+        "GRAMMARLY", "DUOLINGO", "EVERNOTE", "TODOIST", "BACKBLAZE", "HETZNER", "DIGITALOCEAN", "CLOUDFLARE", "NAMECHEAP", "GODADDY", "SQUARESPACE",
+        "WIX.COM", "JETBRAINS", "OPENCODE", "MIDJOURNEY", "PERPLEXITY", "ELEVENLABS", "PATREON", "SUBSTACK", "AUDIBLE", "SCRIBD", "CRUNCHYROLL",
+        "TWITCH", "DISCORD", "ZOOM.US", "LINKEDIN", "TINDER", "BUMBLE", "STRAVA", "TIDAL", "DEEZER", "SOUNDCLOUD"
+      ]
+    },
+    {
+      "category": "entertainment",
+      "names": [
+        "STEAMGAMES.COM", "STEAM GAMES", "=ENEBA", "ENEBA", "G2A", "G2A.COM", "KINGUIN", "INSTANT GAMING", "INSTANT-GAMING", "HUMBLE BUNDLE", "HUMBLEBUNDLE",
+        "GREEN MAN GAMING", "FANATICAL", "XBOX", "RIOT GAMES", "SUPERCELL", "ELECTRONIC ARTS", "UBISOFT", "ROCKSTAR GAMES", "ITCH.IO", "OCULUS"
+      ]
+    },
+    {
+      "category": "shopping",
+      "names": [
+        "=TORI", "ASOS", "BOOZT", "ELLOS", "NELLY.COM", "NA-KD", "ABOUT YOU", "ABOUTYOU", "WISH.COM", "BANGGOOD", "ALIBABA", "JOOM", "CDON", "FYNDIQ", "GOGIFT",
+        "GOGIFT.COM", "DHGATE", "LIGHTINTHEBOX", "ZAVVI", "SPORTAMORE", "BUBBLEROOM", "ZALANDO LOUNGE", "MIINTO", "AFOUND"
+      ]
+    },
+    { "category": "home", "names": ["VERKKOKAUPPA.COM", "PROSHOP", "MULTITRONIC", "JIMMS", "JIMMS.FI", "KOMPLETT", "ELECTROLUX", "SHELLY", "IFIXIT"] },
+    { "category": "pets", "names": ["ZOOPLUS", "ZOOPLUS.FI", "BITIBA"] },
+    {
+      "category": "travel",
+      "names": [
+        "RYANAIR", "WIZZ AIR", "WIZZAIR", "EASYJET", "LUFTHANSA", "AIRBALTIC", "AIR BALTIC", "TRIP.COM", "EXPEDIA", "HOTELS.COM", "AGODA", "MOMONDO", "KIWI.COM",
+        "ECKERO LINE", "FLIXBUS", "OMIO", "GETYOURGUIDE", "TRIPADVISOR"
+      ]
+    }
+  ],
+  "domainEndings": ["COM", "NET", "ORG", "FI", "SE", "DE", "EU", "IO", "SHOP", "STORE", "CO.UK"],
+  "webServices": [
+    { "category": "subscriptions", "services": ["Paddle"] },
+    { "category": "shopping", "services": ["Paytrail", "PayPal", "Klarna", "Stripe", "Mollie", "Adyen", "Checkout Finland", "Svea Payments"] }
+  ]
+}

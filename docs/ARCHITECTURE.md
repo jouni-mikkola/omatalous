@@ -119,7 +119,8 @@ flowchart LR
   changes, so a new rule applies to all history at once, and a category set by hand stays.
 - A category comes from the first that applies: the user's rules, built-in rules, the card's merchant code
   (MCC), the category most of the same merchant's other rows got, the merchant's industry from the trade
-  register. Otherwise a default.
+  register, a well-known web brand, and last a guess for a row that looks like a web purchase (ADR 0051). Otherwise a
+  default.
 - The row logic of core is a few files, each with one owner (the order of the steps: [MONEY_FLOWS.md](MONEY_FLOWS.md#how-a-row-is-read)).
   `merchant.ts` works out the merchant name. `categorize.ts` holds the rules and the order they are read in;
   `categorize-people.ts` holds the rules about people (the holders of the accounts, MobilePay, the bank's own words for a

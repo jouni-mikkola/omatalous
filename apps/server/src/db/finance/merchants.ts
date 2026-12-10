@@ -163,14 +163,14 @@ export class MerchantsRepo {
   }
 
   /**
-   * The input of the trade register lookup: the rows nothing categorised, and those a guess filed (a lexicon stem, or an
-   * earlier register answer), since a found entry replaces a stem's category. A list of its own: no figure of a page reads it.
+   * The input of the trade register lookup: the rows nothing categorised, and those a guess filed (a lexicon stem, an
+   * earlier register answer, or the shape of a web purchase), since a found entry replaces a stem's category. A list of its own: no figure of a page reads it.
    */
   registerLookupRows() {
-    return this.spendingFiledBy(["default", "industry"]);
+    return this.spendingFiledBy(["default", "industry", "guess"]);
   }
 
-  private async spendingFiledBy(sources: readonly ("default" | "industry")[]): Promise<
+  private async spendingFiledBy(sources: readonly ("default" | "industry" | "guess")[]): Promise<
     (Pick<Transaction, "accountId" | "amountCents" | "isTransfer" | "categorySource" | "merchant" | "mcc" | "counterparty" | "counterpartyIban" | "description" | "source"> & { reference: string | null })[]
   > {
     const rows = await this.ctx.db.all<Row>(
@@ -183,7 +183,7 @@ export class MerchantsRepo {
       source: String(r.source),
       amountCents: Number(r.amount_cents),
       isTransfer: false,
-      categorySource: r.category_source === "industry" ? ("industry" as const) : ("default" as const),
+      categorySource: r.category_source === "industry" ? ("industry" as const) : r.category_source === "guess" ? ("guess" as const) : ("default" as const),
       merchant: String(r.merchant),
       mcc: r.mcc === null ? null : String(r.mcc),
       counterparty: r.counterparty === null ? null : String(r.counterparty),

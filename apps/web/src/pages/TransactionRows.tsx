@@ -102,6 +102,7 @@ function Tags({ t, explained }: { t: ListedRow } & Pick<StatementProps, "explain
       {t.split && <span className="tx-tag">{msg("row.tag_parts", { n: String(t.split.length) })}</span>}
       {t.status === "pending" && <span className="tx-tag warn">{msg("row.tag_pending")}</span>}
       {t.categorySource === "match" && <span className="tx-tag">{msg("row.tag_refund")}</span>}
+      {t.categorySource === "guess" && <span className="tx-tag">{msg("row.tag_guess")}</span>}
       {company && (
         <span className="tx-tag" title={company}>
           {msg("row.tag_register")}
@@ -205,6 +206,8 @@ function whyCategory(t: ListedRow, categoryLabel: string): ReactNode {
       return msg(incoming ? "row.why_merchant_in" : "row.why_merchant", { merchant, category });
     case "industry":
       return t.industry?.companyName ? (t.industry.label ? msg("row.why_industry", { company: t.industry.companyName, label: t.industry.label.toLocaleLowerCase("fi"), category }) : msg("row.why_industry_company", { company: t.industry.companyName, category })) : msg("row.why_industry_word", { category });
+    case "guess":
+      return msg("row.why_guess", { merchant, category });
     case "default":
       return msg(incoming ? "row.why_default_in" : "row.why_default", { merchant, category });
     case "transfer":

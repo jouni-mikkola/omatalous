@@ -14,6 +14,7 @@ import { isSharedPurchase, SHARE_DAYS } from "./mobilepay.ts";
 import { UNKNOWN_MERCHANT } from "./merchant.ts";
 import { dayNumber } from "./dates.ts";
 import { applyGamblingServices } from "./gambling-services.ts";
+import { applyMerchantKnowledge } from "./merchant-knowledge.ts";
 import { applyPayerConsistency } from "./payer-consistency.ts";
 import { answeredWalletRows, applyPayerRoles, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
 import { matchReturns, monthlyRunRows, partyKey, returnClassOf, SHARE_WINDOW_DAYS, steadyParties } from "./returns.ts";
@@ -233,6 +234,8 @@ function* enrichSteps(
   yield;
 
   yield* applyMerchantEvidence(next, accounts, industries);
+  // before the returns, so a refund and a friend's share take the category the purchase got here
+  applyMerchantKnowledge(next);
   applyReturns(next, returns);
   const locked = new Set([...byUserRule, ...returns.keys(), ...returns.values()]);
   applyPayerConsistency(next, locked);
@@ -324,6 +327,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     const next = staged.next.map((t) => ({ ...t }));
     const evidence = applyMerchantEvidence(next, accounts, industries, payeeLedgers);
     while (!evidence.next().done);
+    applyMerchantKnowledge(next);
     applyReturns(next, staged.returns);
     // as in the full run: the member's rules and both rows of every return are the roles' to leave
     const locked = new Set([...staged.byUserRule, ...staged.returns.keys(), ...staged.returns.values()]);
