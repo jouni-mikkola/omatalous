@@ -1,7 +1,6 @@
 // Decision: what is owed to each lender the rows show, typed where the debts are listed
 import type { LoanKind, LoanProposal } from "@banking/core";
-import { useState } from "react";
-import { LenderFields } from "../../../components/loans/LenderFields.tsx";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "../../../components/ui/Button.tsx";
 import { money } from "../../../format.ts";
 import { useApi } from "../../../hooks.ts";
@@ -9,6 +8,9 @@ import { t } from "../../../text.ts";
 import type { LoansAnswer } from "../../../types.ts";
 import "../../../styles/loans.css";
 import "../../../styles/setup.css";
+
+/** The fields come with the loan form's rules, which only a household with an unsaved lender needs: fetched when a row opens, beside the saved loans it waits for anyway. */
+const LenderFields = lazy(async () => ({ default: (await import("../../../components/loans/LenderFields.tsx")).LenderFields }));
 
 /** The id of the lenders' rows, for an address to name (#/balances#velan-tiedot). */
 const LENDER_ROWS_ID = "velan-tiedot";
@@ -50,15 +52,17 @@ export function LenderRows({ lenders, today, onSaved }: { lenders: readonly Lend
               )}
             </div>
             {open === l.key && loans.data && (
-              <LenderFields
-                lender={l}
-                today={today}
-                answer={loans.data}
-                onSaved={() => {
-                  loans.reload();
-                  onSaved();
-                }}
-              />
+              <Suspense fallback={null}>
+                <LenderFields
+                  lender={l}
+                  today={today}
+                  answer={loans.data}
+                  onSaved={() => {
+                    loans.reload();
+                    onSaved();
+                  }}
+                />
+              </Suspense>
             )}
           </li>
         ))}

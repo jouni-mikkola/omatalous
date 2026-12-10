@@ -17,6 +17,7 @@ import { formOfProposal, PAYMENT, readForm, withMarginOfRate } from "./form.ts";
 import { LoanRead } from "./LoanRead.tsx";
 import { KIND_LABEL } from "./labels.ts";
 import "../../styles/loans.css";
+import "../../styles/setup.css";
 
 /** What the fields need of a lender. */
 export type Lender = Pick<SetupLoan, "key" | "name" | "kind" | "kindUnknown" | "baseCents" | "euribor" | "estimate">;
