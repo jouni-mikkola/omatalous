@@ -49,6 +49,7 @@ export async function makeRequest(s: Services, user: User, o: { label?: unknown 
   if ((await s.settings.get("instance_module")) !== null) throw new UserError("Lisäosan koodi on jo tallennettu. Poista se ensin.");
   if (await hasRequest(s)) return;
   const label = parseLabel(o.label);
+  if (label === undefined) throw new UserError("Nimi saa olla enintään 40 kirjainta tai numeroa.");
   const box = await s.secretBox();
   if (!box) throw new UserError("Palvelimen salausavain puuttuu. Ylläpitäjä löytää syyn palvelimen lokista.");
   const key = newHouseholdKey();

@@ -8,7 +8,6 @@
  * Encrypted bundle: nonce (12) | ciphertext | tag (16).
  */
 import { createDecipheriv, createHash, createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, type KeyObject } from "node:crypto";
-import { UserError } from "../platform/errors.ts";
 
 /** The household's key pair: `privateKey` is PKCS#8 DER in base64, `publicKey` the raw 32 bytes in base64url. */
 export interface HouseholdKey {
@@ -39,11 +38,10 @@ export function requestText(publicKey: string, label?: string): string {
   return PREFIX + Buffer.from(JSON.stringify(label ? { key: publicKey, label } : { key: publicKey })).toString("base64url");
 }
 
-/** A label a household may give itself, or null for none; anything else is a UserError. */
-export function parseLabel(input: unknown): string | null {
+/** The label a household gave itself (null for none), or undefined when it is not a name of up to 40 letters, digits and plain marks. */
+export function parseLabel(input: unknown): string | null | undefined {
   if (input === undefined || input === null || input === "") return null;
-  if (typeof input !== "string" || !LABEL.test(input.trim())) throw new UserError("Nimi saa olla enintään 40 kirjainta tai numeroa.");
-  return input.trim();
+  return typeof input === "string" && LABEL.test(input.trim()) ? input.trim() : undefined;
 }
 
 /** The version key a household's wrapped entry holds, or null when it is not for this key or is damaged. */
