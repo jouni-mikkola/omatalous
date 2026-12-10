@@ -13,7 +13,7 @@ import { Segmented } from "../../components/ui/Segmented.tsx";
 import { dateRange, dayHeading, money, monthLong, rowMoney } from "../../format.ts";
 import { t, tn } from "../../text.ts";
 import type { CalendarDay } from "@banking/core";
-import { YearCalendar } from "../../charts/YearCalendar.tsx";
+import { YearCalendar } from "../../charts/YearCalendarLazy.tsx";
 import { Cumulative, type CumulativeLines, sumReadout } from "./Cumulative.tsx";
 import { binEnd, binName, Histogram, type MoneyBin, type Unit, unitTitle } from "./Histogram.tsx";
 import type { Period } from "./DateRange.tsx";

@@ -2,7 +2,7 @@
 import { getCategory, monthEnd } from "@banking/core";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { query } from "../../api.ts";
-import { YearCalendar } from "../../charts/YearCalendar.tsx";
+import { YearCalendar } from "../../charts/YearCalendarLazy.tsx";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
 import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
