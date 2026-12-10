@@ -140,7 +140,8 @@ main:focus { outline: none; }
 /* from 1100 px the band is a sidebar on the left: the mark at its top, the pages as a column with their icons, the view
    switch, Tarkistettavat and the user at its foot. The page takes the rest of the window. */
 @media (min-width: 1100px) {
-  body:has(> #root .topbar), body:has(.topbar) { padding-inline-start: var(--side-w); }
+  /* the first wait, before the shell is drawn, keeps the sidebar's room too, so the page does not shift when the shell arrives */
+  body:has(> #root .topbar), body:has(.topbar), body:has(> #root > .app > [role="status"]) { padding-inline-start: var(--side-w); }
   /* the page's own ground carries the rail's colour too, so a picture of the whole page (taller than the window) has it to the bottom */
   body:has(.topbar) { background: linear-gradient(to right, var(--ink) var(--side-w), var(--page) var(--side-w)); }
   .topbar.topbar { position: fixed; inset-block: 0; inset-inline-start: 0; inline-size: var(--side-w); margin: 0; overflow-y: auto; box-shadow: inset -1px 0 0 var(--bar-edge); }
