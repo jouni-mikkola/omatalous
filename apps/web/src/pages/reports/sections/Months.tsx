@@ -42,6 +42,7 @@ function Months({ ctx }: SectionProps) {
   const sm: Spending = spending;
   const n = sm.months.length;
   const incomeOf = new Map(cashflow.months.map((m) => [m.month, m.incomeCents]));
+  const creditOf = new Map(cashflow.months.map((m) => [m.month, m]));
   const lastWhole = sm.complete.lastIndexOf(true);
   const picked = Math.max(0, month !== null && sm.months.includes(month) ? sm.months.indexOf(month) : lastWhole >= 0 ? lastWhole : n - 1);
   const cut = (i: number, k: number) => (sm.groups[k]!.values[i] ?? 0) - (mode === "regular" ? (sm.groups[k]!.large[i] ?? 0) : 0);
@@ -59,6 +60,8 @@ function Months({ ctx }: SectionProps) {
   const total = lit.cents.reduce((s, v) => s + v, 0);
   const groupRow = part === null ? undefined : { label: parts.find((p) => p.key === part)!.label, cents: lit.cents[parts.findIndex((p) => p.key === part)]! };
   const kicker = t("rpt.ms_spend", { month: monthLong(lit.month) });
+  // what a loan paid of the month: named beside Erotus, which the income did not have to cover alone
+  const credit = creditOf.get(lit.month);
 
   // the list under the chart is the picked month's, not the previewed one
   const own = months[picked]!;
@@ -103,6 +106,18 @@ function Months({ ctx }: SectionProps) {
               <span>{t("rpt.strip_net")}</span>
               <b className="num">{lit.income === null ? "–" : signedMoney(lit.income - total)}</b>
             </li>
+            {credit && credit.borrowedCents > 0 && (
+              <li>
+                <span>{t("rpt.ms_borrowed")}</span>
+                <b className="num">{answerMoney(credit.borrowedCents)}</b>
+              </li>
+            )}
+            {credit && credit.financedCents > 0 && mode === "all" && (
+              <li>
+                <span>{t("rpt.ms_financed")}</span>
+                <b className="num">{answerMoney(credit.financedCents)}</b>
+              </li>
+            )}
             {groupRow && (
               <li className="is-group">
                 <span>{groupRow.label}</span>
