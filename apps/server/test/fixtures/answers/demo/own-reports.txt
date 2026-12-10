@@ -6904,5 +6904,148 @@
   ],
   "monthly": [],
   "monthlyNowCents": 0
+ },
+ "fixedPayments": {
+  "months": [
+   "2026-10"
+  ],
+  "payees": [
+   {
+    "name": "Sato",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2025-09-02",
+    "last": "2026-10-02",
+    "nowCents": 105000,
+    "steps": [
+     {
+      "date": "2025-09-02",
+      "cents": 105000
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "HSL",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2025-09-01",
+    "last": "2026-10-01",
+    "nowCents": 6470,
+    "steps": [
+     {
+      "date": "2025-09-01",
+      "cents": 6470
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Elixia",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2025-09-01",
+    "last": "2026-10-01",
+    "nowCents": 5900,
+    "steps": [
+     {
+      "date": "2025-09-01",
+      "cents": 5900
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "S-Market",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2026-07-30",
+    "last": "2026-10-02",
+    "nowCents": 3265,
+    "steps": [
+     {
+      "date": "2026-07-30",
+      "cents": 3671
+     },
+     {
+      "date": "2026-08-22",
+      "cents": 8379
+     },
+     {
+      "date": "2026-09-27",
+      "cents": 1757
+     },
+     {
+      "date": "2026-10-02",
+      "cents": 3265
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "OpenAI",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2026-08-05",
+    "last": "2026-10-05",
+    "nowCents": 2300,
+    "steps": [
+     {
+      "date": "2026-08-05",
+      "cents": 2300
+     }
+    ],
+    "riseCents": null,
+    "afterStop": null
+   },
+   {
+    "name": "Netflix",
+    "active": true,
+    "paid": [
+     true
+    ],
+    "start": "2025-09-07",
+    "last": "2026-10-07",
+    "nowCents": 1799,
+    "steps": [
+     {
+      "date": "2025-09-07",
+      "cents": 1599
+     },
+     {
+      "date": "2026-08-07",
+      "cents": 1799
+     }
+    ],
+    "riseCents": 200,
+    "afterStop": null
+   }
+  ],
+  "activeCount": 6
+ },
+ "bonusPayments": {
+  "months": [
+   {
+    "month": "2026-10",
+    "paymentsCents": [],
+    "totalCents": 0
+   }
+  ],
+  "totalCents": 0,
+  "count": 0
  }
 }

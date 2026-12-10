@@ -11,7 +11,7 @@
  * (`seriesMarkSubject`); an old one on a merchant still covers every series of it. Instalment plans and loans are asked
  * in Tarkistettavat, never here.
  */
-import { cancelledSubjects, countingMark, type MarkKind, marksBySubject, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
+import { addMonths, cancelledSubjects, countingMark, type MarkKind, marksBySubject, monthOf, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
 import { useState } from "react";
 import { api, query } from "../api.ts";
 import { BillForm } from "../components/bills/BillForm.tsx";
@@ -19,6 +19,7 @@ import { BillCalendar } from "../components/bills/BillCalendar.tsx";
 import { billItems } from "../components/bills/items.ts";
 import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
 import { RecurringList } from "../components/bills/RecurringList.tsx";
+import { FixedPayments } from "../components/bills/FixedPayments.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
@@ -29,10 +30,15 @@ import "../styles/table.css";
 import "../styles/bills.css";
 import "../styles/statement.css";
 
+/** The months the dots of the recurring payments reach back, the running one included. */
+const FIXED_MONTHS = 20;
+
 export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   const recurring = useApi<{ series: Series[]; marks: UserMark[] }>(`/api/recurring${query({ scope })}`);
   // the calendar of the twelve months, and the bills typed in, which are the `upcoming` report's list
   const reports = useApi<ReportsData>(`/api/reports${query({ scope, reports: "billCalendar,upcoming,fixedCosts" })}`);
+  // the payments that come every month, a dot for each month; the page does not wait for them
+  const fixedPayments = useApi<ReportsData>(`/api/reports${query({ scope, reports: "fixedPayments", from: `${addMonths(monthOf(meta.today), 1 - FIXED_MONTHS)}-01`, to: meta.today })}`);
   // what the last save answered: fresher than the list the page was loaded with
   const [saved, setSaved] = useState<UserMark[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,6 +70,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   const refresh = () => {
     recurring.reload();
     reports.reload();
+    fixedPayments.reload();
   };
   // the line that says a bill was added goes with the bill
   const removed = () => {
@@ -120,6 +127,11 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
       {listed && (
         <div className="span-12">
           <BillCalendar calendar={calendar} history={history} today={meta.today} action={add} onPick={(key) => setFocus((was) => (key ? { key, n: (was?.n ?? 0) + 1 } : null))} />
+        </div>
+      )}
+      {fixedPayments.data && fixedPayments.data.fixedPayments.payees.length > 0 && (
+        <div className="span-12">
+          <FixedPayments fixed={fixedPayments.data.fixedPayments} today={meta.today} />
         </div>
       )}
       {(added || calendar.unknownCount > 0) && (
