@@ -81,9 +81,10 @@ export function nettedMonth(c: ClosedMonth): ClosedMonth {
 /** A cost left out of the month: of a card whose holder is not known, or (`untold`) of a pool nobody has split. */
 const isUnknown = (t: { t: string; untold?: true }, untold: boolean): boolean => t.t === "unknown" && !!t.untold === untold;
 
-function compute(month: string, pool: SettlementPool, agreements: readonly AgreementRow[], members: ReadonlySet<Owner>, cards: readonly CardUse[], incomes: Incomes, asOf: string, frozen: ReadonlySet<string>, late: readonly SettlementLine[], current: boolean): Settlement {
+type Book = ReturnType<typeof makeBook>;
+
+function compute(month: string, pool: SettlementPool, agreements: readonly AgreementRow[], members: ReadonlySet<Owner>, incomes: Incomes, asOf: string, frozen: ReadonlySet<string>, late: readonly SettlementLine[], current: boolean, book: Book): Settlement {
   const asOfDay = dayNumber(asOf);
-  const book = makeBook(pool, agreements, members, cards, incomes, asOfDay);
   const closed = book.closedOn(month);
   const relabel = book.relabelAt(current ? asOfDay : (closed ?? asOfDay));
   const fixedA = fixedOf(agreements, pool.key, month);
@@ -285,19 +286,20 @@ export function settlement(month: string, pool: SettlementPool, agreements: read
   if (snapshot) return snapshot;
   const frozen = new Set(closed.map((c) => c.month));
   const rowOf = new Map(pool.trace.rows.map((r) => [r.key, r]));
-  let book: ReturnType<typeof makeBook> | undefined;
+  // the book depends on none of the months asked for: one is built for this call and read by every month it works out
+  let kept: Book | undefined;
+  const book = (): Book => (kept ??= makeBook(pool, agreements, members, cards, incomes, dayNumber(asOf)));
   // a cost of any month, also one before the first snapshot that a refund or a deposit names in `of`
   const untoldToday = (key: string | undefined): boolean => {
     const r = key === undefined || pool.split !== "unknown" ? undefined : rowOf.get(key);
     if (!r || r.cents >= 0 || r.pending || (r.what !== "all" && r.what !== "one")) return false;
-    book ??= makeBook(pool, agreements, members, cards, incomes, dayNumber(asOf));
-    return isUnknown(book.treatOf(r), true);
+    return isUnknown(book().treatOf(r), true);
   };
   const late: SettlementLine[] = [];
   const nowOf = new Map<string, Settlement>();
   const worked = (m: string): Settlement => {
     let s = nowOf.get(m);
-    if (!s) nowOf.set(m, (s = compute(m, pool, agreements, members, cards, incomes, asOf, frozen, [], true)));
+    if (!s) nowOf.set(m, (s = compute(m, pool, agreements, members, incomes, asOf, frozen, [], true, book())));
     return s;
   };
   for (const c of closed) {
@@ -311,7 +313,7 @@ export function settlement(month: string, pool: SettlementPool, agreements: read
     const line = lateLine(c, now, taken, by.take, by.keeps, dayNumber(asOf));
     if (line) late.push(line);
   }
-  return compute(month, pool, agreements, members, cards, incomes, asOf, frozen, late, false);
+  return compute(month, pool, agreements, members, incomes, asOf, frozen, late, false, book());
 }
 
 export interface Transfer {
