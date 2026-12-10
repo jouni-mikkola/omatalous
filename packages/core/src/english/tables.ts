@@ -120,6 +120,8 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.purchase_date": "Transaction date",
   "row.bank_type": "Transaction type",
   "row.paying_card": "Card",
+  "row.country": "Country of purchase",
+  "row.original_sum": "Sum in the purchase currency",
   "row.balance_after": "Balance after the transaction",
   "row.status": "Status",
   "row.pending_fact": "Hold",

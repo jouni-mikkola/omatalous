@@ -122,6 +122,8 @@ export const FI_TABLES = {
   "row.purchase_date": "Tapahtumapäivä",
   "row.bank_type": "Tapahtumalaji",
   "row.paying_card": "Kortti",
+  "row.country": "Ostomaa",
+  "row.original_sum": "Summa ostovaluutassa",
   "row.balance_after": "Saldo tapahtuman jälkeen",
   "row.status": "Tila",
   "row.pending_fact": "Varaus",

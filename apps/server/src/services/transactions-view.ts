@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { addMonths, type AnalysisContext, type AnalysisTx, calendarDays, calendarFits, categoryTints, cumulativeOut, type Flows, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { addMonths, type AnalysisContext, type AnalysisTx, calendarDays, calendarFits, cardRowText, categoryTints, cumulativeOut, type Flows, homeCountryOf, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, requestInputs, rowsInView } from "./analysis.ts";
@@ -24,6 +24,26 @@ const histogramFrom = (span: { from: string; to: string }): string => {
 
 // the rows of the context by id, built once for the context and shared with the review queue, which keeps the same map under this name
 const rowsOf = (ctx: AnalysisContext) => memoOn(ctx, "review:rows-by-id", null, () => new Map(ctx.txs.map((t) => [t.id, t])));
+
+/** The country each card account of the view is at home in (core `homeCountryOf`), from the rows that name one. */
+const cardHomes = (ctx: AnalysisContext) =>
+  memoOn(ctx, "card-homes", null, () => {
+    const named = new Map<string, string[]>();
+    for (const t of ctx.txs) {
+      const country = cardRowText(t.counterparty)?.country;
+      if (country) named.set(t.accountId, [...(named.get(t.accountId) ?? []), country]);
+    }
+    return new Map([...named].map(([id, countries]) => [id, homeCountryOf(countries)]));
+  });
+
+/** What a card row's text says of itself: the country of a purchase made away from the card's home, and the sum in the currency it was paid in. */
+function cardFacts(t: { accountId: string; counterparty: string | null }, homes: ReadonlyMap<string, string | null>) {
+  const row = cardRowText(t.counterparty);
+  if (!row) return {};
+  const home = homes.get(t.accountId);
+  const abroad = home && row.country !== home ? { country: row.country } : {};
+  return abroad.country || row.original ? { cardRow: { ...abroad, ...(row.original ? { original: row.original } : {}) } } : {};
+}
 
 /** The query of the list, as the route reads it: strings by name, and `limit` and `offset` already read as numbers. */
 export interface TransactionsQuery {
@@ -185,6 +205,7 @@ async function listed(s: Services, userId: string, q: TransactionsQuery) {
     repo.notesOf(items.filter((t) => t.userId === userId).map((t) => t.id)),
   ]);
   const builtinWords = await builtinWordsOfRows(s, ctx, userId, items, ownRules);
+  const homes = cardHomes(ctx);
   // the period the sums cover: the filter's, or from the first to the last matching row
   const span = days.length ? { from: range.from ?? days[0]!.date, to: range.to ?? days[days.length - 1]!.date } : null;
   const onPage = new Set(items.map((t) => t.bookingDate));
@@ -221,6 +242,7 @@ async function listed(s: Services, userId: string, q: TransactionsQuery) {
         ...(notes.has(t.id) ? { note: notes.get(t.id) } : {}),
         ...(ownRules.has(t.id) ? { ownRule: ownRules.get(t.id) } : {}),
         ...(builtinWords.has(t.id) ? { builtinWord: builtinWords.get(t.id) } : {}),
+        ...cardFacts(t, homes),
         ...extra.get(t.id),
       };
     }),

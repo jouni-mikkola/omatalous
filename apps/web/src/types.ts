@@ -238,6 +238,8 @@ export interface TransactionItem extends Transaction {
   valueDate: string | null;
   /** The account's balance after the row, from a bank that keeps a running balance. */
   balanceAfterCents?: number | null;
+  /** What a card row's text says of itself: the country (ISO alpha-3) of a purchase away from the card's home, and the sum in the currency it was paid in. */
+  cardRow?: { country?: string; original?: { currency: string; amount: number } };
   reference: string | null;
   source: string;
   /** false for rows of an account another member shared (read-only). */

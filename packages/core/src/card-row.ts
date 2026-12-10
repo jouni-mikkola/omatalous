@@ -1,0 +1,48 @@
+/**
+ * What a card account's row says of itself in its text: "Osto <country> <place> <shop>", the same after "Hyvitys" (a
+ * refund) and "Siirto kortilta" (money the card sent on), and in front of them the sum in the currency it was paid in
+ * ("USD 20,00 Osto USA …"). The country is ISO 3166-1 alpha-3 as the card schemes write it.
+ *
+ * Decision: which purchases were made abroad and what was paid in the other currency, so the household can tell a
+ * foreign charge from a home one and see the sum it agreed to.
+ *
+ * The leading word and a real country code prove the shape (as the merchant's name reads it, merchant.ts). Any other
+ * text, and a bank that writes its card rows another way, gives null: the row says less and nothing is guessed.
+ */
+import { COUNTRY_CODES, isCurrencyCode } from "./card-text.ts";
+
+export type CardRowKind = "purchase" | "refund" | "sent";
+
+export interface CardRowText {
+  kind: CardRowKind;
+  /** ISO 3166-1 alpha-3. */
+  country: string;
+  /** The sum in the currency of the purchase, when the row was paid in another currency than the account's. */
+  original: { currency: string; amount: number } | null;
+}
+
+const KINDS: Record<string, CardRowKind> = { OSTO: "purchase", HYVITYS: "refund", "SIIRTO KORTILTA": "sent" };
+/** Groups: the currency, its sum ("1 234,56", "20.00", "1500"), the leading word, the country. Something must follow the country. */
+const SHAPE = /^(?:([A-Z]{3})\s+(\d{1,3}(?:[  ]\d{3})*|\d+)(?:[.,](\d{1,3}))?\s+)?(OSTO|HYVITYS|SIIRTO KORTILTA)\s+([A-Z]{3})\s+\S/;
+
+/** The row's own word of itself, read from the text a card account names its payee with; null for any other text. */
+export function cardRowText(text: string | null | undefined): CardRowText | null {
+  const m = SHAPE.exec((text ?? "").trim().toUpperCase());
+  if (!m || !COUNTRY_CODES.has(m[5]!)) return null;
+  if (m[1] !== undefined && !isCurrencyCode(m[1])) return null;
+  const amount = m[1] === undefined ? null : Number(`${m[2]!.replace(/\D/g, "")}.${m[3] ?? "0"}`);
+  return { kind: KINDS[m[4]!]!, country: m[5]!, original: amount !== null && Number.isFinite(amount) && amount > 0 ? { currency: m[1]!, amount } : null };
+}
+
+/**
+ * The country a card is at home in: the one most of its rows name, when more than half of at least `MIN_ROWS` do. A
+ * card with fewer rows, or with no country over half, has no home, and none of its rows is said to be abroad.
+ */
+const MIN_ROWS = 5;
+export function homeCountryOf(countries: readonly string[]): string | null {
+  if (countries.length < MIN_ROWS) return null;
+  const counts = new Map<string, number>();
+  for (const c of countries) counts.set(c, (counts.get(c) ?? 0) + 1);
+  const [top, n] = [...counts].sort((a, b) => b[1] - a[1])[0]!;
+  return n * 2 > countries.length ? top : null;
+}
