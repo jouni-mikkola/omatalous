@@ -34,7 +34,6 @@ const USES_SPEND_ROWS = [
   // a category's spending to a day of the month, from spendRows
   "analysis/usual.ts",
   "reports/categories.ts",
-  "reports/eating-out.ts",
   "reports/pivot.ts",
   "reports/spending-months.ts",
   "reports/tax-year.ts",
@@ -59,7 +58,6 @@ const BILL_WHOLE = [
   "analysis/one-offs.ts",
   "analysis/person-netting.ts",
   "analysis/statement-explain.ts",
-  "reports/year-over-year.ts",
 ];
 
 describe("every reader of spend is classified", () => {

@@ -10,9 +10,9 @@ describe("Raportit: the reports stand on every report page and mark the open one
     await waitFor(() => expect(rail.querySelector("[aria-current]")?.textContent).toBe("Tulot ja menot"));
     const { router } = await import("../src/router.tsx");
     await router.navigate({ href: "/reports?q=erittely" });
-    await waitFor(() => expect(rail.querySelector("[aria-current]")?.textContent).toBe("Menot kategorioittain"));
+    await waitFor(() => expect(rail.querySelector("[aria-current]")?.textContent).toBe("Menojen erittely"));
     expect(rail.querySelectorAll("[aria-current]")).toHaveLength(1);
-    await waitFor(() => expect(document.querySelector("h2.q-title")?.textContent).toBe("Menot kategorioittain"));
+    await waitFor(() => expect(document.querySelector("h2.q-title")?.textContent).toBe("Menojen erittely"));
     // the bare address, which the tab opens, shows the first report
     await router.navigate({ href: "/reports" });
     const bare = await screen.findByRole("navigation", { name: "Raportit" });
