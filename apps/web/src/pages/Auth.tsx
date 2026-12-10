@@ -191,6 +191,8 @@ export function Setup({ onDone }: { onDone: (user: User) => void }) {
     setErrors({});
     try {
       const r = await api<{ user: User }>("/api/auth/setup", { method: "POST", body: form });
+      // The link's #koodi=... would otherwise be read as a page that does not exist once the app opens.
+      if (codeFromLink()) window.location.replace("#/overview");
       onDone(r.user);
     } catch (err) {
       const message = (err as Error).message;

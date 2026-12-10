@@ -43,7 +43,7 @@ describe("Wizard: Tee myöhemmin", () => {
     vi.stubGlobal("fetch", fetchSpy);
     const onSkip = vi.fn();
     const onDone = vi.fn();
-    const skip = find(Wizard({ meta: meta(false), onDone, onSkip }), WizardSkip);
+    const skip = find(Wizard({ meta: meta(false), onDone, onSkip, onFile: vi.fn() }), WizardSkip);
     expect(skip).not.toBeNull();
     skip!.props.onSkip();
     expect(onSkip).toHaveBeenCalledOnce();

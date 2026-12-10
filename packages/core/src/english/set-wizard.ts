@@ -20,6 +20,7 @@ export const EN_SET_WIZARD: Record<keyof typeof FI_SET_WIZARD, string> = {
   "set.wizard.to_app": "Go to the app",
   "set.wizard.connect_bank": "Connect a bank",
   "set.wizard.later": "Do this later",
+  "set.wizard.file": "No bank app wanted? Import a statement from a file.",
   "set.wizard.address_not_saved": "We could not save the address: {message} Change it in Settings > Server and maintenance.",
   "set.wizard.title": "Setup",
   "set.wizard.loading": "Loading…",

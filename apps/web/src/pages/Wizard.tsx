@@ -12,6 +12,7 @@ import { useApi } from "../hooks.ts";
 import { bankLinked } from "../components/EmptyStart.tsx";
 import type { InstanceState, Meta } from "../types.ts";
 import { wizardDue } from "../wizard-due.ts";
+import { SETTINGS_ANCHOR, settingsHash } from "../routes.ts";
 import { BankAppSetup } from "./settings/BankAppSetup.tsx";
 import { syncHoursLabel } from "./settings/InstanceForms.tsx";
 import "../styles/wizard.css";
@@ -122,7 +123,7 @@ export function WizardSkip({ disabled, onSkip }: { disabled: boolean; onSkip: ()
   );
 }
 
-export function Wizard({ meta, onDone, onSkip }: { meta: Meta; onDone: (next: "overview" | "connect") => void; onSkip: () => void }) {
+export function Wizard({ meta, onDone, onSkip, onFile }: { meta: Meta; onDone: (next: "overview" | "connect") => void; onSkip: () => void; onFile: () => void }) {
   const loaded = useApi<InstanceState>("/api/admin/instance");
   const [state, setState] = useState<InstanceState | null>(null);
   const [step, setStep] = useState(readStep);
@@ -207,6 +208,9 @@ export function Wizard({ meta, onDone, onSkip }: { meta: Meta; onDone: (next: "o
           <>
             <BankAppSetup state={current} onState={setState} />
             <div className="form-row wizard-nav">
+              <Button variant="link" onClick={onFile}>
+                {t("set.wizard.file")}
+              </Button>
               <span className="spacer" />
               <Button variant={current.bankApp.source ? "primary" : "secondary"} onClick={() => goTo(1)}>
                 {t("set.wizard.continue")}
@@ -231,6 +235,10 @@ export function firstRunWizard(o: { role: string; meta: Meta; closed: boolean; c
     <Wizard
       meta={o.meta}
       onSkip={o.close}
+      onFile={() => {
+        o.close();
+        window.location.hash = settingsHash("banks", SETTINGS_ANCHOR.statement);
+      }}
       onDone={(next) => {
         o.close();
         o.reloadMeta();

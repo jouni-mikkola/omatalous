@@ -191,6 +191,7 @@ td.better { color: var(--good); }
 .notice > .form-row { margin-bottom: 0; }
 .form-row > .notice { margin: 0; }
 .form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.form-row > label:has(> .field-label) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .form-row.flush { margin: 0; }
 .form-row.end { justify-content: flex-end; }
 .form-row.pull { margin-top: calc(var(--sp-8) * -1); }

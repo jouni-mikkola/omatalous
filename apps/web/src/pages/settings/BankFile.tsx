@@ -7,6 +7,7 @@ import { Table } from "../../components/table/Table.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { date, money } from "../../format.ts";
+import { hashOf } from "../../routes.ts";
 import type { Meta } from "../../types.ts";
 import { t, tn } from "../../text.ts";
 import { UnreadLines } from "./UnreadLines.tsx";
@@ -165,7 +166,11 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
     <div className="stack" data-keeps-page>
         {shown && <Notice tone="warning">{error[shown]}</Notice>}
         {refusal && <Notice tone="warning">{refusal}</Notice>}
-        {saved && <Notice tone="good">{saved}</Notice>}
+        {saved && (
+          <Notice tone="good">
+            {saved} <a href={hashOf({ page: "overview", params: new URLSearchParams() })}>{t("bank_file.to_overview")}</a>
+          </Notice>
+        )}
         {leftOut && <Notice tone="warning">{leftOut}</Notice>}
         {table && (
           <>

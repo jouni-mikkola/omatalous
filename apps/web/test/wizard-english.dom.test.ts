@@ -25,7 +25,7 @@ function text(s: InstanceState, linked: boolean): string {
 async function page(step: number, s: InstanceState): Promise<string> {
   sessionStorage.setItem("wizard-step", String(step));
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(s), { status: 200, headers: { "Content-Type": "application/json" } }));
-  const { container } = render(createElement(Wizard, { meta: { setupDone: false, bank: { source: null }, connections: [], accounts: [], lastSync: null } as unknown as Meta, onDone: () => {}, onSkip: () => {} }));
+  const { container } = render(createElement(Wizard, { meta: { setupDone: false, bank: { source: null }, connections: [], accounts: [], lastSync: null } as unknown as Meta, onDone: () => {}, onSkip: () => {}, onFile: () => {} }));
   await waitFor(() => expect(container.querySelector(".wizard-nav")).not.toBeNull());
   return container.textContent ?? "";
 }
