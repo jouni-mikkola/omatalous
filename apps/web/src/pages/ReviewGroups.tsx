@@ -3,7 +3,7 @@
  * rides on them (the bar is its share of the largest), and a panel opens the one-at-a-time flow limited to that kind.
  */
 import { css } from "../css.ts";
-import { money } from "../format.ts";
+import { answerMoney } from "../format.ts";
 import { t } from "../text.ts";
 import type { GroupId } from "./review-groups.ts";
 
@@ -30,7 +30,7 @@ export function ReviewGroups({ groups, heading, onOpen }: { groups: { id: GroupI
               <span className="sr-only">{`(${g.count})`}</span>
               {g.cents > 0 && (
                 <>
-                  <span className="review-group-sum">{t("set.rv.group_a_year", { sum: money(g.cents) })}</span>
+                  <span className="review-group-sum">{t("set.rv.group_a_year", { sum: answerMoney(g.cents) })}</span>
                   <span className="review-group-bar" aria-hidden="true">
                     <i ref={css({ "inline-size": `${Math.max(2, Math.round((g.cents / largest) * 100))}%` })} />
                   </span>

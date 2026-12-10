@@ -9,7 +9,7 @@ import { cardName } from "@banking/core";
 import { query } from "../../api.ts";
 import { AccountMark, cardBankOf } from "../../components/BankLogo.tsx";
 import { Figure } from "../../components/Figure.tsx";
-import { date, money, moneyIn } from "../../format.ts";
+import { date, lastFourMask, money, moneyIn } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { periodRange } from "../../period.ts";
 import { t } from "../../text.ts";
@@ -49,7 +49,7 @@ export function AccountCard({ accountId, meta, scope }: { accountId: string; met
           <AccountMark name={found.name} institution={found.bank} banks={meta.bank?.banks ?? []} size="s" />
           <p className="tx-account-name">
             {name}
-            {found.mask && <span className="tx-account-mask">{` •••• ${found.mask.trim().slice(-4)}`}</span>}
+            {found.mask && <span className="tx-account-mask">{` ${lastFourMask(found.mask.trim().slice(-4))}`}</span>}
           </p>
         </div>
       )}

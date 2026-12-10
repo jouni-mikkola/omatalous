@@ -7,7 +7,7 @@
 import { type AheadData, type AheadRow } from "./analysis/ahead.ts";
 import type { MonthPace } from "./analysis/forecast.ts";
 import type { AnalysisContext } from "./analysis/context.ts";
-import { addDays, monthOf } from "./dates.ts";
+import { addDays, daysInMonth, monthOf } from "./dates.ts";
 import type { Overview } from "./overview.ts";
 import type { IsoDate } from "./types.ts";
 
@@ -20,6 +20,12 @@ export interface Front {
     incomeCents: number | null;
     spendCents: number | null;
     differenceCents: number | null;
+    /**
+     * `spendCents` less what the month before had spent by the same day (`pace.previous.toToday`), with that month and
+     * whether it is read whole (a month before that is shorter than today's day of the month). null when the two do not
+     * compare day by day (`pace.previous` is null) or `spendCents` is not the pace's own sum.
+     */
+    spendChange: { cents: number; month: string; whole: boolean } | null;
   };
   upcoming: {
     /**
@@ -44,7 +50,9 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
   const month = overview.months.find((m) => m.month === (endedMonth ?? monthOf(ctx.today)));
   const incomeCents = month?.incomeCents ?? null;
   const spendCents = month?.spendCents ?? pace.currentTotal;
-  if (!ahead) return { month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents }, upcoming: { rows: [], dueCents: 0, to: ctx.today } };
+  const before = pace.previous;
+  const spendChange = before && spendCents === pace.currentTotal ? { cents: spendCents - before.toToday, month: before.month, whole: before.day >= daysInMonth(before.month) } : null;
+  if (!ahead) return { month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents, spendChange }, upcoming: { rows: [], dueCents: 0, to: ctx.today } };
   const payments = ahead.upcoming.filter((r) => !r.onCard);
   const last = addDays(ctx.today, UPCOMING_DAYS);
   const { payday } = ahead;
@@ -53,7 +61,7 @@ export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overvi
   const rows = at < 0 ? [...payments, ...pay] : [...payments.slice(0, at), ...pay, ...payments.slice(at)];
   const dueCents = payments.reduce((sum, r) => sum + Math.abs(r.cents ?? 0), 0);
   return {
-    month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents },
+    month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents, spendChange },
     upcoming: { rows, dueCents, to: last },
   };
 }

@@ -7,6 +7,7 @@
  */
 import type { DashboardData } from "../../../types.ts";
 import { BankLogo } from "../../../components/BankLogo.tsx";
+import { lastFourMask } from "../../../format.ts";
 import "../../../styles/statement.css";
 import "../../../styles/holdings.css";
 
@@ -21,7 +22,7 @@ export function CardFace({ card, bank, href }: { card: Pick<Card, "name" | "mask
       <span className="st-name holding-name card-face-name" title={card.name}>
         {href ? <a href={href}>{card.name}</a> : card.name}
       </span>
-      {last4 && <span className="card-face-mask">{`•••• ${last4}`}</span>}
+      {last4 && <span className="card-face-mask">{lastFourMask(last4)}</span>}
     </div>
   );
 }

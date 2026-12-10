@@ -15,6 +15,13 @@
 .panel-lime { --tone-bg: var(--panel-lime); --tone-lo: var(--lo-lime); }
 .panel-sand, .panel-lime { --tone-fg: var(--panel-ink); --tone-fg2: var(--on-light-2); --tone-hi: var(--panel-teal); --tone-bad: var(--bad-light); --tone-good: var(--panel-teal); }
 
+/* the loading frame of a panel (PanelSkeleton): bars in a shade of the tone, never the page's light grey on a dark ground; the page's own rule gives the drawn height */
+.panel-skeleton { display: flex; flex-direction: column; gap: var(--sp-16); }
+.panel-skeleton .sk-bar, .home-skeleton .sk-timeline .sk-bar { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
+.psk-title { inline-size: min(16rem, 100%); block-size: var(--lh-find); }
+.psk-figure { inline-size: min(12rem, 60%); block-size: 3rem; }
+.psk-plot { flex: 1 1 auto; min-block-size: 6rem; }
+
 .panel-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin-block-end: var(--sp-12); }
 .finding { margin: 0 0 var(--sp-12); font-family: var(--font-display); font-weight: var(--w-display); font-size: var(--fs-find); line-height: var(--lh-find); letter-spacing: 0; text-wrap: balance; color: var(--tone-fg); }
 .finding .accent { font-style: normal; color: var(--tone-hi); }

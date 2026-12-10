@@ -2,7 +2,7 @@
 import { cardName } from "@banking/core";
 import { Fragment, type ReactNode } from "react";
 import { Figure } from "../../../components/Figure.tsx";
-import { date, money, percent, signedMoney } from "../../../format.ts";
+import { date, lastFourMask, money, percent, signedMoney } from "../../../format.ts";
 import { partText, typedByText } from "../../../part.ts";
 import { loanHash } from "../../../routes.ts";
 import { t } from "../../../text.ts";
@@ -70,10 +70,10 @@ function Accounts({ holdings, meta, changes, whole }: { holdings: Answer; meta: 
               return (
                 <li key={a.id} className="bal-account">
                   <div className="bal-account-name">
-                    <a href={accountRows(a.id, meta.today)} title={mask ? `${a.name} ·· ${mask}` : a.name}>
+                    <a href={accountRows(a.id, meta.today)} title={mask ? `${a.name} ${lastFourMask(mask)}` : a.name}>
                       {a.name}
                     </a>
-                    {mask && <span className="muted"> ·· {mask}</span>}
+                    {mask && <span className="muted"> {lastFourMask(mask)}</span>}
                     {sub && <p className="bal-sub">{sub}</p>}
                   </div>
                   <Change cents={changes.get(a.id)} owed={false} />
@@ -110,7 +110,7 @@ function Cards({ holdings, meta, changes, whole }: { holdings: Answer; meta: Met
             <li key={c.id} className="bal-card">
               <div className="bal-account-name">
                 <a href={accountRows(c.id, meta.today)}>{cardName(c.name)}</a>
-                {mask && <span className="muted"> ·· {mask}</span>}
+                {mask && <span className="muted"> {lastFourMask(mask)}</span>}
                 {sub && <p className="bal-sub">{sub}</p>}
               </div>
               <Change cents={changes.get(c.id)} owed />

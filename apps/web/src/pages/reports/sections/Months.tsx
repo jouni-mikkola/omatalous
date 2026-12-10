@@ -9,7 +9,7 @@ import { css } from "../../../css.ts";
 import { Table } from "../../../components/table/Table.tsx";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
-import { answerMoney, language, monthLabel, monthLong, percent, signedMoney } from "../../../format.ts";
+import { answerMoney, language, monthLabel, monthLong, monthTitle, percent, signedMoney } from "../../../format.ts";
 import { monthName } from "../../../month-name.ts";
 import { t } from "../../../text.ts";
 import type { ReportsData } from "../../../types.ts";
@@ -165,9 +165,11 @@ function Months({ ctx }: SectionProps) {
         <LiveReadout text={`${kicker} ${answerMoney(total)}`} />
       </section>
       <section className="ms-list" aria-label={monthLong(own.month)}>
-        <h3 className="ms-list-title">{monthLong(own.month)}</h3>
+        <h3 className="list-title">{monthTitle(own.month)}</h3>
         <ul className="ms-groups">
           {rows.map((r) => {
+            // the bar is the row's share of the largest row, so the largest fills its track
+            const largest = Math.max(1, ...rows.map((x) => x.cents));
             const open = r.chart ? part === r.key : opened === r.key;
             return (
               <li key={r.key}>
@@ -177,7 +179,7 @@ function Months({ ctx }: SectionProps) {
                     {r.label}
                   </span>
                   <span className="ms-bar" data-tint={r.tint ?? undefined} aria-hidden="true">
-                    <i ref={css({ "inline-size": `${Math.max(1, Math.round((r.cents / Math.max(1, ...rows.map((x) => x.cents))) * 100))}%` })} />
+                    <i ref={css({ "inline-size": `${Math.max(1, Math.round((r.cents / largest) * 100))}%` })} />
                   </span>
                   <span className="ms-share">{percent(r.cents / ownTotal)}</span>
                   <b className="num">{answerMoney(r.cents)}</b>

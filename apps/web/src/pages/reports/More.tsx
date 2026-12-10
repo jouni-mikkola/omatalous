@@ -9,6 +9,7 @@ import { QUESTIONS, type QuestionId } from "@banking/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import { query } from "../../api.ts";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
+import { PanelSkeleton } from "../../components/PanelSkeleton.tsx";
 import { PeriodSwitch } from "../../components/PeriodSwitch.tsx";
 import { useApi } from "../../hooks.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
@@ -19,28 +20,12 @@ import type { ReportContext, ReportRange } from "./types.ts";
 import { FoldContext } from "../../components/Section.tsx";
 import "../../styles/reports.css";
 
-/** Loading: the question and the first panel at the size they will have, with no figures. */
+/** Loading: the frame's own bar with the period switch, and the first panel in its tone at the size it will have, with no figures. */
 function ReportsSkeleton({ periodSwitch }: { periodSwitch?: ReactNode }) {
   return (
-    <div className="stack" aria-busy="true" aria-label={t("rpt.reports_loading")}>
-      {periodSwitch}
-      <span className="sk sk-title" aria-hidden="true" />
-      <section className="card skeleton-card" aria-hidden="true">
-        <div className="card-head tb">
-          <div className="card-name">
-            <span className="sk sk-title" />
-          </div>
-          <div className="card-datum">
-            <span className="sk sk-figure" />
-          </div>
-        </div>
-        <span className="sk sk-line" />
-        <span className="sk sk-line sk-short" />
-        <span className="sk sk-plot" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <span key={i} className="sk sk-row" />
-        ))}
-      </section>
+    <div className="q-frame" aria-busy="true" aria-label={t("rpt.reports_loading")}>
+      <div className="q-bar">{periodSwitch}</div>
+      <PanelSkeleton tone="lime" className="reports-wait" />
     </div>
   );
 }

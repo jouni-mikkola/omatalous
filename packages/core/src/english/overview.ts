@@ -16,6 +16,8 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.tl_more_many": "{count} others",
   "home.tl_chart": "Balance of the checking accounts, day by day",
   "home.num_spend": "Spending {month}",
+  "home.num_spend_base": "change from the same days of {month}",
+  "home.num_spend_base_whole": "change from all of {month}",
   "home.num_income": "Income {month}",
   "home.num_cards": "Card debt",
   "home.num_low": "Lowest before the next pay, estimate",

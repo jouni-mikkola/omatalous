@@ -11,8 +11,9 @@ import type { SettingsPageProps } from "./SettingsPage.ts";
 import { useCardScroll, useCardsShown } from "./use-settings-page.ts";
 
 export function AddOnPage({ meta, params, anchor }: SettingsPageProps) {
-  // each card reads its own data and keeps its own placeholder
-  const { shown } = useCardsShown({ expected: 0 });
+  // a module's card reads its own data and keeps its own placeholder; the add-on's own card reports in, so it is drawn with its lines and not before them
+  const admin = meta.user.role === "admin";
+  const { shown, partLoaded } = useCardsShown({ expected: admin ? 1 : 0 });
   useCardScroll(anchor, `${params.toString()}#${anchor}`, shown);
   return (
     <CardStack shown={shown}>
@@ -24,7 +25,7 @@ export function AddOnPage({ meta, params, anchor }: SettingsPageProps) {
             </ExtensionBoundary>
           ),
       )}
-      {meta.user.role === "admin" && <AddOn />}
+      {admin && <AddOn onLoaded={partLoaded} />}
     </CardStack>
   );
 }

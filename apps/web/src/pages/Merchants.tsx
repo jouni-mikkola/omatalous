@@ -193,7 +193,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       kind: "money",
       main: true,
       sort: (m) => m.totalCents || m.inCents,
-      cell: (m) => (m.totalCents || !m.inCents ? money(m.totalCents) : `+${money(m.inCents)}`),
+      cell: (m) => (m.totalCents || !m.inCents ? money(m.totalCents, false) : `+${money(m.inCents, false)}`),
     },
     {
       key: "monthly",

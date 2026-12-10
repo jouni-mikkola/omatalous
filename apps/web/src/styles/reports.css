@@ -48,18 +48,12 @@
 /* two columns on a phone at most (half the row, so a sum with its share fits); the minimum is in rem too, so larger text gives a column to each figure instead of a figure wider than its box */
 @media (max-width: 640px) { .kv { grid-template-columns: repeat(auto-fit, minmax(max(8rem, calc(50% - 1px)), 1fr)); } .kv .v .fig { white-space: normal; } }
 
-/* loading: the first panel's shape in the well colour, so nothing moves when the figures come */
-.skeleton-card { display: grid; gap: 12px; }
-.skeleton-card .sk { display: block; background: var(--well); border-radius: var(--radius-s); }
-.sk-title { inline-size: 140px; block-size: 20px; }
-.sk-figure { inline-size: 120px; block-size: 20px; }
-.sk-line { inline-size: min(560px, 100%); block-size: 14px; }
-.sk-short { inline-size: min(380px, 70%); }
-.sk-plot { block-size: 260px; }
-.sk-row { block-size: 28px; }
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-card .sk { animation: sk-pulse var(--t-pulse) var(--ease-out) infinite alternate; }
-  @keyframes sk-pulse { to { opacity: 0.55; } }
-}
+/* loading: the first panel in its own tone at its drawn height (PanelSkeleton), so nothing under it moves when the figures come */
+.reports-wait { min-block-size: 36rem; }
+.balances-wait { min-block-size: 36rem; }
+/* Vuosi before its first card (StoryWait): the size of a card of year-story.css */
+.story-wait { display: grid; justify-items: center; min-inline-size: 0; }
+.story-wait > .panel { inline-size: min(100%, 55rem); min-block-size: min(46rem, calc(100dvh - 11rem)); }
+@media (max-width: 640px) { .story-wait > .panel { min-block-size: calc(100dvh - 9rem); } }
 
 }

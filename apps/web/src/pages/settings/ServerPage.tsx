@@ -10,9 +10,10 @@ import type { SettingsPageProps } from "./SettingsPage.ts";
 import { useCardScroll, useCardsShown } from "./use-settings-page.ts";
 
 export function ServerPage({ params, anchor, onChange }: SettingsPageProps) {
-  const { shown, partLoaded } = useCardsShown({ expected: 1 });
-  useCardScroll(anchor, `${params.toString()}#${anchor}`, shown);
   const ops = useOpsState();
+  // the status block is read before the cards are drawn: its lines would push the Palvelin card down when they came
+  const { shown, partLoaded } = useCardsShown({ expected: 1, ready: ops.data !== undefined || !!ops.error });
+  useCardScroll(anchor, `${params.toString()}#${anchor}`, shown);
   return (
     <CardStack shown={shown}>
       <Maintenance ops={ops} form={<ServerSettings onChange={onChange} onLoaded={partLoaded} />} />

@@ -21,6 +21,7 @@ import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
 import { RecurringList } from "../components/bills/RecurringList.tsx";
 import { FixedPayments } from "../components/bills/FixedPayments.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
+import { PanelSkeleton } from "../components/PanelSkeleton.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { useApi } from "../hooks.ts";
@@ -158,21 +159,13 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   );
 }
 
-/** The page while its answers are on the way: the frame of the two cards at their size. */
+/** The page while its answers are on the way: the calendar's panel in its own tone at its size. */
 function BillsLoading() {
   return (
     <div className="page-grid" role="status" aria-live="polite">
-      {["span-12", "span-12"].map((span, k) => (
-        <div key={k} className={`card skeleton ${span}`} aria-hidden="true">
-          <span className="sk-bar sk-head" />
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="sk-row">
-              <span className="sk-bar sk-name" />
-              <span className="sk-bar sk-num" />
-            </span>
-          ))}
-        </div>
-      ))}
+      <div className="span-12">
+        <PanelSkeleton tone="teal" className="bills-wait" />
+      </div>
       <span className="sr-only">{t("load.loading")}</span>
     </div>
   );

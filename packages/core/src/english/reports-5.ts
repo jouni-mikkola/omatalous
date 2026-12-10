@@ -299,8 +299,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "story.fixed_was": "{month} {sum}",
   "bonus.title": "Bonuses",
   "bonus.chart": "Bonuses by month, one block per payment",
-  "bonus.payments_one": "{count} payment",
-  "bonus.payments_many": "{count} payments",
   "story.days": "Days",
   "story.days_line": "of {count} days had a purchase",
   "story.days_name": "Days with a purchase",

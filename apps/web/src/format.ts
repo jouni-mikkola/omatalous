@@ -301,6 +301,12 @@ export function monthLong(month: string): string {
   return `${monthName(month)} ${month.slice(0, 4)}`;
 }
 
+/** "2026-11" as "Marraskuu 2026": the month as the title of a list, which starts with a capital. */
+export function monthTitle(month: string): string {
+  const name = monthLong(month);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** "marraskuu 2026" as "marraskuussa 2026" (in English "November 2026"): for a sentence that says what happened in the month. */
 export const monthLongIn = (month: string): string => (lang === "en" ? monthLong(month) : monthLong(month).replace(/^(\S+)/, "$1ssa"));
 
@@ -347,9 +353,12 @@ export function formatIban(iban: string | null | undefined): string {
   return (iban ?? "").replace(/\s+/g, "").toUpperCase().replace(/(.{4})(?=.)/g, "$1 ");
 }
 
+/** The one mask of an account or card number: its last four characters after four dots, "•••• 0785". Every page that shortens a number writes it with this. */
+export const lastFourMask = (last4: string): string => `•••• ${last4}`;
+
 /** An IBAN cut to its last four digits (else a card's masked number): enough to tell accounts apart in a list. The whole number is in the account's Muokkaa form. */
 export function accountNumberShort(a: { iban: string | null; cardMask?: string | null }): string {
-  return a.iban ? `•••• ${a.iban.replace(/\s+/g, "").slice(-4)}` : (a.cardMask ?? "");
+  return a.iban ? lastFourMask(a.iban.replace(/\s+/g, "").slice(-4)) : (a.cardMask ?? "");
 }
 
 /** What tells accounts of one holder apart: the IBAN in groups of four, else a card's masked number, else "". */

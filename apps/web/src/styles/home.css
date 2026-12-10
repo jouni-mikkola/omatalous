@@ -68,14 +68,14 @@
 /* the four figures */
 .numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-16); margin: 0; }
 .numbers > div { display: grid; gap: var(--sp-4); align-content: start; min-inline-size: 0; }
-.numbers dd { margin: 0; }
+/* a figure and the chip of its change on one line, the chip under it where the tile is narrow */
+.numbers dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); margin: 0; }
 .numbers dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .numbers dt small { display: block; font-size: inherit; }
 @media (max-width: 640px) { .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Tulossa: a hairline row for each payment, the sums at the right */
-.home-coming { display: grid; gap: var(--sp-8); min-inline-size: 0; }
-.home-coming-title { margin: 0 0 var(--sp-8); font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
+.home-coming { display: grid; gap: var(--sp-8); min-inline-size: 0; max-inline-size: var(--measure-list); }
 /* one grid for the list, so the date column is as wide as its longest date (one with a year) and no date wraps */
 .home-coming-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; margin: 0; padding: 0; list-style: none; border-block-start: var(--hairline) solid var(--grid); }
 .home-coming-rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-12); border-block-end: var(--hairline) solid var(--grid); }
@@ -112,8 +112,6 @@
 /* the panel's waiting height is its drawn height (head, figure, chart, months), so the figures and the list under it stand still */
 .home-skeleton .sk-timeline { min-block-size: 39.6875rem; }
 @media (max-width: 640px) { .home-skeleton .sk-timeline { min-block-size: 46.25rem; } }
-/* on the dark panel a bar is a shade of the panel, not the page's light grey */
-.home-skeleton .sk-timeline .sk-bar { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .home-skeleton .numbers { min-block-size: 5.1875rem; }
 @media (max-width: 640px) { .home-skeleton .numbers { min-block-size: 10.625rem; } }
 .home-skeleton .sk-timeline .sk-chart { display: block; block-size: 16rem; }

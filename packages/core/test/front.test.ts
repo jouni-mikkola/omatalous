@@ -46,6 +46,13 @@ describe("front", () => {
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
   });
 
+  it("sets the month's spending against the same days of the month before", () => {
+    const data = dashboard();
+    const { month } = data.front!;
+    const before = data.pace.previous!;
+    expect(month.spendChange).toMatchObject({ cents: month.spendCents! - before.toToday, month: before.month });
+  });
+
   it("draws the balance as a line a day: walked back to today's balance, then moved by the coming rows and the day's everyday spending", () => {
     const data = dashboard();
     const days = data.timeline!.days;

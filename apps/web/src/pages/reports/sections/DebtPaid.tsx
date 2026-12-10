@@ -62,9 +62,9 @@ function DebtPaid({ ctx }: SectionProps) {
       csv: (l) => l.name,
     },
     { key: "now", label: t("rpt.dp_base_now"), kind: "money", precision: "cents", cents: (l) => (l.ended ? null : l.baseNowCents) },
-    { key: "base", label: t("rpt.dp_base"), kind: "money", precision: "cents", cents: (l) => sum(l.baseCents), phone: "hide" },
-    { key: "extra", label: t("rpt.dp_extra"), kind: "money", precision: "cents", cents: (l) => sum(l.extraCents) },
-    { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "cents", cents: (l) => l.cents },
+    { key: "base", label: t("rpt.dp_base"), kind: "money", precision: "euros", cents: (l) => sum(l.baseCents), phone: "hide" },
+    { key: "extra", label: t("rpt.dp_extra"), kind: "money", precision: "euros", cents: (l) => sum(l.extraCents) },
+    { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "euros", cents: (l) => l.cents },
   ];
   return (
     <div className="ms eo" id={section.id}>
