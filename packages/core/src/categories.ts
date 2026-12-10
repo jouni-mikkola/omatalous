@@ -48,7 +48,8 @@ export const CATEGORIES: readonly Category[] = [
   { id: "gifts_donations", label: "Lahjoitukset", kind: "expense", group: "Vapaa-aika" },
   { id: "education", label: "Koulutus", kind: "expense", group: "Koulutus" },
   { id: "insurance", label: "Vakuutukset", kind: "expense", group: "Vakuutukset ja verot" },
-  { id: "taxes", label: "Verot, maksut ja sakot", kind: "expense", group: "Vakuutukset ja verot" },
+  { id: "taxes", label: "Verot", kind: "expense", group: "Vakuutukset ja verot" },
+  { id: "public_fees", label: "Viranomaismaksut ja sakot", kind: "expense", group: "Vakuutukset ja verot" },
   { id: "memberships", label: "Jäsenmaksut", kind: "expense", group: "Vakuutukset ja verot" },
   { id: "fees", label: "Pankkikulut", kind: "expense", group: "Raha-asiat" },
   { id: "cash", label: "Käteisnostot", kind: "expense", group: "Raha-asiat" },
@@ -80,6 +81,8 @@ export const CATEGORIES: readonly Category[] = [
   // ── neutral ──
   { id: "transfer", label: "Omat siirrot", kind: "transfer", group: "Siirrot" },
   { id: "credit_draw", label: "Luotonnostot", kind: "transfer", group: "Siirrot" },
+  // money of someone outside the household that comes in and goes on: no income and no spending (pass-through.ts)
+  { id: "pass_through", label: "Välitetyt maksut", kind: "transfer", group: "Siirrot" },
 ];
 
 export const KIND_LABEL: Record<CategoryKind, string> = {

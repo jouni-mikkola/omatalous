@@ -3,6 +3,7 @@ import { bankRowRules } from "./categorize-bank-rows.ts";
 import { categoryForMcc, codeNamesSpending } from "./categorize-mcc.ts";
 import { type Holders, holdersOf, namesTradeStem, noCard, peopleRules } from "./categorize-people.ts";
 import { categoryForIndustry, type RegisterAnswer } from "./industry.ts";
+import { compilePattern, exactPattern } from "./categorize-patterns.ts";
 import { fieldText } from "./categorize-text.ts";
 import { fold, namesUnknownMerchant } from "./merchant.ts";
 import { payeeRules } from "./payees.ts";
@@ -12,7 +13,7 @@ import { BONUS_PAYER_WORDS, CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OTHER_INCOME
 import { GAMBLING_NAME, isGamblingMcc, isGamblingOperator } from "./wording-gambling.ts";
 import { dealerCategory, isCarBrandDealer, isCarBrandName, isCarDealerName, isCarTradeName } from "./wording-car.ts";
 import { HOME_LOAN_WORDS, STUDENT_LOAN_WORDS } from "./wording-loan-pages.ts";
-import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isPurchaseAtPaymentService, PAYMENT_SERVICE_PURCHASE_WORDS, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, RESIDUAL_TAX_WORDS, RESURS_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
+import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isPurchaseAtPaymentService, PAYMENT_SERVICE_PURCHASE_WORDS, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, MUNICIPALITY_PAYEE_WORDS, PARKING_FINE_WORDS, PUBLIC_FEE_WORDS, RESIDUAL_TAX_WORDS, TAX_PAYEE_WORDS, RESURS_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
 
 export interface CategorizeInput {
   merchant: string;
@@ -28,6 +29,8 @@ export interface CategorizeInput {
   steadyPayee?: boolean;
   /** Money in whose payer account is one the user's own name sent money to: the user's own account, at a bank that is not connected. Absent: not known, taken as no. */
   fromOwnAccount?: boolean;
+  /** The other party is a holder of the row's own account, by the holders the bank names for it: a joint account's other holder. Absent: not known, taken as no. */
+  holderOfAccount?: boolean;
   /** Money in on a credit card or a loan account: a credit there gives back what the bank charged. Absent: not known, taken as no. */
   onDebtAccount?: boolean;
   amountCents: number;
@@ -145,13 +148,10 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
   },
   { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|CASH WITHDRAWAL`) },
   { category: "cash", direction: "out", re: w(String.raw`OTTO|ATM|AUTOMAATTI`), when: noSpendingCode },
-  {
-    category: "taxes",
-    direction: "out",
-    re: w(
-      String.raw`VEROHALLINTO|${RESIDUAL_TAX_WORDS}|${OTHER_TAX_WORDS}|LAHDEVERO|TRAFICOM|[A-Z]*VIRASTO|YLEISRADIO|POLIISI[A-Z]*|OIKEUSREKISTERIKESKUS|RIKESAKKO|SAKKO|PYSAKOINTIVIRHE[A-Z]*|PYSAKOINNINVALVONTA|VALVONTAMAKSU|TARKASTUSMAKSU|PARKKIPATE|TULLI|DVV|MAANMITTAUSLAITOS|PATENTTI- JA REKISTERIHALLITUS|MIGRI`,
-    ),
-  },
+  // Verot holds taxes only: the vehicle tax is one (and a line of Auto in the themes), a parking fine is a cost of the car, a fee or a fine of an office is neither
+  { category: "taxes", direction: "out", re: w(`${TAX_PAYEE_WORDS}|${RESIDUAL_TAX_WORDS}|${OTHER_TAX_WORDS}`) },
+  { category: "car", direction: "out", re: w(PARKING_FINE_WORDS) },
+  { category: "public_fees", direction: "out", re: w(PUBLIC_FEE_WORDS) },
 ];
 
 /** Consumption: specific brands before broad categories. */
@@ -303,7 +303,7 @@ const MERCHANT_RULES: readonly BuiltinRule[] = [
   { category: "restaurants", direction: "out", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI`), when: (_text, input) => input.amountCents > -3000 },
   { category: "travel", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI|[A-Z]*KYLPYLA`) },
   // last: a city or municipality without a more specific purpose (daycare and health care are matched above). A merchant rule, so a town's name is no person's (namedLikeBusiness)
-  { category: "taxes", direction: "out", re: w(String.raw`[A-Z]+N KAUPUNKI|[A-Z]+N KUNTA|KAUPUNGINKANSLIA`) },
+  { category: "public_fees", direction: "out", re: w(MUNICIPALITY_PAYEE_WORDS) },
 ];
 
 /** Generic fallbacks, after every merchant rule. */
@@ -351,115 +351,6 @@ export interface CompiledRule {
   word?: (text: string) => string | null; // the part of the text that made a built-in word rule match, for the row's detail
   /** `input` is there for rules that look at a single field, `holders` for the rules about people (categorize-people.ts), `accounts` for those about the household's banks. */
   test: (text: string, input: CategorizeInput, holders: Holders, accounts: readonly Account[]) => boolean;
-}
-
-/** "/…/" with optional flags: how older versions stored a regex rule. */
-const USER_REGEX = /^\/(.+)\/([a-z]*)$/;
-
-/**
- * The phrases of a "/regex/" rule saved by an older version, when the regex
- * is only words: "/^kahvila\s/" → ["KAHVILA"], "/wolt|foodora/" → ["WOLT",
- * "FOODORA"]. Anchors and \b are dropped (phrases match whole words anyway),
- * \s and \s+ become a space and escaped punctuation its own character. Null
- * when anything else is left (".", "+", "(", "[", "\d" …): such a rule never
- * matches, so no user pattern runs as a regex.
- */
-function legacyPhrases(source: string): string[] | null {
-  // null stands for ^, $ or \b, which may only sit at the ends of a phrase
-  const alternatives: (string | null)[][] = [[]];
-  for (let i = 0; i < source.length; i++) {
-    const alt = alternatives[alternatives.length - 1]!;
-    const c = source[i]!;
-    if (c === "\\") {
-      const next = source[++i];
-      if (next === "s") {
-        alt.push(" ");
-        if (source[i + 1] === "+") i++;
-      } else if (next === "b") alt.push(null);
-      // \d, \w, \B, a backreference …
-      else if (next === undefined || /[\p{L}\p{N}_]/u.test(next)) return null;
-      else alt.push(next);
-    } else if (c === "|") alternatives.push([]);
-    else if (c === "^" || c === "$") alt.push(null);
-    else if (".*+?{}()[]".includes(c)) return null;
-    else alt.push(c);
-  }
-  const phrases: string[] = [];
-  for (const alt of alternatives) {
-    let lo = 0;
-    let hi = alt.length;
-    while (lo < hi && alt[lo] === null) lo++;
-    while (hi > lo && alt[hi - 1] === null) hi--;
-    const parts = alt.slice(lo, hi);
-    if (parts.includes(null)) return null;
-    // an empty alternative would match every text: leave it out
-    const phrase = fold(parts.join("").trim());
-    if (phrase) phrases.push(phrase);
-  }
-  return phrases.length ? phrases : null;
-}
-
-/**
- * Folded phrases a user pattern looks for, or null when it can never match.
- * "Lidl|Prisma" is either word. A trailing "*" ("K-Market*") is kept on the
- * phrase and means the text only has to start with it.
- */
-export function userPhrases(pattern: string): string[] | null {
-  const regex = USER_REGEX.exec(pattern.trim());
-  if (regex) return legacyPhrases(regex[1]!);
-  const phrases = pattern.split("|").flatMap((alt) => {
-    const words = fold(alt.replace(/\*+\s*$/, "").trim());
-    if (!words) return [];
-    return [/\*\s*$/.test(alt) ? `${words}*` : words];
-  });
-  return phrases.length ? phrases : null;
-}
-
-/** Why a new user pattern cannot be saved, or null. Rules are plain words; regexes are no longer accepted. */
-export function patternProblem(pattern: string): string | null {
-  if (USER_REGEX.test(pattern.trim())) return "Kirjoita pelkkä sana tai kauppiaan nimi ilman vinoviivoja.";
-  return userPhrases(pattern) ? null : "Kirjoita sana tai kauppiaan nimi.";
-}
-
-/** Whether a saved pattern can match anything: plain text, or an old regex rule that is only words. */
-export function isUsablePattern(pattern: string): boolean {
-  return userPhrases(pattern) !== null;
-}
-
-/** Escapes regex syntax only: with the `u` flag an escaped "-" or letter is an error. */
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-
-/**
- * A phrase as whole words. The boundary goes only on a side that ends in a
- * letter or digit, so "PAYPAL *" finds "PAYPAL *SPOTIFY" and "K-" finds
- * "K-MARKET". Letters of every script count: "JOS" is not a word in "JOSÉ".
- * A trailing "*" drops the boundary at the end: "K-MARKET*" finds "K-MARKETIT".
- */
-function phraseRegex(phrase: string): RegExp {
-  const prefix = phrase.endsWith("*");
-  const text = prefix ? phrase.slice(0, -1).trimEnd() : phrase;
-  const start = /^[\p{L}\p{N}]/u.test(text) ? String.raw`(?<![\p{L}\p{N}])` : "";
-  const end = !prefix && /[\p{L}\p{N}]$/u.test(text) ? String.raw`(?![\p{L}\p{N}])` : "";
-  return new RegExp(start + escapeRegex(text) + end, "u");
-}
-
-/**
- * User pattern: plain text that matches as whole words after fold(), so
- * case and the dots of ä, å, ö do not matter ("VR" finds "VR LÄHIJUNA" but
- * not "EVRY OY"). Every member's rules
- * run in the same server process, so a user pattern is never run as a regex.
- */
-function compilePattern(pattern: string): (text: string) => boolean {
-  const phrases = userPhrases(pattern);
-  if (!phrases) return () => false;
-  const res = phrases.map(phraseRegex);
-  return (text) => res.some((re) => re.test(text));
-}
-
-/** A merchant_exact pattern: the whole merchant name, compared after fold(). */
-function exactPattern(pattern: string): (text: string) => boolean {
-  const name = fold(pattern.trim()).replace(/\s+/g, " ");
-  return (text) => name !== "" && text.trim().replace(/\s+/g, " ") === name;
 }
 
 const isIncome = (category: string) => getCategory(category).kind === "income";

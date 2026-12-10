@@ -4,7 +4,8 @@ import { isUnknownMerchant } from "../merchant.ts";
 import { isUnnamedMobilePay } from "../mobilepay.ts";
 import { isOffMedian, isPersonName, PAYER_ROLES, payerKeyOf, payerKeysOf, payerRoleOf, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
 import { serviceNamed } from "../payment-services.ts";
-import { nameOf, userNameOf } from "../person-names.ts";
+import { holdersOf } from "../categorize-people.ts";
+import { nameOf, samePerson, userNameOf } from "../person-names.ts";
 import { steadyBy } from "../returns.ts";
 import { proposalWeight } from "../shared.ts";
 import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS } from "../thresholds.ts";
@@ -184,7 +185,9 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
 /**
  * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
  * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
- * holds nothing to check an answer against, so it stays money from people.
+ * holds nothing to check an answer against, so it stays money from people. Nor is another holder of one of the accounts
+ * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money stays money
+ * from a person until a rule or a row says otherwise.
  */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);
@@ -209,6 +212,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   }
   const ownIbans = new Set(ctx.accounts.map((a) => normalizeIban(a.iban)));
   const own = userNameOf(ctx.accounts);
+  const coHolders = holdersOf(ctx.accounts).others;
   const items: PayerQuestion[] = [];
   const covered = new Set<string>();
   for (const [key, all] of byPayer) {
@@ -219,6 +223,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
     if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
+    if (coHolders.length && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)))) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));

@@ -20,6 +20,10 @@ const NAMES_TOO = new Set(["Stark", "Elisa"]);
 
 /** [pattern on folded upper-case text, display name]. The first match wins. */
 const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
+  // benefit wallets under their company's whole name; with a shop after the name ("EPASSI LOUNAS X") the row keeps it
+  [/^EPASSI(?: (?:PAYMENTS|FINLAND|SUOMI|OY|OYJ|AB))*$/, "Epassi"],
+  [/^SMARTUM(?: (?:FINLAND|SUOMI|OY|OYJ|AB))*$/, "Smartum"],
+  [/^EDENRED(?: (?:FINLAND|SUOMI|OY|OYJ|AB))*$/, "Edenred"],
   [/^K-?SUPERMARKET/, "K-Supermarket"],
   [/^K-?CITYMARKET/, "K-Citymarket"],
   [/^K-?MARKET/, "K-Market"],

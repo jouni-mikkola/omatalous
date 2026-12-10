@@ -233,6 +233,49 @@
         "VARAINSIIRTOVERO"
       ]
     },
+    "TAX_PAYEE_WORDS": {
+      "about": "Who a tax is paid to, and the tax withheld at source: the tax office, customs, the broadcasting tax's old payee and the transport agency, whose bill to a household is the vehicle tax.",
+      "alternatives": [
+        "VEROHALLINTO",
+        "LAHDEVERO",
+        "TRAFICOM",
+        "LIIKENNE-? JA VIESTINTAVIRASTO",
+        "YLEISRADIO",
+        "TULLI"
+      ]
+    },
+    "PUBLIC_FEE_WORDS": {
+      "about": "Fees and fines of the state's offices, the police and the courts: a permit, a passport, a fine. No tax.",
+      "alternatives": [
+        "[A-Z]*VIRASTO",
+        "POLIISI[A-Z]*",
+        "OIKEUSREKISTERIKESKUS",
+        "RIKESAKKO",
+        "SAKKO",
+        "TARKASTUSMAKSU",
+        "DVV",
+        "MAANMITTAUSLAITOS",
+        "PATENTTI- JA REKISTERIHALLITUS",
+        "MIGRI"
+      ]
+    },
+    "MUNICIPALITY_PAYEE_WORDS": {
+      "about": "A city or a municipality as the payee, when nothing names what its invoice was for.",
+      "alternatives": [
+        "[A-Z]+N KAUPUNKI",
+        "[A-Z]+N KUNTA",
+        "KAUPUNGINKANSLIA"
+      ]
+    },
+    "PARKING_FINE_WORDS": {
+      "about": "A parking fine, a city's or a private parking company's: a cost of the car.",
+      "alternatives": [
+        "PYSAKOINTIVIRHE[A-Z]*",
+        "PYSAKOINNINVALVONTA",
+        "VALVONTAMAKSU",
+        "PARKKIPATE"
+      ]
+    },
     "PENSION_PAYER_WORDS": {
       "about": "Earnings pension companies and the pension centre, as the whole name of a payer.",
       "alternatives": [

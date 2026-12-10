@@ -255,9 +255,10 @@ test("a payer nobody has named is a question: asked in Tarkistettavat with no gu
   // no guess: a split exists only when a member said it
   await expect(item.locator(".review-guess")).toHaveCount(0);
 
-  // an answer settles it: the next item shows, and Tilit lists the answer with Poista
+  // an answer settles it: the next item or the end of the queue shows (nobody is asked who the account's other holder
+  // is), and Tilit lists the answer with Poista
   await press(review.page, item.getByRole("button", { name: "Yhteistä" }));
-  await expect(item.locator(".review-name")).not.toHaveText("KORHONEN ELISA");
+  await expect(item.locator(".review-name", { hasText: "KORHONEN ELISA" })).toHaveCount(0);
   await first.page.reload();
   const answers = tilit.getByRole("heading", { name: "Vastaukset" });
   await expect(answers).toBeVisible();

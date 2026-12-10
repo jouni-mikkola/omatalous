@@ -162,7 +162,7 @@ describe("a row's theme and line", () => {
   });
 
   it("the vehicle tax is Auto, another tax is Verot ja maksut", () => {
-    expect(places([vehicleTax(), paid("2026-10-06", 300, "Verohallinto", "taxes", "JAANNOSVERO")])).toEqual(["Auto / Ajoneuvovero", "Verot ja maksut / Verot, maksut ja sakot"]);
+    expect(places([vehicleTax(), paid("2026-10-06", 300, "Verohallinto", "taxes", "JAANNOSVERO")])).toEqual(["Auto / Ajoneuvovero", "Verot ja maksut / Verot"]);
   });
 
   it("a loan that names the car is debt service like another loan: Velanhoito, never Auto", () => {
@@ -180,7 +180,7 @@ describe("a row's theme and line", () => {
         paid("2026-10-06", 420, "Esimerkin kaupunki", "taxes", "KIINTEISTOVERO"),
         paid("2026-10-07", 35, INSURER, "insurance", "ELAINVAKUUTUS"),
       ]),
-    ).toEqual(["Vakuutukset / Vakuutukset", "Verot ja maksut / Verot, maksut ja sakot", "Vakuutukset / Vakuutukset"]);
+    ).toEqual(["Vakuutukset / Vakuutukset", "Verot ja maksut / Verot", "Vakuutukset / Vakuutukset"]);
   });
 
   it("money to a person is never Ruoka, whatever its message says", () => {
@@ -200,7 +200,7 @@ describe("a row's theme and line", () => {
 describe("the theme Auto of a household that has not said how many cars it has", () => {
   const rows = [fuel("2026-10-01"), carInsurance(), vehicleTax(), carLoan(), lease()];
   const inAuto = ["Auto / Polttoaine", "Auto / Liikenne- ja autovakuutus", "Auto / Ajoneuvovero", "Velanhoito / Muut lainat ja luotot", "Auto / Leasing"];
-  const noAuto = ["Liikkuminen / Auto, polttoaine ja pysäköinti", "Vakuutukset / Vakuutukset", "Verot ja maksut / Verot, maksut ja sakot", "Velanhoito / Muut lainat ja luotot", "Raha-asiat / Muut menot"];
+  const noAuto = ["Liikkuminen / Auto, polttoaine ja pysäköinti", "Vakuutukset / Vakuutukset", "Verot ja maksut / Verot", "Velanhoito / Muut lainat ja luotot", "Raha-asiat / Muut menot"];
 
   it("exists with six purchases of fuel or charging in the window, and with five every row stays in the theme of its category", () => {
     expect(places(rows, notAsked(6))).toEqual(inAuto);

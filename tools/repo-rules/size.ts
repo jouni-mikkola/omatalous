@@ -22,8 +22,6 @@ const TEST_BUDGET = 800;
  * line is deleted.
  */
 const LARGE_FILES: Record<string, number> = {
-  // the rule table reads top to bottom; split by concern when next touched
-  "packages/core/src/categorize.ts": 545,
   // the installer and the maintenance helper: one script each, with their own shell suites
   "scripts/install.sh": 857,
   "scripts/ops-helper.sh": 580,

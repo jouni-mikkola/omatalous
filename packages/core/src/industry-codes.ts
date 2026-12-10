@@ -83,7 +83,7 @@ const COMMON: PrefixTable = {
   "80": "home",
   "81": "home",
   "8291": "collection",
-  "84": "taxes",
+  "84": "public_fees",
   "85": "education",
   "8510": "kids",
   "8551": "fitness",

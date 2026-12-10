@@ -7,10 +7,12 @@ import { type CategorizeResult, compileRules } from "./categorize.ts";
 import { categorizeInDirection } from "./categorize-direction.ts";
 import { dealerCategory } from "./wording-car.ts";
 import { lenderEvidence } from "./categorize-bank-rows.ts";
-import { holdersOf, isUserName, noCard } from "./categorize-people.ts";
+import { holderOfAccountTest, holdersOf, isUserName, noCard } from "./categorize-people.ts";
 import { businessMerchants, CAR_HIRE, hireCategory, isBusinessRow, isMobilePay, ledgerOf, ledgersWithPayeeAccounts } from "./industry.ts";
 import { lexiconCategory } from "./lexicon.ts";
-import { isSharedPurchase, SHARE_DAYS } from "./mobilepay.ts";
+import { SHARE_DAYS, takesWalletShares } from "./mobilepay.ts";
+import { applyPassThrough, matchPassThrough, type MovedSum, passThroughReachesBeyond } from "./pass-through.ts";
+import { applyPayeeContracts, contractsReachBeyond } from "./payee-contract.ts";
 import { UNKNOWN_MERCHANT } from "./merchant.ts";
 import { dayNumber } from "./dates.ts";
 import { applyGamblingServices } from "./gambling-services.ts";
@@ -81,8 +83,8 @@ const CHUNK = 4000;
 
 /**
  * What a rule says depends on the row's names, its card code, the bank's transaction code, whether it has a reference
- * number (or carries none), the payee's account and money in on a card or a loan account, each as a yes or no and never
- * as a value (a number of its own would make every row its own key), whether the account pays the payee steadily, the
+ * number (or carries none), the payee's account, money in on a card or a loan account and a payee who holds the row's
+ * account too, each as a yes or no and never as a value (a number of its own would make every row its own key), whether the account pays the payee steadily, the
  * direction of the money and whether the sum is a car's (`dealerCategory`). A long history repeats the same shop, text
  * and codes thousands of times: each distinct combination is decided once.
  */
@@ -99,6 +101,7 @@ function* classify(txs: readonly Transaction[], userRules: readonly CategoryRule
   const debts = new Set(accounts.filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
   // only a payment the own-name rule itself would take: no reference, no card code, and no other category from the user
   const sentToOwnName = new Set(txs.filter((t) => t.amountCents < 0 && isUserName(t.counterparty ?? "", holders) && !t.reference?.trim() && noCard(t) && (t.categorySource !== "user" || t.category === "savings" || t.category === "transfer")).map((t) => normalizeIban(t.counterpartyIban)).filter((iban): iban is string => !!iban));
+  const isHolderOfAccount = holderOfAccountTest(accounts);
   for (let i = 0; i < txs.length; i++) {
     if (i % CHUNK === CHUNK - 1) yield;
     const t = txs[i]!;
@@ -113,9 +116,10 @@ function* classify(txs: readonly Transaction[], userRules: readonly CategoryRule
     const steadyPayee = (t.amountCents < 0 ? steady : steadyIn).has(partyKey(t));
     const fromOwnAccount = t.amountCents > 0 && sentToOwnName.has(normalizeIban(t.counterpartyIban) ?? "");
     const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
-    const key = `${t.amountCents >= 0 ? "+" : "-"}\u0000${t.merchant}\u0000${t.counterparty ?? "\u0001"}\u0000${t.description ?? "\u0001"}\u0000${t.mcc ?? "\u0001"}\u0000${t.bankTxnCode ?? "\u0001"}\u0000${t.reference === undefined ? "\u0001" : t.reference?.trim() ? "1" : "0"}\u0000${t.counterpartyIban?.trim() ? "1" : "0"}\u0000${steadyPayee ? "1" : "0"}\u0000${fromOwnAccount ? "1" : "0"}\u0000${onDebtAccount ? "1" : "0"}\u0000${dealerCategory(t.amountCents)}`;
+    const holderOfAccount = isHolderOfAccount(t);
+    const key = `${holderOfAccount ? "1" : "0"}\u0000${t.amountCents >= 0 ? "+" : "-"}\u0000${t.merchant}\u0000${t.counterparty ?? "\u0001"}\u0000${t.description ?? "\u0001"}\u0000${t.mcc ?? "\u0001"}\u0000${t.bankTxnCode ?? "\u0001"}\u0000${t.reference === undefined ? "\u0001" : t.reference?.trim() ? "1" : "0"}\u0000${t.counterpartyIban?.trim() ? "1" : "0"}\u0000${steadyPayee ? "1" : "0"}\u0000${fromOwnAccount ? "1" : "0"}\u0000${onDebtAccount ? "1" : "0"}\u0000${dealerCategory(t.amountCents)}`;
     let result = decided.get(key);
-    if (!result) decided.set(key, (result = categorizeInDirection(steadyPayee || fromOwnAccount || onDebtAccount ? { ...t, steadyPayee, fromOwnAccount, onDebtAccount } : t, rules, accounts)));
+    if (!result) decided.set(key, (result = categorizeInDirection(steadyPayee || fromOwnAccount || onDebtAccount || holderOfAccount ? { ...t, steadyPayee, fromOwnAccount, onDebtAccount, holderOfAccount } : t, rules, accounts)));
     const { category, source, byUser } = result;
     if (byUser) byUserRule.add(t.id);
     // a rule may say "this is a transfer" too (e.g. a user rule for "OMA SIIRTO")
@@ -208,6 +212,8 @@ function* enrichSteps(
   const { next, byUserRule } = yield* classify(txs, userRules, accounts);
   yield;
   applyCardBills(next, byUserRule, accounts);
+  // before the returns: an instalment of a debt is no purchase a friend's share is set against
+  applyPayeeContracts(next, byUserRule);
   yield;
 
   // money that comes back (refund, repaid person, shared bill) cancels its payment; both rows stay out of transfer pairing
@@ -232,13 +238,16 @@ function* enrichSteps(
   for (const t of next) {
     if (t.categorySource !== "user" && paying.legs.has(t.id)) Object.assign(t, { category: "transfer", categorySource: "transfer", isTransfer: true });
   }
+  // money that only passes through: a sum in and the same sum out between two parties outside the household
+  const passed = matchPassThrough(next, ownIbans, holdersOf(accounts), new Set([...byUserRule, ...returns.keys(), ...returns.values()]));
+  applyPassThrough(next, passed);
   yield;
 
   yield* applyMerchantEvidence(next, accounts, industries);
   // before the returns, so a refund and a friend's share take the category the purchase got here
   applyMerchantKnowledge(next);
   applyReturns(next, returns);
-  const locked = new Set([...byUserRule, ...returns.keys(), ...returns.values()]);
+  const locked = new Set([...byUserRule, ...returns.keys(), ...returns.values(), ...passed.keys(), ...passed.values()]);
   applyPayerConsistency(next, locked);
   // a person paid back whole is one pair: the payment stays with its return, whatever role the person has
   applyPayerRoles(next, locked, payers);
@@ -274,6 +283,8 @@ export interface IslandInput {
   industries: ReadonlyMap<string, string>;
   /** Rows outside the island that returns matched (stored source "match"): a friend's share carries its purchase's category. */
   outsideMatches: readonly (Pick<Transaction, "accountId" | "bookingDate" | "amountCents"> & { wallet?: boolean })[];
+  /** The sum and day of every row outside the island that is no own transfer: money passes through between merchants (pass-through.ts). None given: no rows outside. */
+  outsideSums?: readonly MovedSum[];
   /** The member's payer roles. */
   payers?: PayerInput;
   loans?: readonly Loan[]; // a home loan's payments are the mortgage row by row, so they stay inside the merchant
@@ -304,6 +315,8 @@ export type IslandResult = { ok: true; changed: Transaction[] } | { ok: false; r
  *   island purchase is looked for;
  * - payer roles act on one row from the row and the payer's median, and the median is read from `payerRows`, so a
  *   merchant's roles stay inside the island;
+ * - money that passes through (pass-through.ts) and a lender's account under another payee name (payee-contract.ts) read
+ *   other merchants: a row either moved is not reproduced here, and an island whose rows change what they offer either ends in the full run;
  * - a payment to a person is filed by whether that person has sent money (people-guess.ts), which the island does not
  *   see: an island with such a row ends in the full run;
  * - the old inputs run through the same steps must give the stored rows back, which also catches a stored state that
@@ -324,6 +337,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     while (!step.done) step = steps.next();
     const { next, byUserRule } = step.value;
     applyCardBills(next, byUserRule, accounts);
+    applyPayeeContracts(next, byUserRule);
     return { next, byUserRule, returns: matchReturns(next, ownIbans, byUserRule, input.today) };
   };
   const finishWith = (staged: ReturnType<typeof run>, payeeLedgers: ReadonlySet<string>) => {
@@ -379,7 +393,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     // a payout makes its merchant a lender, and the issuer fallback spares the payments of its contract, also the ones stored as card bills here
     if (isLenderPayout(o, holders) !== isLenderPayout(n, holders)) return { ok: false, reason: "a lender's payout came or went" };
     // friends' MobilePay shares are set against purchases that are no bill, cash or person: crossing that line moves them
-    if (o.amountCents < 0 && isSharedPurchase(o.category) !== isSharedPurchase(n.category)) return { ok: false, reason: "a purchase became one MobilePay shares may be set against, or stopped being one" };
+    if (o.amountCents < 0 && takesWalletShares(o) !== takesWalletShares(n)) return { ok: false, reason: "a purchase became one MobilePay shares may be set against, or stopped being one" };
     const oldReturn = returnKey(o, ownIbans, old.byUserRule.has(o.id));
     const newReturn = returnKey(n, ownIbans, now.byUserRule.has(n.id));
     if (oldReturn === "share" || newReturn === "share") return { ok: false, reason: "a row may be a friend's share of a bill" };
@@ -394,6 +408,8 @@ export function enrichIsland(input: IslandInput): IslandResult {
   // a purchase in the island must not have a matched row outside it: a friend's share carries its category
   const next = finish(now);
   if (!next) return { ok: false, reason: "industry shops depend on payee accounts outside the merchant" };
+  if (passThroughReachesBeyond({ rows: old.next, settled: old.byUserRule }, { rows: now.next, settled: now.byUserRule }, ownIbans, input.outsideSums ?? [])) return { ok: false, reason: "a row began or stopped being one that money may pass through" };
+  if (contractsReachBeyond({ rows: old.next, settled: old.byUserRule }, { rows: now.next, settled: now.byUserRule })) return { ok: false, reason: "a lender's account is read from the invoices of other payee names" };
   if (peopleGuessReachesBeyond(oldFinal, next)) return { ok: false, reason: "a payment to a person is read with that person's money in, outside the merchant" };
   const changed = changedRows(next, rows);
   if (input.outsideMatches.length) {

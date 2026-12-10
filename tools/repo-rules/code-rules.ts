@@ -306,7 +306,10 @@ describe("repo rules: one owner for pairing (docs/MONEY_FLOWS.md)", () => {
     // one row's amount compared with the opposite of another's: how two legs are found
     const OPPOSITE = /(?:amountCents|cents)\s*[!=]==?\s*-|[!=]==?\s*-[\w.]*amountCents|\.get\(-[\w.]*amountCents\)/;
     // files that compare an amount with a negated one for another reason
-    const NOT_PAIRING = new Map([["packages/core/src/reconcile.ts", "a late row against the balance difference of a statement"]]);
+    const NOT_PAIRING = new Map([
+      ["packages/core/src/reconcile.ts", "a late row against the balance difference of a statement"],
+      ["packages/core/src/pass-through.ts", "money in from one outside party against money out to another: no legs of an own transfer, which are settled before it and take no part"],
+    ]);
     const files = sourceFiles("packages/core/src/", "apps/server/src/", "apps/web/src/");
     expect(files.length).toBeGreaterThan(100);
     expect(OPPOSITE.test(readText(OWNER)), `${OWNER} still holds the comparison of opposite amounts`).toBe(true);

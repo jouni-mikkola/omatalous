@@ -171,14 +171,27 @@ export const isLoanText = (folded: string) => LOAN_TEXT.test(folded) || isCredit
 export const REFUND_WORDS = alternation("REFUND_WORDS");
 const REFUND_TEXT = new RegExp(`(?<![A-Z0-9])(?:${REFUND_WORDS})[A-Z]*(?![A-Z0-9])`);
 export const isRefundText = (folded: string) => REFUND_TEXT.test(folded);
+/**
+ * A cost claim an employer pays back (a travel claim, an expense report) in a folded text, Finnish, Swedish and English,
+ * as a regex alternation. Such a row is a reimbursement, and the income report holds it apart from the other refunds.
+ */
+const EXPENSE_CLAIM_WORDS = String.raw`MATKALASKU|KULULASKU|KULUKORVAUS|MATKAKORVAUS|MATKAKULU[A-Z]*|KILOMETRIKORVAUS|RESERAKNING|RESEERSATTNING|KOSTNADSERSATTNING|TRAVEL EXPENSES?|TRAVEL CLAIM|EXPENSE CLAIM|EXPENSE REPORT`;
+// a payroll system glues the claim's days or number on: only a letter ends the word
+const EXPENSE_CLAIM_TEXT = words(EXPENSE_CLAIM_WORDS, true);
+export const isExpenseClaimText = (folded: string): boolean => EXPENSE_CLAIM_TEXT.test(folded);
 /** Money back for a cost the household paid. The reimbursements rule of categorize.ts reads the words, and its salary code steps aside for them: an employer pays a travel claim in the payroll batch. */
-export const REIMBURSEMENT_WORDS = `VAKUUTUSKORVAUS|KORVAUS|KULUKORVAUS|MATKALASKU|${REFUND_WORDS}`;
+export const REIMBURSEMENT_WORDS = `VAKUUTUSKORVAUS|KORVAUS|${EXPENSE_CLAIM_WORDS}|${REFUND_WORDS}`;
 const REIMBURSEMENT_TEXT = words(REIMBURSEMENT_WORDS, true);
 export const isReimbursementText = (folded: string) => REIMBURSEMENT_TEXT.test(folded);
 
 /** Residual tax and the other taxes paid to the same office, as regex alternations: taxes in categorize.ts reads both. */
 export const RESIDUAL_TAX_WORDS = alternation("RESIDUAL_TAX_WORDS");
 export const OTHER_TAX_WORDS = alternation("OTHER_TAX_WORDS");
+/** Who a tax is paid to, the fees and fines of public offices, a municipality as the payee and a parking fine, as regex alternations for the rules of categorize.ts: only the first is a tax. */
+export const TAX_PAYEE_WORDS = alternation("TAX_PAYEE_WORDS");
+export const PUBLIC_FEE_WORDS = alternation("PUBLIC_FEE_WORDS");
+export const MUNICIPALITY_PAYEE_WORDS = alternation("MUNICIPALITY_PAYEE_WORDS");
+export const PARKING_FINE_WORDS = alternation("PARKING_FINE_WORDS");
 const RESIDUAL_TAX = new RegExp(`(?<![A-Z])(?:${RESIDUAL_TAX_WORDS})(?![A-Z])`);
 const OTHER_TAX = new RegExp(`(?<![A-Z])(?:${OTHER_TAX_WORDS})(?![A-Z])`);
 export const isResidualTaxText = (folded: string) => RESIDUAL_TAX.test(folded);
@@ -208,13 +221,13 @@ export const isBuildingWorkText = (folded: string) => BUILDING_WORK.test(folded)
 const CAR_FINANCIER_WORDS = alternation("CAR_FINANCIER_WORDS");
 
 // what a car row was for: street parking is the apps the permit comparison counts; finance is a financier or a loan that names the car
-const PARKING_WORDS = words(String.raw`EASYPARK|PARKMAN|MOOVY|AIMO|AIMO PARK|APCOA|EUROPARK|Q-PARK|P-HUB|SCANDINAVIAN PARKING|PYSAKOINTI|PARKKI[A-Z]*`);
+const PARKING_WORDS = words(String.raw`EASYPARK|PARKMAN|MOOVY|AIMO|AIMO PARK|APCOA|EUROPARK|Q-PARK|P-HUB|SCANDINAVIAN PARKING|PYSAKOINTI|PARKKI[A-Z]*|${PARKING_FINE_WORDS}`);
 const CHARGING_WORDS = words(String.raw`K-LATAUS|VIRTA|PLUGIT|RECHARGE|IONITY|SUPERCHARGER|[A-Z]*LATAUS`);
 const INSPECTION_WORDS = words(String.raw`[A-Z-]*KATSASTUS[A-Z]*`);
 const SERVICE_WORDS = words(String.raw`RENGAS[A-Z]*|RENKAAT|AUTOHUOLTO|AUTOKORJAAMO|KORJAAMO|AUTOMAALAAMO|AUTOPALVELU|MEKONOMEN|EUROMASTER|VIANOR`);
 const FUEL_WORDS = words(String.raw`NESTE|ST1|ABC|SHELL|TEBOIL|SEO|GULF`);
 const CAR_INSURANCE_WORDS = words(String.raw`LIIKENNEVAKUUTUS|AUTOVAKUUTUS|AJONEUVOVAKUUTUS|KASKO[A-Z]*`);
-const VEHICLE_TAX_WORDS = words(String.raw`AJONEUVOVERO|TRAFICOM`);
+const VEHICLE_TAX_WORDS = words(String.raw`AJONEUVOVERO|TRAFICOM|LIIKENNE-? JA VIESTINTAVIRASTO`);
 const CAR_FINANCE_WORDS = words(String.raw`AUTO|AUTON|AUTOLAINA|AUTORAHOITUS|AUTO-OSAMAKSU|AUTOSOPIMUS|SANTANDER|${CAR_FINANCIER_WORDS}`);
 export const isParkingText = (folded: string) => PARKING_WORDS.test(folded);
 export const isChargingText = (folded: string) => CHARGING_WORDS.test(folded);

@@ -164,6 +164,7 @@ export const FI_REPORTS_5 = {
   "rpt.in_payment_count": "Maksuja",
   "rpt.in_payers": "Maksajat: {label}",
   "rpt.in_payments": "Maksut: {payer}",
+  "rpt.in_claim_days": "Ajalta",
   "rpt.fd_share": "Osuus",
   "rpt.sm_running": "{month}, kesken",
   "rpt.sm_short": "{month}, vajaa",

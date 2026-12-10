@@ -45,6 +45,7 @@ export const EN_REPORTS_2: Record<keyof typeof FI_REPORTS_2, string> = {
   "income.type_sales": "Sales income",
   "income.type_other_income": "Other income",
   "income.type_persons": "Payments from individuals",
+  "income.type_expense_claim": "Travel and expense claims",
   "income.type_refunds": "Refunds",
   "income.type_unknown": "Income without a category",
   "income.group_salary": "Salary",

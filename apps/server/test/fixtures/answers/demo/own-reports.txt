@@ -510,7 +510,7 @@
     "balanceAt": "2026-10-09",
     "asOf": "2026-10-09",
     "values": [
-     681443
+     741618
     ],
     "changeCents": -163130
    },
@@ -528,14 +528,14 @@
    }
   ],
   "total": [
-   1491443
+   1551618
   ],
   "monthChange": [
    null
   ],
   "missing": [],
   "accountsLessDebt": [
-   1205857
+   1266032
   ],
   "cardDebt": [
    285586
@@ -566,29 +566,29 @@
   "daily": {
    "from": "2026-10-01",
    "cents": [
-    1654573,
-    1549573,
-    1549573,
-    1549573,
-    1506443,
-    1491443,
-    1491443,
-    1491443,
-    1491443
+    1714748,
+    1609748,
+    1609748,
+    1609748,
+    1566618,
+    1551618,
+    1551618,
+    1551618,
+    1551618
    ]
   },
   "netWorth": {
    "from": "2026-10-01",
    "cents": [
-    1400594,
-    1286545,
-    1282451,
-    1280140,
-    1227658,
-    1210873,
-    1205857,
-    1205857,
-    1205857
+    1460769,
+    1346720,
+    1342626,
+    1340315,
+    1287833,
+    1271048,
+    1266032,
+    1266032,
+    1266032
    ]
   },
   "netChange": null,
@@ -609,11 +609,11 @@
   },
   "lowest": {
    "day": "2026-10-06",
-   "cents": 1491443
+   "cents": 1551618
   },
   "peak": {
    "day": "2026-10-01",
-   "cents": 1654573
+   "cents": 1714748
   },
   "holdings": {
    "accounts": [
@@ -623,7 +623,7 @@
      "type": "checking",
      "bank": null,
      "ownerName": null,
-     "balanceCents": 681443,
+     "balanceCents": 741618,
      "balanceAt": "2026-10-09",
      "foreign": null,
      "mask": "0785",
@@ -660,16 +660,16 @@
      }
     }
    ],
-   "accountsCents": 1491443,
+   "accountsCents": 1551618,
    "typeCents": {
-    "checking": 681443,
+    "checking": 741618,
     "savings": 810000,
     "other": null
    },
-   "netCents": 1205857,
+   "netCents": 1266032,
    "accountShares": [
-    46,
-    54
+    48,
+    52
    ],
    "cards": [
     {
@@ -738,7 +738,7 @@
     ]
    }
   },
-  "bufferMonths": 3.520980500476028
+  "bufferMonths": 3.697801455118184
  },
  "upcoming": {
   "from": "2026-10-09",
@@ -945,7 +945,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2026-10-23",
       "cents": 395000,
       "state": "known"
@@ -1150,7 +1150,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2026-11-25",
       "cents": 395000,
       "state": "known"
@@ -1359,7 +1359,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2026-12-23",
       "cents": 395000,
       "state": "known"
@@ -1578,7 +1578,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-01-25",
       "cents": 395000,
       "state": "estimate"
@@ -1787,7 +1787,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-02-25",
       "cents": 395000,
       "state": "estimate"
@@ -1996,7 +1996,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-03-25",
       "cents": 395000,
       "state": "estimate"
@@ -2215,7 +2215,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-04-23",
       "cents": 395000,
       "state": "estimate"
@@ -2424,7 +2424,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-05-25",
       "cents": 395000,
       "state": "estimate"
@@ -2633,7 +2633,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-06-24",
       "cents": 395000,
       "state": "estimate"
@@ -2852,7 +2852,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-07-23",
       "cents": 395000,
       "state": "estimate"
@@ -3061,7 +3061,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-08-25",
       "cents": 395000,
       "state": "estimate"
@@ -3270,7 +3270,7 @@
       "payee": "Acme",
       "category": "salary",
       "kind": "income",
-      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme",
+      "seriesId": "in:demo-f48a367fb4660d6ca0aa621d:Acme#395000",
       "date": "2027-09-24",
       "cents": 395000,
       "state": "estimate"
@@ -3778,9 +3778,9 @@
   "partial": true,
   "dataFrom": null,
   "income": {
-   "totalCents": 3562584,
+   "totalCents": 3622759,
    "earnedCents": 3555000,
-   "otherCents": 7584,
+   "otherCents": 67759,
    "types": [
     {
      "type": "salary",
@@ -3795,6 +3795,13 @@
      "group": "not_earned",
      "earned": false,
      "totalCents": 7584
+    },
+    {
+     "type": "expense_claim",
+     "label": "Matka- ja kulukorvaukset",
+     "group": "not_earned",
+     "earned": false,
+     "totalCents": 60175
     }
    ]
   },
