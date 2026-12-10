@@ -12,7 +12,9 @@
  * that is not paid back, are proposed with no monthly figure (`fewPayments`, lender-runs.ts).
  *
  * What a proposal knows is what the bank rows show: who is paid, how much, since when. The balance and the rate are
- * not on the rows, so a proposal has neither, and nothing here guesses them.
+ * not on the rows, so a proposal has neither. Where the payment steps at the reviews of a euribor it names the euribor
+ * and the next review (`euribor`), and where three reviews and the published fixings agree on what the loan may owe, a
+ * range of it (`estimate`, loan-estimate.ts), which is shown as an estimate and added to no total.
  *
  * The key of a proposal is the series id with its payment, `out:<account>:<payee>#<cents>` (`seriesId`, ADR 0009). It
  * is what `Loan.seriesKey` holds once the loan is saved, and `loan-proposal:<key>` is the subject of the mark that
@@ -33,13 +35,15 @@ import { cancelledSubjects, isCancelled, isContract } from "./commitments.ts";
 import { monthOf } from "./dates.ts";
 import { creditDraws, drawnKind, fewPayments, INSTALMENT_SERVICE, isKnownLender, isLenderPayment, LOAN_CATEGORIES, MIN_LOAN_PAYMENT_CENTS, owedAtLeast, planRuns } from "./lender-runs.ts";
 import { baseInstalment } from "./loan-base.ts";
+import { estimateLoanBalance, type LoanBalanceEstimate } from "./loan-estimate.ts";
+import { inferLoanTerms } from "./loan-terms-infer.ts";
 import { loansOf, typedBill } from "./loans.ts";
 import { planAnswers } from "./plan-answer.ts";
 import { fold } from "./merchant.ts";
 import type { RecurringSeries } from "./recurring.ts";
 import { parseSeriesId, seriesId } from "./series-id.ts";
 import { STEADY_BAND, steadyBy } from "./returns.ts";
-import type { IsoDate, LoanKind, UserInputs } from "./types.ts";
+import type { IsoDate, LoanKind, LoanReference, UserInputs } from "./types.ts";
 import { lenderInstalments, MIN_LOAN_CHARGES } from "./loan-lender-runs.ts";
 import { names, notLoanKey } from "./loan-series-key.ts";
 import { hasLoanText, withoutSwedishTwin } from "./wording-lenders.ts";
@@ -63,6 +67,10 @@ export interface LoanProposal {
    * the proposal's own charges. Null when the rows show no base: the household types the payment.
    */
   baseCents: number | null;
+  /** The euribor whose reviews the payments step at and the first review after the latest payment (`inferLoanTerms`), read from the rows `baseCents` reads. Absent where the payments show no review cycle, and for a plan. */
+  euribor?: { reference: Exclude<LoanReference, "fixed">; nextReview: IsoDate };
+  /** The range the loan may owe after its latest payment (`estimateLoanBalance`), from the same rows and the inputs' fixings. Absent where they tell none. */
+  estimate?: LoanBalanceEstimate;
   /**
    * What the series costs a month in this view, positive: its `monthlyCents`, the figure Kiinteät and Laskut add up. It is
    * the viewer's part where the account is a joint one with a told split (ADR 0016) and the bank's whole payment
@@ -105,6 +113,9 @@ export interface LoanProposal {
   /** What the household said of a plan's end (`PlanAnswer`), null while nothing is said. Always null for a loan that is no plan. */
   planAnswer: PlanAnswer | null;
 }
+
+/** What the payments tell of a proposal's loan, as the fields a row of it carries: only the ones that are told. */
+export const readOf = (p: Pick<LoanProposal, "euribor" | "estimate">): Pick<LoanProposal, "euribor" | "estimate"> => ({ ...(p.euribor ? { euribor: p.euribor } : {}), ...(p.estimate ? { estimate: p.estimate } : {}) });
 
 /** The household's word on a plan's end: unknown, or the month of its last payment. */
 type PlanAnswer = { known: false } | { known: true; endMonth: string };
@@ -373,7 +384,14 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
     const alone = out.every((o) => o === p || o.accountId !== p.accountId || o.payee !== p.payee);
     const merchant = parseSeriesId(p.seriesId)?.merchant;
     const rows = alone ? txs.filter((t) => t.amountCents < 0 && !t.isTransfer && t.bookingDate <= ctx.today && t.accountId === p.accountId && t.merchant === merchant && LOAN_CATEGORIES.has(t.category)) : [];
-    p.baseCents = baseInstalment((rows.length ? rows : (chargesOf.get(p.seriesId) ?? [])).map((t) => ({ date: t.bookingDate, cents: -billCents(t) }))).cents;
+    const paid = (rows.length ? rows : (chargesOf.get(p.seriesId) ?? [])).map((t) => ({ date: t.bookingDate, cents: -billCents(t) }));
+    p.baseCents = baseInstalment(paid).cents;
+    if (p.plan || p.kindUnknown) continue;
+    const terms = inferLoanTerms(paid);
+    if (!terms?.reference || !terms.nextReview) continue;
+    p.euribor = { reference: terms.reference, nextReview: terms.nextReview };
+    const estimate = estimateLoanBalance(paid, inputs.fixings);
+    if (estimate) p.estimate = estimate;
   }
   return out.sort((a, b) => b.paymentCents - a.paymentCents || (a.key < b.key ? -1 : 1));
 }

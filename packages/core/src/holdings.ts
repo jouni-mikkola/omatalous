@@ -20,7 +20,7 @@ import type { AnalysisContext } from "./analysis/context.ts";
 import { debtCost, type DebtClass, type DebtCost, type SeriesPayment } from "./debt-cost.ts";
 import type { Debt } from "./debt-part.ts";
 import { belowWhole, cardDebtOf, householdDebts, maybeTwice, paidFrom, type UnsavedLoans, unsavedLoans } from "./household-debts.ts";
-import { type LoanProposal, loanProposals, paysSeries } from "./loan-detect.ts";
+import { type LoanProposal, loanProposals, paysSeries, readOf } from "./loan-detect.ts";
 import { unsavedDebtAnswered } from "./loan-terms-answer.ts";
 import { creditUse, debtPaymentsPerMonth, loanBalanceOn, loanPayoffDate, loansOf } from "./loans.ts";
 import { hasMonthly } from "./shared.ts";
@@ -191,6 +191,9 @@ export interface UnsavedRow {
   /** The kind the rows propose (`LoanProposal.kind`), a guess the form shows and the household changes. Left out for a card. */
   kind?: LoanKind;
   card: boolean;
+  /** What the payments tell of the loan (`LoanProposal.euribor`, `LoanProposal.estimate`): shown beside its fields, added to no total. Absent where they tell none. */
+  euribor?: LoanProposal["euribor"];
+  estimate?: LoanProposal["estimate"];
   /** A credit whose kind the rows do not tell (`LoanProposal.kindUnknown`): a card, a credit line or a loan. Absent otherwise. */
   kindUnknown?: true;
   /** The household answered this debt (`unsavedDebtAnswered`): a plan's end, or "En tiedä" of a loan or a card at its payment. Tarkistettavat no longer asks of it, so no page links there. Absent otherwise. */
@@ -211,7 +214,7 @@ export function unsavedDebts(ctx: AnalysisContext, inputs: UserInputs, proposals
   // a lender's few payments tell no monthly figure to sum: each has a row with none and is counted apart (`unsavedFewPayments`)
   const lenders = unsaved.filter(hasMonthly);
   const fewPayments = unsaved.filter((p) => !hasMonthly(p));
-  const rowOf = (p: LoanProposal): UnsavedRow => ({ debtId: `${p.plan ? "plan" : "proposal"}:${p.key}`, name: p.payee, monthlyCents: p.monthlyCents, baseCents: p.baseCents, key: p.key, kind: p.kind, card: false, ...(p.kindUnknown ? { kindUnknown: true as const } : {}), ...(unsavedDebtAnswered(inputs.marks, { proposal: p }) ? { asked: true as const } : {}) });
+  const rowOf = (p: LoanProposal): UnsavedRow => ({ debtId: `${p.plan ? "plan" : "proposal"}:${p.key}`, name: p.payee, monthlyCents: p.monthlyCents, baseCents: p.baseCents, key: p.key, kind: p.kind, card: false, ...readOf(p), ...(p.kindUnknown ? { kindUnknown: true as const } : {}), ...(unsavedDebtAnswered(inputs.marks, { proposal: p }) ? { asked: true as const } : {}) });
   return {
     few: fewPayments.length,
     total: unsavedLoans([...lenders, ...cards]),

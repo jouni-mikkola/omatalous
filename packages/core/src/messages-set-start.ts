@@ -32,6 +32,8 @@ export const FI_SET_START = {
   "set.start.balance_date": "Päivä",
   "set.start.rate": "Korko (%)",
   "set.start.payment": "Erä (€)",
+  "set.start.read_euribor": "{reference}, koron tarkistus {date}",
+  "set.start.read_estimate": "Arvio maksuista: velkaa {low}–{high}",
   "set.start.save": "Tallenna",
   "set.start.not_loan": "Ei ole laina",
   "set.start.need_balance": "Anna jäljellä oleva velka euroina.",

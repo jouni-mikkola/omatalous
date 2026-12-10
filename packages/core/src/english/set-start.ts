@@ -30,6 +30,8 @@ export const EN_SET_START: Record<keyof typeof FI_SET_START, string> = {
   "set.start.balance_date": "Date",
   "set.start.rate": "Interest rate (%)",
   "set.start.payment": "Instalment (€)",
+  "set.start.read_euribor": "{reference}, rate review {date}",
+  "set.start.read_estimate": "Estimate from the payments: {low}–{high} owed",
   "set.start.save": "Save",
   "set.start.not_loan": "Not a loan",
   "set.start.need_balance": "Enter the debt left in euros.",
