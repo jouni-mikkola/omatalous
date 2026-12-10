@@ -160,7 +160,7 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
   expect(await cutSums(page)).toEqual([]);
   // passed with Ohita it is still of the queue: the next sitting starts with it
   await item.getByRole("button", { name: /Ohita/ }).click();
-  await expect(item.locator(".review-q")).not.toContainText("Kaksi viimeisintä pankkihakua epäonnistui.");
+  await expect(item.locator(".review-q", { hasText: "Kaksi viimeisintä pankkihakua epäonnistui." })).toHaveCount(0);
   await page.reload();
   await openFetch("after Ohita");
   await expect(item.locator(".review-q")).toContainText("Kaksi viimeisintä pankkihakua epäonnistui.", { timeout: 20_000 });
