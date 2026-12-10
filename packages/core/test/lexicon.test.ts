@@ -231,8 +231,8 @@ describe("the lexicon in the pipeline", () => {
 });
 
 describe("what a stem or a brand must not catch", () => {
-  /** merchant.ts's own list of towns, districts and malls, read as the text it is (no export of it has a reader). */
-  const places = [...readFileSync(new URL("../src/merchant.ts", import.meta.url), "utf8").split("const PLACES = [")[1]!.split("\n];")[0]!.matchAll(/"([A-Z0-9 ]+)"/g)].map((m) => m[1]!);
+  /** merchant-places.ts's own list of towns, districts and malls, read as the text it is (no export of it has a reader). */
+  const places = [...readFileSync(new URL("../src/merchant-places.ts", import.meta.url), "utf8").split("export const PLACES = [")[1]!.split("\n];")[0]!.matchAll(/"([A-Z0-9 ]+)"/g)].map((m) => m[1]!);
 
   it("no stem is a place name or the start of one, nor a street's name", () => {
     expect(places.length).toBeGreaterThan(100);

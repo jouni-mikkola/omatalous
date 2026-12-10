@@ -104,7 +104,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   for (const e of entries) e.party.merchant = filled.get(e.id) ?? e.party.merchant;
   // a name that is the same merchant written differently (cut, reordered) takes the fuller name of the rows stored or imported
   const entryIds = new Set(entries.map((e) => e.id));
-  const variants = mergeMerchantVariants([...existing.filter((e) => !entryIds.has(e.id)).map((e) => ({ id: e.id, merchant: e.merchant })), ...entries.map((e) => ({ id: e.id, merchant: e.party.merchant }))]);
+  const variants = mergeMerchantVariants([...existing.filter((e) => !entryIds.has(e.id)).map((e) => ({ id: e.id, merchant: e.merchant })), ...entries.map((e) => ({ id: e.id, merchant: e.party.merchant }))], await repo.merchantCounts());
   for (const e of entries) e.party.merchant = variants.get(e.id) ?? e.party.merchant;
 
   // Rows stored for the same day and amount that this import does not name: a new row is a duplicate only if it is one

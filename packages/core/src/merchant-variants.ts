@@ -46,10 +46,13 @@ function cutOf(a: readonly string[], aLength: number, b: readonly string[]): boo
  * the fuller name of the same household that begins with it. A person's name is the fuller name that holds all its words
  * in any order ("Mikkola Jouni Sakari" holds "Jouni Mikkola"); a name with a payment service's word in front ("Mobilepay
  * Matti Meikalainen") is another merchant than the person. A name with two fuller names that do not agree is left as it is.
+ * `history`: the names of the household's stored rows outside `rows`, with their row counts, so a new row meets a name
+ * written in another month.
  */
-export function mergeMerchantVariants(rows: readonly Named[]): Map<string, string> {
+export function mergeMerchantVariants(rows: readonly Named[], history: ReadonlyMap<string, number> = new Map()): Map<string, string> {
   const counts = new Map<string, number>();
   for (const r of rows) if (r.merchant !== UNKNOWN_MERCHANT) counts.set(r.merchant, (counts.get(r.merchant) ?? 0) + 1);
+  for (const [name, count] of history) if (name !== UNKNOWN_MERCHANT && !counts.has(name)) counts.set(name, count);
 
   // one spelling for the names of the same words
   const bySpelling = new Map<string, string[]>();

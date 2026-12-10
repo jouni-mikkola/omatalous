@@ -36,5 +36,30 @@ export function withoutWebAddress(word: string): string {
 /** "Alv" (VAT) at the end of a name tells how the price was written, not who the seller is. */
 export const isVatWord = (word: string): boolean => /^ALV$/i.test(word);
 
+const BRANCH_START = new Set(["SUOMEN", "SIVULIIKE", "SIVULIIK", "SIVU", "FILIAL"]);
+const BRANCH_TAIL = new Set([...BRANCH_START, "I"]);
+
+/**
+ * The words of a name (upper case) without the bank's branch in Finland at the end ("RESURS BANK AB SUOMEN", "SVEA
+ * BANK AB FILIAL I FINLAND") and the company form before it, which the branch makes plain.
+ */
+export function withoutBranch(words: readonly string[], isForm: (word: string) => boolean): string[] {
+  const at = words.findIndex((w, i) => i > 0 && BRANCH_START.has(w));
+  const branch = at > 0 && words.slice(at).every((w) => BRANCH_TAIL.has(w));
+  const kept = branch ? words.slice(0, at) : [...words];
+  const last = kept.length - 1;
+  if (branch && last > 0 && isForm(kept[last]!)) kept.pop();
+  return kept;
+}
+
+/** Two people on one payee text ("MIKKOLA JARKKO SAKARI/MIKKOLA MIA SUSANNA"): the first one, since the surname twice names no one. Else the text. */
+export function firstOfTwoPeople(text: string, isPerson: (name: string) => boolean): string {
+  const parts = text.split("/").map((part) => part.trim());
+  return parts.length === 2 && parts.every((part) => part.includes(" ") && isPerson(part)) ? parts[0]! : text;
+}
+
+/** A cash machine's row says its street address where a payee would stand, led by the machine's number: "Käteisnosto". */
+export const CASH_MACHINE_NAME = "Käteisnosto";
+
 /** The Finnish "ja" (and) between the words of a name is lower case ("Liikenne- ja Viestintävirasto"). */
 export const lowerAnd = (name: string): string => name.replace(/(?<=\S )Ja(?= \S)/g, "ja");

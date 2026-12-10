@@ -2,6 +2,7 @@
 import { resolveQuestion, UNKNOWN_MERCHANT } from "@banking/core";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, query } from "../api.ts";
+import { extensionPages } from "../extensions.ts";
 import { navigate } from "../hooks.ts";
 import { OPEN_SEARCH_EVENT } from "../open-search.ts";
 import { Button } from "./ui/Button.tsx";
@@ -65,7 +66,7 @@ export default function SearchBox() {
   const ask = async (e: FormEvent) => {
     e.preventDefault();
     if (text.trim() === "") return;
-    const route = resolveQuestion(text, { merchants: await load(), categories: meta.categories }, meta.today);
+    const route = resolveQuestion(text, { merchants: await load(), categories: meta.categories, pages: extensionPages().map((e) => ({ id: e.id, label: e.page!.label })) }, meta.today);
     setOpen(false);
     setText("");
     navigate(route.page, route.params);

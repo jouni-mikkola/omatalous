@@ -8,9 +8,10 @@ import { BANK_FIGURES } from "./bank-figures.ts";
 import { COUNTRY_CODES, dropCardEnvelope, isCurrencyCode } from "./card-text.ts";
 import { PAYMENT_SERVICES } from "./payment-services.ts";
 import { companyForms, hasPayeeForm, isPersonShaped, MOBILEPAY_SHOP_PREFIX } from "./wording.ts";
-import { withoutSwedishTwin } from "./wording-lenders.ts";
-import { isVatWord, lowerAnd, properSpelling, withoutDomainPrefix, withoutWebAddress } from "./merchant-display.ts";
+import { isStreetAddressText, withoutSwedishTwin } from "./wording-lenders.ts";
+import { CASH_MACHINE_NAME, firstOfTwoPeople, isVatWord, lowerAnd, properSpelling, withoutBranch, withoutDomainPrefix, withoutWebAddress } from "./merchant-display.ts";
 import { cardIssuerName } from "./merchant-cards.ts";
+import { COUNTRY_WORDS, PLACE_SET, PLACES } from "./merchant-places.ts";
 
 export { cardIssuerName, cardIssuerOfAccountText, cardName } from "./merchant-cards.ts";
 
@@ -75,7 +76,7 @@ const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^PATREON/, "Patreon"],
   [/^STORYTEL/, "Storytel"],
   [/^BOOKBEAT/, "BookBeat"],
-  [/^STEAM/, "Steam"],
+  [/^(?:WL )?STEAM/, "Steam"],
   [/^HSL\b|HELSINGIN SEUDUN LIIKENNE/, "HSL"],
   [/^VR\b|^VR-YHTYMA/, "VR"],
   [/^NYSSE/, "Nysse"],
@@ -218,36 +219,6 @@ const SURNAME_TOWNS = new Set(["SALO", "LAHTI", "KOTKA", "KALLIO", "MALMI"]);
 
 /** Whether `town` after the one word `rest` is a surname: "MATTI LAHTI" is a person, not Matti in Lahti. */
 const isSurnameAfterName = (town: string, rest: string) => SURNAME_TOWNS.has(town) && /^[A-ZÅÄÖ]+$/i.test(rest);
-
-/** The countries a bank writes after a town, as a code or the name. Folded. */
-const COUNTRY_WORDS = ["FI", "FIN", "FINLAND", "SE", "SWE", "EE", "DE", "IE", "NL", "LU", "GB", "UK", "US", "USA", "DK", "NO", "FR", "ES"];
-
-/** Towns, city districts and malls that banks append to a shop's name ("K-MARKET KAMPPI HELSINKI"), and the countries. Folded. */
-const PLACES = [
-  ...COUNTRY_WORDS,
-  "HELSINKI", "HELSINGFORS", "ESPOO", "VANTAA", "KAUNIAINEN", "TAMPERE", "TURKU", "OULU", "JYVASKYLA", "LAHTI",
-  "KUOPIO", "PORI", "JOENSUU", "LAPPEENRANTA", "HAMEENLINNA", "VAASA", "SEINAJOKI", "ROVANIEMI", "MIKKELI",
-  "KOTKA", "SALO", "PORVOO", "KOUVOLA", "HYVINKAA", "NURMIJARVI", "JARVENPAA", "KERAVA", "LOHJA", "KIRKKONUMMI",
-  "TUUSULA", "RAUMA", "KAJAANI", "KOKKOLA", "SAVONLINNA", "RIIHIMAKI", "SIPOO", "RAISIO", "KAARINA", "NOKIA",
-  "YLOJARVI", "KANGASALA", "LEMPAALA", "PIRKKALA", "KEMPELE", "NAANTALI", "STOCKHOLM", "TALLINN", "DUBLIN",
-  "LUXEMBOURG", "AMSTERDAM", "LONDON", "BERLIN", "BELLEVUE", "CINCINNATI", "KARLSKOGA", "SEATTLE",
-  // Helsinki
-  "KAMPPI", "KALLIO", "ITAKESKUS", "ITIS", "HERTTONIEMI", "MALMI", "PASILA", "TOOLO", "PUNAVUORI", "SORNAINEN",
-  "HAKANIEMI", "KANNELMAKI", "VUOSAARI", "MYLLYPURO", "MELLUNMAKI", "OULUNKYLA", "LAUTTASAARI", "MUNKKIVUORI",
-  "MUNKKINIEMI", "MALMINKARTANO", "KONALA", "PITAJANMAKI", "HAAGA", "ARABIANRANTA", "VIIKKI", "KALASATAMA",
-  "JATKASAARI", "RUOHOLAHTI", "SIILITIE",
-  // Espoo
-  "TAPIOLA", "LEPPAVAARA", "MATINKYLA", "ESPOONLAHTI", "ESPOON KESKUS", "OTANIEMI", "NIITTYKUMPU", "KIVENLAHTI",
-  "SOUKKA", "OLARI", "KILO", "KAUKLAHTI", "SUURPELTO", "KALAJARVI", "LAAJALAHTI",
-  // Vantaa
-  "TIKKURILA", "MYYRMAKI", "KORSO", "MARTINLAAKSO", "KIVISTO", "HIEKKAHARJU", "KOIVUKYLA", "AVIAPOLIS",
-  "VANTAANKOSKI", "LANSIMAKI", "SIMONKYLA",
-  // malls and centres, also in Tampere, Turku and Oulu
-  "JUMBO", "FLAMINGO", "SELLO", "ISO OMENA", "REDI", "TRIPLA", "MALL OF TRIPLA", "FORUM", "KAUPPAKESKUS",
-  "KESKUSTA", "CITYCENTER", "RATINA", "KOSKIKESKUS", "IDEAPARK", "HERVANTA", "LIELAHTI", "LINNAINMAA", "HANSA",
-  "SKANSSI", "VARISSUO", "RUNOSMAKI", "ZEPPELIN", "LIMINGANTULLI", "KAAKKURI", "TUIRA", "RITAHARJU",
-];
-const PLACE_SET = new Set(PLACES);
 
 const TRAILING_PLACE = new RegExp(String.raw`\s+(?:${PLACES.join("|")})$`);
 /** A place and at most a country code, and nothing after: all that a payment service's seat leaves in the text. */
@@ -429,13 +400,16 @@ export function normalizeMerchant(counterparty: string | null, description: stri
   [counterparty, description] = [counterparty && capBankText(counterparty), description && capBankText(description)];
   // a Tori purchase is named by the item's title, glued to the word ("ToriIltalaukku"): the order number tells it is Tori's
   if (counterparty && description && /^TORI/i.test(counterparty.trim()) && TORI_ORDER.test(description.trim().toUpperCase())) return "Tori";
-  for (const candidate of [counterparty, description]) {
-    if (!candidate?.trim()) continue;
+  for (const text of [counterparty, description]) {
+    if (!text?.trim()) continue;
+    // two people on one text ("MIKKOLA JARKKO SAKARI/MIKKOLA MIA SUSANNA", the holders of a joint account): the first is the name
+    const candidate = firstOfTwoPeople(text, (name) => isPersonShaped(fold(name)));
+    if (candidate === description && !counterparty?.trim() && /^\d{5} /.test(candidate.trim()) && isStreetAddressText(fold(candidate.toUpperCase()))) return CASH_MACHINE_NAME;
     const cleaned = withoutDomainPrefix(cardEnvelope(cleanDescription(candidate)).text);
     if (!cleaned) continue;
     const folded = fold(cleaned);
     for (const [pattern, name] of SERVICE_ONLY) {
-      if (pattern.test(folded)) return (TEXT_MERCHANT.has(name) && candidate === counterparty && description?.trim() ? shopInText(description) : null) ?? name;
+      if (pattern.test(folded)) return (TEXT_MERCHANT.has(name) && text === counterparty && description?.trim() ? shopInText(description) : null) ?? name;
     }
     // one issuer under every legal suffix and word order ("MORROW", "MORROW BANK ASA", "MORROW BANK AB FILIAL")
     // "MORROW FI" is the bare name with a country the cleaning took off: the bank writes none, so it is not the bank
@@ -456,6 +430,7 @@ export function normalizeMerchant(counterparty: string | null, description: stri
     // The chains of the car trade are listed with their form ("LAAKKONEN OY"): that form stays too.
     // "SP" with no star is the same payment service as "SP *", in front of the shop's name
     if (all.length > 1 && fold(all[0]!) === "SP") all.shift();
+    all.splice(0, all.length, ...withoutBranch(all, (w) => COMPANY_FORMS.has(fold(w))));
     while (all.length > 1 && isVatWord(all[all.length - 1]!)) all.pop();
     while (all.length > 1 && COMPANY_FORMS.has(fold(all[all.length - 1]!)) && !formTellsApart(all)) all.pop();
     // the bank's Swedish word beside the Finnish one it repeats ("LAINAT LÅN") is no part of the name, as in a loan's name
