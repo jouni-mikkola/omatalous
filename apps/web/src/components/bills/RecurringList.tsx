@@ -121,12 +121,15 @@ export function RecurringList({
         const s = r.series;
         // a bill typed in has no series yet: its own amount is the figure
         if (!s) return answerMoney(r.cents);
-        // core's last price move of the series, as a share: no sum of money is made here
-        const move = s.priceChange && s.priceChange.fromCents > 0 ? s.priceChange.toCents / s.priceChange.fromCents - 1 : 0;
+        // core's last price move of the series, as a share (no sum of money is made here), told with the price it moved from; a move
+        // that the last charge is not the result of (a later charge at another sum) says nothing of the figure shown
+        const change = s.priceChange && s.priceChange.fromCents > 0 && s.priceChange.toCents === Math.abs(s.lastAmountCents) ? s.priceChange : null;
+        const move = change ? change.toCents / change.fromCents - 1 : 0;
         return (
           <span className="rec-last">
             {answerMoney(s.lastAmountCents)}
             {move !== 0 && <DeltaChip delta={move} text={`${move > 0 ? "+" : ""}${percent(move)}`} meaning="spend" />}
+            {move !== 0 && <span className="muted small">{t("bills.price_was", { sum: answerMoney(change!.fromCents) })}</span>}
           </span>
         );
       },

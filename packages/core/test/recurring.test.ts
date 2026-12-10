@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fixedMonthlyCents, fixedSplit, isFixedCost } from "../src/commitments.ts";
 import { detectRecurring, projectDates } from "../src/recurring.ts";
 import { series, tx } from "./helpers.ts";
+import { monthlyOn } from "./report-dataset.ts";
 import { addDays, addMonths, monthEnd } from "../src/dates.ts";
 import { normalizeMerchant } from "../src/merchant.ts";
 import { enrichTransactions } from "../src/pipeline.ts";
@@ -520,5 +521,24 @@ describe("the usual day of a monthly series", () => {
     const s = next(on(["2025-10-08", "2026-01-08", "2026-04-08", "2026-07-03"], -9640, { category: "insurance" }), "2026-08-01");
     expect(s).toMatchObject({ cadence: "quarterly", nextDate: "2026-10-08" });
     expect(projectDates(s, "2027-04-30")).toEqual(["2026-10-08", "2027-01-08", "2027-04-08"]);
+  });
+});
+
+describe("a bill whose whole history fits no cadence", () => {
+  const phone = { merchant: "Esimerkki Mobiili", category: "telecom" };
+  const early = [["2025-04-28", -999], ["2025-05-15", -4986], ["2025-05-30", -999], ["2025-06-09", -4986], ["2025-06-16", -39888], ["2025-06-25", -999], ["2025-07-25", -999], ["2025-08-12", -3296], ["2025-09-09", -4050], ["2025-10-27", -133]] as const;
+  const sums = [2999, 2999, 2999, 2999, 2999, 2999, 2999, 2999, 2999, 2999, 4277, 3798, 4252, 2999, 2999];
+
+  it("is found from its latest months: a phone plan that changed and then varies each month", () => {
+    const rows = [...early.map(([d, a]) => tx({ ...phone, bookingDate: d, amountCents: a })), ...monthlyOn("2025-10", 10, sums.length, (i) => -sums[i]!, phone)];
+    const found = detectRecurring(rows, "2026-12-10").filter((x) => x.merchant === phone.merchant && x.active);
+    expect(found.map((x) => [x.kind, x.cadence, x.lastDate])).toEqual([["bill", "monthly", "2026-12-10"]]);
+  });
+
+  it("takes three monthly charges of a utility for a bill, and three of a shop for none", () => {
+    const power = detectRecurring(monthlyOn("2026-09", 9, 3, (i) => [-3673, -6069, -5402][i]!, { merchant: "Esimerkki Energia", category: "utilities" }), "2026-12-10");
+    expect(power.map((x) => [x.kind, x.cadence])).toEqual([["bill", "monthly"]]);
+    const shop = detectRecurring(monthlyOn("2026-09", 9, 3, (i) => [-3673, -6069, -5402][i]!, { merchant: "Esimerkki Kauppa", category: "groceries" }), "2026-12-10");
+    expect(shop.filter((x) => x.kind === "bill")).toEqual([]);
   });
 });

@@ -23,11 +23,11 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
   const [monthKey, setMonthKey] = useState(calendar.months[0]!.month);
   const [pickedKey, setPickedKey] = useState<string | null>(null);
   const month = calendar.months.find((m) => m.month === monthKey) ?? calendar.months[0]!;
-  const blocks = month.rows.flatMap((r, i): (GridBill & { row: CalBill })[] => (isBlock(r) ? [{ key: String(i), date: r.date, payee: r.payee, cents: r.cents, state: r.state, ...(r.diffCents === undefined ? {} : { diffCents: r.diffCents }), row: r }] : []));
+  const blocks = month.rows.flatMap((r, i): (GridBill & { row: CalBill })[] => (isBlock(r) ? [{ key: String(i), date: r.date, payee: r.payee, cents: r.cents, state: r.state, row: r }] : []));
   const payDays = new Set(month.rows.filter((r) => r.kind === "income" && isPayCategory(r.category)).map((r) => r.date));
   const picked = blocks.find((b) => b.key === pickedKey) ?? null;
   const sums = picked?.row.seriesId ? (history.get(picked.row.seriesId) ?? []).filter((v): v is number => v !== null).slice(-3) : [];
-  const change = picked?.diffCents === undefined ? null : billDelta(picked.diffCents);
+  const change = picked?.row.diffCents === undefined ? null : billDelta(picked.row.diffCents);
   const pick = (key: string | null) => {
     setPickedKey(key);
     onPick(blocks.find((b) => b.key === key)?.row.seriesId ?? null);
@@ -58,21 +58,27 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
       </div>
       <BillGrid key={month.month} month={month.month} bills={blocks} payDays={payDays} today={today} pickedKey={picked?.key ?? null} onPick={pick} />
       <p className="bc-pick" aria-live="polite">
-        {picked ? (
+        {picked && (
           <>
             <b>{picked.payee}</b>
             <span className="num">{rowMoney(picked.cents)}</span>
             <span>{dayHeading(picked.date, today)}</span>
             <span className="bc-state" data-state={picked.state}>
               {t(STATE_TEXT[picked.state])}
-              {change ? ` ${change}` : ""}
+              {change ? ` ${t("bills.diff_usual", { sum: change })}` : ""}
             </span>
             {sums.length > 0 && <span>{t("bills.last_sums", { sums: sums.map(answerMoney).join(" · ") })}</span>}
           </>
-        ) : (
-          t("bills.pick_hint")
         )}
       </p>
+      <ul className="bc-legend" aria-label={t("bills.legend")}>
+        {(["paid", "known", "estimate", "missed"] as const).map((state) => (
+          <li key={state}>
+            <i data-state={state} aria-hidden="true" />
+            {t(STATE_TEXT[state])}
+          </li>
+        ))}
+      </ul>
       <MonthBars
         bars={calendar.months.map((m) => ({ month: m.month, totalCents: m.wholeBillsCents, estimateCents: m.estimateCents }))}
         picked={month.month}

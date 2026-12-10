@@ -33,7 +33,8 @@ describe("Laskut: the calendar", () => {
     expect([...container.querySelectorAll(".bg-block")].map((b) => b.getAttribute("data-state"))).toEqual(["paid", "missed", "estimate"]);
     expect(container.querySelectorAll(".bg-cell[data-pay]")).toHaveLength(1);
     expect(container.querySelector(".bg-cell[data-today]")!.textContent).toContain("9");
-    expect(plain(container.querySelector(".bg-delta")!.textContent)).toBe("+18 €");
+    expect(container.querySelector(".bg-delta")).toBeNull();
+    expect([...container.querySelectorAll(".bc-legend li")].map((li) => li.textContent)).toEqual(["Maksettu", "Tiedossa", "Arvio", "Ei tullut"]);
     const readout = plain(container.querySelector(".bc-readout")!.textContent);
     expect(readout).toContain("Laskut joulukuu");
     expect(readout).toContain("310 €");
@@ -47,11 +48,11 @@ describe("Laskut: the calendar", () => {
     fireEvent.click(block);
     const row = plain(container.querySelector(".bc-pick")!.textContent);
     expect(row).toContain("Vesi");
-    expect(row).toContain("Maksettu +18 €");
+    expect(row).toContain("Maksettu +18 € tavallisesta");
     expect(row).toContain("Viimeksi 160 € · 170 € · 180 €");
     expect(onPick).toHaveBeenLastCalledWith("s-water");
     fireEvent.click(block);
-    expect(container.querySelector(".bc-pick")!.textContent).toContain("Valitse lasku");
+    expect(container.querySelector(".bc-pick")!.textContent).toBe("");
     expect(onPick).toHaveBeenLastCalledWith(null);
   });
 

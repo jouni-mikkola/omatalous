@@ -1,5 +1,5 @@
 // Decision: has this payee's price risen, and what did the household pay it over the whole history
-import type { MerchantPage } from "@banking/core";
+import { type MerchantPage, monthIndex, monthOf, PRICE_HELD_MONTHS } from "@banking/core";
 import { useEffect, useState } from "react";
 import { query } from "../../api.ts";
 import { PayeeDots, PayeeMonths } from "../../charts/forms/PayeeHistory.tsx";
@@ -42,10 +42,12 @@ export function MerchantPanel({ merchant, scope, refresh, categoryLabel }: { mer
         ? t("tx.pp_dot_readout", { date: date(purchases[at].date), amount: rowMoney(purchases[at].cents) })
         : "";
   const steps = p.monthly?.steps ?? [];
-  // a price that holds for months is a rate; a bill that is another sum every month has no price to compare
+  // a price that holds for months is a rate; a bill that is another sum every month has no price to compare, and the price
+  // before the move counts only when it held for months itself
   const stable = p.monthly !== null && steps.length * 2 <= p.monthly.months;
   const now = stable ? steps.at(-1) : undefined;
   const before = stable ? steps.at(-2) : undefined;
+  const heldBefore = now && before && monthIndex(monthOf(now.date)) - monthIndex(monthOf(before.date)) >= PRICE_HELD_MONTHS;
   return (
     <section className="panel panel-ink timeline mp" aria-label={t("tx.summary_of", { merchant: p.merchant })}>
       <header className="mp-head">
@@ -93,7 +95,7 @@ export function MerchantPanel({ merchant, scope, refresh, categoryLabel }: { mer
           </dd>
         </div>
       </dl>
-      {now && before && <p className="mp-now">{t("tx.pp_now", { now: rowMoney(now.cents), date: date(now.date), before: rowMoney(before.cents) })}</p>}
+      {now && before && heldBefore && <p className="mp-now">{t("tx.pp_now", { now: rowMoney(now.cents), date: date(now.date), before: rowMoney(before.cents) })}</p>}
       {view === "months" ? <PayeeMonths months={p.months} at={at} onAt={setAt} /> : <PayeeDots rows={purchases} at={at} onAt={setAt} />}
       <p className="mp-readout" aria-hidden="true">
         {readout}

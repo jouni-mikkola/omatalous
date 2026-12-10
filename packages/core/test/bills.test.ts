@@ -100,9 +100,9 @@ describe("upcoming: what to set aside for rare bills", () => {
     const u = report(quarterly("If", "2026-06-29", 15000), inputs(), "2026-10-02");
     expect(u.items.map((i) => i.date)).toEqual(["2026-10-02", "2026-12-29"]);
     expect(u.yearlyCents).toBe(60000);
-    // the late charge is expected today; the calendar holds the late one as this month's and the four of the year
+    // the late charge is expected today; the calendar holds the late one as this month's and the four of the year (29.3.2027 is Easter Monday: the Thursday before)
     const c = calendar(quarterly("If", "2026-06-29", 15000), inputs(), "2026-10-02");
-    expect(c.months.flatMap((m) => m.rows.map((r) => r.date))).toEqual(["2026-10-02", "2026-12-29", "2027-03-29", "2027-06-29", "2027-09-29"]);
+    expect(c.months.flatMap((m) => m.rows.map((r) => r.date))).toEqual(["2026-10-02", "2026-12-29", "2027-03-25", "2027-06-29", "2027-09-29"]);
   });
 
   it("a bill the user typed in and one the history found are not counted twice", () => {

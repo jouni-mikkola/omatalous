@@ -32,15 +32,13 @@
 .bg-block[data-state="missed"] { border-color: var(--tone-bad); background: var(--tone-bad); color: var(--panel-ink); }
 .bg-block[aria-pressed="true"] { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
 .bg-block:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
-.bg-name, .bg-delta { display: none; min-inline-size: 0; white-space: nowrap; }
+.bg-name { display: none; min-inline-size: 0; white-space: nowrap; }
 .bg-name { overflow: hidden; text-overflow: ellipsis; }
-.bg-delta { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
 /* the cell decides what a block says: the payee when there is room, the initials in a narrower one, nothing at a phone's width */
 @container (min-width: 3.5rem) { .bg-block::before { content: attr(data-initials); } }
 @container (min-width: 5.5rem) {
   .bg-block::before { content: none; }
   .bg-name { display: block; }
-  .bg-delta { display: block; }
 }
 @media (forced-colors: active) {
   .bg-cell { background: Canvas; border: var(--hairline) solid CanvasText; }

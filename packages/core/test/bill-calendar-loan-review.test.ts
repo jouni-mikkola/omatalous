@@ -38,18 +38,19 @@ describe("a loan's payments after its review day in the bill calendar", () => {
     // the fixing is 3,500 %, so the rate is 4,500 % from 15.1.2027: the interval from 1.2. is the first at it, paid on 1.3.
     // Balance owed after the payment of 1.2.: 11 676 340 (4 × 121 500 less 4 intervals' interest of 41 333, 39 733, 40 776, 40 498).
     // Payment of 1.3.: the balance at 4,500 % over the 116 payments left, 124 687,4157 rounded to the cent.
+    // a payment due on a closed day (1.11. a Sunday, 1.1. and 1.5. holidays, 1.8. a Sunday) stands on the next banking day when the one before is in the month before
     const { cal, rows } = loanRows(LOAN, fixing(3500));
     expect(rows.map((r) => [r.date, r.cents, r.state])).toEqual([
-      ["2026-11-01", 121_500, "known"],
+      ["2026-11-02", 121_500, "known"],
       ["2026-12-01", 121_500, "known"],
-      ["2027-01-01", 121_500, "known"],
+      ["2027-01-04", 121_500, "known"],
       ["2027-02-01", 121_500, "known"],
       ["2027-03-01", 124_687, "estimate"],
       ["2027-04-01", 124_687, "estimate"],
-      ["2027-05-01", 124_687, "estimate"],
+      ["2027-05-03", 124_687, "estimate"],
       ["2027-06-01", 124_687, "estimate"],
       ["2027-07-01", 124_687, "estimate"],
-      ["2027-08-01", 124_687, "estimate"],
+      ["2027-08-02", 124_687, "estimate"],
       ["2027-09-01", 124_687, "estimate"],
     ]);
     const month = (m: string) => cal.months.find((x) => x.month === m)!;

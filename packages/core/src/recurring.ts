@@ -5,6 +5,7 @@ import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
 import { followDay, type PayFollow, payFollowOf } from "./pay-follow.ts";
 import { addMonthsKeepDay, CADENCES, type Cadence, type CadenceDef, fitCadence, nextDateOf, SEMIMONTHLY } from "./recurring-cadence.ts";
 import { chargesPerYear, isFixedAmount, latestPriceChange, priceStepsOf, typicalAmountOf, yearlyCostOf } from "./recurring-cost.ts";
+import { isBill, recentBill } from "./recurring-bill.ts";
 import { invoiceDayOf } from "./invoice-day.ts";
 import { type Occurrence, type SeriesInput, toOccurrences } from "./recurring-occurrence.ts";
 import { parseSeriesId, seriesId } from "./series-id.ts";
@@ -309,30 +310,6 @@ export function detectRecurring(txs: readonly SeriesInput[], today: IsoDate): Re
   return result.sort((a, b) => b.monthlyCents - a.monthlyCents);
 }
 
-/** Shops and restaurants are visited, not billed: varying amounts there are purchases, even monthly ones. */
-const SHOPPING_CATEGORIES = new Set([
-  "groceries", "restaurants", "food_delivery", "alcohol", "shopping", "home", "entertainment", "travel", "personal_care", "gifts_donations", "gambling",
-]);
-const MIN_BILL_CHARGES = 4;
-/** Shops plus garages and clinics: paid per visit, so two equal charges are weak evidence of a schedule. */
-const VISITED_CATEGORIES = new Set([...SHOPPING_CATEGORIES, "car", "health"]);
-
-/**
- * A varying amount on a monthly or slower cadence is a bill only with some
- * evidence: three shop visits a month apart happen by chance.
- */
-function isBill(occ: readonly Occurrence[], fit: { cadence: CadenceDef }, category: string, direction: "in" | "out"): boolean {
-  // two repairs at a garage half a year apart can cost the same by chance: a third charge decides
-  if (direction === "out" && occ.length < 3 && fit.cadence.days >= 180 && VISITED_CATEGORIES.has(category)) return false;
-  // a varying amount is a bill only while it keeps coming: after a long silence a single purchase is not the next bill
-  if (direction === "out" && fit.cadence.days >= 20 && !isFixedAmount(occ) && occ.length >= 2) {
-    const gap = daysBetween(occ[occ.length - 2]!.date, occ[occ.length - 1]!.date);
-    if (gap > 2 * fit.cadence.days + 2 * fit.cadence.tolerance) return false;
-  }
-  if (direction === "in" || fit.cadence.days < 20 || isFixedAmount(occ)) return true;
-  return occ.length >= MIN_BILL_CHARGES && !SHOPPING_CATEGORIES.has(category);
-}
-
 /** The share of a merchant's rows its products must hold to stand for the merchant; under it the rest is everyday buying. */
 const MOST_ROWS = 0.6;
 /** The incomes a household waits for: a payer's clusters of these become series of their own (`seriesOfGroup`). */
@@ -345,6 +322,11 @@ function seriesOfGroup(id: string, merchant: string, direction: "in" | "out", gr
   const category = categoryOf(group);
   const fitted = fitCadence(occ, direction === "out" && category === "subscriptions" && firstPaid >= occ[0]!.date && !back.some((t) => t.bookingDate >= occ[0]!.date));
   const fit = fitted && isBill(occ, fitted, category, direction) ? fitted : null;
+  // the rows no cadence fits whole may still be a bill in their latest months (a varying phone bill after a plan change)
+  const billOf = (rows: readonly SeriesInput[]) => {
+    const recent = recentBill(toOccurrences(rows), categoryOf(rows), today);
+    return recent ? buildSeries(id, merchant, categoryOf(rows), direction, recent.occ, recent.fit, today) : null;
+  };
   if (fit && isFixedAmount(occ)) return [buildSeries(id, merchant, category, direction, occ, fit, today)];
   // Several fixed-price products from one merchant (Apple 0,99 + 12,99)
   // can look like one irregular or alternating series: split by amount.
@@ -413,11 +395,12 @@ function seriesOfGroup(id: string, merchant: string, direction: "in" | "out", gr
   if (products.length) {
     // a fixed product among everyday purchases: report both
     const inProducts = new Set(products.flatMap((p) => p.transactionIds));
-    const habit = direction === "out" ? habitSeries(id, merchant, group.filter((t) => !inProducts.has(t.id)), today, back) : null;
-    return habit ? [...products, habit] : products;
+    const rest = group.filter((t) => !inProducts.has(t.id));
+    const left = direction === "out" ? (billOf(rest) ?? habitSeries(id, merchant, rest, today, back)) : null;
+    return left ? [...products, left] : products;
   }
-  const habit = direction === "out" ? habitSeries(id, merchant, group, today, back) : null;
-  return habit ? [habit] : [];
+  const left = direction === "out" ? (billOf(group) ?? habitSeries(id, merchant, group, today, back)) : null;
+  return left ? [left] : [];
 }
 
 function mostCommon(values: readonly string[]): string {

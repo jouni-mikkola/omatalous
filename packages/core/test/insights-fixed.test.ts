@@ -11,10 +11,12 @@ const range = { from: "2026-05-01", to: "2026-10-09" };
 const rows = [
   // paid every month to now, the price up at August
   ...monthlyOn("2026-05", 5, 6, (i) => (i < 3 ? -2999 : -3299), { category: "subscriptions", merchant: "Elisa" }),
-  // a run of three months that stopped in July
-  ...monthlyOn("2026-05", 3, 3, () => -2000, { category: "subscriptions", merchant: "Old Gym" }),
+  // a run of six months that stopped in July
+  ...monthlyOn("2026-02", 3, 6, () => -2000, { category: "subscriptions", merchant: "Old Gym" }),
   // marked as stopped on 1 Aug and charged since
-  ...monthlyOn("2026-05", 20, 5, () => -1199, { category: "subscriptions", merchant: "Spotify" }),
+  ...monthlyOn("2026-04", 20, 6, () => -1199, { category: "subscriptions", merchant: "Spotify" }),
+  // a trial and a plan change in four months in a row: not a payment that comes every month
+  ...monthlyOn("2026-06", 17, 4, (i) => [-60, -599, -3599, -3599][i]!, { category: "subscriptions", merchant: "Uber One" }),
   // a payee that is no monthly run (twice in a month), and the bonus: money in, one of it before the range
   tx({ bookingDate: "2026-09-02", amountCents: -500, category: "groceries", merchant: "K-Market" }),
   tx({ bookingDate: "2026-09-20", amountCents: -500, category: "groceries", merchant: "K-Market" }),

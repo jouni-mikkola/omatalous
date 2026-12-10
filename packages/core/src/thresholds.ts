@@ -74,7 +74,8 @@ export const THRESHOLDS = {
   switchLevel: threshold(0.25, "share", "A judgement: a new payer on another account is the old one's successor only at a level within a quarter of the old level."),
   payGraceBankingDays: threshold(2, "days", "Banking days after the pay day before pay counts as missing: a weekend, a holiday, a slow sync."),
   sameUnderCents: threshold(100, "cents", "The first page prints whole euros, so a category that changed by under one euro reads as the same."),
-  monthlyPayeeMonths: threshold(3, "months", "A judgement: a payee paid once in each of three months in a row is a monthly one; two months in a row can be chance."),
+  monthlyPayeeMonths: threshold(6, "months", "A judgement: a payee paid once in each of six months in a row is a monthly one; a trial, a plan that changed, a bill of a season or a top-up habit can fill three or four."),
+  priceHeldMonths: threshold(3, "months", "A judgement: a price that held for three months or more is a rate, so a move off it is a rise; a sum that changes every month or two is no price."),
   fixedPaymentMonths: threshold(12, "months", "A year: the payments listed under a fixed cost are the year its yearly cost stands for, so a yearly bill shows once."),
   dailyRows: threshold(8, "count", "A judgement: an account in daily use has this many rows a month on average over the months it has rows in, about two a week, so its empty month is missing rows and not a month at 0 €."),
   dailyPaidShare: threshold(0.85, "share", "A judgement: an account in daily use spends in this share of its months or more, so a savings account that pays out now and then is not one."),
@@ -113,6 +114,7 @@ export const YEAR_CARD_ROWS = THRESHOLDS.yearCardRows.value;
 export const TINTED_CATEGORIES = THRESHOLDS.tintedCategories.value;
 export const SAME_UNDER_CENTS = THRESHOLDS.sameUnderCents.value;
 export const MONTHLY_PAYEE_MONTHS = THRESHOLDS.monthlyPayeeMonths.value;
+export const PRICE_HELD_MONTHS = THRESHOLDS.priceHeldMonths.value;
 export const FIXED_PAYMENT_MONTHS = THRESHOLDS.fixedPaymentMonths.value;
 export const GATE_SHARE = THRESHOLDS.gateShare.value;
 export const GATE_FLOOR_CENTS = THRESHOLDS.gateFloorCents.value;

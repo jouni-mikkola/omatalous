@@ -144,12 +144,12 @@ describe("GET /api/merchants", () => {
 describe("GET /api/merchants/one", () => {
   it("tells a payee's months and rows, and the price steps of one paid once a month", async () => {
     const { admin, s } = await setupApp();
-    const rows = [["07", "29,90"], ["08", "29,90"], ["09", "34,90"], ["10", "34,90"]].map(([m, sum]) => `2026/${m}/03;-${sum};${CHECKING};;;NETFLIX;;EUR`);
+    const rows = [["05", "29,90"], ["06", "29,90"], ["07", "29,90"], ["08", "29,90"], ["09", "34,90"], ["10", "34,90"]].map(([m, sum]) => `2026/${m}/03;-${sum};${CHECKING};;;NETFLIX;;EUR`);
     await seedCsv(s, admin, { content: file(...rows, `2026/09/05;-44,15;${CHECKING};;;LIDL TIKKURILA;;EUR`), accountName: "Käyttötili" });
     const page = (await admin.call("GET", "/api/merchants/one?merchant=Netflix")).body.page;
-    expect(page.rows.map((r: { cents: number }) => r.cents)).toEqual([2990, 2990, 3490, 3490]);
-    expect(page.yearCents).toBe(12960);
-    expect(page.monthly).toEqual({ months: 4, steps: [{ date: "2026-07-03", cents: 2990 }, { date: "2026-09-03", cents: 3490 }] });
+    expect(page.rows.map((r: { cents: number }) => r.cents)).toEqual([2990, 2990, 2990, 2990, 3490, 3490]);
+    expect(page.yearCents).toBe(18940);
+    expect(page.monthly).toEqual({ months: 6, steps: [{ date: "2026-05-03", cents: 2990 }, { date: "2026-09-03", cents: 3490 }] });
     expect((await admin.call("GET", "/api/merchants/one?merchant=Lidl")).body.page.monthly).toBeNull();
   });
 });
