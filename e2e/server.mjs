@@ -6,10 +6,10 @@
 import { spawn, spawnSync } from "node:child_process";
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { freePort, onFreePort, PortTakenError } from "./free-port.mjs";
 
 export const root = resolve(fileURLToPath(import.meta.url), "../..");
 
@@ -23,17 +23,6 @@ function startFakeBank() {
     child.once("error", fail);
     child.once("exit", (code) => fail(new Error(`the fake bank exited with ${code}`)));
     child.stdout.once("data", (line) => ok({ ...JSON.parse(String(line)), child }));
-  });
-}
-
-function freePort() {
-  return new Promise((ok, fail) => {
-    const srv = createServer();
-    srv.once("error", fail);
-    srv.listen(0, "127.0.0.1", () => {
-      const { port } = srv.address();
-      srv.close(() => ok(port));
-    });
   });
 }
 
@@ -88,8 +77,7 @@ export async function startServer(options = {}) {
   cpSync(built.web, join(dir, "app", "public"), { recursive: true });
   // the bank's API for the specs that link a bank; the app is pointed at it for every spec, and one that does not link never calls it
   bank = await startFakeBank();
-  const port = await freePort();
-  const env = {
+  const envFor = (port) => ({
     ...process.env,
     DATA_DIR: join(dir, "data"),
     APP_SECRET_FILE: join(dir, "secrets", "app_secret"),
@@ -104,10 +92,10 @@ export async function startServer(options = {}) {
     EB_API_URL: bank.base,
     // the host of the fake consent page; the bank application itself is saved by the spec that links (helpers.ts)
     EB_AUTH_HOSTS: bank.consentHost,
-  };
-  delete env.APP_SECRET;
-  delete env.E2E_TODAY;
-  if (options.today) env.E2E_TODAY = options.today;
+    // the app takes none of these from the caller's environment
+    APP_SECRET: undefined,
+    E2E_TODAY: options.today,
+  });
   // the application the fake bank accepts: made now and kept in memory, never in a file. It goes to the specs as
   // `fakeBank` (run.mjs puts it in their environment) and not to the app, which gets it from the spec that links.
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -124,25 +112,40 @@ export async function startServer(options = {}) {
     ...(options.today ? ["--import", join(root, "e2e/clock.mjs")] : []),
     bundle,
   ];
-  try {
-    const setup = spawnSync(process.execPath, [...nodeArgs, "setup-code"], { env, encoding: "utf8" });
-    if (setup.status !== 0) throw new Error(`setup-code failed: ${setup.stderr || setup.stdout}`);
-    const setupCode = setup.stdout.trim().split("\n").pop() ?? "";
-    server = spawn(process.execPath, nodeArgs, { env, stdio: ["ignore", "pipe", "pipe"] });
-    server.stdout.on("data", (d) => (log += d));
-    server.stderr.on("data", (d) => (log += d));
-    server.on("exit", (c) => c !== null && c !== 0 && console.error(`server exited with ${c}\n${log}`));
+  /** Starts the server on `port`. Resolves when it answers; an exit before that ends the wait at once. */
+  const launch = async (port) => {
+    log = "";
+    const env = envFor(port);
+    const child = spawn(process.execPath, nodeArgs, { env, stdio: ["ignore", "pipe", "pipe"] });
+    server = child;
+    child.stdout.on("data", (d) => (log += d));
+    child.stderr.on("data", (d) => (log += d));
+    let exited = null;
+    child.on("exit", (c, signal) => {
+      exited = { code: c ?? signal };
+      if (c !== null && c !== 0) console.error(`server exited with ${c}\n${log}`);
+    });
     const base = `http://127.0.0.1:${port}`;
     const until = Date.now() + 20_000;
     for (;;) {
+      if (exited) {
+        if (log.includes("EADDRINUSE")) throw new PortTakenError(port, log);
+        throw new Error(`server exited with ${exited.code} before it answered\n${log}`);
+      }
       try {
-        if ((await fetch(`${base}/api/health`)).ok) break;
+        if ((await fetch(`${base}/api/health`)).ok) return base;
       } catch {
         // not listening yet
       }
       if (Date.now() > until) throw new Error(`server did not start\n${log}`);
       await new Promise((r) => setTimeout(r, 150));
     }
+  };
+  try {
+    const setup = spawnSync(process.execPath, [...nodeArgs, "setup-code"], { env: envFor(await freePort()), encoding: "utf8" });
+    if (setup.status !== 0) throw new Error(`setup-code failed: ${setup.stderr || setup.stdout}`);
+    const setupCode = setup.stdout.trim().split("\n").pop() ?? "";
+    const base = await onFreePort(launch);
     return { base, dir, setupCode, fakeBank, log: () => log, stop };
   } catch (err) {
     stop();
