@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AddOnCheck, AddOnForm, type FoundVersion } from "../src/pages/settings/AddOn.tsx";
+import { AddOnRequest } from "../src/pages/settings/AddOnRequest.tsx";
 import type { AddOnView } from "../src/pages/settings/addon-line.ts";
 
 const html = (view: AddOnView, error: string | null = null) => renderToStaticMarkup(createElement(AddOnForm, { view, busy: null, error, onSend: async () => true }));
@@ -42,6 +43,14 @@ describe("the form of the Lisäosa card", () => {
     expect(checkHtml(view, { version: "1.3.0", restart: true })).toContain("Uusin versio 1.3.0 on ladattu. Käynnistä palvelin uudelleen");
     expect(checkHtml(view, { version: "1.3.0", restart: false })).toContain("Uusin versio 1.3.0 on jo käytössä.");
     expect(checkHtml(view, null)).toContain("Tarkistus ei asentanut mitään");
+  });
+  it("shows the request text and Peru pyyntö while a request waits, and the request button while nothing is connected", () => {
+    const out = html({ state: "requested", request: "omr1.abc" });
+    expect(out).toContain("Peru pyyntö");
+    const request = (view: AddOnView) => renderToStaticMarkup(createElement(AddOnRequest, { view, busy: false, onRequest: () => {} }));
+    expect(request({ state: "requested", request: "omr1.abc" })).toContain("omr1.abc");
+    expect(request({ state: "none" })).toContain("Pyydä lisäosaa");
+    expect(request({ state: "connected", id: "example", version: "1.2.0" })).toBe("");
   });
   it("shows the error of a call", () => {
     expect(html({ state: "none" }, "Väärä salasana.")).toContain("Väärä salasana.");

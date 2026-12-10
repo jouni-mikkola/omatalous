@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import { requireAdmin } from "../auth/middleware.ts";
 import { strictObject } from "../platform/validate.ts";
 import type { AppEnv, Services } from "../services/context.ts";
+import { makeRequest } from "../services/module-request.ts";
 import { checkModuleNow, moduleView, removeModuleCode, setModuleCode } from "../services/modules.ts";
 import { body, requestInfo } from "./shared.ts";
 
@@ -19,6 +20,12 @@ export function moduleRoutes(s: Services) {
 
   /** No body, no password: a check only fetches a signed release. One every half minute. Answers `{ view, checked }`. */
   app.post("/modules/check", async (c) => c.json(await checkModuleNow(s, c.get("user"))));
+
+  /** `{ label? }`, no password: makes the install's key pair once and answers the view, whose `request` is the text to send for approval. */
+  app.post("/modules/request", async (c) => {
+    await makeRequest(s, c.get("user"), strictObject(await body(c), ["label"] as const), requestInfo(c, s));
+    return c.json(await moduleView(s));
+  });
 
   /** `{ code, password }` */
   app.put("/modules/code", async (c) => c.json(await setModuleCode(s, c.get("user"), strictObject(await body(c), ["code", "password"] as const), requestInfo(c, s))));

@@ -43,6 +43,7 @@ export const FI_SET_SECURITY = {
   "set.sec.limits_changed": "Rajoja muutettu",
   "set.sec.module_code_set": "Lisäosan koodi tallennettu",
   "set.sec.module_code_removed": "Lisäosan koodi poistettu",
+  "set.sec.module_requested": "Lisäosaa pyydetty",
   "set.sec.module_installed": "Lisäosa asennettu",
   "set.sec.module_refused": "Lisäosa hylätty",
   "set.sec.password": "Salasana",

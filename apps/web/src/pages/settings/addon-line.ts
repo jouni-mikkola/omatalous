@@ -6,6 +6,7 @@ export type AddOnView =
   | { state: "connected"; id: string; version: string; label?: string; noCode?: true }
   | { state: "pending"; id: string; version: string }
   | { state: "waiting" }
+  | { state: "requested"; request: string }
   | { state: "refused"; reason: string }
   | { state: "checking" };
 
@@ -30,6 +31,8 @@ export function addOnLine(v: AddOnView): string {
       return t("set.addon.state_pending", { version: v.version });
     case "waiting":
       return t("set.addon.state_waiting");
+    case "requested":
+      return t("set.addon.state_requested");
     case "refused":
       return t("set.addon.state_refused", { why: whyText(v.reason) });
     case "checking":

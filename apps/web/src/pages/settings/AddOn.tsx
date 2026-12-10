@@ -16,8 +16,9 @@ import { SETTINGS_ANCHOR } from "../../routes.ts";
 import "../../styles/settings.css";
 import { t } from "../../text.ts";
 import { addOnLine, type AddOnView } from "./addon-line.ts";
+import { AddOnRequest } from "./AddOnRequest.tsx";
 
-type Busy = "save" | "remove" | "check" | null;
+type Busy = "save" | "remove" | "check" | "request" | null;
 
 /** `checked` of POST /api/modules/check: the version the check installed, null when it installed none (services/modules.ts). */
 export type FoundVersion = { version: string; restart: boolean } | null;
@@ -78,7 +79,7 @@ export function AddOnForm({ view, busy, error, onSend }: { view: AddOnView; busy
         )}
         {view.state !== "none" && (
           <Button onClick={() => void send("remove")} busy={busy === "remove"} disabled={busy !== null}>
-            {busy === "remove" ? t("set.addon.removing") : t("set.addon.remove")}
+            {busy === "remove" ? t("set.addon.removing") : view.state === "requested" ? t("set.addon.cancel_request") : t("set.addon.remove")}
           </Button>
         )}
       </div>
@@ -102,6 +103,19 @@ export function AddOn() {
       const r = await api<{ view: AddOnView; checked: FoundVersion }>("/api/modules/check", { method: "POST" });
       setState(r.view);
       setFound(r.checked);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const request = async (label: string) => {
+    if (busy) return;
+    setBusy("request");
+    setError(null);
+    try {
+      setState(await api<AddOnView>("/api/modules/request", { method: "POST", body: label ? { label } : {} }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -138,6 +152,7 @@ export function AddOn() {
     <FoldCard id={SETTINGS_ANCHOR.addOn} title={t("set.addon.title")} sub={view ? addOnLine(view) : undefined} folded={!view || view.state === "none"}>
       {loaded.error && <Notice tone="warning">{loaded.error}</Notice>}
       {view && <AddOnCheck view={view} busy={busy} found={found} onCheck={() => void check()} />}
+      {view && <AddOnRequest view={view} busy={busy === "request"} onRequest={(label) => void request(label)} />}
       {view && <AddOnForm view={view} busy={busy} error={error} onSend={send} />}
     </FoldCard>
   );
