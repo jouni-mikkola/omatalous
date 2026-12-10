@@ -89,7 +89,7 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
                   if (key) onPart(key);
                 }}
               >
-                {(m.previous ?? 0) > 0 && <span className="stk-ghost" aria-hidden="true" ref={css({ height: `${(m.previous / reach) * 100}%` })} />}
+                {m.previous != null && m.previous > 0 && <span className="stk-ghost" aria-hidden="true" ref={css({ height: `${(m.previous / reach) * 100}%` })} />}
                 <span className="stk-bar" ref={css({ height: `${(total / reach) * 100}%` })}>
                   {parts.map((p, k) => (
                     <i key={p.key} className="stk-seg" data-tint={p.tint ?? undefined} data-part={p.key} data-off={part !== null && part !== p.key ? "" : undefined} ref={css({ "flex-grow": own[k]! })} />
