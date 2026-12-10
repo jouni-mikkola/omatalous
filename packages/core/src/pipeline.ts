@@ -305,7 +305,7 @@ export type IslandResult = { ok: true; changed: Transaction[] } | { ok: false; r
  * - payer roles act on one row from the row and the payer's median, and the median is read from `payerRows`, so a
  *   merchant's roles stay inside the island;
  * - a payment to a person is filed by whether that person has sent money (people-guess.ts), which the island does not
- *   see: an island with such a row, or one where a person's money in changes its reading, ends in the full run;
+ *   see: an island with such a row ends in the full run;
  * - the old inputs run through the same steps must give the stored rows back, which also catches a stored state that
  *   an earlier version derived differently.
  */

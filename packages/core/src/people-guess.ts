@@ -2,7 +2,7 @@
  * A payment to a person the household also gets money from.
  *
  * Decision: one person is not asked about twice. Money from a person is asked about once, as a payer. What the
- * household pays to that same person is money between people: Maksut yksityishenkilöille as the app's guess (source
+ * household pays to that same person is money between people, whatever the money in was read as: Maksut yksityishenkilöille as the app's guess (source
  * "guess"), which the money the person sends back then settles (person-netting.ts). A payment that is about the same
  * sum in three months or more is left to be asked about: a steady payment to a person may be rent.
  */
@@ -13,8 +13,6 @@ import type { Transaction } from "./types.ts";
 
 /** Maksut yksityishenkilöille. */
 const TO_PERSONS = "p2p";
-/** Maksut yksityishenkilöiltä. */
-const FROM_PERSONS = "p2p_in";
 
 type Row = Pick<Transaction, "id" | "counterparty" | "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer">;
 
@@ -32,13 +30,12 @@ const isOpenPaymentToPerson = (t: Row): boolean =>
   t.amountCents < 0 && !t.isTransfer && t.category === "other" && t.categorySource === "default" && personOf(t.counterparty) !== null;
 
 /**
- * Whether a change to one merchant's rows may move this guess: a row of theirs is one the guess could file (who has
- * sent money is read from the whole history), or a person's money in started or stopped being money from people.
- * `was` and `now` are the same rows before and after the change, in one order.
+ * Whether a change to one merchant's rows may move this guess: a row of theirs is one the guess could file, before
+ * or after the change. Who has sent money is read from the whole history, by the payer's name and the direction
+ * alone, so no change of a category moves it. `was` and `now` are the same rows before and after the change.
  */
 export function peopleGuessReachesBeyond(was: readonly Row[], now: readonly Row[]): boolean {
-  const fromPerson = (t: Row) => t.amountCents > 0 && t.category === FROM_PERSONS && personOf(t.counterparty) !== null;
-  return now.some((t, i) => isOpenPaymentToPerson(t) || isOpenPaymentToPerson(was[i]!) || fromPerson(t) !== fromPerson(was[i]!));
+  return was.some(isOpenPaymentToPerson) || now.some(isOpenPaymentToPerson);
 }
 
 /**
@@ -49,7 +46,7 @@ export function peopleGuessReachesBeyond(was: readonly Row[], now: readonly Row[
 export function applyPeopleGuess(next: readonly Transaction[], locked: ReadonlySet<string>): void {
   const open = next.filter((t) => isOpenPaymentToPerson(t) && !locked.has(t.id));
   if (!open.length) return;
-  const senders = next.flatMap((t) => (t.amountCents > 0 && t.category === FROM_PERSONS ? [personOf(t.counterparty)] : [])).filter((n): n is Name => n !== null);
+  const senders = next.flatMap((t) => (t.amountCents > 0 ? [personOf(t.counterparty)] : [])).filter((n): n is Name => n !== null);
   if (!senders.length) return;
   const steady = steadyBy(open, (t) => keyOf(personOf(t.counterparty)!));
   for (const t of open) {
