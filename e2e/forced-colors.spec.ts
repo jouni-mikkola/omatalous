@@ -103,14 +103,14 @@ for (const width of [390, 1440]) {
     });
   }
 
-  // The strip of Laskut told an estimated bill from a known one by an outline and a fainter fill: with the colours taken the estimate
-  // keeps a dashed edge and no fill, the known bill a plain fill in the text colour.
-  test(`Laskut at ${width} px in high contrast: an estimated bill keeps a dashed edge, a known one a fill`, async ({ browser }) => {
+  // The calendar of Laskut tells an estimated bill from a paid one by a dashed outline and a fill: with the colours taken the estimate
+  // keeps a dashed edge and no fill, the paid bill a plain fill in the text colour.
+  test(`Laskut at ${width} px in high contrast: an estimated bill keeps a dashed edge, a paid one a fill`, async ({ browser }) => {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, forcedColors: "active" });
     const page = await context.newPage();
     await page.goto("/#/bills");
     await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.locator(".bs-seg").first()).toBeVisible();
+    await expect(page.locator(".bg-block").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches), "forced colours are on").toBe(true);
     const style = (selector: string) =>
@@ -123,13 +123,21 @@ for (const width of [390, 1440]) {
         probe.remove();
         return { fill: s.backgroundColor, border: s.borderBlockStartStyle, ink };
       });
-    expect(await page.locator(".bs-seg[data-estimate]").count(), "an estimated bill in the strip").toBeGreaterThan(0);
-    const estimate = await style(".bs-seg[data-estimate]");
-    expect(estimate.border, "dashed edge of an estimate").toBe("dashed");
-    expect(estimate.fill, "an estimate is no fill").not.toBe(estimate.ink);
-    const known = await style(".bs-seg:not([data-estimate])");
-    expect(known.fill, "a known bill is a fill in the text colour").toBe(known.ink);
-    expect(known.border, "a known bill has no edge").toBe("none");
+    // the months are looked through by their bars: the running month has the paid bills, a later one the estimates
+    const bars = page.locator(".mb-bar");
+    let estimate: Awaited<ReturnType<typeof style>> | null = null;
+    let paid: Awaited<ReturnType<typeof style>> | null = null;
+    for (let i = 0; i < (await bars.count()) && !(estimate && paid); i++) {
+      await bars.nth(i).click();
+      if (!estimate && (await page.locator('.bg-block[data-state="estimate"]').count()) > 0) estimate = await style('.bg-block[data-state="estimate"]');
+      if (!paid && (await page.locator('.bg-block[data-state="paid"]').count()) > 0) paid = await style('.bg-block[data-state="paid"]');
+    }
+    expect(estimate, "an estimated bill in the calendar").not.toBeNull();
+    expect(estimate!.border, "dashed edge of an estimate").toBe("dashed");
+    expect(estimate!.fill, "an estimate is no fill").not.toBe(estimate!.ink);
+    expect(paid, "a paid bill in the calendar").not.toBeNull();
+    expect(paid!.fill, "a paid bill is a fill in the text colour").toBe(paid!.ink);
+    expect(paid!.border, "a paid bill has no edge").toBe("none");
     await context.close();
   });
 }

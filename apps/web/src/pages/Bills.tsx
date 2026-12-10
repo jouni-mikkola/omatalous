@@ -1,22 +1,21 @@
 /**
  * Decision: what is coming in the next twelve months, and which bill, contract or subscription to drop.
  *
- * Laskut starts with the strip (BillStrip): the days from today to the end of the third month as one picture, each bill a block sized
- * by its sum, and above it a readout that tells the running month at rest and one day under the pointer, with the sum before payday
- * against the money on the accounts (core's `billCalendar` and `billsBeforePayday`). Under it the one list of the bills,
- * subscriptions and contracts with their last charge and the line of their payments, where a row opens to its history and its mark
- * or removal (RecurringList, the `fixedCosts` report).
- * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the strip's head, and is a row of the list. Every figure
+ * Laskut starts with the calendar (BillCalendar): one month as a grid of days with each bill a block sized by its sum, the twelve
+ * months as bars to pick the month from, and the month's figure above (core's `billCalendar`). A tapped block names its bill in a
+ * row under the grid and brings the list to it. Under it the one list of the bills, subscriptions and contracts with their last
+ * charge, where a row opens to its history and its mark or removal (RecurringList, the `fixedCosts` report).
+ * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the calendar's head, and is a row of the list. Every figure
  * comes from core's bill calendar and `upcoming` report (`billCalendar`, `isSubscription`, `isContract`, `isSavingsPlan`);
  * the page adds up nothing. A subscription marked as cancelled is out of every total. A mark is on one series
  * (`seriesMarkSubject`); an old one on a merchant still covers every series of it. Instalment plans and loans are asked
  * in Tarkistettavat, never here.
  */
-import { type BillsBeforePayday, cancelledSubjects, countingMark, type MarkKind, marksBySubject, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
+import { cancelledSubjects, countingMark, type MarkKind, marksBySubject, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
 import { useState } from "react";
 import { api, query } from "../api.ts";
 import { BillForm } from "../components/bills/BillForm.tsx";
-import { BillStrip } from "../components/bills/BillStrip.tsx";
+import { BillCalendar } from "../components/bills/BillCalendar.tsx";
 import { billItems } from "../components/bills/items.ts";
 import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
 import { RecurringList } from "../components/bills/RecurringList.tsx";
@@ -34,12 +33,12 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   const recurring = useApi<{ series: Series[]; marks: UserMark[] }>(`/api/recurring${query({ scope })}`);
   // the calendar of the twelve months, and the bills typed in, which are the `upcoming` report's list
   const reports = useApi<ReportsData>(`/api/reports${query({ scope, reports: "billCalendar,upcoming,fixedCosts" })}`);
-  // the bills before payday laid against the money; the page stands without it while it is on the way
-  const ahead = useApi<{ ahead: { beforePayday: BillsBeforePayday } }>(`/api/ahead${query({ scope })}`);
   // what the last save answered: fresher than the list the page was loaded with
   const [saved, setSaved] = useState<UserMark[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [markError, setMarkError] = useState<string | null>(null);
+  // the bill a block of the calendar was tapped for: the list opens at its row (`n` makes a second tap on the same bill count)
+  const [focus, setFocus] = useState<{ key: string; n: number } | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const failed = [recurring, reports].find((r) => r.error && !r.data);
@@ -65,7 +64,6 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   const refresh = () => {
     recurring.reload();
     reports.reload();
-    ahead.reload();
   };
   // the line that says a bill was added goes with the bill
   const removed = () => {
@@ -91,6 +89,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
     clear: (mark) => save(mark.subject, null),
   };
   const items = billItems({ series, typed: upcoming.manual, cancelled, marks, today: meta.today });
+  const history = new Map(fixedCosts.rows.map((r) => [r.id, r.monthlyPaidCents]));
   const listed = items.length > 0 || calendar.months.some((m) => m.rows.length > 0);
   const add = (
     <div className="bills-add">
@@ -120,7 +119,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
     <div className={`page-grid ${recurring.loading || reports.loading ? "loading" : ""}`}>
       {listed && (
         <div className="span-12">
-          <BillStrip calendar={calendar} before={ahead.data?.ahead.beforePayday ?? null} today={meta.today} action={add} />
+          <BillCalendar calendar={calendar} history={history} today={meta.today} action={add} onPick={(key) => setFocus((was) => (key ? { key, n: (was?.n ?? 0) + 1 } : null))} />
         </div>
       )}
       {(added || calendar.unknownCount > 0) && (
@@ -142,7 +141,7 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
           </div>
         </div>
       )}
-      <RecurringList items={items} calendar={calendar} fixed={fixedCosts} today={meta.today} controls={controls} scope={scope} onRemoved={removed} />
+      <RecurringList items={items} calendar={calendar} focus={focus} today={meta.today} controls={controls} scope={scope} onRemoved={removed} />
     </div>
   );
 }

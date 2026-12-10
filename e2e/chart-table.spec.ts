@@ -44,13 +44,13 @@ test.describe("the bills chart on the 15th", () => {
     const page = await context.newPage();
     const seen = watch(page);
     await page.goto("/#/bills");
-    await expect(page.locator(".bs-rows li").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".bc-rows li").first()).toBeVisible({ timeout: 20_000 });
     const { billCalendar } = (await (await context.request.get("/api/reports?scope=own&reports=billCalendar")).json()) as { billCalendar: { months: { paidCents: number; billsCents: number }[] } };
-    const row = async (word: string) => cents(plain(await page.locator(".bs-rows li", { hasText: word }).first().innerText()).replace(/^\D+/, ""));
+    const row = async (word: string) => cents(plain(await page.locator(".bc-rows li", { hasText: word }).first().innerText()).replace(/^\D+/, ""));
     // the readout shows whole euros: each sum may be off by half a euro
     expect(Math.abs((await row("Maksettu")) - billCalendar.months[0]!.paidCents), "Maksettu").toBeLessThanOrEqual(50);
     expect(Math.abs((await row("Maksamatta")) - billCalendar.months[0]!.billsCents), "Maksamatta").toBeLessThanOrEqual(50);
-    expect(await page.locator(".bs-seg").count(), "bills in the strip").toBeGreaterThan(0);
+    expect(await page.locator(".bg-block").count(), "bills in the calendar").toBeGreaterThan(0);
     expect(seen.problems).toEqual([]);
     await context.close();
   });

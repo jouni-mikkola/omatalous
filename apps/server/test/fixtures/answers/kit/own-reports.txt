@@ -837,7 +837,8 @@
       "monthly": true,
       "state": "paid",
       "date": "2026-10-12",
-      "cents": 5077
+      "cents": 5077,
+      "diffCents": 999
      },
      {
       "payee": "Spotify",

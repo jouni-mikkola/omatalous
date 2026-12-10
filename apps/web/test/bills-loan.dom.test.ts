@@ -42,7 +42,7 @@ function open(over: Parameters<typeof bill>[0]) {
   const items = billItems({ series: [credit], typed: [], cancelled: new Set(), marks: marksBySubject([]), today: TODAY });
   const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
   const cal = calendar([month("2026-11", [bill({ date: "2026-11-03", payee: credit.merchant, category: "loans", cents: 15000, seriesId: credit.id, ...over })])]);
-  render(createElement(RecurringList, { items, calendar: cal, fixed: { rows: [] } as never, today: TODAY, controls, scope: "own", onRemoved: () => {} }));
+  render(createElement(RecurringList, { items, calendar: cal, focus: null, today: TODAY, controls, scope: "own", onRemoved: () => {} }));
   const row = screen.getByRole("row", { name: /Esimerkki Rahoitus/ });
   fireEvent.click(within(row).getByRole("button", { name: /Tiedot: Esimerkki Rahoitus/ }));
 }

@@ -6,7 +6,7 @@ import { expectedBillRows } from "../analysis/forecast.ts";
 import { poolOf } from "../analysis/pool.ts";
 import { rareOccurrences, rareSeries, rareYearCounted } from "../analysis/rare-bills.ts";
 import { getCategory } from "../categories.ts";
-import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, nextAmountCents, subscriptionsMonthlyCents } from "../commitments.ts";
+import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, missedOn, nextAmountCents, subscriptionsMonthlyCents } from "../commitments.ts";
 import { COST_KINDS, type CostKind, costKindOf } from "../cost-kinds.ts";
 import { addDays, addMonths, monthEnd, monthOf } from "../dates.ts";
 import { loanChargeEnds, nextAmountBasis, payingSeries } from "../loan-charge-ends.ts";
@@ -22,9 +22,10 @@ import { type UnknownSum, unknownsIn } from "../unknown-sums.ts";
  * "known": a typed-in bill, a fixed-price series, a loan payment of its plan or a card's bill of its balance. "estimate":
  * a series whose charges vary, a loan payment counted at a rate that is set after today (the newest published fixing and the
  * margin), or a pay beyond the next two. "paid": already charged this month, so no part of what is
- * still to come.
+ * still to come. "missed": the day a bill was due and did not come (`missedOn`), at the series' typical sum: it is in no sum, as it
+ * is neither paid nor known to come.
  */
-type BillState = "known" | "estimate" | "paid";
+type BillState = "known" | "estimate" | "paid" | "missed";
 
 interface BillRow {
   date: IsoDate;
@@ -34,6 +35,8 @@ interface BillRow {
   /** Positive, whatever the direction: `kind` says it. Never 0: a sum that is not known is no row, it is in `unknownCount`. */
   cents: number;
   state: BillState;
+  /** State "paid" of a series: the charge less the series' typical sum, set only when they differ. */
+  diffCents?: number;
   /** "saving": a regular saving, which leaves the account but is no bill. */
   kind: "bill" | "income" | "loan" | "saving";
   /** The series the row comes from; null on a typed-in bill, a card's bill and a loan no series pays. */
@@ -201,20 +204,30 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
 
   // a rare bill that is a few days late keeps its later dates, as in the year of `upcoming`: it may have stopped, so the late one is no row
   const rare = new Set(rareSeries(ctx).map((s) => s.id));
+  const baseOf = (s: RecurringSeries) => ({
+    payee: s.merchant,
+    category: s.category,
+    kind: getCategory(s.category).kind === "savings" ? ("saving" as const) : ("bill" as const),
+    seriesId: s.id,
+    ...(s.cadence === "monthly" ? { monthly: true as const } : {}),
+    ...(rare.has(s.id) ? { rare: true as const } : {}),
+    ...(isSubscription(s) ? { subscription: true as const } : {}),
+    ...offOf(s),
+    ...(namedByLoan(s, rowsOf(s)) ? { loanSeries: true as const } : {}),
+  });
+  // a bill that was due and did not come stands on its day and is in no sum; one due before the window has no month to stand in
+  for (const s of ctx.recurring) {
+    const due = missedOn(s, today);
+    if (due === null || due < windowStart || s.typicalAmountCents <= 0 || payingIds.has(s.id) || s.category === "card_bill" || !isBillSeries(s, true) || isCancelled(cancelled, s)) continue;
+    rows.push({ ...baseOf(s), state: "missed", date: due, cents: s.typicalAmountCents });
+  }
   for (const s of ctx.recurring) {
     if (payingIds.has(s.id) || !s.active || (s.overdue && !rare.has(s.id)) || s.category === "card_bill" || !isBillSeries(s, true) || isCancelled(cancelled, s)) continue;
-    const base = {
-      payee: s.merchant,
-      category: s.category,
-      kind: getCategory(s.category).kind === "savings" ? ("saving" as const) : ("bill" as const),
-      seriesId: s.id,
-      ...(s.cadence === "monthly" ? { monthly: true as const } : {}),
-      ...(rare.has(s.id) ? { rare: true as const } : {}),
-      ...(isSubscription(s) ? { subscription: true as const } : {}),
-      ...offOf(s),
-      ...(namedByLoan(s, rowsOf(s)) ? { loanSeries: true as const } : {}),
-    };
-    if (s.lastDate >= windowStart && s.lastAmountCents !== 0) rows.push({ ...base, state: "paid", date: s.lastDate, cents: Math.abs(s.lastAmountCents) });
+    const base = baseOf(s);
+    if (s.lastDate >= windowStart && s.lastAmountCents !== 0) {
+      const cents = Math.abs(s.lastAmountCents);
+      rows.push({ ...base, state: "paid", date: s.lastDate, cents, ...(s.typicalAmountCents > 0 && cents !== s.typicalAmountCents ? { diffCents: cents - s.typicalAmountCents } : {}) });
+    }
     // a bill that a payment from another account settled is paid in the month it fell due
     for (const o of s.settled ?? []) if (o.due >= windowStart && o.due <= windowEnd && s.typicalAmountCents > 0) rows.push({ ...base, state: "paid", date: o.due, cents: s.typicalAmountCents });
     const dates = projectDates(s, windowEnd).filter((d) => !s.overdue || d >= today);
@@ -334,8 +347,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     const sum = (keep: (r: BillRow) => boolean) => own.reduce((total, r) => (keep(r) ? total + r.cents : total), 0);
     const count = (keep: (r: BillRow) => boolean) => own.filter(keep).length;
     const bill = (r: BillRow, state: BillState) => (r.kind === "bill" || r.kind === "loan") && r.state === state && !r.onCard;
-    const toPay = (r: BillRow) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid";
-    const saving = (r: BillRow) => r.kind === "saving" && r.state !== "paid" && !r.onCard;
+    const toPay = (r: BillRow) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && r.state !== "missed";
+    const saving = (r: BillRow) => r.kind === "saving" && r.state !== "paid" && r.state !== "missed" && !r.onCard;
     const knownCents = sum((r) => bill(r, "known"));
     const estimateCents = sum((r) => bill(r, "estimate"));
     const kindCents = (kind: CostKind) => sum((r) => (bill(r, "known") || bill(r, "estimate")) && costKindOf(r.category, r.kind === "loan") === kind);

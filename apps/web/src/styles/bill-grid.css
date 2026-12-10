@@ -1,0 +1,69 @@
+/* The month calendar of Laskut (charts/BillGrid.tsx) and the twelve bars that pick its month (charts/MonthBars.tsx). Both sit in a tinted
+   panel, so the colours are the panel's tone. A block says its state by its fill: paid solid, coming outlined, an estimate dashed, a bill
+   that did not come in the alert tone. */
+
+@layer components {
+.bg-wrap { display: grid; gap: var(--sp-4); min-inline-size: 0; }
+@media (prefers-reduced-motion: no-preference) { .bg-wrap { animation: bg-slide var(--t-open) var(--ease-out) backwards; } }
+@keyframes bg-slide { from { opacity: 0; transform: translateX(var(--sp-16)); } }
+.bg-weekdays, .bg-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--hairline); margin: 0; padding: 0; list-style: none; }
+.bg-weekdays > span { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); text-align: start; padding-inline-start: var(--sp-4); }
+.bg-cell { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: var(--sp-4); min-block-size: 4.25rem; padding: var(--sp-8) 0 0; background: color-mix(in oklch, var(--tone-fg) 6%, transparent); border-radius: var(--sp-4); }
+.bg-cell.bg-empty { background: none; }
+.bg-num { padding-inline: var(--sp-4); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--tone-fg2); font-variant-numeric: tabular-nums; }
+.bg-cell[data-today] { outline: var(--stroke) solid var(--tone-fg); outline-offset: calc(-1 * var(--stroke)); }
+.bg-cell[data-today] .bg-num { color: var(--tone-fg); font-weight: var(--w-strong); }
+/* a pay day: a bar along the top edge of the cell */
+.bg-cell[data-pay]::before { content: ""; position: absolute; inset: 0 0 auto 0; block-size: var(--sp-4); border-radius: var(--sp-4) var(--sp-4) 0 0; background: var(--tone-hi); }
+
+.bg-block { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); inline-size: 100%; box-sizing: border-box; padding: 0 var(--sp-4); border: var(--hairline) solid var(--tone-hi); border-radius: var(--sp-4); background: transparent; color: var(--tone-fg); font: inherit; font-size: var(--fs-label); line-height: var(--lh-label); text-align: start; cursor: pointer; overflow: hidden; }
+.bg-block[data-step="1"] { min-block-size: 1.5rem; }
+.bg-block[data-step="2"] { min-block-size: 2rem; }
+.bg-block[data-step="3"] { min-block-size: 2.5rem; }
+.bg-block[data-step="4"] { min-block-size: 3rem; }
+/* a finger needs 44 px: under one the two smaller steps share that height and the larger ones stand above it */
+@media (max-width: 640px), (pointer: coarse) {
+  .bg-block[data-step="1"], .bg-block[data-step="2"] { min-block-size: 2.75rem; }
+  .bg-block[data-step="3"] { min-block-size: 3.25rem; }
+  .bg-block[data-step="4"] { min-block-size: 3.75rem; }
+}
+.bg-block[data-state="estimate"] { border-style: dashed; }
+.bg-block[data-state="paid"] { background: var(--tone-hi); color: var(--panel-ink); }
+.bg-block[data-state="missed"] { border-color: var(--tone-bad); background: var(--tone-bad); color: var(--panel-ink); }
+.bg-block[aria-pressed="true"] { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
+.bg-block:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
+.bg-name, .bg-delta { display: none; min-inline-size: 0; white-space: nowrap; }
+.bg-name { overflow: hidden; text-overflow: ellipsis; }
+.bg-delta { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+/* the cell decides what a block says: the payee when there is room, the initials in a narrower one, nothing at a phone's width */
+@container (min-width: 3.5rem) { .bg-block::before { content: attr(data-initials); } }
+@container (min-width: 5.5rem) {
+  .bg-block::before { content: none; }
+  .bg-name { display: block; }
+  .bg-delta { display: block; }
+}
+@media (forced-colors: active) {
+  .bg-cell { background: Canvas; border: var(--hairline) solid CanvasText; }
+  .bg-cell[data-pay]::before { background: CanvasText; }
+  .bg-block { border: var(--hairline) solid CanvasText; background: Canvas; color: CanvasText; }
+  .bg-block[data-state="estimate"] { border-style: dashed; }
+  .bg-block[data-state="paid"] { border-style: none; background: CanvasText; color: Canvas; }
+  .bg-block[data-state="missed"] { border: var(--stroke) double CanvasText; background: Canvas; color: CanvasText; }
+}
+
+.mb-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-4); }
+/* on a phone the months are two rows of six: twelve in a row would be narrower than a finger */
+@media (max-width: 640px) { .mb-bars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-8) var(--sp-4); } }
+.mb-bar { display: grid; gap: var(--sp-4); padding: var(--sp-4) 0; border: 0; border-radius: var(--sp-4); background: none; color: var(--tone-fg2); font: inherit; cursor: pointer; min-inline-size: 0; }
+.mb-bar[aria-pressed="true"] { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); color: var(--tone-fg); }
+.mb-bar:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
+.mb-plot { display: flex; flex-direction: column-reverse; justify-content: flex-start; align-items: center; block-size: 3.5rem; }
+.mb-whole { display: flex; flex-direction: column; inline-size: 60%; background: var(--tone-hi); border-radius: var(--sp-4) var(--sp-4) 0 0; overflow: hidden; }
+/* the guessed part of the month's bills, at the top of its bar and lighter */
+.mb-estimate { display: block; block-size: var(--estimate, 0%); background: var(--tone-bg); opacity: 0.6; }
+.mb-label { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); text-align: center; overflow: hidden; text-overflow: clip; }
+@media (forced-colors: active) {
+  .mb-whole { background: CanvasText; }
+  .mb-estimate { background: Canvas; border: var(--hairline) dashed CanvasText; opacity: 1; }
+}
+}

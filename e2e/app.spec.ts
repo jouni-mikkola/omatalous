@@ -489,9 +489,9 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   // what the page holds: the year's figure and the one table of the bills, and no old tile or list
   await page.goto("/#/bills");
   for (const heading of ["Laskut", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, level: 2, exact: true })).toBeVisible();
-  // the table holds no cards and no link to a report; above it the next months in one strip
+  // the table holds no cards and no link to a report; above it the month as a calendar
   await expect(page.locator("#laskut-taulukko .card-datum")).toHaveCount(0);
-  await expect(page.getByRole("group", { name: "Laskut päivittäin" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Laskut kalenterina" })).toBeVisible();
   await expect(page.locator("#laskut-taulukko").getByRole("link", { name: "Kiinteät menot", exact: true })).toHaveCount(0);
   for (const gone of ["Seuraavaksi erääntyy", "Tilaukset", "Sopimukset ja laskut", "Harvoin tulevat laskut", "Tulevat laskut", "Hinnanmuutokset"]) await expect(page.getByRole("heading", { name: gone, exact: true })).toHaveCount(0);
   // the old address of Raportit > Kiinteät menot opens Laskut

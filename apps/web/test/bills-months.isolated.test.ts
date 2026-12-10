@@ -1,4 +1,4 @@
-/** Laskut: the strip stands whenever the page lists anything, also when no month has a bill it counts, and tells no average. */
+/** Laskut: the calendar stands whenever the page lists anything, also when no month has a bill it counts, and tells no average. */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -16,19 +16,19 @@ const meta = { accounts: [], sharedAccounts: [], categories: [], today: "2026-10
 const html = () => renderToStaticMarkup(createElement(Bills, { meta, scope: "own" })).replace(/[  ]/g, " ");
 const answer = (cal: ReturnType<typeof calendar>) => ({ billCalendar: cal, upcoming: { manual: [] }, fixedCosts: { monthlyCents: 0, rows: [] } });
 
-describe("Laskut: the strip of the days", () => {
+describe("Laskut: the calendar", () => {
   it("is there, with a noun heading, when only a pay is listed", () => {
     const pay = bill({ date: "2026-10-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
     reports = answer(calendar([month("2026-10", [pay], { incomeCents: 300_000 }), month("2026-11", []), month("2026-12", [])]));
     const out = html();
-    expect(out).toContain('aria-label="Laskut päivittäin"');
+    expect(out).toContain('aria-label="Laskut kalenterina"');
     expect(out).toContain("Laskut</h2>");
     expect(out).not.toContain("Tulevat maksut");
-    // "Lisää lasku" is in the head of the strip
+    // "Lisää lasku" is in the head of the panel
     expect(out).toContain("Lisää lasku");
   });
 
-  it("tells the running month, the sum of a day's bills as the block, and no figure of a year or an average month", () => {
+  it("tells the running month, a block for each bill of it, and no figure of a year or an average month", () => {
     const power = bill({ date: "2026-10-20", cents: 5_000 });
     const rent = bill({ date: "2026-12-05", payee: "Vuokra", cents: 90_000 });
     reports = answer(
@@ -39,7 +39,7 @@ describe("Laskut: the strip of the days", () => {
     );
     const out = html();
     expect(out).toContain("Laskut lokakuu 2026");
-    expect(out.match(/class="bs-seg"/g)).toHaveLength(2);
+    expect(out.match(/class="bg-block"/g)).toHaveLength(1);
     expect(out).not.toMatch(/Noin|kuussa|12 kuukaudessa|Varaa kuukaudessa/);
   });
 });

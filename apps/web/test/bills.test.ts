@@ -52,7 +52,7 @@ describe("Laskut: the list of bills and the mark on one subscription", () => {
     const byCover = marksBySubject(marks);
     const cancelled = cancelledSubjects({ ...NO_INPUTS, marks });
     const items = billItems({ series: rows, typed: [], cancelled, marks: byCover, today: TODAY });
-    return flat(renderToStaticMarkup(createElement(RecurringList, { items, calendar: cal, fixed: { rows: [] } as never, today: TODAY, controls: controlsOf(marks), scope: "own", onRemoved: () => {} })));
+    return flat(renderToStaticMarkup(createElement(RecurringList, { items, calendar: cal, focus: null, today: TODAY, controls: controlsOf(marks), scope: "own", onRemoved: () => {} })));
   };
   const action = (s: Recurring, marks: UserMark[], name = s.merchant) => flat(renderToStaticMarkup(createElement(MarkAction, { s, name, controls: controlsOf(marks) })));
 
@@ -80,7 +80,7 @@ describe("Laskut: the list of bills and the mark on one subscription", () => {
   it("keeps a bill that did not come as a row marked Ei tullut, once", () => {
     const { today, series, power: late, calendar: cal } = lateBill();
     const items = billItems({ series, typed: [], cancelled: new Set(), marks: marksBySubject([]), today });
-    const out = flat(renderToStaticMarkup(createElement(RecurringList, { items, calendar: cal, fixed: { rows: [] } as never, today, controls: controlsOf([]), scope: "own", onRemoved: () => {} })));
+    const out = flat(renderToStaticMarkup(createElement(RecurringList, { items, calendar: cal, focus: null, today, controls: controlsOf([]), scope: "own", onRemoved: () => {} })));
     expect(late.overdue).toBe(true);
     expect(out.split("Ei tullut").length - 1, "rows marked Ei tullut").toBe(1);
   });

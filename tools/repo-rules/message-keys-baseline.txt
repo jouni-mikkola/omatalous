@@ -13,7 +13,6 @@ bills.after_pay
 bills.card_charges
 bills.window_bills
 bills.none_30
-bills.status_known
 ui.payee
 ui.amount
 rep.and
