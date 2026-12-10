@@ -1,0 +1,31 @@
+/* The payee's history in the dark panel above Tapahtumat: a bar per month or a dot per purchase, a figure of the top line at the right. */
+
+@layer pages {
+.ph { display: grid; gap: var(--sp-8); min-inline-size: 0; }
+.ph-plot { position: relative; display: flex; gap: var(--sp-4); block-size: clamp(8rem, 22vh, 14rem); border-block-end: var(--hairline) solid var(--tone-lo); }
+.ph-top { position: absolute; inset-inline-end: 0; inset-block-start: 0; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); pointer-events: none; }
+.ph-col { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
+.ph-col:focus-visible, .ph-dots:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
+.ph-bar { inline-size: 100%; min-block-size: 0; background: var(--tone-hi); opacity: 0.55; border-radius: min(0.4rem, 22%) min(0.4rem, 22%) 0 0; }
+.ph-col[data-lit] .ph-bar { opacity: 1; }
+.ph-dots { display: block; cursor: crosshair; touch-action: pan-y; }
+.ph-dot { position: absolute; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; background: var(--tone-hi); transform: translate(-50%, 50%); pointer-events: none; }
+.ph-dot[data-lit] { inline-size: var(--sp-12); block-size: var(--sp-12); box-shadow: 0 0 0 var(--stroke) var(--tone-fg); }
+.ph-axis { display: flex; gap: var(--sp-4); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
+.ph-axis span { flex: 1 1 0; min-inline-size: 0; overflow: visible; }
+.ph-axis-ends { justify-content: space-between; }
+.ph-axis-ends span { flex: none; }
+.mp-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
+.mp-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); overflow-wrap: anywhere; }
+.mp-head .segmented { flex: none; flex-wrap: nowrap; }
+.mp-sub { margin: 0; color: var(--tone-fg2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.mp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-16) var(--sp-24); margin: 0; }
+.mp-facts div { min-inline-size: 0; }
+.mp-facts dt { color: var(--tone-fg2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.mp-facts dd { margin: var(--sp-4) 0 0; }
+.mp-facts .mp-note { color: var(--tone-fg2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.mp-readout, .mp-now { margin: 0; min-block-size: var(--lh-body); color: var(--tone-fg); }
+@media (max-width: 640px) {
+  .mp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+}

@@ -156,24 +156,28 @@ export interface MerchantMonthly {
   fromSeries: boolean;
 }
 
-/** What the last six of twelve months came to, less the six before: null where neither half has money out or the two differ by under a euro. */
+/**
+ * What the last six of twelve months came to, less the six before: null where neither half has money out, the two differ by
+ * under a euro, or the money out is in one month only (a single purchase has no change to tell).
+ */
 export function sixMonthChange(monthly: readonly number[]): number | null {
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
   const [before, last] = [sum(monthly.slice(0, 6)), sum(monthly.slice(6))];
-  return before + last === 0 || Math.abs(last - before) < 100 ? null : last - before;
+  return before + last === 0 || monthly.filter((v) => v !== 0).length < 2 || Math.abs(last - before) < 100 ? null : last - before;
 }
 
 /**
  * A merchant's figure per month, one definition for Laskut, Kauppiaat and the merchant summary: an active series gives
  * its own cost; any other merchant the money out of the basis months (`outInMonths`, own transfers left out) over their
  * number, so the running month and the months before the history began never pull it down. That holds only for a payee
- * paid in at least `MERCHANT_MIN_PAID_MONTHS` of those months (`paidMonths`): one purchase is not a monthly cost.
+ * paid in at least `MERCHANT_MIN_PAID_MONTHS` of those months (`paidMonths`): one purchase is not a monthly cost. A payee
+ * with nothing paid in the newest two of the basis months (`recentOutCents`) has stopped, and its past months say no cost of today.
  */
-export function merchantMonthly(basis: MerchantBasis, merchant: string, outInMonths: number, paidMonths: number): MerchantMonthly {
+export function merchantMonthly(basis: MerchantBasis, merchant: string, outInMonths: number, paidMonths: number, recentOutCents: number): MerchantMonthly {
   const series = basis.series.get(merchant);
   if (series) return { monthlyCents: series.monthlyCents, yearCents: series.yearlyCents, months: 0, fromSeries: true };
   const n = basis.months.length;
-  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
+  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS && recentOutCents > 0 ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
 }
 
 const CADENCE_MONTHS = { quarterly: 3, semiannual: 6, yearly: 12 } as const;

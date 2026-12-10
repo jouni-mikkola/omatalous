@@ -101,6 +101,7 @@ export { type MoneyBack, moneyBackOf } from "./analysis/money-back.ts";
 export * from "./analysis/fees.ts";
 export { openPriceRises } from "./analysis/price-rises.ts";
 export { newCharges } from "./analysis/new-charges.ts";
+export { type MerchantPage, merchantPage } from "./analysis/merchant.ts";
 
 export * from "./analysis/dashboard.ts";
 export { categoryTints } from "./analysis/category-totals.ts";

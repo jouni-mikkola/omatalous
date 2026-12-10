@@ -4,7 +4,7 @@
  * a joint account at the user's part and nothing of an account somebody else uses alone, the household view has every
  * row whole.
  */
-import { addMonths, categoryTints, householdWords, isKnownCategory, merchantBasis, merchantMonthly, merchantMonths, monthOf, sixMonthChange, totalsOf } from "@banking/core";
+import { addMonths, categoryTints, householdWords, isKnownCategory, merchantBasis, merchantMonthly, merchantMonths, merchantPage, monthOf, sixMonthChange, totalsOf } from "@banking/core";
 import { Hono } from "hono";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
@@ -86,12 +86,22 @@ export function merchantRoutes(s: Services) {
         ...totals,
         outCents: flows.expenseCents,
         inCents: flows.incomeCents,
-        monthly: merchantMonthly(basis, merchant, outInMonths, paidMonths),
+        monthly: merchantMonthly(basis, merchant, outInMonths, paidMonths, basis.months.slice(-2).reduce((n, m) => n + (outByMonth[m] ?? 0), 0)),
         months,
         year,
         recurring: series?.cadence ? { cadence: series.cadence, active: series.active, nextDate: series.active ? series.nextDate : null, typicalAmountCents: series.typicalAmountCents } : null,
       },
     });
+  });
+
+  /**
+   * The page of one payee: its spending over the whole history in the rows Raportit adds up (`merchantPage`), so its
+   * month and year figures are the explorer's. Reads nothing that changes; `page` is null for a name with no spending row.
+   */
+  app.get("/merchants/one", async (c) => {
+    const merchant = parseMerchantName(c.req.query("merchant"));
+    const { ctx } = await rowsInView(s, c.get("user").id, parseScope(c.req.query("scope")));
+    return c.json({ page: merchantPage(ctx, merchant) });
   });
 
   /** The 50 biggest merchants whose spending nothing recognised, with the count and sum of all, for the "Luokittelematta" card. */

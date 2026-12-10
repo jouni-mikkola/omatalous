@@ -27,7 +27,7 @@ import { Notice } from "../components/ui/Notice.tsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import { Segmented } from "../components/ui/Segmented.tsx";
 import { EmptyList } from "./transactions/EmptyList.tsx";
-import { MerchantSummary } from "./transactions/MerchantSummary.tsx";
+import { MerchantPanel } from "./transactions/MerchantPanel.tsx";
 import { fetchSiblings, removeSiblings, type Siblings, SiblingsLine } from "./transactions/Siblings.tsx";
 import { hashOf, RULES_ANCHOR, withParams } from "../routes.ts";
 
@@ -338,7 +338,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
         clear={() => open({ from: "", to: "" })}
         onSearch={onSearch}
       />
-      {filters.merchant && <MerchantSummary merchant={filters.merchant} scope={scope} refresh={edits} alone={Object.entries(filters).every(([k, v]) => k === "merchant" || !v)} categoryLabel={categoryLabel} />}
+      {filters.merchant && <MerchantPanel merchant={filters.merchant} scope={scope} refresh={edits} categoryLabel={categoryLabel} />}
       {filters.accountId && <AccountCard accountId={filters.accountId} meta={meta} scope={scope} />}
       {!data && !error && !filters.chip && <StripSkeleton />}
       {/* a mark narrows the rows in the browser, so the server's sums would be of rows the list does not show */}
