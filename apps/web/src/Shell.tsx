@@ -4,15 +4,16 @@
  * page needs once (meta, the count of open questions), works out the scope and the period, and hands them to the views
  * through `ShellContext`.
  */
-import { Link, Outlet, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
-import { type ComponentProps, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Outlet, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api } from "./api.ts";
 import { CONTROL_PANEL, consentNoticeText, consentNotices, consentTone } from "./consent-notices.ts";
 import { dateTime, count, initialsOf } from "./format.ts";
 import { MetaContext, navigate, useApi } from "./hooks.ts";
 import { markAllCurrent, holdFiguresFor, forgetFigures, useFiguresFrom } from "./offline.ts";
 import { footText, freshnessNotice, holdsPage } from "./open-sync.ts";
-import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS } from "./nav.ts";
+import { PageLink, readScope, useSetupAfterFirstFetch } from "./shell-parts.tsx";
+import { NAV, namesItself, readsScope, REPORTS_ID, REVIEW, SETTINGS, SETUP } from "./nav.ts";
 import { addOnLoadFailed, extensionPages } from "./extensions.ts";
 import { ErrorCard } from "./components/ErrorCard.tsx";
 import { NotFound } from "./NotFound.tsx";
@@ -47,25 +48,6 @@ const FirstRunWizard = lazy(async () => {
   return { default: (o: Parameters<typeof firstRunWizard>[0]) => firstRunWizard(o) };
 });
 
-/** A link to a page by its id: the router loads the page's chunk when the pointer or focus comes near. */
-function PageLink({ id, current, className, children, ...rest }: { id: string; current: boolean } & Omit<ComponentProps<"a">, "href" | "id">) {
-  return (
-    <Link to={`/${id}` as "/"} preload="intent" className={className} aria-current={current ? "page" : undefined} {...rest}>
-      {children}
-    </Link>
-  );
-}
-
-/** Per user: household members often share one browser. null = never chosen. */
-function readScope(userId: string): Scope | null {
-  try {
-    const v = localStorage.getItem(`scope:${userId}`);
-    return v === "household" || v === "own" ? v : null;
-  } catch {
-    return null;
-  }
-}
-
 export function Shell() {
   const { user, onSignedOut } = useSession();
   // the address the page on show was loaded for: `location` moves at the start of a load, before an old address has been
@@ -78,7 +60,7 @@ export function Shell() {
   const meta = useApi<Meta>("/api/meta", true);
   // the page of an add-on module is a tab after the four, at every width
   const extensions = extensionPages();
-  const pages: { id: string; label: string }[] = [...NAV, ...extensions.map((e) => ({ id: e.id, label: e.page!.label })), REVIEW, SETTINGS];
+  const pages: { id: string; label: string }[] = [...NAV, ...extensions.map((e) => ({ id: e.id, label: e.page!.label })), REVIEW, SETUP, SETTINGS];
   // an unknown address shows the not-found page; an old one was rewritten by the router before it got here
   const known = pages.some((e) => e.id === requested);
   const page = known ? requested : "overview";
@@ -178,6 +160,7 @@ export function Shell() {
 
   // the data changed under the cached answers (a sync, another tab, another member's share): they are read again
   const seenVersion = useRef<string | null>(null);
+  useSetupAfterFirstFetch(meta.data);
   const dataVersion = meta.data?.dataVersion;
   useEffect(() => {
     if (dataVersion === undefined) return;

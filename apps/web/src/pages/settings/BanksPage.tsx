@@ -3,6 +3,7 @@
  * household's Enable Banking application for an admin, or one's own).
  */
 import { api } from "../../api.ts";
+import { t } from "../../text.ts";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { BankApp } from "./BankApp.tsx";
 import { Accounts } from "./Accounts.tsx";
@@ -48,6 +49,12 @@ export function BanksPage({ meta, params, anchor, onChange }: SettingsPageProps)
         {/* one place for the card, so saving the application does not mount it again */}
         <BankApp meta={meta} onChange={onChange} onLoaded={partLoaded} />
         <Accounts meta={meta} onChange={onChange} />
+        {/* the questions of Aloitus again: every answer given there can be changed there */}
+        {meta.accounts.length > 0 && (
+          <p className="setup-link">
+            <a href="#/setup">{t("set.start.open_link")}</a>
+          </p>
+        )}
         <StatementFile meta={meta} onChange={onChange} />
         <SyncRuns meta={meta} onLoaded={partLoaded} />
       </CardStack>

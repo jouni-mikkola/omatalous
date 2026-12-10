@@ -29,6 +29,7 @@ import { languageRoutes } from "./routes/language.ts";
 import { statementRoutes } from "./routes/statements.ts";
 import { marksRoutes } from "./routes/marks.ts";
 import { reviewRoutes } from "./routes/review.ts";
+import { setupRoutes } from "./routes/setup.ts";
 import { payerRoleRoutes } from "./routes/payer-roles.ts";
 import { householdMemberRoutes, settlementRoutes } from "./routes/settlement.ts";
 import { securityRoutes } from "./routes/security.ts";
@@ -139,6 +140,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> & { services: Services } 
   app.route("/api", marksRoutes(s));
   app.route("/api", payerRoleRoutes(s));
   app.route("/api", reviewRoutes(s));
+  app.route("/api", setupRoutes(s));
   app.route("/api", settlementRoutes(s));
   app.route("/api", expectedBillRoutes(s));
   app.route("/api", loanRoutes(s));

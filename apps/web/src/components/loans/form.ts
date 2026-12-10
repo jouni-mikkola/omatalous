@@ -19,7 +19,8 @@ type ReadKey = Exclude<LoanFieldKey, (typeof TYPED_KEYS)[number]>;
 const READ_KEYS = FIELD_KEYS.filter((key): key is ReadKey => !(TYPED_KEYS as readonly string[]).includes(key));
 
 /** The form's own text of the loan's payment, read by key like every other field of the form. */
-const PAYMENT: LoanFieldKey = "paymentCents";
+/** The field of the instalment: a text of the form, never a figure. */
+export const PAYMENT = "paymentCents" satisfies LoanFieldKey;
 const MONEY_KEYS = ["balanceCents", "grantedCents", "limitCents", "paymentCents", "paymentFeeCents"] as const;
 const RATE_KEYS = ["rateBp", "marginBp", "rateStepBp"] as const;
 

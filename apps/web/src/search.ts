@@ -61,6 +61,8 @@ const PAGE_FIELDS = {
   balances: {},
   /** `item`: the id of the question shown first (`loan-terms` from Kokonaisuus). */
   review: { item: text },
+  /** Aloitus opens at its first open question: no parameter of its own. */
+  setup: {},
   more: {},
   settings: SETTINGS,
   /** A module's own page: its parameters are its own. */
