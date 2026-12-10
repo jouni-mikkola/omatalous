@@ -5,6 +5,9 @@ import { dayHeading, money, monthTick } from "../format.ts";
 import { useWidth } from "../hooks.ts";
 import "../styles/year-calendar.css";
 
+/** The room a month's name needs, in pixels: a name whose next one starts nearer than this is left out. */
+const NAME_ROOM = 64;
+
 /** Under this width the weeks are laid in two rows, half a year each, so a day stays big enough to tap. */
 const NARROW = 560;
 
@@ -27,10 +30,26 @@ export function YearCalendar({ from, to, days, today, name, onPick, onAt }: { fr
         const first = r * perRow;
         const cols = Math.min(perRow, weeks - first);
         const mondays = Array.from({ length: cols }, (_, c) => addDays(start, (first + c) * 7));
+        // a column is of the month of its first day shown, so the week that holds the 1st of the year is not named for the old month
+        const monthOfColumn = mondays.map((m) => (m < from ? from : m).slice(5, 7));
+        const turns = mondays.flatMap((_, c) => (c === 0 || monthOfColumn[c] !== monthOfColumn[c - 1] ? [c] : []));
+        const apart = Math.ceil(NAME_ROOM / Math.max(1, width / cols));
+        // a name too near the end of the row is drawn against the right edge, so it starts earlier than its column
+        const named: number[] = [];
+        for (const c of turns) {
+          const last = named[named.length - 1];
+          if (last === undefined || c - last >= apart) named.push(c);
+        }
+        // the final name sits against the right edge, so it must clear the one before it from there
+        while (named.length > 1 && named[named.length - 1]! > cols - apart && cols - apart - named[named.length - 2]! < apart) named.pop();
         return (
           <div className="yc-row" key={r} ref={css({ "--cols": cols })}>
             <div className="yc-months" aria-hidden="true">
-              {mondays.map((m, c) => (c === 0 || m.slice(5, 7) !== mondays[c - 1]!.slice(5, 7) ? <span key={m} ref={css({ "grid-column-start": String(c + 1) })}>{monthTick(Number(m.slice(5, 7)))}</span> : null))}
+              {named.map((c) => (
+                <span key={mondays[c]} ref={css({ "grid-column": cols - c < apart ? `${c + 1} / -1` : String(c + 1) })} className={cols - c < apart ? "yc-late" : undefined}>
+                  {monthTick(Number(monthOfColumn[c]))}
+                </span>
+              ))}
             </div>
             <div className="yc-grid">
               {mondays.flatMap((m) =>
