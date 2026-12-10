@@ -6,6 +6,7 @@
 import { addDays, type HouseholdMember, memberMoney, normalizeIban, PAYER_ROLES, type PayerRole, payerRoleOf, userNameOf } from "@banking/core";
 import type { User } from "../db/rows.ts";
 import type { Services } from "./context.ts";
+import { memoOn } from "./context-memo.ts";
 import type { OwnView } from "./review-own.ts";
 
 /** What a member's money can be: never the viewer's own money at another bank. */
@@ -41,7 +42,12 @@ export async function memberMoneyItems(s: Services, userId: string, own: OwnView
   const { payers } = inputs;
   if (!payers) return [];
   const members = await own.members();
-  const from = addDays(s.today(), -364);
+  const today = s.today();
+  return memoOn(ctx, "review:member-money", [today, own.stamp, userId, members.map((m) => [m.id, m.name, [...m.ibans]])], () => memberMoneyOf(ctx, payers, members, userId, today));
+}
+
+function memberMoneyOf(ctx: OwnView["ctx"], payers: NonNullable<OwnView["inputs"]["payers"]>, members: HouseholdMember[], userId: string, today: string): MemberMoneyItem[] {
+  const from = addDays(today, -364);
   return memberMoney(ctx.txs, members, userId, from, (t) => payerRoleOf(payers.roles, t, payers.memberId) !== null, ctx.pooled).map((m) => ({
     kind: "payer",
     id: `payer:${m.key}`,

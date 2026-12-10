@@ -163,9 +163,9 @@ const mortgage: Source = async (_s, _userId, { ctx, balances, inputs, stamp }) =
 // the member's own accounts, each by its newest stretch: an older difference with a matched stretch after it is proved over.
 // Only a stretch core says differs: one it says nothing of (`unknown`: rows asked from a later day, foreign rows) is no
 // item, and two differences that cancel out are one matched stretch there (`mark`), so they are none either.
-const balances: Source = async (s, userId) => {
+const balances: Source = async (s, userId, { ctx }) => {
   const accounts = await s.finance(userId).listAccounts();
-  const results = await reconcileOf(s, userId, accounts);
+  const results = await reconcileOf(s, userId, accounts, ctx);
   return accounts.flatMap((a): Sourced[] => {
     const r = results.get(a.id);
     const newest = r?.status === "differs" ? r.intervals[r.intervals.length - 1] : undefined;
@@ -232,7 +232,9 @@ const consents: Source = async (s, userId, { ctx, reads }) => {
 // `billDueSubject`) for the one due day it names, so a later charge that does not come is asked again once one has
 // come between. If none comes, the item stays away until Laskut moves the bill to Päättyneet. A series removed in
 // Laskut as no bill is never asked.
-const bills: Source = async (_s, _userId, { ctx: all, inputs }) => {
+const bills: Source = async (_s, _userId, { ctx: all, inputs, stamp }) => memoOn(all, "review:bills", stamp, () => missedBills(all, inputs));
+
+function missedBills(all: AnalysisContext, inputs: UserInputs): Sourced[] {
   const ctx = withoutWrongBills(all, inputs.marks);
   const cancelled = cancelledSubjects(inputs, ctx.today);
   const coming = new Set(inputs.marks.flatMap((m) => (m.mark === "in_use" ? [m.subject] : [])));
@@ -244,7 +246,7 @@ const bills: Source = async (_s, _userId, { ctx: all, inputs }) => {
     if (coming.has(comingSubject)) return [];
     return [{ kind: "bill", id: `bill:${r.id}`, cents: r.typicalAmountCents, seriesId: r.id, subject, comingSubject, merchant: r.merchant, dueDate }];
   });
-};
+}
 
 // the rows the payees' questions leave out for having no name (core `buildQuestions`), one row an item, under its
 // conditions: its window (365 days, today among them, so from 364 days back; the picks count from 365 back as the
