@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { query } from "../api.ts";
 import { Coming } from "../components/home/Coming.tsx";
 import { Numbers } from "../components/home/Numbers.tsx";
@@ -35,6 +36,8 @@ export function Overview({
   /** Reads the meta again: the first fetch of a new bank ends there. */
   onReload?: () => void;
 }) {
+  // the line and the low figure follow one switch: the balance, or the balance less the cards' debt
+  const [withCard, setWithCard] = useState(false);
   const hasData = meta.accounts.length > 0 || (scope === "household" && meta.sharedAccounts.length > 0);
   // no request while there are no accounts: the first one after demo data or a sync is a fresh fetch
   const now = useApi<DashboardData>(hasData ? `/api/dashboard${query({ ...periodRange("month", meta.today), scope })}` : null, true);
@@ -66,14 +69,14 @@ export function Overview({
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       <FirstFetch meta={meta} onReload={onReload} />
       {data.timeline ? (
-        <Timeline timeline={data.timeline} today={meta.today} stamp={stamp} />
+        <Timeline timeline={data.timeline} today={meta.today} stamp={stamp} withCard={withCard} onWithCard={setWithCard} />
       ) : (
         <div className="front-head">
           <h2 className="front-title">{t("nav.overview")}</h2>
           {stamp && <p className="sync-stamp">{stamp}</p>}
         </div>
       )}
-      <Numbers data={data} today={meta.today} />
+      <Numbers data={data} today={meta.today} withCard={withCard} />
       <Coming data={data} today={meta.today} />
     </div>
   );

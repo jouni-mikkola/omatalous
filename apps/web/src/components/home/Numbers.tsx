@@ -1,18 +1,19 @@
-// Decision: what has the month cost and brought so far, what the cards owe and what the next 30 days take
+// Decision: what has the month cost and brought so far, what the cards owe and how low the money goes before the pay
 import { Figure } from "../Figure.tsx";
 import { answerMoney, dayMonth, monthLong } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 
-/** Yhteenveto's four figures under the line, each a field of the answer; a figure the answer does not have is left out. */
-export function Numbers({ data, today }: { data: DashboardData; today: string }) {
+/** Yhteenveto's four figures under the line, each a field of the answer; a figure the answer does not have is left out. The low point follows the line's switch. */
+export function Numbers({ data, today, withCard }: { data: DashboardData; today: string; withCard: boolean }) {
   const month = monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "");
   const front = data.front;
-  const figures: { key: string; label: string; cents: number | null | undefined }[] = [
+  const low = data.timeline?.low;
+  const figures: { key: string; label: string; cents: number | null | undefined; note?: string }[] = [
     { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents },
     { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "bills", label: t("home.num_bills", { from: dayMonth(today), to: dayMonth(front?.upcoming.to ?? today) }), cents: front?.upcoming.dueCents },
+    { key: "low", label: t("home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low && dayMonth(low.date) },
   ];
   return (
     <dl className="numbers">
@@ -20,7 +21,10 @@ export function Numbers({ data, today }: { data: DashboardData; today: string })
         f.cents === null || f.cents === undefined ? [] : [
           <div key={f.key} data-figure={f.key}>
             <dd><Figure text={answerMoney(f.cents)} size="l" /></dd>
-            <dt>{f.label}</dt>
+            <dt>
+              {f.label}
+              {f.note && <small>{f.note}</small>}
+            </dt>
           </div>,
         ],
       )}

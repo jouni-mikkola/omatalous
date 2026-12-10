@@ -169,6 +169,19 @@ describe("front", () => {
     expect(days.map((d) => d.date)).toEqual([...days.map((d) => d.date)].sort());
   });
 
+  it("names the lowest day from today on, and the same day less the cards' debt", () => {
+    const card: BalanceInput = { id: "card", name: "Esimerkki Kortti", type: "credit_card", balanceCents: -150_000, ownerName: null, balanceAt: `${TODAY}T06:00:00Z` };
+    const ctx = createContext(rows, [own], TODAY);
+    const plain = buildBalanceTimeline(ctx, [bal(200_000)], [], [], 5000, "2026-11-30")!;
+    const ahead = plain.days.filter((d) => d.date >= TODAY);
+    expect(plain.low.cents).toBe(Math.min(...ahead.map((d) => d.cents)));
+    expect(plain.days.find((d) => d.date === plain.low.date)!.cents).toBe(plain.low.cents);
+    expect(plain.low.withCardCents).toBeNull();
+    const withCard = buildBalanceTimeline(ctx, [bal(200_000)], [card], [], 5000, "2026-11-30")!;
+    expect(withCard.low.withCardCents).toBe(withCard.low.cents - 150_000);
+    expect(withCard.days.at(-1)!.withCardCents).toBe(withCard.days.at(-1)!.cents - 150_000);
+  });
+
   it("lists the payments of the next 30 days with the pay among them and the payments' sum", () => {
     const { upcoming } = dashboard().front!;
     const payments = upcoming.rows.filter((r) => r.source !== "income");
@@ -196,6 +209,8 @@ describe("front", () => {
     const at = days.findIndex((d) => d.date === day);
     expect(days[at]).toMatchObject({ pay: true, cents: 200_000 });
     expect(days[at + 1]!.cents).toBe(500_000);
+    // the balance before the pay lands is not the low before the pay: it is looked for from tomorrow
+    expect(data.timeline!.low.date > day).toBe(true);
   });
 
   it("marks only a salary or a benefit as pay on the line, not a cashback", () => {
@@ -203,7 +218,7 @@ describe("front", () => {
       { date: "2026-10-30", name: "Esimerkki Cashback", cents: 1103, source: "income", category: "reimbursements" },
       { date: "2026-10-31", name: "Esimerkki Oy", cents: 300_000, source: "income", category: "salary" },
     ];
-    const days = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(200_000)], coming, 0, "2026-11-30")!.days;
+    const days = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(200_000)], [], coming, 0, "2026-11-30")!.days;
     expect(days.find((d) => d.date === "2026-10-30")).toMatchObject({ pay: false });
     expect(days.find((d) => d.date === "2026-10-31")).toMatchObject({ pay: true });
   });
