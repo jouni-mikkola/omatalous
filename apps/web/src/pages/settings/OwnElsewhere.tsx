@@ -16,7 +16,7 @@ type Elsewhere = NonNullable<Meta["ownElsewhere"]>[number];
 const nameOf = (a: Elsewhere): string => a.name ?? (a.digits ? t("set.else.own_account_digits", { digits: a.digits }) : t("set.else.own_account"));
 
 /** What moved, each direction only when money went that way. */
-export function movedText(a: Pick<Elsewhere, "rows" | "outCents" | "inCents">): string {
+function movedText(a: Pick<Elsewhere, "rows" | "outCents" | "inCents">): string {
   const parts = [a.outCents > 0 ? t("set.else.out", { amount: money(a.outCents) }) : "", a.inCents > 0 ? t("set.else.in", { amount: money(a.inCents) }) : ""].filter(Boolean);
   return [tn(a.rows, "set.else.rows_one", "set.else.rows_many"), ...parts].join(", ");
 }

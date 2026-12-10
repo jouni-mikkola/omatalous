@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { addMonths, type AnalysisContext, type AnalysisTx, calendarDays, calendarFits, cardRowText, categoryTints, cumulativeOut, type Flows, homeCountryOf, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { addMonths, type AnalysisContext, type AnalysisTx, calendarDays, calendarFits, cardRowText, categoryTints, regionOf, cumulativeOut, type Flows, homeCountryOf, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, requestInputs, rowsInView } from "./analysis.ts";
@@ -41,8 +41,9 @@ function cardFacts(t: { accountId: string; counterparty: string | null }, homes:
   const row = cardRowText(t.counterparty);
   if (!row) return {};
   const home = homes.get(t.accountId);
-  const abroad = home && row.country !== home ? { country: row.country } : {};
-  return abroad.country || row.original ? { cardRow: { ...abroad, ...(row.original ? { original: row.original } : {}) } } : {};
+  const region = regionOf(row.country);
+  const abroad = home && row.country !== home ? { country: row.country, ...(region ? { region } : {}) } : null;
+  return abroad || row.original ? { cardRow: { ...abroad, ...(row.original ? { original: row.original } : {}) } } : {};
 }
 
 /** The query of the list, as the route reads it: strings by name, and `limit` and `offset` already read as numbers. */

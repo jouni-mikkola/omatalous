@@ -12,7 +12,7 @@
 import { COUNTRY_CODES, isCurrencyCode } from "./card-text.ts";
 import { CARD_ROW_WORDS } from "./wording-codes.ts";
 
-export type CardRowKind = "purchase" | "refund" | "sent";
+type CardRowKind = "purchase" | "refund" | "sent";
 
 export interface CardRowText {
   kind: CardRowKind;
@@ -39,6 +39,21 @@ export function cardRowText(text: string | null | undefined): CardRowText | null
  * The country a card is at home in: the one most of its rows name, when more than half of at least `MIN_ROWS` do. A
  * card with fewer rows, or with no country over half, has no home, and none of its rows is said to be abroad.
  */
+const REGIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  (
+    "AUS AU,AUT AT,BEL BE,BGR BG,BRA BR,CAN CA,CHE CH,CHN CN,CYP CY,CZE CZ,DEU DE,DNK DK,ESP ES,EST EE,FIN FI,FRA FR,GBR GB,GRC GR,HKG HK,HRV HR," +
+    "HUN HU,IND IN,IRL IE,ISL IS,ISR IL,ITA IT,JPN JP,KOR KR,LTU LT,LUX LU,LVA LV,MEX MX,MLT MT,NLD NL,NOR NO,NZL NZ,POL PL,PRT PT,ROU RO,SGP SG," +
+    "SVK SK,SVN SI,SWE SE,THA TH,TUR TR,UKR UA,USA US,ZAF ZA,ARE AE"
+  )
+    .split(",")
+    .map((pair) => pair.split(" ")),
+);
+/**
+ * The two-letter code (ISO 3166-1 alpha-2) of a country a card row names by three letters, for the countries card
+ * purchases come from most. A reader's own language names a country by the two letters; null for any other code.
+ */
+export const regionOf = (alpha3: string): string | null => REGIONS[alpha3] ?? null;
+
 const MIN_ROWS = 5;
 export function homeCountryOf(countries: readonly string[]): string | null {
   if (countries.length < MIN_ROWS) return null;

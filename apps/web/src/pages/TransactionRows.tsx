@@ -240,7 +240,7 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
     t.valueDate && t.valueDate !== t.bookingDate && t.valueDate !== t.purchaseDate ? [msg("row.value_date"), date(t.valueDate)] : null,
     // the bank's type is the message of a row that has no other: it is said once
     t.bankType !== t.description ? text(msg("row.bank_type"), t.bankType) : null,
-    t.cardRow?.country ? [msg("row.country"), countryName(t.cardRow.country)] : null,
+    t.cardRow?.country ? [msg("row.country"), countryName(t.cardRow)] : null,
     t.cardRow?.original ? [msg("row.original_sum"), moneyIn(Math.round(t.cardRow.original.amount * 100), t.cardRow.original.currency)] : null,
     // the card's own rows on this account: who paid on a joint account, and when a card was changed
     t.payingCard ? [msg("row.paying_card"), <a key="card" href={`#/transactions${query({ accountId: t.accountId, card: t.payingCard })}`}>{`•••• ${t.payingCard}`}</a>] : null,
