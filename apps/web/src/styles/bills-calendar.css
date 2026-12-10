@@ -1,0 +1,30 @@
+/* Laskut: one panel with the month's figure, the calendar (bill-grid.css), the readout row of the picked bill and the twelve bars that pick the
+   month. The list of the bills under it stands on the page's own ground. */
+
+@layer pages {
+.bc-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
+.bc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--sp-8) var(--sp-16); }
+.bc-head .finding { margin: 0; }
+.bc-panel .btn { background: transparent; border-color: var(--tone-lo); color: var(--tone-fg); }
+
+/* the figure and the lines beside it wrap under each other when the room is short, as it is at enlarged text */
+.bc-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-16) var(--sp-32); align-items: end; }
+.bc-readout > div { flex: 1 1 auto; min-inline-size: 0; }
+.bc-readout > .bc-rows { flex: 1 1 16rem; max-inline-size: 20rem; }
+.bc-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
+.bc-readout .hero-figure { margin: var(--sp-4) 0 0; }
+.bc-rows { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.bc-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
+.bc-rows b { flex: none; color: var(--tone-fg); font-weight: var(--w-strong); }
+@media (max-width: 640px) {
+  .bc-readout { --fs-hero-fit: min(var(--fs-hero), 20vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 8vw); }
+  .bc-readout .fig-hero { font-size: var(--fs-hero-fit); }
+  .bc-readout .fig-hero .fig-unit, .bc-readout .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
+}
+
+/* the fixed row under the grid: one line tall at rest, so the bars under it do not move when a bill is picked */
+.bc-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-16); min-block-size: var(--lh-body); margin: 0; color: var(--tone-fg2); }
+.bc-pick b { color: var(--tone-fg); font-weight: var(--w-strong); overflow-wrap: anywhere; }
+.bc-pick .num { color: var(--tone-fg); font-variant-numeric: tabular-nums; }
+.bc-state[data-state="missed"] { color: var(--tone-bad); font-weight: var(--w-strong); }
+}

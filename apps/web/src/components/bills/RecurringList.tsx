@@ -2,24 +2,23 @@
  * Decision: which recurring bill or subscription costs more than it did, so the household cancels it or puts it out to tender.
  *
  * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The last charge
- * with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
- * A bill that did not come says so. A row opens to its history and its one action: the mark that ends a subscription with its
+ * with a chip when its price changed (core's `priceChange`) and the next day. A bill the calendar's block was tapped for scrolls
+ * into view. A bill that did not come says so. A row opens to its history and its one action: the mark that ends a subscription with its
  * undo, or the removal of a bill typed in or one that was never a bill. What has ended waits in a folded group. The charges and
- * days are the series' own (`/api/recurring`); the line is `monthlyPaidCents` of the `fixedCosts` report.
+ * days are the series' own (`/api/recurring`).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../api.ts";
 import { answerMoney, date, money, percent, seriesName } from "../../format.ts";
 import { t } from "../../text.ts";
-import type { Recurring as Series, ReportsData, Scope } from "../../types.ts";
+import type { Recurring as Series, Scope } from "../../types.ts";
 import { ConfirmDialog } from "../ConfirmDialog.tsx";
-import { DeltaChip, MarkCell, SparkCell } from "../table/Cells.tsx";
+import { DeltaChip, MarkCell } from "../table/Cells.tsx";
 import { type Column, Table } from "../table/Table.tsx";
 import { Notice } from "../ui/Notice.tsx";
-import { cadenceLabel } from "./BillForm.tsx";
 import type { Calendar } from "./calendar-rows.ts";
 import { type Item, wrongBillSubject } from "./items.ts";
-import { frequency, type MarkControls, RecurringDrill } from "./RecurringDrill.tsx";
+import { type MarkControls, RecurringDrill } from "./RecurringDrill.tsx";
 import "../../styles/bills-recurring.css";
 
 const ENDED_GROUP = "ended";
@@ -27,7 +26,7 @@ const ENDED_GROUP = "ended";
 export function RecurringList({
   items,
   calendar,
-  fixed,
+  focus,
   today,
   controls,
   scope,
@@ -35,7 +34,8 @@ export function RecurringList({
 }: {
   items: readonly Item[];
   calendar: Calendar;
-  fixed: ReportsData["fixedCosts"];
+  /** The series of the calendar block that was tapped last: its row is scrolled to. */
+  focus: { key: string; n: number } | null;
   today: string;
   controls: MarkControls;
   scope: Scope;
@@ -48,20 +48,19 @@ export function RecurringList({
   /** A found bill asked about: the series and the name the question says. */
   const [wrong, setWrong] = useState<{ series: Series; name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focus) return;
+    const button = [...document.querySelectorAll<HTMLElement>("#laskut-taulukko [data-drill]")].find((b) => b.dataset.drill === focus.key);
+    button?.closest("tr")?.scrollIntoView?.({ block: "center" });
+  }, [focus]);
   if (items.length === 0) return null;
 
-  const lineOf = new Map(fixed.rows.map((r) => [r.id, r.monthlyPaidCents]));
   // the payment of a saved loan is the loan's, which Varat ja velat keeps: no bill to take off the list
   const loanSeries = new Set(calendar.months.flatMap((m) => m.rows.filter((r) => r.kind === "loan" || r.loanSeries === true).flatMap((r) => (r.seriesId ? [r.seriesId] : []))));
   const listed = items.flatMap((i) => (i.series ? [i.series.id] : []));
   const nameOf = (i: Item) => (i.series ? (seriesName(i.series.id, i.series.typicalAmountCents, listed) ?? i.name) : i.name);
   const live = items.filter((i) => !i.ended);
   const ended = items.filter((i) => i.ended);
-
-  const line = (r: Item): (number | null)[] | null => {
-    const values = r.series ? lineOf.get(r.series.id) : undefined;
-    return values && values.some((v) => v !== null) ? values : null;
-  };
 
   const remove = async (id: string) => {
     setRemoving(null);
@@ -133,24 +132,12 @@ export function RecurringList({
       },
       csv: (r) => (r.series ? r.series.lastAmountCents : r.cents) / 100,
     },
-    { key: "cadence", label: t("bills.frequency"), kind: "text", cell: (r) => (r.series ? frequency(r.series) : r.typed ? cadenceLabel(r.typed.cadence) : "–"), phone: "hide" },
     {
       key: "next",
       label: t("bills.next"),
       kind: "date",
       cell: (r) => (r.ended && r.series ? `${t("bills.contract.ended")} ${date(r.series.lastDate, today)}` : r.next ? date(r.next, today) : "–"),
       phone: "hide",
-    },
-    {
-      key: "spark",
-      label: t("bills.spark_head"),
-      kind: "text",
-      csv: false,
-      phone: "hide",
-      cell: (r) => {
-        const values = line(r);
-        return values && r.series ? <SparkCell values={values} usual={r.series.cadence === "monthly" ? r.series.typicalAmountCents : null} label={t("bills.spark_label", { name: r.name })} width={96} /> : null;
-      },
     },
   ];
   const groups = ended.length
@@ -169,7 +156,7 @@ export function RecurringList({
       ]
     : undefined;
   return (
-    <section className="card span-12 rec-card" id="laskut-taulukko" aria-labelledby="recurring-h">
+    <section className="span-12 rec-card" id="laskut-taulukko" aria-labelledby="recurring-h">
       <h2 id="recurring-h">{t("bills.title")}</h2>
       {error && <Notice tone="error">{error}</Notice>}
       <Table<Item>

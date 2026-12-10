@@ -1,0 +1,86 @@
+// Decision: which days and months the bills fall on and how large each is, so a heavy week or a quarterly bill is seen before it comes
+import { isPayCategory } from "@banking/core";
+import { type ReactNode, useState } from "react";
+import { BillGrid, billDelta, type GridBill } from "../../charts/BillGrid.tsx";
+import { MonthBars } from "../../charts/MonthBars.tsx";
+import { answerMoney, dayHeading, monthLong, rowMoney } from "../../format.ts";
+import { t } from "../../text.ts";
+import { HeroFigure } from "../HeroFigure.tsx";
+import type { CalBill, Calendar } from "./calendar-rows.ts";
+import "../../styles/bills-calendar.css";
+
+const STATE_TEXT = { paid: "bills.total_paid", known: "bills.status_known", estimate: "bills.status_estimate", missed: "bills.status_missed" } as const;
+
+/** The bills and loan payments of a month as the grid draws them: the ones a card or another account pays are in no sum, so not here. */
+const isBlock = (r: CalBill): boolean => (r.kind === "bill" || r.kind === "loan") && !r.onCard;
+
+/**
+ * Laskut's panel: one month of the twelve as a calendar, the twelve months as bars under it to pick from, and over it the month's
+ * figure with what is paid and what is still to pay. A tapped block fills the readout row under the grid (payee, sum, day, state
+ * and the last three sums of its series) and tells the page, which brings the list to that bill. Every figure is core's calendar's.
+ */
+export function BillCalendar({ calendar, history, today, action, onPick }: { calendar: Calendar; history: ReadonlyMap<string, readonly (number | null)[]>; today: string; action: ReactNode; onPick: (seriesId: string | null) => void }) {
+  const [monthKey, setMonthKey] = useState(calendar.months[0]!.month);
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
+  const month = calendar.months.find((m) => m.month === monthKey) ?? calendar.months[0]!;
+  const blocks = month.rows.flatMap((r, i): (GridBill & { row: CalBill })[] => (isBlock(r) ? [{ key: String(i), date: r.date, payee: r.payee, cents: r.cents, state: r.state, ...(r.diffCents === undefined ? {} : { diffCents: r.diffCents }), row: r }] : []));
+  const payDays = new Set(month.rows.filter((r) => r.kind === "income" && isPayCategory(r.category)).map((r) => r.date));
+  const picked = blocks.find((b) => b.key === pickedKey) ?? null;
+  const sums = picked?.row.seriesId ? (history.get(picked.row.seriesId) ?? []).filter((v): v is number => v !== null).slice(-3) : [];
+  const change = picked?.diffCents === undefined ? null : billDelta(picked.diffCents);
+  const pick = (key: string | null) => {
+    setPickedKey(key);
+    onPick(blocks.find((b) => b.key === key)?.row.seriesId ?? null);
+  };
+  return (
+    <section className="panel panel-teal bc-panel" aria-label={t("nav.bills")}>
+      <header className="bc-head">
+        <h2 className="finding">{t("nav.bills")}</h2>
+        {action}
+      </header>
+      <div className="bc-readout">
+        <div>
+          <p className="kicker bc-label">{t("bills.hero_kicker", { month: monthLong(month.month) })}</p>
+          <HeroFigure text={answerMoney(month.wholeBillsCents)} />
+        </div>
+        <ul className="bc-rows">
+          {month === calendar.months[0] && (
+            <li>
+              <span>{t("bills.total_paid")}</span>
+              <b className="num">{answerMoney(month.paidCents)}</b>
+            </li>
+          )}
+          <li>
+            <span>{t("bills.total_coming")}</span>
+            <b className="num">{answerMoney(month.billsCents)}</b>
+          </li>
+        </ul>
+      </div>
+      <BillGrid key={month.month} month={month.month} bills={blocks} payDays={payDays} today={today} pickedKey={picked?.key ?? null} onPick={pick} />
+      <p className="bc-pick" aria-live="polite">
+        {picked ? (
+          <>
+            <b>{picked.payee}</b>
+            <span className="num">{rowMoney(picked.cents)}</span>
+            <span>{dayHeading(picked.date, today)}</span>
+            <span className="bc-state" data-state={picked.state}>
+              {t(STATE_TEXT[picked.state])}
+              {change ? ` ${change}` : ""}
+            </span>
+            {sums.length > 0 && <span>{t("bills.last_sums", { sums: sums.map(answerMoney).join(" · ") })}</span>}
+          </>
+        ) : (
+          t("bills.pick_hint")
+        )}
+      </p>
+      <MonthBars
+        bars={calendar.months.map((m) => ({ month: m.month, solidCents: m.wholeBillsCents - m.estimateCents, estimateCents: m.estimateCents }))}
+        picked={month.month}
+        onPick={(next) => {
+          setMonthKey(next);
+          pick(null);
+        }}
+      />
+    </section>
+  );
+}

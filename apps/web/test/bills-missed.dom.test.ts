@@ -42,7 +42,7 @@ const power: Recurring = {
 };
 const controls = { markOf: () => null, busy: false, set: () => {}, clear: () => {} };
 const list = (items: ReturnType<typeof billItems>, cal: ReturnType<typeof calendar>, today = TODAY) =>
-  render(createElement(RecurringList, { items, calendar: cal, fixed: { rows: [] } as never, today, controls, scope: "own", onRemoved: () => {} }));
+  render(createElement(RecurringList, { items, calendar: cal, focus: null, today, controls, scope: "own", onRemoved: () => {} }));
 
 describe("Laskut: a bill that did not come, opened", () => {
   it("offers Merkitse lopetetuksi and Poista lasku", () => {
@@ -57,11 +57,11 @@ describe("Laskut: a bill that did not come, opened", () => {
 });
 
 describe("Laskut: a bill that did not come, in the calendar core makes", () => {
-  it("is a row marked Ei tullut that offers both actions, though the calendar has no row of it", () => {
+  it("is a row marked Ei tullut that offers both actions, and the calendar holds it as a missed block on its day", () => {
     stubApi({ "GET /api/transactions": { items: [], total: 0 } });
     const { today, series, power: late, calendar: cal } = lateBill();
     expect(late.overdue).toBe(true);
-    expect(cal.months.flatMap((m) => m.rows).filter((r) => r.seriesId === late.id)).toEqual([]);
+    expect(cal.months.flatMap((m) => m.rows).filter((r) => r.seriesId === late.id).map((r) => [r.date, r.state])).toEqual([["2026-10-05", "missed"]]);
     const items = billItems({ series, typed: [], cancelled: new Set(), marks: marksBySubject([]), today });
     list(items, cal, today);
     const row = screen.getByRole("row", { name: /Esimerkki Energia/ });

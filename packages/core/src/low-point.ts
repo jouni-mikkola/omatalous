@@ -178,7 +178,7 @@ export function lowPoint(ctx: AnalysisContext, basis: Pick<AheadBasis, "ahead" |
   const calendarRows = calendar.months.flatMap((m) => m.rows);
   // a loan a series pays has the series' own days and sums in the calendar, as the runway takes them
   const rows = calendarRows
-    .filter((r) => r.state !== "paid" && !r.onCard && r.date >= from && r.date <= last && !(r.kind !== "income" && r.date === paidFromPay) && !(r.kind !== "income" && followsPay?.has(`${r.date}|${r.payee}|${r.cents}`)) && !(r.seriesId === null && r.kind === "bill" && (heldByDebt.has(`${r.date}|${r.payee}|${r.cents}`) || laterInRange.some((d) => d.date === r.date && d.name === r.payee))))
+    .filter((r) => r.state !== "paid" && r.state !== "missed" && !r.onCard && r.date >= from && r.date <= last && !(r.kind !== "income" && r.date === paidFromPay) && !(r.kind !== "income" && followsPay?.has(`${r.date}|${r.payee}|${r.cents}`)) && !(r.seriesId === null && r.kind === "bill" && (heldByDebt.has(`${r.date}|${r.payee}|${r.cents}`) || laterInRange.some((d) => d.date === r.date && d.name === r.payee))))
     .map((r) => (r.kind === "income" && r.date < runway.payday.date ? { ...r, date: runway.payday.date } : r))
     .sort(byDay);
   // the bills of a card shown only by them, which the bill calendar leaves out. `upcoming` reaches Laskut's 30 days and

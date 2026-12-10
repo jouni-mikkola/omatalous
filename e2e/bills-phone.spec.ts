@@ -26,7 +26,7 @@ for (const { width, scale } of [{ width: 390, scale: 100 }, { width: 390, scale:
     }
     expect(await rows.count(), "rows").toBeGreaterThan(5);
 
-    const edge = await page.locator("#laskut-taulukko, .bs-panel").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
+    const edge = await page.locator("#laskut-taulukko, .bc-panel").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().width > 0).map((el) => {
         const box = el.getBoundingClientRect();
         return { what: el.getAttribute("aria-label") ?? el.textContent?.trim() ?? el.tagName, left: box.left, right: window.innerWidth - box.right };
@@ -51,7 +51,7 @@ test("the readout's sum of the month is the server's", async ({ browser }) => {
   const running = billCalendar.months[0]!;
   const page = await context.newPage();
   await page.goto("/#/bills");
-  const hero = page.locator(".bs-readout .fig-hero");
+  const hero = page.locator(".bc-readout .fig-hero");
   await expect(hero).toBeVisible();
   // the readout shows whole euros
   expect(Math.abs(cents(await hero.innerText()) - running.wholeBillsCents), "the month's bills").toBeLessThanOrEqual(50);

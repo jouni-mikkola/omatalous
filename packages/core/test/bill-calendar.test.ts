@@ -56,6 +56,22 @@ const typedBill = (name: string, amountCents: number, dueDate: string, cadence: 
 const withBills = (...expectedBills: ExpectedBill[]): UserInputs => ({ marks: [], expectedBills });
 
 describe("the bill calendar", () => {
+  it("marks a bill that was due and did not come as missed, on its day and in no sum", () => {
+    const { cal } = run(household(), NO_INPUTS, "2026-11-12");
+    const november = cal.months[0]!;
+    expect(november.rows.find((r) => r.payee === "Esimerkki Musiikki")).toMatchObject({ date: "2026-11-05", cents: MUSIC, state: "missed", kind: "bill" });
+    const owed = (r: (typeof november.rows)[number]) => r.kind !== "income" && (r.state === "known" || r.state === "estimate");
+    expect(november.billsCents).toBe(november.rows.filter(owed).reduce((total, r) => total + r.cents, 0));
+    expect(november.wholeBillsCents).toBe(november.paidCents + november.billsCents);
+  });
+
+  it("gives a paid row its difference to the series' usual sum, and none when they agree", () => {
+    const { ctx, cal } = run(household());
+    const paid = (payee: string) => rowsOf(cal).find((r) => r.payee === payee && r.state === "paid")!;
+    expect(paid("Esimerkki Energia").diffCents).toBe(power("2026-10") - typical(ctx, "Esimerkki Energia"));
+    expect(paid("Sato Oyj").diffCents).toBeUndefined();
+  });
+
   it("holds the twelve calendar months from the one of today, to the last day of the twelfth", () => {
     const { cal } = run(household());
     expect(cal.months.map((m) => m.month)).toEqual(FIRST_MONTHS);
