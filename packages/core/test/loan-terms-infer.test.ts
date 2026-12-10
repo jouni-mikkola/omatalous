@@ -66,6 +66,13 @@ describe("the way of paying back", () => {
     const list = rows("2026-01-05", 8, (i) => (i < 3 ? 30_000 : i < 6 ? 31_000 : 30_500));
     expect(inferLoanTerms(list)).toMatchObject({ repayment: "annuity", reference: "euribor_3", nextReview: "2026-10-05" });
   });
+  it("reads the reviews after the loan's terms changed: an extra payment, two payments of their own, then a step every quarter", () => {
+    const cents = [61_200, 61_200, 61_200, 61_200, 61_200, 61_200, 81_200, 61_200, 38_800, 55_500, 57_240, 57_240, 58_610, 58_610, 58_610, 60_830, 60_830, 60_830, 62_110];
+    const list = moved(rows("2025-05-16", cents.length, (i) => cents[i]!), { 3: "2025-08-18", 12: "2026-05-18" });
+    expect(inferLoanTerms(list)).toEqual({ paymentCents: 62_110, dueDate: "2026-11-16", intervalMonths: 1, repayment: "annuity", reference: "euribor_3", nextReview: "2027-02-16" });
+    // the same payments with no reviews after the change tell no cycle
+    expect(inferLoanTerms(list.slice(0, 12))).toMatchObject({ reference: null, nextReview: null });
+  });
   it("tells no euribor from one step: a fixed loan whose payment changed once", () => {
     const list = rows("2025-09-10", 14, (i) => (i < 8 ? 18_990 : 19_450));
     expect(inferLoanTerms(list)).toMatchObject({ paymentCents: 19_450, intervalMonths: 1, repayment: null, reference: null, nextReview: null });

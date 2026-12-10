@@ -201,6 +201,18 @@ export function rateNow(form: LoanForm, fixings: Fixings | undefined): number | 
 }
 
 /**
+ * A rate typed for a loan the rows show on a euribor, in a form that asks no margin: the margin is what the typed rate
+ * holds over the fixing of the last review, so the saved loan follows the fixings from its next review on. The form as
+ * it is with no rate, with a margin, with no fixing that early, and for a rate below the fixing.
+ */
+export function withMarginOfRate(form: LoanForm, fixings: Fixings | undefined): LoanForm {
+  const rate = parseRate(form.values.rateBp.trim());
+  if (fixings === undefined || rate === null || form.values.marginBp.trim() !== "" || form.values.balanceDate === "") return form;
+  const fixing = euriborRateBp(euriborOf(form, 0), form.values.balanceDate, fixings);
+  return fixing === null || rate < fixing ? form : { ...form, values: { ...form.values, marginBp: rateText(rate - fixing) } };
+}
+
+/**
  * The fields the chosen kind has. A card or a credit line has a limit and no repayment plan (the server refuses one);
  * other loans have no limit. A loan paid back at once has no payment. A fixed rate has no review day. A loan on a
  * euribor whose fixing is stored is asked its margin alone, and its rate is counted (`rateNow`). Before a kind is

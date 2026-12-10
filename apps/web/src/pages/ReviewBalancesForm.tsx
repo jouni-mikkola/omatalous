@@ -5,7 +5,8 @@
  */
 import { type FormEvent, useId, useState } from "react";
 import { loanCalls } from "../api.ts";
-import { readForm } from "../components/loans/form.ts";
+import { readForm, withMarginOfRate } from "../components/loans/form.ts";
+import { LoanRead } from "../components/loans/LoanRead.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { money } from "../format.ts";
@@ -81,7 +82,7 @@ export function BalancesForm({ item, meta, busy, onAnswer, onHold, onReload }: {
         found[debt.id] = { balance: t("set.loans.loan_need_balance") };
         return [];
       }
-      const read = readForm({ ...form, values: { ...form.values, balanceCents: balance, ...(rate.trim() === "" ? {} : { rateBp: rate }) } }, answer.fixings);
+      const read = readForm(withMarginOfRate({ ...form, values: { ...form.values, balanceCents: balance, ...(rate.trim() === "" ? {} : { rateBp: rate }) } }, answer.fixings), answer.fixings);
       if (!read.body) found[debt.id] = { balance: read.errors.balanceCents, rate: read.errors.rateBp, other: read.errors.balanceCents || read.errors.rateBp ? undefined : Object.values(read.errors)[0] };
       return read.body ? [{ debt, body: read.body }] : [];
     });
@@ -130,6 +131,7 @@ export function BalancesForm({ item, meta, busy, onAnswer, onHold, onReload }: {
               ) : (
                 !finished && (
                   <>
+                    <LoanRead euribor={debt.terms?.reference && debt.terms.nextReview ? { reference: debt.terms.reference, nextReview: debt.terms.nextReview } : undefined} estimate={debt.estimate} />
                     <Field label={t("set.rc.lt_left_now")} value={of(debt).balance} error={errors[debt.id]?.balance ?? errors[debt.id]?.other} onChange={(balance) => set(debt, { balance })} />
                     <Field label={t("set.rc.lt_rate_if_known")} value={of(debt).rate} error={errors[debt.id]?.rate} onChange={(rate) => set(debt, { rate })} />
                   </>

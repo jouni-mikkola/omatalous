@@ -77,6 +77,7 @@ export * from "./loan-terms-list.ts";
 export * from "./setup.ts";
 export { euriborRateBp } from "./loan-schedule.ts";
 export * from "./loan-terms-infer.ts";
+export * from "./loan-estimate.ts";
 export * from "./pipeline.ts";
 export * from "./payer-role.ts";
 export * from "./returns.ts";

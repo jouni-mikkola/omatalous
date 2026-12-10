@@ -4,7 +4,7 @@
  * saved) and set aside by a mark on `setupSubject` ("Myöhemmin"). The page asks them one at a time and comes back to
  * the first open one.
  */
-import type { LoanProposal } from "./loan-detect.ts";
+import { type LoanProposal, readOf } from "./loan-detect.ts";
 import type { AccountType, AccountUse, IsoDate, LoanKind, UserMark } from "./types.ts";
 
 const SETUP = "question:setup:";
@@ -52,6 +52,9 @@ export interface SetupLoan {
   kindUnknown: boolean;
   /** The base instalment the payment field is filled with (`baseInstalment`), null when the rows show none. */
   baseCents: number | null;
+  /** What the payments tell of the loan (`LoanProposal.euribor`, `LoanProposal.estimate`). Absent where they tell none. */
+  euribor?: LoanProposal["euribor"];
+  estimate?: LoanProposal["estimate"];
   /** A month of payments, the viewer's part, null when the rows tell no monthly payment; and the day of the newest one. */
   monthlyCents: number | null;
   lastDate: IsoDate;
@@ -111,7 +114,7 @@ export function setupUseOf(use: AccountUse, viewerId: string): SetupUse {
 export function setupQuestions<T extends { id: string } = never>(
   viewerId: string,
   accounts: readonly SetupAccountInput[],
-  proposals: readonly Pick<LoanProposal, "key" | "payee" | "kind" | "kindUnknown" | "baseCents" | "monthlyCents" | "lastDate" | "plan">[],
+  proposals: readonly Pick<LoanProposal, "key" | "payee" | "kind" | "kindUnknown" | "baseCents" | "monthlyCents" | "lastDate" | "plan" | "euribor" | "estimate">[],
   savedLoans: number,
   marks: readonly Pick<UserMark, "subject" | "mark">[],
   queue: SetupQueue<T> = { income: [], transfers: [] },
@@ -133,7 +136,7 @@ export function setupQuestions<T extends { id: string } = never>(
     }));
   const loans = proposals
     .filter((p) => !p.plan)
-    .map((p): SetupLoan => ({ key: p.key, name: p.payee, kind: p.kind, kindUnknown: p.kindUnknown === true, baseCents: p.baseCents, monthlyCents: p.monthlyCents, lastDate: p.lastDate, state: stateOf("loan", p.key) }));
+    .map((p): SetupLoan => ({ key: p.key, name: p.payee, kind: p.kind, kindUnknown: p.kindUnknown === true, baseCents: p.baseCents, ...readOf(p), monthlyCents: p.monthlyCents, lastDate: p.lastDate, state: stateOf("loan", p.key) }));
   const queued = (step: SetupStep, items: readonly T[]): SetupAsked<T>[] => items.map((item) => ({ id: item.id, state: stateOf(step, item.id), item }));
   const [income, transfers] = [queued("income", queue.income), queued("transfer", queue.transfers)];
   const open = [asked, income, loans, transfers].reduce((n, list) => n + list.filter((x) => x.state === "open").length, 0);

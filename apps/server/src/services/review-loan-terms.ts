@@ -56,6 +56,7 @@ import {
   loanFeeGaps,
   loanTermsDismissed,
   type ListedDebt,
+  type LoanBalanceEstimate,
   loanTermsList,
   type LoanTermsMissing,
   loanTermsSubject,
@@ -109,6 +110,8 @@ interface LoanTermsDebt {
   subject: string | null;
   /** What the rows tell of a loan's terms, null where they tell nothing. */
   terms: InferredLoanTerms | null;
+  /** The range a loan of the rows may owe (core `LoanProposal.estimate`), shown at its balance field. Absent where the payments tell none. */
+  estimate?: LoanBalanceEstimate;
   /**
    * The loans saved with no link that the debt may be: the card loans for a card that is not connected, and the card,
    * credit line and consumer credit loans for a credit of unknown kind.
@@ -263,7 +266,7 @@ function proposedDebts({ ctx, inputs, stamp }: OwnView): Listed[] {
       const savedCards = unlinkedCreditLoans(inputs).map((loan) => ({ id: loan.id, name: loan.name }));
       return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, kindUnknown: true, terms, savedCards })];
     }
-    return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, terms })];
+    return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, terms, ...(p.estimate ? { estimate: p.estimate } : {}) })];
   });
 }
 
