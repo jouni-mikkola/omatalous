@@ -41,7 +41,7 @@ themes · demo · themes:leisure (quiet)
 themes · demo · themes:loans (quiet)
   Velanhoito
   = 289.00 € a month, 3468.00 € a year
-  | Kulutusluotot: 289.00 € a month, 3468.00 € a year
+  | Muut lainat ja luotot: 289.00 € a month, 3468.00 € a year
 
 themes · demo · themes:media (quiet)
   Viestintä ja tilaukset

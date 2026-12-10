@@ -57,7 +57,8 @@ export const CATEGORIES: readonly Category[] = [
   { id: "hold", label: "Varaus", kind: "expense", group: "Muut" },
   // ── debt service ──
   { id: "mortgage", label: "Asuntolaina", kind: "debt", group: "Velanhoito" },
-  { id: "loans", label: "Kulutusluotot", kind: "debt", group: "Velanhoito" },
+  { id: "car_loan", label: "Autolaina", kind: "debt", group: "Velanhoito" },
+  { id: "loans", label: "Muut lainat ja luotot", kind: "debt", group: "Velanhoito" },
   { id: "student_loan", label: "Opintolaina", kind: "debt", group: "Velanhoito" },
   { id: "interest", label: "Korot ja luottokulut", kind: "debt", group: "Velanhoito" },
   { id: "collection", label: "Perintä", kind: "debt", group: "Velanhoito" },

@@ -18,7 +18,7 @@ const CREDIT_OR_SAVINGS = new Set(["savings", "credit", "saved", "repaid"]);
 type Unsplit = ReportsData["moneyFlow"]["unsplitBy"][number];
 
 /** Where each reason is settled: the loan's terms in Tarkistettavat, or the list of loans to save the payee as one; a card bill and a collection have no place to fix. */
-const UNSPLIT_FIX: Record<Unsplit["reason"], string | null> = { no_plan: "#/review?item=loan-terms", no_loan: "#/balances", card: null, collection: null };
+const UNSPLIT_FIX: Record<Unsplit["reason"], string | null> = { no_plan: "#/review?item=loan-terms", no_loan: "#/balances", card: null, card_history: null, collection: null };
 
 /** What is missing for each reason, as the table words it. */
 const unsplitMissing = (reason: Unsplit["reason"]): string => {
@@ -29,6 +29,8 @@ const unsplitMissing = (reason: Unsplit["reason"]): string => {
       return t("rpt.mf_unsplit_no_loan");
     case "card":
       return t("rpt.mf_unsplit_card");
+    case "card_history":
+      return t("rpt.mf_unsplit_card_history");
     case "collection":
       return t("rpt.mf_unsplit_collection");
   }

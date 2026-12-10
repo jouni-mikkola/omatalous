@@ -29,7 +29,7 @@ const OUT_SHARE = 0.9;
 const YEAR_DAYS = 365;
 /** An account that took no money in for this long carries no loan any more. */
 const QUIET_DAYS = 90;
-const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["mortgage", "loans", "student_loan"]);
+const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["mortgage", "car_loan", "loans", "student_loan"]);
 
 type Row = Pick<Transaction, "id" | "accountId" | "bookingDate" | "amountCents" | "counterparty" | "counterpartyIban" | "description" | "category" | "categorySource" | "isTransfer"> & Partial<Pick<Transaction, "merchant" | "status">>;
 

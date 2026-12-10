@@ -218,6 +218,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_unsplit_no_plan": "The loan's terms are missing",
   "rpt.mf_unsplit_no_loan": "Not saved as a loan",
   "rpt.mf_unsplit_card": "The card's account is not connected",
+  "rpt.mf_unsplit_card_history": "The bill's purchases are not among the card's rows",
   "rpt.mf_unsplit_collection": "Collection, no breakdown known",
   "rpt.mf_saved": "Moved to savings",
   "rpt.mf_repaid": "Credit paid back",

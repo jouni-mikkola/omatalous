@@ -137,6 +137,16 @@ describe("the debt service told in its kinds", () => {
     expect(none.unsplitBy.find((g) => g.reason === "no_loan")).toEqual({ key: "no_loan:Esimerkkilaina Oy", label: "Esimerkkilaina Oy", cents: 90_000, reason: "no_loan" });
   });
 
+  it("a bill of a connected card is not said to be of a card that is not connected", () => {
+    const card: Account = { id: "acc-9", name: "Esimerkkikortti", iban: null, currency: "EUR", type: "credit_card", bank: "Esimerkkikortti", balanceCents: -5_000 };
+    const bill = tx({ bookingDate: "2026-10-09", amountCents: -20_000, merchant: "Esimerkkikortti", category: "card_bill", categorySource: "rule" });
+    // the card's rows begin after the bill, so its purchases are in no row
+    const bought = tx({ accountId: "acc-9", bookingDate: "2026-11-02", amountCents: -1_500, merchant: "Esimerkkikauppa", category: "groceries", categorySource: "rule" });
+    const w = debtSplitDetail(createContext([bill, bought], [checking, card], today), range, NO_INPUTS);
+    expect(w.unsplitBy).toEqual([{ key: "card_history:Esimerkkikortti", label: "Esimerkkikortti", cents: 20_000, reason: "card_history" }]);
+    expect(debtSplitDetail(createContext([bill], [checking, card], today), range, NO_INPUTS).unsplitBy[0]!.reason).toBe("card");
+  });
+
   describe("a connected loan account", () => {
     const booked = (day: string, instalmentCents: number, interestCents: number): Transaction[] => [
       tx({ bookingDate: day, amountCents: -instalmentCents, merchant: "Esimerkkipankki", counterparty: "ESIMERKKIPANKKI OYJ", counterpartyIban: IBAN_LOAN, category: "mortgage", categorySource: "rule" }),

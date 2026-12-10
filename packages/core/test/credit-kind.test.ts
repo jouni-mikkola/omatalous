@@ -224,7 +224,7 @@ describe("the answer of the kind", () => {
     expect(report.total.cents).toBe(loansReport(contextOf(pay), [], inputs).total.cents);
   });
 
-  it.each(["credit_line", "consumer"] as const)("a %s keeps the payments as Kulutusluotot and is not asked again", (kind) => {
+  it.each(["credit_line", "consumer"] as const)("a %s keeps the payments as loans and is not asked again", (kind) => {
     const inputs = withLoans(saved(kind, KEY));
     const ctx = contextOf(rows, [checking], inputs.loans);
     expect(categoriesOf(ctx.txs)).toEqual(["loans"]);
@@ -232,7 +232,7 @@ describe("the answer of the kind", () => {
     expect(buildDashboard(ctx, RANGE).totals.debtCents).toBe(before.debtCents);
   });
 
-  it("removing the saved card returns the payments to Kulutusluotot and asks again", () => {
+  it("removing the saved card returns the payments to loans and asks again", () => {
     const answered = enriched(rows, [checking], [saved("card", KEY)]);
     expect(categoriesOf(answered)).toEqual(["card_bill"]);
     const removed = enriched(answered, [checking], []);

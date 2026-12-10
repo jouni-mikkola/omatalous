@@ -154,6 +154,7 @@ function wholePayment(typicalCents: number, charges: readonly AnalysisTx[]): num
 function kindOf(category: string, text: string): { kind: LoanKind; placed: boolean } {
   if (category === "mortgage") return { kind: "mortgage", placed: true };
   if (category === "student_loan") return { kind: "student", placed: true };
+  if (category === "car_loan") return { kind: "car", placed: true };
   if (isCarFinanceText(text)) return { kind: "car", placed: true };
   return { kind: isLenderName(text) ? "instalment" : "consumer", placed: false };
 }

@@ -6,7 +6,7 @@
  * within a lifetime of today, and no plan can make the balance grow. So a balance on any day is a whole number of
  * cents between zero and the stated balance.
  */
-import { addMonthsToDate, cardSeriesKeys, DEBT_ACCOUNT_TYPES, dueDates, euriborRateBp, type Fixings, hasReferenceRate, isRevolving, lenderMerchants, LOAN_KINDS, LOAN_REFERENCES, LOAN_REPAYMENTS, type Loan, loanPeriodInterest, MAX_LOAN_INTERVAL_MONTHS, mortgageSeriesKeys, type PaymentParts, studentLenderMerchants } from "@banking/core";
+import { addMonthsToDate, cardSeriesKeys, carSeriesKeys, DEBT_ACCOUNT_TYPES, dueDates, euriborRateBp, type Fixings, hasReferenceRate, isRevolving, lenderMerchants, LOAN_KINDS, LOAN_REFERENCES, LOAN_REPAYMENTS, type Loan, loanPeriodInterest, MAX_LOAN_INTERVAL_MONTHS, mortgageSeriesKeys, type PaymentParts, studentLenderMerchants } from "@banking/core";
 import { Hono } from "hono";
 import { NotFound, UserError } from "../platform/errors.ts";
 import { randomToken } from "../platform/ids.ts";
@@ -252,7 +252,7 @@ export function loanRoutes(s: Services) {
   const app = new Hono<AppEnv>();
 
   /**
-   * The home loans' and the cards' series are the household's word for which payments are the mortgage and which a card's
+   * The home loans', the car loans' and the cards' series are the household's word for which payments are the mortgage and which a card's
    * bills, and the categories of those rows follow it (core `applyDeclaredMortgages`, `applyDeclaredCards`), which also
    * read every saved loan's key to keep another loan's rows out. A lender's name makes its payments loans too
    * (`applyDeclaredLenders`). So while a home loan or a card with a key or a lender is saved a change of any key or
@@ -260,7 +260,7 @@ export function loanRoutes(s: Services) {
    */
   const mortgageSeries = async (userId: string) => {
     const loans = await s.finance(userId).listLoans();
-    const declared = [mortgageSeriesKeys(loans), cardSeriesKeys(loans), lenderMerchants(loans)];
+    const declared = [mortgageSeriesKeys(loans), carSeriesKeys(loans), cardSeriesKeys(loans), lenderMerchants(loans)];
     return declared.some((keys) => keys.length) ? JSON.stringify([...declared, studentLenderMerchants(loans), loans.flatMap((loan) => loan.seriesKey ?? []).sort()]) : "";
   };
   /** The loan as it is answered: with the payment parts it holds, which a save keeps or adds to. */

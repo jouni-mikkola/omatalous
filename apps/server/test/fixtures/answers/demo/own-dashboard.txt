@@ -52,7 +52,7 @@
   },
   {
    "category": "loans",
-   "label": "Kulutusluotot",
+   "label": "Muut lainat ja luotot",
    "group": "Velanhoito",
    "kind": "debt",
    "cents": 28900,
@@ -237,7 +237,7 @@
     "lines": [
      {
       "id": "loans",
-      "heading": "Kulutusluotot",
+      "heading": "Muut lainat ja luotot",
       "monthlyCents": 28900,
       "yearCents": 346800,
       "changePct": null
@@ -893,7 +893,7 @@
    },
    {
     "category": "loans",
-    "label": "Kulutusluotot",
+    "label": "Muut lainat ja luotot",
     "cents": 28900,
     "barShare": 0.2752380952380952,
     "share": 0.14299002533248892,
@@ -1406,7 +1406,7 @@
     },
     {
      "category": "loans",
-     "label": "Kulutusluotot",
+     "label": "Muut lainat ja luotot",
      "cents": 28900,
      "usualCents": 28900
     },

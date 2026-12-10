@@ -74,7 +74,7 @@ const STACK_ACTIVE = 3;
 const STACK_NEW = 2;
 
 const PLANNED: ReadonlySet<CreditKind> = new Set(["mortgage", "student"]);
-const BY_CATEGORY: Readonly<Record<string, CreditKind>> = { loans: "loan", interest: "loan", collection: "collection", mortgage: "mortgage", student_loan: "student", card_bill: "card" };
+const BY_CATEGORY: Readonly<Record<string, CreditKind>> = { loans: "loan", car_loan: "loan", interest: "loan", collection: "collection", mortgage: "mortgage", student_loan: "student", card_bill: "card" };
 
 /** The line a row belongs to, or null when it is no credit. */
 function lineOf(t: AnalysisTx, cardAccounts: ReadonlySet<string>, loanAccounts: ReadonlySet<string>, legOf: (t: AnalysisTx) => string | null): { key: string; kind: CreditKind } | null {
