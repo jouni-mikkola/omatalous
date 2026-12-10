@@ -1,5 +1,5 @@
 // Decision: which rows of one calendar year the household checks against the pre-filled tax return, and whether a refund or a residual tax is on the accounts
-import type { AnalysisContext } from "../analysis/context.ts";
+import { type AnalysisContext, historyCovers } from "../analysis/context.ts";
 import { spendSelect } from "../analysis/counted.ts";
 import { debtRowParts, savedLoanPaidBy } from "../analysis/debt-split.ts";
 import { monthOf } from "../dates.ts";
@@ -49,8 +49,10 @@ export interface TaxYearReport {
   range: DateRange;
   /** The year has not ended: every figure is the year so far. */
   partial: boolean;
-  /** Income by source: the types of the income report over the same days, so the sums are that report's own. */
-  income: { totalCents: number; types: TaxIncomeRow[] };
+  /** The first day of the data when it starts after the first days of the year, so the rows of the start of the year are missing; null when the data covers the start. */
+  dataFrom: IsoDate | null;
+  /** Income by source: the types of the income report over the same days, so the sums are that report's own. `earnedCents` is the part of the total whose types are earned income. */
+  income: { totalCents: number; earnedCents: number; types: TaxIncomeRow[] };
   /** Veronpalautukset: the refund type of `income`, with its rows. */
   refunds: { cents: number; rows: TaxRow[] };
   /** Rows of the tax office that name residual tax. */
@@ -147,7 +149,8 @@ export function taxYearReport(ctx: AnalysisContext, range: DateRange, income: Ta
     year,
     range: days,
     partial: days.to < `${year}-12-31`,
-    income: { totalCents: types.reduce((a, t) => a + t.totalCents, 0), types },
+    dataFrom: ctx.dataFrom !== null && !historyCovers(ctx, days.from) ? ctx.dataFrom : null,
+    income: { totalCents: types.reduce((a, t) => a + t.totalCents, 0), earnedCents: types.filter((t) => t.earned).reduce((a, t) => a + t.totalCents, 0), types },
     refunds: { cents: income.types.find((t) => t.type === "tax_refund")?.totalCents ?? 0, rows: refundRows },
     residual: { cents: sum(residualRows), rows: residualRows },
     interest: { cents: interestKnown ? sum(interestRows) : null, rows: interestRows },

@@ -13,8 +13,11 @@ export function taxYearCsv(r: TaxYearReport, say: Say, label: (category: string)
   const lines: CsvCell[][] = [[say("sheet.section"), say("sheet.name"), say("sheet.date"), say("sheet.amount")]];
   const part = (title: string, rows: readonly { name: string; date: string; cents: number }[]) => rows.forEach((x) => lines.push([title, x.name, x.date, euros(x.cents)]));
   lines.push([say("tax.intro", { year: r.year }), null, null, null]);
-  for (const t of r.income.types) lines.push([say("tax.income"), t.label, null, euros(t.totalCents)]);
-  lines.push([say("tax.income"), say("sheet.total"), null, euros(r.income.totalCents)]);
+  for (const t of r.income.types.filter((x) => x.earned)) lines.push([say("tax.income"), t.label, null, euros(t.totalCents)]);
+  lines.push([say("tax.income"), say("sheet.total"), null, euros(r.income.earnedCents)]);
+  const other = r.income.types.filter((x) => !x.earned);
+  for (const t of other) lines.push([say("tax.other_income"), t.label, null, euros(t.totalCents)]);
+  if (other.length) lines.push([say("tax.other_income"), say("sheet.total"), null, euros(r.income.totalCents - r.income.earnedCents)]);
   part(say("tax.refunds"), r.refunds.rows);
   part(say("tax.interest"), r.interest.rows);
   // the sum is blank, not 0, while some of the interest is not known

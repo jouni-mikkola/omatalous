@@ -46,6 +46,14 @@ describe("tax-year sheet", () => {
     expect(sheet.refunds.rows.map((x) => x.cents)).toEqual([74200]);
   });
 
+  it("headlines earned income only and says when the data starts inside the year", () => {
+    expect(sheet.income.earnedCents).toBe(sheet.income.types.filter((t) => t.earned).reduce((s, t) => s + t.totalCents, 0));
+    expect(sheet.income.earnedCents).toBeLessThanOrEqual(sheet.income.totalCents);
+    expect(sheet.dataFrom).toBeNull();
+    const late = createContext(rows().filter((t) => t.bookingDate >= "2026-04-22"), [checking], today);
+    expect(buildReports({ ctx: late, range, balances }).taxYear.dataFrom).toBe(late.dataFrom);
+  });
+
   describe("interest", () => {
     const mortgageAccount: Account = { id: "acc-m", name: "Asuntolaina", iban: "FI1410093000123458", currency: "EUR", type: "loan" };
     const consumerAccount: Account = { id: "acc-c", name: "Kulutusluotto", iban: "FI4950009420028730", currency: "EUR", type: "loan" };

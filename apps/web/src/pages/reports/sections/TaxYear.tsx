@@ -32,6 +32,17 @@ const incomeColumns = (): Column<TaxIncomeRow>[] => [
   { key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (r) => r.totalCents },
 ];
 
+/** One table of income types with its total; none when there are no types. */
+function IncomeRows({ caption, rows, totalCents }: { caption: string; rows: readonly TaxIncomeRow[]; totalCents: number }) {
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <h3 className="sheet-part">{caption}</h3>
+      <Table<TaxIncomeRow> caption={caption} rows={rows} rowKey={(x) => x.type} columns={incomeColumns()} total={{ label: t("sheet.total"), cells: { amount: money(totalCents) } }} toolbar={false} />
+    </>
+  );
+}
+
 /** A part with no rows is left out: a "no rows" line under a heading says nothing the household can act on. A sum that is not known stays, so it never reads as nothing. */
 function Rows({ caption, rows, total }: { caption: string; rows: readonly TaxRow[]; total?: { label: string; cents: number | null } }) {
   if (rows.length === 0 && total?.cents !== null) return null;
@@ -50,6 +61,8 @@ export const hasTaxRows = (r: TaxYearReport): boolean =>
 /** The sheet of one year: a panel with the year's income, its range and Tulosta and Lataa CSV, and the tables under it on the page's own ground. */
 export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryId: string) => string }) {
   const say = (code: Parameters<typeof messageIn>[1], params?: Record<string, string | number>) => messageIn(language(), code, params as never);
+  const earned = r.income.types.filter((x) => x.earned);
+  const other = r.income.types.filter((x) => !x.earned);
   return (
     <div className="ms tax" id={TAX_YEAR_ID} aria-labelledby={`${TAX_YEAR_ID}-h`} role="region">
       <section className="panel panel-lime ms-panel">
@@ -61,23 +74,13 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
             <SheetActions id={TAX_YEAR_ID} name={t("tax.csv_name")} csv={() => taxYearCsv(r, say, label)} />
           </span>
         </header>
-        <p className="kicker ms-label">{t("rpt.strip_income")} {formatFiRange(r.range.from, r.range.to, language())}</p>
-        {r.income.types.length > 0 && <HeroFigure text={answerMoney(r.income.totalCents)} />}
+        <p className="kicker ms-label">{t("tax.earned")} {formatFiRange(r.range.from, r.range.to, language())}</p>
+        {r.income.types.length > 0 && <HeroFigure text={answerMoney(r.income.earnedCents)} />}
+        {r.dataFrom !== null && <Notice tone="warning">{t("tax.data_from", { date: date(r.dataFrom) })}</Notice>}
       </section>
       <div className="tax-tables">
-        {r.income.types.length > 0 && (
-          <>
-            <h3 className="sheet-part">{t("tax.income")}</h3>
-            <Table<TaxIncomeRow>
-              caption={t("tax.income")}
-              rows={r.income.types}
-              rowKey={(x) => x.type}
-              columns={incomeColumns()}
-              total={{ label: t("sheet.total"), cells: { amount: money(r.income.totalCents) } }}
-              toolbar={false}
-            />
-          </>
-        )}
+        <IncomeRows caption={t("tax.income")} rows={earned} totalCents={r.income.earnedCents} />
+        <IncomeRows caption={t("tax.other_income")} rows={other} totalCents={r.income.totalCents - r.income.earnedCents} />
         <Rows caption={t("tax.refunds")} rows={r.refunds.rows} />
         <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
         {r.loanPayments.length > 0 && (
