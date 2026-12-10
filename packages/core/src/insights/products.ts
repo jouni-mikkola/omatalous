@@ -1,5 +1,5 @@
 /**
- * The products of a year by pieces bought. Decision: which goods the household buys most, counted from the receipts.
+ * The products of a year by pieces bought. Decision: which goods the household buys most, counted from the lines of its visits.
  * Bags, deposits, fuel, charging and discounts are other kinds and are not products here.
  */
 import { inYear, type Line, piecesOf } from "./types.ts";

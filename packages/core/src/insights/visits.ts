@@ -56,7 +56,7 @@ export interface VisitMonths {
   topMonth: number;
 }
 
-/** `coveredFrom` is the first day from which every linked source has receipts; earlier months have no `previous`. */
+/** `coveredFrom` is the first day from which every linked source has visits; earlier months have no `previous`. */
 export function visitMonths(visits: readonly Visit[], year: number, coveredFrom?: IsoDate): VisitMonths | null {
   const mine = visitsInYear(visits, year);
   if (mine.length === 0) return null;

@@ -62,14 +62,14 @@ describe("visitDays", () => {
   it("is null for an empty year", () => expect(visitDays([], 2026)).toBeNull());
 });
 
-const line = (name: string, over: Partial<Line> = {}): Line => ({ receipt: "r1", day: "2026-02-01", store: "A 1", name, cents: 100, qtyMilli: 1000, unit: "kpl", kind: "item", ...over });
+const line = (name: string, over: Partial<Line> = {}): Line => ({ visit: "r1", day: "2026-02-01", store: "A 1", name, cents: 100, qtyMilli: 1000, unit: "kpl", kind: "item", ...over });
 
 describe("topProducts", () => {
   it("counts pieces by name without case, leaves out other kinds and other years", () => {
     const lines = [
       line("Maito", { qtyMilli: 2000, cents: 200 }),
-      line("MAITO", { receipt: "r2" }),
-      line("Leipä", { receipt: "r2", cents: 300 }),
+      line("MAITO", { visit: "r2" }),
+      line("Leipä", { visit: "r2", cents: 300 }),
       line("Juusto", { unit: "kg", qtyMilli: 450, cents: 400 }),
       line("Muovikassi", { kind: "bag" }),
       line("Maito", { day: "2025-02-01" }),
