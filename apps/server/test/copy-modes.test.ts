@@ -61,7 +61,10 @@ function notTheOwners(...paths: string[]): string[] {
   return logged;
 }
 
-describe("the database and the files beside it are the owner's only", () => {
+// Windows has no file modes: there the folder's access list keeps other users out
+const WINDOWS = process.platform === "win32";
+
+describe.skipIf(WINDOWS)("the database and the files beside it are the owner's only", () => {
   it("the database a start opens, its -wal and its -shm are mode 600", async () => {
     const h = await household();
     expect(modes(h.dir)).toEqual({ "banking.db": "600", "banking.db-wal": "600", "banking.db-shm": "600" });
@@ -98,7 +101,7 @@ describe("the database and the files beside it are the owner's only", () => {
   });
 });
 
-describe("a file whose mode cannot be set (not the owner's)", () => {
+describe.skipIf(WINDOWS)("a file whose mode cannot be set (not the owner's)", () => {
   it("stops no start, and one log line names it", async () => {
     const h = await household();
     h.db.close();

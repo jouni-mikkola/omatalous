@@ -744,11 +744,13 @@ function proofScopeFaults(text: string): string[] {
   const needs = (id: string) => [jobs[id]?.needs ?? []].flat();
   if (!jobs.scope) out.push("there is no scope job");
   if (!needs("proof").includes("scope") || !(jobs.proof?.if ?? "").includes("needs.scope.outputs.proof == 'true'")) out.push("proof does not wait for the answer of scope");
-  for (const id of ["scope", "check", "e2e", "proof"]) if (!needs("full-ok").includes(id)) out.push(`full-ok does not wait for ${id}`);
+  if (!needs("windows").includes("scope") || !(jobs.windows?.if ?? "").includes("needs.scope.outputs.windows == 'true'")) out.push("windows does not wait for the answer of scope");
+  for (const id of ["scope", "check", "e2e", "proof", "windows"]) if (!needs("full-ok").includes(id)) out.push(`full-ok does not wait for ${id}`);
+  if (!text.includes("case $WINDOWS_NEEDED:$WINDOWS_RESULT in\n            true:success | false:skipped) ;;\n            *) exit 1 ;;\n")) out.push("full-ok passes a skipped windows job when scope did not say it was not needed");
   if (!(jobs["full-ok"]?.if ?? "").startsWith("${{ always() && ")) out.push("full-ok does not answer when a job is skipped or fails");
   if (!text.includes("for r in $RESULTS; do [[ $r == success ]] || exit 1; done")) out.push("full-ok lets scope, check or e2e pass without success");
   if (!text.includes("RESULTS: ${{ needs.scope.result }} ${{ needs.check.result }} ${{ needs.e2e.result }}\n")) out.push("full-ok does not read the result of scope, check and e2e");
-  if (!text.includes("\n            true:success | false:skipped) ;;\n            *) exit 1 ;;\n")) out.push("full-ok passes a skipped proof when scope did not say it was not needed");
+  if (!text.includes("case $PROOF_NEEDED:$PROOF_RESULT in\n            true:success | false:skipped) ;;\n            *) exit 1 ;;\n")) out.push("full-ok passes a skipped proof when scope did not say it was not needed");
   // main, a hand start and a diff that cannot be read keep the proof on
   if (!text.includes("\n          proof=true\n          if [[ $EVENT == pull_request ]]; then\n")) out.push("scope does not start from the proof and narrow it on a pull request only");
   if (!text.includes("&& [[ -n $files ]]")) out.push("scope leaves the proof out when the diff is empty or fails");
@@ -768,7 +770,9 @@ describe("full.yml leaves the proof out by path", () => {
   it("names each fault put into the workflow", () => {
     const faults = (t: string) => proofScopeFaults(t).join("\n");
     expect(faults(full.replace("true:success | false:skipped) ;;", "true:success | false:skipped | true:skipped) ;;"))).toMatch(/passes a skipped proof/);
-    expect(faults(full.replace("needs: [scope, check, e2e, proof]", "needs: [scope, check, e2e]"))).toMatch(/does not wait for proof/);
+    expect(faults(full.replace("needs: [scope, check, e2e, proof, windows]", "needs: [scope, check, e2e, windows]"))).toMatch(/does not wait for proof/);
+    expect(faults(full.replace("needs: [scope, check, e2e, proof, windows]", "needs: [scope, check, e2e, proof]"))).toMatch(/does not wait for windows/);
+    expect(faults(full.replace("needs.scope.outputs.windows == 'true'", "true"))).toMatch(/windows does not wait/);
     expect(faults(full.replace("for r in $RESULTS; do [[ $r == success ]] || exit 1; done", ""))).toMatch(/without success/);
     expect(faults(full.replace("&& [[ -n $files ]]", ""))).toMatch(/diff is empty or fails/);
     expect(faults(full.replace("proof=true\n          if", "proof=false\n          if"))).toMatch(/start from the proof/);

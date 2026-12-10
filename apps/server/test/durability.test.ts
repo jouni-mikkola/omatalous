@@ -84,7 +84,7 @@ describe("opening over lost data", () => {
     writeFileSync(path, "");
     const err = await openDatabase(path).catch((e: Error) => e);
     expect(err).toBeInstanceOf(EmptyDatabaseError);
-    expect((err as Error).message).toMatch(/not a new install[\s\S]*the newest copy here is backups\/pre-x-/);
+    expect((err as Error).message).toMatch(/not a new install[\s\S]*the newest copy here is backups[\\/]pre-x-/);
 
     // a fresh folder without copies is a normal first start
     const fresh = tmp();
@@ -156,7 +156,8 @@ describe("node-sqlite errors", () => {
   });
 });
 
-describe("scripts/lib/dbcopy.sh (the copy that update.sh and the helper make in the container)", () => {
+// a script of the Linux container: a Windows install copies through the server's own code
+describe.skipIf(process.platform === "win32")("scripts/lib/dbcopy.sh (the copy that update.sh and the helper make in the container)", () => {
   /** `preload` is a script node loads first: the tests' way to give the disk a free space of their choice. */
   const run = (data: string, options: string, target: string, preload?: string) =>
     spawnSync("bash", ["-c", '. scripts/lib/dbcopy.sh; node --disable-warning=ExperimentalWarning -e "$DBCOPY_JS" "$0" "$1"', options, target], {

@@ -147,7 +147,7 @@ a change meets:
   `fixtures` folder.
 - Rule 12: Finnish style (no te-form, no "!", banned words) in the web's texts and in the sentences the server sends.
   SQL strings in the server are skipped, and `!=` is no exclamation mark.
-- Rule 23: every workflow job names a fixed runner image (`ubuntu-24.04` or `ubuntu-24.04-arm`), never a `-latest` label.
+- Rule 23: every workflow job names a fixed runner image (`ubuntu-24.04`, `ubuntu-24.04-arm` or `windows-2025`), never a `-latest` label.
   Moving to a newer image is `RUNNERS` in `tools/repo-rules/runners.ts` and the `runs-on` lines together, then a dry run
   of the release workflow.
 - Rule 24: an export of `packages/core/src` or `apps/server/src` has a reader in another source file (core, the server,

@@ -11,11 +11,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "./helpers.ts";
 
 const ENTRY = fileURLToPath(new URL("../src/entry/node.ts", import.meta.url));
-const TSX = fileURLToPath(new URL("../node_modules/.bin/tsx", import.meta.url));
+const TSX = fileURLToPath(new URL("../node_modules/tsx/dist/cli.mjs", import.meta.url));
 
 let dataDir: string;
 const env = () => ({ PATH: process.env.PATH, DATA_DIR: dataDir, APP_SECRET: "test-secret-that-is-long-enough-0123456789", PORT: "0", HOST: "127.0.0.1" });
-const cli = (...args: string[]) => spawnSync(TSX, ["--disable-warning=ExperimentalWarning", ENTRY, ...args], { env: env(), encoding: "utf8", timeout: 100_000 });
+const cli = (...args: string[]) => spawnSync(process.execPath, [TSX, "--disable-warning=ExperimentalWarning", ENTRY, ...args], { env: env(), encoding: "utf8", timeout: 100_000 });
 
 beforeAll(() => {
   dataDir = scratchDir("talous-cli-module-");

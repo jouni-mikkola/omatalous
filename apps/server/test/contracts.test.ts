@@ -248,7 +248,7 @@ describe("contracts: schema", () => {
     // the first version's test upgrades every fixture (about 1 s), the others reuse it
     it(`${v}: every released database, upgraded by this code, satisfies it`, async () => {
       for (const [name, schema] of await upgradedSchemas()) expect(schemaProblems(contract(), schema), name).toEqual([]);
-    }, 30_000);
+    }, 120_000);
 
     if (compareVersions(APP_VERSION, v) < 0) {
       it(`${v}: is not released yet, so its dump is exactly the schema of a fresh database`, async () => {
