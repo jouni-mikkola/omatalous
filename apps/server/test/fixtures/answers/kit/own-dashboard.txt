@@ -959,7 +959,12 @@
   "month": {
    "incomeCents": 0,
    "spendCents": 276614,
-   "differenceCents": -276614
+   "differenceCents": -276614,
+   "spendChange": {
+    "cents": 22393,
+    "month": "2026-09",
+    "whole": false
+   }
   },
   "upcoming": {
    "rows": [
