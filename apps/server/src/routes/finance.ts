@@ -111,7 +111,7 @@ export function financeRoutes(s: Services) {
       // without the bank of the owner's connection: the member sees the account by its name, and a card has no IBAN that tells more
       sharedAccounts: await Promise.all(sharedAccounts.map(async ({ bank: _bank, ...account }) => ({ ...account, digits: accountDigits(account), ...uses.get(account.id), ...(await split(account, false)), reconcile: reconciled.get(account.id) ?? null }))),
       // the viewer's own accounts that no connection holds: the other end of repeated transfers in the viewer's own name
-      ownElsewhere: memoOn(own.ctx, "own-elsewhere", null, () => ownAccountsElsewhere(own.ctx)),
+      ownElsewhere: memoOn(own.ctx, "own-elsewhere", sharedAccounts.map((a) => a.id), () => ownAccountsElsewhere(own.ctx, sharedAccounts.flatMap((a) => (a.iban ? [a.iban] : [])))),
       members: members.map((m) => ({ id: m.id, displayName: m.displayName })),
       shares: await s.household.sharesOf(user.id),
       householdHasAccounts: await s.household.othersHaveAccounts(user.id),

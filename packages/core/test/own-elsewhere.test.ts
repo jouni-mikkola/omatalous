@@ -7,7 +7,7 @@ const ACCOUNTS = [account("chk", "FI2112345600000785"), account("sav", "FI425000
 
 let n = 0;
 const row = (bookingDate: string, amountCents: number, counterparty: string, over: Partial<AnalysisTx> = {}): AnalysisTx =>
-  ({ id: `t${++n}`, accountId: "chk", bookingDate, amountCents, status: "booked", counterparty, counterpartyIban: null, merchant: counterparty, isTransfer: false, ...over }) as AnalysisTx;
+  ({ id: `t${++n}`, accountId: "chk", bookingDate, amountCents, status: "booked", counterparty, counterpartyIban: null, merchant: counterparty, category: "savings", categorySource: "rule", isTransfer: false, ...over }) as AnalysisTx;
 
 const OTHER_IBAN = "EE382200221020145685";
 
@@ -29,11 +29,21 @@ describe("own accounts that are not connected", () => {
 
   it("leaves out a transfer that paired with a connected account, a connected account's own number and another person", () => {
     const txs = [
-      ...["2026-01-10", "2026-02-10", "2026-03-10"].map((day) => row(day, -10000, "VIRTANEN MAIJA", { isTransfer: true })),
+      // both legs are in view: out of the checking account, in on the savings account the same day
+      ...["2026-01-10", "2026-02-10", "2026-03-10"].flatMap((day) => [
+        row(day, -10000, "VIRTANEN MAIJA", { isTransfer: true, category: "transfer", counterpartyIban: "FI4250001510000023" }),
+        row(day, 10000, "VIRTANEN MAIJA", { isTransfer: true, category: "transfer", accountId: "sav", counterpartyIban: "FI2112345600000785" }),
+      ]),
       ...["2026-01-11", "2026-02-11", "2026-03-11"].map((day) => row(day, -10000, "VIRTANEN MAIJA", { counterpartyIban: "FI42 5000 1510 0000 23" })),
       ...["2026-01-12", "2026-02-12", "2026-03-12"].map((day) => row(day, -10000, "VIRTANEN PEKKA", { counterpartyIban: OTHER_IBAN })),
     ];
     expect(ownAccountsElsewhere({ txs, accounts: ACCOUNTS })).toEqual([]);
+  });
+
+  it("finds the account when the rows were filed as transfers and no other leg is in view, and not when another member shares it", () => {
+    const lone = ["2026-01-10", "2026-02-10", "2026-03-10"].map((day) => row(day, 4990, "VIRTANEN MAIJA", { isTransfer: true, category: "transfer", counterpartyIban: OTHER_IBAN }));
+    expect(ownAccountsElsewhere({ txs: lone, accounts: ACCOUNTS })).toMatchObject([{ digits: "5685", rows: 3, inCents: 14970 }]);
+    expect(ownAccountsElsewhere({ txs: lone, accounts: ACCOUNTS }, [OTHER_IBAN])).toEqual([]);
   });
 
   it("finds a service that holds own money when no account is with it, whatever the rows are filed as", () => {

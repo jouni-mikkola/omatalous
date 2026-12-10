@@ -7,13 +7,15 @@
  *
  * Two shapes tell such an account, and neither reads a name of this household:
  * - a row whose other party is the user's own name (the name the bank gives as the holder of the accounts in view)
- *   and that has no row on another account in view to pair with. Rows to one account number are one account; rows
- *   whose bank gave no account number are one account together, since nothing tells them apart;
+ *   and that has no row on another account in view to pair with (`transferAllocations`), whether it was filed as a
+ *   transfer or as money saved. Rows to one account number are one account; rows whose bank gave no account number
+ *   are one account together, since nothing tells them apart;
  * - a row to or from an own-money service (`isOwnMoneyService`) when no account in view is with that service.
  * Three rows make it a habit worth a line; one transfer to an account of one's own is not.
  */
 import { holdersOf, isUserName } from "../categorize-people.ts";
 import { fold } from "../merchant.ts";
+import { transferAllocations } from "../pairing.ts";
 import type { IsoDate } from "../types.ts";
 import { isOwnMoneyService } from "../wording-moves.ts";
 import type { AnalysisContext, AnalysisTx } from "./context.ts";
@@ -37,9 +39,13 @@ export interface OwnAccountElsewhere {
 const MIN_ROWS = 3;
 const plain = (iban: string) => iban.replace(/\s/g, "").toUpperCase();
 
-export function ownAccountsElsewhere(ctx: Pick<AnalysisContext, "txs" | "accounts">): OwnAccountElsewhere[] {
+/** `alsoConnected`: the account numbers of connected accounts that are not in the view (those another member shares with the viewer). */
+export function ownAccountsElsewhere(ctx: Pick<AnalysisContext, "txs" | "accounts">, alsoConnected: readonly string[] = []): OwnAccountElsewhere[] {
   const holders = holdersOf(ctx.accounts);
-  const connected = new Set(ctx.accounts.flatMap((a) => (a.iban ? [plain(a.iban)] : [])));
+  const connected = new Set([...ctx.accounts.flatMap((a) => (a.iban ? [a.iban] : [])), ...alsoConnected].map(plain));
+  // the legs that pair inside the view, found again among the rows filed as transfers (as the balance line does)
+  const moved = ctx.txs.filter((t) => t.isTransfer && t.status === "booked").map((t) => (t.categorySource === "transfer" ? { ...t, categorySource: "default" as const } : t));
+  const paired = new Set(transferAllocations(moved, ctx.accounts).allocations.keys());
   const accountWords = ctx.accounts.map((a) => fold(`${a.name} ${a.bankName ?? ""} ${a.bank ?? ""}`));
   const found = new Map<string, OwnAccountElsewhere>();
   const add = (t: AnalysisTx, key: string, kind: OwnAccountElsewhere["kind"], name: string | null, digits: string | null) => {
@@ -59,7 +65,7 @@ export function ownAccountsElsewhere(ctx: Pick<AnalysisContext, "txs" | "account
       continue;
     }
     // a row that paired with another account in view is a transfer between connected accounts
-    if (t.isTransfer || !isUserName(t.counterparty ?? "", holders)) continue;
+    if (paired.has(t.id) || !isUserName(t.counterparty ?? "", holders)) continue;
     const iban = t.counterpartyIban ? plain(t.counterpartyIban) : null;
     if (iban && connected.has(iban)) continue;
     add(t, iban ? `account:${iban}` : "account:", "account", null, iban ? iban.slice(-4) : null);

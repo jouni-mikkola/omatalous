@@ -20,7 +20,9 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     const checking = row("Käyttötili (esimerkki)").locator(".acc-rec");
     await expect(checking.locator("summary")).toContainText("Täsmää pankin saldoon");
     await expect(checking.getByRole("img", { name: "täsmää" })).toBeVisible();
-    await expect(checking.locator("li")).toHaveCount(1);
+    // one stretch of the days' balances, and the line of the running balance the bank sends with each row
+    await expect(checking.locator("li")).toHaveCount(2);
+    await expect(checking.locator("li").last()).toContainText("saldo täsmää joka tapahtuman jälkeen");
     await expect(checking).not.toHaveAttribute("open", "");
     await checking.locator("summary").click();
     await expect(checking.locator("li").first()).toContainText(/päivää, täsmää/);

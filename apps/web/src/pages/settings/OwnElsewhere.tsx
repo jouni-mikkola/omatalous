@@ -38,5 +38,5 @@ export function OwnElsewhere({ accounts }: { accounts: Meta["ownElsewhere"] }) {
     },
     { key: "connect", label: t("set.acc.actions"), headHidden: true, kind: "text", className: () => "num", cell: () => <a href={CONNECT_BANK_HASH}>{t("set.else.connect")}</a> },
   ];
-  return <Table<Elsewhere> caption={t("set.else.title")} rows={accounts} rowKey={(a) => a.key} columns={columns} />;
+  return <Table<Elsewhere> caption={t("set.else.title")} captionVisible rows={accounts} rowKey={(a) => a.key} columns={columns} />;
 }
