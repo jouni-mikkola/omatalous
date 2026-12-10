@@ -589,14 +589,22 @@ describe("the figures after a round trip", () => {
     return JSON.parse(Object.entries(ids).reduce((text, [id, name]) => text.replaceAll(id, `user:${name}`), JSON.stringify(res.body)));
   };
 
-  /** A mark that moves a figure: the first forgotten service of the dashboard is said to be in use. */
+  /** A mark that moves a figure: the first recurring series of the household is said to be cancelled, so the fixed costs lose it. */
   async function markOneAlert(who: Who) {
-    const subject = /"markSubject":"([^"]+)"/.exec(JSON.stringify(await read(who, "/api/dashboard", {})))?.[1];
-    expect(subject, "the demo household has an alert to mark").toBeTruthy();
-    expect((await (who as Setup["admin"]).call("PUT", "/api/marks", { subject, mark: "in_use" })).status).toBe(200);
+    const call = (who as Setup["admin"]).call.bind(who);
+    const series = (await read(who, "/api/recurring", {})).series as Array<{ merchant: string }>;
+    const fixed = async () => JSON.stringify(await read(who, "/api/reports?reports=fixedCosts", {}));
+    const was = await fixed();
+    for (const merchant of [...new Set(series.map((s) => s.merchant))]) {
+      const subject = `merchant:${merchant}`;
+      expect((await call("PUT", "/api/marks", { subject, mark: "cancelled" })).status).toBe(200);
+      if ((await fixed()) !== was) return;
+      await call("PUT", "/api/marks", { subject, mark: null });
+    }
+    expect.fail("the demo household has a series whose mark moves the fixed costs");
   }
 
-  const paths = ["/api/dashboard", "/api/ahead", "/api/reports"];
+  const paths = ["/api/dashboard", "/api/reports", "/api/reports?reports=fixedCosts"];
 
   it("the whole dashboard answer, and the answers beside it, are equal to the cent before and after", async () => {
     const { a, ka, b, kb } = await pair();

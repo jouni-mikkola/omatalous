@@ -184,8 +184,8 @@ flowchart LR
   [Keeping the data safe](#keeping-the-data-safe).
 - The analysis context is built once per user data version; a request only filters and adds up.
 - Themes are the main classes above the categories. `themes.ts` gives every row of spending one theme and one
-  line in it; `analysis/themes-report.ts` sums them over the last twelve complete months, and the overview's
-  answer carries the report as `themes`. What the user sees: [MONEY_FLOWS.md](MONEY_FLOWS.md#themes).
+  line in it; `analysis/theme-window.ts` gives the last twelve complete months they are summed over (the months table
+  by theme, `reports/pivot.ts`). What the user sees: [MONEY_FLOWS.md](MONEY_FLOWS.md#themes).
 - Alerts (`analysis/alerts.ts`) are cost traps found in the
   selected period: double charges, late fees, overlapping services, spending spikes, services to review,
   bank fees and small habits. At most six are shown, one of each kind first. What the user sees:

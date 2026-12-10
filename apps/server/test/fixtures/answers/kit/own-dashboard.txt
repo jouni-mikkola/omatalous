@@ -5,7 +5,6 @@
   "previousFrom": "2026-09-01"
  },
  "comparable": true,
- "leftOutAccounts": false,
  "running": true,
  "totals": {
   "incomeCents": 0,
@@ -22,21 +21,6 @@
   "interestCents": 0,
   "principalCents": 0,
   "unsplitCents": 61240
- },
- "bridge": {
-  "totals": {
-   "incomeCents": 352000,
-   "consumptionCents": 231827,
-   "debtCents": 61240,
-   "expenseCents": 293067,
-   "savedCents": 30000,
-   "borrowedCents": 0,
-   "netCents": 58933,
-   "leftCents": 28933,
-   "savingsRate": 0.08522727272727272
-  },
-  "basis": "last",
-  "month": "2026-09"
  },
  "categories": [
   {
@@ -150,212 +134,6 @@
    "comparedCents": 2798
   }
  ],
- "themes": {
-  "window": {
-   "first": "2025-10",
-   "last": "2026-09",
-   "months": 12
-  },
-  "themes": [
-   {
-    "id": "housing",
-    "heading": "Asuminen",
-    "monthlyCents": 112367,
-    "yearCents": 1348398,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "housing",
-      "heading": "Vuokra ja vastike",
-      "monthlyCents": 105000,
-      "yearCents": 1260000,
-      "changePct": null
-     },
-     {
-      "id": "utilities",
-      "heading": "Sähkö, vesi ja lämpö",
-      "monthlyCents": 7367,
-      "yearCents": 88398,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "food",
-    "heading": "Ruoka",
-    "monthlyCents": 99990,
-    "yearCents": 1199885,
-    "changePct": 4,
-    "lines": [
-     {
-      "id": "groceries",
-      "heading": "Ruokakauppa",
-      "monthlyCents": 75585,
-      "yearCents": 907028,
-      "changePct": null
-     },
-     {
-      "id": "restaurants",
-      "heading": "Ravintolat ja kahvilat",
-      "monthlyCents": 11466,
-      "yearCents": 137590,
-      "changePct": -17
-     },
-     {
-      "id": "food_delivery",
-      "heading": "Ruoan kotiinkuljetus",
-      "monthlyCents": 12939,
-      "yearCents": 155267,
-      "changePct": 75
-     }
-    ]
-   },
-   {
-    "id": "loans",
-    "heading": "Velanhoito",
-    "monthlyCents": 61240,
-    "yearCents": 734880,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "mortgage",
-      "heading": "Asuntolaina",
-      "monthlyCents": 61240,
-      "yearCents": 734880,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "kids",
-    "heading": "Lapset",
-    "monthlyCents": 25658,
-    "yearCents": 307890,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "kids",
-      "heading": "Lapset",
-      "monthlyCents": 25658,
-      "yearCents": 307890,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "car",
-    "heading": "Auto",
-    "monthlyCents": 14106,
-    "yearCents": 169272,
-    "changePct": -10,
-    "lines": [
-     {
-      "id": "fuel",
-      "heading": "Polttoaine",
-      "monthlyCents": 14106,
-      "yearCents": 169272,
-      "changePct": -10
-     }
-    ]
-   },
-   {
-    "id": "media",
-    "heading": "Viestintä ja tilaukset",
-    "monthlyCents": 8078,
-    "yearCents": 96936,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "telecom",
-      "heading": "Puhelin ja netti",
-      "monthlyCents": 1990,
-      "yearCents": 23880,
-      "changePct": null
-     },
-     {
-      "id": "subscriptions",
-      "heading": "Tilaukset ja suoratoisto",
-      "monthlyCents": 6088,
-      "yearCents": 73056,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "insurance",
-    "heading": "Vakuutukset",
-    "monthlyCents": 4743,
-    "yearCents": 56920,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "insurance",
-      "heading": "Vakuutukset",
-      "monthlyCents": 4743,
-      "yearCents": 56920,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "shopping",
-    "heading": "Ostokset",
-    "monthlyCents": 2351,
-    "yearCents": 28209,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "shopping",
-      "heading": "Vaatteet ja ostokset",
-      "monthlyCents": 2351,
-      "yearCents": 28209,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "health",
-    "heading": "Terveys ja hyvinvointi",
-    "monthlyCents": 1998,
-    "yearCents": 23973,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "health",
-      "heading": "Terveys ja apteekki",
-      "monthlyCents": 1998,
-      "yearCents": 23973,
-      "changePct": null
-     }
-    ]
-   },
-   {
-    "id": "taxes",
-    "heading": "Verot ja maksut",
-    "monthlyCents": 358,
-    "yearCents": 4290,
-    "changePct": null,
-    "lines": [
-     {
-      "id": "taxes",
-      "heading": "Verot, maksut ja sakot",
-      "monthlyCents": 358,
-      "yearCents": 4290,
-      "changePct": null
-     }
-    ]
-   }
-  ],
-  "totalCents": 3970653,
-  "totalMonthlyCents": 330889,
-  "totalYearCents": 3970653,
-  "large": {
-   "cents": 0,
-   "count": 0,
-   "rows": []
-  },
-  "spendingCents": 3970653
- },
  "pace": {
   "month": "2026-10",
   "daysInMonth": 31,
@@ -798,17 +576,6 @@
   "otherShare": 0.050058926880056684,
   "totalCents": 276614
  },
- "alerts": [
-  {
-   "id": "forgotten:out:card:Spotify",
-   "kind": "forgotten",
-   "tone": "info",
-   "title": "Spotify 11,99 € kuussa, 144 € vuodessa",
-   "detail": "Olet maksanut 27 kuukautta.",
-   "merchant": "Spotify",
-   "markSubject": "series:out:card:Spotify#1199"
-  }
- ],
  "holdings": {
   "accounts": [
    {

@@ -98,9 +98,8 @@ const ANSWERS: Record<FigureKey, Answers> = {
   savingsRate: (h) => {
     const ctx = contextOf(h);
     const month = monthOfRange(h);
-    const dash = buildDashboard(ctx, lastMonth(h), h.balances, h.inputs);
     const row = cashflowReport(ctx, lastMonth(h)).rows.find((r) => r.month === month);
-    return { bridge: dash.bridge.month === month ? dash.bridge.totals.savingsRate : savingsRateOf(ctx, [month]).rate, cashflow: row?.savingsRate ?? null, helper: savingsRateOf(ctx, [month]).rate };
+    return { cashflow: row?.savingsRate ?? null, helper: savingsRateOf(ctx, [month]).rate };
   },
   due: (h) => {
     const ctx = contextOf(h);

@@ -70,7 +70,7 @@ packages/core/src/analysis/statement-explain.ts  STATEMENT_TEXT_MAX
 packages/core/src/analysis/subscription-alerts.ts  CANCELLED_MAX
 packages/core/src/analysis/subscription-alerts.ts  FORGOTTEN_MAX
 packages/core/src/analysis/subscription-alerts.ts  PENDING_GRACE_DAYS
-packages/core/src/analysis/themes-report.ts  YEAR
+packages/core/src/analysis/theme-window.ts  YEAR
 packages/core/src/reports/income.ts  WEEKS_PER_MONTH
 packages/core/src/reports/pivot.ts  PAYEES
 packages/core/src/reports/pivot.ts  PEAK_ROWS

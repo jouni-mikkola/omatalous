@@ -887,8 +887,7 @@ themes of a period add up to its spending. A line is a category under its own la
   categories are lines of *Liikkuminen*, and the insurance and the tax stay where their category is.
 - **Money back** counts in the theme and on the line of the payment it takes back, in the month it arrives.
 
-What goes where over a year is `themesReport` in `analysis/themes-report.ts`. The first page's answer carries it as
-`themes`, the same whatever period the page shows. The first page draws it as *Menot kategorioittain* (below).
+What goes where over a year is placed over the window of `themeWindow` in `analysis/theme-window.ts`; the months table by theme (`reports/pivot.ts`) sums it. The first page's answer no longer carries it as `themes`.
 
 - **The months.** The last twelve complete months before today, never the running one, narrowed twice. First, every
   account with spending in the window was in the data from the window's first day. That day is the account's recorded first day when it has one
@@ -915,7 +914,7 @@ What goes where over a year is `themesReport` in `analysis/themes-report.ts`. Th
   cents in the view. Money that came back for a large purchase is one of those rows with its minus, so it lowers that
   sum and no theme. Money in on *Auton osto* that takes back no payment, the old car sold, is such a row too and on no
   line of *Auto*; it is no purchase and the count leaves it out. The rows add up to the sum, and the themes and the
-  large purchases add up to the spending of the window to the cent, which `packages/core/test/themes-report.test.ts`
+  large purchases add up to the spending of the window to the cent, which `packages/core/test/pivot-themes.test.ts`
   holds for every fixture household that has an answer, as the household sees it and with every account cut to a
   half. No fixture household has an account with two holders.
 - **The change** sets a theme or a line against the twelve months before the window. It needs 24 complete months,

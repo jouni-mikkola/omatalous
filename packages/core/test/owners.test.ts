@@ -5,7 +5,6 @@
 import { describe, expect, it } from "vitest";
 import { spendingChange } from "../src/analysis/change.ts";
 import { createContext } from "../src/analysis/context.ts";
-import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { incomeBase } from "../src/analysis/income-series.ts";
 import { INCOME_TYPES, incomeTypeOf, isEarnedIncome } from "../src/analysis/income.ts";
 import { expectedIncome, expectedSpending } from "../src/analysis/expected.ts";
@@ -56,11 +55,6 @@ describe("usual income has one owner", () => {
     const share = { incomeCents: buffer.incomeMonthlyCents! };
     expect(share.incomeCents).toBe(300000);
     expect(incomeBase(ctx, today).usualMonthlyCents).toBe(share.incomeCents);
-
-    const bridge = buildDashboard(ctx, { from: "2026-10-01", to: "2026-10-31" }).bridge;
-    expect(bridge.month).toBe("2026-09");
-    // the bar keeps every income row
-    expect(bridge.totals.incomeCents).toBe(320000);
 
     // the fixed costs' share of today is the same share, under the words of the same label
     expect(fixedShareOn(ctx, today, NO_INPUTS)).toEqual({ fixedMonthlyCents: buffer.fixedMonthlyCents, incomeMonthlyCents: 300000, fixedShare: buffer.fixedShare, fixedShareLabel: buffer.fixedShareLabel });

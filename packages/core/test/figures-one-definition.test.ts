@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { savingsRateOf } from "../src/analysis/bridge.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { completeMonthsBefore } from "../src/analysis/usual.ts";
-import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { addMonths } from "../src/dates.ts";
 import { cashflowReport } from "../src/reports/cashflow.ts";
 import type { Account, Transaction } from "../src/types.ts";
@@ -50,12 +49,6 @@ describe("the savings rate has one helper", () => {
     // 900 € taken out of savings in one month: 12 x 300 - 900 = 2 700 of 36 000
     const drawn = ctxOf([...base, tx({ bookingDate: "2026-03-10", amountCents: 90000, category: "investments", merchant: "Nordnet" })]);
     expect(savingsRateOf(drawn, window).rate).toBeCloseTo(0.075, 10);
-  });
-
-  it("the overview names a single month only when the history covers it, so a partial month has no rate", () => {
-    const young = ctxOf(base, "2026-08-15");
-    expect(buildDashboard(young, { from: "2026-08-01", to: "2026-08-31" }).bridge).toMatchObject({ basis: "range", month: null });
-    expect(buildDashboard(young, { from: "2026-09-01", to: "2026-09-30" }).bridge).toMatchObject({ basis: "range", month: "2026-09" });
   });
 
   it("the cashflow row of a partial or running month has no rate", () => {

@@ -320,9 +320,6 @@ describe("the own view of a joint account", () => {
     }
     expect(whole.outCents).toBe(14438 - 1599);
     expect(whole.inCents).toBe(0);
-    const unknown = await get(aino, "/api/merchants/uncategorised");
-    expect(unknown.items.find((m: { merchant: string }) => m.merchant === KIOSK)).toMatchObject({ totalCents: partCents(1234, hers), count: 1 });
-    expect(unknown.totalCents).toBe(unknown.items.reduce((n: number, m: { totalCents: number }) => n + m.totalCents, 0));
     // near miss: a merchant of her own account is whole
     expect((await get(aino, "/api/merchants")).items.find((m: { merchant: string }) => m.merchant === "Oma Kauppa")).toMatchObject({ totalCents: 2000 });
   });
@@ -357,7 +354,6 @@ describe("access and use are two matters", () => {
       "/api/merchants",
       `/api/merchants/summary?merchant=${encodeURIComponent(SHOP)}`,
       `/api/merchants/summary?merchant=${encodeURIComponent(SHOP)}&scope=household`,
-      "/api/merchants/uncategorised",
       "/api/loans/proposals",
       `/api/export/transactions.csv?${YEAR}`,
       `/api/export/transactions.csv?${YEAR}&scope=household`,
@@ -387,7 +383,7 @@ describe("access and use are two matters", () => {
     expect(own.items.some((t: { accountId: string }) => t.accountId === "kid")).toBe(false);
     expect(own.items.some((t: { merchant: string }) => t.merchant === SHOP)).toBe(true);
     expect(own.total).toBe(JOINT.length + 3);
-    for (const path of ["/api/merchants", "/api/merchants/uncategorised", `/api/export/transactions.csv?${YEAR}`, `/api/dashboard?${YEAR}`, `/api/reports?${YEAR}`]) {
+    for (const path of ["/api/merchants", `/api/export/transactions.csv?${YEAR}`, `/api/dashboard?${YEAR}`, `/api/reports?${YEAR}`]) {
       expect(JSON.stringify(await get(aino, path)).includes(TOYS), path).toBe(false);
     }
     expect(await get(aino, `/api/merchants/summary?merchant=${encodeURIComponent(TOYS)}`)).toEqual({ summary: null });
@@ -443,10 +439,9 @@ describe("money a user pays into the joint account", () => {
       aino: { dashboard: [0, 0], list: [0, 0], rows: [["joint", 40000, "transfer", true]], merchants: [] },
       eero: { dashboard: [0, 0], list: [0, 0], rows: [["eero-own", -40000, "transfer", true], ["joint", 40000, "transfer", true]], merchants: [] },
     });
-    // the category filter, a merchant's summary, the unrecognised spending and the export follow the view
+    // the category filter, a merchant's summary and the export follow the view
     expect([(await get(aino, `/api/transactions?${JULY}&category=transfer`)).total, (await get(aino, `/api/transactions?${JULY}&category=p2p_in`)).total]).toEqual([1, 0]);
     expect((await get(aino, `/api/merchants/summary?merchant=${encodeURIComponent("Korhonen Eero")}`)).summary).toMatchObject({ count: 1, transfers: 1, inCents: 0, outCents: 0, category: "transfer" });
-    expect((await get(eero, "/api/merchants/uncategorised")).items.map((m: { merchant: string }) => m.merchant)).not.toContain("Meikalainen Aino");
     const lines = ((await get(eero, `/api/export/transactions.csv?${JULY}`)) as string).trim().split("\n").slice(1).map((line) => line.trim());
     expect(lines.map((line) => line.endsWith(";kyllä"))).toEqual([true, true]);
     expect(lines.filter((line) => line.includes(";-400;") || line.includes(";400;"))).toHaveLength(2);
@@ -619,9 +614,6 @@ describe("Kauppiaat and the unrecognised spending follow the view", () => {
     expect(wholeWeekly.monthlyCents).toBeGreaterThan(0);
     expect(ownWeekly.monthlyCents).toBeGreaterThan(0);
     expect(Math.abs(ownWeekly.monthlyCents * 2 - wholeWeekly.monthlyCents)).toBeLessThanOrEqual(2);
-    const kiosk = async (query: string) => (await get(aino, `/api/merchants/uncategorised${query}`)).items.find((m: { merchant: string }) => m.merchant === KIOSK);
-    expect(await kiosk("?scope=household")).toMatchObject({ totalCents: 1234, count: 1 });
-    expect(await kiosk("")).toMatchObject({ totalCents: partCents(1234, hers), count: 1 });
   });
 });
 

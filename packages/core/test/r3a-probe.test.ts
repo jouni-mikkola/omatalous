@@ -75,20 +75,6 @@ describe("savings rate: one helper over complete months", () => {
   });
 });
 
-describe("savings rate on the overview", () => {
-  it("tells none for a past month the history covers only in part", () => {
-    const { bridge } = buildDashboard(ctx, monthRange("2026-03"));
-    // the web tells a rate only for a month with a rate: one of the two must be missing
-    expect(bridge.month === null || bridge.totals.savingsRate === null).toBe(true);
-  });
-
-  it("near miss: a complete past month has the helper's rate", () => {
-    const { bridge } = buildDashboard(ctx, monthRange("2026-09"));
-    expect(bridge.month).toBe("2026-09");
-    expect(bridge.totals.savingsRate).toBeCloseTo(rateOf(["2026-09"])!, 10);
-  });
-});
-
 describe("savings rate in the cash flow rows", () => {
   const report = cashflowReport(ctx, { from: "2026-03-01", to: "2026-10-31" });
   const rowOf = (m: string) => report.rows.find((r) => r.month === m)!;

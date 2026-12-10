@@ -8,9 +8,10 @@
 import { describe, expect, it } from "vitest";
 import { applyUse } from "../src/account-use.ts";
 import { createContext } from "../src/analysis/context.ts";
-import { themesReport } from "../src/analysis/themes-report.ts";
-import { addMonths, dateIn, monthEnd } from "../src/dates.ts";
+import { themeWindow } from "../src/analysis/theme-window.ts";
+import { addMonths, dateIn, fromMonthIndex, monthEnd } from "../src/dates.ts";
 import { pivotReport } from "../src/reports/pivot.ts";
+import { themeOf } from "../src/themes.ts";
 import type { Account, Part, Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
 
@@ -63,18 +64,26 @@ describe("the rows add up", () => {
     }
   });
 
-  it.each([null, carLoan])("over the themes window each theme's sum, and each line's, is the themes report's own (%s)", (event) => {
+  it.each([null, carLoan])("over the theme window each theme's sum, and each line's, is that of the rows placed by themeOf (%s)", (event) => {
     const h = kitHousehold(event);
     const ctx = createContext(enrich(h.txs, h.accounts, h.rules), h.accounts, h.today);
-    const report = themesReport(ctx)!;
-    const r = pivotReport(ctx, { from: `${report.window.first}-01`, to: monthEnd(report.window.last) });
-    expect(report.window.months).toBe(12);
-    for (const t of report.themes) {
-      const own = theme(r, t.id)!;
-      expect(own.totalCents, t.heading).toBe(t.yearCents);
-      for (const l of t.lines) expect(own.lines.find((x) => x.id === l.id)!.totalCents, `${t.heading} / ${l.heading}`).toBe(l.yearCents);
+    const w = themeWindow(ctx)!;
+    const r = pivotReport(ctx, { from: dateIn(fromMonthIndex(w.months[0]!), 1), to: monthEnd(fromMonthIndex(w.months[w.months.length - 1]!)) });
+    expect(w.months.length).toBe(12);
+    // a large purchase stands apart from the themes
+    const apart = (t: (typeof w.rows)[number]) => w.large.has(ctx.returns.get(t.id) ?? t.id) || (t.spend < 0 && t.category === "vehicle_purchase" && !ctx.returns.has(t.id));
+    const placed = new Map<string, Map<string, number>>();
+    for (const t of w.rows) {
+      if (!t.spend || apart(t)) continue;
+      const p = themeOf(ctx, t, w.cars);
+      const lines = placed.get(p.theme) ?? new Map<string, number>();
+      placed.set(p.theme, lines.set(p.line, (lines.get(p.line) ?? 0) + t.spend));
     }
-    expect(r.large?.totalCents ?? 0).toBe(report.large.cents);
+    for (const [id, lines] of placed) {
+      expect(theme(r, id)?.totalCents ?? 0, id).toBe(sum([...lines.values()]));
+      for (const [lineId, lineCents] of lines) expect(theme(r, id)?.lines.find((x) => x.id === lineId)?.totalCents ?? 0, `${id} / ${lineId}`).toBe(lineCents);
+    }
+    expect(r.large?.totalCents ?? 0).toBe(sum(w.rows.filter(apart).map((t) => t.spend)));
     // the instalments of the car's finance are debt service: a line of Velanhoito in both, and none of Auto
     if (event) {
       expect(theme(r, "loans")!.lines.find((l) => l.id === "loans")!.totalCents).toBeGreaterThan(0);

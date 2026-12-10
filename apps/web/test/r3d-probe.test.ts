@@ -1,8 +1,7 @@
 /**
  * Edge cases of the overview's comparison with the period before: it is told on the accounts both periods share
  * (accountsCoverage().compare, as the summary does), hidden only when the accounts left out carry over a tenth of the
- * later period's spending, and read from spendRows on both sides. When an account is left out the view says so with
- * the answer says so (`leftOutAccounts`). Made-up payees and sums only.
+ * later period's spending, and read from spendRows on both sides. Made-up payees and sums only.
  *
  * The overview no longer draws the comparison, but Raportit does, from the same answer: this file holds the answer.
  */
@@ -70,14 +69,9 @@ describe("a card linked this month", () => {
     expect(groceries.comparedCents - groceries.previousCents).toBe(0);
   });
 
-  it("says the comparison leaves an account out", () => {
-    expect(data.leftOutAccounts).toBeTruthy();
-  });
-
   it("near miss: without the card nothing is left out and nothing is said about it", () => {
     const plainData = dashboardOf(household());
     expect(plainData.comparable).toBe(true);
-    expect(plainData.leftOutAccounts).toBeFalsy();
   });
 });
 
@@ -86,7 +80,6 @@ describe("the share left out decides", () => {
     const card = ["2026-10-04", "2026-10-06", "2026-10-08", "2026-10-10", "2026-10-12"].map((d) => row("card-1", d, -20_000, "groceries", "K-Market"));
     const data = dashboardOf([...household(), ...card]);
     expect(data.comparable).toBe(false);
-    expect(data.leftOutAccounts).toBeTruthy();
   });
 
   it("near miss: just under the tenth it is told", () => {
@@ -107,7 +100,6 @@ describe("an account closed before the periods", () => {
     const old = ["2026-04-05", "2026-05-05", "2026-06-05", "2026-06-30"].map((d) => row("old", d, -5_000, "shopping", "Esimerkki Kauppa"));
     const data = dashboardOf([...household(), ...old]);
     expect(data.comparable).toBe(true);
-    expect(data.leftOutAccounts).toBeFalsy();
   });
 });
 
@@ -144,10 +136,6 @@ describe("an account that ended in the earlier period", () => {
   it("gives each category's earlier sum on the shared account only", () => {
     expect(data.categories.find((c) => c.category === "shopping")?.previousCents ?? 0).toBe(0);
     expect(data.categories.find((c) => c.category === "groceries")?.previousCents).toBe(12_000 + 5_000);
-  });
-
-  it("says an account was left out", () => {
-    expect(data.leftOutAccounts).toBeTruthy();
   });
 });
 

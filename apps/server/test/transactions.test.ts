@@ -9,42 +9,6 @@ const file = (...rows: string[]) => [HEADER, ...rows].join("\n");
 
 type Tx = { id: string; merchant: string; category: string; categorySource: string };
 
-describe("merchants nothing categorised", () => {
-  const content = file(
-    `2026/09/20;-12,00;${OWN};;;XYZZY TUNTEMATON;;EUR`,
-    `2026/09/02;-30,00;${OWN};;;XYZZY TUNTEMATON;;EUR`,
-    `2026/09/10;-55,50;${OWN};;;QWERTY PUOTI;;EUR`,
-    `2026/09/05;-44,15;${OWN};;;LIDL TIKKURILA;;EUR`,
-    // money in is not spending
-    `2026/09/06;35,00;;${OWN};;XYZZY TUNTEMATON;;EUR`,
-  );
-
-  it("lists the user's own uncategorised spending per merchant, biggest first", async () => {
-    const { admin, s, member } = await setupApp();
-    await seedCsv(s, admin, { content, accountName: "Käyttötili" });
-    const { body } = await admin.call("GET", "/api/merchants/uncategorised");
-    expect(body).toEqual({
-      items: [
-        { merchant: "Qwerty Puoti", totalCents: 5550, count: 1, lastDate: "2026-09-10" },
-        { merchant: "Xyzzy Tuntematon", totalCents: 4200, count: 2, lastDate: "2026-09-20" },
-      ],
-      count: 2,
-      totalCents: 9750,
-    });
-
-    // another member sees none of it, not even with the account shared
-    const eero = await member("eero");
-    const accountId = (await admin.call("GET", "/api/meta")).body.accounts[0].id;
-    await admin.call("PUT", `/api/accounts/${accountId}/shares/${eero.id}`);
-    expect((await eero.call("GET", "/api/merchants/uncategorised")).body).toEqual({ items: [], count: 0, totalCents: 0 });
-    expect((await eero.call("GET", "/api/merchants/uncategorised?scope=household")).body).toEqual({ items: [], count: 0, totalCents: 0 });
-
-    // a rule for the merchant takes it off the list
-    await admin.call("POST", "/api/rules", { field: "merchant", pattern: "Qwerty Puoti", category: "shopping" });
-    expect((await admin.call("GET", "/api/merchants/uncategorised")).body.items.map((i: { merchant: string }) => i.merchant)).toEqual(["Xyzzy Tuntematon"]);
-  });
-});
-
 describe("the rule a row's category came from", () => {
   it("names the user's own rule on the rows it decided, and on no other", async () => {
     const { admin, s, member } = await setupApp();

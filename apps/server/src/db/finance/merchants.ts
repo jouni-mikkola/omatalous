@@ -1,6 +1,6 @@
 /**
  * The user's rows seen by merchant: the names, the summaries for the category settings, one merchant's history,
- * the spending nothing recognised, and the trade register answers the user's own lookups found. The sums a page
+ * and the trade register answers the user's own lookups found. The sums a page
  * shows take `own`: in the own view a row of a joint account adds the viewer's part, an account somebody else uses
  * alone adds nothing, and a row has the category and the transfer mark the view counts it by (`toldSql`).
  */
@@ -10,22 +10,6 @@ import type { FinanceContext } from "./context.ts";
 import { listSumsSql, notLeftSql, notLoanSql, type OwnRows, partSql, toldSql } from "./part-sql.ts";
 import type { RulesRepo } from "./rules.ts";
 import type { TransactionListRepo } from "./transaction-list.ts";
-
-/** A merchant whose spending no rule, code or register answer recognised. */
-interface UncategorisedMerchant {
-  merchant: string;
-  /** Money spent, positive cents (like the dashboard's merchant totals). */
-  totalCents: number;
-  count: number;
-  lastDate: string;
-}
-
-/** The answer of `GET /merchants/uncategorised`: the biggest merchants, and the count and sum over all of them. */
-interface UncategorisedList {
-  items: UncategorisedMerchant[];
-  count: number;
-  totalCents: number;
-}
 
 /**
  * What one merchant's rows add up to in count, months and category, for the summary above a merchant-filtered transaction
@@ -254,30 +238,6 @@ export class MerchantsRepo {
     if (!count) return null;
     const ranked = [...(categories.paid.size ? categories.paid : categories.moved)].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return { count, transfers, firstDate, lastDate, category: ranked[0]![0], outByMonth, countByMonth };
-  }
-
-  /** Money-out rows nothing recognised: the `limit` biggest merchants, and the count and sum of all of them. */
-  async uncategorisedMerchants(limit = 50, own?: OwnRows): Promise<UncategorisedList> {
-    const part = partSql(own?.parts ?? new Map(), "amount_cents");
-    const kept = notLeftSql(own);
-    const loans = notLoanSql(own);
-    const told = toldSql(own);
-    const nothingRecognised = `amount_cents < 0 AND category_source = 'default' AND ${told.category.sql} = 'other' AND ${told.moved.sql} = 0${kept.sql}${loans.sql}`;
-    const narrowed = [this.ctx.userId, ...told.category.params, ...told.moved.params, ...kept.params, ...loans.params];
-    const rows = await this.ctx.db.all<{ merchant: string; total: number; n: number; last: string }>(
-      `SELECT merchant, -SUM(${part.sql}) AS total, COUNT(*) AS n, MAX(booking_date) AS last FROM transactions
-       WHERE user_id = ? AND ${nothingRecognised} GROUP BY merchant ORDER BY total DESC, merchant LIMIT ?`,
-      [...part.params, ...narrowed, limit],
-    );
-    const [all] = await this.ctx.db.all<{ merchants: number; total: number | null }>(
-      `SELECT COUNT(DISTINCT merchant) AS merchants, -SUM(${part.sql}) AS total FROM transactions WHERE user_id = ? AND ${nothingRecognised}`,
-      [...part.params, ...narrowed],
-    );
-    return {
-      items: rows.map((r) => ({ merchant: String(r.merchant), totalCents: Number(r.total), count: Number(r.n), lastDate: String(r.last) })),
-      count: Number(all?.merchants ?? 0),
-      totalCents: Number(all?.total ?? 0),
-    };
   }
 
   /**

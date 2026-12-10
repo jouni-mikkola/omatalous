@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
-import { addDays, monthEnd, monthIndex, monthOf, monthRange } from "../dates.ts";
+import { addDays, monthEnd, monthOf } from "../dates.ts";
 import { cancelledSubjects } from "../commitments.ts";
 import { flagLoanPayment } from "../loan-payment.ts";
 import { buildHoldings, type Holdings } from "../holdings.ts";
@@ -10,11 +10,9 @@ import { type CategoryTotal, categoryTints, categoryTotals, type TopCategories, 
 import { type AheadData, aheadBasis } from "./ahead.ts";
 import { medianEverydayPerDay } from "./expected.ts";
 import { AHEAD_DAYS } from "../thresholds.ts";
-import { type Alert, buildAlerts } from "./alerts.ts";
 import { type BalanceTimeline, buildBalanceTimeline } from "./balance-timeline.ts";
-import { type Bridge, buildBridge } from "./bridge.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows, spendTotals } from "./context.ts";
-import { accountsCoverage, comparableWith } from "./coverage.ts";
+import { comparableWith } from "./coverage.ts";
 import { fixedSeriesAt } from "./fixed-share.ts";
 import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
 import { type PeriodTotals, totalsOf } from "./flows.ts";
@@ -23,8 +21,6 @@ import { buildFront, type Front } from "../front.ts";
 import { buildOverview, type Overview } from "../overview.ts";
 import { type DateRange, previousRange, toDayRange } from "./period.ts";
 import { buildQuestions, type Questions, withoutRowIds } from "./questions.ts";
-import { type ThemesReport, themesReport } from "./themes-report.ts";
-import { isCompleteMonth } from "./usual.ts";
 
 export type { CategoryTotal } from "./category-totals.ts";
 
@@ -44,21 +40,12 @@ export interface DashboardData {
    * `pace.previous.toToday` reads the same basis. `totals` never changes.
    */
   comparable: boolean;
-  /** An account with rows in only one of the two periods is left out of the comparison (shown or hidden): the page says so. */
-  leftOutAccounts: boolean;
   /** The range reaches today (from <= today <= to). The previous period is then cut to the same days. */
   running: boolean;
   totals: PeriodTotals;
   /** `totals.debtCents` in interest, repayments and what no evidence splits (ADR 0028): their sum is `totals.debtCents`. The cash figures do not change. */
   split: DebtSplit;
-  /** The split of income the overview shows: the period's complete months, or the latest complete month while it has none. */
-  bridge: Bridge;
   categories: DashboardCategory[];
-  /**
-   * What goes where: the themes of the last twelve complete months before today, whatever the range. null under three
-   * complete months that every paying account covers.
-   */
-  themes: ThemesReport | null;
   /**
    * What the month has cost so far against the month before on the same days. The running month when the range
    * reaches today (the period can be longer than the month), else the month the range ends in.
@@ -68,8 +55,6 @@ export interface DashboardData {
   ahead: AheadData | null;
   /** Nyt: the largest categories of the period as bars, each against the same days of the period before (`topCategories`). */
   top: TopCategories;
-  /** Cost traps and mistakes. */
-  alerts: Alert[];
   /** What the household has and owes today: the accounts, the cards with their limit and the loans. The same answer as `BalanceReport.holdings`. */
   holdings: Holdings;
   /** The tiles' figures no other field gives: the month's income against the usual, and the month's change of `holdings.netCents`. */
@@ -80,14 +65,6 @@ export interface DashboardData {
   timeline: BalanceTimeline | null;
   /** How much of the last 365 days' money is classified, and the payees and loan payments that would mend it most. */
   questions: Questions;
-}
-
-/** The totals of the complete months the range covers from their first day; null without one. */
-function settledTotals(ctx: AnalysisContext, range: DateRange): PeriodTotals | null {
-  // a range from the 15th holds half of that month, as fullMonths says
-  const covered = (m: string) => `${m}-01` >= range.from && isCompleteMonth(ctx, m);
-  const months = new Set(monthRange(monthOf(range.from), monthOf(range.to)).filter(covered).map(monthIndex));
-  return months.size ? totalsOf(spendRows(ctx, toDayRange(range)).filter((t) => months.has(t.month)).map((t) => t.flows)) : null;
 }
 
 /**
@@ -153,7 +130,6 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const compared = comparableWith(ctx, span, range);
   const shared = compared?.shared ?? null;
   const comparable = shared !== null;
-  const leftOutAccounts = accountsCoverage(ctx).compare(span, range)?.leftOut ?? false;
   const onShared = (rows: AnalysisTx[]) => (shared ? rows.filter((t) => shared.has(t.accountId)) : rows);
   const rows = spendRows(ctx, toDayRange(range));
   const previousRows = spendRows(ctx, toDayRange(span));
@@ -165,8 +141,6 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const comparedNow = new Map<string, number>();
   for (const t of onShared(rows)) if (t.spend) comparedNow.set(t.category, (comparedNow.get(t.category) ?? 0) + t.spend);
   const categories = categoryTotals(rows, matchedBefore).map((c) => ({ ...c, comparedCents: comparedNow.get(c.category) ?? 0 }));
-  const alerts = buildAlerts(ctx, range, inputs, lang);
-  const settled = running ? settledTotals(ctx, range) : null;
   const basis = running ? aheadBasis(ctx, balances, inputs) : null;
   const overview = buildOverview(ctx, range, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
@@ -185,17 +159,13 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   return {
     range: { from: range.from, to: range.to, previousFrom },
     comparable,
-    leftOutAccounts,
     running,
     totals,
     split: debtSplit(ctx, range, inputs),
-    bridge: buildBridge(ctx, range, running, totals, settled),
     categories,
-    themes: themesReport(ctx),
     pace,
     ahead: basis?.ahead ?? null,
     top,
-    alerts,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
     front,
