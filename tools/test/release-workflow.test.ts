@@ -750,7 +750,7 @@ function proofScopeFaults(text: string): string[] {
   if (!(jobs["full-ok"]?.if ?? "").startsWith("${{ always() && ")) out.push("full-ok does not answer when a job is skipped or fails");
   if (!text.includes("for r in $RESULTS; do [[ $r == success ]] || exit 1; done")) out.push("full-ok lets scope, check or e2e pass without success");
   if (!text.includes("RESULTS: ${{ needs.scope.result }} ${{ needs.check.result }} ${{ needs.e2e.result }}\n")) out.push("full-ok does not read the result of scope, check and e2e");
-  if (!text.includes("\n            true:success | false:skipped) ;;\n            *) exit 1 ;;\n")) out.push("full-ok passes a skipped proof when scope did not say it was not needed");
+  if (!text.includes("case $PROOF_NEEDED:$PROOF_RESULT in\n            true:success | false:skipped) ;;\n            *) exit 1 ;;\n")) out.push("full-ok passes a skipped proof when scope did not say it was not needed");
   // main, a hand start and a diff that cannot be read keep the proof on
   if (!text.includes("\n          proof=true\n          if [[ $EVENT == pull_request ]]; then\n")) out.push("scope does not start from the proof and narrow it on a pull request only");
   if (!text.includes("&& [[ -n $files ]]")) out.push("scope leaves the proof out when the diff is empty or fails");

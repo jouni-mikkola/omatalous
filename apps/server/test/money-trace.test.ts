@@ -448,6 +448,7 @@ describe("the parts heal from what changed", () => {
     expect(await db.all("SELECT * FROM tx_part")).toEqual([]);
     // the household's joint account has no balance to trace from: its state says so and no part is stored
     expect((await db.all<{ lots: string }>("SELECT lots FROM tx_part_state")).map((r) => r.lots)).toEqual(["null"]);
+    db.close();
   });
 });
 
