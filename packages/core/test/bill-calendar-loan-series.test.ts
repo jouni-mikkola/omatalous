@@ -50,6 +50,15 @@ describe("a saved loan's series in the bill calendar", () => {
     expect(forecast.map((c) => c.amountCents)).toEqual([BASE]);
   });
 
+  it("forecasts the instalment a loan stands on now, not the older, larger one it paid more often", () => {
+    // four months of one sum, a payoff of the rest, then a smaller instalment after a pause: the sum paid most often is the old level, not today's
+    const sums: Record<string, number> = { "2026-03": 21_580, "2026-04": 21_580, "2026-05": 21_580, "2026-06": 21_580, "2026-07": 125_940, "2026-09": 7_483, "2026-10": 7_483 };
+    const history = Object.entries(sums).map(([m, cents]) => tx({ accountId: "own", bookingDate: `${m}-12`, amountCents: -cents, merchant: "Esimerkki Osamaksu", category: "loans" }));
+    const ctx = createContext([...history, ...rent()], [own], TODAY);
+    const forecast = expectedCharges(ctx.recurring, TODAY, "2027-08-31", { amounts: nextAmountBasis(ctx, NO_INPUTS, TODAY, "2026-11-30") }).filter((c) => c.merchant === "Esimerkki Osamaksu" && c.date.startsWith("2027-08"));
+    expect(forecast.map((c) => c.amountCents)).toEqual([7_483]);
+  });
+
   it("leaves the rows of a series no saved loan names unmarked", () => {
     const rows = rowsOf({ ...NO_INPUTS, loans: [CREDIT_LINE] }).filter((r) => r.payee !== LENDER);
     expect(rows.length).toBeGreaterThan(0);

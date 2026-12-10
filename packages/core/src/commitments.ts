@@ -9,6 +9,7 @@ import { completeMonthsBefore } from "./analysis/usual.ts";
 import { getCategory, SUBSCRIPTION_CATEGORIES } from "./categories.ts";
 import { hasEnded } from "./contract.ts";
 import { addMonths, addMonthsToDate, daysBetween, monthIndex, monthOf } from "./dates.ts";
+import { baseInstalment } from "./loan-base.ts";
 import { endedPlanSubjects } from "./plan-answer.ts";
 import { isOverdue, projectDates, type RecurringSeries } from "./recurring.ts";
 import { amountsDiffer } from "./recurring-occurrence.ts";
@@ -123,7 +124,10 @@ export function subscriptionsMonthlyCents(
 /** A merchant without an active series is counted over this many complete months at most. */
 const MERCHANT_MONTHS = 12;
 
-/** A merchant without a series is paid regularly when money went out in this many of those months; a one-off purchase has no monthly figure. */
+/**
+ * A merchant is paid regularly when money went out in at least this many of those months and in at least half of them:
+ * a few purchases in a year, or one heavy month among quiet ones, have no monthly figure.
+ */
 const MERCHANT_MIN_PAID_MONTHS = 3;
 
 /** What a merchant's figure per month reads: the last complete months, oldest first, and the active spending series. */
@@ -147,7 +151,7 @@ export function merchantBasis(ctx: AnalysisContext): MerchantBasis {
 
 /** A merchant's figure per month and the year it comes from. */
 export interface MerchantMonthly {
-  /** Positive cents; null without an active series and without money out in at least `MERCHANT_MIN_PAID_MONTHS` of the basis months. */
+  /** Positive cents; null without an active series and without money out in at least `MERCHANT_MIN_PAID_MONTHS` and half of the basis months. */
   monthlyCents: number | null;
   /** The series' year, or the money out of the months counted. */
   yearCents: number;
@@ -170,14 +174,14 @@ export function sixMonthChange(monthly: readonly number[]): number | null {
  * A merchant's figure per month, one definition for Laskut, Kauppiaat and the merchant summary: an active series gives
  * its own cost; any other merchant the money out of the basis months (`outInMonths`, own transfers left out) over their
  * number, so the running month and the months before the history began never pull it down. That holds only for a payee
- * paid in at least `MERCHANT_MIN_PAID_MONTHS` of those months (`paidMonths`): one purchase is not a monthly cost. A payee
+ * paid in at least `MERCHANT_MIN_PAID_MONTHS` and half of those months (`paidMonths`): a purchase now and then is not a monthly cost. A payee
  * with nothing paid in the newest two of the basis months (`recentOutCents`) has stopped, and its past months say no cost of today.
  */
 export function merchantMonthly(basis: MerchantBasis, merchant: string, outInMonths: number, paidMonths: number, recentOutCents: number): MerchantMonthly {
   const series = basis.series.get(merchant);
   if (series) return { monthlyCents: series.monthlyCents, yearCents: series.yearlyCents, months: 0, fromSeries: true };
   const n = basis.months.length;
-  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS && recentOutCents > 0 ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
+  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS && paidMonths * 2 >= n && recentOutCents > 0 ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
 }
 
 const CADENCE_MONTHS = { quarterly: 3, semiannual: 6, yearly: 12 } as const;
@@ -260,19 +264,6 @@ export interface NextAmountBasis {
   instalments: ReadonlyMap<string, number | null>;
 }
 
-/** The sum a series charged most often, the latest of equal counts: a loan's base instalment, whatever extra was paid once. */
-function commonAmountCents(rows: readonly { bookingDate: IsoDate; amountCents: number }[]): number | null {
-  const counts = new Map<number, { n: number; last: IsoDate }>();
-  for (const t of rows) {
-    const key = Math.abs(t.amountCents);
-    const seen = counts.get(key);
-    counts.set(key, { n: (seen?.n ?? 0) + 1, last: seen && seen.last > t.bookingDate ? seen.last : t.bookingDate });
-  }
-  let best: [number, { n: number; last: IsoDate }] | null = null;
-  for (const e of counts) if (best === null || e[1].n > best[1].n || (e[1].n === best[1].n && e[1].last > best[1].last)) best = e;
-  return best === null ? null : best[0];
-}
-
 /** Charges at one price that show a bill is not seasonal. */
 const FLAT_RUN = 3;
 
@@ -281,10 +272,11 @@ const FLAT_RUN = 3;
  * it). A fixed-price series charges its typical amount. A monthly one that varies charges, beyond `basis.after`, the largest
  * charge of the same month a year ago (the winter's electricity) when it has one; until then, for any other cadence, and when its latest
  * `FLAT_RUN` charges are one price (a premium that settled lower), its typical amount. A loan's series (one that pays a saved loan,
- * or a series of category "loans") charges the loan's base instalment, else its most common past sum.
+ * or a series of category "loans") charges the loan's base instalment, else the base the series' own payments show
+ * (`baseInstalment`, so an extra repayment is never expected again), else its typical amount, which follows the level it stands on now.
  */
 export function nextAmountCents(s: RecurringSeries, date: IsoDate, basis?: NextAmountBasis): number {
-  if (basis && s.kind !== "subscription" && (basis.instalments.has(s.id) || s.category === "loans")) return basis.instalments.get(s.id) ?? commonAmountCents(basis.rowsOf(s)) ?? s.typicalAmountCents;
+  if (basis && s.kind !== "subscription" && (basis.instalments.has(s.id) || s.category === "loans")) return basis.instalments.get(s.id) ?? baseInstalment(basis.rowsOf(s).map((t) => ({ date: t.bookingDate, cents: Math.abs(t.amountCents) }))).cents ?? s.typicalAmountCents;
   if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly") return s.typicalAmountCents;
   const rows = basis.rowsOf(s);
   const latest = [...rows].sort((a, b) => a.bookingDate.localeCompare(b.bookingDate)).slice(-FLAT_RUN);

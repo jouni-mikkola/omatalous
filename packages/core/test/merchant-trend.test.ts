@@ -23,4 +23,9 @@ describe("merchantMonthly: a payee that has stopped has no cost per month", () =
     expect(merchantMonthly(basis, "Lender", 120000, 6, 20000).monthlyCents).toBe(10000);
     expect(merchantMonthly(basis, "Lender", 120000, 6, 0).monthlyCents).toBeNull();
   });
+
+  it("is not told for a payee paid in fewer than half of the months, however heavy one of them was", () => {
+    expect(merchantMonthly(basis, "Shop", 120000, 5, 46000).monthlyCents).toBeNull();
+    expect(merchantMonthly(basis, "Shop", 120000, 3, 37100).monthlyCents).toBeNull();
+  });
 });
