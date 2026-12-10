@@ -8,8 +8,10 @@ import { useAddLoan } from "../../../components/loans/use-add-loan.tsx";
 import { debtsWithoutBalance } from "../../../components/net-label.ts";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { Table } from "../../../components/table/Table.tsx";
+import { Notice } from "../../../components/ui/Notice.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
 import { answerMoney, date, monthLabel, monthLong, money } from "../../../format.ts";
+import { SETTINGS_ANCHOR, settingsHash } from "../../../routes.ts";
 import { figureName, t } from "../../../text.ts";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { HoldingPanels, type HoldingSide } from "../holdings/HoldingPanels.tsx";
@@ -43,7 +45,7 @@ export function EndedCredits({ ended }: { ended: LoansReport["ended"] }) {
  * month ends (today's for the running month), the readout above naming the lit month's figures and the lists of the accounts and
  * cards under it with what each moved in 90 days. A click on a bar leaves the other side's lists out. The loans are added here, also by
  * a viewer with no account, whose panel has nothing else. Every figure is the answer's own; the net figure is told only while every debt
- * has its balance. An account with no balance has no column and no row of figures, and nothing says so.
+ * has its balance. An account with no balance has no column and no row of figures; when no account has one, a notice names where it is typed.
  */
 function Balances({ ctx }: SectionProps) {
   const r = ctx.data.balances;
@@ -151,6 +153,12 @@ function Balances({ ctx }: SectionProps) {
         )}
       </section>
       {drawn && <ChartWithTable chart={null} title={t("table.folded_months")} rows={shown.length} table={table} />}
+      {/* accounts with no balance (a statement file brings none) have nothing to draw: say where a balance is typed */}
+      {r.accounts.length === 0 && ctx.meta.accounts.length > 0 && (
+        <Notice>
+          {t("holdings.no_balance")} <a href={settingsHash("banks", SETTINGS_ANCHOR.accounts)}>{t("holdings.no_balance_link")}</a>
+        </Notice>
+      )}
       {/* a viewer with no account has nothing more here */}
       {r.accounts.length > 0 && <HoldingPanels holdings={h} meta={ctx.meta} loansListed={listsLoans(ctx.data.loans)} changes={r.rowChanges} side={side} />}
       <EndedCredits ended={ctx.data.loans.ended} />

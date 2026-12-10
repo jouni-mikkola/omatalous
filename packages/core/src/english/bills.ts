@@ -154,6 +154,8 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "holdings.assets": "Assets",
   "holdings.assets_at": "Assets {month}",
   "holdings.assets_today": "Assets today",
+  "holdings.no_balance": "The accounts have no balance, so there is nothing to show here. A bank connection fetches the balance itself, and for an account brought in from a file it can be typed.",
+  "holdings.no_balance_link": "Type a balance",
   "holdings.change_90": "90 d",
   "holdings.span": "Span",
   "holdings.span_6": "6 mo",
