@@ -23,6 +23,8 @@ function Fail($message) {
   if (Test-Path $logs) {
     Get-ChildItem $logs -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 40 | Write-Host }
   }
+  # the later steps of the job install their own: what this one left would fail them too, and hide which step broke
+  try { & $node $helper uninstall --purge *> $null; Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue } catch { }
   exit 1
 }
 function Say($message) { Write-Host "windows-service: $message" }
@@ -35,9 +37,13 @@ function WaitHealth($port, $seconds) {
   while ((Get-Date) -lt $until) { if (Health $port) { return $true }; Start-Sleep -Milliseconds 500 }
   return $false
 }
-# the server's node.exe: the one process started from a version folder with the server bundle
+# the node.exe programs started from a version folder: the server, the maintenance task's helper and the command lines it runs
+function InstalledNodes { Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*\Omatalous\versions\*' } }
+# the server's node.exe: the one the service's wrapper started. The task's command lines run the same bundle.
 function ServerProcess {
-  Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*\Omatalous\versions\*dist\node.js*' } | Select-Object -First 1
+  $wrapper = (Get-CimInstance Win32_Service -Filter "Name='$service'").ProcessId
+  if (-not $wrapper) { return $null }
+  InstalledNodes | Where-Object { $_.ParentProcessId -eq $wrapper -and $_.CommandLine -like '*dist\node.js*' } | Select-Object -First 1
 }
 # the installed server's command line, with the service's own settings
 function Invoke-App {
@@ -79,11 +85,28 @@ Say 'ordinary users have no access to the data folders'
 
 # 3
 Invoke-App user create aino --admin --name Aino | Out-Null
+# The maintenance task runs the app's command line every minute, and that holds the database open for a moment. The
+# last program to close a database removes its -wal file, so a stop during such a moment leaves the file to the command
+# line (seen once on a slow runner, 3 s after a full minute). The task is off and its run over while the stop is judged.
+$schtasks = Join-Path $env:SystemRoot 'System32\schtasks.exe'
+$task = 'Omatalous maintenance'
+& $schtasks /Change /TN $task /DISABLE | Out-Null
+if ($LASTEXITCODE -ne 0) { Fail 'the maintenance task could not be switched off' }
+& $schtasks /End /TN $task | Out-Null
+$server = ServerProcess
+if (-not $server) { Fail 'no node.exe of the service' }
+$until = (Get-Date).AddSeconds(30)
+while (InstalledNodes | Where-Object { $_.ProcessId -ne $server.ProcessId }) {
+  if ((Get-Date) -gt $until) { Fail 'a run of the maintenance task did not end' }
+  Start-Sleep -Milliseconds 500
+}
 Stop-Service $service
 $db = Join-Path $dataRoot 'data\banking.db'
 if (-not (Test-Path $db)) { Fail "no database at $db" }
 if (Test-Path "$db-wal") { Fail 'a stop left banking.db-wal behind: the server was not stopped cleanly' }
 Start-Service $service
+& $schtasks /Change /TN $task /ENABLE | Out-Null
+if ($LASTEXITCODE -ne 0) { Fail 'the maintenance task could not be switched on again' }
 if (-not (WaitHealth $port 60)) { Fail 'no health answer after the service started again' }
 $users = Invoke-App user list | Out-String
 if ($users -notmatch '(?m)^aino\s+admin') { Fail "the user is gone after a restart: $users" }
