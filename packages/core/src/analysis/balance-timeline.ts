@@ -114,8 +114,15 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     rowsOf.set(day, found);
     return found;
   };
+  // a transfer from one counted account to another moves nothing in the sum the line draws, so neither leg is a row of the day
+  const legs = new Set<string>();
+  const moves = ctx.txs.filter((t) => t.isTransfer && t.status === "booked" && ids.has(t.accountId) && t.day >= past[0]!.day && t.day <= today);
+  for (const out of moves.filter((t) => t.amountCents < 0)) {
+    const back = moves.find((t) => t.day === out.day && t.amountCents === -out.amountCents && t.accountId !== out.accountId && !legs.has(t.id));
+    if (back) legs.add(out.id).add(back.id);
+  }
   for (const t of ctx.txs) {
-    if (t.status !== "booked" || !ids.has(t.accountId) || t.day < past[0]!.day || t.day > today) continue;
+    if (t.status !== "booked" || !ids.has(t.accountId) || t.day < past[0]!.day || t.day > today || legs.has(t.id)) continue;
     const entry = dayOf(t.day);
     entry.rows.push({ name: t.merchant, cents: t.amountCents });
     if (isEarnedIncome(t)) entry.pay = true;
