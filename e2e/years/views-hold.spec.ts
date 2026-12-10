@@ -132,13 +132,13 @@ test(`five years and a 60-character payee at ${WIDTH} px: no view scrolls sidewa
 
 test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a reload and over Ohita`, async ({ browser }) => {
   const { context, page } = await phone(browser);
-  // the household has no bank to fail: the server's answer about its last fetch is changed on the way, as open-sync.spec.ts
-  // does for its route. Everything else of the answer is the server's own.
+  // the household has no bank to fail: the queue's answer gets the item of two failed fetches on the way, as open-sync.spec.ts
+  // changes the answer of its route. Everything else of the answer is the server's own.
   const at = new Date(Date.now() - 3_600_000).toISOString();
-  await page.route("**/api/meta", async (route) => {
+  await page.route("**/api/review", async (route) => {
     const answer = await route.fetch();
-    const meta = await answer.json();
-    await route.fulfill({ response: answer, json: { ...meta, lastSync: { id: 4242, trigger: "open", startedAt: at, finishedAt: at, status: "failed", fetched: 0, inserted: 0, message: "Pankki ei vastannut." } } });
+    const queue = await answer.json();
+    await route.fulfill({ response: answer, json: { ...queue, items: [...queue.items, { kind: "sync_failing", id: "sync_failing", cents: 0, at }] } });
   });
   const item = page.locator("section.review-item");
   // a household with questions of several kinds starts at the list of groups: the fetch is in Pankkiyhteydet
@@ -152,18 +152,18 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
     else await page.reload();
     await openFetch(round);
     await expect(item, round).toBeVisible({ timeout: 20_000 });
-    await expect(item.locator(".review-q"), round).toContainText("Emme saaneet tapahtumia pankista.");
-    await expect(item.locator(".review-line"), round).toContainText("Pankki ei vastannut.");
-    await expect(item.getByRole("link", { name: "Hae nyt" }), round).toBeVisible();
+    await expect(item.locator(".review-q"), round).toContainText("Kaksi viimeisintä pankkihakua epäonnistui.");
+    await expect(item.locator(".review-line"), round).toContainText("eikä tuonut tapahtumia.");
+    await expect(item.getByRole("link", { name: "Katso tiedot" }), round).toBeVisible();
   }
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(await cutSums(page)).toEqual([]);
   // passed with Ohita it is still of the queue: the next sitting starts with it
   await item.getByRole("button", { name: /Ohita/ }).click();
-  await expect(item.locator(".review-q")).not.toContainText("Emme saaneet tapahtumia pankista.");
+  await expect(item.locator(".review-q")).not.toContainText("Kaksi viimeisintä pankkihakua epäonnistui.");
   await page.reload();
   await openFetch("after Ohita");
-  await expect(item.locator(".review-q")).toContainText("Emme saaneet tapahtumia pankista.", { timeout: 20_000 });
+  await expect(item.locator(".review-q")).toContainText("Kaksi viimeisintä pankkihakua epäonnistui.", { timeout: 20_000 });
   await context.close();
 });
 
@@ -174,6 +174,6 @@ test("a fetch that went through leaves no such item", async ({ browser }) => {
   // the item would be in Pankkiyhteydet: open that group if the household has one
   const banks = page.locator(".review-group", { hasText: "Pankkiyhteydet" });
   if (await banks.isVisible()) await banks.click();
-  await expect(page.locator("main")).not.toContainText("Emme saaneet tapahtumia pankista.");
+  await expect(page.locator("main")).not.toContainText("Kaksi viimeisintä pankkihakua epäonnistui.");
   await context.close();
 });
