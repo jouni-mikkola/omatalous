@@ -47,10 +47,10 @@ for (const width of [390, 1440] as const) {
     await expect(page.locator(".tl-label")).not.toContainText("tänään");
     await page.mouse.move(0, 0);
     await expect(page.locator(".tl-label")).toContainText("tänään");
-    // the figures: the month's spending and income, the cards and the next 30 days' bills are fields of the answer
+    // the figures: the month's spending and income, the cards and the lowest day before the pay are fields of the answer
     const figure = async (key: string) => cents(await page.locator(`.numbers [data-figure=${key}] .fig`).innerText());
     expect(Math.abs((await figure("spend")) - front.month.spendCents)).toBeLessThan(100);
-    expect(Math.abs((await figure("bills")) - front.upcoming.dueCents)).toBeLessThan(100);
+    expect(Math.abs((await figure("low")) - timeline.low.cents)).toBeLessThan(100);
     // Tulossa lists the next five payments of the answer, the pay as a row
     expect(front.upcoming.rows.length, "the demo household has coming payments").toBeGreaterThan(0);
     await expect(page.locator(".home-coming-rows li")).toHaveCount(Math.min(5, front.upcoming.rows.length));
