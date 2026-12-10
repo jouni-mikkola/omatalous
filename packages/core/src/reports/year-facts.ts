@@ -2,6 +2,8 @@
 import type { AnalysisContext } from "../analysis/context.ts";
 import { monthlyRun, type PayeeRow, payeeRows } from "../analysis/merchant.ts";
 import type { DateRange } from "../analysis/period.ts";
+import { type CalendarDay, calendarDays } from "../day-bins.ts";
+import { daysBetween } from "../dates.ts";
 import { YEAR_CARD_ROWS } from "../thresholds.ts";
 import type { IsoDate } from "../types.ts";
 
@@ -42,6 +44,10 @@ export interface YearFactsReport {
   monthly: MonthlyPayee[];
   /** What their prices now add up to, per month. */
   monthlyNowCents: number;
+  /** The days of the range with money out, each with its tint step (`calendarDays`): the year calendar. */
+  days: CalendarDay[];
+  /** The days from the first row the data has (or the range's start) to the range's end: what "days with a purchase" is of. */
+  coveredDays: number;
 }
 
 /**
@@ -69,6 +75,10 @@ export function yearFactsReport(ctx: AnalysisContext, range: DateRange): YearFac
       return run ? [{ name: p.name, months: run.months, first: run.steps[0]!, now: run.steps.at(-1)! }] : [];
     })
     .sort((a, b) => b.now.cents - a.now.cents || a.name.localeCompare(b.name));
+  const daySums = new Map<IsoDate, number>();
+  for (const p of payees) for (const r of p.rows) daySums.set(r.date, (daySums.get(r.date) ?? 0) + r.cents);
+  const firstRow = ctx.txs.reduce<IsoDate | null>((min, t) => (min === null || t.bookingDate < min ? t.bookingDate : min), null);
+  const covered = firstRow && firstRow > range.from ? firstRow : range.from;
   return {
     from: range.from,
     to: range.to,
@@ -78,5 +88,7 @@ export function yearFactsReport(ctx: AnalysisContext, range: DateRange): YearFac
     largest,
     monthly,
     monthlyNowCents: cents(monthly.map((m) => m.now)),
+    days: calendarDays([...daySums].map(([date, sum]) => ({ date, cents: sum }))),
+    coveredDays: Math.max(0, daysBetween(covered, range.to) + 1),
   };
 }

@@ -1,0 +1,22 @@
+/* The year calendar (charts/YearCalendar.tsx): a column a week, a row a weekday, a day in one of four tints of the panel's accent. */
+@layer components {
+.yc { display: grid; gap: var(--sp-16); min-inline-size: 0; }
+.ys-card .yc { margin-block-start: auto; }
+.yc-row { --yc-gap: var(--stroke); display: grid; gap: var(--sp-4); min-inline-size: 0; }
+.yc-months, .yc-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--yc-gap); }
+.yc-months { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--tone-fg2); text-transform: uppercase; }
+.yc-months span { white-space: nowrap; }
+/* a name near the end of the row stands against its right edge, so it never runs out of the panel */
+.yc-months .yc-late { justify-self: end; }
+.yc-grid { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+.yc-day, .yc-off { display: block; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--stroke); }
+.yc-day { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
+.yc-off { background: none; }
+i.yc-day[data-date] { cursor: pointer; }
+.yc-day[data-level="1"] { background: color-mix(in oklch, var(--tone-hi) 30%, transparent); }
+.yc-day[data-level="2"] { background: color-mix(in oklch, var(--tone-hi) 52%, transparent); }
+.yc-day[data-level="3"] { background: color-mix(in oklch, var(--tone-hi) 76%, transparent); }
+.yc-day[data-level="4"] { background: var(--tone-hi); }
+i.yc-day[data-date]:hover { outline: 1px solid var(--tone-fg); }
+i.yc-day[data-date]:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
+}

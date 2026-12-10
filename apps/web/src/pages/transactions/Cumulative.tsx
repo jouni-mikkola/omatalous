@@ -57,7 +57,7 @@ export function Cumulative({ lines, index, onIndex }: { lines: CumulativeLines; 
   const sr = focused || index !== null ? [t("tx.sum_readout", { day: read.day, amount: money(read.cents) }), ...read.against.map((a) => `${t("tx.sum_same", { month: monthLong(a.month) })} ${money(a.cents)}`)].join(", ") : "";
   // a name at the end of each of the other lines, nudged apart where two ends are close
   const names = refs
-    .map((l) => ({ key: l.month, left: x(l.cents.length - 1), top: (y(l.cents[l.cents.length - 1]!) / H) * 100 - 6 }))
+    .map((l) => ({ key: l.month, left: x(l.cents.length - 1), top: (y(l.cents[l.cents.length - 1]!) / H) * 100 }))
     .sort((a, b) => a.top - b.top);
   names.forEach((l, i) => {
     const prev = names[i - 1];

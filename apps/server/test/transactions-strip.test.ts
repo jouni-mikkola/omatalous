@@ -51,6 +51,12 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     expect(against.against).toEqual({ inCents: filtered.inCents - august.inCents, outCents: filtered.outCents - august.outCents, netCents: filtered.netCents - august.netCents, leftCents: filtered.leftCents - august.leftCents });
     expect(filtered.against).toBeNull();
 
+    // a span of over three months has the days that spent as a calendar, one of the days adding up to the strip; a month has none
+    const year = (await admin.call("GET", "/api/transactions?from=2026-01-01&to=2026-09-30&limit=1")).body;
+    expect(year.calendar.reduce((n: number, d: { cents: number }) => n + d.cents, 0)).toBe(year.outCents);
+    expect(year.calendar.find((d: { date: string }) => d.date === "2026-09-03")).toMatchObject({ cents: 10666, level: 3 });
+    expect(filtered.calendar).toBeUndefined();
+
     // the running total of a month ends at its Menot, and the month before is a line only where it has rows
     const running = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30&cumulative=1&limit=1")).body.cumulative;
     expect(running.month).toBe("2026-09");

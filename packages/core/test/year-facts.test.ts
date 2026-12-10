@@ -23,4 +23,11 @@ describe("yearFacts", () => {
     expect(f.largest.map((p) => p.cents)).toEqual(f.largest.map((p) => p.cents).sort((a, b) => b - a));
     expect(f.monthlyNowCents).toBe(f.monthly.reduce((sum, m) => sum + m.now.cents, 0));
   });
+
+  it("gives each day that spent a tint, no more days than the span has, and the days the span covers", () => {
+    expect(f.days.length).toBeGreaterThan(0);
+    expect(f.days.every((d) => d.cents > 0 && d.level >= 1 && d.level <= 4 && d.date >= range.from && d.date <= range.to)).toBe(true);
+    expect(f.coveredDays).toBeGreaterThanOrEqual(f.days.length);
+    expect(f.coveredDays).toBeLessThanOrEqual(273);
+  });
 });

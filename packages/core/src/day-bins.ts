@@ -89,6 +89,34 @@ export function cumulativeOut(days: readonly Pick<DayMoney, "date" | "count" | "
   return Array.from({ length }, (_, i) => (sum += byDay.get(i + 1) ?? 0));
 }
 
+/** A calendar is drawn for a span that is too long for a bar a day (over three months) and fits fifty-three weeks. */
+export const calendarFits = (from: IsoDate, to: IsoDate): boolean => {
+  const span = daysBetween(from, to) + 1;
+  return span > DAY_BINS && span <= 53 * 7;
+};
+
+/** A day of a calendar: its money out and the tint step (1 to 4) it is drawn in. */
+export interface CalendarDay {
+  date: IsoDate;
+  cents: number;
+  level: 1 | 2 | 3 | 4;
+}
+
+/**
+ * The days that spent money, each with its tint step: the quarter of those days it falls in by size (the smallest
+ * quarter is 1), so one great day does not turn the others pale. Days of 0 or less are left out. Decision: which days of
+ * the year the money went on.
+ */
+export function calendarDays(days: readonly { date: IsoDate; cents: number }[]): CalendarDay[] {
+  const spent = days.filter((d) => d.cents > 0).sort((a, b) => a.cents - b.cents);
+  // equal sums take the step of the first of them
+  const first = new Map<number, number>();
+  spent.forEach((d, i) => first.has(d.cents) || first.set(d.cents, i));
+  return spent
+    .map((d) => ({ date: d.date, cents: d.cents, level: (Math.floor((4 * first.get(d.cents)!) / spent.length) + 1) as CalendarDay["level"] }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
 /** One calendar month of a payee: its rows, the money out and the mean purchase (null for a month with none). */
 interface MerchantMonth {
   month: string;
