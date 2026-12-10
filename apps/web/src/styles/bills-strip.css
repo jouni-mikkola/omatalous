@@ -10,7 +10,10 @@
 .bs-panel .segmented button[aria-pressed="true"] { background: var(--tone-hi); color: var(--panel-ink); box-shadow: none; }
 .bs-panel .btn { background: transparent; border-color: var(--tone-lo); color: var(--tone-fg); }
 
-.bs-readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: var(--sp-16) var(--sp-32); align-items: end; }
+/* the figure and the lines beside it wrap under each other when the room is short, as it is at enlarged text */
+.bs-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-16) var(--sp-32); align-items: end; }
+.bs-readout > div { flex: 1 1 auto; min-inline-size: 0; }
+.bs-readout > .bs-rows { flex: 1 1 16rem; max-inline-size: 20rem; }
 .bs-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
 .bs-readout .hero-figure { margin: var(--sp-4) 0 0; }
 /* four lines are kept, so the strip below does not move as the pointer crosses days */
