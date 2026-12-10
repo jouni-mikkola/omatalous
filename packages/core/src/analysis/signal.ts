@@ -38,11 +38,6 @@ export function meansApart(now: readonly number[], then: readonly number[], nois
   return standsOut(mean(now) - mean(then), noise * Math.sqrt(1 / now.length + 1 / then.length));
 }
 
-/** Whether the mean of `now` stands MIN_T standard errors above the mean of `then`. */
-export function clearlyAbove(now: readonly number[], then: readonly number[]): boolean {
-  return mean(now) > mean(then) && meansApart(now, then);
-}
-
 /**
  * How many standard errors one month stands `excess` above a usual level, the median of `months` months: the error
  * holds the month's own noise and the level's (a median of n months varies π/2n of a month's variance). Infinite

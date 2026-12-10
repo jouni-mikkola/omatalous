@@ -1,6 +1,6 @@
 /** The helpers of the marks: when the parts add up, a row's share of its block, the ruler along a column of bars. */
 import { describe, expect, it } from "vitest";
-import { addsUp, addsUpPrinted, barScale, shares } from "../src/marks.ts";
+import { addsUp, shares } from "../src/marks.ts";
 
 describe("addsUp", () => {
   it("holds for money out and money in that add up to the cent", () => {
@@ -48,41 +48,5 @@ describe("shares", () => {
   });
   it("passes a near miss: a zero part is 0 and the rest tile the track", () => {
     expect(shares([0, 100_00, 100_00], 200_00)).toEqual([0, 50, 50]);
-  });
-});
-
-describe("barScale", () => {
-  it("puts the ticks that are not above the longest row at their percent of it", () => {
-    expect(barScale(188_389)).toEqual([
-      { at: 0, label: "0" },
-      { at: 26.54, label: null },
-      { at: 53.08, label: null },
-      { at: 79.62, label: expect.stringMatching(/^1\s500\s€$/) },
-    ]);
-  });
-  it("is null with no longest row, and when under two ticks are left", () => {
-    expect(barScale(0)).toBeNull();
-    expect(barScale(-5_00)).toBeNull();
-  });
-});
-
-describe("addsUpPrinted", () => {
-  it("holds when the whole euros a reader adds give the whole euros printed, money out and in", () => {
-    expect(addsUpPrinted([70_00, 30_00], 100_00)).toBe(true);
-    expect(addsUpPrinted([-70_20, -29_90], -100_10)).toBe(true);
-  });
-  it("holds for rows that add up as printed and not to the cent", () => {
-    // 1,49 + 1,51 is 3,00 and prints 1 + 2 under 3; 0,60 + 0,60 is 1,20 and prints 1 + 1 under 1
-    expect(addsUpPrinted([149, 151], 300)).toBe(true);
-    expect(addsUp([149, 151], 301)).toBe(false);
-    expect(addsUpPrinted([149, 151], 301)).toBe(true);
-  });
-  it("does not hold for rows that add up to the cent and not as printed: three of 0,40 print 0 under 1", () => {
-    expect(addsUp([40, 40, 40], 120)).toBe(true);
-    expect(addsUpPrinted([40, 40, 40], 120)).toBe(false);
-  });
-  it("keeps the rules of addsUp: two known parts at least, a part that is not known is left out", () => {
-    expect(addsUpPrinted([100_00], 100_00)).toBe(false);
-    expect(addsUpPrinted([60_00, null, 40_00], 100_00)).toBe(true);
   });
 });

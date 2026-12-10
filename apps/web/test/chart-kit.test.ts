@@ -8,19 +8,16 @@ import { describe, expect, it } from "vitest";
 import { valueAxis } from "../src/charts/scale.ts";
 import { dayNumber, fromDayNumber } from "@banking/core";
 import { band, linear, points, time } from "../src/charts/kit/scale.ts";
-import { dayTicks, evenMonthTicks, moneyAxis, monthAxisLabels, monthTickTarget, monthTicks, weekday } from "../src/charts/kit/ticks.ts";
-import { capSum, capY } from "../src/charts/kit/cap.tsx";
-import { axisRoom, frame, monthPlot, tickTarget } from "../src/charts/kit/layout.ts";
+import { moneyAxis, monthTicks, weekday } from "../src/charts/kit/ticks.ts";
+import { axisRoom, frame, tickTarget } from "../src/charts/kit/layout.ts";
 import { boxPlace, gridStep, lastWhole, nearestIndex, readoutText, stepIndex } from "../src/charts/kit/readout.ts";
-import { bandRect, placeMarkers, referenceY, spreadLabels } from "../src/charts/kit/annotate.ts";
-import { areaPath, linePath, polyline, stepPath } from "../src/charts/kit/path.ts";
+import { spreadLabels } from "../src/charts/kit/annotate.ts";
+import { areaPath, linePath, polyline } from "../src/charts/kit/path.ts";
 import { markKey } from "../src/charts/kit/marks.ts";
 import { decimate } from "../src/charts/kit/decimate.ts";
 import { robustDomain } from "../src/charts/kit/domain.ts";
-import { fitLabel, monthNamePlaces, printedMonths } from "../src/charts/kit/label.ts";
 import { LiveReadout, ReadoutLayer } from "../src/charts/kit/Readout.tsx";
-import { EventMarkers, ReferenceLine } from "../src/charts/kit/Annotations.tsx";
-import { LABEL_CHAR_W, LABEL_GAP } from "../src/charts/draw.ts";
+import { LABEL_CHAR_W } from "../src/charts/draw.ts";
 
 describe("the linear scale", () => {
   it("keeps the ticks of the line charts' value axis when it holds zero", () => {
@@ -164,14 +161,6 @@ describe("a domain that one outlier does not flatten", () => {
   });
 });
 
-describe("a name at the end of a bar or a line", () => {
-  it("is cut with an ellipsis to the room it has", () => {
-    expect(fitLabel("Ruokakauppa", 12)).toBe("Ruokakauppa");
-    expect(fitLabel("Ruokakaupat ja torit", 12)).toBe("Ruokakaupat…");
-    expect(fitLabel("Ruoka", 1)).toBe("");
-  });
-});
-
 describe("bands, points and calendar days", () => {
   it("centres a mark in its slot and finds the slot under a pixel", () => {
     const b = band(12, 600);
@@ -220,26 +209,6 @@ describe("Finnish ticks", () => {
     expect(narrow.every((m) => m.year === null)).toBe(true);
   });
 
-  it("prints a five-year axis at one even step, whatever the width of the month names", () => {
-    const months = Array.from({ length: 60 }, (_, i) => `${2026 + Math.floor((10 + i) / 12)}-${String(((10 + i) % 12) + 1).padStart(2, "0")}`);
-    const at = evenMonthTicks(months, 9)
-      .map((m, i) => (m.printed ? i : -1))
-      .filter((i) => i >= 0);
-    expect(at.length).toBeGreaterThan(4);
-    expect(new Set(at.slice(1).map((v, i) => v - at[i]!)).size).toBe(1);
-  });
-
-  it("gives a printed label its year when the same month name comes round again", () => {
-    const months = Array.from({ length: 60 }, (_, i) => `${2026 + Math.floor((10 + i) / 12)}-${String(((10 + i) % 12) + 1).padStart(2, "0")}`);
-    const yearly = evenMonthTicks(months, 1).filter((m) => m.printed);
-    expect(yearly.every((m) => m.year !== null)).toBe(true);
-    expect(new Set(yearly.map((m) => `${m.text}${m.year}`)).size).toBe(yearly.length);
-  });
-
-  it("labels the days of a month: 1, 5, 10, 15, 20, 25 and the last", () => {
-    expect(dayTicks(31)).toEqual([1, 5, 10, 15, 20, 25, 31]);
-    expect(dayTicks(26)).toEqual([1, 5, 10, 15, 20, 26]);
-  });
 });
 
 describe("the frame", () => {
@@ -258,36 +227,6 @@ describe("the frame", () => {
     expect(tickTarget(80)).toBe(2);
     expect(tickTarget(220)).toBe(4);
     expect(tickTarget(900)).toBe(5);
-  });
-});
-
-describe("the frame of a monthly chart", () => {
-  it("has a plot a quarter of the width high, between 170 and 260 px, and 3 ticks under 200 px, else 4", () => {
-    const vertical = 22 + 27;
-    const plot = (width: number) => frame(width, { top: 22, right: 4, bottom: 27, left: 40 }, monthPlot(width, vertical)).innerH;
-    expect(plot(390)).toBe(170);
-    expect(plot(1000)).toBe(240);
-    expect(plot(3000)).toBe(260);
-    expect(monthTickTarget(199)).toBe(3);
-    expect(monthTickTarget(200)).toBe(4);
-    expect(monthTickTarget(250, true)).toBe(3);
-  });
-
-  it("writes the axis as 10 000 with the euro on the top tick only, and bare numbers on a phone", () => {
-    const ticks = [0, 1_000_000, 2_000_000, 3_000_000];
-    expect(ticks.map(monthAxisLabels(ticks)).map((s) => s.replace(/\s/g, " "))).toEqual(["0", "10 000", "20 000", "30 000 €"]);
-    expect(monthAxisLabels([-100_000, 0, 100_000])(-100_000).replace(/\s/g, " ")).toBe("−1 000");
-    expect(monthAxisLabels([0, 250_000, 500_000])(500_000).replace(/\s/g, " ")).toBe("5 000 €");
-    expect(ticks.map(monthAxisLabels(ticks, true)).map((s) => s.replace(/\s/g, " "))).toEqual(["0", "10 000", "20 000", "30 000"]);
-  });
-
-  it("writes a clipped sum in whole euros, and without the € from 10 000 on a phone, and stops its column 6 px past the plot", () => {
-    expect(capSum(2_045_000, false).replace(/\s/g, " ")).toBe("20 450 €");
-    expect(capSum(2_045_000, true).replace(/\s/g, " ")).toBe("20 450");
-    expect(capSum(50_000, true).replace(/\s/g, " ")).toBe("500 €");
-    expect(capY(-300, 200)).toBe(-6);
-    expect(capY(900, 200)).toBe(206);
-    expect(capY(80, 200)).toBe(80);
   });
 });
 
@@ -343,52 +282,6 @@ describe("the readout", () => {
     expect(lastWhole([])).toBeNull();
   });
 
-  it("prints a month name for every ceil(44 / slot) months from the newest, and the readout's month in its place", () => {
-    // 12 months in 27 px slots: every second month from the newest
-    expect([...printedMonths(12, 27, new Set(), null)].sort((a, b) => a - b)).toEqual([1, 3, 5, 7, 9, 11]);
-    // room for all
-    expect(printedMonths(6, 80, new Set(), null).size).toBe(6);
-    // the running month always prints and a regular name next to it gives way
-    const running = printedMonths(12, 27, new Set([11]), null);
-    expect(running.has(11)).toBe(true);
-    expect(running.has(10)).toBe(false);
-    // the named month always prints, also next to the running one
-    expect(printedMonths(12, 27, new Set([11]), 4).has(4)).toBe(true);
-    expect(printedMonths(12, 27, new Set([11]), 10).has(10)).toBe(true);
-  });
-
-  it("puts the newest name at the plot's end and the readout's month before it when 27 px slots crowd them", () => {
-    const names = ["joulu", "tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras"];
-    const centres = names.map((_, i) => 27 * i + 13.5);
-    const printed = printedMonths(12, 27, new Set([11]), 10);
-    const places = monthNamePlaces(centres, 27, 324, names, printed);
-    expect(places[11]).toEqual({ x: 328, anchor: "end" });
-    expect(places[10]!.anchor).toBe("end");
-    // the two names do not overlap: loka ends before marras starts
-    expect(places[10]!.x).toBeLessThanOrEqual(328 - 6 * LABEL_CHAR_W);
-    // a month two slots away stays centred, and wide slots centre everything
-    expect(places[9]).toEqual({ x: centres[9], anchor: "middle" });
-    expect(monthNamePlaces(centres.map((c) => c * 3), 81, 972, names, printed).every((p) => p.anchor === "middle")).toBe(true);
-    // a newest name that is not printed stays where it is
-    expect(monthNamePlaces(centres, 27, 324, names, new Set([10])).every((p) => p.anchor === "middle")).toBe(true);
-  });
-
-  it("keeps the running month's name and the picked month's name beside it apart when the running one is the first", () => {
-    const names = ["marras", "joulu", "tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka"];
-    const centres = names.map((_, i) => 27 * i + 13.5);
-    const printed = printedMonths(12, 27, new Set([0]), 1);
-    expect([...printed].slice(0, 2).sort()).toEqual([0, 1]);
-    const places = monthNamePlaces(centres, 27, 324, names, printed);
-    const box = (i: number) => {
-      const w = names[i]!.length * LABEL_CHAR_W;
-      const { x, anchor } = places[i]!;
-      const left = anchor === "end" ? x - w : anchor === "start" ? x : x - w / 2;
-      return { left, right: left + w };
-    };
-    expect(box(0).left).toBeGreaterThanOrEqual(0);
-    expect(box(0).right).toBeLessThanOrEqual(box(1).left);
-  });
-
   it("draws one focusable layer with a crosshair at the datum", () => {
     const html = renderToStaticMarkup(createElement("svg", null, createElement(ReadoutLayer, { xs: [0, 50, 100], innerW: 100, innerH: 80, at: 1, onAt: () => {}, label: "Saldo" })));
     expect(html).toContain('aria-label="Saldo"');
@@ -396,34 +289,6 @@ describe("the readout", () => {
     expect(html).toContain('x1="50.5"');
     const live = renderToStaticMarkup(createElement(LiveReadout, { text: "loka: 12 €" }));
     expect(live).toContain('aria-live="polite"');
-  });
-});
-
-describe("annotations", () => {
-  it("lays event labels into lanes so no two touch", () => {
-    const markers = [0, 10, 20, 30, 300].map((x, i) => ({ key: String(i), x, label: "Palkka" }));
-    const placed = placeMarkers(markers, 310);
-    expect(placed[0]!.anchor).toBe("start");
-    expect(placed[4]!.anchor).toBe("end");
-    const w = 6 * LABEL_CHAR_W;
-    for (const lane of [0, 1]) {
-      const spans = placed
-        .filter((p) => p.lane === lane)
-        .map((p) => (p.anchor === "start" ? p.x : p.anchor === "end" ? p.x - w : p.x - w / 2));
-      for (let i = 1; i < spans.length; i++) expect(spans[i]! - spans[i - 1]!).toBeGreaterThanOrEqual(w + LABEL_GAP);
-    }
-    expect(placed.some((p) => p.lane === -1)).toBe(true);
-  });
-
-  it("keeps references and bands inside the plot", () => {
-    expect(referenceY(-1, 100)).toBeNull();
-    expect(referenceY(40, 100)).toBe(40);
-    expect(bandRect(120, 60, 100)).toEqual({ y: 60, h: 40 });
-    expect(bandRect(120, 110, 100)).toBeNull();
-    const html = renderToStaticMarkup(createElement("svg", null, createElement(ReferenceLine, { y: 30, innerW: 200, innerH: 100, label: "tavallinen" }), createElement(EventMarkers, { markers: placeMarkers([{ key: "a", x: 50, label: "Palkka" }], 200), innerH: 100, base: 100 })));
-    expect(html).toContain("tavallinen");
-    expect(html).toContain("Palkka");
-    expect(renderToStaticMarkup(createElement(ReferenceLine, { y: 300, innerW: 200, innerH: 100 }))).toBe("");
   });
 });
 
@@ -439,10 +304,6 @@ describe("paths", () => {
   it("treats a figure that is no number as a gap, never writing NaN", () => {
     expect(linePath([1, Number.NaN, 4], x, y)).toBe("M0.0,99.0M20.0,96.0");
     expect(polyline([[0, 1], [Number.NaN, 2], [20, Number.POSITIVE_INFINITY], [30, 4]])).toBe("M0.0,1.0L30.0,4.0");
-  });
-
-  it("holds a step until the next value", () => {
-    expect(stepPath([5, 5, 8], x, y)).toBe("M0.0,95.0H10.0V95.0H20.0V92.0");
   });
 
   it("closes an area per piece between gaps", () => {

@@ -72,5 +72,4 @@ details.card[open] > summary.card-head { margin-bottom: var(--sp-12); }
 .acc-name > :first-child { margin-top: var(--sp-4); }
 .acc-mark { display: inline-flex; flex: none; }
 /* an account line wears the wide plate: a long name wraps beside it at a phone width and is not cut */
-.holding-account .st-name { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 }

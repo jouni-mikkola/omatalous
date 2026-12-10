@@ -1,11 +1,11 @@
 /**
- * The choices Holdings and HoldingPanels make about their rows: which accounts and which cards need their number to be told apart, how a
- * card is named and which tone its picture has, and the figure and address of a row. The name of the figure the block sums up is `components/net-label.ts`.
+ * The choices HoldingPanels makes about its rows: which accounts and which cards need their number to be told apart, how a
+ * card is named, and the figure and address of a row. The name of the figure the block sums up is `components/net-label.ts`.
  * No sum is made here: every total is core's.
  */
 import { cardName } from "@banking/core";
 import { query } from "../../../api.ts";
-import { answerMoney, money, moneyIn } from "../../../format.ts";
+import { money, moneyIn } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import type { DashboardData } from "../../../types.ts";
 
@@ -17,17 +17,6 @@ export const ACCOUNT_TYPES = ["checking", "savings", "other"] as const;
 /** A figure of the answer, or the dash for one the bank did not give. */
 export const figure = (cents: number | null, foreign?: { currency: string; cents: number } | null): string =>
   foreign ? moneyIn(foreign.cents, foreign.currency) : cents === null ? "–" : money(cents);
-
-/** What a card's own rows did to its debt (`flow` of the answer, `cardFlow` for the cards together): one line for the change and one for what made it, the money told by core. Empty without a flow. */
-export function cardFlowLines(flow: Omit<NonNullable<Answer["cardFlow"]>, "cards"> | null): string[] {
-  if (!flow) return [];
-  const { changeCents: change, days } = flow;
-  const head = change > 0 ? t("holdings.flow_grew", { sum: answerMoney(change), days }) : change < 0 ? t("holdings.flow_shrank", { sum: answerMoney(-change), days }) : t("holdings.flow_flat", { days });
-  const parts = [t("holdings.flow_bought", { sum: answerMoney(flow.boughtCents) }), t("holdings.flow_paid", { sum: answerMoney(flow.paidCents) })];
-  if (flow.drawnCents > 0) parts.push(t("holdings.flow_drawn", { sum: answerMoney(flow.drawnCents) }));
-  if (flow.costCents > 0) parts.push(t("holdings.flow_cost", { sum: answerMoney(flow.costCents) }));
-  return [head, parts.join(" · ")];
-}
 
 /** An account's rows in Tapahtumat for the running month, as a bank's account page opens; the reader can change the period there. */
 export const accountRows = (id: string, today: string): string => `#/transactions${query({ accountId: id, from: `${today.slice(0, 7)}-01`, to: today })}`;
@@ -41,27 +30,6 @@ export function maskedNames(accounts: readonly Pick<Answer["accounts"][number], 
   const count = new Map<string, number>();
   for (const a of accounts) count.set(key(a.name), (count.get(key(a.name)) ?? 0) + 1);
   return new Map(accounts.flatMap((a) => (a.mask && (count.get(key(a.name)) ?? 0) > 1 ? [[a.id, a.mask] as const] : [])));
-}
-
-/** The look of a card's picture on Yhteenveto: one of five tones. */
-export type CardTone = "gold" | "platinum" | "black" | "silver" | "plain";
-
-/** The stems of a card's name that give a tone, in the order they are tried: black before platinum before gold. */
-const TONE_STEMS: readonly (readonly [Exclude<CardTone, "plain">, readonly string[]])[] = [
-  ["black", ["black", "musta", "elite", "infinite"]],
-  ["platinum", ["platinum", "platina"]],
-  ["gold", ["gold", "kulta"]],
-  ["silver", ["silver", "hopea"]],
-];
-
-/**
- * The tone of a card's picture, from the card's own name: the bank sends no card class, so the name is all there is to read.
- * A word counts when it starts with a stem, so a compound such as "kultakortti" is found too, and so is "Goldman".
- * Black is tried first, then platinum, gold and silver; any other name is plain.
- */
-export function cardTone(name: string): CardTone {
-  const words = name.toLowerCase().match(/\p{L}+/gu) ?? [];
-  return TONE_STEMS.find(([, stems]) => words.some((w) => stems.some((s) => w.startsWith(s))))?.[0] ?? "plain";
 }
 
 /**

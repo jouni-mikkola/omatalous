@@ -109,9 +109,6 @@ export const CONNECT_BANK_HASH = hashOf({ page: `settings/${FIRST_TARGET}`, para
 /** Where a debt's missing balance is typed: Tarkistettavat opens at Täydennä lainat (the item `loan-terms` of the server). */
 export const LOAN_TERMS_HASH = hashOf({ page: "review", params: new URLSearchParams({ item: "loan-terms" }) });
 
-/** Where one debt's missing balance is typed: Tarkistettavat opens at that debt's own question (`debtId` of an unsaved debt, the `loan-terms:<debt>` item). */
-export const loanTermsHash = (debtId: string): string => hashOf({ page: "review", params: new URLSearchParams({ item: `loan-terms:${debtId}` }) });
-
 /** The address of a card of Asetukset by its anchor: the card's target is looked up, so a link names only the card. */
 export function settingsCardHash(anchor: string, params?: URLSearchParams): string {
   return settingsHash(targetOfCard(anchor) ?? FIRST_TARGET, anchor, params);
@@ -173,9 +170,6 @@ export function loansRoute(open?: { loan: string; edit?: boolean; account?: stri
   if (open.edit && open.account) params.set(LOAN_LINK_PARAM.account, open.account);
   return { page: "balances", params, anchor: LOANS_REPORT_ANCHOR };
 }
-
-/** The list of loans on Varat ja velat: the page scrolled to Lainat, for a link from the same page's head. */
-export const LOANS_LIST_HASH = hashOf({ page: "balances", params: new URLSearchParams(), anchor: LOANS_REPORT_ANCHOR });
 
 /** The address of a loan's row in Varat ja velat, open. */
 export const loanHash = (loan: string): string => hashOf(loansRoute({ loan }));

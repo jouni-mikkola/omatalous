@@ -41,12 +41,6 @@ export function loanTermsList<D extends ListedDebt>(debts: readonly D[]): D[] {
   return [...known, ...once.filter((d) => d.yearCents === null)];
 }
 
-/** The known years of payments of the list added, null when no debt of it has one. */
-export function loanTermsListCents(debts: readonly ListedDebt[]): number | null {
-  const known = debts.flatMap((d) => (d.yearCents === null ? [] : [d.yearCents]));
-  return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
-}
-
 /** A year of a saved loan's typed payments, null while its payment or its interval is not known. */
 export function savedLoanYearCents(loan: Loan): number | null {
   const payment = typedPayment(loan);

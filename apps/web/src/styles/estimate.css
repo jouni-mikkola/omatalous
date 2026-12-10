@@ -7,5 +7,4 @@
 .fig-approx { display: inline-flex; align-items: baseline; gap: var(--sp-4); }
 .fig-approx-sign { color: var(--text-2); font-weight: var(--w-regular); }
 .est-line { fill: none; stroke: var(--estimate-edge); stroke-dasharray: 4 4; }
-.chart .est-band { fill: var(--estimate-fill); }
 }

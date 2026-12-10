@@ -34,11 +34,6 @@ export function sortRows<T>(rows: readonly T[], value: (row: T) => number | stri
     .map((x) => x.row);
 }
 
-/** The rows in the order of `sort`, the server's order (the same array) without one. */
-export function sortBy<R, K extends string>(rows: readonly R[], sort: Sort<K>, value: (row: R, key: K) => number | string | null): readonly R[] {
-  return sort ? sortRows(rows, (r) => value(r, sort.key), sort.dir) : rows;
-}
-
 /** The order a column gives, in words: "Lokakuu, suurin ensin". A column of names goes by the alphabet, figures by size. */
 export function sortPhrase(label: string, dir: SortDir, text: boolean): string {
   if (text) return `${label}, ${dir === "ascending" ? t("table.sort_az") : t("table.sort_za")}`;

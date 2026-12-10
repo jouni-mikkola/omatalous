@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { useSelect } from "../../components/table/selection.tsx";
 import { crisp } from "../draw.ts";
 import { t } from "../../text.ts";
@@ -127,47 +127,6 @@ export function ReadoutLayer({
         onKeyDown={onKey}
       />
     </>
-  );
-}
-
-/**
- * The line above a monthly chart that names the month and each series with its colour and sum, in place of a legend: the
- * month the pointer or the keys are on, else the last whole month. `note` says the month is not whole.
- */
-export function ReadoutLine({ title, parts, note }: { title: string; parts: readonly { name: string; value: string; swatch: ReactNode }[]; note?: string }) {
-  return (
-    <div className="readout-line" aria-hidden="true">
-      <strong className="readout-title">{title}</strong>
-      {parts.map((p) => (
-        <span className="readout-part" key={p.name}>
-          {p.swatch}
-          {p.name} <strong>{p.value}</strong>
-        </span>
-      ))}
-      {note && <span className="readout-note">{note}</span>}
-    </div>
-  );
-}
-
-/** Room a monthly chart adds above its plot, over the room for a clipped sum, for the name of its dashed level. */
-export const USUAL_STRIP = 16;
-/** Length of the dashed sample that ties the name to its line. */
-const USUAL_SAMPLE = 16;
-
-/**
- * The name of the dashed level, in the strip above the plot (`above` is the room over the plot that is not the strip),
- * right-aligned to the plot's end after a short dashed sample of the line. It stands where no column can reach, so
- * nothing covers it.
- */
-export function UsualLabel({ innerW, above, text }: { innerW: number; above: number; text: string }) {
-  const y = -(above + 4);
-  return (
-    <g className="usual-name" pointerEvents="none">
-      <line className="usual-sample" x1={innerW - USUAL_SAMPLE} x2={innerW} y1={y - 4} y2={y - 4} />
-      <text className="usual-label" x={innerW - USUAL_SAMPLE - 6} y={y} textAnchor="end">
-        {text}
-      </text>
-    </g>
   );
 }
 

@@ -34,18 +34,8 @@ export function partText(part: Part | undefined, kind: "account" | "debt", trace
  */
 export const typedByText = (typedBy: string | undefined): string | null => (typedBy ? t("part.added_by", { name: typedBy }) : null);
 
-/** The viewer's part of one of their own accounts, where it is below the whole. */
-export function ownPart(meta: Pick<Meta, "accounts">, accountId: string): Part | undefined {
-  const part = (meta.accounts.find((a) => a.id === accountId) as Told | undefined)?.part;
-  return belowWhole(part) ? part : undefined;
-}
-
 /** The viewer has an account of their own at a part below the whole: the own view counts parts, Koko talous the whole. */
 export const viewsParts = (meta: Pick<Meta, "accounts">): boolean => meta.accounts.some((a) => belowWhole((a as Told).part));
-
-/** Some account in view has more than one user, so a split of its income or its parts is there to be told. */
-export const hasJointAccount = (meta: Pick<Meta, "accounts" | "sharedAccounts">): boolean =>
-  [...meta.accounts, ...meta.sharedAccounts].some((a) => ((a as Told).use?.users.length ?? 0) > 1);
 
 /** The anchor of an account's parts on Tilit, where "Valitse, kenen osuus" and the notices of a split lead. */
 export const partAnchor = (accountId: string): string => `tili-${accountId}`;

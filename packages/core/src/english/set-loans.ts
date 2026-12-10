@@ -26,7 +26,6 @@ export const EN_SET_LOANS: Record<keyof typeof FI_SET_LOANS, string> = {
   "set.loans.loan_pick_kind": "Choose a kind.",
   "set.loans.loan_pick_date": "Choose a date.",
   "set.loans.loan_need_balance": "Enter how much of the loan is left.",
-  "set.loans.proposal_question": "Is this a loan payment?",
   "set.loans.f_lender": "Lender",
   "set.loans.f_balance": "Loan left",
   "set.loans.f_balance_date": "Balance date",

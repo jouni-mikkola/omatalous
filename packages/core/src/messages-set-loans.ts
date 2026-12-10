@@ -28,7 +28,6 @@ export const FI_SET_LOANS = {
   "set.loans.loan_pick_kind": "Valitse laji.",
   "set.loans.loan_pick_date": "Valitse päivä.",
   "set.loans.loan_need_balance": "Anna, paljonko lainaa on jäljellä.",
-  "set.loans.proposal_question": "Onko tämä lainan maksu?",
   "set.loans.f_lender": "Lainanantaja",
   "set.loans.f_balance": "Lainaa jäljellä",
   "set.loans.f_balance_date": "Saldon päivä",
