@@ -55,8 +55,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
         run: |
-          proof=true
           windows=true
+          proof=true
           if [[ $EVENT == pull_request ]]; then
             # any failure of the diff leaves proof on
             if files=$(git diff --name-only "origin/$BASE_REF...HEAD") && [[ -n $files ]]; then
