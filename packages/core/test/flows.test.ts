@@ -226,7 +226,7 @@ describe("everyday money", () => {
     [-39.9, "ALKO KAMPPI", null, "alcohol", "consumption"],
     [-28, "JÄSENMAKSU 10/2026", "TEHY RY", "memberships", "consumption"],
     [-41.7, "ASIAKASMAKSU", "PIRKANMAAN HYVINVOINTIALUE", "health", "consumption"],
-    [-45, "LASKU 2026-118", "ESPOON KAUPUNKI", "taxes", "consumption"],
+    [-45, "LASKU 2026-118", "ESPOON KAUPUNKI", "public_fees", "consumption"],
     [650, "VUOKRA 10/2026", "VIRTANEN LIISA", "income", "income"],
   ] as const)("%d %s → %s", (euros, description, counterparty, category, flow) => {
     const { byDesc, flows } = run([row("chk", "2026-09-15", euros, description, counterparty)], [checking]);
@@ -286,8 +286,15 @@ describe("payment services that carry gambling money", () => {
     expect(totals.incomeCents).toBe(0);
   });
 
-  it("with no gambling row from the service its payout stays income", () => {
-    const { byDesc } = run([trustly("2026-09-12", 100, "Viite 456789"), trustly("2026-09-14", -50, "Vinn 77")], [checking]);
+  it("with no gambling row from the service its payout is the household's own money back: the category of its payments to the service, no income", () => {
+    // the payout before the payment: no refund of it, and still money of the household's own
+    const { byDesc, totals } = run([trustly("2026-09-08", 100, "Viite 456789"), trustly("2026-09-10", -150, "Viite 77")], [checking]);
+    expect(byDesc("Viite 456789")).toMatchObject({ category: "other", categorySource: "rule" });
+    expect(totals.incomeCents).toBe(0);
+  });
+
+  it("a payout of a service the household never paid stays income", () => {
+    const { byDesc } = run([trustly("2026-09-12", 100, "Viite 456789")], [checking]);
     expect(byDesc("Viite 456789").category).toBe("income");
   });
 

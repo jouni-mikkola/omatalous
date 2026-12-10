@@ -188,7 +188,7 @@ const ROWS: readonly Row[] = [...SAMPLE_A, ...SAMPLE_B];
 const KNOWN_MISSES: Readonly<Record<string, { got: string; why: string }>> = {
   "PERTTI ESIMERKKI|Kiitos kyydistä": { got: "other", why: "a person's name with a thank-you text is no evidence of a payment between people; Tarkistettavat asks" },
   "|KOULULAISTEN RUOKA": { got: "restaurants", why: "the MCC says a restaurant and the name is no trade word for children's care" },
-  "|HELSINGIN KAUPUNKI VESI": { got: "taxes", why: "a city's name stands for its fees (Verot, maksut ja sakot); a utility row named after the city is not told from them" },
+  "|HELSINGIN KAUPUNKI VESI": { got: "public_fees", why: "a city's name stands for its fees (Viranomaismaksut ja sakot); a utility row named after the city is not told from them" },
   "|LEIKKI PAIKKA PUPUT": { got: "entertainment", why: "the MCC says entertainment and the name is no trade word for children's care" },
 };
 

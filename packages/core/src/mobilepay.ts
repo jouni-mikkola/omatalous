@@ -26,8 +26,18 @@ export function isUnnamedMobilePay(t: { counterparty?: string | null; descriptio
 }
 
 /** Categories a friend's share is never set against: bills and contracts, cash, people and card bills are no shared purchase. */
-const NOT_SHARED = new Set(["housing", "utilities", "telecom", "insurance", "taxes", "fees", "memberships", "cash", "p2p", "card_bill"]);
+const NOT_SHARED = new Set(["housing", "utilities", "telecom", "insurance", "taxes", "public_fees", "fees", "memberships", "cash", "p2p", "card_bill", "gambling"]);
 export const isSharedPurchase = (category: string): boolean => !NOT_SHARED.has(category);
+
+/** Sources that say no rule read the row: what it pays is a guess of the merchant's other rows or its register entry at most. */
+const UNREAD_SOURCES: ReadonlySet<string> = new Set(["default", "merchant", "industry"]);
+/**
+ * Whether an unnamed wallet share may be set against a payment: a shared purchase by its category, and no payment to an
+ * account that no rule read. Such a row is an invoice of something unknown, a card's bill paid to the bank among them,
+ * and a share set against it would keep it out of the pairing that tells what it is.
+ */
+export const takesWalletShares = (t: { category: string; categorySource: string; counterpartyIban?: string | null }): boolean =>
+  isSharedPurchase(t.category) && !(UNREAD_SOURCES.has(t.categorySource) && !!t.counterpartyIban?.trim());
 
 /** How many days before an answered share the purchase it belongs to may be. */
 const ANSWERED_DAYS = 14;
@@ -65,7 +75,10 @@ const isOthersTogether = (sum: number, purchase: number): boolean => {
 };
 
 /**
- * Incoming row id → the purchase it paid a share of. A row looks at the purchases 0 to `SHARE_DAYS` days before it
+ * Incoming row id → the purchase it paid a share of. A row that equals to the cent a purchase 0 to `SHARE_DAYS` days
+ * before it that has no share yet pays that purchase back whole (someone else's order on the household's card), when
+ * the sum is no whole euros: a round sum meets a round price by chance. Else a row looks at the purchases 0 to
+ * `SHARE_DAYS` days before it
  * (a purchase the row is not larger than): the nearest in time first, then the larger. A purchase takes it when the
  * row and the rows still unmatched in that purchase's window (two at least) together come to the purchase less one
  * share. Once a purchase has shares, a later row joins it when the row is about the purchase divided by 2 to 10 and the
@@ -89,7 +102,12 @@ export function matchMobilePayShares(purchases: readonly Dated[], incoming: read
       taken.set(p.id, (taken.get(p.id) ?? 0) + group.reduce((sum, r) => sum + r.cents, 0));
       for (const r of group) pending.splice(pending.indexOf(r), 1);
     };
+    const whole = row.cents % 100 === 0 ? undefined : buys.filter((p) => p.cents === row.cents && row.day >= p.day && row.day - p.day <= SHARE_DAYS && !taken.has(p.id)).sort((a, b) => b.day - a.day || (a.id < b.id ? -1 : 1))[0];
     pending.push(row);
+    if (whole) {
+      claim(whole, [row]);
+      continue;
+    }
     let done = false;
     for (const p of near) {
       if ((taken.get(p.id) ?? 0) > 0 && (taken.get(p.id) ?? 0) + row.cents < p.cents && isShareOf(row.cents, p.cents)) {

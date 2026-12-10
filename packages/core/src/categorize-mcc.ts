@@ -68,7 +68,10 @@ const MCC_RANGES: ReadonlyArray<readonly [number, number, string]> = [
   [7523, 7549, "car"],
   [7800, 7999, "entertainment"],
   [8011, 8099, "health"],
-  [9211, 9399, "taxes"],
+  // courts, fines and government services; 9311 alone is a tax payment
+  [9211, 9310, "public_fees"],
+  [9311, 9311, "taxes"],
+  [9312, 9399, "public_fees"],
 ];
 
 const GENERIC_MCC = new Set([5999]);

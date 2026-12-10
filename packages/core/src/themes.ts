@@ -99,7 +99,7 @@ export const THEMES: readonly Theme[] = [
   { id: "education", heading: "Koulutus", lines: labelled("education") },
   { id: "leisure", heading: "Vapaa-aika", lines: labelled("entertainment", "travel", "gambling", "gifts_donations") },
   { id: "insurance", heading: "Vakuutukset", lines: labelled("insurance") },
-  { id: "taxes", heading: "Verot ja maksut", lines: labelled("taxes", "memberships", "fees") },
+  { id: "taxes", heading: "Verot ja maksut", lines: labelled("taxes", "public_fees", "memberships", "fees") },
   // every category of debt service (`CategoryKind` "debt"), the mortgage and the card bill with the loans
   { id: "loans", heading: "Velanhoito", lines: labelled("mortgage", "car_loan", "loans", "student_loan", "interest", "collection", "card_bill") },
   { id: "other", heading: "Raha-asiat", lines: labelled("cash", "p2p", "other", "hold") },

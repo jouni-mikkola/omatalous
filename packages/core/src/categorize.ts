@@ -13,7 +13,7 @@ import { BONUS_PAYER_WORDS, CARD_CASH_WORDS, INTEREST_CREDIT_WORDS, OTHER_INCOME
 import { GAMBLING_NAME, isGamblingMcc, isGamblingOperator } from "./wording-gambling.ts";
 import { dealerCategory, isCarBrandDealer, isCarBrandName, isCarDealerName, isCarTradeName } from "./wording-car.ts";
 import { HOME_LOAN_WORDS, STUDENT_LOAN_WORDS } from "./wording-loan-pages.ts";
-import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isPurchaseAtPaymentService, PAYMENT_SERVICE_PURCHASE_WORDS, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, RESIDUAL_TAX_WORDS, RESURS_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
+import { CARD_BRAND_WORDS, CARD_ISSUER_BANK_WORDS, CARD_ISSUER_WORDS, CONSUMER_LENDER_WORDS, CREDIT_WORDS, DAYCARE_WORDS, declinedWords, ELECTRICITY_NETWORK_WORDS, ELECTRICITY_SELLER_WORDS, FINANCE_LENDER_WORDS, hasPayeeForm, INSTALMENT_SERVICE_WORDS, INSURER_WORDS, isBusinessPaymentText, isCashWithdrawalCode, isHousingCompanyName, isInstalmentPlanText, isLoanText, isMortgageBankText, isNoCreditText, isOwnTransferCode, isPurchaseAtPaymentService, PAYMENT_SERVICE_PURCHASE_WORDS, isRefundText, isReimbursementText, isSalaryCode, isSavingsAccountText, LANDLORD_WORDS, LOAN_WORDS, MOBILEPAY_WORDS, namesIssuerCard, namesLoanOrCredit, NORDEA_CARD_WORDS, NORDEA_FINANCE_WORDS, OTHER_TAX_WORDS, PEER_LENDING_WORDS, PENSION_PAYER_WORDS, REIMBURSEMENT_WORDS, MUNICIPALITY_PAYEE_WORDS, PARKING_FINE_WORDS, PUBLIC_FEE_WORDS, RESIDUAL_TAX_WORDS, TAX_PAYEE_WORDS, RESURS_WORDS, SWEDISH_BANK_FEE_WORDS, SWEDISH_SALARY_FIELD, words } from "./wording.ts";
 
 export interface CategorizeInput {
   merchant: string;
@@ -29,6 +29,8 @@ export interface CategorizeInput {
   steadyPayee?: boolean;
   /** Money in whose payer account is one the user's own name sent money to: the user's own account, at a bank that is not connected. Absent: not known, taken as no. */
   fromOwnAccount?: boolean;
+  /** The other party is a holder of the row's own account, by the holders the bank names for it: a joint account's other holder. Absent: not known, taken as no. */
+  holderOfAccount?: boolean;
   /** Money in on a credit card or a loan account: a credit there gives back what the bank charged. Absent: not known, taken as no. */
   onDebtAccount?: boolean;
   amountCents: number;
@@ -146,13 +148,10 @@ const PURPOSE_RULES: readonly BuiltinRule[] = [
   },
   { category: "cash", direction: "out", re: w(String.raw`KATEISNOSTO|CASH WITHDRAWAL`) },
   { category: "cash", direction: "out", re: w(String.raw`OTTO|ATM|AUTOMAATTI`), when: noSpendingCode },
-  {
-    category: "taxes",
-    direction: "out",
-    re: w(
-      String.raw`VEROHALLINTO|${RESIDUAL_TAX_WORDS}|${OTHER_TAX_WORDS}|LAHDEVERO|TRAFICOM|[A-Z]*VIRASTO|YLEISRADIO|POLIISI[A-Z]*|OIKEUSREKISTERIKESKUS|RIKESAKKO|SAKKO|PYSAKOINTIVIRHE[A-Z]*|PYSAKOINNINVALVONTA|VALVONTAMAKSU|TARKASTUSMAKSU|PARKKIPATE|TULLI|DVV|MAANMITTAUSLAITOS|PATENTTI- JA REKISTERIHALLITUS|MIGRI`,
-    ),
-  },
+  // Verot holds taxes only: the vehicle tax is one (and a line of Auto in the themes), a parking fine is a cost of the car, a fee or a fine of an office is neither
+  { category: "taxes", direction: "out", re: w(`${TAX_PAYEE_WORDS}|${RESIDUAL_TAX_WORDS}|${OTHER_TAX_WORDS}`) },
+  { category: "car", direction: "out", re: w(PARKING_FINE_WORDS) },
+  { category: "public_fees", direction: "out", re: w(PUBLIC_FEE_WORDS) },
 ];
 
 /** Consumption: specific brands before broad categories. */
@@ -304,7 +303,7 @@ const MERCHANT_RULES: readonly BuiltinRule[] = [
   { category: "restaurants", direction: "out", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI`), when: (_text, input) => input.amountCents > -3000 },
   { category: "travel", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI|[A-Z]*KYLPYLA`) },
   // last: a city or municipality without a more specific purpose (daycare and health care are matched above). A merchant rule, so a town's name is no person's (namedLikeBusiness)
-  { category: "taxes", direction: "out", re: w(String.raw`[A-Z]+N KAUPUNKI|[A-Z]+N KUNTA|KAUPUNGINKANSLIA`) },
+  { category: "public_fees", direction: "out", re: w(MUNICIPALITY_PAYEE_WORDS) },
 ];
 
 /** Generic fallbacks, after every merchant rule. */

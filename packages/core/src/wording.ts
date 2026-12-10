@@ -179,6 +179,11 @@ export const isReimbursementText = (folded: string) => REIMBURSEMENT_TEXT.test(f
 /** Residual tax and the other taxes paid to the same office, as regex alternations: taxes in categorize.ts reads both. */
 export const RESIDUAL_TAX_WORDS = alternation("RESIDUAL_TAX_WORDS");
 export const OTHER_TAX_WORDS = alternation("OTHER_TAX_WORDS");
+/** Who a tax is paid to, the fees and fines of public offices, a municipality as the payee and a parking fine, as regex alternations for the rules of categorize.ts: only the first is a tax. */
+export const TAX_PAYEE_WORDS = alternation("TAX_PAYEE_WORDS");
+export const PUBLIC_FEE_WORDS = alternation("PUBLIC_FEE_WORDS");
+export const MUNICIPALITY_PAYEE_WORDS = alternation("MUNICIPALITY_PAYEE_WORDS");
+export const PARKING_FINE_WORDS = alternation("PARKING_FINE_WORDS");
 const RESIDUAL_TAX = new RegExp(`(?<![A-Z])(?:${RESIDUAL_TAX_WORDS})(?![A-Z])`);
 const OTHER_TAX = new RegExp(`(?<![A-Z])(?:${OTHER_TAX_WORDS})(?![A-Z])`);
 export const isResidualTaxText = (folded: string) => RESIDUAL_TAX.test(folded);
@@ -208,13 +213,13 @@ export const isBuildingWorkText = (folded: string) => BUILDING_WORK.test(folded)
 const CAR_FINANCIER_WORDS = alternation("CAR_FINANCIER_WORDS");
 
 // what a car row was for: street parking is the apps the permit comparison counts; finance is a financier or a loan that names the car
-const PARKING_WORDS = words(String.raw`EASYPARK|PARKMAN|MOOVY|AIMO|AIMO PARK|APCOA|EUROPARK|Q-PARK|P-HUB|SCANDINAVIAN PARKING|PYSAKOINTI|PARKKI[A-Z]*`);
+const PARKING_WORDS = words(String.raw`EASYPARK|PARKMAN|MOOVY|AIMO|AIMO PARK|APCOA|EUROPARK|Q-PARK|P-HUB|SCANDINAVIAN PARKING|PYSAKOINTI|PARKKI[A-Z]*|${PARKING_FINE_WORDS}`);
 const CHARGING_WORDS = words(String.raw`K-LATAUS|VIRTA|PLUGIT|RECHARGE|IONITY|SUPERCHARGER|[A-Z]*LATAUS`);
 const INSPECTION_WORDS = words(String.raw`[A-Z-]*KATSASTUS[A-Z]*`);
 const SERVICE_WORDS = words(String.raw`RENGAS[A-Z]*|RENKAAT|AUTOHUOLTO|AUTOKORJAAMO|KORJAAMO|AUTOMAALAAMO|AUTOPALVELU|MEKONOMEN|EUROMASTER|VIANOR`);
 const FUEL_WORDS = words(String.raw`NESTE|ST1|ABC|SHELL|TEBOIL|SEO|GULF`);
 const CAR_INSURANCE_WORDS = words(String.raw`LIIKENNEVAKUUTUS|AUTOVAKUUTUS|AJONEUVOVAKUUTUS|KASKO[A-Z]*`);
-const VEHICLE_TAX_WORDS = words(String.raw`AJONEUVOVERO|TRAFICOM`);
+const VEHICLE_TAX_WORDS = words(String.raw`AJONEUVOVERO|TRAFICOM|LIIKENNE-? JA VIESTINTAVIRASTO`);
 const CAR_FINANCE_WORDS = words(String.raw`AUTO|AUTON|AUTOLAINA|AUTORAHOITUS|AUTO-OSAMAKSU|AUTOSOPIMUS|SANTANDER|${CAR_FINANCIER_WORDS}`);
 export const isParkingText = (folded: string) => PARKING_WORDS.test(folded);
 export const isChargingText = (folded: string) => CHARGING_WORDS.test(folded);

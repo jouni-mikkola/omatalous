@@ -84,6 +84,18 @@ const withoutServices = (text: string, payeeOnly: boolean) => INTERMEDIARIES.red
 export const isIntermediaryPayee = (name: string): boolean => INTERMEDIARIES.some((row) => new RegExp(row.re.source).test(fold(name)));
 
 /**
+ * Whether a payee's name is such a service and nothing else ("Epassi", not "Bambora Rusta"): the rows under it are
+ * purchases of whatever was bought through the service, not the payments of one contract.
+ */
+export function isIntermediaryAlone(name: string): boolean {
+  let alone = ALONE.get(name);
+  if (alone === undefined) ALONE.set(name, (alone = isIntermediaryPayee(name) && !/\p{L}/u.test(withoutServices(fold(name), true))));
+  return alone;
+}
+// asked of every row of a history, and a household's payee names are few
+const ALONE = new Map<string, boolean>();
+
+/**
  * The category of a row's payee by the lexicon, and where it came from ("rule": a company row, certain; "industry": a
  * trade word, a guess), or null. The text of a row with a payee account (an invoice, a transfer) is the payer's message
  * and is never read; a card purchase's is. A transfer under a name in the shape of a person's is a person's and not

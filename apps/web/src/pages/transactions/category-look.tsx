@@ -36,6 +36,7 @@ export const CATEGORY_ICON: Record<string, string> = {
   education: "M2 6 8 3l6 3-6 3zM4.5 7.3v3.2c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5V7.3M13.5 6v4",
   insurance: "M8 2.5l5 2v3.5c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4.5z",
   taxes: "M4 2.5h5.5l2.5 2.5v8.5H4zM9.5 2.5V5H12M6 7.5h4M6 9.5h2M10 12a1.25 1.25 0 1 0 0-.01z",
+  public_fees: "M4 2.5h8v11H4zM6 5.5h4M6 7.5h4M8 11.25a1.25 1.25 0 1 0 0-.01z",
   memberships: "M2.5 4h11v8h-11zM5.5 7.5a1 1 0 1 0 0-.01zM4 10.5c.3-1 .9-1.5 1.5-1.5s1.2.5 1.5 1.5M9 7h3M9 9h2",
   fees: "M2.5 6.5 8 3.5l5.5 3M3.5 6.5v5M6.5 6.5v5M9.5 6.5v5M12.5 6.5v5M2.5 13h11",
   cash: "M2 4.5h12v7H2zM8 8a1.5 1.5 0 1 0 0-.01zM4 6.5v3M12 6.5v3",
@@ -63,6 +64,7 @@ export const CATEGORY_ICON: Record<string, string> = {
   income: "M8 2.5v6M5.5 6 8 8.5 10.5 6M2.5 9.5h3l1 2h3l1-2h3v4h-11z",
   transfer: "M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13",
   credit_draw: "M2 4h10v7H2zM2 6.5h10M14 9.5v4M12.5 12 14 13.5 15.5 12",
+  pass_through: "M1.5 8h4M10.5 8h4M12.5 6l2 2-2 2M6 5.5h4v5H6z",
 };
 
 /** A group's icon for a category the map has no entry for: the first category of the group drawn. */

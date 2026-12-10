@@ -2,7 +2,7 @@ import { getCategory } from "./categories.ts";
 import { closedContract, runsContract } from "./contract.ts";
 import { dayNumber, monthOf } from "./dates.ts";
 import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
-import { isSharedPurchase, isUnnamedMobilePay, matchMobilePayShares } from "./mobilepay.ts";
+import { isUnnamedMobilePay, matchMobilePayShares, takesWalletShares } from "./mobilepay.ts";
 import { median } from "./stats.ts";
 import { normalizeIban } from "./transfers.ts";
 import type { IsoDate, Transaction } from "./types.ts";
@@ -183,7 +183,7 @@ function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming
   if (wallet.length) {
     const byId = new Map(list.map((p) => [p.t.id, p]));
     const shares = matchMobilePayShares(
-      list.filter((p) => isSharedPurchase(p.t.category)).map((p) => ({ id: p.t.id, day: p.day, cents: -p.t.amountCents })),
+      list.filter((p) => takesWalletShares(p.t)).map((p) => ({ id: p.t.id, day: p.day, cents: -p.t.amountCents })),
       wallet.map((i) => ({ id: i.t.id, day: i.day, cents: i.t.amountCents })),
     );
     for (const [id, purchaseId] of shares) {

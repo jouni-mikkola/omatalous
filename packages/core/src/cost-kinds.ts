@@ -15,7 +15,7 @@ export type CostKind = "essential" | "debt" | "contract" | "optional";
 
 export const COST_KINDS: readonly CostKind[] = ["essential", "debt", "contract", "optional"];
 
-const ESSENTIAL: ReadonlySet<string> = new Set(["housing", "utilities", "insurance", "telecom", "taxes", "fees", "kids"]);
+const ESSENTIAL: ReadonlySet<string> = new Set(["housing", "utilities", "insurance", "telecom", "taxes", "public_fees", "fees", "kids"]);
 const CONTRACT: ReadonlySet<string> = new Set(["leasing", "memberships"]);
 /** The kind of a bill: a loan payment is debt whatever its category, any other row by its category; none is the rest. */
 export function costKindOf(category: string | null, loanPayment = false): CostKind {

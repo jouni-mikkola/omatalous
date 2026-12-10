@@ -202,8 +202,14 @@ without saying how the difference was paid.
 | Salary, holiday pay | income ("Palkka") | |
 | Kela, unemployment fund, pension, tax refund | income ("Etuudet") | |
 | Insurance payout | income ("Hyvitykset") | premiums are spending ("Vakuutukset") |
-| Back taxes, vehicle tax, fines, municipal fees | spending ("Verot, maksut ja sakot") | |
+| Back taxes, vehicle tax | spending ("Verot") | the vehicle tax is a line of the theme *Auto* |
+| A fee or a fine of a public office, a municipality's invoice with no purpose named | spending ("Viranomaismaksut ja sakot") | a parking fine, a city's or a private company's, is "Auto, polttoaine ja pysäköinti" |
 | Union or unemployment fund fee | spending ("Jäsenmaksut") | |
+| An invoice with a reference number to an account that another row names a lender for (the shop's name on a purchase paid in instalments, the finance company's on the later invoices) | debt ("Muut lainat ja luotot") | one contract is one payee: the account's holder is the lender whatever the bank calls the payee that month. A payment with no reference and a shop's own account stay the shop's |
+| A sum from someone outside the household and the same sum out to another party (a bill a friend pays through the household, a sale paid on, a purchase a relative pays back the same day) | neither income nor spending ("Välitetyt maksut", group Siirrot), both rows | see *Money that passes through* |
+| Another holder of a joint account moving money between it and an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no income of the user's. A payment with a reference is a bill |
+| A top-up of a benefit wallet (Epassi, Smartum, Edenred) | spending ("Muut menot") under the wallet's one name, never a bill or a series | what was bought with the balance is not in the bank's rows |
+| Money in from a payment service that also carries gambling money (Trustly, Zimpler), with no gambling row from it | the category of the household's own payments to the service, no income | the household's own money coming back; with a gambling row from the service it is "Rahapelit". A friend's wallet share is never set against "Rahapelit" |
 | Rent received from a tenant | income ("Muut tulot") | a sender who pays about the same amount in three or more months is regular income |
 | Refund from a shop | spending goes down in the category of the purchase when the shop was paid in the 120 days before and the refund is not larger than what is left of those payments; otherwise it is income ("Hyvitykset") | a refund cancels a purchase, see *Money that comes back* |
 | MobilePay to or from a person | spending / income ("Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä") | names like Elisa or Helen are people here, not companies |
@@ -524,6 +530,24 @@ more than a shop name or an amount:
   only the name of a way to pay (unnamed wallet money, "MobilePay", "Siirto"): it is not one person. The payer question
   reads a netted row as it came in, with the full amount received, so your answer for that payer is still asked for and
   still overrides the netting.
+
+## Money that passes through
+
+A return comes from the party that was paid, on the same account. Money that passes through has two parties outside
+the household: a sum comes in from one and the same sum goes out to another, on any of the accounts. Both rows get the
+category *Välitetyt maksut*, which like an own transfer is no income, no spending and no row of a series. Equal sums
+meet by chance, so a pair is made in two cases only (`pass-through.ts`):
+
+- **A run.** One sender's sums meet the payments of one contract (the payee's account and reference, else the payee's
+  name) to the cent within three days, in three months or more. Every such pair of the two is passed on, whatever the
+  sum: a bill someone else pays through the household.
+- **One pair.** A sum of 50 € at least that only one row in and one row out have within three days, neither of them a
+  sum its party moves in three months or more. From a person a sum in whole fives of euros must be of the same day.
+  From a business (a marketplace paying a sale out) it must be of the same day, no whole euros, and go on to a person.
+
+A holder of the accounts is no outside party, so a partner's money and a purchase are never passed on. Rows you
+categorised, own transfers and rows a return settled take no part. A category you set on either row stays, and the
+other row then returns to what it was.
 
 ## Alerts
 
@@ -879,7 +903,7 @@ themes of a period add up to its spending. A line is a category under its own la
 *Ravintolat ja kahvilat*, *Ruoan kotiinkuljetus* and *Alko*.
 
 - **Rows pulled from other categories.** One theme takes rows out of their categories by their words. *Auto* has the
-  car's insurance, which is a row of *Vakuutukset*, the vehicle tax, a row of *Verot, maksut ja sakot*, and a lease
+  car's insurance, which is a row of *Vakuutukset*, the vehicle tax, a row of *Verot*, and a lease
   whatever its category. Its lines say what a car row was for: fuel, charging, parking, service, inspection,
   insurance, tax, a lease and the rest. The car's finance, a row of *Autolaina* or *Muut lainat ja luotot*, is debt service and counts in
   *Velanhoito*. Home insurance, property tax and a pet insurer's premium are not told apart yet and stay in the theme

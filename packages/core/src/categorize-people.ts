@@ -38,6 +38,23 @@ export function holdersOf(accounts: readonly Account[]): Holders {
   return holders;
 }
 
+/**
+ * Whether a row's payer or payee is one of the holders the bank names for the row's own account, a joint account's: that
+ * person moves money on an account of their own. An account with one holder has no such party. Decided once per account and name.
+ */
+export function holderOfAccountTest(accounts: readonly Account[]): (t: { accountId: string; counterparty: string | null }) => boolean {
+  const holders = new Map(accounts.map((a) => [a.id, holdersIn(a.holder).map((h) => h.name)]));
+  const decided = new Map<string, boolean>();
+  return (t) => {
+    const names = holders.get(t.accountId);
+    if (!t.counterparty || !names || names.length < 2) return false;
+    const key = `${t.accountId}\u0000${t.counterparty}`;
+    let held = decided.get(key);
+    if (held === undefined) decided.set(key, (held = names.some((name) => samePerson(nameOf(t.counterparty!), name))));
+    return held;
+  };
+}
+
 /** Whether a payee's name is the user's own, with its words in either order. */
 export const isUserName = (name: string, holders: Holders): boolean => !!holders.user && samePerson(nameOf(name), holders.user);
 
@@ -79,8 +96,10 @@ function isCoHolder(input: CategorizeInput, holders: Holders): boolean {
 /**
  * The rules about people. `namedLikeBusiness`, `shopMcc` and `namesShopOrService` are the category rules' own knowledge
  * of shops.
- *   first: before every built-in rule. MobilePay to or from a person, and money in from a co-holder: an own transfer
- *          by the bank's words or code is the sender's own, so from a co-holder it is no saving of the user's drawn.
+ *   first: before every built-in rule. MobilePay to or from a person, a co-holder's move on an account that is hers too
+ *          (`holderOfAccount`: her own money put into or taken out of the joint account, so no income, saving or spending
+ *          of the user's), and money in from a co-holder on another account: an own transfer by the bank's words or code
+ *          is the sender's own, so from a co-holder it is no saving of the user's drawn.
  *   plain: after the rules that read a purpose (pay, benefits, loans, the bank's codes) and before the shops.
  */
 export function peopleRules(
@@ -100,7 +119,11 @@ export function peopleRules(
     const payee = payeeOf(input);
     // booked as a card purchase, MobilePay stands in front of the payee: a person's name behind it is a person, unless the card's code names a shop
     const behind = payee.replace(SHOP_PREFIX, "");
-    if (behind !== payee) return !shopMcc(input.mcc) && walletPerson(behind);
+    // the wallet's row cuts the name short ("ESIMERKIN KAUPUN"): the fuller name the payee's other rows gave the merchant
+    // is judged too, and a business by it is no person
+    const whole = fold(input.merchant);
+    const cutBusiness = whole.length > behind.length && whole.startsWith(behind) && !walletPerson(whole);
+    if (behind !== payee) return !shopMcc(input.mcc) && walletPerson(behind) && !cutBusiness;
     return MOBILEPAY_TEXT.test(fold([input.counterparty, input.description].filter(Boolean).join(" "))) && walletPerson(payee.replace(WALLET_PREFIX, ""));
   };
 
@@ -161,6 +184,8 @@ export function peopleRules(
     first: [
       rule("p2p_in", "in", (_text, input) => viaMobilePay(input)),
       rule("p2p", "out", (_text, input) => viaMobilePay(input)),
+      // either way; a payment with a reference number is a bill she is paid for, not her own move
+      { category: "transfer", income: false, field: "any", test: (_text, input, holders) => !!input.holderOfAccount && !input.reference?.trim() && noCard(input) && isCoHolder(input, holders) },
       rule("p2p_in", "in", (_text, input, holders) => noCard(input) && isCoHolder(input, holders)),
     ],
     // rent paid to a person is rent: a private landlord, or the share paid to the one who pays it

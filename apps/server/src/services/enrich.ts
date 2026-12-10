@@ -221,7 +221,7 @@ export async function reprocessMerchantChange(repo: FinanceRepo, settings: Setti
       const names = new Set(merchants.map((m) => fold(m)));
       merchants = (await repo.merchantNames()).filter((m) => names.has(fold(m)));
     }
-    const [rows, accounts, rules, industries, outsideMatches, roles, household, loans] = await Promise.all([
+    const [rows, accounts, rules, industries, outsideMatches, roles, household, loans, outsideSums] = await Promise.all([
       repo.transactionsOfMerchants(merchants),
       repo.listAccounts(),
       repo.listRules(),
@@ -230,11 +230,12 @@ export async function reprocessMerchantChange(repo: FinanceRepo, settings: Setti
       repo.payerRoles(),
       householdIbans(settings, repo.userId),
       repo.listLoans(),
+      repo.movedSumsOutside(merchants),
     ]);
     if (rows.length > ISLAND_MAX_ROWS) return reprocessLocked(repo, settings);
     // a payer's median reads rows of other merchants: their payer, sum and day, nothing more
     const payerRows = roles.length ? await repo.incomingPayerRows() : undefined;
-    const island = enrichIsland({ rows, before: change.before, accounts, rules, oldRules: change.oldRules, industries, outsideMatches, payers: { memberId: repo.userId, roles }, payerRows, today: clocks.get(settings)?.(), household, loans });
+    const island = enrichIsland({ rows, before: change.before, accounts, rules, oldRules: change.oldRules, industries, outsideMatches, payers: { memberId: repo.userId, roles }, payerRows, today: clocks.get(settings)?.(), household, loans, outsideSums });
     if (!island.ok) return reprocessLocked(repo, settings);
     await writeEnrichment(repo, island.changed);
     await afterHooks.get(settings)?.(repo.userId, new Set([repo.userId]));
