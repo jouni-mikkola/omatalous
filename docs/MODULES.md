@@ -82,8 +82,10 @@ entry of the same name. Limits: 200 entries, 10 MB a file, 50 MB in all, 25 MB c
 ssh-keygen -Y sign -f <release key> -n omatalous-module module-1.4.0.tar.gz
 ```
 
-The host runs `ssh-keygen -Y verify -f <signers> -I omatalous-module -n omatalous-module -s <sig>` over the tar. The
-signers file is `release/module_signers` in this repository, copied into the image as `/app/module_signers`. A line
+The host checks the signature over the tar itself (`apps/server/src/modules/sshsig.ts`), on Linux and on Windows alike,
+and accepts what `ssh-keygen -Y verify -f <signers> -I omatalous-module -n omatalous-module -s <sig>` accepts for an
+Ed25519 key and a signers line in the form below. Any other kind of key, a certificate, and a signers line with a
+wildcard or another option trust nothing. The signers file is `release/module_signers` in this repository, copied into the image as `/app/module_signers`. A line
 there reads
 
 ```
