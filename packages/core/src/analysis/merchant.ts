@@ -6,7 +6,7 @@ import { type AnalysisContext, spendRows } from "./context.ts";
 import { toDayRange } from "./period.ts";
 
 /** One row of spending at a payee: its day and what it cost (a refund is negative). */
-export interface PayeeRow {
+interface PayeeRow {
   date: IsoDate;
   cents: number;
 }
@@ -32,7 +32,7 @@ interface PayeeStep {
 }
 
 /** A payee paid once a month: the months of the run and each price in it, oldest first. */
-export interface MonthlyRun {
+interface MonthlyRun {
   months: number;
   steps: PayeeStep[];
 }
@@ -43,7 +43,7 @@ export interface MonthlyRun {
  * steps are the prices of that run, a new one wherever the amount changes. Null for any other payee. The year cards
  * (Kiinteät maksut) and the payee page read this one definition.
  */
-export function monthlyRun(rows: readonly PayeeRow[], today: IsoDate): MonthlyRun | null {
+function monthlyRun(rows: readonly PayeeRow[], today: IsoDate): MonthlyRun | null {
   const bought = rows.filter((r) => r.cents > 0);
   const last = bought.at(-1);
   if (!last || monthOf(last.date) < addMonths(monthOf(today), -1)) return null;
