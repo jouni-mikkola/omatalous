@@ -163,6 +163,8 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
   // the loan nobody saved is typed in its own row here, so nothing sends the reader to the list of Tarkistettavat for it
+  await expect(section.locator("#velan-tiedot").getByRole("button", { name: "Tallenna" })).toHaveCount(0);
+  await section.locator("#velan-tiedot").getByRole("button", { name: /^Velan tiedot/ }).first().click();
   await expect(section.locator("#velan-tiedot").getByRole("button", { name: "Tallenna" })).toHaveCount(1);
   await expect(page.locator("main").getByRole("link", { name: /Lisää (velan määrä|velkojen määrät)/ })).toHaveCount(0);
 

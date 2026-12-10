@@ -260,9 +260,9 @@ describe("Raportit: Lainat", () => {
       { debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true },
     ];
     const out = html(loans, context(report([row()], { unsaved })));
-    // the lenders have rows, the second closed behind its button; the card stays in the short list and keeps the link to its question
+    // the lenders have rows, each closed behind its button; the card stays in the short list and keeps the link to its question
     expect(out).toContain('id="velan-tiedot"');
-    expect(out).toMatch(/<span class="lender-row-name">Esimerkkirahoitus<\/span><span class="lender-row-sum">100,00 €\/kk<\/span><\/div>/);
+    expect(out).toMatch(/<span class="lender-row-name">Esimerkkirahoitus<\/span><span class="lender-row-sum">100,00 €\/kk<\/span><button[^>]*aria-label="Velan tiedot: Esimerkkirahoitus"/);
     expect(out).toContain('aria-label="Velan tiedot: Mallirahoitus"');
     expect(words(out)).toContain("Saldo puuttuu Esimerkkikauppa");
     expect(out).toContain(">Lisää velan määrä</a>");
