@@ -719,8 +719,12 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   with no fixed day, follow the series' own dates. The window runs from today to the day before the payday.
 - **Three states** (`reason`). *payday*: the window ends the day before the payday. The block is titled *Erääntyvät
   maksut*, and the line under the title names the payday: *Palkkapäivään asti, pe 23.10.* When the payday is today or
-  tomorrow the window is today alone. On the payday itself, until the pay is booked, a bill that follows that pay
-  (`RecurringSeries.follows`) is paid from it and is no row of the window; any other payment of the day is a row. A
+  tomorrow the window is today alone. On the payday itself, until the pay is booked, a bill dated that day
+  is paid from the pay and is no row of the window, as on the days before; a bill that is late from an earlier day is a
+  row. A bill follows the pay (`RecurringSeries.follows`, `pay-follow.ts`), and is dated on its day, when the household
+  pays it as the pay arrives, or when it can wait for the pay: an e-invoice has 14 days from the day it reached the bank
+  (`invoice-day.ts`, read from the bank's archive id in the row), and one whose 14 days held a pay day each time is not
+  due before the pay whatever day it was paid on. A
   pay that is late, or behind its day and not late yet, ends no window: the window ends the day before the nearest pay
   to wait for whose day is still to come, and is 30 days without one. A pay behind its day is told in the line, after
   the window's real end (`Payday.next`), with the day it was expected (`Payday.expected`): *Palkkapäivään asti,

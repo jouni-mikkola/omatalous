@@ -5,6 +5,7 @@ import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
 import { followDay, type PayFollow, payFollowOf } from "./pay-follow.ts";
 import { addMonthsKeepDay, CADENCES, type Cadence, type CadenceDef, fitCadence, nextDateOf, SEMIMONTHLY } from "./recurring-cadence.ts";
 import { chargesPerYear, isFixedAmount, latestPriceChange, priceStepsOf, typicalAmountOf, yearlyCostOf } from "./recurring-cost.ts";
+import { invoiceDayOf } from "./invoice-day.ts";
 import { type Occurrence, type SeriesInput, toOccurrences } from "./recurring-occurrence.ts";
 import { parseSeriesId, seriesId } from "./series-id.ts";
 import { median, sum } from "./stats.ts";
@@ -272,11 +273,17 @@ export function detectRecurring(txs: readonly SeriesInput[], today: IsoDate): Re
   }
   // a bill paid when the pay arrives comes with the next pay, not a month from its last charge
   const bookedOn = new Map<string, IsoDate>();
+  const cameOn = new Map<string, IsoDate>();
   const datesOf = (s: RecurringSeries) => {
     if (!bookedOn.size) for (const t of txs) bookedOn.set(t.id, t.bookingDate);
     return [...new Set(s.transactionIds.map((id) => bookedOn.get(id)!))].sort();
   };
-  for (const [s, follows] of payFollowOf(result, datesOf)) {
+  // an invoice's row tells the day the invoice reached the bank: a bill that can wait for the pay is paid from it too
+  const invoicesOf = (s: RecurringSeries) => {
+    if (!cameOn.size) for (const t of txs) if (t.amountCents < 0) cameOn.set(t.id, invoiceDayOf(t.description, t.bookingDate) ?? "");
+    return s.transactionIds.flatMap((id) => (cameOn.get(id) ? [{ arrived: cameOn.get(id)!, paid: bookedOn.get(id)! }] : []));
+  };
+  for (const [s, follows] of payFollowOf(result, datesOf, invoicesOf)) {
     s.follows = follows;
     s.nextDate = followDay(s.nextDate!, follows);
     s.overdue = isOverdue(s.active, s.nextDate, today);
