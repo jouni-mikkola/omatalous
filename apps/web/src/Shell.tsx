@@ -39,7 +39,7 @@ import { type ShellState, ShellContext, useSession } from "./shell-context.ts";
 import type { Meta, Scope } from "./types.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { PeriodSwitch } from "./components/PeriodSwitch.tsx";
-import { SearchBox } from "./components/SearchBox.tsx";
+import { OPEN_SEARCH_EVENT, SearchBox } from "./components/SearchBox.tsx";
 import { Segmented } from "./components/ui/Segmented.tsx";
 import { Notice } from "./components/ui/Notice.tsx";
 
@@ -366,6 +366,7 @@ export function Shell() {
               <button type="button" disabled={changingLanguage} onClick={() => void chooseLanguage(otherLanguage)} lang={otherLanguage}>
                 {LANGUAGE_NAME[otherLanguage]}
               </button>
+              <button type="button" className="menu-search" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>{t("search.open")}</button>
               {news > 0 && <a href={settingsCardHash(SETTINGS_ANCHOR.notices)}>{tn(news, "notice.news_one", "notice.news_many")}</a>}
               <PageLink id={SETTINGS.id} current={page === SETTINGS.id}>
                 {SETTINGS.label}
