@@ -1,4 +1,0 @@
-- Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit are redone around one picture each: a balance line, day bars, a strip of coming bills, cash against card debt, and twelve months of income and spending.
-- The finding sentences and the average figures are gone from the app; every figure is a number from your own rows.
-- Yhteenveto's balance line counts what is due today, and the coming pay is one sum everywhere.
-- The app answers 421 to an API request whose Host is not the address set in Asetukset, localhost or an IP address, and the message lists the allowed names. The add-ons' sign-out of every device needs this version.
