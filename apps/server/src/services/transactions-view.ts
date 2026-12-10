@@ -35,6 +35,8 @@ export interface TransactionsQuery {
   /** "1" leaves the rows that moved money between own accounts out of the list; the sums still count them as they always do. */
   hideTransfers?: string;
   merchant?: string;
+  /** The last four digits of a paying card: only the rows it paid. */
+  card?: string;
   q?: string;
   scope?: string;
   limit?: number;
@@ -97,7 +99,9 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
 }
 
 /** A filter narrows the list to the rows it names, so the front page's figures are not its figures. */
-const narrowsList = (q: TransactionsQuery): boolean => !!(q.accountId || q.category || q.kind === "income" || q.merchant || q.q?.trim() || q.hideTransfers === "1");
+const narrowsList = (q: TransactionsQuery): boolean => !!(q.accountId || q.category || q.kind === "income" || q.merchant || cardOf(q) || q.q?.trim() || q.hideTransfers === "1");
+/** The card a query names: four digits, anything else names none. */
+const cardOf = (q: Pick<TransactionsQuery, "card">): string | undefined => (/^\d{4}$/.test(q.card ?? "") ? q.card : undefined);
 
 async function matchedBefore(s: Services, userId: string, scope: string | undefined, range: { from: string; to: string }) {
   const { ctx, accounts } = await s.analysis.get(s, userId, parseScope(scope));
@@ -118,6 +122,7 @@ async function listed(s: Services, userId: string, q: TransactionsQuery) {
     category: q.category,
     kind: q.kind === "income" ? ("income" as const) : undefined,
     merchant: q.merchant,
+    card: cardOf(q),
     hideTransfers: q.hideTransfers === "1",
     q: q.q?.slice(0, 100),
     limit: q.limit,
@@ -148,7 +153,7 @@ async function listed(s: Services, userId: string, q: TransactionsQuery) {
       splits.set(id, (parts as AnalysisTx[]).map((r) => ({ amountCents: r.amountCents, category: r.category })));
     } else if (own.shares?.get(id)?.cents !== 0) updating = true;
   }
-  const narrowed = !!(q.accountId || q.category || q.kind === "income" || q.merchant || q.q?.trim());
+  const narrowed = !!(q.accountId || q.category || q.kind === "income" || q.merchant || cardOf(q) || q.q?.trim());
   const explained = narrowed ? [] : ctx.explained.filter((t) => (!range.from || t.bookingDate >= range.from) && (!range.to || t.bookingDate <= range.to));
   // a narrowed list holds only the rows it names: its bill stays whole, as its row says, and the purchases it paid are not its rows
   const counted = narrowed ? listed : [...loweredRows(ctx, listed), ...explained];

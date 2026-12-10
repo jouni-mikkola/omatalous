@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 
 /** The address keys of a limit that a link from another page sets; one without a period means the whole history. A word typed in the search box is not one: it searches the month. */
-const LIMIT_KEYS = ["category", "kind", "accountId", "merchant", "chip"];
+const LIMIT_KEYS = ["category", "kind", "accountId", "merchant", "card", "chip"];
 
 /** The value of `period` in the address for the whole history, so that the choice is not mistaken for no choice. */
 const ALL_HISTORY = "all";

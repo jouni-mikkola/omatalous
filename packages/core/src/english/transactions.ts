@@ -91,6 +91,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "fchip.transfers_on": "Transfers shown",
   "tx.only_transfers": "These filters match only transfers between your own accounts.",
   "fchip.merchant": "Merchant",
+  "fchip.card": "Card",
   "tx.type_card": "Card",
   "tx.type_checking": "Checking account",
   "tx.type_savings": "Savings account",

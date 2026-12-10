@@ -78,7 +78,7 @@ export function dataRoutes(s: Services) {
     const q = c.req.query();
     const repo = s.finance(user.id);
     const { shared, own } = await rowsInView(s, user.id, parseScope(q.scope));
-    const filter = { ...range, accountId: q.accountId, category: q.category, kind: q.kind === "income" ? ("income" as const) : undefined, merchant: q.merchant, q: q.q?.slice(0, 100), own };
+    const filter = { ...range, accountId: q.accountId, category: q.category, kind: q.kind === "income" ? ("income" as const) : undefined, merchant: q.merchant, card: /^\d{4}$/.test(q.card ?? "") ? q.card : undefined, q: q.q?.slice(0, 100), own };
     const accounts = new Map([...(await repo.listAccounts()), ...shared].map((a) => [a.id, a.name]));
     const words = csvWords(user.language);
     const named = categoriesIn(user.language);

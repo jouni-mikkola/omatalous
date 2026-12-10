@@ -67,6 +67,8 @@ export interface Account {
   questions?: AccountQuestion[];
   /** The answers given, with the label of what they answer. */
   answers?: AccountAnswer[];
+  /** The cards the bank names on the account's rows (last four digits), newest first; absent when it names none. */
+  payingCards?: { card: string; rows: number; firstDay: string; lastDay: string }[];
   /** Whether the bank's balances are the sum of the rows; null for a card, a loan and another currency. */
   reconcile?: ReconcileResult | null;
   /** The split of the payments to the account when it differs from the weights, in whole percents. */

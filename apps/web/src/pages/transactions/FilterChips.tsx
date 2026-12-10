@@ -22,6 +22,8 @@ export interface Filters {
   transfers: string;
   accountId: string;
   merchant: string;
+  /** The last four digits of a paying card: only the rows it paid. */
+  card: string;
   from: string;
   to: string;
 }

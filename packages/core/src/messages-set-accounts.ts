@@ -9,6 +9,8 @@ export const FI_SET_ACCOUNTS = {
   "set.acc.saved": "Tallennettu.",
   "set.acc.over_the_credit_limit_by": ", yli luottorajan {amount}",
   "set.acc.loan_payment_account": "Lainanhoitotili",
+  "set.acc.paying_card": "Kortti •••• {card}",
+  "set.acc.paying_card_last": ", viimeksi {day}",
   "set.acc.edit_account_name": "Muokkaa tiliä {name}",
   "set.acc.edit": "Muokkaa",
   "set.acc.account": "Tili",

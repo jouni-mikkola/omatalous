@@ -13,6 +13,7 @@ import { proposalsOf } from "../services/request-inputs.ts";
 import { RequestReads } from "../services/request-reads.ts";
 import { dashboardOf } from "../services/dashboard-memo.ts";
 import { foreignRowsView } from "../services/foreign-rows.ts";
+import { payingCardsOf } from "../services/paying-cards.ts";
 import { reconcileOf, withProof } from "../services/reconcile.ts";
 import { renewalOf } from "../services/consent-round.ts";
 import { freshnessOf } from "../services/freshness.ts";
@@ -91,9 +92,12 @@ export function financeRoutes(s: Services) {
     // the facts of a split: served for what the viewer sees; the questions and answers only to the member who linked the account
     // the reconcile answer of every account the viewer sees: the own ones and those shared with them, nobody else's
     const reconciled = await reconcileOf(s, user.id, [...accounts, ...sharedAccounts], own.ctx);
+    // the cards the bank names on the rows of each account
+    const cards = await payingCardsOf(s, [...accounts, ...sharedAccounts], own.ctx);
     const split = async (a: { id: string }, own: boolean) => {
       const facts = traces.get(a.id);
-      return facts ? tracedFields(s, facts.key, facts.split, own) : {};
+      const paid = cards.get(a.id);
+      return { ...(facts ? await tracedFields(s, facts.key, facts.split, own) : {}), ...(paid ? { payingCards: paid } : {}) };
     };
     const accountViews = await accountsView(s, user.id, accounts);
     return c.json({

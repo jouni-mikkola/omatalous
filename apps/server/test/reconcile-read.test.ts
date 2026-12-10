@@ -131,7 +131,24 @@ describe("the bank's running balance of the rows", () => {
     expect(await notices()).toMatchObject([{ text: "Tilin Käyttötili tapahtumat eivät täsmää pankin saldoon 5.10.2026. Tarkista tili:", href: "#/settings/banks#tilit", action: true }]);
   });
 
+  it("lists the cards the bank names on an account's rows, and Tapahtumat takes one card's rows", async () => {
+    const app = await setupApp();
+    const cards = ["3190", "3190", null, "1146", null];
+    await account(app, app.adminId, "a-chk", "idn-chk", ROWS.map((r, i) => ({ ...r, payingCard: cards[i] })), "2026-09-01");
+    const meta = (await app.admin.call("GET", "/api/meta")).body;
+    expect(meta.accounts.find((a: { id: string }) => a.id === "a-chk").payingCards).toEqual([
+      { card: "1146", rows: 1, firstDay: "2026-10-05", lastDay: "2026-10-05" },
+      { card: "3190", rows: 2, firstDay: "2026-10-02", lastDay: "2026-10-03" },
+    ]);
+    const list = async (card: string) => ((await app.admin.call("GET", `/api/transactions?from=2026-10-01&to=2026-10-09&card=${card}`)).body.items as { amountCents: number }[]).map((t) => t.amountCents).sort((a, b) => a - b);
+    expect(await list("3190")).toEqual([-12000, -4550]);
+    expect(await list("1146")).toEqual([90000]);
+    // anything but four digits names no card
+    expect(await list("31")).toHaveLength(5);
+  });
+
   it("leaves an account whose bank sends none as it was", async () => {
+    expect(((await (await setupApp()).admin.call("GET", "/api/meta")).body.accounts as { payingCards?: unknown }[]).every((a) => a.payingCards === undefined)).toBe(true);
     const app = await setupApp();
     await account(app, app.adminId, "a-chk", "idn-chk", ROWS, "2026-09-01", []);
     const answer = await reconcileOf(app.admin, "a-chk");

@@ -7,6 +7,8 @@ export const EN_SET_ACCOUNTS: Record<keyof typeof FI_SET_ACCOUNTS, string> = {
   "set.acc.saved": "Saved.",
   "set.acc.over_the_credit_limit_by": ", over the credit limit by {amount}",
   "set.acc.loan_payment_account": "Loan payment account",
+  "set.acc.paying_card": "Card •••• {card}",
+  "set.acc.paying_card_last": ", last used {day}",
   "set.acc.edit_account_name": "Edit account {name}",
   "set.acc.edit": "Edit",
   "set.acc.account": "Account",

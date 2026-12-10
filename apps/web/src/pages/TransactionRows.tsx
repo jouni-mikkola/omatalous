@@ -1,5 +1,6 @@
 import { isCardBill, UNKNOWN_MERCHANT } from "@banking/core";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { query } from "../api.ts";
 import { date, dayHeading, money } from "../format.ts";
 import { t as msg } from "../text.ts";
 import { ExtensionRowParts } from "../components/ExtensionRowParts.tsx";
@@ -238,7 +239,8 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
     t.valueDate && t.valueDate !== t.bookingDate && t.valueDate !== t.purchaseDate ? [msg("row.value_date"), date(t.valueDate)] : null,
     // the bank's type is the message of a row that has no other: it is said once
     t.bankType !== t.description ? text(msg("row.bank_type"), t.bankType) : null,
-    t.payingCard ? [msg("row.paying_card"), `•••• ${t.payingCard}`] : null,
+    // the card's own rows on this account: who paid on a joint account, and when a card was changed
+    t.payingCard ? [msg("row.paying_card"), <a key="card" href={`#/transactions${query({ accountId: t.accountId, card: t.payingCard })}`}>{`•••• ${t.payingCard}`}</a>] : null,
     typeof t.balanceAfterCents === "number" ? [msg("row.balance_after"), money(t.balanceAfterCents)] : null,
     t.status === "pending" ? [msg("row.status"), msg("row.pending_fact")] : null,
     [msg("row.why"), whyCategory(t, categoryLabel)],

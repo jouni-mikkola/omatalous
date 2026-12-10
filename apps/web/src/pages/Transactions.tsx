@@ -77,6 +77,7 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
     // a shared account stays in the address after switching back to the own view
     accountId: accounts.some((a) => a.id === params.get("accountId")) ? params.get("accountId")! : "",
     merchant: params.get("merchant") ?? "",
+    card: /^\d{4}$/.test(params.get("card") ?? "") ? params.get("card")! : "",
     ...listPeriodOf(params, meta.today),
   };
   // a filter in the address keeps the period it shows, the whole history included; no argument is the page as it opens
