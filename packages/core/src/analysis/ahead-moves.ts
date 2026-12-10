@@ -54,6 +54,8 @@ interface PaidBill {
   cardDay: number;
   /** The id of the leg on the card, when it was found. */
   legId: string | null;
+  /** The leg on the card is pending: the card's balance does not hold the payment yet. */
+  legPending: boolean;
 }
 
 /** The next bill of a card that is paid in full: it will hold the card's purchases of the days up to its day too. */
@@ -159,8 +161,10 @@ function followLeft(ctx: AnalysisContext, counted: ReadonlySet<string>, accountO
     if (key) byIban.set(key, byIban.has(key) ? null : a.id);
   }
   const moved = ctx.txs.filter((t) => t.isTransfer && t.status === "booked");
-  // the leg that came in for a leg that left, by the bank's sum (pairing.ts)
-  const legOf = incomingLegFinder(moved, billCents);
+  // the leg that came in for a leg that left, by the bank's sum (pairing.ts); a card shows its side of a payment pending for a day or two, and the bill is paid from the day it left
+  const pendingIn = ctx.txs.filter((t) => t.isTransfer && t.status === "pending" && t.amountCents > 0);
+  const legOf = incomingLegFinder([...moved, ...pendingIn], billCents);
+  const pendingIds = new Set(pendingIn.map((t) => t.id));
 
   const left = moved.filter((t) => t.amountCents < 0 && counted.has(t.accountId)).map((out) => ({ out, named: byIban.get(normalizeIban(out.counterpartyIban) ?? "") ?? null }));
   const bills = new Map<string, PaidBill[]>();
@@ -171,7 +175,7 @@ function followLeft(ctx: AnalysisContext, counted: ReadonlySet<string>, accountO
     const leg = legOf(out, named);
     const to = named ?? leg?.accountId ?? null;
     if (to !== null && counted.has(to)) continue;
-    if (to !== null && accountOf.get(to)?.type === "credit_card") bills.set(to, [...(bills.get(to) ?? []), { out, cardDay: leg?.day ?? out.day, legId: leg?.id ?? null }]);
+    if (to !== null && accountOf.get(to)?.type === "credit_card") bills.set(to, [...(bills.get(to) ?? []), { out, cardDay: leg?.day ?? out.day, legId: leg?.id ?? null, legPending: leg !== undefined && pendingIds.has(leg.id) }]);
     else if (to === null) unknown.push(out);
     // one series for each receiving account
     else others.push({ ...out, merchant: to, category: "other", isTransfer: false });
@@ -188,7 +192,8 @@ function followLeft(ctx: AnalysisContext, counted: ReadonlySet<string>, accountO
  * that day, the balance cannot hold it: `unapplied`, taken off the debt. Booked on that day or before, or with no
  * balance day (the day is then `today`), and within one statement gap (`STATEMENT_GAP_DAYS.max`) of it, the balance may
  * or may not hold it: `unshown`, left on the debt, so the money free is never more than it is. An older payment is in
- * the balance already and is in neither, as is a payment with a leg on the card.
+ * the balance already and is in neither, as is a payment with a booked leg on the card. A payment whose leg on the
+ * card is pending is in the balance on no day: `unapplied`.
  */
 function claimUnknown({ bills, others, unknown }: Followed, balances: readonly BalanceInput[], today: IsoDate): { unapplied: Map<string, number>; unshown: Map<string, number> } {
   // A payment whose other leg the card does not show yet, or shows pending, went to the payee a card's paired bills
@@ -208,15 +213,15 @@ function claimUnknown({ bills, others, unknown }: Followed, balances: readonly B
       others.push({ ...out, merchant: out.merchant, category: "other", isTransfer: false });
       continue;
     }
-    bills.get(cardId)!.push({ out, cardDay: out.day, legId: null });
+    bills.get(cardId)!.push({ out, cardDay: out.day, legId: null, legPending: false });
   }
   const unapplied = new Map<string, number>();
   const unshown = new Map<string, number>();
   for (const [cardId, paid] of bills) {
     const balanceDay = balances.find((b) => b.id === cardId)?.balanceAt?.slice(0, 10) ?? null;
     for (const b of paid) {
-      if (b.legId !== null) continue;
-      const after = balanceDay !== null && b.out.bookingDate > balanceDay;
+      if (b.legId !== null && !b.legPending) continue;
+      const after = b.legPending || (balanceDay !== null && b.out.bookingDate > balanceDay);
       if (!after && daysBetween(b.out.bookingDate, balanceDay ?? today) > STATEMENT_GAP_DAYS.max) continue;
       const into = after ? unapplied : unshown;
       into.set(cardId, (into.get(cardId) ?? 0) - b.out.amountCents);

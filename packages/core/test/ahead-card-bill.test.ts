@@ -109,6 +109,16 @@ describe("the window: a card's bill", () => {
     expect(d.upcoming.filter((r) => r.source === "card")).toEqual([]);
   });
 
+  it("the day after a bill, while the card still shows its side pending, the bill is paid: the next one is what the card owes after it", () => {
+    const today = "2026-10-10";
+    const booked = run(today, [...days(today, 1000), ...statements(today, 1000)], 50_000, -1000);
+    // the card's balance does not hold the pending payment yet: it still owes the 30 days of purchases the bill pays
+    const pending = statements(today, 1000).map((t) => (t.accountId === "card" && t.bookingDate === "2026-10-09" ? { ...t, status: "pending" as const } : t));
+    const d = run(today, [...days(today, 1000), ...pending], 50_000, -31_000);
+    expect(cardRowsOf(d)).toEqual(cardRowsOf(booked));
+    expect(cardRowsOf(d)).toEqual([{ date: "2026-11-09", name: "Luottokortti", category: "transfer", cents: -1000, source: "card", cardId: "card", basis: "balance" }]);
+  });
+
   it("payments on days that never repeat, nine a month, are no statement", () => {
     const today = "2026-10-12";
     const payDays = [1, 4, 9, 10, 13, 19, 22, 24, 29];
