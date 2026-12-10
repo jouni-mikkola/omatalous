@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aheadBasis } from "../src/analysis/ahead.ts";
 import { createContext } from "../src/analysis/context.ts";
-import { nytAnswer } from "../src/analysis/nyt.ts";
+import { paydayOf } from "../src/analysis/payday.ts";
 import { addDays, dateIn, daysBetween, monthOf, weekdayOf } from "../src/dates.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
 import { unknownBillsIn } from "../src/unknown-sums.ts";
@@ -178,16 +178,15 @@ describe("the bill calendar", () => {
     expect(row("2026-11").cents).toBe(usual);
   });
 
-  it("adds this month's bills up to the payday to the bills of Nyt", () => {
+  it("adds this month's bills up to the payday to the payments of the window", () => {
     const { ctx, cal } = run(household());
-    const answer = nytAnswer(ctx, aheadBasis(ctx, [{ id: "own", name: own.name, type: own.type, balanceCents: 500_000, ownerName: null, balanceAt: `${TODAY}T06:00:00Z` }], NO_INPUTS));
-    if (!answer.left.known) throw new Error(`no sum: ${answer.left.reason}`);
-    expect(answer.left.payday?.date).toBe(PAYDAY);
+    const { ahead } = aheadBasis(ctx, [{ id: "own", name: own.name, type: own.type, balanceCents: 500_000, ownerName: null, balanceAt: `${TODAY}T06:00:00Z` }], NO_INPUTS);
+    expect(paydayOf(ahead)?.date).toBe(PAYDAY);
     const before = rowsOf(cal).filter((r) => r.kind !== "income" && r.state !== "paid" && r.date < PAYDAY);
     // the rent, the music and the electricity of November
     expect(before.map((r) => r.payee).sort()).toEqual(["Esimerkki Energia", "Esimerkki Musiikki", "Sato Oyj"]);
-    expect(before.reduce((sum, r) => sum + r.cents, 0)).toBe(answer.left.billsCents);
-    expect(answer.left.billsCents).toBeGreaterThan(0);
+    expect(before.reduce((sum, r) => sum + r.cents, 0)).toBe(ahead.totals.leavingCents);
+    expect(ahead.totals.leavingCents).toBeGreaterThan(0);
   });
 
   it("has the pays found as known, and the regular pay beyond them as an estimate", () => {

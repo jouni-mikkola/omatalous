@@ -14,9 +14,7 @@ const NAME = "E2E-puuttuva lasku";
 const CENTS = 4_321;
 
 interface Dashboard {
-  ahead: { from: string; to: string };
-  home: { runway: { sum: { paymentsCents: number; freeCents: number }; leftOnPayday: { leftCents: number } } };
-  nyt: { left: { billsCents: number; leftCents: number } };
+  ahead: { from: string; to: string; totals: { dueCents: number }; balance: { freeCents: number } };
 }
 const dashboardOf = async (context: BrowserContext): Promise<Dashboard> => (await context.request.get("/api/dashboard")).json();
 
@@ -154,10 +152,8 @@ test("a missing bill added by hand on Tulossa is a row of the list and is in the
 
     // in the sum left on payday: the payments grew by the bill and what is left shrank by it
     const after = await dashboardOf(context);
-    expect(after.home.runway.sum.paymentsCents).toBe(before.home.runway.sum.paymentsCents + CENTS);
-    expect(after.home.runway.sum.freeCents).toBe(before.home.runway.sum.freeCents - CENTS);
-    expect(after.home.runway.leftOnPayday.leftCents).toBe(before.home.runway.leftOnPayday.leftCents - CENTS);
-    expect(after.nyt.left.billsCents).toBe(before.nyt.left.billsCents + CENTS);
+    expect(after.ahead.totals.dueCents).toBe(before.ahead.totals.dueCents + CENTS);
+    expect(after.ahead.balance.freeCents).toBe(before.ahead.balance.freeCents - CENTS);
     expect(seen.problems).toEqual([]);
   } finally {
     // the demo household is shared with the other specs of the worker

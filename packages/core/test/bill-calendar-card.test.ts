@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aheadBasis } from "../src/analysis/ahead.ts";
 import { createContext } from "../src/analysis/context.ts";
-import { monthPace } from "../src/analysis/forecast.ts";
-import { buildHome } from "../src/home.ts";
-import { nytAnswer } from "../src/analysis/nyt.ts";
+import { paydayOf } from "../src/analysis/payday.ts";
 import { addDays, dateIn, daysBetween, weekdayOf } from "../src/dates.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
 import { type Account, type BalanceInput, type IsoDate, NO_INPUTS, type Transaction } from "../src/types.ts";
@@ -78,20 +76,13 @@ describe("the bill calendar with a connected card", () => {
     expect(all.rows.some((r) => r.onCard)).toBe(false);
   });
 
-  it("lists the next three months of the calendar as the home answer's coming months", () => {
-    const home = buildHome(ctx, { basis: aheadBasis(ctx, BALANCES, NO_INPUTS), pace: monthPace(ctx, "2026-10", TODAY), balances: BALANCES, inputs: NO_INPUTS });
-    expect(home.coming!.map((m) => m.month)).toEqual(cal.months.slice(1, 4).map((m) => m.month));
-    expect(home.coming![0]).toEqual({ month: november.month, incomeCents: november.incomeCents, billsCents: november.billsCents, afterCents: november.afterCents, estimateCents: november.estimateCents });
-  });
-
-  it("adds the rows up to the payday to the bills of Nyt", () => {
-    const answer = nytAnswer(ctx, aheadBasis(ctx, BALANCES, NO_INPUTS));
-    if (!answer.left.known) throw new Error(`no sum: ${answer.left.reason}`);
-    expect(answer.left.payday?.date).toBe(PAYDAY);
+  it("adds the rows up to the payday to the payments of the window", () => {
+    const { ahead } = aheadBasis(ctx, BALANCES, NO_INPUTS);
+    expect(paydayOf(ahead)?.date).toBe(PAYDAY);
     const before = cal.months.flatMap((m) => m.rows).filter((r) => r.kind !== "income" && r.state !== "paid" && !r.onCard && r.date < PAYDAY);
     expect(before.map((r) => r.payee).sort()).toEqual(["Luottokortti", "Sato Oyj"]);
-    expect(before.reduce((sum, r) => sum + r.cents, 0)).toBe(answer.left.billsCents);
-    expect(answer.left.billsCents).toBe(RENT + OWED);
+    expect(before.reduce((sum, r) => sum + r.cents, 0)).toBe(ahead.totals.leavingCents);
+    expect(ahead.totals.leavingCents).toBe(RENT + OWED);
   });
 
   it("has no row for the card bills the history shows as a series: they are the spending of the card", () => {

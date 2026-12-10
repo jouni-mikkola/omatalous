@@ -53,8 +53,6 @@ function menotOf(d: ReturnType<typeof dashboardOf>) {
     // the gross Menot (grossSpendCents, grossNetCents, and ownNetCents built on it) is the one that holds the loan
     overview: { ...rest, completeTotals: rest.completeTotals && { ...rest.completeTotals, grossSpendCents: 0, grossNetCents: 0, ownNetCents: 0 }, months: months.map((m) => ({ ...m, fromSavingsCents: 0, grossSpendCents: 0, grossNetCents: 0 })), categories: { ...categories, rows: [], otherCents: 0, fromSavingsCents: 0 } },
     pace: d.pace,
-    nytPace: d.nyt?.pace,
-    homePace: d.home.pace,
   };
 }
 
@@ -71,8 +69,6 @@ describe("the Menot of the first page, with a loan paid from savings every month
     expect(m.pace.expected).not.toBeNull();
     expect(m.pace.projection).not.toBeNull();
     expect(m.pace.previous).not.toBeNull();
-    expect(m.nytPace?.usual).not.toBeNull();
-    expect(m.homePace).not.toBeNull();
   });
 
   it("holds the loan in no figure under Menot: the tile, bars, usual line, pace, its usual", () => {

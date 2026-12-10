@@ -144,15 +144,6 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
     });
   });
 
-  it("Maksut ennen palkkapäivää: Yhteenveto's sum and the rows Laskut lists under it", async () => {
-    const dash = await get(`/api/dashboard?${ranges(running, h.day).month}`);
-    const left = dash.nyt?.left;
-    if (!left?.known || !dash.ahead?.payday) return;
-    // the rows of the block on Yhteenveto: the payments of `ahead.rows` before the payday, the pay itself left out
-    const rows = dash.ahead.rows.filter((r: any) => r.cents !== null && r.cents < 0 && r.source !== "income" && r.date < left.payday.date);
-    expectOne("Maksut ennen palkkapäivää", { "Yhteenveto and Laskut": left.billsCents, "Laskut, its rows added up": rows.reduce((s: number, r: any) => s - r.cents, 0) });
-  });
-
   it("the reason a month has no usual: Yhteenveto and the change report, the running month and the one before", async () => {
     const now = ranges(running, h.day).month;
     const before = ranges(addMonths(running, -1), monthEnd(addMonths(running, -1))).month;
@@ -163,8 +154,6 @@ describe.each(HOUSEHOLDS.map((h) => [h.name, h] as const))("%s", (_, h) => {
     const comparesTotal = (r: any) => r.spendingChange.views.some((v: any) => v.view === "expected");
     const paceGap = dash.pace.expected ? null : dash.pace.cardGap ? "cards" : "history";
     if (!comparesTotal(rep)) expectOne("no usual, running month", { Yhteenveto: paceGap, "the change report": rep.spendingChange.gapReason });
-    // no usual figure a day may stand beside a page that says the usual is missing
-    if (paceGap !== null) expect(dash.nyt.usualPerDayCents ?? null).toBeNull();
     if (h.name === "made-up, card connected later") {
       // nine months of history: the usual is missing for the card's purchases, not for the months
       expect(paceGap).toBe("cards");

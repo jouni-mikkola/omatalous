@@ -1,18 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { contextOf, demoHousehold } from "../../../tools/findings/households.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { buildBalanceTimeline } from "../src/analysis/balance-timeline.ts";
 import { comingList } from "../src/analysis/coming.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
-import { expectedEveryday } from "../src/analysis/expected.ts";
-import { formatEur } from "../src/analysis/format.ts";
 import { buildFront } from "../src/front.ts";
-import { addDays, dateIn, daysBetween, fromMonthIndex, monthIndex, weekdayOf } from "../src/dates.ts";
+import { addDays, dateIn, fromMonthIndex, monthIndex, weekdayOf } from "../src/dates.ts";
 import { type Account, type BalanceInput, type IsoDate, NO_INPUTS, type Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
 
-// What Yhteenveto says in its five blocks, as the dashboard's `home`: one household that earns 3 000 € on the 15th, pays
-// 900 € rent and buys for 40 € a day, and the same with the days of October dearer.
+// What Yhteenveto says: the tiles, the coming payments and the balance line, as the dashboard's `front` and `timeline`: one
+// household that earns 3 000 € on the 15th, pays 900 € rent and buys for 40 € a day.
 const own: Account = { id: "own", name: "Käyttötili", iban: "FI21 1234 5600 0007 85", currency: "EUR", type: "checking" };
 const TODAY = "2026-10-26";
 const RANGE = { from: "2026-10-01", to: "2026-10-31" };
@@ -36,105 +33,6 @@ function shopping(from: IsoDate, usual: number, october = usual): Transaction[] 
   for (let d = from; d <= TODAY; d = addDays(d, 1)) rows.push(tx({ accountId: own.id, bookingDate: d, amountCents: -(d >= "2026-10-01" ? october : usual), merchant: "Ruokakauppa", category: "groceries" }));
   return rows;
 }
-const homeOf = (rows: Transaction[], balanceCents = 200_000) => buildDashboard(createContext(rows, [own], TODAY), RANGE, [bal(balanceCents)], NO_INPUTS).home;
-
-describe("home.runway", () => {
-  const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
-
-  it("is the balance less the payments, spread over the days to the payday", () => {
-    const { runway } = homeOf(rows);
-    expect(runway!.payday).toEqual({ date: PAYDAY, name: "Esimerkki Oy" });
-    const { sum } = runway!;
-    expect(sum!.balanceCents).toBe(200_000);
-    expect(sum!.cardDebtCents).toBe(0);
-    expect(sum!.balanceCents - sum!.paymentsCents - sum!.cardDebtCents).toBe(sum!.freeCents);
-    const days = daysBetween(TODAY, PAYDAY);
-    expect(runway!.days).toBe(days);
-    expect(runway!.everydayPerDayCents).toBeGreaterThan(0);
-  });
-
-  it("leaves on the payday the free sum less what the counted accounts pay; with no card that is days times the everyday spending a day", () => {
-    const { runway } = homeOf(rows);
-    const left = runway!.leftOnPayday;
-    if (!left.known) throw new Error("no runway");
-    expect(runway!.everydayPerDayCents).toBeGreaterThan(0);
-    expect(left.freeCents - left.everydayCents - left.billedCents).toBe(left.leftCents);
-    // rounded to a whole cent a day, so the days off by half a cent each at most
-    expect(Math.abs(left.freeCents - runway!.days! * runway!.everydayPerDayCents - left.leftCents)).toBeLessThanOrEqual(runway!.days! / 2);
-  });
-
-  it("states the usual month's everyday spending over its days for the demo household, whose purchases go on a card", () => {
-    const h = demoHousehold("2026-11-11");
-    const ctx = contextOf(h);
-    const { runway } = buildDashboard(ctx, { from: "2026-11-01", to: "2026-11-30" }, h.balances, h.inputs).home;
-    // the usual November: what the base months spent outside their bill series, on the card as well
-    const month = expectedEveryday(ctx, "2026-11-01", "2026-11-30");
-    if (typeof month === "string") throw new Error(month);
-    const perDay = Math.round(month.cents / 30);
-    // tens of euros a day, not the euro a day that leaves the checking account itself
-    expect(perDay).toBeGreaterThan(3000);
-    expect(runway!.leftOnPayday.known).toBe(true);
-    expect(runway!.everydayPerDayCents).toBe(perDay);
-    expect(formatEur(runway!.everydayPerDayCents, false, "fi").replace(/\s/g, " ")).toBe("50 €");
-  });
-
-  it("says short when the payments are more than the balance", () => {
-    const { runway } = homeOf(rows, 10_000);
-    expect(runway!.sum!.freeCents).toBeLessThan(0);
-    expect(runway!.verdict).toBe("short");
-  });
-
-  it("says enough when the lower end of the payday's range stays above zero", () => {
-    const { runway } = homeOf(rows, 900_000);
-    expect(runway!.verdict).toBe("enough");
-  });
-
-  it("does not say enough when the payday or the everyday spending is not known: the payments are covered and that is all", () => {
-    const { runway } = homeOf([...rents(), ...shopping("2026-03-01", 4000)], 900_000);
-    expect(runway!.leftOnPayday.known).toBe(false);
-    expect(runway!.sum!.freeCents).toBeGreaterThan(0);
-    expect(runway!.verdict).toBe("covered");
-  });
-
-  it("is not told for a range that does not include today", () => {
-    const home = buildDashboard(createContext(rows, [own], TODAY), { from: "2026-09-01", to: "2026-09-30" }, [bal(200_000)], NO_INPUTS).home;
-    expect(home.runway).toBeNull();
-  });
-});
-
-describe("home.pace", () => {
-  const steady = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];
-  const dear = [...pays(), ...rents(), ...shopping("2026-03-01", 4000, 6000)];
-
-  it("sets the month so far against the expected month and says where it stands", () => {
-    const { pace } = homeOf(dear);
-    expect(pace!.month).toBe("2026-10");
-    expect(pace!.day).toBe(26);
-    expect(pace!.diffCents).toBe(pace!.spentCents - pace!.expectedCents);
-    expect(pace!.position).toBe("above");
-    expect(pace!.lowCents).toBeLessThanOrEqual(pace!.highCents);
-  });
-
-  it("gives the month's end as one point inside the quartile range", () => {
-    for (const rows of [dear, steady]) {
-      const dash = buildDashboard(createContext(rows, [own], TODAY), RANGE, [bal(200_000)], NO_INPUTS);
-      const end = dash.home.pace!.end!;
-      expect(end.pointCents).toBe(dash.pace.currentTotal + dash.pace.expected!.curve.at(-1)! - dash.pace.expected!.toToday);
-      expect(end.pointCents).toBeGreaterThanOrEqual(end.lowCents);
-      expect(end.pointCents).toBeLessThanOrEqual(end.highCents);
-    }
-  });
-
-  it("is quiet when the month goes as expected", () => {
-    const { pace } = homeOf(steady);
-    expect(pace!.position).toBe("within");
-  });
-
-  it("has no expected month when the history is too short", () => {
-    const home = homeOf([...pays().slice(-2), ...shopping("2026-10-01", 4000)]);
-    expect(home.pace).toBeNull();
-  });
-});
 
 describe("front", () => {
   const rows = [...pays(), ...rents(), ...shopping("2026-03-01", 4000)];

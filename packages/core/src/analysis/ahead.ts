@@ -260,7 +260,7 @@ const chargeRow = (c: ExpectedCharge): AheadRow => ({ date: c.date, name: c.merc
  * account, because the balance still holds its money; a payment on an account the balance does not count leaves no row.
  */
 /** A payment dated on the day the pay lands, after the window: it is paid from the pay, in no figure of the window. */
-export const paidFromPayDay = (date: IsoDate, payday: IsoDate, to: IsoDate): boolean => date === payday && date > to;
+const paidFromPayDay = (date: IsoDate, payday: IsoDate, to: IsoDate): boolean => date === payday && date > to;
 
 export function cashAhead(ctx: AnalysisContext, balances: readonly BalanceInput[], inputs: UserInputs): AheadData {
   return aheadBasis(ctx, balances, inputs).ahead;

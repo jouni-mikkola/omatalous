@@ -102,7 +102,6 @@ const PAGES: readonly Concept[] = [
       "Summary Menot: the running month of overview.months[].spendCents": (s) => (s.running ? s.runDash.overview.months.at(-1)?.spendCents : undefined),
       // the comparison under the figure is the month so far less the usual one, worked out from the rows of the pace, not from the month list: both are Menot of the flows
       "Summary Menot comparison, the month so far: pace.currentTotal": (s) => (s.running ? s.runDash.pace.currentTotal : undefined),
-      "Summary Menot comparison, the pace's day: nyt.pace.spentCents": (s) => (s.running ? s.runDash.nyt?.pace.spentCents : undefined),
       // the table's sum holds a debt paid from savings, which the first page counts once, as Säästöön; the note under the table names it
       "SpendingMonths (Rahankäyttö) months table: totals[] less fromSavings[]": (s) => {
         const at = s.window.spendingMonths.months.indexOf(s.month);
