@@ -100,7 +100,6 @@ apps/web/src/consent-notices.ts maskedNumber
 apps/web/src/design/tokens.ts ColorToken
 apps/web/src/design/tokens.ts SeriesColor
 apps/web/src/extensions.ts addOnAwaitsSignIn
-apps/web/src/format.ts monthInside
 apps/web/src/format.ts monthStarting
 apps/web/src/format.ts oneDecimal
 apps/web/src/marks.ts *

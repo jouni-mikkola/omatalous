@@ -6002,5 +6002,67 @@
     "lastDate": "2026-10-08"
    }
   ]
+ },
+ "yearFacts": {
+  "from": "2026-10-01",
+  "to": "2026-10-15",
+  "payeeCount": 14,
+  "consumptionCents": 215374,
+  "topPayees": [
+   {
+    "name": "S-Market",
+    "count": 6,
+    "cents": 27319
+   },
+   {
+    "name": "Espresso House",
+    "count": 3,
+    "cents": 2118
+   },
+   {
+    "name": "Sato",
+    "count": 1,
+    "cents": 105000
+   },
+   {
+    "name": "Helsingin Kaupunki",
+    "count": 1,
+    "cents": 27990
+   },
+   {
+    "name": "If Vahinkovakuutus Oy",
+    "count": 1,
+    "cents": 14230
+   }
+  ],
+  "largest": [
+   {
+    "merchant": "Sato",
+    "date": "2026-10-02",
+    "cents": 105000
+   },
+   {
+    "merchant": "Helsingin Kaupunki",
+    "date": "2026-10-08",
+    "cents": 27990
+   },
+   {
+    "merchant": "If Vahinkovakuutus Oy",
+    "date": "2026-10-05",
+    "cents": 14230
+   },
+   {
+    "merchant": "Neste",
+    "date": "2026-10-06",
+    "cents": 8313
+   },
+   {
+    "merchant": "St1",
+    "date": "2026-10-13",
+    "cents": 7165
+   }
+  ],
+  "monthly": [],
+  "monthlyNowCents": 0
  }
 }
