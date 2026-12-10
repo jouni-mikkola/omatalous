@@ -6,7 +6,6 @@
  */
 import { addMonths, categoryTints, householdWords, isKnownCategory, merchantBasis, merchantMonthly, merchantMonths, merchantPage, monthOf, sixMonthChange, totalsOf } from "@banking/core";
 import { Hono } from "hono";
-import type { MerchantFilter } from "../db/finance-repo.ts";
 import type { AppEnv, Services } from "../services/context.ts";
 import { UserError } from "../platform/errors.ts";
 import { parseIsoDate, strictObject } from "../platform/validate.ts";
@@ -25,6 +24,7 @@ const MAX_LIMIT = 1000;
  */
 const lists = new WeakMap<object, Map<string, ReturnType<ReturnType<Services["finance"]>["merchantSummaries"]>>>();
 const LISTS_PER_CONTEXT = 8;
+type MerchantFilter = Parameters<ReturnType<Services["finance"]>["merchantSummaries"]>[0];
 
 function parseMerchantName(value: unknown): string {
   if (typeof value !== "string" || !value || value.length > 200) throw new UserError("Virheellinen kauppiaan nimi.");
