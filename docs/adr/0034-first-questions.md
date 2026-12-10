@@ -18,7 +18,14 @@ One page, Aloitus (`#/setup`), asks these questions one to a screen, each with t
 - Every answer goes through the route of its own source, so there is no second model: an account's use is
   `PUT /api/accounts/:id/use` and `/split` (ADR 0017), a loan is `POST /api/loans` linked to the lender's series.
 - A question is closed by its answer: an account once a member said its use, a lender once its loan is saved or it is
-  marked as no loan. Myöhemmin is a mark, `question:setup:<account|loan>:<id>`, and leaves the question listed.
+  marked as no loan. Myöhemmin is a mark, `question:setup:<account|income|loan|transfer>:<id>`, and leaves the
+  question listed.
+- Income and transfers are not worked out a second time: the steps Tulot and Siirrot show the items of the queue of
+  Tarkistettavat (`payer`; `moved_off` and `split`) with the queue's own choices, in Aloitus's order. An answer there
+  is an answer in Tarkistettavat and the other way round.
+- An account that comes after Aloitus was gone through (another account's question is answered or set aside, core
+  `newSetupAccounts`) is one item of Tarkistettavat, kind `setup`, that opens Aloitus. A new lender is the queue's
+  own loan item already. A household that never opened Aloitus gets no such item.
 - The page opens at the first question still asked, so closing it and coming back continues where it stopped. Every
   answer can be changed on the same screen (Edellinen) and in Asetukset.
 - It opens by itself once: when the first fetch of the household's first bank ends while the app is open. After
@@ -33,5 +40,4 @@ One page, Aloitus (`#/setup`), asks these questions one to a screen, each with t
 
 - The questions cost a request of their own, made only by the page.
 - A household that skips the page has the figures it had: nothing reads whether the page was seen.
-- Income and transfers are steps of the same page once their questions are read from `payer-role.ts` and the
-  transfer questions the same way.
+- `GET /api/setup` reads the queue of Tarkistettavat as well, so it costs what that page costs.

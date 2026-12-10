@@ -94,6 +94,15 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }
           </Button>
         </div>
       );
+    case "setup":
+      // the use of an account is asked in Aloitus, which opens at the first account still asked
+      return (
+        <div className="review-choices">
+          <Button className="review-choice" href="#/setup">
+            {t("set.start.open_link")}
+          </Button>
+        </div>
+      );
     case "sync_failing":
       // the connections and the fetch history are in Asetukset; the item goes when a fetch does not fail
       return (

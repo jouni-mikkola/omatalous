@@ -1,10 +1,11 @@
 /**
  * Aloitus: the questions a new household is asked, one to a screen, each with the answer the data proposes (core
  * `setupQuestions`, GET /api/setup). An answer goes through its own source's route: the use of an account
- * (PUT /api/accounts/:id/use and /split), a loan (POST /api/loans). Myöhemmin sets a question aside with a mark, and
- * the page opens at the first question still asked.
+ * (PUT /api/accounts/:id/use and /split), a loan (POST /api/loans), and a payer or a transfer as Tarkistettavat answers
+ * it (the queue's own item and its choices). Myöhemmin sets a question aside with a mark, and the page opens at the
+ * first question still asked.
  */
-import { type AccountUse, type Loan, type SetupAccount, type SetupLoan, type SetupQuestions, type SetupStep, type SetupUse, setupSubject } from "@banking/core";
+import { type AccountUse, type Loan, type SetupAccount, type SetupAsked, type SetupLoan, type SetupQuestions, type SetupStep, type SetupUse, setupSubject } from "@banking/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, loanCalls } from "../api.ts";
 import { LenderFields } from "../components/loans/LenderFields.tsx";
@@ -14,6 +15,8 @@ import { date, money } from "../format.ts";
 import { navigate, useApi } from "../hooks.ts";
 import { t } from "../text.ts";
 import type { LoansAnswer, Meta } from "../types.ts";
+import { Choices } from "./ReviewChoices.tsx";
+import { eyebrow, figureOf, nameOf, questionOf, type ReviewItem } from "./review-items.ts";
 import { resultLine } from "./ReviewLoanChoices.tsx";
 import "../styles/review.css";
 import "../styles/setup.css";
@@ -22,6 +25,9 @@ type Said = { userId: string | null; weight: number };
 type Split = "equal" | "source";
 /** A screen: a question by its step and id, or the end. */
 type Screen = { step: SetupStep; id: string } | { step: "end" };
+type Questions = SetupQuestions<ReviewItem>;
+
+const STEP_LABEL = { account: () => t("set.start.step_account"), income: () => t("set.start.step_income"), loan: () => t("set.start.step_loan"), transfer: () => t("set.start.step_transfer") } satisfies Record<SetupStep, () => string>;
 
 const USES: readonly SetupUse[] = ["own", "joint", "other"];
 const USE_LABEL = { own: () => t("set.start.own"), joint: () => t("set.start.joint"), other: () => t("set.start.other") } satisfies Record<SetupUse, () => string>;
@@ -41,12 +47,20 @@ function usersFor(use: SetupUse, current: AccountUse, meta: Pick<Meta, "user" | 
   return jointPeople(current, meta).map((p) => ({ userId: p.userId, weight: 1 }));
 }
 
-/** The screens in the order they are asked: the accounts, the lenders, the end. */
-const screensOf = (q: SetupQuestions): Screen[] => [...q.accounts.map((a): Screen => ({ step: "account", id: a.id })), ...q.loans.map((l): Screen => ({ step: "loan", id: l.key })), { step: "end" }];
+/** The questions by step, each with the id its screen and its mark name it by. */
+const asked = (q: Questions): { step: SetupStep; id: string; state: string }[] => [
+  ...q.accounts.map((a) => ({ step: "account" as const, id: a.id, state: a.state })),
+  ...q.income.map((i) => ({ step: "income" as const, id: i.id, state: i.state })),
+  ...q.loans.map((l) => ({ step: "loan" as const, id: l.key, state: l.state })),
+  ...q.transfers.map((x) => ({ step: "transfer" as const, id: x.id, state: x.state })),
+];
+
+/** The screens in the order they are asked: the accounts, the payers, the lenders, the transfers, the end. */
+const screensOf = (q: Questions): Screen[] => [...asked(q).map(({ step, id }): Screen => ({ step, id })), { step: "end" }];
 
 /** The first screen still asked, else the end. */
-function firstOpen(q: SetupQuestions, screens: readonly Screen[]): number {
-  const open = new Set([...q.accounts.filter((a) => a.state === "open").map((a) => `account:${a.id}`), ...q.loans.filter((l) => l.state === "open").map((l) => `loan:${l.key}`)]);
+function firstOpen(q: Questions, screens: readonly Screen[]): number {
+  const open = new Set(asked(q).filter((x) => x.state === "open").map((x) => `${x.step}:${x.id}`));
   const at = screens.findIndex((s) => s.step !== "end" && open.has(`${s.step}:${s.id}`));
   return at < 0 ? screens.length - 1 : at;
 }
@@ -150,12 +164,46 @@ function LoanScreen({ loan, saved, meta, answer, busy, onSend, onSaved }: { loan
   );
 }
 
+/** A question of Tarkistettavat on its own screen: the queue's item with its name, figure and choices, answered as it is there. */
+function QueueScreen({ step, asked, meta, busy, onSend, onReload, onNext }: { step: SetupStep; asked: SetupAsked<ReviewItem> | undefined; meta: Meta; busy: boolean; onSend: (send: () => Promise<unknown>) => void; onReload: () => void; onNext: () => void }) {
+  if (!asked)
+    return (
+      <>
+        <span className="review-kind">{STEP_LABEL[step]()}</span>
+        <h2 id="setup-q" className="review-q">
+          {t("set.start.answered")}
+        </h2>
+      </>
+    );
+  const { item } = asked;
+  const figure = figureOf(item);
+  return (
+    <>
+      <span className="review-kind">{eyebrow(item)}</span>
+      <div className="review-who">
+        <span className="review-name">{nameOf(item)}</span>
+      </div>
+      {figure.text && (
+        <div className="review-figure">
+          <span className="fig-l">{figure.text}</span>
+          {figure.unit && <span className="review-unit">{figure.unit}</span>}
+        </div>
+      )}
+      {figure.line && <p className="review-line">{figure.line}</p>}
+      <h2 id="setup-q" className="review-q">
+        {questionOf(item)}
+      </h2>
+      <Choices item={item} meta={meta} busy={busy} onAnswer={onSend} onHold={() => {}} onReload={onReload} onSkip={onNext} />
+    </>
+  );
+}
+
 export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) {
   // asked anew each time the page opens, past the shared cache: the first screen is the first question open now
-  const [q, setQ] = useState<SetupQuestions | null>(null);
+  const [q, setQ] = useState<Questions | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const ask = useCallback(() => {
-    api<SetupQuestions>("/api/setup")
+    api<Questions>("/api/setup")
       .then((answer) => {
         setQ(answer);
         setFailed(null);
@@ -208,8 +256,16 @@ export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) 
   };
   const account = screen.step === "account" ? q.accounts.find((a) => a.id === screen.id) : undefined;
   const loan = screen.step === "loan" ? q.loans.find((l) => l.key === screen.id) : undefined;
-  const later = screen.step !== "end" && (account ? account.state !== "done" : !!loan);
+  const queued = screen.step === "income" ? q.income.find((i) => i.id === screen.id) : screen.step === "transfer" ? q.transfers.find((x) => x.id === screen.id) : undefined;
+  const later = screen.step !== "end" && (account ? account.state !== "done" : !!loan || !!queued);
   const accountsDone = q.accounts.filter((a) => a.state === "done").length;
+  // a payer or a transfer answered leaves the queue: of the screens the page opened with, the ones the queue no longer has
+  const still = new Set([...q.income, ...q.transfers].map((x) => x.id));
+  const queueCount = (step: SetupStep) => {
+    const own = screens.filter((s) => s.step === step) as { id: string }[];
+    return { done: own.filter((s) => !still.has(s.id)).length, total: own.length };
+  };
+  const [incomeCount, transferCount] = [queueCount("income"), queueCount("transfer")];
   // the place within the step: the third account of six, the first lender of four
   const inStep = screens.filter((s) => s.step === screen.step);
   const place = t("set.start.place", { at: inStep.indexOf(screen) + 1, of: inStep.length });
@@ -219,7 +275,7 @@ export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) 
       <section className="card review-item" aria-labelledby={screen.step === "end" ? "setup-end" : "setup-q"} aria-busy={busy || undefined}>
         <div className="review-track" ref={heading} tabIndex={-1}>
           <progress className="review-progress" value={at} max={last} aria-label={t("set.start.steps")} />
-          <span className="review-count">{screen.step === "end" ? t("set.start.done") : `${screen.step === "account" ? t("set.start.step_account") : t("set.start.step_loan")} ${place}`}</span>
+          <span className="review-count">{screen.step === "end" ? t("set.start.done") : `${STEP_LABEL[screen.step]()} ${place}`}</span>
         </div>
         {screen.step === "account" && account && <AccountScreen key={account.id} account={account} meta={meta} busy={busy} onSend={send} />}
         {screen.step === "loan" && (
@@ -236,6 +292,7 @@ export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) 
             }}
           />
         )}
+        {(screen.step === "income" || screen.step === "transfer") && <QueueScreen key={screen.id} step={screen.step} asked={queued} meta={meta} busy={busy} onSend={send} onReload={reload} onNext={() => go(at + 1)} />}
         {screen.step === "end" && (
           <>
             <h2 id="setup-end" className="review-q">
@@ -243,7 +300,9 @@ export function Setup({ meta, onChange }: { meta: Meta; onChange: () => void }) 
             </h2>
             <ul className="setup-counts">
               <li>{t("set.start.count_accounts", { done: accountsDone, total: q.accounts.length })}</li>
+              {incomeCount.total > 0 && <li>{t("set.start.count_income", incomeCount)}</li>}
               <li>{t("set.start.count_loans", { done: q.savedLoans, total: q.savedLoans + q.loans.length })}</li>
+              {transferCount.total > 0 && <li>{t("set.start.count_transfers", transferCount)}</li>}
             </ul>
           </>
         )}

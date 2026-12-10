@@ -1,26 +1,25 @@
 /** Aloitus: the questions a new household is asked, each with the answer the data proposes. Each is answered through its own source's route. */
-import { accountDigits, setupQuestions } from "@banking/core";
+import { setupQuestions } from "@banking/core";
 import { Hono } from "hono";
 import { proposalsFor } from "../services/analysis.ts";
 import type { AppEnv, Services } from "../services/context.ts";
 import { RequestReads } from "../services/request-reads.ts";
-import { usesWithTraces } from "../services/visible-accounts.ts";
+import { reviewQueue } from "../services/review.ts";
+import type { ReviewItem } from "../services/review-types.ts";
+import { setupAccounts } from "../services/setup.ts";
 
 export function setupRoutes(s: Services) {
   const app = new Hono<AppEnv>();
 
-  // the signed-in member's own questions: the accounts they linked, the lenders their rows show, their marks
+  // the signed-in member's own questions: the accounts they linked, the lenders their rows show, their marks, and the
+  // payers and transfers Tarkistettavat asks of, as its queue gives them
   app.get("/setup", async (c) => {
-    const userId = c.get("user").id;
-    const repo = s.finance(userId);
+    const user = c.get("user");
     const reads = new RequestReads();
-    const accounts = await repo.listAccounts();
-    const [{ uses }, proposals, loans, marks] = await Promise.all([usesWithTraces(s, userId, accounts, reads), proposalsFor(s, userId, "own", reads), repo.listLoans(), repo.listMarks()]);
-    const asked = accounts.flatMap((a) => {
-      const use = uses.get(a.id)?.use;
-      return use ? [{ id: a.id, name: a.name, bank: a.bank, digits: accountDigits(a), type: a.type, balanceCents: a.balanceCents, use }] : [];
-    });
-    return c.json(setupQuestions(userId, asked, proposals, loans.length, marks));
+    const repo = s.finance(user.id);
+    const [asked, marks, proposals, loans, { items }] = await Promise.all([setupAccounts(s, user.id, reads), repo.listMarks(), proposalsFor(s, user.id, "own", reads), repo.listLoans(), reviewQueue(s, user)]);
+    const queue = { income: items.filter((i) => i.kind === "payer"), transfers: items.filter((i) => i.kind === "moved_off" || i.kind === "split") };
+    return c.json(setupQuestions<ReviewItem>(user.id, asked, proposals, loans.length, marks, queue));
   });
 
   return app;

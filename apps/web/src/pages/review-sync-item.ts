@@ -6,3 +6,9 @@ export interface SyncFailingItem extends Base {
   /** When the newest failed fetch ended. */
   at: string;
 }
+
+/** Accounts that came after Aloitus was gone through (core `newSetupAccounts`); it goes when their use is said or set aside there. */
+export interface SetupItem extends Base {
+  kind: "setup";
+  accounts: string[];
+}

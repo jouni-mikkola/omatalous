@@ -9,7 +9,7 @@ export type GroupId = "debts" | "merchants" | "payers" | "banks" | "bills" | "ot
 /** The order of the landing list. */
 const GROUP_IDS: readonly GroupId[] = ["debts", "merchants", "payers", "banks", "bills", "other", "small"];
 
-const GROUP_OF_KIND: Record<ReviewItem["kind"], Exclude<GroupId, "small">> = { loan_terms_list: "debts", loan_drift: "debts", mortgage: "debts", card_balance: "debts", payee_out: "merchants", payee_in: "merchants", row: "merchants", moved_off: "merchants", payer: "payers", split: "payers", unresolved: "payers", consent: "banks", fetch: "banks", sync_failing: "banks", balance: "banks", bill: "bills", subscription: "bills", money_back: "bills", extension: "other", temporary_password: "other" };
+const GROUP_OF_KIND: Record<ReviewItem["kind"], Exclude<GroupId, "small">> = { loan_terms_list: "debts", loan_drift: "debts", mortgage: "debts", card_balance: "debts", payee_out: "merchants", payee_in: "merchants", row: "merchants", moved_off: "merchants", payer: "payers", split: "payers", unresolved: "payers", consent: "banks", fetch: "banks", sync_failing: "banks", balance: "banks", bill: "bills", subscription: "bills", money_back: "bills", extension: "other", temporary_password: "other", setup: "banks" };
 
 /** The group an item is listed in on the landing; the small questions are one group of their own. */
 export const groupOf = (item: ReviewItem): GroupId => (item.small ? "small" : GROUP_OF_KIND[item.kind]);
