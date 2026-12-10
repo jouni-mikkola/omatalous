@@ -22,13 +22,16 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard }: { tim
   const [span, setSpan] = useState<Span>("2");
   const [at, setAt] = useState<number | null>(null);
   const all = timeline.days;
-  const first = Math.max(0, all.findIndex((d) => d.date === today) - SPAN_DAYS[span]);
-  const hasCard = all.find((d) => d.date === today)?.withCardCents != null;
+  // the last booked day: today, or the newest row's day when the data stops before it
+  const end = all.filter((d) => !d.forecast).at(-1)!.date;
+  const first = Math.max(0, all.findIndex((d) => d.date === end) - SPAN_DAYS[span]);
+  const hasCard = all.find((d) => d.date === end)?.withCardCents != null;
   const shown = all.slice(first);
   const days = withCard && hasCard ? shown.flatMap((d) => (d.withCardCents === null ? [] : [{ ...d, cents: d.withCardCents }])) : shown;
-  const lowAt = days.findIndex((d) => d.date === timeline.low.date);
-  const lowCents = withCard && hasCard ? timeline.low.withCardCents : timeline.low.cents;
-  const todayAt = days.findIndex((d) => d.date === today);
+  const low = timeline.low;
+  const lowAt = low ? days.findIndex((d) => d.date === low.date) : -1;
+  const lowCents = low && (withCard && hasCard ? low.withCardCents : low.cents);
+  const todayAt = days.findIndex((d) => d.date === end);
   const picked = at !== null && at < days.length ? at : null;
   const day = days[picked ?? todayAt]!;
   const key = day.date === today ? "home.tl_label_today" : day.forecast ? "home.tl_label_future" : "home.tl_label_past";
@@ -90,7 +93,7 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard }: { tim
           )}
         </ul>
       </div>
-      <TimelineChart days={days} today={todayAt} at={picked} onAt={setAt} label={t("home.tl_chart")} low={lowAt >= 0 ? lowAt : null} lowLabel={t("home.tl_low", { sum: answerMoney(lowCents ?? timeline.low.cents), date: dayMonth(timeline.low.date) })} zero={withCard && hasCard} />
+      <TimelineChart days={days} today={todayAt} at={picked} onAt={setAt} label={t("home.tl_chart")} low={lowAt >= 0 ? lowAt : null} lowLabel={low ? t("home.tl_low", { sum: answerMoney(lowCents ?? low.cents), date: dayMonth(low.date) }) : ""} zero={withCard && hasCard} />
       <LiveReadout text={`${label} ${answerMoney(day.cents)}`} />
     </section>
   );

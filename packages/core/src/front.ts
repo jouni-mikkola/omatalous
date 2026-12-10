@@ -35,12 +35,16 @@ export interface Front {
   };
 }
 
-/** The front page's figures; null when the range does not include today (`ahead` is null then). */
-export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace): Front | null {
-  if (!ahead) return null;
-  const month = overview.months.find((m) => m.month === monthOf(ctx.today));
+/**
+ * The front page's figures; null when the range does not include today (`ahead` is null then), unless `endedMonth` names the
+ * month of the newest row where the data stops before the running month: the figures are that month's, read the same way, and nothing is coming.
+ */
+export function buildFront(ctx: AnalysisContext, ahead: AheadData | null, overview: Overview, pace: MonthPace, endedMonth: string | null = null): Front | null {
+  if (!ahead && !endedMonth) return null;
+  const month = overview.months.find((m) => m.month === (endedMonth ?? monthOf(ctx.today)));
   const incomeCents = month?.incomeCents ?? null;
   const spendCents = month?.spendCents ?? pace.currentTotal;
+  if (!ahead) return { month: { incomeCents, spendCents, differenceCents: incomeCents === null ? null : incomeCents - spendCents }, upcoming: { rows: [], dueCents: 0, to: ctx.today } };
   const payments = ahead.upcoming.filter((r) => !r.onCard);
   const last = addDays(ctx.today, UPCOMING_DAYS);
   const { payday } = ahead;

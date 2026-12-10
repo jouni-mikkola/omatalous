@@ -59,9 +59,9 @@ export interface DashboardData {
   holdings: Holdings;
   /** The tiles' figures no other field gives: the month's income against the usual, and the month's change of `holdings.netCents`. */
   overview: Overview;
-  /** The tiles, the coming payments and the latest rows of the front page. null when `ahead` is. */
+  /** The tiles, the coming payments and the latest rows of the front page. null when `ahead` is, except for the month of the newest row where the data stops before the running month: its tiles, with nothing coming. */
   front: Front | null;
-  /** The checking accounts' balance a day, 90 days back to 30 ahead, for the first page's line. null when the range does not include today or a counted account has no balance. */
+  /** The checking accounts' balance a day, 90 days back to 30 ahead, for the first page's line. null when the range does not include today or a counted account has no balance. For the month of the newest row where the data stops before the running month, the line ends on that row's day. */
   timeline: BalanceTimeline | null;
   /** How much of the last 365 days' money is classified, and the payees and loan payments that would mend it most. */
   questions: Questions;
@@ -141,20 +141,27 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const comparedNow = new Map<string, number>();
   for (const t of onShared(rows)) if (t.spend) comparedNow.set(t.category, (comparedNow.get(t.category) ?? 0) + t.spend);
   const categories = categoryTotals(rows, matchedBefore).map((c) => ({ ...c, comparedCents: comparedNow.get(c.category) ?? 0 }));
-  const basis = running ? aheadBasis(ctx, balances, inputs) : null;
+  // the data stops before the running month and the range is the month of its newest row: that month is the page, as a running one is, with no days ahead
+  const newest = ctx.txs.at(-1)?.bookingDate ?? null;
+  const ended = !running && newest !== null && range.from <= newest && newest <= range.to;
+  const basis = running || ended ? aheadBasis(ctx, balances, inputs) : null;
+  const ahead = running && basis ? basis.ahead : null;
   const overview = buildOverview(ctx, range, lang);
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
   const tints = categoryTints(ctx);
   const top = topCategories(categories, comparable, lang, tints);
-  const front = buildFront(ctx, basis?.ahead ?? null, overview, pace);
+  const front = buildFront(ctx, ahead, overview, pace, ended ? monthOf(range.to) : null);
   const counted = basis ? balances.filter((b) => basis.checking.some((c) => c.id === b.id)) : [];
   // Tulossa's 30 days, then what the second payday period adds (its rows beyond them and its pay, which Tulossa leaves out), so the line reaches the pay after the next one
   const [firstPeriod, ...laterPeriods] = basis?.coming ?? [];
   const later = laterPeriods.at(-1);
   const beyond = (r: { date: IsoDate; source: string }) => r.date > addDays(ctx.today, AHEAD_DAYS) || (r.source === "income" && !!firstPeriod && r.date > firstPeriod.to);
-  const timeline = basis && front && basis.ahead.missing !== "balance"
-    ? buildBalanceTimeline(ctx, counted, balances.filter((b) => b.type === "credit_card"), [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
-    : null;
+  const cards = balances.filter((b) => b.type === "credit_card");
+  const timeline = !basis || !front || basis.ahead.missing === "balance"
+    ? null
+    : ahead
+      ? buildBalanceTimeline(ctx, counted, cards, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
+      : buildBalanceTimeline(ctx, counted, cards, [], 0, newest!, newest!);
 
   return {
     range: { from: range.from, to: range.to, previousFrom },
@@ -164,7 +171,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     split: debtSplit(ctx, range, inputs),
     categories,
     pace,
-    ahead: basis?.ahead ?? null,
+    ahead,
     top,
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
