@@ -1,6 +1,6 @@
 /** The Finnish names of a loan's fields and choices, shared by the list and the form of the loans. */
 import { MAX_LOAN_INTERVAL_MONTHS } from "@banking/core";
-import type { Loan, LoanKind } from "@banking/core";
+import { belowWhole, type Loan, type LoanKind, type LoanRow } from "@banking/core";
 import { t } from "../../text.ts";
 
 /** An object of labels whose text follows the member's language: each read asks the catalogue. */
@@ -59,6 +59,12 @@ export function intervalLabel(months: number): string {
   if (months === 12) return t("rpt.ln_every_year");
   return t("rpt.ln_every_n", { n: months });
 }
+
+/** Whether the viewer can change the loan of a row: a loan they typed in themselves. */
+export const changesLoan = (l: LoanRow): boolean => !l.id.startsWith("account:") && !l.typedBy;
+
+/** Whether a loan's what-if can be worked out here: a loan the viewer typed in whole, which `GET /api/loans` sends. */
+export const hasWhatIf = (l: LoanRow): boolean => !l.id.startsWith("account:") && !l.typedBy && !belowWhole(l.part);
 
 /** The intervals the form offers, up to the longest one the server takes; a loan with another one keeps it. */
 export const INTERVALS = [1, 2, 3, 6, MAX_LOAN_INTERVAL_MONTHS] as const;

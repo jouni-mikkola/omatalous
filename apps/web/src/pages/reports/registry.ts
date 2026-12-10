@@ -1,5 +1,5 @@
 import { QUESTIONS, type QuestionId, type ReportId } from "@banking/core";
-import type { ReportContext, ReportPage, ReportSection, SectionPage } from "./types.ts";
+import type { ReportContext, ReportPage, ReportSection } from "./types.ts";
 
 // Every file in pages/ is a question page of Raportit and names its own sections, so a page task edits its own file only.
 const pageModules = import.meta.glob<{ page?: ReportPage }>("./pages/*.tsx", { eager: true });
@@ -42,9 +42,4 @@ export const REPORT_SECTIONS: readonly ReportSection[] = Object.entries(modules)
 for (const [i, s] of REPORT_SECTIONS.entries()) {
   const clash = REPORT_SECTIONS.findIndex((o) => o.id === s.id);
   if (clash !== i) throw new Error(`two report sections use the id "${s.id}"`);
-}
-
-/** The sections of one page that have something to show for this answer, in page order. The nav and the cards both read this. */
-export function visibleSections(ctx: ReportContext, page: SectionPage): ReportSection[] {
-  return REPORT_SECTIONS.filter((s) => s.page === page && (s.visible?.(ctx) ?? true));
 }

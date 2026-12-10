@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HoldingsMonths, type HoldingsMonth } from "../../../charts/forms/HoldingsMonths.tsx";
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
-import { useAddLoan } from "../../../components/loans/AddLoan.tsx";
+import { useAddLoan } from "../../../components/loans/use-add-loan.tsx";
 import { debtsWithoutBalance } from "../../../components/net-label.ts";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { Table } from "../../../components/table/Table.tsx";

@@ -12,13 +12,15 @@ import { t } from "../text.ts";
 import type { Meta, ReportsData, Scope } from "../types.ts";
 import { reportContext } from "./reports/context.ts";
 import { DebtFree } from "./DebtFree.tsx";
-import { REPORT_SECTIONS, visibleSections } from "./reports/registry.ts";
 import { BALANCES_ID } from "./reports/sections/ids.ts";
+// the two sections of this page by name: the registry would bring every section of Raportit with it
+import { section as balancesSection } from "./reports/sections/Balances.tsx";
+import { section as loansSection } from "./reports/sections/Loans.tsx";
 import "../styles/reports.css";
 import "../styles/report-balances.css";
 import "../styles/report-debts.css";
 
-const SECTIONS = REPORT_SECTIONS.filter((s) => s.page === "balances");
+const SECTIONS = [balancesSection, loansSection].sort((a, b) => a.order - b.order);
 const REPORTS = [...new Set(SECTIONS.flatMap((s) => s.reports))];
 
 export function Balances({ meta, scope, anchor, start }: { meta: Meta; scope: Scope; anchor?: string; start?: ReactNode }) {
@@ -40,7 +42,7 @@ export function Balances({ meta, scope, anchor, start }: { meta: Meta; scope: Sc
     <div className={loading ? "loading" : undefined}>
       <div className="q-page stack">
         {start}
-        {visibleSections(ctx, "balances").map((s) => (
+        {SECTIONS.filter((s) => s.visible?.(ctx) ?? true).map((s) => (
           <Fragment key={s.id}>
             <s.Component ctx={ctx} />
             {s.id === BALANCES_ID && <DebtFree ctx={ctx} />}

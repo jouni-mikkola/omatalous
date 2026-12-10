@@ -1,14 +1,11 @@
 // Decision: which debt to pay down first, and whether the payments hold when the reference rate moves
 import { belowWhole, cardLimitCents, inCostOrder, type LoanRow, type LoansReport, type MaybeTwice, type RateScenario } from "@banking/core";
-import { Fragment, type ReactNode } from "react";
-import { changesLoan, LoanChanges } from "../../../components/loans/LoanChanges.tsx";
-import { hasWhatIf, LoanDrill, PlanDrill } from "../../../components/loans/LoanDrill.tsx";
-import { intervalLabel, KIND_LABEL, referenceName } from "../../../components/loans/labels.ts";
+import { Fragment, lazy, type ReactNode, Suspense } from "react";
+import { changesLoan, hasWhatIf, intervalLabel, KIND_LABEL, referenceName } from "../../../components/loans/labels.ts";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { Figure } from "../../../components/Figure.tsx";
 import { FigurePanel } from "../../../components/FigurePanel.tsx";
 import { FigureRow } from "../holdings/FigureRow.tsx";
-import { DebtPath, DebtPathTable } from "../../../charts/forms/DebtPath.tsx";
 import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
 import { ACCOUNT_TYPE_LABEL, date, money, monthLongIn, percent, plainNumber } from "../../../format.ts";
 import { sameDebtTwice } from "../parts.tsx";
@@ -20,6 +17,13 @@ import { MissingBalances } from "../holdings/MissingBalances.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
 import "../../../styles/loans.css";
+
+const DebtPath = lazy(async () => ({ default: (await import("../../../charts/forms/DebtPath.tsx")).DebtPath }));
+const DebtPathTable = lazy(async () => ({ default: (await import("../../../charts/forms/DebtPath.tsx")).DebtPathTable }));
+// the plan, the what-if and the edit form load when the loans are shown or a loan's row is opened
+const LoanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).LoanDrill }));
+const PlanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).PlanDrill }));
+const LoanChanges = lazy(async () => ({ default: (await import("../../../components/loans/LoanChanges.tsx")).LoanChanges }));
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
 import { showsHead } from "../../../components/net-label.ts";
@@ -402,12 +406,25 @@ function Loans({ ctx }: SectionProps) {
         </ul>
       )}
       {path && path.tops[0]! > 0 && (
-        <QuestionChart id="lainat-polku" question={t("rpt.ln_q_path")} answer={pathAnswer(path)} table={<DebtPathTable path={path} />}>
-          <DebtPath path={path} />
+        <QuestionChart
+          id="lainat-polku"
+          question={t("rpt.ln_q_path")}
+          answer={pathAnswer(path)}
+          table={
+            <Suspense fallback={null}>
+              <DebtPathTable path={path} />
+            </Suspense>
+          }
+        >
+          <Suspense fallback={null}>
+            <DebtPath path={path} />
+          </Suspense>
         </QuestionChart>
       )}
       {path && path.tops[0]! > 0 && <hr className="qc-rule" />}
-      <PlanDrill plan={r.plan} basis={r.consolidation} loans={r.loans} today={ctx.meta.today} />
+      <Suspense fallback={null}>
+        <PlanDrill plan={r.plan} basis={r.consolidation} loans={r.loans} today={ctx.meta.today} />
+      </Suspense>
       {tabled.length > 0 && (
       <Table<Entry>
         caption={t("rpt.ln_caption")}
@@ -419,8 +436,10 @@ function Loans({ ctx }: SectionProps) {
           e.loan ? (
             <>
               <LoanFacts l={e.loan} limitCents={limitOf(e.loan)} whatIf={hasWhatIf(e.loan)} />
-              <LoanDrill l={e.loan} today={ctx.meta.today} whatIf={hasWhatIf(e.loan)} />
-              {changesLoan(e.loan) && <LoanChanges id={e.loan.id} meta={ctx.meta} say={ctx.sayLoan} />}
+              <Suspense fallback={null}>
+                <LoanDrill l={e.loan} today={ctx.meta.today} whatIf={hasWhatIf(e.loan)} />
+                {changesLoan(e.loan) && <LoanChanges id={e.loan.id} meta={ctx.meta} say={ctx.sayLoan} />}
+              </Suspense>
             </>
           ) : null
         }

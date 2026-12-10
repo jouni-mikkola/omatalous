@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tempDir } from "./lib/tmp-kit.ts";
-import { entryFiles, entrySize, firstPageScript, judge, staticImports } from "./bundle-budget.mjs";
+import { entryFiles, entrySize, firstPageScript, folderBytes, judge, routeSizes, staticImports } from "./bundle-budget.mjs";
 
 const HTML = `<script type="module" crossorigin src="/assets/index-A.js"></script>
 <link rel="modulepreload" crossorigin href="/assets/hooks-B.js">
@@ -46,6 +46,26 @@ describe("the entry budget", () => {
     const { raw, parts } = firstPageScript(dist);
     expect(parts.map((p) => p.file).sort()).toEqual(["OverviewView-V.js", "Shared-S.js", "hooks-B.js", "index-A.js", "messages-late-L.js"]);
     expect(raw).toBe(parts.reduce((n, p) => n + p.raw, 0));
+  });
+
+  it("sizes a route without what the entry loads, and a folder by its files", () => {
+    const dist = tempDir("budget-route-");
+    mkdirSync(join(dist, "assets"));
+    writeFileSync(join(dist, "index.html"), HTML);
+    const files = {
+      "index-A.js": 'import"./hooks-B.js";',
+      "hooks-B.js": "export const a=1;",
+      "BalancesView-12345678.js": 'import"./hooks-B.js";import"./Shared-S.js";const l=()=>import("./Lazy-L.js");',
+      "Shared-S.js": "export const s=1;",
+      "Lazy-L.js": "x".repeat(5000),
+    };
+    for (const [f, body] of Object.entries(files)) writeFileSync(join(dist, "assets", f), body);
+    writeFileSync(join(dist, "assets", "index-C.css"), "x");
+    const sizes = routeSizes(dist);
+    expect(Object.keys(sizes)).toEqual(["BalancesView"]);
+    expect(sizes).toEqual({ BalancesView: expect.any(Number) });
+    expect(Object.values(sizes)[0]).toBeLessThan(200);
+    expect(folderBytes(dist)).toBe(Object.values(files).reduce((n, b) => n + b.length, 0) + HTML.length + 1);
   });
 
   it("allows a tenth over the base and not a byte more", () => {
