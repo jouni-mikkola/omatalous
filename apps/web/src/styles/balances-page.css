@@ -29,7 +29,7 @@
   .bal-panel-head, .bal-account, .bal-card, .bal-loan { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-8); }
   .bal-panel-head > :first-child, .bal-account-name { grid-area: 1 / 1; }
   .bal-account-sum, .bal-head-sum { grid-area: 1 / 2 / span 2; align-self: center; }
-  .bal-change { grid-area: 2 / 1; justify-self: start; text-align: start; }
+  .bal-change { grid-area: 2 / 1; justify-self: start; text-align: start; white-space: normal; }
   .bal-panel-head > .bal-change { display: none; }
   .bal-change-word { display: inline; }
 }
