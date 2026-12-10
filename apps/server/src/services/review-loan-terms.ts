@@ -306,7 +306,10 @@ function oneRowPerCard(saved: readonly Listed[], unconnected: readonly Listed[])
  * listed. The debts that are asked one by one are one list item, weighing the sum of their years of payments, with the
  * largest first; a lone debt keeps its own id.
  */
-export const loanTermsListItems = async (_s: Services, _userId: string, view: OwnView): Promise<LoanTermsListItem[]> => {
+export const loanTermsListItems = async (_s: Services, _userId: string, view: OwnView): Promise<LoanTermsListItem[]> =>
+  memoOn(view.ctx, "review:loan-terms-list", view.stamp, () => loanTermsListOf(view));
+
+function loanTermsListOf(view: OwnView): LoanTermsListItem[] {
   const rows = oneRowPerCard(savedDebts(view), unconnectedDebts(view));
   const listed = loanTermsList([...rows.saved, ...proposedDebts(view), ...rows.unconnected, ...endedDebts(view)]);
   if (!listed.length) return [];
@@ -326,7 +329,7 @@ export const loanTermsListItems = async (_s: Services, _userId: string, view: Ow
   // the id stays "all" at any size, so answering one of two debts does not make a new question of the other
   const singles = rest.length > 0 ? [item(rest.map((i) => debts[i]!), "all", rest.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))] : [];
   return one.size === 0 ? singles : [...singles, item(grouped.map((i) => debts[i]!), "balances", grouped.reduce((sum, i) => sum + (listed[i]!.yearCents ?? 0), 0))];
-};
+}
 
 /**
  * The payments of the member's own saved loans that their plans did not expect, one item per loan and none for a loan
