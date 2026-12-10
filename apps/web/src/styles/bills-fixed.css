@@ -1,0 +1,40 @@
+/* Laskut: the panel of the payments that come every month (components/bills/FixedPayments.tsx). A row is the payee, a dot for each month
+   (a large one where it was paid, a small faint one where it was not), the price now, and under them a line of facts. A payee that has
+   stopped is in the lighter ink. */
+
+@layer pages {
+.fp-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); }
+.fp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8) var(--sp-16); }
+.fp-head .finding { margin: 0; }
+.fp-head .hero-figure { margin: 0; }
+.fp-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.fp-row { display: grid; grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4) var(--sp-16); padding-block: var(--sp-8); border-block-start: var(--hairline) solid var(--tone-lo); }
+.fp-name { min-inline-size: 0; overflow-wrap: anywhere; color: var(--tone-fg); font-weight: var(--w-strong); }
+.fp-stopped > summary { display: flex; align-items: center; min-block-size: var(--lh-body); color: var(--tone-fg); font-weight: var(--w-strong); }
+@media (pointer: coarse) { .fp-stopped > summary { min-block-size: 2.75rem; } }
+.fp-row:not([data-active]) .fp-name, .fp-row:not([data-active]) .fp-sum { color: var(--tone-fg2); }
+.fp-sum { font-variant-numeric: tabular-nums; text-align: end; }
+.fp-dots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: center; min-inline-size: 0; }
+.fp-dots > i { display: grid; place-items: center; block-size: var(--sp-16); }
+.fp-dots > i::before { content: ""; inline-size: var(--sp-4); block-size: var(--sp-4); border-radius: 50%; background: var(--tone-fg2); opacity: .45; }
+.fp-dots > i[data-paid]::before { inline-size: var(--sp-12); block-size: var(--sp-12); background: var(--tone-hi); opacity: 1; }
+.fp-row:not([data-active]) .fp-dots > i[data-paid]::before { background: var(--tone-fg2); }
+.fp-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--sp-16); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
+.fp-facts b { color: var(--tone-fg); font-weight: var(--w-strong); }
+.fp-facts b.fp-bad { color: var(--tone-bad); }
+.fp-legend { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
+/* on a phone the name and the price share a line and the dots take the line under it */
+@media (max-width: 640px) {
+  .fp-head { --fs-hero-fit: min(var(--fs-hero), 20vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 8vw); }
+  .fp-head .fig-hero { font-size: var(--fs-hero-fit); }
+  .fp-head .fig-hero .fig-unit, .fp-head .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
+  .fp-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .fp-dots { grid-column: 1 / -1; grid-row: 2; }
+  .fp-dots > i::before { inline-size: var(--stroke); block-size: var(--stroke); }
+  .fp-dots > i[data-paid]::before { inline-size: var(--sp-8); block-size: var(--sp-8); }
+}
+@media (forced-colors: active) {
+  .fp-dots > i::before { background: GrayText; }
+  .fp-dots > i[data-paid]::before { background: CanvasText; }
+}
+}

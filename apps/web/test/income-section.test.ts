@@ -9,12 +9,12 @@ import { section as incomeTypes } from "../src/pages/reports/sections/Income.tsx
 import type { ReportContext } from "../src/pages/reports/types.ts";
 import { t } from "../src/text.ts";
 
-// Tulot ja menot is the months alone; the sources and uses with the income types (Rahan käyttö) and the tax year rows
+// Tulot ja menot is the months and the bonus payments; the sources and uses with the income types (Rahan käyttö) and the tax year rows
 // (Verovuosi) are tabs of their own on Raportit, not on Asetukset > Vienti ja tuonti.
 describe("Raportit: Tulot ja menot", () => {
-  it("has the months only, and the other tabs hold the picture of sources and uses with the income types and the tax year", () => {
+  it("has the months and the bonus, and the other tabs hold the picture of sources and uses with the income types and the tax year", () => {
     expect(page.title).toBe("Tulot ja menot");
-    expect(page.sections.map((s) => s.id)).toEqual(["tulot-ja-menot"]);
+    expect(page.sections.map((s) => s.id)).toEqual(["tulot-ja-menot", "bonus"]);
     expect(flowPage.title).toBe("Rahan käyttö");
     expect(flowPage.sections.map((s) => s.id)).toEqual(["rahan-kulku", "tulot"]);
     expect(flowPage.sections[0]!.reports).toEqual(["moneyFlow", "spendingMonths"]);

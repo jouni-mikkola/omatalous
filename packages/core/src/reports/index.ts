@@ -28,6 +28,8 @@ import { upcomingReport } from "./upcoming.ts";
 import { targetsReport } from "./targets.ts";
 import { taxYearDays, taxYearReport } from "./tax-year.ts";
 import { yearFactsReport } from "./year-facts.ts";
+import { bonusPaymentsReport } from "../insights/bonus.ts";
+import { fixedPaymentsReport } from "../insights/fixed.ts";
 import { yearOverYearReport } from "./year-over-year.ts";
 
 export interface ReportInput {
@@ -65,6 +67,10 @@ export const REPORTS = {
   eatingOut: ({ ctx, range }: ReportInput) => eatingOutReport(ctx, range),
   // Vuosi: the cards of the year's payees, purchases and monthly payments
   yearFacts: ({ ctx, range }: ReportInput) => yearFactsReport(ctx, range),
+  // Laskut: the payees paid every month, a dot per month, with the price steps and the charges after a stop
+  fixedPayments: ({ ctx, range, inputs }: ReportInput) => fixedPaymentsReport(ctx, range, inputs),
+  // Tulot: what the shops' bonus paid, a bar per month stacked per payment
+  bonusPayments: ({ ctx, range }: ReportInput) => bonusPaymentsReport(ctx, range),
 } as const;
 
 export type ReportId = keyof typeof REPORTS;
