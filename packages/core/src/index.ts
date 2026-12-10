@@ -38,6 +38,7 @@ export { type QuestionRoute, type QuestionWords, resolveQuestion } from "./quest
 export * from "./card-envelope.ts";
 export * from "./foreign-rows.ts";
 export * from "./reconcile.ts";
+export * from "./balance-chain.ts";
 export * from "./local-origin.ts";
 export * from "./consent-round.ts";
 export * from "./bank-freshness.ts";
@@ -84,6 +85,9 @@ export * from "./payer-role.ts";
 export * from "./returns.ts";
 export { isUnnamedMobilePay } from "./mobilepay.ts";
 export { isOwnMoneyService } from "./wording-moves.ts";
+export { billPayWay, type PayWay, payWayOf } from "./pay-way.ts";
+export { type CardRowText, cardRowText, homeCountryOf, regionOf } from "./card-row.ts";
+export { type OwnAccountElsewhere, ownAccountsElsewhere } from "./analysis/own-elsewhere.ts";
 export * from "./analysis/flows.ts";
 export * from "./analysis/bridge-view.ts";
 export * from "./analysis/debt-split.ts";

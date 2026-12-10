@@ -1,6 +1,8 @@
 import { isCardBill, UNKNOWN_MERCHANT } from "@banking/core";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
-import { date, dayHeading, money } from "../format.ts";
+import { query } from "../api.ts";
+import { countryName } from "../country.ts";
+import { date, dayHeading, money, moneyIn } from "../format.ts";
 import { t as msg } from "../text.ts";
 import { ExtensionRowParts } from "../components/ExtensionRowParts.tsx";
 import { saveCsv, tableCsv } from "../components/table/csv.ts";
@@ -234,7 +236,15 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
     text(msg("row.message"), t.description),
     text(msg("row.reference"), t.reference),
     [msg("row.booked"), date(t.bookingDate)],
-    t.valueDate && t.valueDate !== t.bookingDate ? [msg("row.value_date"), date(t.valueDate)] : null,
+    t.purchaseDate && t.purchaseDate !== t.bookingDate ? [msg("row.purchase_date"), date(t.purchaseDate)] : null,
+    t.valueDate && t.valueDate !== t.bookingDate && t.valueDate !== t.purchaseDate ? [msg("row.value_date"), date(t.valueDate)] : null,
+    // the bank's type is the message of a row that has no other: it is said once
+    t.bankType !== t.description ? text(msg("row.bank_type"), t.bankType) : null,
+    t.cardRow?.country ? [msg("row.country"), countryName(t.cardRow)] : null,
+    t.cardRow?.original ? [msg("row.original_sum"), moneyIn(Math.round(t.cardRow.original.amount * 100), t.cardRow.original.currency)] : null,
+    // the card's own rows on this account: who paid on a joint account, and when a card was changed
+    t.payingCard ? [msg("row.paying_card"), <a key="card" href={`#/transactions${query({ accountId: t.accountId, card: t.payingCard })}`}>{`•••• ${t.payingCard}`}</a>] : null,
+    typeof t.balanceAfterCents === "number" ? [msg("row.balance_after"), money(t.balanceAfterCents)] : null,
     t.status === "pending" ? [msg("row.status"), msg("row.pending_fact")] : null,
     [msg("row.why"), whyCategory(t, categoryLabel)],
   ];

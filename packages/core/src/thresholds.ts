@@ -99,6 +99,7 @@ export const THRESHOLDS = {
   spikeMinCents: threshold(5000, "cents", "A judgement: a rise under 50 € is worth a line in the report, not a warning."),
   spikeMinPurchases: threshold(3, "count", "A judgement: a spike is more of the same, so at least three purchases make it."),
   cardFlowDays: threshold(90, "days", "A judgement: three months of a card's own rows tell whether its debt grows; one month is a swing of the pay cycle."),
+  ownElsewhereMinRows: threshold(3, "count", "A judgement: three transfers with one account in the holder's own name show an account in use. One or two can be a refund or a gift to a namesake."),
   askPayeeCents: threshold(30000, "cents", "A judgement: a payee or a payer nothing recognised is asked about from 300 € in a year. Under it the answer moves too little to be worth a question, and the money stays in Muut menot or Muut tulot."),
   askPayeePayments: threshold(3, "count", "A judgement: a payee paid three times in a year comes back, so one answer sorts what follows too. One or two payments under the sum limit are not asked about."),
   financedMinDrawCents: threshold(100000, "cents", "A judgement: a credit draw of 1 000 € or more is the money of a purchase. A smaller one is day-to-day credit and pays no large purchase."),
@@ -187,3 +188,4 @@ export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;
 export const SPIKE_MIN_CENTS = THRESHOLDS.spikeMinCents.value;
 export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;
 export const CARD_FLOW_DAYS = THRESHOLDS.cardFlowDays.value;
+export const OWN_ELSEWHERE_MIN_ROWS = THRESHOLDS.ownElsewhereMinRows.value;

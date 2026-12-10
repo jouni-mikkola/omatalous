@@ -6,15 +6,16 @@
  */
 import { cardLimitCents, creditAccountLoan, creditUse } from "@banking/core";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { api } from "../../api.ts";
+import { api, query } from "../../api.ts";
 import { type Column, Table } from "../../components/table/Table.tsx";
 import { useApi } from "../../hooks.ts";
-import { ACCOUNT_TYPE_LABEL, accountNumber, eurosText, money, parseEuros } from "../../format.ts";
+import { ACCOUNT_TYPE_LABEL, accountNumber, date, eurosText, money, parseEuros } from "../../format.ts";
 import { CONTROL_PANEL, leftOutText } from "../../consent-notices.ts";
 import type { Account, Connection, Meta } from "../../types.ts";
 import { isJoint, namesOther, optionsOf } from "./account-use.ts";
 import { UseParts, UseSelect } from "./AccountUse.tsx";
 import { type ForeignCurrency, ForeignRows } from "./ForeignRows.tsx";
+import { OwnElsewhere } from "./OwnElsewhere.tsx";
 import { Reconcile } from "./Reconcile.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
@@ -154,6 +155,12 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
         )}
         <FetchProblem account={a} connection={meta.connections.find((c) => c.id === a.connectionId)} canFix={canFix} />
         {foreign?.[a.id] && <ForeignRows currencies={foreign[a.id]!} />}
+        {a.payingCards?.map((c) => (
+          <div key={c.card} className="sub acc-line">
+            <a href={`#/transactions${query({ accountId: a.id, card: c.card })}`}>{t("set.acc.paying_card", { card: c.card })}</a>
+            {t("set.acc.paying_card_last", { day: date(c.lastDay) })}
+          </div>
+        ))}
         {a.reconcile && <Reconcile result={a.reconcile} />}
       </>
     );
@@ -237,6 +244,7 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
           )}
         />
       )}
+      <OwnElsewhere accounts={meta.ownElsewhere} />
       <ShareOverview meta={meta} />
       {removing && (
         <ConfirmDialog title={t("set.acc.remove_the_account_name", { name: removing.name })} confirmLabel={t("set.acc.remove_account")} onConfirm={() => void remove(removing)} onCancel={() => setRemoving(null)}>

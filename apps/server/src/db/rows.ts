@@ -59,6 +59,8 @@ export interface StoredTransaction extends Transaction {
   valueDate: string | null;
   reference: string | null;
   source: string;
+  /** The account's balance after the row as the bank's running balance says it (migration 0039); null from a source that keeps none. */
+  balanceAfterCents?: number | null;
   raw: string | null;
 }
 
@@ -138,7 +140,7 @@ export function toConnection(r: Row): Connection {
 }
 
 export const TX_COLUMNS =
-  "id, user_id, account_id, booking_date, value_date, amount_cents, currency, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, category, category_source, is_transfer, source, raw";
+  "id, user_id, account_id, booking_date, value_date, amount_cents, currency, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, category, category_source, is_transfer, source, purchase_date, balance_after_cents, bank_type, paying_card, raw";
 /** For loading whole histories: everything but the bank's raw JSON, which nothing reads back. */
 export const TX_COLUMNS_LIGHT = TX_COLUMNS.replace(", raw", "");
 
@@ -163,6 +165,10 @@ export function toTransaction(r: Row): StoredTransaction {
     categorySource: String(r.category_source) as CategorySource,
     isTransfer: Number(r.is_transfer) === 1,
     source: String(r.source),
+    purchaseDate: str(r.purchase_date),
+    balanceAfterCents: r.balance_after_cents == null ? null : Number(r.balance_after_cents),
+    bankType: str(r.bank_type),
+    payingCard: str(r.paying_card),
     raw: str(r.raw),
   };
 }

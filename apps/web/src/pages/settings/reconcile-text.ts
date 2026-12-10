@@ -3,7 +3,7 @@
  * /api/meta). Pure, so a test reads it without a page.
  */
 import { type ReconcileResult, daysBetween } from "@banking/core";
-import { dateRange, money } from "../../format.ts";
+import { date, dateRange, money } from "../../format.ts";
 import { labelTable, t, tn } from "../../text.ts";
 
 type Interval = ReconcileResult["intervals"][number];
@@ -29,6 +29,22 @@ interface ReconcileRow {
   text: string;
   /** The walk from the newest day back stopped here. */
   stop: boolean;
+  /** The whole line, for a row that is not a period, its days and a word (a break of the rows' own balances). */
+  line?: string;
+}
+
+/** The bank's running balance of the rows: one line for the chain that holds, and one for each day it breaks on. */
+function chainRows(chain: NonNullable<ReconcileResult["chain"]>): ReconcileRow[] {
+  const span = { from: chain.fromDay, to: chain.toDay, days: tn(chain.rows, "set.rec.chain_rows_one", "set.rec.chain_rows_many") };
+  if (!chain.breaks.length) return [{ ...span, text: t("set.rec.chain_matches"), stop: false }];
+  return chain.breaks
+    .map((b) => ({
+      ...span,
+      text: "",
+      stop: true,
+      line: b.diffCents === null ? t("set.rec.chain_break", { day: date(b.day) }) : t("set.rec.chain_break_diff", { day: date(b.day), amount: differenceText(b.diffCents) }),
+    }))
+    .reverse();
 }
 
 interface ReconcileView {
@@ -94,7 +110,7 @@ export function reconcileView(result: ReconcileResult): ReconcileView {
     headline,
     proved,
     reason,
-    rows: rowsOf(result),
+    rows: [...rowsOf(result), ...(result.chain ? chainRows(result.chain) : [])],
     after: result.reason === "type_changed" && result.intervals.length ? REASON_TEXT.type_changed! : null,
   };
 }

@@ -79,6 +79,16 @@ describe("data step floors", () => {
     expect(await db.all("SELECT 1 FROM account_balances")).toHaveLength(2);
   });
 
+  it("deletes the example data's balances of a key no account holds, and keeps those of a held key", async () => {
+    const { s, db, adminId } = await setupApp();
+    await s.finance(adminId).upsertAccount({ id: "held", connectionId: null, provider: "demo", externalId: null, identity: "idn-held", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" });
+    for (const key of ["idn-held", "idn-gone"]) {
+      await db.run("INSERT INTO account_balances (account_key, day, type, cents, fetched_at, source) VALUES (?, '2026-10-20', 'CLBD', 1, '2026-10-20T08:00:00.000Z', 'demo')", [key]);
+    }
+    expect(await runUpgradeTasks(s, "0.46.0+b")).toMatchObject({ unheldKeysSwept: 1 });
+    expect(await db.all("SELECT account_key FROM account_balances")).toEqual([{ account_key: "idn-held" }]);
+  });
+
   it("runs every step the app has today at the release of the newest one, and keeps their counts in the result", async () => {
     const { s, adminId } = await setupApp();
     await s.finance(adminId).upsertAccount({ id: "loan", connectionId: null, provider: "enablebanking", externalId: "loan", identity: null, name: "Laina", iban: null, currency: "EUR", type: "loan" });

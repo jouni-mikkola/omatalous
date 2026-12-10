@@ -1,5 +1,5 @@
 /** Shapes of the server's JSON responses. Domain types come from @banking/core. */
-import type { BankFreshness, HealthRun, Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
+import type { BankFreshness, HealthRun, Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, OwnAccountElsewhere, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
 
 export type { AccountType, Category, CategoryRule, ReportsData };
 /** What `GET /api/dashboard` sends, with the verdicts and the joint pools the server adds. */
@@ -67,6 +67,8 @@ export interface Account {
   questions?: AccountQuestion[];
   /** The answers given, with the label of what they answer. */
   answers?: AccountAnswer[];
+  /** The cards the bank names on the account's rows (last four digits), newest first; absent when it names none. */
+  payingCards?: { card: string; rows: number; firstDay: string; lastDay: string }[];
   /** Whether the bank's balances are the sum of the rows; null for a card, a loan and another currency. */
   reconcile?: ReconcileResult | null;
   /** The split of the payments to the account when it differs from the weights, in whole percents. */
@@ -146,6 +148,8 @@ export interface Meta {
   kinds: Record<string, string>;
   accounts: Account[];
   sharedAccounts: SharedAccount[];
+  /** The viewer's own accounts that no connection holds, seen as the other end of repeated transfers (core `ownAccountsElsewhere`). */
+  ownElsewhere?: OwnAccountElsewhere[];
   /** Another member has linked accounts: the start page then offers no example data. */
   householdHasAccounts: boolean;
   members: { id: string; displayName: string }[];
@@ -234,6 +238,10 @@ export interface InstanceState {
 
 export interface TransactionItem extends Transaction {
   valueDate: string | null;
+  /** The account's balance after the row, from a bank that keeps a running balance. */
+  balanceAfterCents?: number | null;
+  /** What a card row's text says of itself: the country (ISO alpha-3, and alpha-2 as `region` where known) of a purchase away from the card's home, and the sum in the currency it was paid in. */
+  cardRow?: { country?: string; region?: string; original?: { currency: string; amount: number } };
   reference: string | null;
   source: string;
   /** false for rows of an account another member shared (read-only). */

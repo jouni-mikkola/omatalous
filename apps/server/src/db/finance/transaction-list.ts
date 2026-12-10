@@ -26,6 +26,8 @@ export interface TransactionFilter {
   /** Only the rows of the categories of this kind: the income categories. */
   kind?: "income";
   merchant?: string;
+  /** Only the rows this card paid: the last four digits of its number, as the bank sent them on the row. */
+  card?: string;
   /** Leave out the rows the view counts as a transfer between own accounts. */
   hideTransfers?: boolean;
   q?: string;
@@ -84,6 +86,7 @@ export class TransactionListRepo {
     }
     if (f.kind) add(`${category.sql} IN (${INCOME_CATEGORIES.map(() => "?").join(",")})`, ...category.params, ...INCOME_CATEGORIES);
     if (f.merchant) add("merchant = ?", f.merchant);
+    if (f.card) add("paying_card = ?", f.card);
     if (f.hideTransfers) {
       const moved = toldSql(f.own).moved;
       add(`${moved.sql} = 0`, ...moved.params);
@@ -157,6 +160,21 @@ export class TransactionListRepo {
     const items = await this.pageRows(sides, Math.min(Math.max(f.limit ?? 100, 1), MAX_LIST_ROWS), Math.max(f.offset ?? 0, 0));
     const days = [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
     return { total, hidden, ids, days, items };
+  }
+
+  /**
+   * The cards that paid from the user's accounts given: per account and card, how many rows carry it and the first and
+   * last day it paid. Only a bank that names the card on a row has any.
+   */
+  async payingCards(accountIds: readonly string[]): Promise<{ accountId: string; card: string; rows: number; firstDay: string; lastDay: string }[]> {
+    if (!accountIds.length) return [];
+    const rows = await this.ctx.db.all<Record<string, unknown>>(
+      `SELECT account_id, paying_card, COUNT(*) AS n, MIN(booking_date) AS first_day, MAX(booking_date) AS last_day FROM transactions
+       WHERE user_id = ? AND account_id IN (${accountIds.map(() => "?").join(",")}) AND paying_card IS NOT NULL
+       GROUP BY account_id, paying_card ORDER BY account_id, last_day DESC, paying_card`,
+      [this.ctx.userId, ...accountIds],
+    );
+    return rows.map((r) => ({ accountId: String(r.account_id), card: String(r.paying_card), rows: Number(r.n), firstDay: String(r.first_day), lastDay: String(r.last_day) }));
   }
 
   /**

@@ -55,6 +55,25 @@ Seen in testing in October 2026. It is what the banks answered then, not a rule 
 
 The history figure of `GET /api/admin/bank-app/capabilities` is the oldest row any fetch brought, not the bank's limit.
 
+## Fields only some banks send
+
+The mapper (`mapper.ts`) keeps four fields a bank may send or leave out (migration 0039). A bank that sends none has
+nulls and every reader works without them.
+
+- `transaction_date` is the purchase day (`purchase_date`). It is kept when it is on or at most 60 days before the
+  booking day. Sums of a month read the booking day, as the bank does.
+- `balance_after_transaction` is the account's balance after a booked row (`balance_after_cents`). Some banks write
+  its currency as `XXX`. A balance in another currency than the row is not kept.
+- `bank_transaction_code.description` is the bank's own name for the kind of row (`bank_type`).
+- A card number on the account's own side (`scheme_name` `CPAN`) is the paying card. Its last four digits are kept
+  (`paying_card`).
+
+The running balance is a check of the rows (`packages/core/src/balance-chain.ts`). A bank does not say the order of a
+day's rows, so the check works on whole days: the balance a day opens with must be the balance the day before closed
+with. A day that opens with another sum has a row missing or twice before it. An account whose balances break on more
+than three days and more than 2 % of its days is not checked, because its bank's balance does not follow the booking days. The answer is
+the `chain` of the account's `reconcile` field, beside the check against the balances of the days.
+
 ## Private return names
 
 Enable Banking accepts a private https name as the redirect URL. Tested on 31 October 2026 in sandbox and in

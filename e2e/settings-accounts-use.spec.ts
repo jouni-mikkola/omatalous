@@ -153,7 +153,7 @@ test("the question after a link, the parts of the joint account, the bank's answ
   // a window narrower than four columns need: the table stays inside its card with the balance and the edit button both in view
   for (const width of [640, 700]) {
     await page.setViewportSize({ width, height: 900 });
-    const card = tilit.locator(".rt-wrap");
+    const card = tilit.locator(".rt-wrap").first();
     expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth), `Tilit at ${width} px scrolls sideways in its card`).toBeLessThanOrEqual(1);
     const button = tilit.getByRole("button", { name: "Muokkaa tiliä Yhteistili" });
     await button.scrollIntoViewIfNeeded(); // the window's bottom may cut it; the check is about the sides

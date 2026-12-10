@@ -109,6 +109,7 @@ export function RecurringList({
           <span className="rec-name sub-merchant">{nameOf(r)}</span>
           {r.kind === "subscription" && <span className="rec-chip">{t("bills.chip_sub")}</span>}
           {r.missed && <span className="rec-chip rec-chip-rise">{t("bills.status_missed")}</span>}
+          {!r.ended && r.series?.payWay === "hand" && <span className="rec-chip">{t("bills.chip_hand")}</span>}
         </MarkCell>
       ),
     },

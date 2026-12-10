@@ -270,7 +270,7 @@ export function TxBar({ today, clear, onSearch, ...panel }: PanelProps & { today
   const period: Period = { from: filters.from, to: filters.to };
   const picked = categories.find((c) => c.id === filters.category);
   const mark = marks.find((m) => m.key === filters.chip);
-  const limited = !!(filters.category || filters.accountId || filters.kind || filters.transfers || filters.chip || filters.merchant);
+  const limited = !!(filters.category || filters.accountId || filters.kind || filters.transfers || filters.chip || filters.merchant || filters.card);
   return (
     <div id={BAR_ID} className="tx-bar" role="group" aria-label={t("fchip.filters")}>
       <div className="tx-bar-main">
@@ -293,6 +293,7 @@ export function TxBar({ today, clear, onSearch, ...panel }: PanelProps & { today
           {filters.transfers && <LimitChip name={t("fchip.transfers_on")} onClear={() => set({ transfers: "" })} />}
           {filters.chip && <LimitChip name={mark?.label ?? filters.chip} onClear={() => set({ chip: "" })} />}
           {filters.merchant && <LimitChip name={t("fchip.merchant")} value={filters.merchant} onClear={() => set({ merchant: "" })} />}
+          {filters.card && <LimitChip name={t("fchip.card")} value={`•••• ${filters.card}`} onClear={() => set({ card: "" })} />}
           <button type="button" className="tx-fclear" onClick={clear}>
             {t("tx.clear")}
           </button>

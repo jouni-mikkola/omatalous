@@ -37,7 +37,7 @@ export type { MerchantFilter } from "./finance/merchants.ts";
 export type { OwnRows } from "./finance/part-sql.ts";
 export type { TransactionFilter } from "./finance/transaction-list.ts";
 export { trimPartsStatement } from "./finance/loan-parts.ts";
-export { bankSignature, type StoredParty, searchText } from "./finance/transactions.ts";
+export { bankSignature, rowSignature, type StoredParty, searchText } from "./finance/transactions.ts";
 
 export class FinanceRepo {
   private readonly accounts: AccountsRepo;
@@ -104,6 +104,7 @@ export class FinanceRepo {
   balancesOf(...args: Parameters<BalanceRecordRepo["balancesOf"]>) { return this.balanceRecord.balancesOf(...args); }
   recordStamp(...args: Parameters<BalanceRecordRepo["recordStamp"]>) { return this.balanceRecord.recordStamp(...args); }
   askedFromOf(...args: Parameters<BalanceRecordRepo["askedFromOf"]>) { return this.balanceRecord.askedFromOf(...args); }
+  chainRows(...args: Parameters<BalanceRecordRepo["chainRows"]>) { return this.balanceRecord.chainRows(...args); }
   bookedRowsFrom(...args: Parameters<BalanceRecordRepo["bookedRowsFrom"]>) { return this.balanceRecord.bookedRowsFrom(...args); }
   replaceDemoBalances(...args: Parameters<BalanceRecordRepo["replaceDemoBalances"]>) { return this.balanceRecord.replaceDemoBalances(...args); }
   seedBalancesFromAccounts() { return this.balanceRecord.seedBalancesFromAccounts(); }
@@ -137,6 +138,7 @@ export class FinanceRepo {
   updateEnrichment(txs: Pick<Transaction, "id" | "category" | "categorySource" | "isTransfer">[]) { return this.transactions.updateEnrichment(txs); }
   updateMerchants(changes: { id: string; merchant: string }[]) { return this.transactions.updateMerchants(changes); }
   fillBankCodes(source: string, path: string, codeOf: (field: unknown) => string | null) { return this.transactions.fillBankCodes(source, path, codeOf); }
+  fillBankRowFields(...args: Parameters<TransactionsRepo["fillBankRowFields"]>) { return this.transactions.fillBankRowFields(...args); }
   refreshSearchText() { return this.transactions.refreshSearchText(); }
   writeSearchText(rows: readonly { id: string; merchant: string; counterparty: string | null; description: string | null; searchText: string | null }[]) {
     return this.transactions.writeSearchText(rows);
@@ -145,6 +147,7 @@ export class FinanceRepo {
 
   // ── the transaction list and the export (finance/transaction-list.ts) ──
   listTransactions(f: TransactionFilter, accountIds?: readonly string[]) { return this.list.listTransactions(f, accountIds); }
+  payingCards(accountIds: readonly string[]) { return this.list.payingCards(accountIds); }
   exportPage(f: TransactionFilter, accountIds: readonly string[] | undefined, limit: number, after?: { date: string; id: string }) {
     return this.list.exportPage(f, accountIds, limit, after);
   }

@@ -4,6 +4,7 @@ import { addDays, addMonths, dateIn, DAYS_PER_MONTH, daysBetween, monthEnd, mont
 import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
 import { isWalletAlone } from "./lexicon.ts";
 import { followDay, type PayFollow, payFollowOf } from "./pay-follow.ts";
+import type { PayWay } from "./pay-way.ts";
 import { addMonthsKeepDay, CADENCES, type Cadence, type CadenceDef, fitCadence, nextDateOf, SEMIMONTHLY } from "./recurring-cadence.ts";
 import { chargesPerYear, isFixedAmount, latestPriceChange, priceStepsOf, typicalAmountOf, yearlyCostOf } from "./recurring-cost.ts";
 import { isBill, recentBill } from "./recurring-bill.ts";
@@ -92,6 +93,8 @@ export interface RecurringSeries {
   /** A fixed-price series whose price moved: every price it had, oldest first (`priceChange` is the last move). Absent on any other. */
   priceSteps?: PriceStep[];
   transactionIds: string[];
+  /** How the bill gets paid, as the bank says of its newest payments (pay-way.ts): set in the answer of Laskut, absent when the bank does not say. */
+  payWay?: PayWay;
 }
 
 const LOOKBACK_DAYS = 800;

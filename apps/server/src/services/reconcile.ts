@@ -1,9 +1,10 @@
 /**
  * "Täsmää pankin saldoon" for the accounts of a view: the stored rows of each account against the balances the bank sent
- * (`reconcile`, core). Read-only, worked out on every read and never stored. The answer is for an account the viewer
+ * (`reconcile`, core), and against the running balance the bank sends with each row where it sends one
+ * (`rowBalanceChain`, core). Read-only, worked out on every read and never stored. The answer is for an account the viewer
  * sees, from that account row's own rows and history and the whole account's balances and rows in another currency.
  */
-import { type AnalysisContext, type BalanceInput, compactReconcile, reconcile, type ReconcileBalance, type ReconcileResult } from "@banking/core";
+import { type AnalysisContext, type BalanceInput, compactReconcile, reconcile, type ReconcileBalance, type ReconcileResult, rowBalanceChain, withRowChain } from "@banking/core";
 import { accountKey } from "../db/household-repo.ts";
 import type { StoredAccount } from "../db/rows.ts";
 import type { Services } from "./context.ts";
@@ -43,17 +44,19 @@ async function reconcileNow(s: Services, viewerId: string, accounts: readonly Se
     const result = reconcile(a, rows, own, { historyFrom, foreignDays, today });
     return result && compactReconcile(result);
   };
+  /** The answer with the chain of the rows' own balances; an account that is not reconciled has neither. */
+  const chained = async (a: Seen, result: ReconcileResult | null) => result && withRowChain(result, rowBalanceChain(await s.finance(a.userId).chainRows(a.id)));
   for (const a of accounts) {
     const key = accountKey(a);
     const own: ReconcileBalance[] = balances.filter((b) => b.key === key);
     // an account with fewer than two balances has no interval, so its rows are not read to say why
     if (own.length < 2) {
-      out.set(a.id, work(a, [], own, null, []));
+      out.set(a.id, await chained(a, work(a, [], own, null, [])));
       continue;
     }
     const from = own.reduce((day, b) => (b.referenceDate !== null && b.referenceDate < day ? b.referenceDate : day), own[0]!.day);
     const { rows, firstDay } = await s.finance(a.userId).bookedRowsFrom(a.id, from);
-    out.set(a.id, work(a, rows, own, asked.get(a.id) ?? firstDay, foreign.filter((f) => f.accountKey === key).map((f) => f.bookingDate)));
+    out.set(a.id, await chained(a, work(a, rows, own, asked.get(a.id) ?? firstDay, foreign.filter((f) => f.accountKey === key).map((f) => f.bookingDate))));
   }
   return out;
 }

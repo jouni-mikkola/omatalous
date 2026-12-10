@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, ownAccountsElsewhere, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -13,6 +13,7 @@ import { proposalsOf } from "../services/request-inputs.ts";
 import { RequestReads } from "../services/request-reads.ts";
 import { dashboardOf } from "../services/dashboard-memo.ts";
 import { foreignRowsView } from "../services/foreign-rows.ts";
+import { payingCardsOf } from "../services/paying-cards.ts";
 import { reconcileOf, withProof } from "../services/reconcile.ts";
 import { renewalOf } from "../services/consent-round.ts";
 import { freshnessOf } from "../services/freshness.ts";
@@ -91,9 +92,12 @@ export function financeRoutes(s: Services) {
     // the facts of a split: served for what the viewer sees; the questions and answers only to the member who linked the account
     // the reconcile answer of every account the viewer sees: the own ones and those shared with them, nobody else's
     const reconciled = await reconcileOf(s, user.id, [...accounts, ...sharedAccounts], own.ctx);
+    // the cards the bank names on the rows of each account
+    const cards = await payingCardsOf(s, [...accounts, ...sharedAccounts], own.ctx);
     const split = async (a: { id: string }, own: boolean) => {
       const facts = traces.get(a.id);
-      return facts ? tracedFields(s, facts.key, facts.split, own) : {};
+      const paid = cards.get(a.id);
+      return { ...(facts ? await tracedFields(s, facts.key, facts.split, own) : {}), ...(paid ? { payingCards: paid } : {}) };
     };
     const accountViews = await accountsView(s, user.id, accounts);
     return c.json({
@@ -106,6 +110,8 @@ export function financeRoutes(s: Services) {
       accounts: await Promise.all(accountViews.map(async (account) => ({ ...account, digits: accountDigits(account), ...(paying.has(account.id) ? { loanPayment: true as const } : {}), ...uses.get(account.id), ...(await split(account, true)), reconcile: reconciled.get(account.id) ?? null }))),
       // without the bank of the owner's connection: the member sees the account by its name, and a card has no IBAN that tells more
       sharedAccounts: await Promise.all(sharedAccounts.map(async ({ bank: _bank, ...account }) => ({ ...account, digits: accountDigits(account), ...uses.get(account.id), ...(await split(account, false)), reconcile: reconciled.get(account.id) ?? null }))),
+      // the viewer's own accounts that no connection holds: the other end of repeated transfers in the viewer's own name
+      ownElsewhere: memoOn(own.ctx, "own-elsewhere", sharedAccounts.map((a) => a.id), () => ownAccountsElsewhere(own.ctx, sharedAccounts.flatMap((a) => (a.iban ? [a.iban] : [])))),
       members: members.map((m) => ({ id: m.id, displayName: m.displayName })),
       shares: await s.household.sharesOf(user.id),
       householdHasAccounts: await s.household.othersHaveAccounts(user.id),
@@ -189,7 +195,14 @@ export function financeRoutes(s: Services) {
     const { ctx } = await s.analysis.get(s, userId, parseScope(c.req.query("scope")));
     // the household view shows the viewer's own marks, as the dashboard does
     const marks = await repoOf(userId).listMarks();
-    const series = memoOn(ctx, "recurring", marks, () => withoutWrongBills(ctx, marks).recurring.map(({ transactionIds: _ids, ...rest }) => rest));
+    const series = memoOn(ctx, "recurring", marks, () => {
+      const rows = standingById(ctx);
+      return withoutWrongBills(ctx, marks).recurring.map(({ transactionIds, ...rest }) => {
+        // what the bank says of the bill's newest payments: by itself or by hand
+        const payWay = rest.kind === "income" || rest.kind === "habit" ? null : billPayWay(transactionIds.flatMap((id) => rows.get(id) ?? []));
+        return payWay ? { ...rest, payWay } : rest;
+      });
+    });
     return c.json({ series, marks });
   });
 

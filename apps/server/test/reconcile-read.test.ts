@@ -115,6 +115,48 @@ describe("the reconcile field of an account", () => {
   });
 });
 
+describe("the bank's running balance of the rows", () => {
+  it("proves an account that has too few balances of the days, and a lost row is a difference and a notice of the member", async () => {
+    const app = await setupApp();
+    let balance = 120_000;
+    const rows = ROWS.map((r) => ({ ...r, balanceAfterCents: (balance += r.amountCents) }));
+    await account(app, app.adminId, "a-chk", "idn-chk", rows, "2026-09-01", []);
+    expect(await reconcileOf(app.admin, "a-chk")).toMatchObject({ status: "proved", reason: null, provedFrom: "2026-10-02", provedTo: "2026-10-06", chain: { rows: 5, breaks: [] } });
+    const notices = async () => ((await app.admin.call("GET", "/api/security/notices")).body.notices as { kind: string }[]).filter((n) => n.kind === "row_balance");
+    expect(await notices()).toEqual([]);
+
+    await app.db.run("DELETE FROM transactions WHERE booking_date = '2026-10-04'");
+    await app.s.settings.bumpUserDataVersion(app.adminId);
+    expect(await reconcileOf(app.admin, "a-chk")).toMatchObject({ status: "differs", chain: { breaks: [{ day: "2026-10-05", diffCents: 2500 }] } });
+    expect(await notices()).toMatchObject([{ text: "Tilin Käyttötili tapahtumat eivät täsmää pankin saldoon 5.10.2026. Tarkista tili:", href: "#/settings/banks#tilit", action: true }]);
+  });
+
+  it("lists the cards the bank names on an account's rows, and Tapahtumat takes one card's rows", async () => {
+    const app = await setupApp();
+    const cards = ["3190", "3190", null, "1146", null];
+    await account(app, app.adminId, "a-chk", "idn-chk", ROWS.map((r, i) => ({ ...r, payingCard: cards[i] })), "2026-09-01");
+    const meta = (await app.admin.call("GET", "/api/meta")).body;
+    expect(meta.accounts.find((a: { id: string }) => a.id === "a-chk").payingCards).toEqual([
+      { card: "1146", rows: 1, firstDay: "2026-10-05", lastDay: "2026-10-05" },
+      { card: "3190", rows: 2, firstDay: "2026-10-02", lastDay: "2026-10-03" },
+    ]);
+    const list = async (card: string) => ((await app.admin.call("GET", `/api/transactions?from=2026-10-01&to=2026-10-09&card=${card}`)).body.items as { amountCents: number }[]).map((t) => t.amountCents).sort((a, b) => a - b);
+    expect(await list("3190")).toEqual([-12000, -4550]);
+    expect(await list("1146")).toEqual([90000]);
+    // anything but four digits names no card
+    expect(await list("31")).toHaveLength(5);
+  });
+
+  it("leaves an account whose bank sends none as it was", async () => {
+    expect(((await (await setupApp()).admin.call("GET", "/api/meta")).body.accounts as { payingCards?: unknown }[]).every((a) => a.payingCards === undefined)).toBe(true);
+    const app = await setupApp();
+    await account(app, app.adminId, "a-chk", "idn-chk", ROWS, "2026-09-01", []);
+    const answer = await reconcileOf(app.admin, "a-chk");
+    expect(answer).toMatchObject({ status: "unknown", reason: "too_few" });
+    expect(answer.chain).toBeUndefined();
+  });
+});
+
 describe("the demo household", () => {
   it("proves its checking account clean to the cent over its whole history; the savings account has only an available balance; the card has too few balances", async () => {
     const app = await setupApp();
@@ -127,6 +169,10 @@ describe("the demo household", () => {
     expect(checking.intervals[0]).toMatchObject({ state: "matched", diffCents: 0 });
     expect(accounts.find((a) => a.type === "savings")!.reconcile).toMatchObject({ type: null, status: "unknown", reason: "only_available", intervals: [] });
     expect(accounts.find((a) => a.type === "credit_card")!.reconcile).toMatchObject({ type: null, status: "unknown", reason: "too_few" });
+    // the bank's row type says which bills pay themselves: the rent is typed in the bank each month, the e-invoices are not
+    const series = (await app.admin.call("GET", "/api/recurring")).body.series as { merchant: string; payWay?: string }[];
+    const ways = Object.fromEntries(series.filter((s) => s.payWay).map((s) => [s.merchant, s.payWay]));
+    expect(ways).toEqual({ Sato: "hand", Helen: "auto", Elisa: "auto" });
   });
 
   it("stops at a row that is one cent off: the stretch starts after it, and a second load makes the same answer", async () => {
@@ -140,7 +186,9 @@ describe("the demo household", () => {
     // a change of a row bumps the user's data version, which is what the kept answer follows
     await app.s.settings.bumpUserDataVersion(app.adminId);
     const after = (await app.admin.call("GET", "/api/meta")).body.accounts.find((a: { type: string }) => a.type === "checking").reconcile;
-    expect(after.status).toBe("proved");
+    // the days' balances still prove the stretch after the row, and the row's own balance no longer follows from the one before it
+    expect(after.status).toBe("differs");
+    expect(after.chain.breaks).toMatchObject([{ day: mid.booking_date }]);
     expect(after.provedFrom! > mid.booking_date).toBe(true);
     expect(after.intervals.some((i: { state: string; diffCents: number }) => i.state === "differs" && i.diffCents === -1)).toBe(true);
     expect(after.lastMatchedTo).toBe("2026-10-08");

@@ -39,6 +39,8 @@ function rng(seed: number) {
   };
 }
 
+const CHECKING_OPENING = 185000;
+
 export function generateDemoData(today: string, months = 14): DemoAccount[] {
   const rand = rng(42);
   const between = (lo: number, hi: number) => Math.round((lo + rand() * (hi - lo)) * 100);
@@ -89,12 +91,12 @@ export function generateDemoData(today: string, months = 14): DemoAccount[] {
     const winter = ["01", "02", "03", "11", "12"].includes(m.slice(5));
 
     // ── checking account: income, housing, bills ──
-    add(checking, workday(day(m, 25)), 395000, "ACME OY", "PALKKA");
+    add(checking, workday(day(m, 25)), 395000, "ACME OY", "PALKKA", { bankType: "Palkka" });
     // two work trips the employer paid back: the claim names the trip's days, as a payroll system writes them
     if (monthsAgo === 5 || monthsAgo === 9) add(checking, workday(day(m, 12)), monthsAgo === 5 ? 21460 : 38715, "ACME OY", `MATKALASKU${day(addMonths(m, -1), 18)}-${day(addMonths(m, -1), monthsAgo === 5 ? 19 : 21)}Nro${monthsAgo === 5 ? 2291 : 2176}`);
-    add(checking, day(m, 2), -105000, "SATO OYJ", "VUOKRA");
-    add(checking, day(m, 15), -between(winter ? 70 : 32, winter ? 110 : 55), "HELEN OY", "SÄHKÖLASKU");
-    add(checking, day(m, 20), -2990, "ELISA OYJ", "E-LASKU");
+    add(checking, day(m, 2), -105000, "SATO OYJ", "VUOKRA", { bankType: "Itsepalvelu" });
+    add(checking, day(m, 15), -between(winter ? 70 : 32, winter ? 110 : 55), "HELEN OY", "SÄHKÖLASKU", { bankType: "e-lasku" });
+    add(checking, day(m, 20), -2990, "ELISA OYJ", "E-LASKU", { bankType: "e-lasku" });
     if (["01", "04", "07", "10"].includes(m.slice(5))) add(checking, day(m, 5), -14230, "IF VAHINKOVAKUUTUS OY", "VAKUUTUSMAKSU");
     add(checking, day(m, 26), -30000, "MATTI MEIKÄLÄINEN", "SÄÄSTÖÖN", { counterpartyIban: SAVINGS_IBAN });
     add(savings, day(m, 26), 30000, "MATTI MEIKÄLÄINEN", "SÄÄSTÖÖN", { counterpartyIban: CHECKING_IBAN });
@@ -168,9 +170,13 @@ export function generateDemoData(today: string, months = 14): DemoAccount[] {
     }
   }
   const balance = (list: RawTransaction[], start: number) => list.filter((t) => t.status === "booked").reduce((sum, t) => sum + t.amountCents, start);
+  // the checking account's bank keeps a running balance: each booked row carries the balance after it, in the order of the days
+  let running = CHECKING_OPENING;
+  const byDay = checking.filter((t) => t.status === "booked").sort((a, b) => (a.bookingDate < b.bookingDate ? -1 : a.bookingDate > b.bookingDate ? 1 : 0));
+  for (const t of byDay) t.balanceAfterCents = running += t.amountCents;
 
   return [
-    { id: "checking", name: "Käyttötili (esimerkki)", iban: CHECKING_IBAN, type: "checking", balanceCents: balance(checking, 185000), openingCents: 185000, reading: "CLBD", transactions: checking },
+    { id: "checking", name: "Käyttötili (esimerkki)", iban: CHECKING_IBAN, type: "checking", balanceCents: balance(checking, CHECKING_OPENING), openingCents: CHECKING_OPENING, reading: "CLBD", transactions: checking },
     { id: "card", name: "Nordea Gold (esimerkki)", iban: null, cardMask: "•••• 4242", type: "credit_card", balanceCents: balance(card, 0), openingCents: 0, reading: null, transactions: card },
     { id: "savings", name: "Säästötili (esimerkki)", iban: SAVINGS_IBAN, type: "savings", balanceCents: balance(savings, 420000), openingCents: 420000, reading: "ITAV", transactions: savings },
   ];
