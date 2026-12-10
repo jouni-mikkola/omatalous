@@ -53,11 +53,13 @@ test("the three outside steps each have a link to Enable Banking and the done li
   await page.goto("/#/settings/banks");
   // the guide is folded until it is asked for
   await expect(page.locator(".setup-steps")).toHaveCount(0);
-  // with no application the page offers at most 10 buttons and choices (the tabs of Asetukset left out)
+  // with no application the card of the bank application offers at most 10 buttons and choices; the other cards of the page
+  // (connections, accounts, runs) list what earlier specs of the worker left behind, so they are not counted
   await page.setViewportSize({ width: 1440, height: 900 });
-  const choices = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("main button, main a[href], main input:not([type=hidden]), main select, main textarea, main summary"))
-      .filter((el) => !el.closest("nav") && (el as HTMLElement).checkVisibility({ checkVisibilityCSS: true })).length,
+  await expect(page.locator("#pankkisovellus")).toBeVisible();
+  const choices = await page.locator("#pankkisovellus").evaluate((card) =>
+    Array.from(card.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, summary"))
+      .filter((el) => (el as HTMLElement).checkVisibility({ checkVisibilityCSS: true })).length,
   );
   expect(choices).toBeLessThanOrEqual(10);
   await page.getByRole("button", { name: "Näytä ohje" }).click();
