@@ -341,7 +341,8 @@ $page = OpsState
 if ($page.state.version -ne $new -or $page.state.can_rollback -ne $true -or $page.state.update_available -ne $false) { Fail "after the update the page says of the install: $($page.state | ConvertTo-Json -Compress)" }
 $taskXml = TaskXml
 if ($taskXml -notmatch "versions\\$([regex]::Escape($new))\\node\.exe") { Fail "after the update the task does not run the helper of ${new}: $taskXml" }
-if ($taskXml -notmatch '<Enabled>true</Enabled>') { Fail 'the task that moved to the new version is switched off' }
+$state = (Get-ScheduledTask -TaskName $task).State
+if ("$state" -eq 'Disabled') { Fail "the task that moved to the new version is switched off: $taskXml" }
 $env:OPS_T_TICK = $null
 Say "asked for on the page, one tick updated $old -> $new and reported 4 steps; the task now runs the helper of $new"
 

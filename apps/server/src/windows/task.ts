@@ -61,6 +61,8 @@ export function registerTask(env: Env, layout: Layout, version: string): void {
   writeFileSync(file, `${BYTE_ORDER_MARK}${taskXml(layout, version)}`, "utf16le");
   try {
     run(system32(env, "schtasks.exe"), ["/Create", "/TN", TASK_NAME, "/XML", file, "/F"]);
+    // a task that was switched off stays so when it is replaced
+    run(system32(env, "schtasks.exe"), ["/Change", "/TN", TASK_NAME, "/ENABLE"]);
   } finally {
     rmSync(file, { force: true });
   }
