@@ -115,10 +115,15 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
           </span>
         ))}
       </div>
-      {known.length > 0 && (
+      {(known.length > 0 || months.some((m) => m.partial)) && (
         <div className="stk-key" aria-hidden="true">
-          <i />
-          {t("rpt.ms_income_key")}
+          {known.length > 0 && (
+            <>
+              <i />
+              {t("rpt.ms_income_key")}
+            </>
+          )}
+          {months.some((m) => m.partial) && <span>{t("rpt.ms_partial_key")}</span>}
         </div>
       )}
     </div>

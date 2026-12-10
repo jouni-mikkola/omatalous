@@ -3,6 +3,7 @@ import { createContext, spendTotals } from "../src/analysis/context.ts";
 import { toDayRange } from "../src/analysis/period.ts";
 import { buildReports } from "../src/reports/index.ts";
 import type { Account } from "../src/types.ts";
+import { tx } from "./helpers.ts";
 import { dataset } from "./report-dataset.ts";
 
 const checking: Account = { id: "acc-1", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" };
@@ -15,6 +16,15 @@ describe("yearFacts", () => {
   it("adds the payees up to the consumption of the range, as Kulutus says it", () => {
     expect(f.consumptionCents).toBe(spendTotals(ctx, toDayRange(range)).consumptionCents);
     expect(f.payeeCount).toBeGreaterThan(0);
+  });
+
+  it("leaves payments to private persons out of the payees and purchases", () => {
+    const person = [-52_000, -48_000].map((amountCents, i) => tx({ bookingDate: `2026-0${i + 3}-05`, amountCents, category: "p2p", merchant: "Esimerkki Henkilö" }));
+    const withPerson = buildReports({ ctx: createContext([...dataset(), ...person], [checking], "2026-10-09"), range, balances: [] }, ["yearFacts"]).yearFacts;
+    expect(withPerson.peopleCents).toBe(f.peopleCents + 100_000);
+    expect(withPerson.consumptionCents).toBe(f.consumptionCents + 100_000);
+    expect(withPerson.payeeCount).toBe(f.payeeCount);
+    expect([...withPerson.topPayees, ...withPerson.largest.map((p) => ({ name: p.merchant }))].some((p) => p.name === "Esimerkki Henkilö")).toBe(false);
   });
 
   it("names at most five payees and purchases, the biggest first, and adds the monthly prices up", () => {

@@ -4,7 +4,7 @@ import { MoneyFlowMonths, MoneyFlowSide } from "../../../charts/forms/MoneyFlow.
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
-import { answerMoney } from "../../../format.ts";
+import { answerMoney, monthLong } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -80,6 +80,9 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
+  // the months the figures leave out, as Tulot ja menot and Vuosi say them
+  const spending = ctx.data.spendingMonths;
+  const leftOut = spending ? spending.months.filter((m, i) => !spending.complete[i] && !r.months.some((x) => x.month === m)).map((m) => monthLong(m).replace(/ \d{4}$/, "")) : [];
   const credit = shown.creditCents > 0;
   // the cover is a line only when the credit drawn paid for less than it came to
   const cover = credit && shown.creditCoverCents < shown.creditCents;
@@ -90,6 +93,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           <h2 className="finding">{section.title}</h2>
         </header>
         {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
+        {leftOut.length > 0 && <p className="muted small">{t("rpt.left_out", { months: leftOut.join(", ") })}</p>}
         <div className="ms-readout">
           <div>
             <p className="kicker ms-label">{credit ? t("rpt.mf_credit") : t("rpt.total")}</p>
