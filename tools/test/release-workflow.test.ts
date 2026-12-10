@@ -322,10 +322,9 @@ describe("release workflow", () => {
 
   it("names the job that lacks a gate, whichever gate it is", () => {
     for (const gate of GATES) {
-      // the Windows leg needs the smoke tests, so publish stays behind them while it names windows: both are taken away
       const without = gate === "smoke" ? PUBLISH_NEEDS.replace(", smoke, windows", "") : PUBLISH_NEEDS.replace(`, ${gate}`, "");
       const found = violations(change("publish", PUBLISH_NEEDS, without)).join("\n");
-      // the smoke tests need the build, so publish stays behind it; but publish reads the digests the build wrote
+      // the smoke tests need the build, so publish stays behind it; but publish reads the digests the build wrote. The Windows leg needs the smoke tests, so both are taken away
       const expected = gate === "build" ? /publish reads needs.build and does not name build in needs/ : new RegExp(`publish makes .* does not need ${gate}`);
       expect(found, `without ${gate}`).toMatch(expected);
     }
@@ -385,9 +384,6 @@ describe("release workflow", () => {
     const w = parseYaml(WORKFLOW) as unknown as Workflow;
     expect(Object.keys(w.jobs).sort()).toEqual(["build", "dry-run", "index", "plan", "publish", "release", "smoke", "verify", "windows", "windows-dry-run"]);
     expect(needsOf(w.jobs.publish as Job).sort()).toEqual(["build", "plan", "smoke", "verify", "windows"]);
-    // the Windows legs build no JavaScript: they take the files of the tested image, each after the job that tested it
-    expect(needsOf(w.jobs.windows as Job).sort()).toEqual(["plan", "smoke"]);
-    expect(needsOf(w.jobs["windows-dry-run"] as Job).sort()).toEqual(["dry-run", "plan"]);
     expect(JSON.stringify(w)).not.toMatch(/pnpm (typecheck|test|install)|check-migrations|--shard/);
   });
 
@@ -513,7 +509,6 @@ describe("release workflow on a candidate branch", () => {
     const cond = /\(needs\.plan\.outputs\.release == 'true' \|\| needs\.plan\.outputs\.candidate == 'true'\)/;
     expect((w.jobs.build as Job).if).toMatch(cond);
     expect((w.jobs.smoke as Job).if).toMatch(cond);
-    // and after the Windows leg, so a candidate whose installer fails leaves no candidate.json to release from
     expect(needsOf(w.jobs.index as Job).sort()).toEqual(["build", "plan", "smoke", "windows"]);
     expect((w.jobs.windows as Job).if).toMatch(cond);
     expect((w.jobs.index as Job).if).toMatch(/outputs\.candidate == 'true'$/);
@@ -553,16 +548,12 @@ describe("release workflow on a candidate branch", () => {
       build: [["plan"], { contents: "read", packages: "write" }, undefined],
       "dry-run": [["plan"], { contents: "read" }, undefined],
       smoke: [["build", "plan"], { contents: "read", packages: "read" }, undefined],
-      // publish also waits for the Windows leg (windows-1): its rights and its environment are the ones it had
       publish: [["build", "plan", "smoke", "verify", "windows"], { contents: "read", packages: "write", "id-token": "write" }, "release"],
+      windows: [["plan", "smoke"], { contents: "read" }, undefined],
+      "windows-dry-run": [["dry-run", "plan"], { contents: "read" }, undefined],
       release: [["plan", "publish"], { contents: "write" }, undefined],
     };
-    expect(Object.keys(w.jobs).filter((id) => !(id in before)).sort()).toEqual(["index", "windows", "windows-dry-run"]);
-    // the two Windows legs read the repository and hold nothing else
-    for (const id of ["windows", "windows-dry-run"]) {
-      expect((w.jobs[id] as Job).permissions, id).toEqual({ contents: "read" });
-      expect((w.jobs[id] as Job).environment, id).toBeUndefined();
-    }
+    expect(Object.keys(w.jobs).filter((id) => !(id in before))).toEqual(["index"]);
     for (const [id, [needs, perms, env]] of Object.entries(before)) {
       const job = w.jobs[id] as Job;
       expect(needsOf(job).sort(), `${id} needs`).toEqual(needs);
@@ -583,10 +574,9 @@ describe("release workflow on a candidate branch", () => {
     expect(smoke).toMatch(/\[\[ \$platform == "\$host" \]\]/);
     const steps = (w.jobs.smoke as Job).steps;
     const smokeAt = steps.findIndex((s) => textOf(s).includes("smoke-image.sh"));
-    expect(smokeAt).toBeGreaterThan(-1);
     // what follows the smoke test only makes the Windows files of the image that passed, on one processor, and keeps them for the run
     for (const s of steps.slice(smokeAt + 1)) expect(s.if, textOf(s)).toBe("matrix.arch == 'amd64'");
-    expect(steps.slice(smokeAt + 1).map((s) => (s.uses ?? s.run ?? "").split(/[@ ]/)[0])).toEqual(["actions/setup-node", "tools/ci/windows-payload.sh", "actions/upload-artifact"]);
+    expect(smokeAt < 0 ? [] : steps.slice(smokeAt + 1).map((s) => (s.uses ?? s.run ?? "").split(/[@ ]/)[0])).toEqual(["actions/setup-node", "tools/ci/windows-payload.sh", "actions/upload-artifact"]);
   });
 });
 
