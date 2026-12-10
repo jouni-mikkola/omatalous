@@ -21,6 +21,28 @@ If none of that helps, put back your own copy of the data folder or [start over]
 
 The tables below list the usual cases. Messages from the scripts are in English, the app's in Finnish.
 
+A Windows install has none of these scripts: its cases are under [Windows](#windows).
+
+## Windows
+
+The install is described in [WINDOWS.md](WINDOWS.md). The logs are in `C:\ProgramData\Omatalous\logs`, and *Lue lokit*
+under *Asetukset > Palvelin ja ylläpito* shows their end.
+
+| What you see | What to do |
+|---|---|
+| "Windows protected your PC" when the installer is started | The installer has no code signing certificate. Press *More info*, then *Run anyway*. [Checking the download](WINDOWS.md#checking-the-download) tells how to check the file first. |
+| The browser says the page cannot be reached | Open *Services* (press Start and type it), find *Omatalous* and press *Start*. If it stops again, read `omatalous-service.err.log` in the logs folder. Running the installer again repairs a broken install and keeps the data. |
+| The shortcut opens another program's page | Another program took the port while Omatalous was stopped. Stop that program and start the service *Omatalous*. |
+| "Väärä asennuskoodi." or "Asennuskoodi on vanhentunut." on the setup page, or the setup link is lost | Run the installer again. It opens a new link, which works for 24 hours. |
+| A phone or another computer does not open the app | Run the installer again and tick *Let the other devices of the home network open Omatalous*. The device must be on the same home network, and Windows must hold that network as *Private* (*Settings > Network & internet*, the network's properties). Try the computer's IP address in place of its name. |
+| A page opened by a name shows only an error (421) | The app answers by `localhost`, an IP address, this computer's name and the names of `ALLOWED_HOSTS`. Add the name as [WINDOWS.md](WINDOWS.md#other-devices-at-home) says. |
+| The figures are a day or two old | The computer was off or asleep at the fetch times. The app fetches when it is next awake, and *Hae nyt* fetches at once. To keep it fetching, let the computer stay awake on mains power (*Settings > System > Power*). |
+| "Uuden version allekirjoitus ei kelpaa. Mikään ei muuttunut." after *Päivitä* | The downloaded file failed its signature check and was not installed. Try again later. If it repeats, report it as [SECURITY.md](../SECURITY.md) says. |
+| The page does not come back after *Päivitä* | A version that does not answer is put back by itself within a few minutes. If the page is still away after ten minutes, restart the computer: an update that was cut off is taken back at the start. |
+| The notice "Ylläpitoapurista ei ole kuulunut vuorokauteen." | The scheduled task *Omatalous maintenance* is not running. Run the installer again: it makes the task anew. |
+| You forgot the password of the only admin | [The command line](WINDOWS.md#the-command-line) prints a temporary password. |
+| The disk of the computer broke or Windows was installed anew | The app makes no backups. Install Omatalous, stop the service, put your copy of the `data` and `secrets` folders into `C:\ProgramData\Omatalous`, and start the service. |
+
 ## During the install
 
 Pasting the install command from [step 1 of the install guide](INSTALL.md#1-get-omatalous) again after a fix is always

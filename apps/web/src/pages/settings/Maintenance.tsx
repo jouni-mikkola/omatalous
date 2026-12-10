@@ -116,7 +116,7 @@ export function Maintenance({ ops, form }: { ops: ReturnType<typeof useOpsState>
         {data && <HelperStatus helper={data.helper} />}
         {message && <Notice tone="warning" role="alert">{message}</Notice>}
         {data && latest && !settledInStatus(latest) && (
-          <OpsProgress request={latest} down={downSince !== null && data.active} downSince={downSince} helperSeenAt={data.helper.seenAt ? Date.parse(data.helper.seenAt) : null} helperWakes={data.helper.wakes} serverNow={data.now} onCancel={(id) => void cancel(id)} />
+          <OpsProgress request={latest} down={downSince !== null && data.active} downSince={downSince} helperSeenAt={data.helper.seenAt ? Date.parse(data.helper.seenAt) : null} helperWakes={data.helper.wakes} windows={data.helper.windows} serverNow={data.now} onCancel={(id) => void cancel(id)} />
         )}
         {downSince !== null && data && !data.active && <Notice tone="warning" role="status">{S.restarting}</Notice>}
       </div>

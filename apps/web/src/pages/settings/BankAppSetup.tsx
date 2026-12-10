@@ -193,7 +193,7 @@ export function BankAppSetup({
   if (!state.secret.available) {
     return (
       <Notice tone="warning">
-        {rich("set.app.no_secret")}
+        {rich(state.windows ? "set.app.no_secret_windows" : "set.app.no_secret")}
       </Notice>
     );
   }

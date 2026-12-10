@@ -222,6 +222,10 @@ export interface InstanceState {
   settings: InstanceSettings;
   bankApp: BankAppStatus;
   secret: { available: boolean };
+  /** The names of ALLOWED_HOSTS the app also opens by. */
+  otherNames?: string[];
+  /** A Windows install: the page names its files, not those of a Docker install. */
+  windows?: boolean;
   /** Outcome of the Enable Banking test after saving or "Testaa yhteys". */
   result?: { verified: boolean; message: string };
 }

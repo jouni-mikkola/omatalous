@@ -23,7 +23,10 @@ transactions into money flows.
 
 ## Install
 
-Needs Ubuntu Server 26.04 LTS on a machine that stays on (x86-64 or arm64), with 2 GB of memory and 20 GB of disk.
+On Windows 10 or 11, download the installer from the newest
+[release](https://github.com/jouni-mikkola/omatalous/releases/latest) and run it: [Omatalous on Windows](docs/WINDOWS.md).
+
+On a server: needs Ubuntu Server 26.04 LTS on a machine that stays on (x86-64 or arm64), with 2 GB of memory and 20 GB of disk.
 Run this in a terminal on that machine, as your normal user:
 
 ```bash
@@ -34,6 +37,7 @@ The script is [relay/install.sh](relay/install.sh). The [install guide](docs/INS
 
 ## Documentation
 
+- [Omatalous on Windows](docs/WINDOWS.md)
 - [Connecting a bank](docs/ENABLE_BANKING.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)

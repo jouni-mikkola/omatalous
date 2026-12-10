@@ -120,9 +120,8 @@ export const S = {
   get restarting() {
     return t("ops.restarting");
   },
-  get restartingLong() {
-    return t("ops.restarting_long", { command: ROLLBACK_HELP });
-  },
+  /** A Windows install has no script to run: its updater takes a version that does not answer back by itself. */
+  restartingLong: (windows: boolean) => (windows ? t("ops.restarting_long_windows") : t("ops.restarting_long", { command: ROLLBACK_HELP })),
   get cancelRequest() {
     return t("ops.cancel_request");
   },

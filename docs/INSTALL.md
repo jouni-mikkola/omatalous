@@ -1,5 +1,7 @@
 # Install
 
+This page installs Omatalous on a Linux server. For a Windows computer see [Omatalous on Windows](WINDOWS.md).
+
 You need Ubuntu Server 26.04 LTS on a machine that stays on at home, with 2 GB of memory and 20 GB of disk. A virtual
 machine needs a bridged network adapter so other devices at home can reach it. Fetching from the bank happens only while
 the machine is on; it catches up the next time.

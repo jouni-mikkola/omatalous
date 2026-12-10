@@ -457,6 +457,10 @@ elsewhere keep them until you delete those. Free pages in the database file are 
 - GitHub sees your IP address when the helper checks for a release once an hour (an install that follows its source
   branch runs a `git fetch` against its remote at the same hourly check, and that remote sees the address instead), and
   `ghcr.io` and Sigstore when an image is pulled and checked. GitHub Pages sees the request for the return page.
+- On a Windows install the scheduled task asks `api.github.com` once an hour for the newest release. An update
+  downloads the release files from GitHub (`github.com` and the address it redirects to) and fetches Sigstore's list of
+  trusted keys from `tuf-repo-cdn.sigstore.dev` to check their signature. None of these requests carries data of the
+  household.
 - Enable Banking's website sees your server's IP address and which bank's logo is asked for. The app asks once per bank
   for as long as the bank list is kept (a day, and again after a restart and when the admin tests the application), and
   no sooner than ten minutes after a failure.

@@ -76,6 +76,7 @@ export const FI_SET_OPS = {
   "ops.took": "Kesto {time}.",
   "ops.step_no": "Vaihe {n}/{m}:",
   "ops.restarting_long": "Jos sivu ei palaa, palauta edellinen versio palvelimella: {command}",
+  "ops.restarting_long_windows": "Jos uusi versio ei vastaa, Omatalous palauttaa edellisen version itse. Jos sivu ei palaa kymmenessä minuutissa, käynnistä tietokone uudelleen.",
   "ops.checked_at": "Tulokset ajalta {time}",
   "ops.doctor_stale": "Tulokset ovat ajalta ennen päivitystä. Aja tarkistus uudelleen.",
   "ops.doctor_flagged": "Tilassa on huomautettavaa. Avaa tekniset tiedot ja lue ne.",

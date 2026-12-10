@@ -56,6 +56,7 @@ export const EN_SET_BANK_APP: Record<keyof typeof FI_SET_BANK_APP, string> = {
   "set.app.the_new_key_replaces_the": "The new key replaces the current one, and a new certificate must be uploaded to Enable Banking.",
   "set.app.description": "Omatalous: a household's own finance app",
   "set.app.no_secret": "The server's encryption key is missing (<code>/secrets/app_secret</code>). See the log with <code>docker compose logs banking</code>.",
+  "set.app.no_secret_windows": "The server's encryption key is missing (<code>C:\\ProgramData\\Omatalous\\secrets\\app_secret</code>). The log is in the folder <code>C:\\ProgramData\\Omatalous\\logs</code>.",
   "set.app.in_use": "In use",
   "set.app.saved_on": "Saved {date}.",
   "set.app.press_activate": "In the Control Panel, press <em>Activate by linking accounts</em> and add your accounts.",
