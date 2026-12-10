@@ -1,8 +1,8 @@
 /**
  * Decision: which recurring bill or subscription costs more than it did, so the household cancels it or puts it out to tender.
  *
- * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The usual charge,
- * the last one with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
+ * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The last charge
+ * with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
  * A bill that did not come says so. A row opens to its history and its one action: the mark that ends a subscription with its
  * undo, or the removal of a bill typed in or one that was never a bill. What has ended waits in a folded group. The charges and
  * days are the series' own (`/api/recurring`); the line is `monthlyPaidCents` of the `fixedCosts` report.
@@ -113,7 +113,6 @@ export function RecurringList({
         </MarkCell>
       ),
     },
-    { key: "usual", label: t("kind.usual"), kind: "money", precision: "euros", cents: (r) => r.series?.typicalAmountCents ?? r.cents, phone: "hide" },
     {
       key: "last",
       label: t("bills.last"),
@@ -121,7 +120,8 @@ export function RecurringList({
       main: true,
       cell: (r) => {
         const s = r.series;
-        if (!s) return "–";
+        // a bill typed in has no series yet: its own amount is the figure
+        if (!s) return answerMoney(r.cents);
         // core's last price move of the series, as a share: no sum of money is made here
         const move = s.priceChange && s.priceChange.fromCents > 0 ? s.priceChange.toCents / s.priceChange.fromCents - 1 : 0;
         return (
@@ -131,7 +131,7 @@ export function RecurringList({
           </span>
         );
       },
-      csv: (r) => (r.series ? r.series.lastAmountCents / 100 : ""),
+      csv: (r) => (r.series ? r.series.lastAmountCents : r.cents) / 100,
     },
     { key: "cadence", label: t("bills.frequency"), kind: "text", cell: (r) => (r.series ? frequency(r.series) : r.typed ? cadenceLabel(r.typed.cadence) : "–"), phone: "hide" },
     {

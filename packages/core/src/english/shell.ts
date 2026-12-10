@@ -12,7 +12,6 @@ export const EN_SHELL: Record<keyof typeof FI_SHELL, string> = {
   "nav.review": "To review",
   "nav.settings": "Settings",
   "nav.review_open": "open",
-  "kind.usual": "Expected",
   "est.about": "about",
   // the header
   "shell.skip": "Skip to content",
