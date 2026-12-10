@@ -21,7 +21,8 @@ const fixtureVersions = readdirSync(FIXTURES).flatMap((f) => /^(\d+\.\d+\.\d+)\.
 const newest = fixtureVersions[fixtureVersions.length - 1] as string;
 const nextPatch = newest.replace(/\d+$/, (n) => String(Number(n) + 1));
 
-describe("seed rows of new tables (tools/release/fixture.mjs --check-seeds)", () => {
+// a tool of the release, which is prepared on Linux; on Windows its fixture load outlasts the test's time
+describe.skipIf(process.platform === "win32")("seed rows of new tables (tools/release/fixture.mjs --check-seeds)", () => {
   it("every table the branch's migrations add to the newest frozen database has seed rows", () => {
     // the seeds of the release being prepared sit in the newest seeds folder above the newest fixture
     const unreleased = readdirSync(join(FIXTURES, "seeds")).filter((v) => byVersion(v, newest) > 0).sort(byVersion).pop() ?? nextPatch;
