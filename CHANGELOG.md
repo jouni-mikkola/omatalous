@@ -3,6 +3,115 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.11.0
+
+- Vuosi has cards for merchants, the largest purchase, fixed monthly payments and a calendar of spending days.
+- Laskut shows the month as a calendar of bills.
+- Search takes a typed question from the header or the `/` key.
+- Windows installs get an installer, signed updates and maintenance from Asetukset.
+- An install can ask for the add-on module with Pyydä lisäosaa.
+
+Money and reports
+
+- A shop or service is a habit only when its purchases come in more than one month and no single month holds most of them. Refunds from the same payee come off its monthly figure.
+- A varying amount is a bill only while it keeps coming: one charge after a long silence no longer makes a bill out of earlier purchases.
+- Kauppiaat shows a sum per month only for a payee without a series that was paid in at least two thirds of the last twelve months (it was half).
+- A large purchase paid with a loan drawn just before it is named as bought with credit: the month on Raportit shows the credit drawn and what it bought, and the Menot and Erotus cards of Vuosi say how much of the year's spending a loan paid.
+- Coming loan payments are counted at the loan's base instalment, not at an extra payment made in the same month last year.
+- Tulot ja menot: the month table counts Menot as the columns do, so a month has one figure.
+- Vuosi: Menot and Erotus count the debt paid from savings as spending, the line names a month left out, and the debt card says it holds the credit cards only.
+- Tulolajit says when its sums include the month in progress.
+- A loan paid by a series of varying sums is forecast at the instalment it stands on now, not at an older sum it paid more often.
+- Kauppiaat shows a sum per month only for a payee without a series that was paid in at least half of the last twelve months. A shop bought from now and then shows a dash.
+- A person is asked about once: a payment to someone who also sends you money is filed under Maksut yksityishenkilöille as a guess.
+- Money paid back by a public agency is filed under Hyvitykset, and cash put in at a deposit machine is guessed as cash, without a question.
+- A home loan and a car loan are no longer called Kulutusluotot: the payments of a saved car loan are Autolaina, and the category of other lenders is Muut lainat ja luotot.
+- Rahan kulku: a bill of a connected card no longer says the card's account is not connected.
+- Yhteenveto shows the month of the newest bank row, with its figures and the balance line up to that row, when the bank data stops before the running month.
+- Merchant names: "ja" stays lower case inside a name, a web address of www and .fi is the shop name, "Alv" at the end is dropped, and a foreign city or "SP" in front of a card row's shop name is dropped.
+- The day's rows beside the balance on Yhteenveto no longer list a transfer between two of the household's own accounts, which showed as money in on one account.
+
+Fetching and importing
+
+- Asetukset > Lisäosa has a button, Pyydä lisäosaa, that makes a request to send for approval. An approved install downloads the add-on by itself and needs no code.
+
+Look
+
+- A few Finnish texts lost sentences that only repeated what the screen shows or explained how the app works: the first fetch, the log and update helper notes, the statement import, the empty balances and the tax year.
+- Laskut: a panel of the payments that come every month, with a dot for each month, the price now, the start, the last charge, price steps and a rise, and the charges that came after a subscription was marked as stopped.
+- Raportit, Tulot ja menot: a bar for each month of the bonus paid, a block in it for each payment.
+- Laskut shows the month as a calendar: each bill is a block on its day, filled when paid, outlined when it is still to come, and marked when it did not come. A bill paid at another sum shows the difference. Twelve bars under it pick the month, so the quarterly and yearly bills are seen before they fall due. The list of bills drops its frequency and trend columns.
+- Yhteenveto marks the lowest day of the forecast on the line and names it under the line as Alimmillaan ennen palkkaa, in place of the bills of 30 days. A switch adds the cards' debt to the line.
+- Raportit no longer has Menot kategorioittain. Menojen erittely shows the same months, categories and payees, and the old address opens it.
+- The category targets (Tavoitteet), the year comparison and Ulkona syöminen are gone with that page. Stored targets stay in the data export and import.
+- Tapahtumat: a month's spending can be shown as a running total, set against the month before and the same month a year ago.
+- Vuosi: a card with the year as a calendar of the days money was spent. Tapahtumat draws the same calendar for periods over three months.
+- An add-on module can add cards to Vuosi after the cards of the year, each with a figure and a picture.
+- Vuosi: new cards for merchants, the largest purchase and the fixed monthly payments, and a switch to the year before.
+- Raportit > Menojen erittely: pick a month, then a category, then a payee; Back climbs one level, and a hollow outline shows the same month a year earlier.
+- Tapahtumat filtered to one payee opens a dark panel with its whole history, a bar per month or a dot per purchase, this year's sum and count, the largest purchase and the first.
+- A payee paid once a month says its price now and the one before.
+- Kauppiaat tells no monthly figure for a payee that has stopped and no change for a single purchase.
+- Yhteenveto and Raportit open on the newest month that has data when the data stops before the running month.
+- A second statement file of the same bank or account is saved to the account of the first one by default.
+- "Kirjaudu sisään" after a reset is readable.
+- The public site has a front page with the install command and links to the privacy and terms pages.
+- Search: a button in the header, and the `/` key, take a typed question such as "Elisa 2026", "ruokakauppa marraskuu" or "suurin ostos" and open the payee, category, month or page it asks about.
+- Aloitus asks whose each account is and what each loan owes, one question to a screen, after the first fetch.
+- Asetukset > Pankit ja tilit has a link back to the questions of Aloitus.
+- Aloitus asks what each payer's money is and where moved money went, after the accounts and beside the loans.
+- An account connected later shows in Tarkistettavat as one item that opens Aloitus at it.
+- Varat ja velat: a lender with no balance has a row of fields in Lainat (what is owed, the day, the rate, the instalment). Saving it moves it to the debts with no page change.
+- Varat ja velat: Lainojen maksut shows twelve months of loan payments, the instalment and what was paid on top of it apart, by lender.
+- Velaton: a step of extra money a month says how many months sooner the last debt ends.
+- The first page after setup no longer says the page is missing when the setup link is used.
+- The setup page links to the statement file import, and a saved file links on to Yhteenveto.
+- In the statement file form the labels sit apart from their fields.
+- The Enable Banking checklist ticks the certificate step only when the application works.
+- Varat ja velat says where to type a balance when no account has one.
+- docs/INSTALL.md names the pages as the app does, and says where a statement file is imported.
+- Tarkistettavat: the answer buttons of an unknown payee are the kinds it may be, not the same four categories for every payee.
+- Tarkistettavat > Velat: a saved loan that lacks a fact links to its form in Varat ja velat instead of editing it in the list.
+- Asetukset: files are imported in one place, Pankit ja tilit > Tuo tiedostosta, which recognises a bank or card statement and the app's own export file; Vienti ja tuonti links to it.
+- Asetukset > Tilit no longer lists balances; it links to Varat ja velat.
+- Plainer words in reports and review: debt service not split into interest and repayment, own accounts and cards, a usual month, transactions missing, card hold, card bills whose purchases are not known, and the source of an industry label.
+
+Reliability
+
+- The settlement of a joint account is built once per request instead of once per month, so Yhteenveto and the settlement page answer about three times faster.
+- Date arithmetic in core no longer builds a Date object for each day.
+- One definition each for the sum helper of the spending change and for the fractional months between two days, so the loan cost and the loan intake checks count months the same way.
+- The settlement of a joint account and the merchant list are kept until the household's data changes, so repeated requests answer from memory.
+- The merchant list reads the rows once for its monthly figures and its trend.
+- The count of open questions that every page asks takes a tenth of the time: what it works out of the history is kept until the data changes.
+- The command `sessions revoke-all` also ends every service and device token, like signing out everywhere in the browser.
+
+Maintenance
+
+- The dashboard answer no longer carries four blocks no page read (themes, alerts, bridge, left-out accounts), and the unused routes `/api/merchants/uncategorised` and `/api/ahead` are gone.
+- An add-on module's signature is checked by the app itself, so an add-on can be connected on Windows too. The image no longer carries ssh-keygen.
+- Code and styles nothing uses any more are removed: unused helpers, message keys and style rules, with the tests that covered only them.
+- Windows: the install, the home network, updates, copies and the usual problems are in docs/WINDOWS.md and in a Windows section of the troubleshooting page.
+- Windows: the setup code message, the missing key notice and the wait after an update name what a Windows install has, not Docker or the install script.
+- *Asetukset > Palvelin ja ylläpito > Palvelin* lists the other names the app opens by and says how to add one.
+- Windows: *Asetukset > Palvelin ja ylläpito* works on a Windows install. The install adds a scheduled task that carries out what an admin asks for on the page: check for a new version, update, go back to the previous version, restart, read the logs and remove old versions. It looks for a new version once an hour. The system check and the helper renewal are not shown on Windows.
+- Windows: *Asenna uusi versio yöllä* under *Asetukset > Palvelin ja ylläpito*, off by default. With it on, a new version is installed the night after it is found, with the same checks as an update from the page.
+- A release carries a Windows installer and an update archive, each with a Sigstore signature beside it.
+- The release workflow builds the Windows installer from the tested image and runs it before anything is published.
+- Windows: the helper updates an install to the latest release after it has checked the release's signature, a copy of the database and the new version's migrations on that copy. A version that does not answer is taken back by itself, and `rollback` returns to the version before the update.
+
+For developers
+
+- The Windows service check in CI judges a stop with the maintenance task off, picks the server by the service that started it, and removes its install when it fails, so one failed step no longer fails the installer and updater steps after it.
+- CI runs the years and first-evening browser projects in the timing leg of the full workflow.
+- Six unused report footnote texts were removed from the Finnish and English message tables.
+- Core `insights/` also sums discounts, fuel and charging, deposits, returns and bags, and names the records of a year of visits.
+- Core has `insights/`: the counts of shop visits (by chain, weekday and hour, month, day) and the most bought products, computed from plain rows.
+- `pnpm budgets` also holds each page's size and the size of the static folder. Varat ja velat loads the loan form, the plan and the debt chart when they are used, so the page loads 30 % less.
+- The offline copy of the app on the first visit is 10 % smaller: the add-on module's host and the English texts are kept when the page first loads them.
+- The timing tests run on main and every night. One test counts the database statements of the six most common answers.
+- A second dead-code pass (`pnpm dead`) fails on a new export or file that only a test uses, and a repo rule fails on a path in backticks in a document that names no file.
+
 ## 1.10.0
 
 - Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit are redone around one picture each: a balance line, day bars, a strip of coming bills, cash against card debt, and twelve months of income and spending.
