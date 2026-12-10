@@ -89,6 +89,14 @@ export interface RawTransaction {
   mcc: string | null;
   /** The bank's own code for the kind of transaction, when it sends one: ISO 20022 domain, family and sub-family ("PMNT-CCRD-POSD"). */
   bankTxnCode?: string | null;
+  /** The day of the purchase or the order, when the source tells it apart from the booking day. */
+  purchaseDate?: IsoDate | null;
+  /** The account's balance after this row, as the source's own running balance says it, in cents. */
+  balanceAfterCents?: number | null;
+  /** The source's own words for the kind of row ("e-lasku", "Itsepalvelu", "Korttiosto"), as sent. */
+  bankType?: string | null;
+  /** The last four digits of the card that paid, when the row of an account names the card. */
+  payingCard?: string | null;
   raw?: unknown;
 }
 
@@ -134,6 +142,12 @@ export interface Transaction {
   mcc: string | null;
   /** The bank's own code for the kind of transaction, as on the raw row ("PMNT-CCRD-POSD"). The rules read it where no wording decides. */
   bankTxnCode?: string | null;
+  /** The day of the purchase when the bank tells it apart from the booking day; read it through `purchaseDay`. */
+  purchaseDate?: IsoDate | null;
+  /** The bank's own words for the kind of row, as sent ("e-lasku", "Itsepalvelu"); `bankRowKind` reads them. */
+  bankType?: string | null;
+  /** The last four digits of the card that paid a row of an account. */
+  payingCard?: string | null;
   /** The payment's reference number as the bank gave it: null or empty is a payment with none. A row built without the field (the kit, the demo) says nothing either way. */
   reference?: string | null;
   merchant: string;

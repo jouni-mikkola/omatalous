@@ -14,7 +14,7 @@
 import { fillEnvelopeMerchants, isLookupName, mergeMerchantVariants, normalizeMerchant } from "@banking/core";
 import { atOrAbove } from "../db/migrate.ts";
 import type { FinanceRepo } from "../db/finance-repo.ts";
-import { bankTxnCode } from "../connectors/enable-banking/mapper.ts";
+import { bankRowFields, bankTxnCode } from "../connectors/enable-banking/mapper.ts";
 import type { EbTransaction } from "../connectors/enable-banking/types.ts";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
@@ -46,8 +46,22 @@ interface DataStep {
   name: string;
   /** The lowest release (x.y.z) of the build that may run the step; a build id's `+` suffix is not read. */
   floor: string;
-  run(repo: FinanceRepo): Promise<number>;
+  run(repo: FinanceRepo, timeZone: string): Promise<number>;
 }
+
+/** The parts of a stored Enable Banking row that `bankRowFields` reads, by name and JSON path: nothing else of the payload is read back. */
+const ROW_FIELD_PATHS = {
+  status: "$.status",
+  credit_debit_indicator: "$.credit_debit_indicator",
+  transaction_amount: "$.transaction_amount",
+  booking_date: "$.booking_date",
+  value_date: "$.value_date",
+  transaction_date: "$.transaction_date",
+  balance_after_transaction: "$.balance_after_transaction",
+  bank_transaction_code: "$.bank_transaction_code",
+  debtor_account: "$.debtor_account",
+  creditor_account: "$.creditor_account",
+} as const;
 
 /** The first release: a step that has no later floor. */
 const FROM_START = "0.1.0";
@@ -60,6 +74,13 @@ const DATA_STEPS: readonly DataStep[] = [
     name: "bankCodes",
     floor: FROM_START,
     run: (repo) => repo.fillBankCodes(EB_SOURCE, "$.bank_transaction_code", (field) => bankTxnCode(field as EbTransaction["bank_transaction_code"])),
+  },
+  {
+    // The same for the purchase day, the running balance, the bank's row type and the paying card (migration 0039): a
+    // row fetched before they were stored, or by an older version after a rollback, has them in its payload.
+    name: "bankRowFields",
+    floor: FROM_START,
+    run: (repo, timeZone) => repo.fillBankRowFields(EB_SOURCE, ROW_FIELD_PATHS, (parts) => bankRowFields(parts as EbTransaction, timeZone)),
   },
   {
     // A loan account stored at a plus, as an earlier version took the bank's word for it, is a debt of zero to the readers
@@ -162,7 +183,7 @@ export async function runUpgradeTasks(s: Services, buildId: string, steps: reado
       // an edit or an import from running in between while the event loop is given back
       await withUserLock(user.id, async () => {
         // the steps first, before the history is read: the categorising below sees what they changed
-        for (const step of due) result.steps[step.name] = (result.steps[step.name] ?? 0) + (await step.run(repo));
+        for (const step of due) result.steps[step.name] = (result.steps[step.name] ?? 0) + (await step.run(repo, s.instance.current.timezone));
         const rows = await repo.allTransactionsWithSearchText();
         // the rows that get a new name, which they take once the rules of merged names are settled (below)
         const moved: [row: (typeof rows)[number], merchant: string][] = [];

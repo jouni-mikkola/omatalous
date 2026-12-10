@@ -156,6 +156,10 @@ Table `transactions`, one object per row.
 | `source` | string | enablebanking, csv, demo |
 | `imported_at` | string |  |
 | `bank_txn_code` | string or null |  |
+| `purchase_date` | string or null | YYYY-MM-DD, the day of the purchase where the bank tells it apart from the booking day |
+| `balance_after_cents` | integer or null | the account's balance after the row, from a bank that keeps a running balance |
+| `bank_type` | string or null | the bank's own words for the kind of row |
+| `paying_card` | string or null | the last four digits of the card that paid a row of an account |
 | `signature` | string | the text a fetch matches the row on, see "What is not in the file" |
 | `owner_username` | string or null | the `username` of the owner (`user_id`) |
 

@@ -37,6 +37,8 @@ const KEYED_TABLES = ["account_fetch"] as const;
 export const SWEEP_UNHELD_KEYS: readonly Statement[] = [
   ...KEYED_TABLES.map((table) => ({ sql: `DELETE FROM ${table} WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE ${keyOf("a")} = ${table}.account_key)` })),
   { sql: "DELETE FROM account_history WHERE NOT EXISTS (SELECT 1 FROM accounts a WHERE a.id = account_history.account_id)" },
+  // the balances the example data made up go with its accounts: no bank can send them again, and they are nobody's record
+  { sql: `DELETE FROM account_balances WHERE source = 'demo' AND NOT EXISTS (SELECT 1 FROM accounts a WHERE ${keyOf("a")} = account_balances.account_key)` },
 ];
 
 /** One user of a real account as the household said it. `userId` null: the holders who are no user of this instance. */

@@ -116,6 +116,9 @@ export function refusalOf(t: EbTransaction, timeZone?: string): RefusalReason | 
 
 const DESCRIPTION_MAX = 2000;
 const COUNTERPARTY_MAX = 500;
+const BANK_TYPE_MAX = 60;
+/** How long before its booking a purchase may be dated: a day further back, or after the booking, is not kept as the purchase day. */
+const PURCHASE_BEFORE_BOOKING_DAYS = 60;
 
 const UNWANTED = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
@@ -129,6 +132,32 @@ function cleanBankText(text: string, max: number): string {
   if (!UNWANTED.test(plain) && plain.length <= max) return plain;
   const spaced = plain.replace(new RegExp(UNWANTED.source, "gu"), " ").replace(/\s+/g, " ").trim();
   return [...spaced].slice(0, max).join("").trim();
+}
+
+/**
+ * The fields of a row that only some banks send, each null when this bank sends none or sends something unreadable:
+ * the day of the purchase (`transaction_date`, kept when it is the booking day or up to 60 days before it), the bank's
+ * running balance after the row (in the row's currency; a bank that leaves the currency out or writes XXX means the
+ * account's), the bank's own words for the kind of row and the last four digits of the card the row names (scheme
+ * CPAN, on the account's own side or, as on a cash deposit, on the other: a card number on an account's row is the card
+ * used on that account). The upgrade reads the same fields from the stored payload of rows fetched before they were kept.
+ */
+export function bankRowFields(t: EbTransaction, timeZone?: string): Required<Pick<RawTransaction, "purchaseDate" | "balanceAfterCents" | "bankType" | "payingCard">> {
+  const { bookingDate, signed } = essentials(t, timeZone);
+  const purchased = bankDate(t.transaction_date, timeZone);
+  const before = purchased && bookingDate ? (Date.parse(bookingDate) - Date.parse(purchased)) / 86_400_000 : null;
+  const balance = t.balance_after_transaction;
+  const balanceCurrency = balance?.currency?.trim().toUpperCase() || "XXX";
+  const rowCurrency = t.transaction_amount?.currency?.trim().toUpperCase();
+  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
+  const sides = out ? [t.debtor_account, t.creditor_account] : [t.creditor_account, t.debtor_account];
+  const card = sides.map((side) => (side?.other?.scheme_name?.trim().toUpperCase() === "CPAN" ? /(\d{4})\s*$/.exec(side.other.identification ?? "")?.[1] : undefined)).find(Boolean);
+  return {
+    purchaseDate: before !== null && before >= 0 && before <= PURCHASE_BEFORE_BOOKING_DAYS ? purchased : null,
+    balanceAfterCents: t.status === "BOOK" && balance && (balanceCurrency === "XXX" || balanceCurrency === rowCurrency) ? amountToCents(balance.amount) : null,
+    bankType: cleanBankText(t.bank_transaction_code?.description ?? "", BANK_TYPE_MAX) || null,
+    payingCard: card ?? null,
+  };
 }
 
 export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransaction | null {
@@ -157,6 +186,7 @@ export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransact
     reference: t.reference_number ?? null,
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),
+    ...bankRowFields(t, timeZone),
     raw: t,
   };
 }

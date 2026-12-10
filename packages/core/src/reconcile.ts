@@ -11,6 +11,7 @@
  * change one way or the other says which: when it adds up only with the sign turned, every anchor is read turned.
  */
 import { addDays, dayNumber, fromDayNumber } from "./dates.ts";
+import type { RowChain } from "./balance-chain.ts";
 import type { AccountType, IsoDate } from "./types.ts";
 
 /** The account types that are reconciled. A loan's balance moves by interest and payments that are no rows of its own. */
@@ -110,6 +111,8 @@ export interface ReconcileResult {
   lastMatchedTo: IsoDate | null;
   /** Oldest first. */
   intervals: ReconcileInterval[];
+  /** The bank's running balance of the rows as a second check (`withRowChain`); left out for an account whose rows carry none. */
+  chain?: RowChain;
 }
 
 interface Anchor {

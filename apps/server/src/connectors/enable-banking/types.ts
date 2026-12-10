@@ -58,6 +58,8 @@ export interface EbTransaction {
   booking_date?: string | null;
   value_date?: string | null;
   transaction_date?: string | null;
+  /** The account's balance after the row, from a bank that keeps a running balance. Some leave the currency as "XXX". */
+  balance_after_transaction?: { amount: string; currency?: string | null } | null;
   reference_number?: string | null;
   remittance_information?: string[] | null;
   note?: string | null;

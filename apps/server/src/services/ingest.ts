@@ -1,5 +1,5 @@
 import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normalizeMerchant, type RawTransaction, UNKNOWN_MERCHANT } from "@banking/core";
-import { bankSignature, type FinanceRepo, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
+import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
 import { stableId } from "../platform/ids.ts";
@@ -218,10 +218,14 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       categorySource: userCategory ? "user" : "default",
       isTransfer: false,
       source,
+      purchaseDate: r.purchaseDate ?? null,
+      balanceAfterCents: r.balanceAfterCents ?? null,
+      bankType: r.bankType ?? null,
+      payingCard: r.payingCard ?? null,
       raw: r.raw === undefined ? null : JSON.stringify(r.raw),
     };
     // a row stored already with the same bank fields is not written again (a sync re-reads ten days)
-    if (r.status === "booked" && existingSignature.get(id) === bankSignature(row)) continue;
+    if (r.status === "booked" && existingSignature.get(id) === rowSignature(row)) continue;
     rows.push(row);
   }
 
@@ -229,7 +233,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const bookedRows = rows.filter((r) => r.status === "booked");
   const pendingRows = opts.keepPending ? [] : rows.filter((r) => r.status === "pending");
   const storedPending = new Map(stored.map((p) => [p.id, p.signature]));
-  const pendingChanged = !opts.keepPending && (pendingRows.length !== storedPending.size || pendingRows.some((r) => storedPending.get(r.id) !== bankSignature(r)));
+  const pendingChanged = !opts.keepPending && (pendingRows.length !== storedPending.size || pendingRows.some((r) => storedPending.get(r.id) !== rowSignature(r)));
   const writes = [...bookedRows, ...(pendingChanged ? pendingRows : [])];
   result.changed = writes.length + (pendingChanged ? storedPending.size : 0);
   if (!pendingChanged && !writes.length) return result;

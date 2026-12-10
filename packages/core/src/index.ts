@@ -38,6 +38,7 @@ export { type QuestionRoute, type QuestionWords, resolveQuestion } from "./quest
 export * from "./card-envelope.ts";
 export * from "./foreign-rows.ts";
 export * from "./reconcile.ts";
+export * from "./balance-chain.ts";
 export * from "./local-origin.ts";
 export * from "./consent-round.ts";
 export * from "./bank-freshness.ts";

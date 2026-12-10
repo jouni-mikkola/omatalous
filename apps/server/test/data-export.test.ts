@@ -361,7 +361,7 @@ describe("what the file holds is decided table by table", () => {
         table: "transactions",
         written: [
           "id", "user_id", "account_id", "booking_date", "value_date", "amount_cents", "currency", "status", "counterparty", "counterparty_iban", "description", "reference", "mcc", "merchant",
-          "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code",
+          "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code", "purchase_date", "balance_after_cents", "bank_type", "paying_card",
         ],
         kept: ["raw", "search_text"],
       },

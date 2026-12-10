@@ -23,7 +23,7 @@ export interface StoredParty {
   merchant: string;
   counterparty: string | null;
   description: string | null;
-  /** The bank-provided fields as `bankSignature` sums them up: equal to a fresh row's when nothing changed. */
+  /** The bank-provided fields as `rowSignature` sums them up: equal to a fresh row's when nothing changed. */
   signature: string;
 }
 
@@ -47,8 +47,26 @@ export function bankSignature(t: {
   return JSON.stringify([t.bookingDate, t.valueDate, t.amountCents, t.status, t.counterparty, t.counterpartyIban, t.description, t.reference, t.mcc, t.merchant, t.bankTxnCode ?? null]);
 }
 
+type BankRowFields = { purchaseDate?: string | null; balanceAfterCents?: number | null; bankType?: string | null; payingCard?: string | null };
+
+/**
+ * What ingestion compares a stored row with a fetched one on: `bankSignature` and the fields of migration 0039. They
+ * are kept out of `bankSignature` itself, which an import of the user's own export also compares on, and a file
+ * exported before the fields were stored must still meet its rows.
+ */
+export function rowSignature(t: Parameters<typeof bankSignature>[0] & BankRowFields): string {
+  return `${bankSignature(t)}${JSON.stringify([t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null])}`;
+}
+
+/** The columns `signatureOf` reads. */
+const SIGNATURE_COLUMNS = "booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, purchase_date, balance_after_cents, bank_type, paying_card";
+
 const signatureOf = (r: Row) =>
-  bankSignature({
+  rowSignature({
+    purchaseDate: str(r.purchase_date),
+    balanceAfterCents: r.balance_after_cents == null ? null : Number(r.balance_after_cents),
+    bankType: str(r.bank_type),
+    payingCard: str(r.paying_card),
     bookingDate: String(r.booking_date),
     valueDate: str(r.value_date),
     amountCents: Number(r.amount_cents),
@@ -143,7 +161,7 @@ export class TransactionsRepo {
   async transactionKeys(accountId: string, from: string, to: string): Promise<StoredParty[]> {
     return (
       await this.ctx.db.all<Row>(
-        "SELECT id, booking_date, value_date, amount_cents, status, source, merchant, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND booking_date BETWEEN ? AND ?",
+        `SELECT id, source, ${SIGNATURE_COLUMNS} FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND booking_date BETWEEN ? AND ?`,
         [this.ctx.userId, accountId, from, to],
       )
     ).map((r) => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r) }));
@@ -170,7 +188,7 @@ export class TransactionsRepo {
   /** The account's pending rows: a booked row replaces one, and a category or note the user set on it moves along. */
   async pendingRows(accountId: string): Promise<(StoredParty & { category: string; categorySource: string; note: string | null; notedAt: string | null })[]> {
     const rows = await this.ctx.db.all<Row>(
-      "SELECT id, booking_date, value_date, amount_cents, status, source, merchant, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'",
+      `SELECT id, source, ${SIGNATURE_COLUMNS}, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'`,
       [this.ctx.userId, accountId],
     );
     return rows.map((r) => ({
@@ -193,17 +211,18 @@ export class TransactionsRepo {
    */
   upsertStatements(txs: Omit<StoredTransaction, "userId">[], importedAt: string): Statement[] {
     return txs.map((t) => ({
-      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET booking_date = excluded.booking_date, value_date = excluded.value_date,
               amount_cents = excluded.amount_cents, status = excluded.status, counterparty = excluded.counterparty,
               counterparty_iban = excluded.counterparty_iban, description = excluded.description,
               reference = excluded.reference, mcc = excluded.mcc, bank_txn_code = excluded.bank_txn_code,
-              merchant = excluded.merchant, raw = excluded.raw, search_text = excluded.search_text
+              merchant = excluded.merchant, purchase_date = excluded.purchase_date, balance_after_cents = excluded.balance_after_cents,
+              bank_type = excluded.bank_type, paying_card = excluded.paying_card, raw = excluded.raw, search_text = excluded.search_text
             WHERE transactions.user_id = excluded.user_id`,
       params: [
         t.id, this.ctx.userId, t.accountId, t.bookingDate, t.valueDate, t.amountCents, t.currency, t.status, t.counterparty,
         t.counterpartyIban, t.description, t.reference, t.mcc, t.bankTxnCode ?? null, t.merchant, t.category, t.categorySource,
-        t.isTransfer ? 1 : 0, t.source, t.raw, searchText(t), importedAt,
+        t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.raw, searchText(t), importedAt,
       ],
     }));
   }
@@ -318,6 +337,41 @@ export class TransactionsRepo {
       for (const r of rows) {
         const code = r.field == null ? null : codeOf(parsedJson(String(r.field)));
         if (code) writes.push({ sql: "UPDATE transactions SET bank_txn_code = ? WHERE id = ? AND user_id = ? AND bank_txn_code IS NULL", params: [code, String(r.id), this.ctx.userId] });
+      }
+      await this.batchInChunks(writes);
+      filled += writes.length;
+      if (rows.length < HISTORY_PAGE) return filled;
+      after = String(rows[rows.length - 1]!.id);
+      await yieldToLoop();
+    }
+  }
+
+  /**
+   * Rows of one source fetched before the fields of migration 0039 were stored: fills them from the bank's stored
+   * payload, a page at a time. Only the parts of the payload `paths` names (a name and its JSON path into `raw`) leave
+   * the database, as one object, and go to `fieldsOf`; the payload is neither returned nor logged. Only a row that has
+   * none of the four fields is read, and one whose payload gives none stays as it is. Returns how many rows got a field.
+   */
+  async fillBankRowFields(source: string, paths: Readonly<Record<string, string>>, fieldsOf: (parts: unknown) => BankRowFields): Promise<number> {
+    const names = Object.keys(paths);
+    const parts = `json_object(${names.map((name) => `'${name}', json_extract(raw, ?)`).join(", ")})`;
+    let filled = 0;
+    let after = "";
+    for (;;) {
+      const rows = await this.ctx.db.all<Row>(
+        `SELECT id, CASE WHEN json_valid(raw) THEN ${parts} END AS parts FROM transactions
+         WHERE user_id = ? AND source = ? AND purchase_date IS NULL AND balance_after_cents IS NULL AND bank_type IS NULL AND paying_card IS NULL
+           AND raw IS NOT NULL AND id > ? ORDER BY id LIMIT ?`,
+        [...names.map((name) => paths[name]!), this.ctx.userId, source, after, HISTORY_PAGE],
+      );
+      const writes: Statement[] = [];
+      for (const r of rows) {
+        const f = r.parts == null ? null : fieldsOf(parsedJson(String(r.parts)));
+        if (!f || (f.purchaseDate == null && f.balanceAfterCents == null && f.bankType == null && f.payingCard == null)) continue;
+        writes.push({
+          sql: "UPDATE transactions SET purchase_date = ?, balance_after_cents = ?, bank_type = ?, paying_card = ? WHERE id = ? AND user_id = ?",
+          params: [f.purchaseDate ?? null, f.balanceAfterCents ?? null, f.bankType ?? null, f.payingCard ?? null, String(r.id), this.ctx.userId],
+        });
       }
       await this.batchInChunks(writes);
       filled += writes.length;

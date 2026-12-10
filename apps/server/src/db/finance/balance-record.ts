@@ -96,6 +96,20 @@ export class BalanceRecordRepo {
     };
   }
 
+  /**
+   * The booked rows of this user's account from the first one that carries the bank's running balance on, as
+   * `rowBalanceChain` reads them, oldest first. Empty for an account with no such row.
+   */
+  async chainRows(accountId: string): Promise<{ bookingDate: string; amountCents: number; balanceAfterCents: number | null }[]> {
+    const rows = await this.ctx.db.all<Record<string, unknown>>(
+      `SELECT booking_date, amount_cents, balance_after_cents FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked'
+         AND booking_date >= (SELECT MIN(booking_date) FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND balance_after_cents IS NOT NULL)
+       ORDER BY booking_date`,
+      [this.ctx.userId, accountId, this.ctx.userId, accountId],
+    );
+    return rows.map((r) => ({ bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), balanceAfterCents: r.balance_after_cents === null ? null : Number(r.balance_after_cents) }));
+  }
+
   /** Replaces the demo's balances of one real account with the given ones (source `demo`, so they prove); a balance of another source stays. */
   async replaceDemoBalances(accountKey: string, balances: readonly { day: string; type: string; referenceDay: string; cents: number; fetchedAt: string }[]): Promise<void> {
     await this.ctx.db.batch([
