@@ -2902,8 +2902,10 @@
    "to": "2026-10-15"
   },
   "partial": true,
+  "dataFrom": null,
   "income": {
    "totalCents": 3344000,
+   "earnedCents": 3344000,
    "types": [
     {
      "type": "salary",
@@ -4424,6 +4426,7 @@
   "typicalMonths": 0,
   "categoryMonths": 0,
   "cardGap": false,
+  "cardGapMonths": [],
   "last": null,
   "categories": [
    {
@@ -5768,6 +5771,7 @@
    {
     "month": "2026-10",
     "incomeCents": 0,
+    "earnedCents": 0,
     "spendCents": 276614,
     "fromSavingsCents": 0,
     "grossSpendCents": 276614,
@@ -5789,6 +5793,7 @@
   "to": "2026-10-15",
   "payeeCount": 14,
   "consumptionCents": 215374,
+  "peopleCents": 0,
   "topPayees": [
    {
     "name": "S-Market",

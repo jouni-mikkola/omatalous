@@ -8,6 +8,10 @@
 .q-list { list-style: none; margin: 0; padding: 0; }
 .q-tabs { overflow-x: auto; scrollbar-width: none; border-bottom: var(--hairline) solid var(--border); }
 .q-tabs::-webkit-scrollbar { display: none; }
+/* the tabs that lie beyond the edge fade out, as the tabs of base.css do */
+.q-tabs:is([data-fade-start], [data-fade-end]) { --fade-start: 0%; --fade-end: 0%; mask-image: linear-gradient(to right, transparent, var(--text) var(--fade-start), var(--text) calc(100% - var(--fade-end)), transparent); }
+.q-tabs[data-fade-start] { --fade-start: var(--sp-32); }
+.q-tabs[data-fade-end] { --fade-end: var(--sp-32); }
 .q-tabs .q-list { display: flex; gap: var(--sp-8); inline-size: max-content; }
 /* the tab row clips what is drawn outside it, so the focus ring sits inside the link (the side padding keeps it off the text) and the underline has no negative margin: it would put 1 px of the line under the clip */
 .q-list a { display: flex; align-items: center; min-block-size: var(--tap-min); padding: var(--sp-8); border-bottom: var(--ring) solid transparent; color: var(--text-2); text-decoration: none; font-weight: 600; white-space: nowrap; }

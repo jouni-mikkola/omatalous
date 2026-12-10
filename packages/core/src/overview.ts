@@ -20,6 +20,8 @@ interface OverviewMonth {
   month: string;
   /** All income (`monthIncome`, Tulot): in the running month the month table's figure. Null in a month the data does not reach (`knownMonths`), as the other two sums are. */
   incomeCents: number | null;
+  /** The part of `incomeCents` that is earned (`earnedIncome`: pay, benefits, no money from persons or refunds); null as `incomeCents` is. */
+  earnedCents: number | null;
   /**
    * Spending as the bridge counts it (`flowSpendOf`, the consumption and debt of the flows): in the running month Yhteenveto's
    * Menot. Income less this, less what went to savings, is Tulos. A debt paid from a savings account is not in it
@@ -217,7 +219,7 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const months: OverviewMonth[] = spending.months.map((m, i) => {
     const incomeCents = known[i] ? monthIncome(ctx, m) : null;
     const spendCents = spent[i] ?? null;
-    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, borrowedCents: borrowed[i]!, financedCents: financed[i]!, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
+    return { month: m, incomeCents, earnedCents: known[i] ? earnedIncome(ctx, m) : null, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, borrowedCents: borrowed[i]!, financedCents: financed[i]!, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
   });
   return {
     months,

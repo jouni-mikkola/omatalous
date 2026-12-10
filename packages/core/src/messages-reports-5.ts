@@ -147,6 +147,7 @@ export const FI_REPORTS_5 = {
   "rpt.ms_regular": "Ilman isoja hankintoja",
   "rpt.ms_chart": "Menot kuukausittain ryhmittäin ja tulot",
   "rpt.ms_income_key": "Tulot",
+  "rpt.ms_other_in": "Tuloista muuta kuin ansiota",
   "rpt.ms_partial_key": "Vaalea palkki: kuukausi on kesken tai tiedot alkavat kesken kuukauden",
   "rpt.ms_borrowed": "Nostettu luotto",
   "rpt.ms_financed": "Lainalla ostettu",

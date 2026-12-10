@@ -24,7 +24,8 @@ export const CATEGORIES: readonly Category[] = [
   // ── consumption ──
   { id: "housing", label: "Vuokra ja vastike", kind: "expense", group: "Asuminen" },
   { id: "utilities", label: "Sähkö, vesi ja lämpö", kind: "expense", group: "Asuminen" },
-  { id: "home", label: "Koti ja elektroniikka", kind: "expense", group: "Asuminen" },
+  // the same theme as `THEMES` puts it in (Ostokset), so a page that groups by catalogue group and one that groups by theme agree
+  { id: "home", label: "Koti ja elektroniikka", kind: "expense", group: "Ostokset" },
   { id: "groceries", label: "Ruokakauppa", kind: "expense", group: "Ruoka" },
   { id: "restaurants", label: "Ravintolat ja kahvilat", kind: "expense", group: "Ruoka" },
   { id: "food_delivery", label: "Ruoan kotiinkuljetus", kind: "expense", group: "Ruoka" },

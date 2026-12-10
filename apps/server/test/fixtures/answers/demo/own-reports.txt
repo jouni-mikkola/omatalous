@@ -3774,8 +3774,10 @@
    "to": "2026-10-09"
   },
   "partial": true,
+  "dataFrom": null,
   "income": {
    "totalCents": 3562584,
+   "earnedCents": 3555000,
    "types": [
     {
      "type": "salary",
@@ -4901,6 +4903,7 @@
   "typicalMonths": 0,
   "categoryMonths": 0,
   "cardGap": false,
+  "cardGapMonths": [],
   "last": null,
   "categories": [
    {
@@ -6695,6 +6698,7 @@
    {
     "month": "2026-10",
     "incomeCents": 0,
+    "earnedCents": 0,
     "spendCents": 202112,
     "fromSavingsCents": 0,
     "grossSpendCents": 202112,
@@ -6716,6 +6720,7 @@
   "to": "2026-10-09",
   "payeeCount": 16,
   "consumptionCents": 173212,
+  "peopleCents": 0,
   "topPayees": [
    {
     "name": "Wolt",

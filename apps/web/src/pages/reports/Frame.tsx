@@ -1,6 +1,7 @@
 // Decision: which report to open
 import type { QuestionId } from "@banking/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { useTabEdges } from "../../components/ui/Tabs.tsx";
 import { query } from "../../api.ts";
 import { t } from "../../text.ts";
 import type { ReportPage } from "./types.ts";
@@ -16,8 +17,10 @@ type Listed = Pick<ReportPage, "id" | "title">;
  * period switch shares their row on a wide screen and sits under them on a phone, which scrolls the tabs sideways.
  */
 function QuestionList({ pages, current, params, year }: { pages: readonly Listed[]; current: QuestionId; params: URLSearchParams; year?: string }) {
+  const row = useRef<HTMLElement>(null);
+  useTabEdges(row);
   return (
-    <nav className="q-tabs" aria-label={t("nav.reports")}>
+    <nav ref={row} className="q-tabs" aria-label={t("nav.reports")}>
       <ol className="q-list">
         {pages.map((p) => (
           <li key={p.id}>
