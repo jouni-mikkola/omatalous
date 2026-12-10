@@ -77,6 +77,50 @@ describe("bank text is stored clean", () => {
   });
 });
 
+describe("the fields only some banks send", () => {
+  const base = { transaction_amount: { currency: "EUR", amount: "23.45" }, credit_debit_indicator: "DBIT" as const, status: "BOOK" as const, booking_date: "2026-09-28" };
+
+  it("keeps the purchase day, the running balance, the row type and the paying card's last four digits", () => {
+    // a bank that writes the balance's currency as XXX and the card on the account's own side
+    const debit = mapTransaction({
+      ...base,
+      transaction_date: "2026-09-26",
+      balance_after_transaction: { currency: "XXX", amount: "1204.5" },
+      bank_transaction_code: { description: " Korttiosto ", code: null, sub_code: null },
+      debtor_account: { iban: null, other: { identification: "4920 **** **** 0042", scheme_name: "CPAN" } },
+      creditor: { name: "K-MARKET KAMPPI" },
+      remittance_information: ["000012345678"],
+    });
+    expect(debit).toMatchObject({ purchaseDate: "2026-09-26", balanceAfterCents: 120450, bankType: "Korttiosto", payingCard: "0042", description: "000012345678" });
+    // another bank: a time with an offset, the balance in the row's currency and below zero, a cash deposit with the card on the other side
+    const deposit = mapTransaction({
+      ...base,
+      credit_debit_indicator: "CRDT",
+      transaction_date: "2026-09-27T22:30:00Z",
+      balance_after_transaction: { currency: "eur", amount: "-15.00" },
+      bank_transaction_code: { description: "ATM talletus", code: "PMNT", sub_code: "CNTR-CDPT" },
+      debtor_account: { other: { identification: "492000******0042", scheme_name: "cpan" } },
+    });
+    expect(deposit).toMatchObject({ purchaseDate: "2026-09-28", balanceAfterCents: -1500, bankType: "ATM talletus", payingCard: "0042", bankTxnCode: "PMNT-CNTR-CDPT" });
+  });
+
+  it("has none of them for a bank that sends none, and refuses what cannot be right", () => {
+    expect(mapTransaction(base)).toMatchObject({ purchaseDate: null, balanceAfterCents: null, bankType: null, payingCard: null });
+    const odd = mapTransaction({
+      ...base,
+      // a day after the booking, a balance in another currency, a card number masked to its end, the other party's IBAN
+      transaction_date: "2026-09-29",
+      balance_after_transaction: { currency: "USD", amount: "10.00" },
+      debtor_account: { other: { identification: "4920 **** **** ****", scheme_name: "CPAN" } },
+      creditor_account: { iban: "FI2112345600000785" },
+    });
+    expect(odd).toMatchObject({ purchaseDate: null, balanceAfterCents: null, payingCard: null });
+    expect(mapTransaction({ ...base, transaction_date: "2026-06-01" })!.purchaseDate).toBeNull();
+    // a pending row's balance is not a booked one
+    expect(mapTransaction({ ...base, status: "PDNG", balance_after_transaction: { amount: "10.00" } })!.balanceAfterCents).toBeNull();
+  });
+});
+
 describe("Enable Banking mapping", () => {
   it("maps a card purchase", () => {
     const t = mapTransaction({

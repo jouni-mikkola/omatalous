@@ -93,6 +93,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "notice.recovery_used": "Your account was signed in with a recovery code {when}. If it was not you, change your password and make new recovery codes.",
   "notice.login_fail_many": "{count} sign-ins to your account failed during the last 24 hours.",
   "notice.industry_off": "The look-up of merchants' lines of business in the trade register is off. Turn it on:",
+  "notice.row_balance": "The transactions of {name} do not match the bank's balance on {day}. Check the account:",
   "notice.new_device_title": "Sign-in from a new device {when} ({device})",
   "notice.list_title": "Notices",
   "notice.news_one": "New notice",

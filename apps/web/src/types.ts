@@ -234,6 +234,8 @@ export interface InstanceState {
 
 export interface TransactionItem extends Transaction {
   valueDate: string | null;
+  /** The account's balance after the row, from a bank that keeps a running balance. */
+  balanceAfterCents?: number | null;
   reference: string | null;
   source: string;
   /** false for rows of an account another member shared (read-only). */

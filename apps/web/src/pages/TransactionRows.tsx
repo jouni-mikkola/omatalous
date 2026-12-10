@@ -234,7 +234,12 @@ export function rowFacts(t: ListedRow, account: string, categoryLabel: string): 
     text(msg("row.message"), t.description),
     text(msg("row.reference"), t.reference),
     [msg("row.booked"), date(t.bookingDate)],
-    t.valueDate && t.valueDate !== t.bookingDate ? [msg("row.value_date"), date(t.valueDate)] : null,
+    t.purchaseDate && t.purchaseDate !== t.bookingDate ? [msg("row.purchase_date"), date(t.purchaseDate)] : null,
+    t.valueDate && t.valueDate !== t.bookingDate && t.valueDate !== t.purchaseDate ? [msg("row.value_date"), date(t.valueDate)] : null,
+    // the bank's type is the message of a row that has no other: it is said once
+    t.bankType !== t.description ? text(msg("row.bank_type"), t.bankType) : null,
+    t.payingCard ? [msg("row.paying_card"), `•••• ${t.payingCard}`] : null,
+    typeof t.balanceAfterCents === "number" ? [msg("row.balance_after"), money(t.balanceAfterCents)] : null,
     t.status === "pending" ? [msg("row.status"), msg("row.pending_fact")] : null,
     [msg("row.why"), whyCategory(t, categoryLabel)],
   ];

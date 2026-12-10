@@ -29,8 +29,8 @@ export function Reconcile({ result }: { result: ReconcileResult }) {
       <summary>{line}</summary>
       <ul className="acc-rec-rows">
         {view.rows.map((r) => (
-          <li key={`${r.from}-${r.to}`} className={r.stop ? "stop" : undefined}>
-            {`${periodText(r)}, ${r.days}, ${r.text}`}
+          <li key={r.line ?? `${r.from}-${r.to}-${r.text}`} className={r.stop ? "stop" : undefined}>
+            {r.line ?? `${periodText(r)}, ${r.days}, ${r.text}`}
           </li>
         ))}
         {view.after && <li className="stop">{view.after}</li>}

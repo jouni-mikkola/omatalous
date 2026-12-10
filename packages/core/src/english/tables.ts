@@ -117,6 +117,10 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.payer_account": "Payer's account",
   "row.booked": "Booking date",
   "row.value_date": "Value date",
+  "row.purchase_date": "Transaction date",
+  "row.bank_type": "Transaction type",
+  "row.paying_card": "Card",
+  "row.balance_after": "Balance after the transaction",
   "row.status": "Status",
   "row.pending_fact": "Hold",
   // Shared

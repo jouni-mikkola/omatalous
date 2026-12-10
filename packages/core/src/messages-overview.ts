@@ -96,6 +96,7 @@ export const FI_OVERVIEW = {
   "notice.recovery_used": "Tunnuksellesi kirjautui joku palautuskoodilla {when}. Jos et kirjautunut itse, vaihda salasana ja tee uudet palautuskoodit.",
   "notice.login_fail_many": "Tunnuksellasi epäonnistui {count} kirjautumista viime vuorokauden aikana.",
   "notice.industry_off": "Kauppiaiden toimialahaku kaupparekisteristä on pois päältä. Ota se käyttöön:",
+  "notice.row_balance": "Tilin {name} tapahtumat eivät täsmää pankin saldoon {day}. Tarkista tili:",
   "notice.new_device_title": "Kirjautuminen uudelta laitteelta {when} ({device})",
   "notice.list_title": "Ilmoitukset",
   "notice.news_one": "Uusi ilmoitus",

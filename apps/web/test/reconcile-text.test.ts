@@ -97,6 +97,14 @@ describe("the words of Täsmää pankin saldoon", () => {
     expect(t.after).toBe("saldon tyyppi vaihtui");
   });
 
+  it("adds the rows' own balances: one line for a chain that holds, one for each day it breaks on", () => {
+    const chain = { rows: 2014, fromDay: "2025-04-22", toDay: "2026-10-08", breaks: [], usable: true };
+    const whole = reconcileView(result({ status: "proved", chain })).rows;
+    expect(whole.map((r) => `${periodText(r)}, ${r.days}, ${r.text}`)).toEqual(["22.4.2025–8.10.2026, 2 014 tapahtumaa, saldo täsmää joka tapahtuman jälkeen"]);
+    const broken = reconcileView(result({ status: "differs", chain: { ...chain, breaks: [{ day: "2026-03-12", diffCents: -4500 }, { day: "2026-05-02", diffCents: null }] } })).rows;
+    expect(broken.map((r) => [r.line, r.stop])).toEqual([["2.5.: tapahtuma puuttuu tai on kahdesti", true], ["12.3.: tapahtuma puuttuu tai on kahdesti, ero −45,00 €", true]]);
+  });
+
   it("has nothing to open when there are no intervals", () => {
     expect(reconcileView(result({ status: "unknown", type: null, reason: "too_few" })).rows).toEqual([]);
   });

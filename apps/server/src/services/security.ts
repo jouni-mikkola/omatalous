@@ -9,6 +9,7 @@ import type { SecurityEvent } from "../db/security-repo.ts";
 import type { Services } from "./context.ts";
 import { type HealthProbes, healthNotices } from "./db-health.ts";
 import { INDUSTRY_NOTICE_KEY } from "./instance.ts";
+import { rowBalanceNotices } from "./row-balance-notice.ts";
 import { EXTENSIONS, extensionNotices } from "../extensions.ts";
 
 export const EVENT_KINDS = [
@@ -246,6 +247,8 @@ async function everyNotice(s: Services, user: NoticeUser, probes?: HealthProbes,
       code: "notice.industry_off",
     });
   }
+  // an own account whose rows do not follow the bank's running balance
+  out.push(...(await rowBalanceNotices(s, user)));
   // the disk and the host helper (db-health.ts), for admins
   out.push(...(await healthNotices(s, user, probes)));
   // the add-on module's own (extensions.ts `notices`)
