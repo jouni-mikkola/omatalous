@@ -35,10 +35,20 @@ function loanLastChargeDay(loan: Loan, today: IsoDate, until: IsoDate): IsoDate 
   return loanNextPayment(loan, end).date === null ? end : null;
 }
 
-/** What `nextAmountCents` reads beyond `after`: the rows of a series and, as the loans' own rows say, the series that pay a loan kept at their typical amount. */
+/** What `nextAmountCents` reads beyond `after`: the rows of a series and, for each series that pays a loan, the loan's base instalment (null without terms). */
 export function nextAmountBasis(ctx: AnalysisContext, inputs: UserInputs, today: IsoDate, after: IsoDate): NextAmountBasis {
   const byId = standingById(ctx);
-  return { after, rowsOf: (s) => s.transactionIds.flatMap((id) => byId.get(id) ?? []), skip: new Set([...payingSeries(ctx, inputs, today).values()].map((s) => s.id)) };
+  return { after, rowsOf: (s) => s.transactionIds.flatMap((id) => byId.get(id) ?? []), instalments: instalmentsOf(ctx, inputs, today) };
+}
+
+function instalmentsOf(ctx: AnalysisContext, inputs: UserInputs, today: IsoDate): Map<string, number | null> {
+  const loans = loansOf(inputs);
+  const out = new Map<string, number | null>();
+  for (const [loanId, s] of payingSeries(ctx, inputs, today)) {
+    const loan = loans.find((c) => c.id === loanId);
+    out.set(s.id, loan ? typedBill(loan, today) : null);
+  }
+  return out;
 }
 
 /** The last charge day of each series that pays a loan, by series id, for the loans that have one up to `until`. */

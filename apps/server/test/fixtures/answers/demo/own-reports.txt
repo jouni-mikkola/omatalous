@@ -6903,7 +6903,50 @@
    }
   ],
   "monthly": [],
-  "monthlyNowCents": 0
+  "monthlyNowCents": 0,
+  "days": [
+   {
+    "date": "2026-10-01",
+    "cents": 12370,
+    "level": 3
+   },
+   {
+    "date": "2026-10-02",
+    "cents": 114049,
+    "level": 4
+   },
+   {
+    "date": "2026-10-03",
+    "cents": 4094,
+    "level": 2
+   },
+   {
+    "date": "2026-10-04",
+    "cents": 2311,
+    "level": 1
+   },
+   {
+    "date": "2026-10-05",
+    "cents": 23582,
+    "level": 4
+   },
+   {
+    "date": "2026-10-06",
+    "cents": 1785,
+    "level": 1
+   },
+   {
+    "date": "2026-10-07",
+    "cents": 5016,
+    "level": 2
+   },
+   {
+    "date": "2026-10-09",
+    "cents": 10005,
+    "level": 3
+   }
+  ],
+  "coveredDays": 9
  },
  "fixedPayments": {
   "months": [

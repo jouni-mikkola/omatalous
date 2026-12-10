@@ -597,7 +597,9 @@ report behind it agree. A finding opens the rows behind it. The panel is not dra
   today, a row for each bill, loan payment, regular saving and pay, with the sums of each month. A row is *known* when
   the sum is fixed: a bill typed in, a series of one price, a loan payment of the loan's own plan, a card's next bill
   when the card's balance is known, a pay the two next paydays find. It is an *estimate* when the sum varies: a monthly
-  series with a charge in the same month of last year takes the largest of them, any other its typical sum, and a regular
+  series with a charge in the same month of last year takes the largest of them, any other its typical sum, except the
+  series of a loan: it comes at the loan's base instalment, or without terms at the sum it charged most often, so an
+  extra payment of last year is no bill. A regular
   pay beyond the two next paydays comes at its typical sum on the days of its cadence and pay day. A loan payment whose
   interval starts on or after the loan's next review day is an estimate too: the loan's schedule counts it at the newest
   published fixing and the margin, and with a fixing and margin that leave the rate as it is, the payment stays as it
