@@ -181,6 +181,15 @@ jobs:
           E2E_RETRY: '1'
           E2E_WORKERS: '3'
         run: pnpm e2e ${{ matrix.args }}
+      # the two projects with a server of their own run after the timing project, on the same runner, one at a time
+      - name: pnpm e2e:years
+        if: ${{ !cancelled() && matrix.id == 'timing' }}
+        timeout-minutes: 15
+        run: pnpm e2e:years
+      - name: pnpm first-evening
+        if: ${{ !cancelled() && matrix.id == 'timing' }}
+        timeout-minutes: 20
+        run: pnpm first-evening
       # after the browser tests, so a budget over its limit does not hide their result; every leg builds the same bundle, so one runs the budgets
       - name: Bundle budgets
         if: ${{ !cancelled() && matrix.id == 1 }}
