@@ -27,6 +27,7 @@ import { billCalendar } from "./bill-calendar.ts";
 import { upcomingReport } from "./upcoming.ts";
 import { targetsReport } from "./targets.ts";
 import { taxYearDays, taxYearReport } from "./tax-year.ts";
+import { yearFactsReport } from "./year-facts.ts";
 import { yearOverYearReport } from "./year-over-year.ts";
 
 export interface ReportInput {
@@ -62,6 +63,8 @@ export const REPORTS = {
   targets: ({ ctx, inputs }: ReportInput) => targetsReport(ctx, inputs),
   // Menot: eating out by kind and by place
   eatingOut: ({ ctx, range }: ReportInput) => eatingOutReport(ctx, range),
+  // Vuosi: the cards of the year's payees, purchases and monthly payments
+  yearFacts: ({ ctx, range }: ReportInput) => yearFactsReport(ctx, range),
 } as const;
 
 export type ReportId = keyof typeof REPORTS;

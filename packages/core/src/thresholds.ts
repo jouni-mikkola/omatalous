@@ -21,6 +21,7 @@ export const THRESHOLDS = {
   minCompareMonths: threshold(3, "months", "A judgement: under three values the median is one value or the mean of two, so no month is odd against it."),
   spendingPayees: threshold(8, "count", "A judgement: eight payees of a category fit on a screen under its months; the rest are one sum."),
   moneyFlowCategoryBands: threshold(6, "count", "A judgement: six consumption categories keep a band of their own in the picture of sources and uses; the rest are one band, so the picture fits a screen."),
+  yearCardRows: threshold(5, "count", "A judgement: five payees or purchases fit a card of the year on a phone beside its figure and picture."),
   shareCategories: threshold(6, "count", "A judgement: six categories keep a part of their own in a bar of shares and its legend, which fit a line on a phone; the rest are one part."),
   tintedCategories: threshold(6, "count", "The series of tokens.css: six categories have a colour of their own, every other is the grey of the rest (ADR 0050)."),
   gateShare: threshold(0.02, "share", "A judgement: a cause under 2 % of its base a month is noise beside the base."),
@@ -108,6 +109,7 @@ export const MIN_COMPARE_MONTHS = THRESHOLDS.minCompareMonths.value;
 export const SPENDING_PAYEES = THRESHOLDS.spendingPayees.value;
 export const MONEY_FLOW_CATEGORY_BANDS = THRESHOLDS.moneyFlowCategoryBands.value;
 export const SHARE_CATEGORIES = THRESHOLDS.shareCategories.value;
+export const YEAR_CARD_ROWS = THRESHOLDS.yearCardRows.value;
 export const TINTED_CATEGORIES = THRESHOLDS.tintedCategories.value;
 export const SAME_UNDER_CENTS = THRESHOLDS.sameUnderCents.value;
 export const MONTHLY_PAYEE_MONTHS = THRESHOLDS.monthlyPayeeMonths.value;

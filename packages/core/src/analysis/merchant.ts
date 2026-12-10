@@ -2,11 +2,11 @@
 import { addMonths, monthOf } from "../dates.ts";
 import { MONTHLY_PAYEE_MONTHS } from "../thresholds.ts";
 import type { IsoDate } from "../types.ts";
-import { type AnalysisContext, spendRows } from "./context.ts";
+import { type AnalysisContext, type AnalysisTx, spendRows } from "./context.ts";
 import { toDayRange } from "./period.ts";
 
 /** One row of spending at a payee: its day and what it cost (a refund is negative). */
-interface PayeeRow {
+export interface PayeeRow {
   date: IsoDate;
   cents: number;
 }
@@ -15,12 +15,13 @@ interface PayeeRow {
  * The spending rows of every payee over a range, oldest first: the rows the explorer, Kategoriat and Tapahtumat add up
  * (`spendRows`, by the name Tapahtumat filters on), so a payee's figure here is its figure there.
  */
-function payeeRows(ctx: AnalysisContext, range: { from: IsoDate; to: IsoDate }): Map<string, PayeeRow[]> {
+export function payeeRows(ctx: AnalysisContext, range: { from: IsoDate; to: IsoDate }, centsOf: (t: AnalysisTx) => number = (t) => t.spend): Map<string, PayeeRow[]> {
   const byPayee = new Map<string, PayeeRow[]>();
   for (const t of spendRows(ctx, toDayRange(range))) {
-    if (!t.spend) continue;
+    const cents = centsOf(t);
+    if (!cents) continue;
     const rows = byPayee.get(t.merchant) ?? byPayee.set(t.merchant, []).get(t.merchant)!;
-    rows.push({ date: t.bookingDate, cents: t.spend });
+    rows.push({ date: t.bookingDate, cents });
   }
   return byPayee;
 }
@@ -43,7 +44,7 @@ interface MonthlyRun {
  * steps are the prices of that run, a new one wherever the amount changes. Null for any other payee. The year cards
  * (Kiinteät maksut) and the payee page read this one definition.
  */
-function monthlyRun(rows: readonly PayeeRow[], today: IsoDate): MonthlyRun | null {
+export function monthlyRun(rows: readonly PayeeRow[], today: IsoDate): MonthlyRun | null {
   const bought = rows.filter((r) => r.cents > 0);
   const last = bought.at(-1);
   if (!last || monthOf(last.date) < addMonths(monthOf(today), -1)) return null;

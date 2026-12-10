@@ -4,11 +4,13 @@ import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useS
 import { query } from "../../api.ts";
 import { ErrorCard } from "../../components/ErrorCard.tsx";
 import { HeroFigure } from "../../components/HeroFigure.tsx";
+import { Segmented } from "../../components/ui/Segmented.tsx";
 import { css } from "../../css.ts";
-import { answerMoney, dateRange, monthLabel, monthLong, signedMoney } from "../../format.ts";
+import { answerMoney, date, dateRange, monthLabel, monthLong, signedMoney } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
+import { FIXED_CARD_MIN, FixedList, PayeeList, PurchaseList, type YearFacts } from "./YearPayees.tsx";
 import "../../styles/panel.css";
 import "../../styles/year-story.css";
 
@@ -20,6 +22,8 @@ type Balances = ReportsData["balances"];
 const LISTED = 6;
 /** A swipe shorter than this many pixels is a tap. */
 const SWIPE = 48;
+/** The year before is offered when it has this many complete months. */
+const SWITCH_MONTHS = 3;
 
 interface Bar {
   month: string;
@@ -108,11 +112,14 @@ function debtBars(balances: Balances, today: string): Bar[] {
   });
 }
 
-/** The cards of the year from the answers: nothing is added up here, the figures are the answers' own. */
-function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spending, balances: Balances): CardOf[] {
-  const intro: CardOf = { id: "year", tone: "ink", kicker: t("story.year"), hero: year, line: dateRange(`${year}-01-01`, meta.today, meta.today), chart: null };
+/** The cards of the year from the answers: nothing is added up here, the figures are the answers' own. `switcher` is the choice of year the first card carries. */
+function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spending, balances: Balances, facts: YearFacts, switcher: ReactNode): CardOf[] {
+  const running = year === meta.today.slice(0, 4);
   const totals = cashflow.completeTotals;
   const counted = cashflow.months.filter((m) => m.complete);
+  // a year that has ended says the days its months cover, as the data may begin in the middle of it
+  const introLine = running || counted.length === 0 ? dateRange(`${year}-01-01`, running ? meta.today : `${year}-12-31`, meta.today) : dateRange(`${counted[0]!.month}-01`, monthEnd(counted.at(-1)!.month), meta.today);
+  const intro: CardOf = { id: "year", tone: "ink", kicker: t("story.year"), hero: year, line: introLine, chart: switcher };
   if (!totals || counted.length === 0) return [intro];
   // a month inside the span that is not complete is left out of every sum: the line says so instead of printing a range the sums do not cover
   const leftOut = cashflow.months.filter((m) => !m.complete && m.month > counted[0]!.month && m.month < counted.at(-1)!.month).map((m) => monthLong(m.month).replace(/ \d{4}$/, ""));
@@ -132,6 +139,10 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
     { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: `${span} · ${t("story.spent_of")}${totals.financedCents > 0 ? ` · ${t("story.financed", { sum: answerMoney(totals.financedCents) })}` : ""}`, chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
   if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
+  if (facts.payeeCount > 0) cards.push({ id: "payees", tone: "sand", kicker: t("story.payees"), hero: String(facts.payeeCount), line: t("story.payees_line"), chart: <PayeeList facts={facts} /> });
+  const biggest = facts.largest[0];
+  if (biggest) cards.push({ id: "biggest", tone: "teal", kicker: t("story.biggest"), hero: answerMoney(biggest.cents), line: t("story.biggest_line", { merchant: biggest.merchant, date: date(biggest.date, meta.today) }), chart: <PurchaseList facts={facts} today={meta.today} /> });
+  if (facts.monthly.length >= FIXED_CARD_MIN) cards.push({ id: "fixed", tone: "lime", kicker: t("story.fixed"), hero: answerMoney(facts.monthlyNowCents), line: t("story.fixed_line", { count: facts.monthly.length }), chart: <FixedList facts={facts} /> });
   if (debt && debtMonths.length > 0) {
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
     cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
@@ -142,12 +153,22 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
 
 /** Vuosi: the year as full-height cards, one figure and one picture each. Arrows, the arrow keys and a swipe step; Esc and the cross return to Raportit. */
 export function YearStory({ meta, scope }: { meta: Meta; scope: Scope }) {
-  const year = meta.today.slice(0, 4);
-  const path = `/api/reports${query({ from: `${year}-01-01`, to: meta.today, scope, reports: "cashflowMonths,spendingMonths,balances" })}`;
+  const thisYear = meta.today.slice(0, 4);
+  const lastYear = String(Number(thisYear) - 1);
+  const [year, setYear] = useState(thisYear);
+  const path = `/api/reports${query({ from: `${year}-01-01`, to: year === thisYear ? meta.today : `${year}-12-31`, scope, reports: "cashflowMonths,spendingMonths,balances,yearFacts" })}`;
   const { data, error, reload } = useApi<ReportsData>(path);
+  // the year before is a choice once it has complete months enough to tell a year by
+  const before = useApi<ReportsData>(`/api/reports${query({ from: `${lastYear}-01-01`, to: `${lastYear}-12-31`, scope, reports: "cashflowMonths" })}`).data;
+  const switcher = before && before.cashflowMonths.months.filter((m) => m.complete).length >= SWITCH_MONTHS ? (
+      <div className="ys-switch">
+        <Segmented<string> label={t("story.switch")} value={year} options={[{ value: lastYear, label: lastYear }, { value: thisYear, label: thisYear }]} onChange={setYear} />
+      </div>
+    )
+    : null;
   const [at, setAt] = useState(0);
   const swipeFrom = useRef<number | null>(null);
-  const cards = data ? cardsOf(year, meta, data.cashflowMonths, data.spendingMonths, data.balances) : [];
+  const cards = data ? cardsOf(year, meta, data.cashflowMonths, data.spendingMonths, data.balances, data.yearFacts, switcher) : [];
   const step = useCallback((by: number) => setAt((i) => Math.min(Math.max(i + by, 0), Math.max(cards.length - 1, 0))), [cards.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
