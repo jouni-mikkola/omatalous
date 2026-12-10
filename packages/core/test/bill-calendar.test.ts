@@ -199,13 +199,35 @@ describe("the bill calendar", () => {
   });
 
   it("has no row of 0 cents: a bill whose sum is not known is counted instead", () => {
-    const known = run(household(), withBills(typedBill("Esimerkki Vero", 5_000, "2026-12-05")));
-    expect(rowsOf(known.cal).find((r) => r.payee === "Esimerkki Vero")).toMatchObject({ cents: 5_000, state: "known", kind: "bill", date: "2026-12-05" });
+    const known = run(household(), withBills(typedBill("Esimerkki Vero", 5_000, "2026-12-07")));
+    expect(rowsOf(known.cal).find((r) => r.payee === "Esimerkki Vero")).toMatchObject({ cents: 5_000, state: "known", kind: "bill", date: "2026-12-07" });
     expect(known.cal.unknownCount).toBe(0);
     const unknown = run(household(), withBills(typedBill("Esimerkki Vero", 0, "2026-12-05")));
     expect(rowsOf(unknown.cal).some((r) => r.payee === "Esimerkki Vero")).toBe(false);
     expect(unknown.cal.unknownCount).toBe(1);
     expect(rowsOf(unknown.cal).every((r) => r.cents > 0)).toBe(true);
+  });
+
+  it("expects a rare bill that varies at its last charge, in the calendar and in the year's figure", () => {
+    const sums = [17_932, 17_461, 18_251, 19_082, 20_020, 21_812];
+    const charges = series("2025-05-20", 91.31, sums.length, (i) => -sums[i]!, { accountId: "own", category: "housing", merchant: "Esimerkki Taloyhtiö" });
+    const { ctx, cal } = run([...household(), ...charges.filter((t) => t.bookingDate <= "2026-10-20")]);
+    const bill = ctx.recurring.find((s) => s.merchant === "Esimerkki Taloyhtiö")!;
+    const last = Math.abs(bill.lastAmountCents);
+    expect(bill.typicalAmountCents).not.toBe(last);
+    const coming = rowsOf(cal).filter((r) => r.payee === "Esimerkki Taloyhtiö" && r.state === "estimate");
+    expect(coming.length).toBeGreaterThan(1);
+    expect(coming.every((r) => r.cents === last)).toBe(true);
+    expect(cal.yearlyCents).toBe(coming.length * last + 4 * INSURANCE);
+  });
+
+  it("puts a bill that falls on a closed day on the banking day before it, every kind of bill the same", () => {
+    // 15.11.2026 is a Sunday, 5.12. a Saturday
+    const { cal } = run(household(), withBills(typedBill("Esimerkki Ajoneuvovero", 30_000, "2026-11-15")));
+    expect(rowsOf(cal).find((r) => r.payee === "Esimerkki Ajoneuvovero")!.date).toBe("2026-11-13");
+    expect(rowsOf(cal).find((r) => r.payee === "Esimerkki Musiikki" && r.date.startsWith("2026-12"))!.date).toBe("2026-12-04");
+    const closed = rowsOf(cal).filter((r) => r.kind === "bill" && r.state !== "paid" && weekdayOf(r.date) >= 5);
+    expect(closed).toEqual([]);
   });
 
   it("counts a bill typed in under the name of a bill the history found once", () => {
@@ -258,8 +280,8 @@ describe("the bill calendar", () => {
     );
     const { cal } = run(instalments, { marks: [], expectedBills: [], loans: [loan] }, "2026-10-09");
     const loanRows = rowsOf(cal).filter((r) => r.kind === "loan");
-    // the 20th of January is after the end date of the 15th, and the window reaches past it
-    expect(loanRows.map((r) => [r.date, r.cents])).toEqual([["2026-10-20", 47_000], ["2026-11-20", 47_000], ["2026-12-20", 47_000]]);
+    // the 20th of December is a Sunday, so it stands on the Friday; the 20th of January is after the end date of the 15th, and the window reaches past it
+    expect(loanRows.map((r) => [r.date, r.cents])).toEqual([["2026-10-20", 47_000], ["2026-11-20", 47_000], ["2026-12-18", 47_000]]);
   });
 
   it("falls back to the plan's rows for a loan whose series is overdue, with no series row", () => {
@@ -274,7 +296,8 @@ describe("the bill calendar", () => {
     const { ctx, cal } = run(instalments, { marks: [], expectedBills: [], loans: [loan] }, "2026-10-28");
     expect(ctx.recurring[0]!.overdue).toBe(true);
     const loanRows = rowsOf(cal).filter((r) => r.kind === "loan");
-    expect(loanRows[0]).toMatchObject({ date: "2026-11-15", seriesId: null });
+    // the 15th of November is a Sunday
+    expect(loanRows[0]).toMatchObject({ date: "2026-11-13", seriesId: null });
     expect(loanRows.every((r) => r.seriesId === null && r.date <= "2027-01-15")).toBe(true);
     // the overdue series is on an account the balance does not count: the plan's rows are off the counted money too
     const elsewhere: BalanceInput[] = [{ id: "other", name: "Muu tili", type: "checking", balanceCents: 0, ownerName: null, balanceAt: "2026-10-28" }];

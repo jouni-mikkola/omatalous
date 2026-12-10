@@ -735,7 +735,7 @@
       "seriesId": "out:chk:Sanoma Media Finland",
       "monthly": true,
       "subscription": true,
-      "date": "2026-10-18",
+      "date": "2026-10-16",
       "cents": 3290,
       "state": "known"
      },
@@ -781,7 +781,7 @@
     "regularCents": 5280,
     "billDays": [
      {
-      "date": "2026-10-18",
+      "date": "2026-10-16",
       "cents": 3290
      },
      {
@@ -819,7 +819,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helsingin Kaupunki",
       "monthly": true,
-      "date": "2026-11-08",
+      "date": "2026-11-06",
       "cents": 27990,
       "state": "known"
      },
@@ -862,7 +862,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-11-14",
+      "date": "2026-11-13",
       "cents": 1599,
       "state": "known"
      },
@@ -927,7 +927,7 @@
       "cents": 61240
      },
      {
-      "date": "2026-11-08",
+      "date": "2026-11-06",
       "cents": 27990
      },
      {
@@ -967,7 +967,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Nordea Bank Abp",
       "monthly": true,
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "cents": 61240,
       "state": "known"
      },
@@ -987,7 +987,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helen",
       "monthly": true,
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "cents": 10637,
       "state": "estimate"
      },
@@ -999,7 +999,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "cents": 1199,
       "state": "known"
      },
@@ -1032,7 +1032,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Elisa",
       "monthly": true,
-      "date": "2026-12-20",
+      "date": "2026-12-18",
       "cents": 1990,
       "state": "known"
      },
@@ -1072,7 +1072,7 @@
       "cents": 105000
      },
      {
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "cents": 61240
      },
      {
@@ -1080,16 +1080,12 @@
       "cents": 27990
      },
      {
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "cents": 10637
      },
      {
       "date": "2026-12-18",
-      "cents": 3290
-     },
-     {
-      "date": "2026-12-20",
-      "cents": 1990
+      "cents": 5280
      }
     ]
    },
@@ -1102,7 +1098,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Sato",
       "monthly": true,
-      "date": "2027-01-02",
+      "date": "2027-01-04",
       "cents": 105000,
       "state": "known"
      },
@@ -1223,7 +1219,7 @@
     "regularCents": 210439,
     "billDays": [
      {
-      "date": "2027-01-02",
+      "date": "2027-01-04",
       "cents": 105000
      },
      {
@@ -1292,6 +1288,18 @@
       "state": "estimate"
      },
      {
+      "payee": "Netflix",
+      "category": "subscriptions",
+      "kind": "bill",
+      "seriesId": "out:card:Netflix",
+      "monthly": true,
+      "subscription": true,
+      "onCard": true,
+      "date": "2027-02-12",
+      "cents": 1599,
+      "state": "known"
+     },
+     {
       "payee": "Spotify",
       "category": "subscriptions",
       "kind": "bill",
@@ -1301,18 +1309,6 @@
       "onCard": true,
       "date": "2027-02-12",
       "cents": 1199,
-      "state": "known"
-     },
-     {
-      "payee": "Netflix",
-      "category": "subscriptions",
-      "kind": "bill",
-      "seriesId": "out:card:Netflix",
-      "monthly": true,
-      "subscription": true,
-      "onCard": true,
-      "date": "2027-02-14",
-      "cents": 1599,
       "state": "known"
      },
      {
@@ -1332,7 +1328,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Elisa",
       "monthly": true,
-      "date": "2027-02-20",
+      "date": "2027-02-19",
       "cents": 1990,
       "state": "known"
      },
@@ -1388,7 +1384,7 @@
       "cents": 3290
      },
      {
-      "date": "2027-02-20",
+      "date": "2027-02-19",
       "cents": 1990
      }
     ]
@@ -1437,6 +1433,18 @@
       "state": "estimate"
      },
      {
+      "payee": "Netflix",
+      "category": "subscriptions",
+      "kind": "bill",
+      "seriesId": "out:card:Netflix",
+      "monthly": true,
+      "subscription": true,
+      "onCard": true,
+      "date": "2027-03-12",
+      "cents": 1599,
+      "state": "known"
+     },
+     {
       "payee": "Spotify",
       "category": "subscriptions",
       "kind": "bill",
@@ -1446,18 +1454,6 @@
       "onCard": true,
       "date": "2027-03-12",
       "cents": 1199,
-      "state": "known"
-     },
-     {
-      "payee": "Netflix",
-      "category": "subscriptions",
-      "kind": "bill",
-      "seriesId": "out:card:Netflix",
-      "monthly": true,
-      "subscription": true,
-      "onCard": true,
-      "date": "2027-03-14",
-      "cents": 1599,
       "state": "known"
      },
      {
@@ -1477,7 +1473,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Elisa",
       "monthly": true,
-      "date": "2027-03-20",
+      "date": "2027-03-19",
       "cents": 1990,
       "state": "known"
      },
@@ -1533,7 +1529,7 @@
       "cents": 3290
      },
      {
-      "date": "2027-03-20",
+      "date": "2027-03-19",
       "cents": 1990
      }
     ]
@@ -1622,7 +1618,7 @@
       "seriesId": "out:chk:Sanoma Media Finland",
       "monthly": true,
       "subscription": true,
-      "date": "2027-04-18",
+      "date": "2027-04-16",
       "cents": 3290,
       "state": "known"
      },
@@ -1684,7 +1680,7 @@
       "cents": 5147
      },
      {
-      "date": "2027-04-18",
+      "date": "2027-04-16",
       "cents": 3290
      },
      {
@@ -1702,7 +1698,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Sato",
       "monthly": true,
-      "date": "2027-05-02",
+      "date": "2027-05-03",
       "cents": 105000,
       "state": "known"
      },
@@ -1722,7 +1718,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helsingin Kaupunki",
       "monthly": true,
-      "date": "2027-05-08",
+      "date": "2027-05-07",
       "cents": 27990,
       "state": "known"
      },
@@ -1813,7 +1809,7 @@
     "regularCents": 203799,
     "billDays": [
      {
-      "date": "2027-05-02",
+      "date": "2027-05-03",
       "cents": 105000
      },
      {
@@ -1821,7 +1817,7 @@
       "cents": 61240
      },
      {
-      "date": "2027-05-08",
+      "date": "2027-05-07",
       "cents": 27990
      },
      {
@@ -1857,7 +1853,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Nordea Bank Abp",
       "monthly": true,
-      "date": "2027-06-05",
+      "date": "2027-06-04",
       "cents": 61240,
       "state": "known"
      },
@@ -1877,7 +1873,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helen",
       "monthly": true,
-      "date": "2027-06-12",
+      "date": "2027-06-11",
       "cents": 4487,
       "state": "estimate"
      },
@@ -1889,7 +1885,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-06-12",
+      "date": "2027-06-11",
       "cents": 1199,
       "state": "known"
      },
@@ -1922,7 +1918,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Elisa",
       "monthly": true,
-      "date": "2027-06-20",
+      "date": "2027-06-18",
       "cents": 1990,
       "state": "known"
      },
@@ -1962,7 +1958,7 @@
       "cents": 105000
      },
      {
-      "date": "2027-06-05",
+      "date": "2027-06-04",
       "cents": 61240
      },
      {
@@ -1970,16 +1966,12 @@
       "cents": 27990
      },
      {
-      "date": "2027-06-12",
+      "date": "2027-06-11",
       "cents": 4487
      },
      {
       "date": "2027-06-18",
-      "cents": 3290
-     },
-     {
-      "date": "2027-06-20",
-      "cents": 1990
+      "cents": 5280
      }
     ]
    },
@@ -2067,7 +2059,7 @@
       "seriesId": "out:chk:Sanoma Media Finland",
       "monthly": true,
       "subscription": true,
-      "date": "2027-07-18",
+      "date": "2027-07-16",
       "cents": 3290,
       "state": "known"
      },
@@ -2129,7 +2121,7 @@
       "cents": 4861
      },
      {
-      "date": "2027-07-18",
+      "date": "2027-07-16",
       "cents": 3290
      },
      {
@@ -2167,7 +2159,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helsingin Kaupunki",
       "monthly": true,
-      "date": "2027-08-08",
+      "date": "2027-08-06",
       "cents": 27990,
       "state": "known"
      },
@@ -2201,7 +2193,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-08-14",
+      "date": "2027-08-13",
       "cents": 1599,
       "state": "known"
      },
@@ -2266,7 +2258,7 @@
       "cents": 61240
      },
      {
-      "date": "2027-08-08",
+      "date": "2027-08-06",
       "cents": 27990
      },
      {
@@ -2302,7 +2294,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Nordea Bank Abp",
       "monthly": true,
-      "date": "2027-09-05",
+      "date": "2027-09-03",
       "cents": 61240,
       "state": "known"
      },
@@ -2322,7 +2314,7 @@
       "kind": "bill",
       "seriesId": "out:chk:Helen",
       "monthly": true,
-      "date": "2027-09-12",
+      "date": "2027-09-10",
       "cents": 4078,
       "state": "estimate"
      },
@@ -2334,7 +2326,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-09-12",
+      "date": "2027-09-10",
       "cents": 1199,
       "state": "known"
      },
@@ -2357,7 +2349,7 @@
       "seriesId": "out:chk:Sanoma Media Finland",
       "monthly": true,
       "subscription": true,
-      "date": "2027-09-18",
+      "date": "2027-09-17",
       "cents": 3290,
       "state": "known"
      },
@@ -2407,7 +2399,7 @@
       "cents": 105000
      },
      {
-      "date": "2027-09-05",
+      "date": "2027-09-03",
       "cents": 61240
      },
      {
@@ -2415,11 +2407,11 @@
       "cents": 27990
      },
      {
-      "date": "2027-09-12",
+      "date": "2027-09-10",
       "cents": 4078
      },
      {
-      "date": "2027-09-18",
+      "date": "2027-09-17",
       "cents": 3290
      },
      {
@@ -5923,50 +5915,6 @@
     "afterStop": null
    },
    {
-    "name": "Helsingin Kaupunki",
-    "active": true,
-    "paid": [
-     true
-    ],
-    "start": "2026-08-08",
-    "last": "2026-10-08",
-    "nowCents": 27990,
-    "steps": [
-     {
-      "date": "2026-08-08",
-      "cents": 27990
-     }
-    ],
-    "riseCents": null,
-    "afterStop": null
-   },
-   {
-    "name": "St1",
-    "active": true,
-    "paid": [
-     true
-    ],
-    "start": "2026-08-13",
-    "last": "2026-10-13",
-    "nowCents": 7165,
-    "steps": [
-     {
-      "date": "2026-08-13",
-      "cents": 7398
-     },
-     {
-      "date": "2026-09-15",
-      "cents": 9638
-     },
-     {
-      "date": "2026-10-13",
-      "cents": 7165
-     }
-    ],
-    "riseCents": null,
-    "afterStop": null
-   },
-   {
     "name": "Helen",
     "active": true,
     "paid": [
@@ -6141,7 +6089,7 @@
     "afterStop": null
    }
   ],
-  "activeCount": 6
+  "activeCount": 4
  },
  "bonusPayments": {
   "months": [

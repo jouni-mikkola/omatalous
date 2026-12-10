@@ -269,7 +269,7 @@ const FLAT_RUN = 3;
 
 /**
  * The one definition of what a bill is expected to charge on `date` (Tulossa, the runway and Laskut's calendar and list read
- * it). A fixed-price series charges its typical amount. A monthly one that varies charges, beyond `basis.after`, the largest
+ * it). A fixed-price series charges its typical amount, and a varying one that comes less often than monthly its last charge. A monthly one that varies charges, beyond `basis.after`, the largest
  * charge of the same month a year ago (the winter's electricity) when it has one; until then, for any other cadence, and when its latest
  * `FLAT_RUN` charges are one price (a premium that settled lower), its typical amount. A loan's series (one that pays a saved loan,
  * or a series of category "loans") charges the loan's base instalment, else the base the series' own payments show
@@ -277,6 +277,8 @@ const FLAT_RUN = 3;
  */
 export function nextAmountCents(s: RecurringSeries, date: IsoDate, basis?: NextAmountBasis): number {
   if (basis && s.kind !== "subscription" && (basis.instalments.has(s.id) || s.category === "loans")) return basis.instalments.get(s.id) ?? baseInstalment(basis.rowsOf(s).map((t) => ({ date: t.bookingDate, cents: Math.abs(t.amountCents) }))).cents ?? s.typicalAmountCents;
+  // a rare bill that varies (a quarterly charge that rises each time) is expected at its last charge, the figure its row shows
+  if (s.kind !== "subscription" && s.cadence !== "monthly" && s.lastAmountCents !== 0) return Math.abs(s.lastAmountCents);
   if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly") return s.typicalAmountCents;
   const rows = basis.rowsOf(s);
   const latest = [...rows].sort((a, b) => a.bookingDate.localeCompare(b.bookingDate)).slice(-FLAT_RUN);

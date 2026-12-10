@@ -4,7 +4,7 @@
  * the bill calendar adds them up with the monthly ones, so both read the same step.
  */
 import { getCategory } from "../categories.ts";
-import { expectedDates } from "../commitments.ts";
+import { expectedDates, nextAmountCents } from "../commitments.ts";
 import { addMonths, monthEnd, monthIndex, monthOf } from "../dates.ts";
 import { fold } from "../merchant.ts";
 import { type Cadence, parseSeriesId, projectDates, type RecurringSeries } from "../recurring.ts";
@@ -67,7 +67,7 @@ export function rareOccurrences(ctx: AnalysisContext, inputs: UserInputs): { occ
   const found = rareSeries(ctx);
   const occurrences: Occurrence[] = [];
   for (const s of found) {
-    const base = { merchant: s.merchant, category: s.category, cadence: s.cadence!, amountCents: s.typicalAmountCents, source: "detected" as const, seriesId: s.id };
+    const base = { merchant: s.merchant, category: s.category, cadence: s.cadence!, amountCents: nextAmountCents(s, s.nextDate ?? from), source: "detected" as const, seriesId: s.id };
     if (s.lastDate >= windowStart) occurrences.push({ ...base, date: s.lastDate, inYear: true, ahead: false, paid: true });
     // an occurrence that a payment from another account, or under another payee name, settled is paid in the month it fell
     // due: the series' next date has moved on, so without this the year would lose the bill when the payment arrives

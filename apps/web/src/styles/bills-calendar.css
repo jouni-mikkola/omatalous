@@ -26,5 +26,11 @@
 .bc-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-16); min-block-size: var(--lh-body); margin: 0; color: var(--tone-fg2); }
 .bc-pick b { color: var(--tone-fg); font-weight: var(--w-strong); overflow-wrap: anywhere; }
 .bc-pick .num { color: var(--tone-fg); font-variant-numeric: tabular-nums; }
+.bc-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-16); margin: 0; padding: 0; list-style: none; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--tone-fg2); }
+.bc-legend li { display: flex; align-items: center; gap: var(--sp-4); }
+.bc-legend i { inline-size: 1rem; block-size: 0.75rem; box-sizing: border-box; border: var(--hairline) solid var(--tone-hi); border-radius: var(--sp-4); }
+.bc-legend i[data-state="paid"] { background: var(--tone-hi); }
+.bc-legend i[data-state="estimate"] { border-style: dashed; }
+.bc-legend i[data-state="missed"] { border-color: var(--tone-bad); background: var(--tone-bad); }
 .bc-state[data-state="missed"] { color: var(--tone-bad); font-weight: var(--w-strong); }
 }

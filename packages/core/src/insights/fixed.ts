@@ -5,7 +5,7 @@ import type { AnalysisContext } from "../analysis/context.ts";
 import { monthlyRun, payeeRows } from "../analysis/merchant.ts";
 import type { DateRange } from "../analysis/period.ts";
 import { addMonths, monthIndex, monthOf, monthRange } from "../dates.ts";
-import { MONTHLY_PAYEE_MONTHS } from "../thresholds.ts";
+import { PRICE_HELD_MONTHS } from "../thresholds.ts";
 import type { IsoDate, UserInputs } from "../types.ts";
 
 interface FixedPayee {
@@ -70,7 +70,7 @@ export function fixedPaymentsReport(ctx: AnalysisContext, range: DateRange, inpu
       last: lastRow.date,
       nowCents: now.cents,
       steps,
-      riseCents: before && now.cents > before.cents && monthIndex(monthOf(now.date)) - monthIndex(monthOf(before.date)) >= MONTHLY_PAYEE_MONTHS ? now.cents - before.cents : null,
+      riseCents: before && now.cents > before.cents && monthIndex(monthOf(now.date)) - monthIndex(monthOf(before.date)) >= PRICE_HELD_MONTHS ? now.cents - before.cents : null,
       afterStop: charged ? { since: markedDay(charged.mark), count: charged.charges.length, cents: charged.charges.reduce((sum, t) => sum - t.amountCents - t.refunded, 0) } : null,
     });
   }

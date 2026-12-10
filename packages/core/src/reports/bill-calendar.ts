@@ -13,10 +13,19 @@ import { loanChargeEnds, nextAmountBasis, payingSeries } from "../loan-charge-en
 import { takenSeries } from "../loan-detect.ts";
 import { loanRateLine } from "../loan-schedule.ts";
 import { loanBalanceOn, loanNextPayment, loansOf, typedBill } from "../loans.ts";
+import { isBankingDay, toBankingDay } from "../pay-day.ts";
 import { parseSeriesId, projectDates, type RecurringSeries } from "../recurring.ts";
 import { AHEAD_DAYS, YEAR_MONTHS } from "../thresholds.ts";
 import { type BalanceInput, type IsoDate, isRevolving, NO_INPUTS, type UserInputs } from "../types.ts";
 import { type UnknownSum, unknownsIn } from "../unknown-sums.ts";
+
+/** The banking day before a closed day, or after it when the day before is in the month before, and never before `today`. */
+function onBankingDay(date: IsoDate, today: IsoDate): IsoDate {
+  if (isBankingDay(date)) return date;
+  const before = toBankingDay(date, "prev");
+  const day = monthOf(before) === monthOf(date) ? before : toBankingDay(date, "next");
+  return day < today ? today : day;
+}
 
 /**
  * "known": a typed-in bill, a fixed-price series, a loan payment of its plan or a card's bill of its balance. "estimate":
@@ -333,6 +342,10 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     const reached = expected.at(-1) ?? today;
     for (const d of payDates(s, past, windowEnd)) if (d > reached) rows.push({ ...income, date: d, cents: found.payCents(s, d), state: "estimate" });
   }
+
+  // a bank settles no payment on a closed day, so every bill and loan payment still to come stands on a banking day, whichever
+  // way its date was found (a series' usual day, a plan, a typed-in bill)
+  for (const r of rows) if ((r.kind === "bill" || r.kind === "loan") && (r.state === "known" || r.state === "estimate")) r.date = onBankingDay(r.date, today);
 
   const months = Array.from({ length: YEAR_MONTHS }, (_, i): BillMonth => {
     const month = addMonths(firstMonth, i);

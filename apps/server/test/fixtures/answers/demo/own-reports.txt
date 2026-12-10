@@ -864,7 +864,7 @@
       "cents": 1799
      },
      {
-      "date": "2026-10-10",
+      "date": "2026-10-09",
       "payee": "Nordea Gold (esimerkki)",
       "category": "card_bill",
       "cents": 285586,
@@ -914,7 +914,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-10-18",
+      "date": "2026-10-16",
       "cents": 1299,
       "state": "known"
      },
@@ -972,7 +972,7 @@
     "regularCents": 293197,
     "billDays": [
      {
-      "date": "2026-10-10",
+      "date": "2026-10-09",
       "cents": 285586
      },
      {
@@ -989,13 +989,23 @@
     "month": "2026-11",
     "rows": [
      {
+      "payee": "Sato",
+      "category": "housing",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
+      "monthly": true,
+      "date": "2026-11-02",
+      "cents": 105000,
+      "state": "known"
+     },
+     {
       "payee": "HSL",
       "category": "transport",
       "kind": "bill",
       "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:HSL",
       "monthly": true,
       "onCard": true,
-      "date": "2026-11-01",
+      "date": "2026-11-02",
       "cents": 6470,
       "state": "known"
      },
@@ -1007,18 +1017,8 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-11-01",
-      "cents": 5900,
-      "state": "known"
-     },
-     {
-      "payee": "Sato",
-      "category": "housing",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
-      "monthly": true,
       "date": "2026-11-02",
-      "cents": 105000,
+      "cents": 5900,
       "state": "known"
      },
      {
@@ -1073,7 +1073,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-11-07",
+      "date": "2026-11-06",
       "cents": 1799,
       "state": "known"
      },
@@ -1097,7 +1097,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-11-14",
+      "date": "2026-11-13",
       "cents": 7499,
       "state": "known"
      },
@@ -1107,7 +1107,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Helen",
       "monthly": true,
-      "date": "2026-11-15",
+      "date": "2026-11-13",
       "cents": 7158,
       "state": "estimate"
      },
@@ -1185,7 +1185,7 @@
       "cents": 28900
      },
      {
-      "date": "2026-11-15",
+      "date": "2026-11-13",
       "cents": 7158
      },
      {
@@ -1248,7 +1248,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Nordea Rahoitus Suomi Oy",
       "monthly": true,
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "cents": 28900,
       "state": "known"
      },
@@ -1260,7 +1260,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "cents": 2300,
       "state": "known"
      },
@@ -1294,7 +1294,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-12-12",
+      "date": "2026-12-11",
       "cents": 1199,
       "state": "known"
      },
@@ -1321,6 +1321,16 @@
       "state": "estimate"
      },
      {
+      "payee": "Elisa",
+      "category": "telecom",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
+      "monthly": true,
+      "date": "2026-12-18",
+      "cents": 2990,
+      "state": "known"
+     },
+     {
       "payee": "Apple",
       "category": "subscriptions",
       "kind": "bill",
@@ -1333,16 +1343,6 @@
       "state": "known"
      },
      {
-      "payee": "Elisa",
-      "category": "telecom",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
-      "monthly": true,
-      "date": "2026-12-20",
-      "cents": 2990,
-      "state": "known"
-     },
-     {
       "payee": "Max",
       "category": "subscriptions",
       "kind": "bill",
@@ -1350,7 +1350,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2026-12-20",
+      "date": "2026-12-18",
       "cents": 1199,
       "state": "known"
      },
@@ -1390,7 +1390,7 @@
       "cents": 105000
      },
      {
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "cents": 28900
      },
      {
@@ -1398,7 +1398,7 @@
       "cents": 7743
      },
      {
-      "date": "2026-12-20",
+      "date": "2026-12-18",
       "cents": 2990
      }
     ]
@@ -1407,13 +1407,23 @@
     "month": "2027-01",
     "rows": [
      {
+      "payee": "Sato",
+      "category": "housing",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
+      "monthly": true,
+      "date": "2027-01-04",
+      "cents": 105000,
+      "state": "known"
+     },
+     {
       "payee": "HSL",
       "category": "transport",
       "kind": "bill",
       "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:HSL",
       "monthly": true,
       "onCard": true,
-      "date": "2027-01-01",
+      "date": "2027-01-04",
       "cents": 6470,
       "state": "known"
      },
@@ -1425,18 +1435,8 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-01-01",
+      "date": "2027-01-04",
       "cents": 5900,
-      "state": "known"
-     },
-     {
-      "payee": "Sato",
-      "category": "housing",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
-      "monthly": true,
-      "date": "2027-01-02",
-      "cents": 105000,
       "state": "known"
      },
      {
@@ -1447,7 +1447,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-01-03",
+      "date": "2027-01-04",
       "cents": 99,
       "state": "known"
      },
@@ -1605,7 +1605,7 @@
     "regularCents": 144425,
     "billDays": [
      {
-      "date": "2027-01-02",
+      "date": "2027-01-04",
       "cents": 105000
      },
      {
@@ -1693,6 +1693,18 @@
       "state": "known"
      },
      {
+      "payee": "Netflix",
+      "category": "subscriptions",
+      "kind": "bill",
+      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Netflix",
+      "monthly": true,
+      "subscription": true,
+      "onCard": true,
+      "date": "2027-02-05",
+      "cents": 1799,
+      "state": "known"
+     },
+     {
       "payee": "Nordnet Bank Ab",
       "category": "investments",
       "kind": "saving",
@@ -1703,15 +1715,15 @@
       "state": "known"
      },
      {
-      "payee": "Netflix",
+      "payee": "Adobe",
       "category": "subscriptions",
       "kind": "bill",
-      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Netflix",
+      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Adobe",
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-02-07",
-      "cents": 1799,
+      "date": "2027-02-12",
+      "cents": 7499,
       "state": "known"
      },
      {
@@ -1724,18 +1736,6 @@
       "onCard": true,
       "date": "2027-02-12",
       "cents": 1199,
-      "state": "known"
-     },
-     {
-      "payee": "Adobe",
-      "category": "subscriptions",
-      "kind": "bill",
-      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Adobe",
-      "monthly": true,
-      "subscription": true,
-      "onCard": true,
-      "date": "2027-02-14",
-      "cents": 7499,
       "state": "known"
      },
      {
@@ -1766,7 +1766,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
       "monthly": true,
-      "date": "2027-02-20",
+      "date": "2027-02-19",
       "cents": 2990,
       "state": "known"
      },
@@ -1778,7 +1778,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-02-20",
+      "date": "2027-02-19",
       "cents": 1199,
       "state": "known"
      },
@@ -1826,7 +1826,7 @@
       "cents": 7237
      },
      {
-      "date": "2027-02-20",
+      "date": "2027-02-19",
       "cents": 2990
      }
     ]
@@ -1902,6 +1902,18 @@
       "state": "known"
      },
      {
+      "payee": "Netflix",
+      "category": "subscriptions",
+      "kind": "bill",
+      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Netflix",
+      "monthly": true,
+      "subscription": true,
+      "onCard": true,
+      "date": "2027-03-05",
+      "cents": 1799,
+      "state": "known"
+     },
+     {
       "payee": "Nordnet Bank Ab",
       "category": "investments",
       "kind": "saving",
@@ -1912,15 +1924,15 @@
       "state": "known"
      },
      {
-      "payee": "Netflix",
+      "payee": "Adobe",
       "category": "subscriptions",
       "kind": "bill",
-      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Netflix",
+      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Adobe",
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-03-07",
-      "cents": 1799,
+      "date": "2027-03-12",
+      "cents": 7499,
       "state": "known"
      },
      {
@@ -1933,18 +1945,6 @@
       "onCard": true,
       "date": "2027-03-12",
       "cents": 1199,
-      "state": "known"
-     },
-     {
-      "payee": "Adobe",
-      "category": "subscriptions",
-      "kind": "bill",
-      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Adobe",
-      "monthly": true,
-      "subscription": true,
-      "onCard": true,
-      "date": "2027-03-14",
-      "cents": 7499,
       "state": "known"
      },
      {
@@ -1975,7 +1975,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
       "monthly": true,
-      "date": "2027-03-20",
+      "date": "2027-03-19",
       "cents": 2990,
       "state": "known"
      },
@@ -1987,7 +1987,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-03-20",
+      "date": "2027-03-19",
       "cents": 1199,
       "state": "known"
      },
@@ -2035,7 +2035,7 @@
       "cents": 7207
      },
      {
-      "date": "2027-03-20",
+      "date": "2027-03-19",
       "cents": 2990
      }
     ]
@@ -2084,7 +2084,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-04-03",
+      "date": "2027-04-02",
       "cents": 99,
       "state": "known"
      },
@@ -2184,7 +2184,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-04-18",
+      "date": "2027-04-16",
       "cents": 1299,
       "state": "known"
      },
@@ -2263,13 +2263,23 @@
     "month": "2027-05",
     "rows": [
      {
+      "payee": "Sato",
+      "category": "housing",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
+      "monthly": true,
+      "date": "2027-05-03",
+      "cents": 105000,
+      "state": "known"
+     },
+     {
       "payee": "HSL",
       "category": "transport",
       "kind": "bill",
       "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:HSL",
       "monthly": true,
       "onCard": true,
-      "date": "2027-05-01",
+      "date": "2027-05-03",
       "cents": 6470,
       "state": "known"
      },
@@ -2281,18 +2291,8 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-05-01",
+      "date": "2027-05-03",
       "cents": 5900,
-      "state": "known"
-     },
-     {
-      "payee": "Sato",
-      "category": "housing",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
-      "monthly": true,
-      "date": "2027-05-02",
-      "cents": 105000,
       "state": "known"
      },
      {
@@ -2381,7 +2381,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Helen",
       "monthly": true,
-      "date": "2027-05-15",
+      "date": "2027-05-14",
       "cents": 4722,
       "state": "estimate"
      },
@@ -2451,7 +2451,7 @@
     "regularCents": 141612,
     "billDays": [
      {
-      "date": "2027-05-02",
+      "date": "2027-05-03",
       "cents": 105000
      },
      {
@@ -2459,7 +2459,7 @@
       "cents": 28900
      },
      {
-      "date": "2027-05-15",
+      "date": "2027-05-14",
       "cents": 4722
      },
      {
@@ -2522,7 +2522,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Nordea Rahoitus Suomi Oy",
       "monthly": true,
-      "date": "2027-06-05",
+      "date": "2027-06-04",
       "cents": 28900,
       "state": "known"
      },
@@ -2534,7 +2534,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-06-05",
+      "date": "2027-06-04",
       "cents": 2300,
       "state": "known"
      },
@@ -2568,7 +2568,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-06-12",
+      "date": "2027-06-11",
       "cents": 1199,
       "state": "known"
      },
@@ -2595,6 +2595,16 @@
       "state": "estimate"
      },
      {
+      "payee": "Elisa",
+      "category": "telecom",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
+      "monthly": true,
+      "date": "2027-06-18",
+      "cents": 2990,
+      "state": "known"
+     },
+     {
       "payee": "Apple",
       "category": "subscriptions",
       "kind": "bill",
@@ -2607,16 +2617,6 @@
       "state": "known"
      },
      {
-      "payee": "Elisa",
-      "category": "telecom",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Elisa",
-      "monthly": true,
-      "date": "2027-06-20",
-      "cents": 2990,
-      "state": "known"
-     },
-     {
       "payee": "Max",
       "category": "subscriptions",
       "kind": "bill",
@@ -2624,7 +2624,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-06-20",
+      "date": "2027-06-18",
       "cents": 1199,
       "state": "known"
      },
@@ -2664,7 +2664,7 @@
       "cents": 105000
      },
      {
-      "date": "2027-06-05",
+      "date": "2027-06-04",
       "cents": 28900
      },
      {
@@ -2672,7 +2672,7 @@
       "cents": 3465
      },
      {
-      "date": "2027-06-20",
+      "date": "2027-06-18",
       "cents": 2990
      }
     ]
@@ -2721,7 +2721,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-07-03",
+      "date": "2027-07-02",
       "cents": 99,
       "state": "known"
      },
@@ -2821,7 +2821,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-07-18",
+      "date": "2027-07-16",
       "cents": 1299,
       "state": "known"
      },
@@ -2900,13 +2900,23 @@
     "month": "2027-08",
     "rows": [
      {
+      "payee": "Sato",
+      "category": "housing",
+      "kind": "bill",
+      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
+      "monthly": true,
+      "date": "2027-08-02",
+      "cents": 105000,
+      "state": "known"
+     },
+     {
       "payee": "HSL",
       "category": "transport",
       "kind": "bill",
       "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:HSL",
       "monthly": true,
       "onCard": true,
-      "date": "2027-08-01",
+      "date": "2027-08-02",
       "cents": 6470,
       "state": "known"
      },
@@ -2918,18 +2928,8 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-08-01",
-      "cents": 5900,
-      "state": "known"
-     },
-     {
-      "payee": "Sato",
-      "category": "housing",
-      "kind": "bill",
-      "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Sato",
-      "monthly": true,
       "date": "2027-08-02",
-      "cents": 105000,
+      "cents": 5900,
       "state": "known"
      },
      {
@@ -2984,7 +2984,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-08-07",
+      "date": "2027-08-06",
       "cents": 1799,
       "state": "known"
      },
@@ -3008,7 +3008,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-08-14",
+      "date": "2027-08-13",
       "cents": 7499,
       "state": "known"
      },
@@ -3018,7 +3018,7 @@
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Helen",
       "monthly": true,
-      "date": "2027-08-15",
+      "date": "2027-08-13",
       "cents": 5224,
       "state": "estimate"
      },
@@ -3096,7 +3096,7 @@
       "cents": 28900
      },
      {
-      "date": "2027-08-15",
+      "date": "2027-08-13",
       "cents": 5224
      },
      {
@@ -3142,24 +3142,12 @@
       "state": "known"
      },
      {
-      "payee": "Apple",
-      "category": "subscriptions",
-      "kind": "bill",
-      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Apple#99",
-      "monthly": true,
-      "subscription": true,
-      "onCard": true,
-      "date": "2027-09-03",
-      "cents": 99,
-      "state": "known"
-     },
-     {
       "payee": "Nordea Rahoitus Suomi Oy",
       "category": "loans",
       "kind": "bill",
       "seriesId": "out:demo-f48a367fb4660d6ca0aa621d:Nordea Rahoitus Suomi Oy",
       "monthly": true,
-      "date": "2027-09-05",
+      "date": "2027-09-03",
       "cents": 28900,
       "state": "known"
      },
@@ -3171,8 +3159,20 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-09-05",
+      "date": "2027-09-03",
       "cents": 2300,
+      "state": "known"
+     },
+     {
+      "payee": "Apple",
+      "category": "subscriptions",
+      "kind": "bill",
+      "seriesId": "out:demo-5fdaaadecf9ef83ca8f355d3:Apple#99",
+      "monthly": true,
+      "subscription": true,
+      "onCard": true,
+      "date": "2027-09-03",
+      "cents": 99,
       "state": "known"
      },
      {
@@ -3205,7 +3205,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-09-12",
+      "date": "2027-09-10",
       "cents": 1199,
       "state": "known"
      },
@@ -3239,7 +3239,7 @@
       "monthly": true,
       "subscription": true,
       "onCard": true,
-      "date": "2027-09-18",
+      "date": "2027-09-17",
       "cents": 1299,
       "state": "known"
      },
@@ -3301,7 +3301,7 @@
       "cents": 105000
      },
      {
-      "date": "2027-09-05",
+      "date": "2027-09-03",
       "cents": 28900
      },
      {
@@ -6876,54 +6876,6 @@
     "afterStop": null
    },
    {
-    "name": "S-Market",
-    "active": true,
-    "paid": [
-     true
-    ],
-    "start": "2026-07-30",
-    "last": "2026-10-02",
-    "nowCents": 3265,
-    "steps": [
-     {
-      "date": "2026-07-30",
-      "cents": 3671
-     },
-     {
-      "date": "2026-08-22",
-      "cents": 8379
-     },
-     {
-      "date": "2026-09-27",
-      "cents": 1757
-     },
-     {
-      "date": "2026-10-02",
-      "cents": 3265
-     }
-    ],
-    "riseCents": null,
-    "afterStop": null
-   },
-   {
-    "name": "OpenAI",
-    "active": true,
-    "paid": [
-     true
-    ],
-    "start": "2026-08-05",
-    "last": "2026-10-05",
-    "nowCents": 2300,
-    "steps": [
-     {
-      "date": "2026-08-05",
-      "cents": 2300
-     }
-    ],
-    "riseCents": null,
-    "afterStop": null
-   },
-   {
     "name": "Netflix",
     "active": true,
     "paid": [
@@ -6946,7 +6898,7 @@
     "afterStop": null
    }
   ],
-  "activeCount": 6
+  "activeCount": 4
  },
  "bonusPayments": {
   "months": [
