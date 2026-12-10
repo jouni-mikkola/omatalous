@@ -98,7 +98,8 @@ const OVERDUE_DAYS = 5;
 /** Payments to and from people, cash and own transfers are not services, even when they repeat. */
 const NEVER_RECURRING = new Set(["p2p", "p2p_in", "cash"]);
 
-const monthsBetween = (first: IsoDate, last: IsoDate) => monthIndex(last) - monthIndex(first) + 1;
+/** The calendar months from the month of `first` to that of `last`, both counted. */
+const monthsCounted = (first: IsoDate, last: IsoDate) => monthIndex(last) - monthIndex(first) + 1;
 /** Active, and the next charge is more than five days late. */
 export const isOverdue = (active: boolean, nextDate: IsoDate, today: IsoDate) => active && daysBetween(nextDate, today) > OVERDUE_DAYS;
 
@@ -150,7 +151,7 @@ function buildSeries(
     monthlyCents: Math.round(yearly / 12),
     yearlyCents: yearly,
     perMonth: perYear / 12,
-    monthsActive: monthsBetween(first.date, last.date),
+    monthsActive: monthsCounted(first.date, last.date),
     active,
     overdue: isOverdue(active, nextDate, today),
     review: false,
@@ -206,7 +207,7 @@ function habitSeries(id: string, merchant: string, txs: readonly SeriesInput[], 
     monthlyCents: monthly,
     yearlyCents: monthly * 12,
     perMonth: Math.round((recent.length / months) * 10) / 10,
-    monthsActive: monthsBetween(occ[0]!.date, last.date),
+    monthsActive: monthsCounted(occ[0]!.date, last.date),
     active: daysBetween(last.date, today) <= 30,
     overdue: false,
     review: false,

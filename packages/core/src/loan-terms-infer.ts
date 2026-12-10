@@ -64,7 +64,8 @@ function dueDateOf(date: IsoDate, dueDay: number): IsoDate {
   return near.sort((a, b) => Math.abs(daysBetween(date, a)) - Math.abs(daysBetween(date, b)) || (a < b ? -1 : 1))[0]!;
 }
 
-const median = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+/** The upper of the two middle values for an even count, so a gap stays a whole number of days (`stats.median` takes the mean of the two). */
+const upperMedian = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
 
 /**
  * The review cycle the steps fit, by the months of their due dates: a cycle every step month is a whole number of
@@ -92,7 +93,7 @@ export function inferLoanTerms(rows: readonly LoanPaymentRow[]): InferredLoanTer
   const dues = sorted.map((r) => dueDateOf(r.date, dueDay));
   const months = dues.map((d) => monthIndex(monthOf(d)));
   const gaps = months.slice(1).map((m, i) => m - months[i]!);
-  const interval = gaps.length > 0 ? median(gaps) : null;
+  const interval = gaps.length > 0 ? upperMedian(gaps) : null;
   const terms: InferredLoanTerms = {
     paymentCents: latest.cents,
     dueDate: dues.at(-1)!,

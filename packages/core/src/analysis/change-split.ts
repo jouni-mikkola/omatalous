@@ -6,6 +6,7 @@ import type { RecurringSeries } from "../recurring.ts";
 import type { Bucket, BucketKind, CategoryChange } from "./change.ts";
 import type { Plan } from "./change-plan.ts";
 import type { AnalysisTx } from "./context.ts";
+import { sum } from "../stats.ts";
 import type { ExpectedDue } from "./expected.ts";
 
 const MIN_PRICE_VISITS = 3;
@@ -24,7 +25,6 @@ const MONTHLY_OR_LONGER: ReadonlySet<string> = new Set(["monthly", "bimonthly", 
 export const isMonthlyOrLonger = (s: RecurringSeries | undefined): boolean => MONTHLY_OR_LONGER.has(s?.cadence ?? "");
 
 export const dayOfMonth = (t: Pick<AnalysisTx, "bookingDate">) => Number(t.bookingDate.slice(8, 10));
-export const sum = (xs: readonly number[]) => xs.reduce((s, v) => s + v, 0);
 export const spendOf = (rows: readonly AnalysisTx[]) => sum(rows.map((t) => t.spend));
 export const purchases = (rows: readonly AnalysisTx[]) => rows.filter((t) => t.spend > 0);
 
