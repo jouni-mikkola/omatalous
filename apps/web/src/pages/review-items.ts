@@ -40,7 +40,7 @@ interface PayeeItem extends Base {
   count: number;
   lastDate: string;
   service?: string;
-  /** The categories offered first: the guess when there is one, then the household's most used on this side. */
+  /** The categories the payee may be, the guess first when there is one; none when the app has no evidence. */
   picks: string[];
   /** The app's guess and why, when its evidence is strong enough; the household decides. */
   guess?: { category: string; reason: string };

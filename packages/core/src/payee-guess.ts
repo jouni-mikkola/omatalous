@@ -38,8 +38,10 @@ export interface GuessCandidate {
 
 interface PayeeRanking {
   candidates: GuessCandidate[];
-  /** The first candidate when it passes the gate, else null: the page then offers the household's most used, unmarked. */
+  /** The first candidate when it passes the gate, else null: the page then offers the candidates, unmarked. */
   guess: GuessCandidate | null;
+  /** The payee may be a person: it has no business candidates, and its question offers the category of payments to people. */
+  person: boolean;
 }
 
 interface GuessEvidence {
@@ -142,7 +144,7 @@ export function payeeGuesser(evidence: GuessEvidence): (merchant: string, side: 
 
   return (merchant, side) => {
     const rows = (byMerchant.get(merchant) ?? []).filter((t) => (side === "out" ? t.amountCents < 0 : t.amountCents > 0));
-    if (maybePerson(merchant, rows, evidence.household)) return { candidates: [], guess: null };
+    if (maybePerson(merchant, rows, evidence.household)) return { candidates: [], guess: null, person: true };
     const found = new Map<string, { points: number; reasons: [number, string][] }>();
     const add = (category: string, points: number, reason: string) => {
       if (!fits(category, side)) return;
@@ -200,7 +202,7 @@ export function payeeGuesser(evidence: GuessEvidence): (merchant: string, side: 
       .sort((a, b) => b.points - a.points || (a.category < b.category ? -1 : 1));
     const [first, second] = candidates;
     const guess = first && first.points >= GUESS_GATE && first.points >= GUESS_LEAD * (second?.points ?? 0) ? first : null;
-    return { candidates, guess };
+    return { candidates, guess, person: false };
   };
 }
 

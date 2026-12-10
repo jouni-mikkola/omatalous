@@ -39,8 +39,8 @@ interface ItemRow {
 
 /**
  * A payee of Muut menot or Muut tulot: a category for it (POST /api/rules) or "Älä kysy tästä enää" (mark `question:payee:`).
- * `picks` are the categories offered first: the guess when there is one (`payeeGuesser`, core payee-guess.ts), then the
- * categories the household uses most on that side, which are no guess about the payee.
+ * `picks` are the categories the payee may be (`payeeGuesser`, core payee-guess.ts), the guess first when there is one;
+ * a payee that may be a person is offered the category of payments to people, and one with no evidence none.
  */
 type PayeeItem = Base & Omit<PayeeAsked, "cents" | "rowIds"> & { picks: string[]; guess?: Pick<GuessCandidate, "category" | "reason"> };
 

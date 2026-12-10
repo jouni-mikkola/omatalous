@@ -287,7 +287,7 @@ function LoanDriftChoices({ item, meta, busy, onAnswer }: { item: Extract<Review
 
 /**
  * A payee's category as buttons: the guess first, framed, with its reason below, when the server has one; then the
- * household's most used categories on its side, unmarked; then "Muu kategoria…", which opens every category in a sheet.
+ * other kinds the payee may be, unmarked; then "Muu kategoria…", which opens every category in a sheet.
  */
 function CategoryChoices({ item, income, categories, busy, onPick }: { item: { picks: string[]; guess?: { category: string; reason: string } }; income: boolean; categories: Category[]; busy: boolean; onPick: (category: string) => void }) {
   const [sheet, setSheet] = useState(false);
