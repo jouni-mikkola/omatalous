@@ -302,8 +302,15 @@ jobs:
           node-version: 24.22.2
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The database tests sync every write to the disk. On this runner TEMP is on drive C, where 200 synced writes took
+      # 517 ms; on drive D (the runner's temp) they took 66 ms. With TEMP on C the migration and reset tests ran 84 s and
+      # at times past the 20 s of one test, on D 30 s. Leaving the folders out of Defender's scan changed nothing.
       - name: Core and server tests
-        run: pnpm vitest run --project "!perf" packages/core apps/server
+        run: |
+          $env:TEMP = "$env:RUNNER_TEMP\tests"
+          $env:TMP = $env:TEMP
+          New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+          pnpm vitest run --project "!perf" packages/core apps/server
       - name: Build
         if: ${{ !cancelled() }}
         run: pnpm build

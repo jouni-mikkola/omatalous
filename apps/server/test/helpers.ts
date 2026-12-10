@@ -11,7 +11,8 @@ import type { Db } from "../src/db/types.ts";
  * Where a household's database file lives in a test. The server commits with synchronous = FULL, so every write waits
  * for the disk to confirm it: a household of a few hundred writes took ~100 ms of waiting alone and many seconds when
  * another job was writing (the 5 s limit of a test then ran out). Memory has nothing to confirm; a test about a write
- * surviving a power loss, a full disk or a folder's permissions makes its folder in tmpdir() itself.
+ * surviving a power loss, a full disk or a folder's permissions makes its folder in tmpdir() itself. Windows has no
+ * such folder: the Windows job of full.yml puts TEMP on the runner's faster drive for the tests.
  */
 const SCRATCH = existsSync("/dev/shm") ? "/dev/shm" : tmpdir();
 /** A new empty folder in memory-backed storage; the file's last test removes it (memory is not cleaned by the system). */
