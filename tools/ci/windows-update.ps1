@@ -156,10 +156,10 @@ $env:OPS_T_RELEASES = "http://127.0.0.1:$stubPort"
 # nothing changed: the same server process of the old version answers, and no folder of the new version is left
 function Untouched($what, $process) {
   $now = ServerProcess
-  if (-not $now -or $now.ProcessId -ne $process.ProcessId) { Fail "$what: the server of version $old was stopped" }
-  if (-not (Health)) { Fail "$what: version $old does not answer" }
-  if (Test-Path (Join-Path $root "versions\$new")) { Fail "$what: a folder of version $new was left" }
-  if ((Journal).current -ne $old -or (Journal).pending) { Fail "$what: the journal changed" }
+  if (-not $now -or $now.ProcessId -ne $process.ProcessId) { Fail "${what}: the server of version $old was stopped" }
+  if (-not (Health)) { Fail "${what}: version $old does not answer" }
+  if (Test-Path (Join-Path $root "versions\$new")) { Fail "${what}: a folder of version $new was left" }
+  if ((Journal).current -ne $old -or (Journal).pending) { Fail "${what}: the journal changed" }
 }
 $server = ServerProcess
 
