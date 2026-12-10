@@ -58,11 +58,9 @@ describe("the review queue", () => {
     expect(loan!.terms).toEqual({ paymentCents: 25000, dueDate: "2026-09-05", intervalMonths: 1, repayment: null, reference: null, nextReview: null });
     expect(items[2]).toMatchObject({ kind: "subscription", merchant: "Max", monthlyCents: 1299, subject: "series:out:chk:Max#1299" });
     expect(Object.keys(res.body)).toEqual(["items"]);
-    // a payee's quick picks are the household's own most used categories on its side, never Muut menot
+    // a payee's quick picks are the kinds it may be, never the household's most used categories: no evidence, none
     const shop = items.find((i) => i.id === "payee_out:Kummakauppa Xyz")!;
-    expect(shop.picks).toContain("groceries");
-    expect(shop.picks).not.toContain("other");
-    expect((shop.picks as string[]).length).toBeLessThanOrEqual(4);
+    expect(shop.picks).toEqual([]);
     const maija = await t.member("maija", "Maija");
     expect(await queue(maija)).toEqual([]);
   });
@@ -126,7 +124,7 @@ describe("the review queue", () => {
     const tele = items.find((i) => i.id === "payee_out:Esimerkki Tele Oy")!;
     expect(tele.guess).toEqual({ category: "telecom", reason: "Maksun tekstin perusteella" });
     expect((tele.picks as string[])[0]).toBe("telecom");
-    // no evidence: the household's most used, no guess
+    // no evidence: no guess and no picks
     expect(items.find((i) => i.id === "payee_out:Kummakauppa Xyz")!.guess).toBeUndefined();
     // nothing was filed by the guess; the answer goes through the rule as any pick
     expect(new Set((await repo.allTransactions()).filter((r) => r.merchant === "Happy Dog Trimmi West").map((r) => r.category))).toEqual(new Set(["other"]));

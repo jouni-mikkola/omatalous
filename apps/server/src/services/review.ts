@@ -59,7 +59,6 @@ const front: Source = async (s, userId, own) => {
   const memberArgs = members.map((m) => [m.id, m.name ? [...m.name] : null, [...m.ibans]]);
   return memoOn(ctx, "review:front", [today, stamp, rules, [...industries], [...household], memberArgs], () => {
     const byId = new Map(ctx.txs.map((t) => [t.id, t]));
-    const picks = usedMost(ctx.txs, addDays(today, -365));
     const rank = payeeGuesser({ rows: ctx.txs, rules, industries, household });
     return questionsOf(own, today).flatMap((q): Sourced[] => {
       if (q.kind === "payer") {
@@ -74,10 +73,10 @@ const front: Source = async (s, userId, own) => {
         return [{ ...rest, id: `payer:${q.key}`, options: rest.options.filter((r) => r !== "own_money"), proposal: rest.proposal === "own_money" ? null : rest.proposal }];
       }
       if (q.kind === "loan" || q.kind === "plan") return [];
-      const used = q.kind === "payee_in" ? picks.in : picks.out;
-      const guess = rank(q.merchant, q.kind === "payee_in" ? "in" : "out").guess;
-      if (!guess) return [{ ...q, id: `${q.kind}:${q.merchant}`, picks: used }];
-      return [{ ...q, id: `${q.kind}:${q.merchant}`, picks: [guess.category, ...used.filter((c) => c !== guess.category)].slice(0, PICKS), guess: { category: guess.category, reason: guess.reason } }];
+      // the picks are the kinds this payee may be, never the household's most used categories, which say nothing of it
+      const { candidates, guess, person } = rank(q.merchant, q.kind === "payee_in" ? "in" : "out");
+      const picks = person ? [q.kind === "payee_in" ? "p2p_in" : "p2p"] : candidates.map((c) => c.category).slice(0, PICKS);
+      return [{ ...q, id: `${q.kind}:${q.merchant}`, picks, ...(guess ? { guess: { category: guess.category, reason: guess.reason } } : {}) }];
     });
   });
 };

@@ -127,7 +127,7 @@ describe("payee guess: a person", () => {
   it("a name shaped like a person's is never guessed a business category, whatever the evidence", () => {
     const rows = [...sorted("Matti Meikäläinen Kallio", "pets"), ...unsorted("Matti Meikäläinen", { mcc: "5812" })];
     const ranked = guesser(rows, { industries: new Map([["Matti Meikäläinen", "home"]]) })("Matti Meikäläinen", "out");
-    expect(ranked).toEqual({ candidates: [], guess: null });
+    expect(ranked).toEqual({ candidates: [], guess: null, person: true });
   });
 
   it("a word of the household's names is a person's too", () => {
