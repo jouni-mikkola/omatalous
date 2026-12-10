@@ -299,7 +299,8 @@ const MERCHANT_RULES: readonly BuiltinRule[] = [
     ),
   },
 
-  // after restaurants and entertainment: a hotel's restaurant, bar or spa is not lodging
+  // after restaurants and entertainment: a hotel's restaurant, bar or spa is not lodging; nor is a purchase under 30 e, a meal or a drink there (no night costs that little)
+  { category: "restaurants", direction: "out", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI`), when: (_text, input) => input.amountCents > -3000 },
   { category: "travel", re: w(String.raw`HOTEL|HOTELLI|HOSTEL|MOTELLI|[A-Z]*KYLPYLA`) },
   // last: a city or municipality without a more specific purpose (daycare and health care are matched above). A merchant rule, so a town's name is no person's (namedLikeBusiness)
   { category: "taxes", direction: "out", re: w(String.raw`[A-Z]+N KAUPUNKI|[A-Z]+N KUNTA|KAUPUNGINKANSLIA`) },
