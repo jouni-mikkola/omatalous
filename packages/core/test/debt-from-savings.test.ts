@@ -95,6 +95,9 @@ describe("a debt paid from a savings account", () => {
     expect(fromSavingsCents).toBe(INTEREST + INSTALMENT);
     expect(top.reduce((sum, c) => sum + c.cents, 0) + otherCents).toBe(totalCents + fromSavingsCents);
     expect(month.fromSavingsCents).toBe(fromSavingsCents);
+    // the month's one Menot of the reports (the columns, the table, Vuosi) holds it: the category total of the same month
+    expect(month.grossSpendCents).toBe(totalCents + fromSavingsCents);
+    expect(month.grossNetCents).toBe(month.incomeCents! - month.grossSpendCents!);
   });
 
   it("is named in the spending by month, whose sum less it is the first page's Menot", () => {

@@ -117,10 +117,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   // a month inside the span that is not complete is left out of every sum: the line says so instead of printing a range the sums do not cover
   const leftOut = cashflow.months.filter((m) => !m.complete && m.month > counted[0]!.month && m.month < counted.at(-1)!.month).map((m) => monthLong(m.month).replace(/ \d{4}$/, ""));
   const span = dateRange(`${counted[0]!.month}-01`, monthEnd(counted.at(-1)!.month), meta.today) + (leftOut.length > 0 ? ` ${t("story.without", { months: leftOut.join(", ") })}` : "");
-  // Menot as Menot kategorioittain and the bars of Tulot ja menot count them: the debt paid from savings is spending
-  const spendOf = (m: Cashflow["months"][number]): number | null => (m.spendCents === null ? null : m.spendCents + (m.fromSavingsCents ?? 0));
-  const spendCents = counted.reduce((sum, m) => sum + (spendOf(m) ?? 0), 0);
-  const netOf = (m: Cashflow["months"][number]): number | null => (m.incomeCents === null || spendOf(m) === null ? null : m.incomeCents - spendOf(m)!);
+
   const bars = (pick: (m: Cashflow["months"][number]) => number | null): Bar[] =>
     cashflow.months.flatMap((m) => {
       const cents = pick(m);
@@ -132,14 +129,14 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   const cards: CardOf[] = [
     intro,
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: span, chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
-    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(spendCents), line: `${span} · ${t("story.spent_of")}`, chart: <Bars bars={bars(spendOf)} name={t("story.months_of", { name: t("story.spent") })} /> },
+    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: `${span} · ${t("story.spent_of")}`, chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
   if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
   if (debt && debtMonths.length > 0) {
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
     cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
   }
-  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.incomeCents - spendCents), bad: totals.incomeCents < spendCents, line: span, chart: <Bars bars={bars(netOf)} name={t("story.months_of", { name: t("story.net") })} signed /> });
+  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.grossNetCents), bad: totals.grossNetCents < 0, line: span, chart: <Bars bars={bars((m) => m.grossNetCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
   return cards;
 }
 

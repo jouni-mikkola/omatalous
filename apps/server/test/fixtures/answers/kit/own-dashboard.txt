@@ -1076,8 +1076,10 @@
     "incomeCents": 352000,
     "spendCents": 322224,
     "fromSavingsCents": 0,
+    "grossSpendCents": 322224,
     "largeCents": 0,
     "netCents": 29776,
+    "grossNetCents": 29776,
     "complete": true
    },
    {
@@ -1085,8 +1087,10 @@
     "incomeCents": 366300,
     "spendCents": 340685,
     "fromSavingsCents": 0,
+    "grossSpendCents": 340685,
     "largeCents": 0,
     "netCents": 25615,
+    "grossNetCents": 25615,
     "complete": true
    },
    {
@@ -1094,8 +1098,10 @@
     "incomeCents": 352000,
     "spendCents": 395826,
     "fromSavingsCents": 0,
+    "grossSpendCents": 395826,
     "largeCents": 0,
     "netCents": -43826,
+    "grossNetCents": -43826,
     "complete": true
    },
    {
@@ -1103,8 +1109,10 @@
     "incomeCents": 352000,
     "spendCents": 334876,
     "fromSavingsCents": 0,
+    "grossSpendCents": 334876,
     "largeCents": 0,
     "netCents": 17124,
+    "grossNetCents": 17124,
     "complete": true
    },
    {
@@ -1112,8 +1120,10 @@
     "incomeCents": 352000,
     "spendCents": 298682,
     "fromSavingsCents": 0,
+    "grossSpendCents": 298682,
     "largeCents": 0,
     "netCents": 53318,
+    "grossNetCents": 53318,
     "complete": true
    },
    {
@@ -1121,8 +1131,10 @@
     "incomeCents": 352000,
     "spendCents": 407585,
     "fromSavingsCents": 0,
+    "grossSpendCents": 407585,
     "largeCents": 0,
     "netCents": -55585,
+    "grossNetCents": -55585,
     "complete": true
    },
    {
@@ -1130,8 +1142,10 @@
     "incomeCents": 352000,
     "spendCents": 309550,
     "fromSavingsCents": 0,
+    "grossSpendCents": 309550,
     "largeCents": 0,
     "netCents": 42450,
+    "grossNetCents": 42450,
     "complete": true
    },
    {
@@ -1139,8 +1153,10 @@
     "incomeCents": 528000,
     "spendCents": 333982,
     "fromSavingsCents": 0,
+    "grossSpendCents": 333982,
     "largeCents": 0,
     "netCents": 194018,
+    "grossNetCents": 194018,
     "complete": true
    },
    {
@@ -1148,8 +1164,10 @@
     "incomeCents": 352000,
     "spendCents": 293420,
     "fromSavingsCents": 0,
+    "grossSpendCents": 293420,
     "largeCents": 0,
     "netCents": 58580,
+    "grossNetCents": 58580,
     "complete": true
    },
    {
@@ -1157,8 +1175,10 @@
     "incomeCents": 352000,
     "spendCents": 330876,
     "fromSavingsCents": 0,
+    "grossSpendCents": 330876,
     "largeCents": 0,
     "netCents": 21124,
+    "grossNetCents": 21124,
     "complete": true
    },
    {
@@ -1166,8 +1186,10 @@
     "incomeCents": 352000,
     "spendCents": 293067,
     "fromSavingsCents": 0,
+    "grossSpendCents": 293067,
     "largeCents": 0,
     "netCents": 58933,
+    "grossNetCents": 58933,
     "complete": true
    },
    {
@@ -1175,8 +1197,10 @@
     "incomeCents": 0,
     "spendCents": 276614,
     "fromSavingsCents": 0,
+    "grossSpendCents": 276614,
     "largeCents": 0,
     "netCents": -276614,
+    "grossNetCents": -276614,
     "complete": false
    }
   ],
@@ -1187,6 +1211,8 @@
    "incomeCents": 4414300,
    "averageIncomeCents": 367858,
    "spendCents": 3970653,
+   "grossSpendCents": 3970653,
+   "grossNetCents": 443647,
    "averageSpendCents": 330888,
    "netCents": 443647,
    "averageNetCents": 36971,

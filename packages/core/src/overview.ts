@@ -27,10 +27,14 @@ interface OverviewMonth {
   spendCents: number | null;
   /** What the month's rows of Raportit's Menot kuukausittain hold beyond `spendCents`: debt paid from a savings account (`fromSavings` of `spendingMonthsReport`). */
   fromSavingsCents: number | null;
+  /** `spendCents` and `fromSavingsCents` together: the month's column of Raportit's Menot kuukausittain, the one Menot of the reports. Null as `spendCents` is. */
+  grossSpendCents: number | null;
   /** The large purchases (`largePurchases`) in `spendCents`: a car or a sofa, which the usual month leaves out. */
   largeCents: number;
   /** `incomeCents` less `spendCents`; null when either is, as in a month the data does not reach. */
   netCents: number | null;
+  /** `incomeCents` less `grossSpendCents`; null when either is. */
+  grossNetCents: number | null;
   /** Ended, and the accounts were in the data from its 1st (`isCompleteMonth`). The running month never is. */
   complete: boolean;
   /** `spendCents` against `usualSpendCents`, both on the base of the bars; null in a month that is not complete or within the euro of the level. */
@@ -53,6 +57,9 @@ interface OverviewCompleteTotals {
   /** `incomeCents` over `months`, in whole cents: the average the strip names beside the total, over the same months. */
   averageIncomeCents: number;
   spendCents: number;
+  /** The same months' `grossSpendCents` added up, and `incomeCents` less it: the Menot and Erotus of Vuosi, equal to the total of Menot kategorioittain for these months. */
+  grossSpendCents: number;
+  grossNetCents: number;
   /** `spendCents` over `months`, in whole cents. */
   averageSpendCents: number;
   /** Erotus: `incomeCents` less `spendCents`. Money moved to savings is not taken off, so it is not Tulos. */
@@ -106,7 +113,7 @@ export interface Overview extends CashflowMonths {
 
 /** The complete months that have both sums, oldest first: the one set the complete months' totals and the trend read. */
 function wholeMonthsOf(months: readonly OverviewMonth[]) {
-  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents, largeCents: m.largeCents }] : []));
+  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents, grossSpendCents: m.grossSpendCents ?? m.spendCents, largeCents: m.largeCents }] : []));
 }
 
 /** The last complete months the trend averages as the recent level. */
@@ -145,6 +152,7 @@ function completeTotalsOf(months: readonly OverviewMonth[], usualSpendCents: num
   const incomeCents = whole.reduce((sum, m) => sum + m.incomeCents, 0);
   const spendCents = whole.reduce((sum, m) => sum + m.spendCents, 0);
   const largeCents = whole.reduce((sum, m) => sum + m.largeCents, 0);
+  const grossSpendCents = whole.reduce((sum, m) => sum + m.grossSpendCents, 0);
   const averageIncomeCents = Math.round(incomeCents / whole.length);
   // the mean of every month is dragged by one dear month (a loan paid off, a car); the usual month is the level the months keep
   const averageRegularSpendCents = usualSpendCents ?? Math.round((spendCents - largeCents) / whole.length);
@@ -153,6 +161,8 @@ function completeTotalsOf(months: readonly OverviewMonth[], usualSpendCents: num
     incomeCents,
     averageIncomeCents,
     spendCents,
+    grossSpendCents,
+    grossNetCents: incomeCents - grossSpendCents,
     averageSpendCents: Math.round(spendCents / whole.length),
     netCents: incomeCents - spendCents,
     averageNetCents: Math.round((incomeCents - spendCents) / whole.length),
@@ -183,7 +193,7 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   const months: OverviewMonth[] = spending.months.map((m, i) => {
     const incomeCents = known[i] ? monthIncome(ctx, m) : null;
     const spendCents = spent[i] ?? null;
-    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, complete: spending.complete[i]! };
+    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
   });
   return {
     months,
