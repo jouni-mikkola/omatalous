@@ -138,6 +138,7 @@ export const FI_REPORTS_5 = {
   "rpt.ms_all": "Kaikki",
   "rpt.ms_regular": "Ilman isoja hankintoja",
   "rpt.ms_chart": "Menot kuukausittain ryhmittäin ja tulot",
+  "rpt.ms_income_key": "Tulot",
   "rpt.strip_income": "Tulot",
   "rpt.tile_spend": "Kaikki menot",
   "rpt.tile_spend_window": "Kaikki menot, päättyneet kuukaudet",

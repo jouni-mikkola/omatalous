@@ -25,6 +25,8 @@
   .bs-readout .fig-hero { font-size: var(--fs-hero-fit); }
   .bs-readout .fig-hero .fig-unit, .bs-readout .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
   .bs-rows { min-block-size: 0; }
+  /* a label that does not fit wraps: cut off, it would hide what the figure beside it is */
+  .bs-rows li > span { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 }
 
 .bs-strip { display: grid; gap: var(--sp-8); min-inline-size: 0; }

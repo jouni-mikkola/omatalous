@@ -49,6 +49,12 @@
 .stk-seg[data-tint="5"] { background: var(--series-5); }
 .stk-seg[data-tint="6"] { background: var(--series-6); }
 .stk-seg[data-off] { opacity: 0.25; }
+/* the value lines run behind the columns; their values stand in a gutter at the right (not on a phone, where twelve columns need the room) */
+.stk { --stk-axis: 3.75rem; padding-inline-end: var(--stk-axis); position: relative; }
+.stk-grid span { position: absolute; inset-inline: 0; block-size: 0; border-block-start: var(--hairline) solid color-mix(in srgb, var(--tone-fg2) 35%, transparent); }
+.stk-grid em { position: absolute; inset-inline-start: calc(100% + var(--sp-8)); inset-block-start: 0; transform: translateY(-50%); font-style: normal; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
+.stk-key { display: flex; align-items: center; gap: var(--sp-8); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); }
+.stk-key i { inline-size: var(--sp-24); block-size: 0; border-block-start: var(--stroke) solid var(--tone-fg); }
 .stk-line { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
 .stk-line path { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .stk-halo { stroke: var(--tone-bg); stroke-width: 5; }
@@ -61,7 +67,8 @@
 .stk-ticks span[data-lit] { color: var(--tone-fg); }
 /* twelve columns must each stay a target of 24 px wide at text enlarged to 200 %: little gap and little side padding on a phone */
 @media (max-width: 640px) {
-  .stk { --stk-gap: calc(2 * var(--hairline)); margin-inline: calc(-1 * var(--sp-8)); }
+  .stk { --stk-gap: calc(2 * var(--hairline)); --stk-axis: 0px; margin-inline: calc(-1 * var(--sp-8)); }
+  .stk-grid { display: none; }
   .ms-panel { padding-inline: var(--sp-16); }
   /* twelve names do not fit under twelve columns: the first letter of each stands there, the pick names the month in full */
   .stk-tick-full { display: none; }
