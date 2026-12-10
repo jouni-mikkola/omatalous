@@ -30,6 +30,7 @@ const ALLOWED: Record<string, string> = {
   "docs/INSTALL.md": "the install command",
   "docs/RELEASING.md": "the release procedure names the repositories",
   "docs/SECURITY.md": "documents the signature check",
+  "docs/WINDOWS.md": "the address of the installer and the signature check of the download",
   Dockerfile: "the image source label (checked below)",
   "docker-compose.yml": "a comment",
   "relay/install.sh": "runs before any clone exists (checked below)",
