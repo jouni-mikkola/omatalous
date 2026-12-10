@@ -267,7 +267,7 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     // the series that pays the loan has the bank's real days and sums (as the runway takes them): they are the rows, up to the loan's last charge day
     const seriesRows = (series: RecurringSeries) => {
       const state = series.kind === "subscription" ? "known" : "estimate";
-      for (const c of expectedCharges([series], today, windowEnd, { cancelled, savings: true, ends })) {
+      for (const c of expectedCharges([series], today, windowEnd, { cancelled, savings: true, ends, amounts })) {
         if (c.amountCents <= 0) unknowns.push({ days: [c.date], open: false, kind: "loan", onCard: paidElsewhere(series.id) });
         else rows.push(row(c.date, c.amountCents, state));
       }

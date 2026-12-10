@@ -251,12 +251,26 @@ export interface ExpectedCharge {
 
 /**
  * Where the next amount of a bill that varies comes from beyond the window of Nyt (`after`, the day before the payday).
- * `rowsOf` gives a series' own rows; a series in `skip` (the one that pays a loan) keeps its typical amount.
+ * `rowsOf` gives a series' own rows; `instalments` has the series that pay a saved loan, with the loan's base instalment
+ * or null where its terms give none. A loan's extra payments are choices, not bills, so a loan's series never reads the winter-peak rule.
  */
 export interface NextAmountBasis {
   after: IsoDate;
   rowsOf: (s: RecurringSeries) => readonly { bookingDate: IsoDate; amountCents: number }[];
-  skip: ReadonlySet<string>;
+  instalments: ReadonlyMap<string, number | null>;
+}
+
+/** The sum a series charged most often, the latest of equal counts: a loan's base instalment, whatever extra was paid once. */
+function commonAmountCents(rows: readonly { bookingDate: IsoDate; amountCents: number }[]): number | null {
+  const counts = new Map<number, { n: number; last: IsoDate }>();
+  for (const t of rows) {
+    const key = Math.abs(t.amountCents);
+    const seen = counts.get(key);
+    counts.set(key, { n: (seen?.n ?? 0) + 1, last: seen && seen.last > t.bookingDate ? seen.last : t.bookingDate });
+  }
+  let best: [number, { n: number; last: IsoDate }] | null = null;
+  for (const e of counts) if (best === null || e[1].n > best[1].n || (e[1].n === best[1].n && e[1].last > best[1].last)) best = e;
+  return best === null ? null : best[0];
 }
 
 /** Charges at one price that show a bill is not seasonal. */
@@ -266,10 +280,12 @@ const FLAT_RUN = 3;
  * The one definition of what a bill is expected to charge on `date` (Tulossa, the runway and Laskut's calendar and list read
  * it). A fixed-price series charges its typical amount. A monthly one that varies charges, beyond `basis.after`, the largest
  * charge of the same month a year ago (the winter's electricity) when it has one; until then, for any other cadence, and when its latest
- * `FLAT_RUN` charges are one price (a premium that settled lower), its typical amount.
+ * `FLAT_RUN` charges are one price (a premium that settled lower), its typical amount. A loan's series (one that pays a saved loan,
+ * or a series of category "loans") charges the loan's base instalment, else its most common past sum.
  */
 export function nextAmountCents(s: RecurringSeries, date: IsoDate, basis?: NextAmountBasis): number {
-  if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly" || basis.skip.has(s.id)) return s.typicalAmountCents;
+  if (basis && s.kind !== "subscription" && (basis.instalments.has(s.id) || s.category === "loans")) return basis.instalments.get(s.id) ?? commonAmountCents(basis.rowsOf(s)) ?? s.typicalAmountCents;
+  if (!basis || date <= basis.after || s.kind === "subscription" || s.cadence !== "monthly") return s.typicalAmountCents;
   const rows = basis.rowsOf(s);
   const latest = [...rows].sort((a, b) => a.bookingDate.localeCompare(b.bookingDate)).slice(-FLAT_RUN);
   if (latest.length === FLAT_RUN && latest.every((t) => !amountsDiffer(Math.abs(t.amountCents), s.typicalAmountCents))) return s.typicalAmountCents;
