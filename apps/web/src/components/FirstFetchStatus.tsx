@@ -13,7 +13,6 @@ export function FirstFetchStatus({ lastSync }: { lastSync: Pick<SyncRun, "status
           {t("home.fetching_rows")} {t("home.fetched_so_far", { count: count(rows) })}
         </p>
       )}
-      <p>{t("home.fetch_background")}</p>
     </>
   );
 }

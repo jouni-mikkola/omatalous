@@ -103,7 +103,7 @@ describe("a balance no row proves", () => {
     expect(signals).toHaveLength(1);
     expect(signals[0]!.reason).toBe("no_reference_day");
     expect(signals[0]!.cents).toBeUndefined();
-    expect(signals[0]!.detail).toContain("Sinun ei tarvitse tehdä mitään");
+    expect(signals[0]!.detail).toContain("Pankki ei kerro, minä päivänä saldo on voimassa");
   });
 });
 

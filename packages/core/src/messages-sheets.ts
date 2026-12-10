@@ -13,7 +13,7 @@ export const FI_SHEETS = {
   "sheet.amount": "Summa",
   "sheet.total": "Yhteensä",
   "tax.title": "Verovuoden rivit",
-  "tax.intro": "Tässä ovat vuoden {year} rivit tileiltäsi, jotka voivat liittyä veroilmoitukseesi. Emme anna veroneuvontaa emmekä kerro, mitä voit vähentää. Katso se Verohallinnon ohjeista.",
+  "tax.intro": "Vuoden {year} rivit tileiltäsi, jotka voivat liittyä veroilmoitukseen. Verohallinnon ohjeet kertovat, mitä voit vähentää.",
   "tax.income": "Tulot lähteittäin",
   "tax.interest": "Lainojen ja luottojen korot",
   "tax.loans": "Lainojen maksut",
