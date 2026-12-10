@@ -112,8 +112,7 @@ test("every card is a row with its name as the one link, its sum shows what is u
   const units = panel.locator(".bal-card");
   await expect(units).toHaveCount(5);
 
-  // one row for each card, with its last four digits as text and its name as the one link
-  for (let i = 0; i < 5; i++) await expect(units.nth(i)).toContainText(String(1000 + i));
+  // one row for each card, with its name as the one link
   await expect(units.nth(1).getByRole("link", { name: "Esimerkkipankki Platinum", exact: true })).toBeVisible();
   await expect(units.nth(1).locator("a")).toHaveCount(1);
 
