@@ -152,9 +152,6 @@ packages/core/src/analysis/income.ts payDate
 packages/core/src/analysis/large.ts largeIncome
 packages/core/src/analysis/signal.ts meansApart
 packages/core/src/analysis/signal.ts monthT
-packages/core/src/behaviour/credit-stack.ts *
-packages/core/src/behaviour/fact.ts Confidence
-packages/core/src/behaviour/payday.ts *
 packages/core/src/behaviour/split.ts splitCandidates
 packages/core/src/figures.ts *
 packages/core/src/loan-intake/values.ts repairDigits

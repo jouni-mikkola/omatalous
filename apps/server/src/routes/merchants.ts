@@ -1,6 +1,6 @@
 /**
- * Merchants of the signed-in user and the category each one is always put in. The list and the unrecognised spending
- * read the rows the user can categorise, their own. `scope` picks how they count, as on every page: the own view has
+ * Merchants of the signed-in user and the category each one is always put in. The list reads the rows the user
+ * can categorise, their own. `scope` picks how they count, as on every page: the own view has
  * a joint account at the user's part and nothing of an account somebody else uses alone, the household view has every
  * row whole.
  */
@@ -122,12 +122,6 @@ export function merchantRoutes(s: Services) {
     const merchant = parseMerchantName(c.req.query("merchant"));
     const { ctx } = await rowsInView(s, c.get("user").id, parseScope(c.req.query("scope")));
     return c.json({ page: merchantPage(ctx, merchant) });
-  });
-
-  /** The 50 biggest merchants whose spending nothing recognised, with the count and sum of all, for the "Luokittelematta" card. */
-  app.get("/merchants/uncategorised", async (c) => {
-    const userId = c.get("user").id;
-    return c.json(await s.finance(userId).uncategorisedMerchants(50, (await rowsInView(s, userId, parseScope(c.req.query("scope")))).own));
   });
 
   /** Every row of the merchant, now and later, goes to the category (rows set by hand one by one keep theirs). */

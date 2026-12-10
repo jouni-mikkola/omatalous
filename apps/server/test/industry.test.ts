@@ -301,16 +301,15 @@ describe("industry lookup", () => {
     expect(asked.filter((n) => n === "Kahvio Esimerkki Oy")).toHaveLength(before);
   });
 
-  it("a row a stem filed is a lookup row and no part of what is uncategorised: the unknown share and the list of unknown merchants stay as they were", async () => {
+  it("a row a stem filed is a lookup row and no part of what is uncategorised: the unknown share stays as it was", async () => {
     const { fetchMock } = fakeRegister();
     const { s, repo } = await withData(fetchMock);
     await reprocess(repo, s.settings);
-    const before = { spending: (await repo.uncategorisedSpending()).map((t) => t.merchant).sort(), unknown: await repo.uncategorisedMerchants() };
+    const before = (await repo.uncategorisedSpending()).map((t) => t.merchant).sort();
     await ingestTransactions(repo, "chk", [raw("2026-09-07", -6, "KAHVIO ESIMERKKI OY", { description: "KORTTIOSTO" })], "csv");
     await reprocess(repo, s.settings);
     expect((await repo.allTransactions()).find((t) => t.merchant === "Kahvio Esimerkki Oy")).toMatchObject({ categorySource: "industry" });
-    expect((await repo.uncategorisedSpending()).map((t) => t.merchant).sort()).toEqual(before.spending);
-    expect(await repo.uncategorisedMerchants()).toEqual(before.unknown);
+    expect((await repo.uncategorisedSpending()).map((t) => t.merchant).sort()).toEqual(before);
     expect((await repo.registerLookupRows()).map((t) => t.merchant)).toContain("Kahvio Esimerkki Oy");
   });
 

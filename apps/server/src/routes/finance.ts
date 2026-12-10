@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, billsBeforePayday, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor, upcomingElsewhereCents, upcomingGroups } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -172,20 +172,6 @@ export function financeRoutes(s: Services) {
     const verdict = (id: string): ReconcileVerdict => word[reconciled.get(id)?.status ?? "unknown"] ?? "unknown";
     const answer: DashboardAnswer = { ...dashboard, holdings: { ...dashboard.holdings, accounts: dashboard.holdings.accounts.map((a) => ({ ...a, reconcile: verdict(a.id) })), cards: dashboard.holdings.cards.map((c) => ({ ...c, reconcile: verdict(c.id) })) }, settlement: await runningSettlement(s, userId) };
     return c.json(answer);
-  });
-
-  // what is due in the next days: the answer Yhteenveto's block and Laskut's list both draw, without the rest of the dashboard
-  app.get("/ahead", async (c) => {
-    const userId = c.get("user").id;
-    const { ctx, accounts } = await s.analysis.get(s, userId, parseScope(c.req.query("scope")));
-    const { balances, inputs, stamp } = await requestInputs(s, userId, accounts);
-    // the same answer on every page that asks while the data, the balances and the member's inputs stay as they are
-    const ahead = memoOn(ctx, "ahead", stamp, () => {
-      const walked = cashAhead(withoutWrongBills(ctx, inputs.marks), balances, inputs);
-      // Laskut's groups of the bills ahead come with their sums: the page adds up nothing
-      return { ...walked, groups: upcomingGroups(walked), elsewhereCents: upcomingElsewhereCents(walked.upcoming), beforePayday: billsBeforePayday(walked) };
-    });
-    return c.json({ ahead });
   });
 
   app.get("/reports", async (c) => {

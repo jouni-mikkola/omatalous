@@ -33,7 +33,7 @@ async function cardWithoutPayer() {
 }
 
 const notices = async (t: Setup) => ((await t.admin.call("GET", "/api/review")).body.items as Item[]).filter((i) => i.kind === "unresolved");
-const aheadOf = async (t: Setup) => (await t.admin.call("GET", "/api/ahead")).body.ahead;
+const aheadOf = async (t: Setup) => (await t.admin.call("GET", "/api/dashboard")).body.ahead;
 
 /** A second card with no payer seen, owing 100 €. */
 async function addSecondCard(t: Setup) {

@@ -4,7 +4,7 @@
  * on a real household (a series, a window, a link between two rows), and is told plainly, never in the warning style.
  * `guess` is only ever asked as a question, never told as a fact. BA1-behaviour-model.md has the rules per signal.
  */
-export type Confidence = "known" | "estimated" | "guess";
+type Confidence = "known" | "estimated" | "guess";
 
 export interface Fact<T> {
   value: T;

@@ -3,22 +3,18 @@
  * spending change sentences. One block
  * per statement with its number and its calc, so a reviewer reads a change in what the product says as a text diff.
  * Last, the rows the product holds apart as large (`large`), what goes where by theme over the last twelve complete
- * months (`themes`) and the behaviour signals of BA1 (`behaviour`: credit stacking, the payday effect, split bill
- * questions): no sentence of a page yet, so every one of them is quiet.
+ * months and the split bill questions (`behaviour`): no sentence of a page yet, so every one of them is quiet.
  */
 import { buildAlerts } from "../../packages/core/src/analysis/alerts.ts";
 import { type AnalysisContext, netSpend } from "../../packages/core/src/analysis/context.ts";
 import { incomeBase, incomeChanges } from "../../packages/core/src/analysis/income-changes.ts";
 import { largeIncome, largePurchases } from "../../packages/core/src/analysis/large.ts";
 import type { DateRange } from "../../packages/core/src/analysis/period.ts";
-import { themesReport } from "../../packages/core/src/analysis/themes-report.ts";
-import { creditStack } from "../../packages/core/src/behaviour/credit-stack.ts";
-import { paydayEffect } from "../../packages/core/src/behaviour/payday.ts";
 import { splitCandidates } from "../../packages/core/src/behaviour/split.ts";
 import { spendingChangeReport } from "../../packages/core/src/reports/spending-change.ts";
 import { contextOf, type Household } from "./households.ts";
 
-export const SOURCE_IDS = ["alerts", "income", "change", "large", "themes", "behaviour"] as const;
+export const SOURCE_IDS = ["alerts", "income", "change", "large", "behaviour"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export interface Statement {
@@ -26,11 +22,11 @@ export interface Statement {
   household: string;
   /**
    * The product's own id: an alert, finding or income change id; `change:<view>:<months>`, `outcome:<finding id>`,
-   * `large:<day>:<row id>`, `themes:<theme id>`, `themes:window`, `behaviour:credit`, `behaviour:payday` and
+   * `large:<day>:<row id>`, and
    * `behaviour:split:<purchase id>` here.
    */
   id: string;
-  /** The detector that made it: an alert's kind, `<area>:<kind>`, an income change kind, a change view; `theme`, `window` or `none` of the themes. */
+  /** The detector that made it: an alert's kind, `<area>:<kind>`, an income change kind, a change view. */
   kind: string;
   title: string;
   /** The number it stands on, "" when it has none (an alert). */
@@ -94,55 +90,9 @@ const MAKERS: Record<SourceId, Maker> = {
         return { id: `large:${t.bookingDate}:${t.id}`, kind: bought ? "purchase" : "income", title: t.merchant, figure: eur(bought ? netSpend(t) : t.flows.income), calc: [`category ${t.category}`], rows: 1, loud: false };
       });
   },
-  themes: ({ ctx }) => {
-    const r = themesReport(ctx);
-    if (!r) return [{ id: "themes:window", kind: "none", title: "no answer: under three complete months that every paying account covers", figure: "", calc: [], rows: null, loud: false }];
-    type Figures = (typeof r.themes)[number]["lines"][number];
-    const figures = (f: Pick<Figures, "monthlyCents" | "yearCents" | "changePct">) =>
-      `${eur(f.monthlyCents)} a month, ${f.yearCents === null ? "no year" : `${eur(f.yearCents)} a year`}${f.changePct === null ? "" : `, ${f.changePct > 0 ? "+" : ""}${f.changePct} %`}`;
-    return [
-      {
-        id: "themes:window",
-        kind: "window",
-        title: `${r.window.first}..${r.window.last}, ${r.window.months} months`,
-        figure: `${eur(r.spendingCents)} spending`,
-        calc: [
-          `themes ${eur(r.totalCents)}: ${figures({ monthlyCents: r.totalMonthlyCents, yearCents: r.totalYearCents, changePct: null })}`,
-          `large purchases ${eur(r.large.cents)}`,
-          ...r.large.rows.map((x) => `large ${x.date} ${x.payee}: ${eur(x.cents)}`),
-        ],
-        rows: r.large.rows.length,
-        loud: false,
-      },
-      ...r.themes.map((t) => ({ id: `themes:${t.id}`, kind: "theme", title: t.heading, figure: figures(t), calc: t.lines.map((l) => `${l.heading}: ${figures(l)}`), rows: null, loud: false })),
-    ];
-  },
   behaviour: ({ ctx }) => {
-    const credit = creditStack(ctx);
-    const pay = paydayEffect(ctx);
     const split = splitCandidates(ctx);
     return [
-      {
-        id: "behaviour:credit",
-        kind: credit.told ? "told" : "quiet",
-        title: `${credit.active.value} consumer credit lines running, ${credit.opened.value} opened in 180 days (${credit.active.confidence})`,
-        figure: "",
-        calc: [
-          ...credit.lines.map((l) => `${l.kind} ${l.payee}: ${l.firstDay}..${l.lastDay}${l.active ? "" : ", ended"}${l.openedKnown ? "" : ", start before the history"}, paid ${eur(l.paid90Cents)} in 90 days`),
-          ...credit.links.map((k) => `drawn ${eur(k.drawCents)} (${k.drawId}), ${eur(k.extraCents)} beyond usual instalments to other lines`),
-        ],
-        rows: credit.active.evidence.length,
-        loud: false,
-      },
-      {
-        id: "behaviour:payday",
-        kind: pay.told ? "told" : pay.ratio ? "quiet" : "none",
-        title: pay.ratio ? `days after pay at ${pay.ratio.value} times the days before, chance ${pay.chance} (${pay.ratio.confidence})` : "no answer: under six covered cycles",
-        figure: pay.extraCents ? `${eur(pay.extraCents.value)} a cycle beyond the pace before` : "",
-        calc: [`${pay.cycles.length} cycles counted`, ...[...new Set(pay.skipped.map((x) => x.reason))].map((r) => `skipped ${pay.skipped.filter((x) => x.reason === r).length} as ${r}`)],
-        rows: pay.ratio?.evidence.length ?? null,
-        loud: false,
-      },
       ...split.questions.map((q) => ({
         id: `behaviour:split:${q.purchaseId}`,
         kind: "question",

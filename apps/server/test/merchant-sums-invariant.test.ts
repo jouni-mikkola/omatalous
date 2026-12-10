@@ -1,5 +1,5 @@
 /**
- * The merchant pages add money up in SQL (`merchantSummaries`, `merchantHistory`, `uncategorisedMerchants`), a third way
+ * The merchant pages add money up in SQL (`merchantSummaries`, `merchantHistory`), a third way
  * beside the core flows of the dashboard and the strip of the transaction list. Each check here sets one of those sums
  * against the flows of the same rows, in the own view and the household view, on a household with a refund, a card
  * statement, a loan account, money moved to savings and a joint account that is cut into parts.
@@ -125,17 +125,5 @@ describe("one merchant's summary agrees with the strip of its transaction list",
       if (sumOfMonths !== summary.year.outCents) mismatches.push(`${merchant}: months ${sumOfMonths}, year ${summary.year.outCents}`);
     }
     expect(mismatches.length, mismatches.join(" | ")).toBe(0);
-  });
-});
-
-describe("the list of what nothing recognised adds up to its rows", () => {
-  it.each(SCOPES)("its total is the spending of the rows nothing categorised, and its merchants add up to it (%s view)", async (scope) => {
-    const ctx = await contextOf(home.aino, scope);
-    const unknown = await get(home.aino, `/api/merchants/uncategorised?scope=${scope}`);
-    const rows = ctx.txs.filter((t) => t.amountCents < 0 && t.categorySource === "default" && t.category === "other" && !t.isTransfer && t.flows.consumption > 0);
-    expect(rows.length).toBeGreaterThan(0);
-    expect(unknown.totalCents).toBe(rows.reduce((n, t) => n + t.flows.consumption, 0));
-    expect(unknown.count).toBe(new Set(rows.map((t) => t.merchant)).size);
-    expect((unknown.items as { totalCents: number }[]).reduce((n, m) => n + m.totalCents, 0)).toBe(unknown.totalCents);
   });
 });

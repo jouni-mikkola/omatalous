@@ -222,52 +222,10 @@ describe("marks on subscriptions and alerts", () => {
   });
 });
 
-describe("marks reach the dashboard", () => {
-  type Alert = { id: string; kind: string; merchant?: string; title: string };
-  const alertsOf = async (client: { call: (m: string, p: string) => Promise<{ body: any }> }): Promise<Alert[]> => (await client.call("GET", "/api/dashboard")).body.alerts;
-  const askedAbout = async (client: Parameters<typeof alertsOf>[0]) => (await alertsOf(client)).filter((a) => a.kind === "forgotten").map((a) => a.merchant);
-
-  it("a subscription marked in use is not asked about until the mark is cleared", async () => {
-    const { admin } = await setupApp();
-    await admin.call("POST", "/api/demo");
-    expect(await askedAbout(admin)).toContain("Elixia");
-
-    await admin.call("PUT", "/api/marks", { subject: "merchant:Elixia", mark: "in_use" });
-    expect(await askedAbout(admin)).not.toContain("Elixia");
-
-    await admin.call("PUT", "/api/marks", { subject: "merchant:Elixia", mark: null });
-    expect(await askedAbout(admin)).toContain("Elixia");
-  });
-
-  it("a dismissed alert is gone for that user only", async () => {
-    const { admin, member } = await setupApp();
-    await admin.call("POST", "/api/demo");
-    const eero = await member("eero");
-    await eero.call("POST", "/api/demo");
-    const forgotten = (await alertsOf(admin)).find((a) => a.kind === "forgotten")!;
-
-    await admin.call("PUT", "/api/marks", { subject: `alert:${forgotten.id}`, mark: "dismissed" });
-    expect((await alertsOf(admin)).map((a) => a.id)).not.toContain(forgotten.id);
-    expect(await askedAbout(admin)).not.toContain(forgotten.merchant);
-    // the other user's demo data has the same merchant under an id of its own, and keeps its alert
-    expect(await askedAbout(eero)).toContain(forgotten.merchant);
-  });
-
-  it("a charge after the mark is a warning on the dashboard, and can be dismissed", async () => {
-    const { admin, s, adminId } = await setupApp();
-    await admin.call("POST", "/api/demo");
-    // the API stamps a mark with the clock; an earlier one is written the way an earlier request would have left it
-    await s.db.run("INSERT INTO user_marks (user_id, subject, mark, marked_at) VALUES (?, ?, 'cancelled', ?)", [adminId, "merchant:Elixia", "2026-09-15T08:00:00.000Z"]);
-    const warning = (await alertsOf(admin)).find((a) => a.kind === "cancelled");
-    expect(warning).toMatchObject({ merchant: "Elixia", title: "Elixia veloitti 1.10.2026, vaikka merkitsit sen lopetetuksi." });
-    expect(await askedAbout(admin)).not.toContain("Elixia");
-
-    await admin.call("PUT", "/api/marks", { subject: `alert:${warning!.id}`, mark: "dismissed" });
-    expect((await alertsOf(admin)).some((a) => a.kind === "cancelled")).toBe(false);
-  });
-
+describe("marks reach the reports", () => {
+  type Client = { call: (m: string, p: string) => Promise<{ body: any }> };
   type Housing = { loans: unknown[]; charges: { seriesId: string }[]; ask: boolean } | null;
-  const housingOf = async (client: Parameters<typeof alertsOf>[0]): Promise<Housing> => (await client.call("GET", "/api/reports?reports=housing")).body.housing;
+  const housingOf = async (client: Client): Promise<Housing> => (await client.call("GET", "/api/reports?reports=housing")).body.housing;
 
   it("the question about a home loan is the member's own: a tenant is not asked, one with nothing of a home is until that member answers, and the other is still asked", async () => {
     const { admin, member } = await setupApp();
@@ -366,7 +324,6 @@ describe("a mark follows a merchant whose name is derived again", () => {
 
 describe("a mark belongs to one series", () => {
   type Series = Parameters<typeof seriesMarkSubject>[0] & { merchant: string; monthlyCents: number };
-  type Alert = { kind: string; title: string; detail: string };
   type Call = { call: (method: string, path: string, body?: unknown) => Promise<{ status: number; body: any }> };
 
   /** A year of two subscriptions from one merchant on one account: 7,99 on the 3rd and 12,99 on the 17th. NOW is 9.10.2026. */
@@ -386,34 +343,21 @@ describe("a mark belongs to one series", () => {
     return [series[1]!, series[0]!];
   }
   const fixed = async (c: Call): Promise<number> => (await c.call("GET", "/api/reports?reports=fixedCosts")).body.fixedCosts.monthlyCents;
-  /** The alerts of the running month, or of September and October with `SINCE_SEPTEMBER`. */
-  const alertsOf = async (c: Call, kind: string, query = ""): Promise<Alert[]> => (await c.call("GET", `/api/dashboard${query}`)).body.alerts.filter((a: Alert) => a.kind === kind);
-  const SINCE_SEPTEMBER = "?from=2026-09-01&to=2026-10-09";
-  const plain = (text: string) => text.replace(/\s/g, " ");
 
-  it("two series of one merchant, one marked: the other still shows, is still asked about and still warns", async () => {
-    const { admin, s, adminId } = await setupApp();
+  it("two series of one merchant, one marked: the other still shows", async () => {
+    const { admin, s } = await setupApp();
     const [small, large] = await twoSeries(s, admin);
     expect(await fixed(admin)).toBe(799 + 1299);
-    expect((await alertsOf(admin, "forgotten")).map((a) => plain(a.title))).toEqual(["Netflix 12,99 € kuussa, 156 € vuodessa", "Netflix 7,99 € kuussa, 96 € vuodessa"]);
 
     const subject = seriesMarkSubject(small);
     expect(subject).toMatch(/^series:out:[^:]+:Netflix#799$/);
     const saved = await admin.call("PUT", "/api/marks", { subject, mark: "cancelled" });
     expect(saved).toMatchObject({ status: 200, body: { marks: [{ subject, mark: "cancelled" }] } });
     expect(await fixed(admin)).toBe(1299);
-    expect((await alertsOf(admin, "forgotten")).map((a) => plain(a.title))).toEqual(["Netflix 12,99 € kuussa, 156 € vuodessa"]);
-    // marked today, so nothing was charged after it
-    expect(await alertsOf(admin, "cancelled")).toEqual([]);
-
-    // an earlier mark: the charge of 3.10. came after it, and the 12,99 of 17.9. is not its series
-    await s.db.run("UPDATE user_marks SET marked_at = ? WHERE user_id = ? AND subject = ?", ["2026-09-10T08:00:00+03:00", adminId, subject]);
-    expect((await alertsOf(admin, "cancelled", SINCE_SEPTEMBER)).map((a) => [plain(a.title), plain(a.detail)])).toEqual([["Netflix veloitti 3.10.2026, vaikka merkitsit sen lopetetuksi.", "7,99 €"]]);
 
     // taken away, both are back
     await admin.call("PUT", "/api/marks", { subject, mark: null });
     expect(await fixed(admin)).toBe(799 + 1299);
-    expect(await alertsOf(admin, "forgotten")).toHaveLength(2);
     expect(seriesMarkSubject(large)).not.toBe(subject);
   });
 
@@ -422,9 +366,6 @@ describe("a mark belongs to one series", () => {
     await twoSeries(s, admin);
     await s.db.run("INSERT INTO user_marks (user_id, subject, mark, marked_at) VALUES (?, ?, 'cancelled', ?)", [adminId, "merchant:Netflix", "2026-09-10T08:00:00+03:00"]);
     expect(await fixed(admin)).toBe(0);
-    expect(await alertsOf(admin, "forgotten")).toEqual([]);
-    // every charge of the merchant after the mark, whatever its series
-    expect((await alertsOf(admin, "cancelled", SINCE_SEPTEMBER)).map((a) => plain(a.detail))).toEqual(["2 veloitusta, yhteensä 20,98 €"]);
     // nothing rewrote the stored row, and it is taken away under its own subject
     expect((await admin.call("GET", "/api/recurring")).body.marks.map((m: { subject: string }) => m.subject)).toEqual(["merchant:Netflix"]);
     expect((await admin.call("PUT", "/api/marks", { subject: "merchant:Netflix", mark: null })).body.marks).toEqual([]);
@@ -458,7 +399,6 @@ describe("a mark belongs to one series", () => {
     await eero.call("PUT", "/api/marks", { subject: seriesMarkSubject(small), mark: "cancelled" });
     expect(await fixed(eero)).toBe(1299);
     expect(await fixed(admin)).toBe(799 + 1299);
-    expect(await alertsOf(admin, "forgotten")).toHaveLength(2);
     expect((await admin.call("GET", "/api/recurring")).body.marks).toEqual([]);
     expect((await admin.call("GET", "/api/recurring?scope=household")).body.marks).toEqual([]);
   });

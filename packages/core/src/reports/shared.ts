@@ -1,7 +1,7 @@
 import type { AnalysisContext, AnalysisTx } from "../analysis/context.ts";
 import { monthKnown } from "../analysis/coverage.ts";
 import type { DateRange } from "../analysis/period.ts";
-import { themeWindow } from "../analysis/themes-report.ts";
+import { themeWindow } from "../analysis/theme-window.ts";
 import { isCompleteMonth } from "../analysis/usual.ts";
 import { fromMonthIndex, monthEnd, monthIndex } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";

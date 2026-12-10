@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
-import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { type Flows, totalsOf } from "../src/analysis/flows.ts";
 import { completeMonthsBefore, isCompleteMonth } from "../src/analysis/usual.ts";
 import { USUAL_MONTHS } from "../src/thresholds.ts";
@@ -346,30 +345,6 @@ describe("one definition", () => {
     it("money taken out of savings is a negative rate, and no income gives none", () => {
       expect(totalsOf([flow({ income: 100000 }), flow({ saved: -20000 })]).savingsRate).toBeCloseTo(-0.2, 10);
       expect(totalsOf([flow({ consumption: 1000 }), flow({ saved: 500 })]).savingsRate).toBeNull();
-    });
-
-
-    // the totals the bridge tells when it stands on the complete months of a running range; null in any other basis
-    const settledOf = (d: ReturnType<typeof buildDashboard>) => (d.bridge.basis === "settled" ? d.bridge.totals : null);
-
-    it("settled leaves the running month out of a running range", () => {
-      const running = createContext(dataset().filter((t) => t.bookingDate <= today), [checking], today);
-      const upToNow = buildDashboard(running, { from: "2026-01-01", to: today });
-      expect(upToNow.running).toBe(true);
-      expect(settledOf(upToNow)).toEqual(buildDashboard(running, { from: "2026-01-01", to: "2026-09-30" }).totals);
-      // the running month has its bills and some of its income: the totals include it, settled does not
-      expect(upToNow.totals.expenseCents).toBeGreaterThan(settledOf(upToNow)!.expenseCents);
-      // a range that has ended, and the running month alone, have none
-      expect(settledOf(buildDashboard(running, { from: "2026-01-01", to: "2026-09-30" }))).toBeNull();
-      expect(settledOf(buildDashboard(running, { from: "2026-10-01", to: today }))).toBeNull();
-      // a range that starts inside a month leaves that month out: August 15 to today settles September alone
-      expect(settledOf(buildDashboard(running, { from: "2026-08-15", to: today }))).toEqual(buildDashboard(running, { from: "2026-09-01", to: "2026-09-30" }).totals);
-    });
-
-    it("settled leaves the first, partly fetched month out too", () => {
-      const partly = createContext(dataset().filter((t) => t.bookingDate >= "2026-02-10"), [checking], today);
-      const run = buildDashboard(partly, { from: "2026-01-01", to: today });
-      expect(settledOf(run)).toEqual(buildDashboard(partly, { from: "2026-03-01", to: "2026-09-30" }).totals);
     });
   });
 

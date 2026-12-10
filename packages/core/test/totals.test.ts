@@ -54,11 +54,10 @@ describe("totals: Tulos is what stayed on the accounts", () => {
       const last = monthEnd(row.month);
       expect(row.leftCents, row.month).toBe(stayed(ctx, first < from ? from : first, last > h.today ? h.today : last));
     }
-    // the month page of the latest month that has ended: its totals and the bridge under them
+    // the month page of the latest month that has ended
     const month = cash.rows.filter((r) => r.complete).at(-1)!.month;
     const d = buildDashboard(ctx, { from: `${month}-01`, to: monthEnd(month) });
     expect(d.totals.leftCents, month).toBe(stayed(ctx, `${month}-01`, monthEnd(month)));
-    expect(d.bridge.totals.leftCents, month).toBe(d.totals.leftCents);
   });
 
   it("the kit household that drew a credit: the month of the car is covered with credit, and what stayed of the credit is in Tulos", () => {
