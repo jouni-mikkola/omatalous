@@ -3,10 +3,11 @@
  * (`reconcile`, core). Read-only, worked out on every read and never stored. The answer is for an account the viewer
  * sees, from that account row's own rows and history and the whole account's balances and rows in another currency.
  */
-import { type BalanceInput, compactReconcile, reconcile, type ReconcileBalance, type ReconcileResult } from "@banking/core";
+import { type AnalysisContext, type BalanceInput, compactReconcile, reconcile, type ReconcileBalance, type ReconcileResult } from "@banking/core";
 import { accountKey } from "../db/household-repo.ts";
 import type { StoredAccount } from "../db/rows.ts";
 import type { Services } from "./context.ts";
+import { memoOn } from "./context-memo.ts";
 
 type Seen = Pick<StoredAccount, "id" | "userId" | "identity" | "type" | "currency">;
 
@@ -21,8 +22,18 @@ export function withProof(balances: readonly BalanceInput[], reconciled: Readonl
 /**
  * Per account given, its result, or null for one that is not reconciled (a card, a loan, another currency). The caller
  * hands over only accounts the viewer may see: the rows of an account shared with the viewer are read as the owner's.
+ * With the context of the request the answer is kept beside it until the day, the data versions of the accounts' owners
+ * or a record of these accounts' balances and history change; the caller reads it and never changes it.
  */
-export async function reconcileOf(s: Services, viewerId: string, accounts: readonly Seen[]): Promise<Map<string, ReconcileResult | null>> {
+export async function reconcileOf(s: Services, viewerId: string, accounts: readonly Seen[], ctx?: AnalysisContext): Promise<Map<string, ReconcileResult | null>> {
+  if (!ctx) return reconcileNow(s, viewerId, accounts);
+  const ids = accounts.map((a) => a.id).sort();
+  const [version, stamp] = await Promise.all([s.settings.dataVersionOf([viewerId, ...accounts.map((a) => a.userId)]), s.finance(viewerId).recordStamp([...new Set(accounts.map(accountKey))], ids)]);
+  const slot = memoOn(ctx, "reconcile", [viewerId, ids, s.today(), version, stamp], () => ({ answer: undefined as Map<string, ReconcileResult | null> | undefined }));
+  return (slot.answer ??= await reconcileNow(s, viewerId, accounts));
+}
+
+async function reconcileNow(s: Services, viewerId: string, accounts: readonly Seen[]): Promise<Map<string, ReconcileResult | null>> {
   const out = new Map<string, ReconcileResult | null>();
   const repo = s.finance(viewerId);
   const keys = [...new Set(accounts.map(accountKey))];

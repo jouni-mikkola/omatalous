@@ -61,6 +61,20 @@ export class BalanceRecordRepo {
     }));
   }
 
+  /**
+   * A short text that changes whenever a balance or a history record of these accounts is written (a fetch writes both
+   * even when no row moved), so an answer worked out from them can be kept until it does.
+   */
+  async recordStamp(keys: readonly string[], accountIds: readonly string[]): Promise<string> {
+    if (!keys.length) return "";
+    const row = await this.ctx.db.first<Record<string, unknown>>(
+      `SELECT (SELECT COUNT(*) || ',' || COALESCE(MAX(fetched_at), '') FROM account_balances WHERE account_key IN (${keys.map(() => "?").join(",")})) AS balances,
+              (SELECT COUNT(*) || ',' || COALESCE(MAX(recorded_at), '') FROM account_history WHERE account_id IN (${accountIds.map(() => "?").join(",")})) AS history`,
+      [...keys, ...accountIds],
+    );
+    return `${row?.balances}|${row?.history}`;
+  }
+
   /** The first day the app asked for of each given account row (`account_history.asked_from`); a row that has no record is left out. */
   async askedFromOf(accountIds: readonly string[]): Promise<Map<string, string>> {
     if (!accountIds.length) return new Map();

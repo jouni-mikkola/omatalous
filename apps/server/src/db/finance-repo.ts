@@ -105,6 +105,7 @@ export class FinanceRepo {
   rowKeyHolders(...args: Parameters<StatementRepo["rowKeyHolders"]>) { return this.statements.rowKeyHolders(...args); }
   overlappingBill(...args: Parameters<StatementRepo["overlappingBill"]>) { return this.statements.overlappingBill(...args); }
   balancesOf(...args: Parameters<BalanceRecordRepo["balancesOf"]>) { return this.balanceRecord.balancesOf(...args); }
+  recordStamp(...args: Parameters<BalanceRecordRepo["recordStamp"]>) { return this.balanceRecord.recordStamp(...args); }
   askedFromOf(...args: Parameters<BalanceRecordRepo["askedFromOf"]>) { return this.balanceRecord.askedFromOf(...args); }
   bookedRowsFrom(...args: Parameters<BalanceRecordRepo["bookedRowsFrom"]>) { return this.balanceRecord.bookedRowsFrom(...args); }
   replaceDemoBalances(...args: Parameters<BalanceRecordRepo["replaceDemoBalances"]>) { return this.balanceRecord.replaceDemoBalances(...args); }

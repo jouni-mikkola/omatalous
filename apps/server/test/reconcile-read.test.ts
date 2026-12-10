@@ -137,6 +137,8 @@ describe("the demo household", () => {
       "SELECT t.id, t.booking_date FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE a.type = 'checking' ORDER BY t.booking_date LIMIT 1 OFFSET 100",
     ))!;
     await app.db.run("UPDATE transactions SET amount_cents = amount_cents + 1 WHERE id = ?", [mid.id]);
+    // a change of a row bumps the user's data version, which is what the kept answer follows
+    await app.s.settings.bumpUserDataVersion(app.adminId);
     const after = (await app.admin.call("GET", "/api/meta")).body.accounts.find((a: { type: string }) => a.type === "checking").reconcile;
     expect(after.status).toBe("proved");
     expect(after.provedFrom! > mid.booking_date).toBe(true);
