@@ -192,7 +192,8 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const incoming = ctx.txs.filter((t) => t.amountCents > 0);
   const keyOf = payerKeysOf(incoming, ctx.pooled);
   // the run's median: every row of the member's, not the window's (applyPayerRoles reads the same rows)
-  const steady = steadyBy(incoming, keyOf);
+  // wallet rows that name no sender are many people's money: they make no payer steady
+  const steady = steadyBy(incoming.filter((t) => !isUnnamedMobilePay(t)), keyOf);
   // the keys a payer's rows were known by before they were one: a payer put aside under any of them stays aside
   const rawKeys = new Map<string, Set<string>>();
   for (const t of incoming) {
@@ -212,12 +213,12 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const covered = new Set<string>();
   for (const [key, all] of byPayer) {
     // a row an answer reaches is the answer's to say; a payer whose rows were answered by account number may have others by name
-    const open = all.filter((t) => isOpenIncome(t, ctx.netted) && !payerRoleOf(payers.roles, t, payers.memberId));
+    // the bank may print the wallet company as the payer: a row that names no sender is not asked about under that name either
+    const open = all.filter((t) => isOpenIncome(t, ctx.netted) && !isUnnamedMobilePay(t) && !payerRoleOf(payers.roles, t, payers.memberId));
     if (!open.length) continue;
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
-    // the wallet is known by its own key or, when the bank prints the wallet company as the payer, by that company's name
-    if (key === WALLET_PAYER_KEY || open.every(isUnnamedMobilePay) || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
+    if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));

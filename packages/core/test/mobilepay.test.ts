@@ -283,8 +283,11 @@ describe("what is left is asked once", () => {
   const asked = (rows: Transaction[], payers?: PayerInput) => buildQuestions(createContext(run(rows, payers), [checking], today), { from: "2026-09-01", to: today }, { ...NO_INPUTS, ...(payers ? { payers } : {}) }).items;
 
   it("unmatched MobilePay money in is no question, by the wallet or by its rows, whatever the wallet company's legal form", () => {
-    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), ...["c", "d", "e"].map((id, n) => ({ ...friend(id, `2026-09-2${n}`, 400), counterparty: "VIPPS MOBILEPAY AS," }))];
+    const rows = [friend("a", "2026-09-04", 60), friend("b", "2026-09-15", 70), ...["c", "d", "e", "g", "h"].map((id, n) => ({ ...friend(id, `2026-0${5 + n}-20`, 400), counterparty: "VIPPS MOBILEPAY AS," }))];
     expect(asked(rows, { memberId: "m", roles: [] })).toEqual([]);
+    // one row of the wallet company's that does name its sender does not bring the nameless ones back
+    const named = { ...friend("f", "2026-09-25", 20), counterparty: "VIPPS MOBILEPAY AS,", description: "MobilePay Matti Meikalainen" };
+    expect(asked([...rows, named], { memberId: "m", roles: [] })).toEqual([]);
     expect(asked(rows)).toEqual([]);
   });
 
