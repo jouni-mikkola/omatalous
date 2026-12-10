@@ -8,6 +8,7 @@
  * in a figure twice because no link says they are one (`maybeTwice` and `overdraftTwice` of `household-debts.ts`).
  */
 import { bufferCash } from "../analysis/buffer-cash.ts";
+import { monthIndex, monthOf } from "../dates.ts";
 import { debtsOf } from "../analysis/card-settled.ts";
 import { type EndedCredit, paidOffCredits } from "../ended-credit.ts";
 import type { AnalysisContext } from "../analysis/context.ts";
@@ -227,11 +228,12 @@ export function inCostOrder(rows: readonly LoanRow[]): LoanRow[] {
   return [...rows].sort((a, b) => part(a) - part(b) || byDescending(rate(a), rate(b)) || byDescending(dearness(a), dearness(b)) || byDescending(year(a), year(b)));
 }
 
-/** The plan with `extraCents` more a month, and the interest and fees it saves beyond what `plan` already saves. */
+/** The plan with `extraCents` more a month, the interest and fees it saves beyond what `plan` already saves, and how many months sooner its last debt ends. */
 interface PlanStep {
   extraCents: number;
   plan: PayoffPlan;
   savedMoreCents: number;
+  monthsEarlier: number;
 }
 
 function sliderSteps(debts: readonly Debt[], day: IsoDate, base: PayoffPlan, buffer: { netCents: number; spendCents: number }, costOf: (debt: Debt) => DebtCost | null): PlanStep[] {
@@ -239,7 +241,7 @@ function sliderSteps(debts: readonly Debt[], day: IsoDate, base: PayoffPlan, buf
   for (const extraCents of SLIDER_STEPS_CENTS) {
     const plan = payoffPlan(debts, day, extraCents, buffer, costOf);
     if (plan === null) return [];
-    steps.push({ extraCents, plan, savedMoreCents: plan.savedCents - base.savedCents });
+    steps.push({ extraCents, plan, savedMoreCents: plan.savedCents - base.savedCents, monthsEarlier: monthIndex(monthOf(base.debtFreeDate)) - monthIndex(monthOf(plan.debtFreeDate)) });
   }
   const last = steps.at(-1)!.plan;
   return last.debtFreeDate >= base.debtFreeDate && last.savedCents <= base.savedCents ? [] : steps;

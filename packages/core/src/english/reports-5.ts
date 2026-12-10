@@ -290,6 +290,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.dl_slider": "Pay more on the debts each month",
   "rpt.dl_extra": "+{amount} / mo",
   "rpt.dl_saved": "Saves {amount} in interest",
+  "rpt.dl_earlier": "{months} mo sooner",
   "rpt.dl_q": "When each debt ends",
   "rpt.dl_aria": "The last payment of each debt on a year axis",
   "rpt.dl_own": "Dotted: would end on its own payments",

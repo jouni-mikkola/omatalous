@@ -15,6 +15,7 @@ import { sameDebtTwice } from "../parts.tsx";
 import { typedByText } from "../../../part.ts";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
 import { dearWord } from "../holdings/holding-rows.ts";
+import { type LenderRow, LenderRows } from "../holdings/LenderRows.tsx";
 import { MissingBalances } from "../holdings/MissingBalances.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
@@ -315,17 +316,21 @@ function Loans({ ctx }: SectionProps) {
   // where "Täydennä lainat" leads: the list when it still asks about an unsaved debt (not `asked`) or a connected card's
   // unknown rate (the list keeps asking it), else the drill of the first saved loan the viewer can change whose cost has a
   // missing fact (its own form asks for it), else nowhere
-  const listAsks = r.unsaved.some((u) => !u.asked) || r.loans.some((l) => l.id.startsWith("account:") && l.accountType === "credit_card" && l.cost?.unknown === "rate");
+  // a lender typed in this section's own rows is not sent to the list
+  const listAsks = r.unsaved.some((u) => !u.asked && (u.key === undefined || u.kind === undefined)) || r.loans.some((l) => l.id.startsWith("account:") && l.accountType === "credit_card" && l.cost?.unknown === "rate");
   const ownUnknown = r.loans.find((l) => changesLoan(l) && l.cost?.unknown != null);
   const fillHref = listAsks ? LOAN_TERMS_HASH : ownUnknown ? loanHash(ownUnknown.id) : null;
   // the table holds the debts that have a balance; the others are one short list with a link on each that can be changed here
   const tabled = entries.filter(hasBalance);
-  const blank = entries.filter((e) => !hasBalance(e)).map((e) => ({ id: e.id, name: e.loan ? e.loan.name : e.unsaved.name, href: e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null }));
+  // a lender the rows show is typed here, in its own row of fields (the form of Aloitus); a card or a saved loan with no balance stays in the short list
+  const lenders: LenderRow[] = r.unsaved.flatMap((u) => (u.key !== undefined && u.kind !== undefined ? [{ key: u.key, name: u.name, kind: u.kind, kindUnknown: u.kindUnknown === true, baseCents: u.baseCents ?? null, monthlyCents: u.monthlyCents }] : []));
+  const typedHere = (e: Entry): boolean => e.unsaved?.key !== undefined && e.unsaved.kind !== undefined;
+  const blank = entries.filter((e) => !hasBalance(e) && !typedHere(e)).map((e) => ({ id: e.id, name: e.loan ? e.loan.name : e.unsaved.name, href: e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null }));
   // a column is shown when a debt has its figure: one of dashes alone says nothing
   const rates = tabled.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
   const costs = r.cost12.cents !== null || tabled.some((e) => e.loan?.cost?.next12 != null);
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
-  const asking = r.unsaved.filter((u) => !u.asked).length;
+  const asking = r.unsaved.filter((u) => !u.asked && (u.key === undefined || u.kind === undefined)).length;
   const addBalances = asking > 0;
   // each debt's payment, the figure of Maksut kuukaudessa opens them; a card has none to tell
   const payments = entries.flatMap((e) => (e.loan ? (e.loan.accountType === "credit_card" ? [] : [{ id: e.id, name: e.loan.name, value: payment(e.loan).value === null ? DASH : [payment(e.loan).value, payment(e.loan).sub].filter(Boolean).join(" ") }]) : e.unsaved.card ? [] : [{ id: e.id, name: e.unsaved.name, value: e.unsaved.monthlyCents === null ? DASH : t("rpt.ln_per_month", { amount: money(e.unsaved.monthlyCents, false) }) }]));
@@ -424,6 +429,7 @@ function Loans({ ctx }: SectionProps) {
         csv={false}
       />
       )}
+      <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} />
       <MissingBalances rows={blank} />
     </ReportPanel>
   );

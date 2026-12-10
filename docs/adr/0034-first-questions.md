@@ -40,4 +40,7 @@ One page, Aloitus (`#/setup`), asks these questions one to a screen, each with t
 
 - The questions cost a request of their own, made only by the page.
 - A household that skips the page has the figures it had: nothing reads whether the page was seen.
+- Varat ja velat types a lender with the same fields (`LenderFields`): the lenders with no balance are rows of the
+  section Lainat, and its head no longer sends anyone to Tarkistettavat for them. Tarkistettavat still asks of a
+  lender in its own item, through the same route.
 - `GET /api/setup` reads the queue of Tarkistettavat as well, so it costs what that page costs.

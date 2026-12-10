@@ -102,4 +102,12 @@ export const EN_REPORTS_3: Record<keyof typeof FI_REPORTS_3, string> = {
   "rpt.eo_place": "Place",
   "rpt.eo_last": "Last visit",
   "rpt.eo_per_visit": "Per visit",
+  "rpt.dp_title": "Loan payments",
+  "rpt.dp_base": "Instalment",
+  "rpt.dp_extra": "Extra",
+  "rpt.dp_chart": "Loan payments by month, instalment and extra",
+  "rpt.dp_lender": "Lender",
+  "rpt.dp_caption": "Loan payments by lender, 12 months",
+  "rpt.dp_base_now": "Instalment now",
+  "rpt.dp_ended": "Ended",
 };
