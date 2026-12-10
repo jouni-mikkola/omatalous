@@ -34,6 +34,7 @@ const USES_SPEND_ROWS = [
   // a category's spending to a day of the month, from spendRows
   "analysis/usual.ts",
   "reports/categories.ts",
+  "reports/eating-out.ts",
   "reports/pivot.ts",
   "reports/spending-months.ts",
   "reports/tax-year.ts",

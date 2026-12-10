@@ -12,7 +12,30 @@ import type { ReportSection, SectionProps } from "../types.ts";
 
 type Report = NonNullable<ReportsData["eatingOut"]>;
 type Kind = Report["kinds"][number]["kind"];
-type Place = Report["places"][number];
+/** A row of the table: a place with its kinds, the largest sum first. */
+type Place = Omit<Report["places"][number], "kind"> & { kinds: Kind[] };
+
+/**
+ * The places as the table lists them. With a kind picked, the rows of that kind; with none, one row for a place, so a
+ * place with lunches and dinners is one name and one link, and its figures are those of all its rows.
+ */
+function placesOf(r: Report, kind: Kind | null): Place[] {
+  if (kind !== null) return r.places.filter((p) => p.kind === kind).map((p) => ({ ...p, kinds: [p.kind] }));
+  const byName = new Map<string, Place>();
+  for (const p of r.places) {
+    const was = byName.get(p.name);
+    if (!was) {
+      byName.set(p.name, { ...p, kinds: [p.kind] });
+      continue;
+    }
+    was.kinds.push(p.kind);
+    was.cents += p.cents;
+    was.visits += p.visits;
+    was.perVisitCents = was.visits ? Math.round(was.cents / was.visits) : null;
+    if (p.lastDate > was.lastDate) was.lastDate = p.lastDate;
+  }
+  return [...byName.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name));
+}
 
 /** A kind has the same colour whatever kinds the period holds. */
 const TINT: Record<Kind, number> = { lunch: 1, restaurant: 2, cafe: 3, fast_food: 4, delivery: 5, bar: 6 };
@@ -56,7 +79,7 @@ function EatingOut({ ctx }: SectionProps) {
   const litCents = own ? (own.values[lit] ?? 0) : (r.totals[lit] ?? 0);
   const what = own ? KIND_LABEL[own.kind]() : section.title;
   const kicker = t("rpt.eo_of_month", { what, month: monthLong(r.months[lit]!) });
-  const places = kind === null ? r.places : r.places.filter((p) => p.kind === kind);
+  const places = placesOf(r, kind);
   const largest = Math.max(1, ...places.map((p) => p.cents));
   const columns: Column<Place>[] = [
     { key: "name", label: t("rpt.eo_place"), kind: "text", rowHead: true, sort: (p) => p.name, cell: (p) => <a href={`#/transactions${query({ merchant: p.name, from: r.from, to: r.to })}`}>{p.name}</a>, csv: (p) => p.name },
@@ -65,12 +88,16 @@ function EatingOut({ ctx }: SectionProps) {
       label: t("rpt.eo_kinds"),
       kind: "text",
       cell: (p) => (
-        <span className="eo-kind">
-          <i className="ms-dot" data-tint={TINT[p.kind]} aria-hidden="true" />
-          {KIND_LABEL[p.kind]()}
+        <span className="eo-kind-set">
+          {p.kinds.map((k) => (
+            <span className="eo-kind" key={k}>
+              <i className="ms-dot" data-tint={TINT[k]} aria-hidden="true" />
+              {KIND_LABEL[k]()}
+            </span>
+          ))}
         </span>
       ),
-      csv: (p) => KIND_LABEL[p.kind](),
+      csv: (p) => p.kinds.map((k) => KIND_LABEL[k]()).join(", "),
     },
     { key: "visits", label: t("rpt.eo_visits"), kind: "count", sort: (p) => p.visits, cell: (p) => count(p.visits) },
     { key: "last", label: t("rpt.eo_last"), kind: "date", sort: (p) => p.lastDate, cell: (p) => date(p.lastDate, ctx.meta.today), csv: (p) => p.lastDate },
@@ -114,25 +141,21 @@ function EatingOut({ ctx }: SectionProps) {
           onPart={(key) => setPicked((was) => (was === key ? null : (key as Kind)))}
           label={t("rpt.eo_chart")}
         />
-        <ul className="eo-kinds" role="group" aria-label={t("rpt.eo_kinds")}>
-          <li>
-            <button type="button" aria-pressed={kind === null} onClick={() => setPicked(null)}>
-              {t("rpt.eo_all")}
-            </button>
-          </li>
+        <div className="eo-kinds" role="group" aria-label={t("rpt.eo_kinds")}>
+          <button type="button" aria-pressed={kind === null} onClick={() => setPicked(null)}>
+            {t("rpt.eo_all")}
+          </button>
           {r.kinds.map((k) => (
-            <li key={k.kind}>
-              <button type="button" aria-pressed={kind === k.kind} onClick={() => setPicked(kind === k.kind ? null : k.kind)}>
-                <i className="ms-dot" data-tint={TINT[k.kind]} aria-hidden="true" />
-                {KIND_LABEL[k.kind]()}
-                <b className="num">{answerMoney(k.totalCents)}</b>
-              </button>
-            </li>
+            <button type="button" key={k.kind} aria-pressed={kind === k.kind} onClick={() => setPicked(kind === k.kind ? null : k.kind)}>
+              <i className="ms-dot" data-tint={TINT[k.kind]} aria-hidden="true" />
+              {KIND_LABEL[k.kind]()}
+              <b className="num">{answerMoney(k.totalCents)}</b>
+            </button>
           ))}
-        </ul>
+        </div>
         <LiveReadout text={`${kicker} ${answerMoney(litCents)}`} />
       </section>
-      <Table<Place> caption={t("rpt.eo_places")} rows={places} rowKey={(p) => `${p.kind}:${p.name}`} columns={columns} search={false} />
+      <Table<Place> caption={t("rpt.eo_places")} rows={places} rowKey={(p) => p.name} columns={columns} search={false} />
     </div>
   );
 }
