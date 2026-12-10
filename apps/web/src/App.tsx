@@ -40,9 +40,11 @@ export function App() {
     else fallBackToFinnish();
     holdFiguresFor(next.user, ticket);
     const id = next.user?.id ?? null;
-    if (id !== answersOf.current) forgetAnswers();
+    // the page that is leaving is left first: emptying the cache under it makes its queries ask again, signed out
+    const forget = id !== answersOf.current;
     answersOf.current = id;
     setAuth(next);
+    if (forget) forgetAnswers();
   };
 
   useEffect(() => {

@@ -12,9 +12,10 @@ import { Notice } from "../../../components/ui/Notice.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
 import { answerMoney, date, monthLabel, monthLong, money } from "../../../format.ts";
 import { SETTINGS_ANCHOR, settingsHash } from "../../../routes.ts";
-import { figureName, t } from "../../../text.ts";
+import { figureName, t, tn } from "../../../text.ts";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { HoldingPanels, type HoldingSide } from "../holdings/HoldingPanels.tsx";
+import { OpenDebts } from "../holdings/OpenDebts.tsx";
 import { BALANCES_ID } from "./ids.ts";
 import { listsLoans } from "./Loans.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
@@ -72,8 +73,11 @@ function Balances({ ctx }: SectionProps) {
   }));
   const picked = Math.max(0, month !== null ? shown.findIndex((m) => m.month === month) : shown.length - 1);
   const lit = shown[hovered ?? picked];
-  const owes = (h.debtCents ?? 0) > 0 && debtsWithoutBalance(h) === 0;
+  const lacking = debtsWithoutBalance(h);
+  const owes = (h.debtCents ?? 0) > 0 && lacking === 0;
   const hasDebt = shown.some((m) => m.debt !== null);
+  // the cards are in the books from their first row: a month before it with money known has no card debt in the chart, though a card may have been owed
+  const cardGap = r.cardsFrom !== null && hasDebt && shown.some((m) => m.debt === null && m.cash !== null);
   const kicker = lit ? (lit.month === last ? t("holdings.assets_today") : t("holdings.assets_at", { month: monthLong(lit.month) })) : "";
   const cashText = lit?.cash == null ? "–" : answerMoney(lit.cash);
   const table = (
@@ -130,6 +134,12 @@ function Balances({ ctx }: SectionProps) {
                     <b className="num">{lit.debt === null ? "–" : answerMoney(lit.debt)}</b>
                   </li>
                 )}
+                {lacking > 0 && (
+                  <li>
+                    <span>{t("holdings.other_debts")}</span>
+                    <b className="num">{tn(lacking, "holdings.other_debts_one", "holdings.other_debts_many")}</b>
+                  </li>
+                )}
                 {owes && (
                   <li>
                     <span>{figureName("netWorth")}</span>
@@ -148,6 +158,7 @@ function Balances({ ctx }: SectionProps) {
               onSide={(next) => setSide((was) => (was === next ? null : next))}
               label={t("holdings.chart")}
             />
+            {cardGap && <p className="muted">{t("holdings.cards_from", { date: date(r.cardsFrom!) })}</p>}
             <LiveReadout text={`${kicker} ${cashText}`} />
           </>
         )}
@@ -160,7 +171,8 @@ function Balances({ ctx }: SectionProps) {
         </Notice>
       )}
       {/* a viewer with no account has nothing more here */}
-      {r.accounts.length > 0 && <HoldingPanels holdings={h} meta={ctx.meta} loansListed={listsLoans(ctx.data.loans)} changes={r.rowChanges} side={side} />}
+      {r.accounts.length > 0 && <HoldingPanels holdings={h} meta={ctx.meta} loansListed={listsLoans(ctx.data.loans)} changes={r.rowChanges} side={side} whole={ctx.scope === "household"} />}
+      <OpenDebts open={ctx.data.loans.open} />
       <EndedCredits ended={ctx.data.loans.ended} />
     </div>
   );

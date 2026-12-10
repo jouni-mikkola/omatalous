@@ -65,6 +65,8 @@ export interface BalanceReport {
    * the day, added up, 0 for a card in credit. Null in a month `total` is, and where no card has a balance yet.
    */
   cardDebt: (number | null)[];
+  /** The first day any credit card has a balance (its first row), null without a card: the months before it have no card debt in `cardDebt`, though a card may have been owed then. */
+  cardsFrom: IsoDate | null;
   /**
    * What each row of the accounts and cards shows moved over the `ROW_CHANGE_DAYS` before today: an account's balance, a card's debt
    * (a card that owes more is a plus). Null for an account not known on the earlier day.
@@ -203,6 +205,8 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
     const owed = every.filter((s) => cardIds.has(s.accountId) && s.values[m] !== null).map((s) => Math.max(0, -s.values[m]!));
     return held === null || owed.length === 0 ? null : owed.reduce((a, b) => a + b, 0);
   });
+  const cardStarts = [...cardIds].flatMap((id) => (walks.has(id) ? [walks.get(id)!.firstDay] : []));
+  const cardsFrom = cardStarts.length > 0 ? fromDayNumber(Math.min(...cardStarts)) : null;
   const sinceDay = ctx.todayDay - ROW_CHANGE_DAYS;
   const rowChanges = {
     from: fromDayNumber(sinceDay),
@@ -256,5 +260,5 @@ export function balanceReport(ctx: AnalysisContext, range: DateRange, accounts: 
   // a connected loan with no balance is still in `accountsLessDebt` as the loan was typed: it is not missing from the picture
   const typedDebt = new Set(debts.sources.filter((s) => s.typed !== null).map((s) => s.accountId));
   const missing = accounts.filter((a) => !walks.has(a.id) && !typedDebt.has(a.id)).map((a) => ({ accountId: a.id, name: a.name, type: a.type, foreign: a.foreign ?? null }));
-  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, cardDebt, rowChanges, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), owed, owedChange, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
+  return { months: monthLabels(months), accounts: withChange, total, monthChange, missing, accountsLessDebt, cardDebt, cardsFrom, rowChanges, debt, daily: { from: fromDayNumber(dailyFrom), cents: daily }, netWorth: { from: fromDayNumber(dailyFrom), cents: netWorth }, netChange: netChangeOf(dailyFrom, netWorth), owed, owedChange, change, lowest: low && { day: fromDayNumber(low.day), cents: low.cents }, peak: peakDay(dailyFrom, daily), holdings: buildHoldings(ctx, accounts, inputs), bufferMonths: bufferCash(ctx, accounts, inputs).months };
 }

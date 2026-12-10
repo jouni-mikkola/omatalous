@@ -21,6 +21,7 @@
 @media (pointer: coarse) { .bal-account-name a { display: inline-flex; align-items: center; min-block-size: var(--tap-min); } }
 .bal-account-sum { justify-self: end; display: inline-flex; align-items: baseline; }
 .bal-change { justify-self: end; text-align: end; font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums lining-nums; color: var(--text-2); white-space: nowrap; }
+.bal-change-word { display: none; }
 .bal-change[data-tone="good"] { color: var(--good); }
 .bal-change[data-tone="bad"] { color: var(--bad); }
 @media (max-width: 640px) {
@@ -29,5 +30,7 @@
   .bal-panel-head > :first-child, .bal-account-name { grid-area: 1 / 1; }
   .bal-account-sum, .bal-head-sum { grid-area: 1 / 2 / span 2; align-self: center; }
   .bal-change { grid-area: 2 / 1; justify-self: start; text-align: start; }
+  .bal-panel-head > .bal-change { display: none; }
+  .bal-change-word { display: inline; }
 }
 }

@@ -1,7 +1,6 @@
 import { t } from "../../text.ts";
 import "../../styles/ops.css";
 import { useState } from "react";
-import { dateTime } from "../../format.ts";
 import { ENABLE_DOC, S } from "./ops-strings.ts";
 import type { HelperInfo } from "./types.ts";
 import { Button } from "../ui/Button.tsx";
@@ -38,7 +37,7 @@ export function HelperStatus({ helper }: { helper: HelperInfo }) {
           <p className="ops-line">{S.helperWindowsHelp}</p>
         </Notice>
       );
-    return helper.status !== "ok" ? <Notice tone="warning" role="status">{S.helperSlow(dateTime(helper.seenAt ?? ""))}</Notice> : null;
+    return null;
   }
   if (helper.status === "off") {
     return (
@@ -58,11 +57,9 @@ export function HelperStatus({ helper }: { helper: HelperInfo }) {
       </Notice>
     );
   }
-  const seen = helper.seenAt ?? "";
+  // a working or slow helper is a row of the status block, which says when it last answered
   return (
     <>
-      {/* a working helper is a row of the status block; only a slow one is a notice */}
-      {helper.status !== "ok" && <Notice tone="warning" role="status">{S.helperSlow(dateTime(seen))}</Notice>}
       {helper.outdated && (
         <Notice tone="warning" role="status">
           {S.helperOutdated}

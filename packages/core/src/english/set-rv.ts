@@ -17,7 +17,7 @@ export const EN_SET_RV: Record<keyof typeof FI_SET_RV, string> = {
   "set.rv.place": "Question {position} / {of}",
   "set.rv.groups": "Questions by group",
   "set.rv.all_groups": "All groups",
-  "set.rv.group_a_year": "{sum} a year",
+  "set.rv.group_a_year": "12 mo: {sum}",
   "set.rv.group_debts": "Debts",
   "set.rv.group_merchants": "Merchants",
   "set.rv.group_payers": "Payers",

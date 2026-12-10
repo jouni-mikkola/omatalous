@@ -27,7 +27,6 @@ export const S = {
     return t("ops.helper_row_off");
   },
   newVersion: (version?: string) => (version ? t("ops.new_version", { version }) : t("ops.new_version_unnamed")),
-  helperSlow: (time: string) => t("ops.helper_slow", { time }),
   get helperNever() {
     return t("ops.helper_never");
   },

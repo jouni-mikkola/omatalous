@@ -14,16 +14,18 @@ export function formatEur(cents: number, decimals = true, lang: Language = DEFAU
   return EUR[lang][decimals ? 0 : 1].format(shown);
 }
 
-/** "2026-08-01" → "1.8.2026", in English "1/8/2026". A string split, so the runtime time zone cannot shift the day. */
+const MONTHS_SHORT_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-08-01" → "1.8.2026", in English "1 Aug 2026" (day/month would read as month/day to half the readers). A string split, so the runtime time zone cannot shift the day. */
 export function formatFiDate(iso: string, lang: Language = DEFAULT_LANGUAGE): string {
   const [y, m, d] = iso.slice(0, 10).split("-");
-  return lang === "en" ? `${Number(d)}/${Number(m)}/${y}` : `${Number(d)}.${Number(m)}.${y}`;
+  return lang === "en" ? `${Number(d)} ${MONTHS_SHORT_EN[Number(m) - 1]} ${y}` : `${Number(d)}.${Number(m)}.${y}`;
 }
 
-/** A day without its year: "2026-08-01" → "1.8.", in English "1/8". */
+/** A day without its year: "2026-08-01" → "1.8.", in English "1 Aug". */
 export function formatFiDayMonth(iso: string, lang: Language = DEFAULT_LANGUAGE): string {
   const [, m, d] = iso.slice(0, 10).split("-");
-  return lang === "en" ? `${Number(d)}/${Number(m)}` : `${Number(d)}.${Number(m)}.`;
+  return lang === "en" ? `${Number(d)} ${MONTHS_SHORT_EN[Number(m) - 1]}` : `${Number(d)}.${Number(m)}.`;
 }
 
 /** A day with its year only when that is not the year of `today`: "1.8." in 2026 and "1.8.2026" in 2027. */

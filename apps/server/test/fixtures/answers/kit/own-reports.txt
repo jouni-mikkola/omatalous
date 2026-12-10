@@ -417,6 +417,7 @@
   "cardDebt": [
    63077
   ],
+  "cardsFrom": "2024-04-02",
   "rowChanges": {
    "from": "2026-07-17",
    "byAccount": [
@@ -2771,6 +2772,7 @@
     "card": false
    }
   ],
+  "open": [],
   "total": {
    "cents": 63077,
    "unknown": []

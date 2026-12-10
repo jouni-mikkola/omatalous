@@ -229,7 +229,9 @@ export function buildHousing(ctx: AnalysisContext, balances: readonly BalanceInp
   const rentPaid = !loanPaid && [...rentDays.values()].some(monthly);
   const tenant = rentPaid || names.some((n) => renting(n?.kind));
   const answered = inputs.marks.some((m) => m.subject === MORTGAGE_QUESTION);
-  const ask = !loans.length && !tenant && !answered && !loansOf(inputs).some((loan) => loan.kind === "mortgage");
+  // a loan the rows show and the household has not placed as a home loan is asked in the loan list: asking here too is the same question twice
+  const proposed = loanProposals(ctx, inputs).some((p) => p.kind === "mortgage" && !p.placed);
+  const ask = !loans.length && !tenant && !answered && !proposed && !loansOf(inputs).some((loan) => loan.kind === "mortgage");
   if (!loans.length && !charges.length && !ask) return null;
 
   const partial = loans.some((loan) => loan.monthlyCents === null);

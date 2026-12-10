@@ -19,7 +19,7 @@ export const FI_SET_RV = {
   "set.rv.place": "Kysymys {position} / {of}",
   "set.rv.groups": "Kysymykset ryhmittäin",
   "set.rv.all_groups": "Kaikki ryhmät",
-  "set.rv.group_a_year": "{sum} vuodessa",
+  "set.rv.group_a_year": "12 kk: {sum}",
   "set.rv.group_debts": "Velat",
   "set.rv.group_merchants": "Kauppiaat",
   "set.rv.group_payers": "Maksajat",

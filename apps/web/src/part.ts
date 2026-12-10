@@ -18,9 +18,12 @@ const share = (part: Part): string => percent((part.to - part.from) / part.of);
  * The words on a row of a figure the viewer has a part of: "Yhteinen tili, osuutesi 60 %" for an account, "osuutesi
  * 60 %" for a card or a loan. null for a row that is all the viewer's. A traced account is cut by who paid, so it has
  * no fixed share to name, but its figure is still the viewer's part: "Yhteinen tili, osuutesi". An account with more
- * users whose split nobody told counts whole: "Yhteinen tili, jako kertomatta" (ADR 0017).
+ * users whose split nobody told counts whole: "Yhteinen tili, jako kertomatta" (ADR 0017). With `whole` (Koko talous) a
+ * joint account is only "Yhteinen tili" and a debt has no part words.
  */
-export function partText(part: Part | undefined, kind: "account" | "debt", traced?: boolean): string | null {
+export function partText(part: Part | undefined, kind: "account" | "debt", traced?: boolean, whole = false): string | null {
+  // Koko talous adds the whole of every joint account and debt, so no row of it is a part
+  if (whole) return kind === "account" && (traced || isUntold(part) || belowWhole(part)) ? t("part.joint_whole") : null;
   if (traced && kind === "account") return t("part.joint_traced");
   if (isUntold(part)) return kind === "account" ? t("part.joint_untold") : t("part.untold");
   if (!belowWhole(part)) return null;
