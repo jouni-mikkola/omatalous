@@ -10,7 +10,7 @@ import { addDays, daysBetween } from "./dates.ts";
 import type { IsoDate } from "./types.ts";
 
 /** The usual term of payment of an invoice, in days from the day it reached the bank. */
-export const TERM_DAYS = 14;
+const TERM_DAYS = 14;
 /** An invoice paid later than this after it came is no reading of the id: the digits are something else. */
 const MAX_WAIT_DAYS = 60;
 
