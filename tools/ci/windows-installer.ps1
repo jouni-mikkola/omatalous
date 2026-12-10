@@ -68,6 +68,8 @@ function Helper {
   if ($LASTEXITCODE -ne 0) { Fail "the helper ($args) ended with $LASTEXITCODE" }
   return ($out | Select-Object -Last 1)
 }
+# the headers the app's own page sends with a request that changes something
+function Page($port) { @{ Origin = "http://localhost:$port"; 'X-Requested-With' = 'fetch' } }
 function Rule { Get-NetFirewallRule -DisplayName $service -ErrorAction SilentlyContinue }
 # the address of this computer in its network
 $own = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1).IPAddress
@@ -101,7 +103,7 @@ Say "installed in $seconds s: version $($entry.DisplayVersion) answers on port $
 $link = Helper setup-link
 if ($link -notmatch "^http://localhost:$port/#koodi=([a-z0-9]{4}(-[a-z0-9]{4}){3})$") { Fail "the setup link is '$link'" }
 $body = @{ code = $Matches[1]; username = 'aino'; displayName = 'Aino'; password = 'laituri-kanootti-7421'; confirm = 'laituri-kanootti-7421' } | ConvertTo-Json
-$made = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/setup" -Method Post -Body $body -ContentType 'application/json' -Headers @{ Origin = "http://localhost:$port" } -SkipHttpErrorCheck -TimeoutSec 20
+$made = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/setup" -Method Post -Body $body -ContentType 'application/json' -Headers (Page $port) -SkipHttpErrorCheck -TimeoutSec 20
 if ($made.StatusCode -ne 200) { Fail "the code of the setup link did not make the first user: $($made.StatusCode) $($made.Content)" }
 $link = Helper setup-link
 if ($link -ne "http://localhost:$port/") { Fail "with a user the link is '$link', not the plain address" }
@@ -119,7 +121,7 @@ if ((Port) -ne $port) { Fail "the second install moved to port $(Port)" }
 if (-not (Health "127.0.0.1:$port")) { Fail 'no health answer after the second install' }
 $state = Invoke-RestMethod -Uri "http://localhost:$port/api/auth/state" -TimeoutSec 10
 if ($state.needsSetup -ne $false) { Fail 'the second install does not know the first user' }
-$login = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/login" -Method Post -Body (@{ username = 'aino'; password = 'laituri-kanootti-7421' } | ConvertTo-Json) -ContentType 'application/json' -Headers @{ Origin = "http://localhost:$port" } -SkipHttpErrorCheck -TimeoutSec 20
+$login = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/login" -Method Post -Body (@{ username = 'aino'; password = 'laituri-kanootti-7421' } | ConvertTo-Json) -ContentType 'application/json' -Headers (Page $port) -SkipHttpErrorCheck -TimeoutSec 20
 if ($login.StatusCode -ne 200) { Fail "the first user cannot sign in after the second install: $($login.StatusCode)" }
 if ((Setting 'HOST') -ne '0.0.0.0') { Fail "with the home network let in the app listens on $(Setting 'HOST')" }
 $rule = Rule
