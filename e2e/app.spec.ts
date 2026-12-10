@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page, test as base } from "@playwright/test";
 import { join } from "node:path";
-import { BILLS_MAX_HEIGHT_1440, openCategoryPicker, overflow, unfold, watch } from "./helpers.ts";
+import { BILLS_MAX_HEIGHT_1440, openCategoryPicker, overflow, watch } from "./helpers.ts";
 import { startServer } from "./server.mjs";
 
 const ADMIN = { username: "e2e-admin", displayName: "E2E Admin", password: "e2e-salasana-123456" };
@@ -171,7 +171,7 @@ test("a period belongs to one page: Yhteenveto has no period, Raportit five, and
   await page.goto("/#/overview");
   await expect(page.getByRole("group", { name: "Kuukausi" })).toHaveCount(0);
   await expect(toolbar).toHaveCount(0);
-  await page.goto("/#/reports?q=menot");
+  await page.goto("/#/reports?q=erittely");
   await expect(toolbar.getByRole("button")).toHaveText(["3 kk", "6 kk", "12 kk", "Tämä vuosi", "Viime vuosi"]);
   await expect(pressed).toHaveText("12 kk");
 
@@ -198,7 +198,7 @@ test("a period belongs to one page: Yhteenveto has no period, Raportit five, and
   await page.goto("/#/reports?period=nonsense");
   await expect(pressed).toHaveText("12 kk");
   // (Yhteiset menot has no switch either, and is not listed on the demo, which has no joint account)
-  await page.goto("/#/reports?q=menot");
+  await page.goto("/#/reports?q=erittely");
   await expect(toolbar).toHaveCount(1);
   expect(seen.problems).toEqual([]);
   await context.close();
@@ -393,20 +393,6 @@ test("a changed category is kept after a reload", async ({ browser }) => {
   await expect(same.first()).toBeVisible();
   // "käsin" is the dot on the chip, its word for readers
   await expect(same.first().locator(".tx-chip-manual")).toBeAttached();
-  expect(seen.problems).toEqual([]);
-  await context.close();
-});
-
-test("Kategoriat is a table under its name that keeps the CSV, and 390 px does not scroll sideways", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  const seen = watch(page);
-  await page.goto("/#/reports?q=menot");
-  await unfold(page);
-  const card = page.locator("#kategoriat");
-  await expect(card.getByRole("table", { name: "Kategoriat" }).locator("tbody tr").first()).toBeVisible();
-  await expect(card.getByRole("button", { name: "Lataa CSV" })).toBeVisible();
-  expect(await card.evaluate((c) => c.scrollWidth <= c.clientWidth + 1), "the table fits its card at 390px").toBe(true);
   expect(seen.problems).toEqual([]);
   await context.close();
 });

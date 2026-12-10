@@ -1,6 +1,6 @@
 # 0033 A category target is the household's wish and changes no figure
 
-Status: accepted.
+Status: superseded. The page that set and showed targets is gone and so is its route; the table `category_targets` stays in the schema and in the data export and import.
 
 ## Context
 

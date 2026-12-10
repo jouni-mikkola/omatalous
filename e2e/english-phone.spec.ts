@@ -10,7 +10,7 @@ const PAGES = [
   "transactions",
   "transactions?view=merchants",
   // every question page of Raportit
-  ...["menot", "tulot", "yhteiset"].map((q) => `reports?q=${q}`),
+  ...["erittely", "tulot", "yhteiset"].map((q) => `reports?q=${q}`),
   "balances",
   "review",
   // the tabs of Asetukset a member sees

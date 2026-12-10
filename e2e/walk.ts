@@ -13,7 +13,7 @@ const PAGES = [
   "/#/transactions?view=merchants",
   "/#/reports",
   "/#/reports?q=tulot",
-  "/#/reports?q=menot",
+  "/#/reports?q=erittely",
   "/#/balances",
   "/#/review",
   "/#/settings/banks",
@@ -24,8 +24,8 @@ const PAGES = [
 ];
 /** The reports' other questions, which the accessibility checks read too. */
 export const A11Y_ROUTES = [...PAGES, "/#/reports?q=yhteiset"];
-/** The tables' routes: the same pages with the report's yearly table. */
-export const TABLE_ROUTES = [...PAGES, "/#/reports?q=menot#vuodet"];
+/** The tables' routes: the same pages. */
+export const TABLE_ROUTES = [...PAGES];
 export const ONE_LINK_ROUTES = PAGES;
 
 export interface Check {

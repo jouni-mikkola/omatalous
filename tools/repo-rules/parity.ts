@@ -117,14 +117,14 @@ describe("repo rules: parity", () => {
     const SECTIONS = "apps/web/src/pages/reports/sections/";
     // reports the page may leave out on purpose
     // upcoming: Laskut reads the typed-in bills of it for its one table, with no section of its own
-    // summary: Vuosivertailu tells the year's change by category from yearOverYear (PD-raportit), and its CSV stays
+    // categories: the CSV export of Kategoriat reads it (apps/server/src/routes/data.ts), no page shows it
     // conclusions: the frame of the question pages shows it (pages/reports/Frame.tsx), no section does
     // spendingChange: no page shows it; the findings tool and the figure tests of the server read its views
     // billCalendar: Laskut reads its months for its one list, with no section of its own
     // fixedCosts: the module host API v1 exports it and Laskut lists the fixed bills, so Raportit has no page for it
     // yearFacts: the cards of Vuosi read it (pages/reports/YearStory.tsx), no section does
     // fixedPayments: the panel of Laskut reads it (components/bills/FixedPayments.tsx), no section does
-    const NO_SECTION = new Set<string>(["upcoming", "billCalendar", "income", "housing", "spendingChange", "fixedCosts", "yearFacts", "fixedPayments"]);
+    const NO_SECTION = new Set<string>(["upcoming", "billCalendar", "income", "housing", "spendingChange", "fixedCosts", "yearFacts", "fixedPayments", "categories"]);
     const sectionFiles = repoFiles().filter((f) => f.startsWith(SECTIONS) && /^[^/]+\.tsx$/.test(f.slice(SECTIONS.length)));
     expect(sectionFiles.length, "the web report sections are found").toBeGreaterThan(5);
     const shown = new Set<string>();

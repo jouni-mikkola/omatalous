@@ -1,6 +1,5 @@
 /**
- * The points an add-on module draws into (docs/MODULES.md): its mark and part on a row of Tapahtumat, the parts the
- * server tells under a category on Raportit > Menot, and its page in the user menu. The module here is made up in the
+ * The points an add-on module draws into (docs/MODULES.md): its mark and part on a row of Tapahtumat and its page in the user menu. The module here is made up in the
  * test; with none registered, the same views have no element of it.
  */
 import { createElement } from "react";
@@ -8,9 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { WEB_EXTENSIONS, extensionPages } from "../src/extensions.ts";
 import { type ListedRow, TxTable } from "../src/pages/TransactionRows.tsx";
-import { section } from "../src/pages/reports/sections/CategoryParts.tsx";
-import { page as spending } from "../src/pages/reports/pages/Spending.tsx";
-import type { ReportContext } from "../src/pages/reports/types.ts";
 import type { TransactionItem } from "../src/types.ts";
 
 /** What the made-up module's server half adds to a row through `rowFields`. */
@@ -58,44 +54,6 @@ describe("a row of Tapahtumat with an add-on module", () => {
     // a module that has neither point changes nothing either
     WEB_EXTENSIONS.push({ id: "example" });
     expect([list(told), list(told, true)]).toEqual(without);
-  });
-});
-
-type Stat = { category: string; totalCents: number; parts?: { id: string; label: string; cents: number; estimated: boolean }[] };
-const context = (stats: Stat[]): ReportContext =>
-  ({
-    data: { categories: { groups: [{ group: "living", categories: stats }] } },
-    meta: { today: "2026-10-11", accounts: [] },
-    range: { from: "2026-01-01", to: "2026-10-11" },
-    scope: "own",
-    label: (id: string) => ({ groceries: "Ruoka", restaurants: "Ravintolat" })[id] ?? id,
-    exportHref: () => "",
-  }) as unknown as ReportContext;
-const html = (ctx: ReportContext) => renderToStaticMarkup(createElement(section.Component, { ctx })).replace(/[  ]/g, " ");
-
-describe("the parts of a category on Raportit > Menot", () => {
-  it("is a section of the spending page, with no card while no category has parts", () => {
-    expect(spending.sections).toContain(section);
-    expect(section.reports).toEqual(["categories"]);
-    expect(section.visible!(context([{ category: "groceries", totalCents: 50_000 }, { category: "restaurants", totalCents: 9_000, parts: [] }]))).toBe(false);
-    expect(section.visible!(context([]))).toBe(false);
-  });
-
-  it("lists each split category's parts under its name and figure, as the server gave them, a guessed one with ≈", () => {
-    const ctx = context([
-      { category: "groceries", totalCents: 50_000, parts: [{ id: "fresh", label: "Tuoreet", cents: 30_000, estimated: false }, { id: "unsplit", label: "Muut", cents: 20_000, estimated: true }] },
-      { category: "restaurants", totalCents: 9_000 },
-    ]);
-    expect(section.visible!(ctx)).toBe(true);
-    const out = html(ctx);
-    expect(out).toContain("Ruoka");
-    expect(out).toContain("500,00 €");
-    expect(out).toContain("Tuoreet");
-    expect(out).toContain("300,00 €");
-    expect(out).toMatch(/Muut.*≈/);
-    // a category with no parts is not in the table
-    expect(out).not.toContain("Ravintolat");
-    expect(out).toContain("#/transactions?category=groceries&amp;from=2026-01-01&amp;to=2026-10-11");
   });
 });
 

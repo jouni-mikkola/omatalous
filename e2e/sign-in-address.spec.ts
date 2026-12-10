@@ -8,7 +8,7 @@ const FETCH = { "X-Requested-With": "fetch" };
 // opened with no session, opens its own page once the form is sent, with the parameters it carried.
 const ADDRESSES = [
   ["#/bills", /^Laskut/],
-  ["#/reports?q=menot&period=6m", /^Raportit/],
+  ["#/reports?q=erittely&period=6m", /^Raportit/],
   ["#/settings/security", /^Asetukset/],
 ] as const;
 
@@ -60,12 +60,12 @@ test("a member who must change the password first starts at Yhteenveto, whatever
   try {
     const page = await context.newPage();
     const seen = watch(page);
-    await page.goto("/#/reports?q=menot&period=6m");
+    await page.goto("/#/reports?q=erittely&period=6m");
     await signIn(page, username, temporaryPassword);
     const form = page.locator(".auth-form");
     await expect(form.getByLabel("Uusi salasana (vähintään 12 merkkiä)")).toBeVisible();
     // the address is still the one that was opened while the new password is asked
-    expect(hash(page)()).toBe("#/reports?q=menot&period=6m");
+    expect(hash(page)()).toBe("#/reports?q=erittely&period=6m");
     await form.getByLabel("Uusi salasana (vähintään 12 merkkiä)").fill(`${username}-oma-salasana`);
     await form.getByLabel("Uusi salasana uudelleen").fill(`${username}-oma-salasana`);
     await form.getByRole("button", { name: "Vaihda salasana" }).click();

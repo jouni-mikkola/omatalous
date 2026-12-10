@@ -9,7 +9,7 @@ const strings = (list: string) => [...list.matchAll(/"(\w+)"/g)].map((m) => m[1]
 describe("a page asks the server for the reports of its own sections", () => {
   it("a section reads no report it does not name, so what a page asks for is all its sections read", () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith(".tsx"));
-    expect(files.length).toBe(15);
+    expect(files.length).toBe(10);
     for (const file of files) {
       const text = readFileSync(new URL(file, DIR), "utf8");
       const named = strings(/\breports: \[([^\]]*)\]/.exec(text)?.[1] ?? "");
@@ -31,7 +31,7 @@ describe("a page asks the server for the reports of its own sections", () => {
   it("the question pages are the list of core, one file each, and an old anchor's section is on the page its tab became", () => {
     expect(REPORT_PAGES.map((p) => p.id)).toEqual([...QUESTIONS]);
     const pageOf = (id: string) => REPORT_PAGES.find((p) => p.sections.some((s) => s.id === id))?.id;
-    expect(pageOf("vuodet")).toBe("menot");
+    expect(pageOf("vuodet")).toBeUndefined();
     expect(pageOf("verovuosi")).toBe("verovuosi");
     expect(pageOf("rahan-kulku")).toBe("kaytto");
     expect(pageOf("lainat")).toBeUndefined();

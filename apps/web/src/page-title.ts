@@ -5,7 +5,6 @@ import { t } from "./text.ts";
 /** The names of the question pages of Raportit (the pages' own `title`s), here so the shell does not load the pages to name one. */
 const QUESTION_NAME = {
   tulot: "rpt.page_income",
-  menot: "rpt.page_spending",
   erittely: "rpt.page_explore",
   kaytto: "rpt.page_flow",
   verovuosi: "rpt.page_tax",
@@ -14,7 +13,7 @@ const QUESTION_NAME = {
 
 /**
  * The name of the open page for the tab title and the heading. Raportit and Asetukset name the tab or section that is
- * open ("Raportit: Menot kategorioittain"), so a title tells two open tabs of the same page apart.
+ * open ("Raportit: Menojen erittely"), so a title tells two open tabs of the same page apart.
  */
 export function pageTitle(pageName: string | undefined, page: string, question: string | null, settingsTarget: string | undefined): string | undefined {
   if (!pageName) return pageName;

@@ -9,7 +9,7 @@ import { reportPage } from "../src/pages/reports/registry.ts";
 
 afterEach(cleanup);
 
-const ALL: QuestionId[] = ["tulot", "menot", "yhteiset"];
+const ALL: QuestionId[] = ["tulot", "erittely", "yhteiset"];
 
 function draw(current: QuestionId, open: QuestionId[] = ALL, period = "6m") {
   const pages = open.map(reportPage);
@@ -20,10 +20,10 @@ const links = (nav: HTMLElement) => within(nav).getAllByRole("link").map((a) => 
 
 describe("Raportit: the frame", () => {
   it("lists the three reports in one row of links, each keeping the period, the open one marked", () => {
-    draw("menot");
+    draw("erittely");
     expect(links(screen.getByRole("navigation", { name: "Raportit" }))).toEqual([
       { name: "Tulot ja menot", href: "#/reports?q=tulot&period=6m", current: null },
-      { name: "Menot kategorioittain", href: "#/reports?q=menot&period=6m", current: "true" },
+      { name: "Menojen erittely", href: "#/reports?q=erittely&period=6m", current: "true" },
       { name: "Yhteiset menot", href: "#/reports?q=yhteiset&period=6m", current: null },
     ]);
   });
@@ -42,8 +42,8 @@ describe("Raportit: the frame", () => {
   });
 
   it("leaves out a report with nothing to show", () => {
-    draw("menot", ["tulot", "menot"]);
-    expect(links(screen.getByRole("navigation", { name: "Raportit" })).map((l) => l.name)).toEqual(["Tulot ja menot", "Menot kategorioittain"]);
+    draw("erittely", ["tulot", "erittely"]);
+    expect(links(screen.getByRole("navigation", { name: "Raportit" })).map((l) => l.name)).toEqual(["Tulot ja menot", "Menojen erittely"]);
   });
 
   it("puts the period switch it is given in the row of the tabs, after them", () => {
@@ -55,7 +55,7 @@ describe("Raportit: the frame", () => {
   });
 
   it("keeps no period in an address when none is open", () => {
-    render(createElement(Frame, { current: "menot", title: "Menot kategorioittain", pages: ["tulot", "menot"].map((id) => reportPage(id as QuestionId)), params: new URLSearchParams(), children: null }));
-    expect(links(screen.getByRole("navigation", { name: "Raportit" })).map((l) => l.href)).toEqual(["#/reports?q=tulot", "#/reports?q=menot"]);
+    render(createElement(Frame, { current: "erittely", title: "Menojen erittely", pages: ["tulot", "erittely"].map((id) => reportPage(id as QuestionId)), params: new URLSearchParams(), children: null }));
+    expect(links(screen.getByRole("navigation", { name: "Raportit" })).map((l) => l.href)).toEqual(["#/reports?q=tulot", "#/reports?q=erittely"]);
   });
 });

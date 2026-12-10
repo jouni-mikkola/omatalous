@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { join } from "node:path";
-import { unfold, watch } from "./helpers.ts";
+import { watch } from "./helpers.ts";
 
 // The routes (apps/web/src/router.tsx): every address from before the router opens the page it always opened, the
 // period and the order of a table are kept in the address and come back with a reload, and the header asks for the
@@ -88,23 +88,14 @@ test("every address of the app opens its page, and an old address is rewritten t
   await context.close();
 });
 
-test("the period of Raportit and the order of a table are in the address and stay after a reload", async ({ browser }) => {
+test("the period of Raportit is in the address and stays after a reload", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
   const pressed = page.getByRole("toolbar", { name: "Aikaväli" }).locator("button[aria-pressed=true]");
-  await page.goto("/#/reports?period=6m&q=menot");
+  await page.goto("/#/reports?period=6m&q=erittely");
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   await expect(pressed).toHaveText("6 kk");
-  await unfold(page, "kategoriat");
-
-  // a press of a head puts the order in the address, in place: Back does not step through the presses
-  const head = page.getByRole("columnheader", { name: /^Yhteensä/ }).first();
-  await head.getByRole("button").click();
-  await expect(head).toHaveAttribute("aria-sort", "descending");
-  await expect.poll(() => new URLSearchParams(hash(page)().split("?")[1]).get("sort")).toMatch(/:desc\.\w+/);
-  await head.getByRole("button").click();
-  await expect(head).toHaveAttribute("aria-sort", "ascending");
   const address = hash(page)();
   expect(address).toContain("period=6m");
 
@@ -112,13 +103,6 @@ test("the period of Raportit and the order of a table are in the address and sta
   await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
   expect(hash(page)(), "the address is the same").toBe(address);
   await expect(pressed).toHaveText("6 kk");
-  await unfold(page, "kategoriat");
-  await expect(page.getByRole("columnheader", { name: /^Yhteensä/ }).first()).toHaveAttribute("aria-sort", "ascending");
-
-  // a third press gives back the server's order and takes the parameter away
-  await page.getByRole("columnheader", { name: /^Yhteensä/ }).first().getByRole("button").click();
-  await expect(page.getByRole("columnheader", { name: /^Yhteensä/ }).first()).toHaveAttribute("aria-sort", "none");
-  await expect.poll(() => new URLSearchParams(hash(page)().split("?")[1]).has("sort")).toBe(false);
 
   // a period chosen on the page is the address too
   await page.getByRole("toolbar", { name: "Aikaväli" }).getByRole("button", { name: "3 kk" }).click();

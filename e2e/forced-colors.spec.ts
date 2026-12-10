@@ -82,9 +82,9 @@ async function choices(page: Page, kind: ".segmented" | ".tabs", what: string): 
 }
 
 for (const width of [390, 1440]) {
-  // Menot kategorioittain has the period's row of keys (3 kk, 6 kk, 12 kk ...)
+  // Menojen erittely has the period's row of keys (3 kk, 6 kk, 12 kk ...)
   for (const [name, path, kind] of [
-    ["Raportit", "/#/reports?q=menot", ".segmented"],
+    ["Raportit", "/#/reports?q=erittely", ".segmented"],
     ["Asetukset", "/#/settings", ".tabs"],
   ] as const) {
     test(`${name} at ${width} px in high contrast: the chosen one and the focus can be told`, async ({ browser }) => {

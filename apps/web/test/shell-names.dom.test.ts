@@ -44,9 +44,9 @@ describe("Shell: a page carries its tab's name", () => {
     await router.navigate({ href: "/reports" });
     await waitFor(() => expect(document.title).toMatch(/^Raportit(: .+)? · Omatalous$/));
     // every report is under Raportit: its tab stays marked on a question page too, and the title names the question
-    await router.navigate({ href: "/reports?q=menot" });
+    await router.navigate({ href: "/reports?q=erittely" });
     await waitFor(() => expect(current()).toEqual(["Raportit"]));
-    await waitFor(() => expect(document.title).toBe("Raportit: Menot kategorioittain · Omatalous"));
+    await waitFor(() => expect(document.title).toBe("Raportit: Menojen erittely · Omatalous"));
     await router.navigate({ href: "/balances" });
     await waitFor(() => expect(document.title).toBe("Varat ja velat · Omatalous"));
     expect(current()).toEqual(["Varat ja velat"]);

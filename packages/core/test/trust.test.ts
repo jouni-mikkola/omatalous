@@ -55,41 +55,6 @@ describe("pivot flags and what a share is of", () => {
   });
 });
 
-describe("nothing from fewer than three comparable months", () => {
-  /** Groceries every third day from `start` to today: a history that starts exactly there. */
-  const since = (start: string) => series(start, 3, 600, -3000, { category: "groceries", merchant: "K-Market" }).filter((t) => t.bookingDate <= today);
-  const yoy = (start: string, to = "2026-09-30") => reports(since(start), { from: "2026-01-01", to }).yearOverYear;
-
-  it("one comparable month is not a comparison", () => {
-    const y = yoy("2025-09-01");
-    expect(y.comparableFromMonth).toBe(9);
-    expect(y.comparableMonths).toBe(1);
-    expect(y.comparable).toBe(false);
-  });
-
-  it("two months are not enough, three are", () => {
-    expect(yoy("2025-08-01")).toMatchObject({ comparableFromMonth: 8, comparableMonths: 2, comparable: false });
-    expect(yoy("2025-07-01")).toMatchObject({ comparableFromMonth: 7, comparableMonths: 3, comparable: true });
-    expect(yoy("2025-01-01")).toMatchObject({ comparableFromMonth: 1, comparableMonths: 9, comparable: true });
-  });
-
-  it("a month that is not over does not count", () => {
-    // September and the running October are not three whole months
-    expect(yoy("2025-08-01", today)).toMatchObject({ comparableMonths: 2, comparable: false });
-    expect(yoy("2025-07-01", today)).toMatchObject({ comparableMonths: 3, comparable: true });
-    // a range that stops on the 20th cuts September
-    expect(yoy("2025-07-01", "2026-09-20")).toMatchObject({ comparableMonths: 2, comparable: false });
-  });
-
-  it("a history that starts mid-month leaves that month out", () => {
-    expect(yoy("2025-07-15")).toMatchObject({ comparableFromMonth: 8, comparableMonths: 2, comparable: false });
-  });
-
-  it("no last year at all is not comparable", () => {
-    expect(yoy("2026-03-01")).toMatchObject({ comparableFromMonth: null, comparableMonths: 0, comparable: false });
-  });
-});
-
 describe("data quality: savings out of sight, missing balances, quiet cards", () => {
   const range = { from: "2026-08-01", to: today };
   const savings: Account = { id: "sav-1", name: "Säästötili", iban: null, currency: "EUR", type: "savings" };

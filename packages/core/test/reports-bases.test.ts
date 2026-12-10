@@ -14,7 +14,7 @@ describe("report window", () => {
   it("Menot and Tulot of Raportit count one window, the complete months of the period; the running month stands beside it", () => {
     // the second range holds the running month, so one month is partial
     for (const to of [range.to, today]) {
-      const w = buildReports({ ctx, range: { from: range.from, to }, balances: [] }, ["cashflowMonths", "income", "figureParts", "categories", "moneyFlow", "spendingMonths"]);
+      const w = buildReports({ ctx, range: { from: range.from, to }, balances: [] }, ["cashflowMonths", "income", "categories", "moneyFlow", "spendingMonths"]);
       const name = `to ${to}`;
       const tiles = w.cashflowMonths.completeTotals!;
       const complete = new Set(w.cashflowMonths.months.filter((m) => m.complete).map((m) => m.month));
@@ -25,13 +25,6 @@ describe("report window", () => {
       // the window is the months the picture of sources and uses covers, and the totals of the categories and of their months are over them
       expect(w.spendingMonths.window.months, name).toEqual(w.moneyFlow.months.map((m) => m.month));
       expect(w.spendingMonths.totalCents, name).toBe(w.categories.totalCents);
-      // the Menot tile is the complete part of the panel; Kaikki menot of Menot kategorioittain is that and the debt paid from savings
-      const parts = w.figureParts;
-      expect(tiles.spendCents, name).toBe(parts.cashflowSpend!.cents);
-      expect(parts.categorySpend.cents, name).toBe(w.categories.totalCents);
-      expect(parts.categorySpend.completeMonthsCents, name).toBe(tiles.spendCents);
-      expect(parts.categorySpend.otherCents, name).toBe(0);
-      expect(w.categories.totalCents, name).toBe(tiles.spendCents + parts.categorySpend.fromSavingsCents);
       // the months left out are named, and the one that has not ended is shown as its own figure, in no total
       expect(w.spendingMonths.window.left.map((m) => m.month), name).toEqual(to === today ? ["2026-10"] : []);
       expect(w.spendingMonths.window.runningCents !== null, name).toBe(to === today);

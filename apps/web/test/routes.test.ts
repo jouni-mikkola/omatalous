@@ -38,8 +38,14 @@ describe("redirectRoute", () => {
     expect(landing("reports", "q=kuukausi&scope=household")).toBe("#/overview?scope=household");
     expect(hashOf(redirectRoute(route("reports", "", "kuukausi"))!)).toBe("#/overview");
     // a near miss: another report and another section stay
-    expect(redirectRoute(route("reports", "q=menot"))).toBeNull();
+    expect(redirectRoute(route("reports", "q=erittely"))).toBeNull();
     expect(redirectRoute(route("reports", "", "kuukaudet"))).toBeNull();
+  });
+
+  it("Menot kategorioittain of Raportit opens Menojen erittely, also from the address of one of its sections", () => {
+    expect(landing("reports", "q=menot&period=6m")).toBe("#/reports?q=erittely&period=6m");
+    expect(landing("reports", "q=menot&scope=household")).toBe("#/reports?q=erittely&scope=household");
+    expect(hashOf(redirectRoute(route("reports", "", "vuodet"))!)).toBe("#/reports?q=erittely");
   });
 
   it("Kiinteät menot of Raportit opens Laskut and Velat opens Varat ja velat", () => {
