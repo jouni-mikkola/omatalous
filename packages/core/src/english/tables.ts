@@ -51,7 +51,7 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.tag_pending": "pending",
   "row.tag_refund": "refund",
   "row.tag_guess": "guessed",
-  "row.tag_register": "trade register",
+  "row.tag_register": "industry from the trade register",
   "row.tag_itemised": "purchases itemised {sum}",
   "row.no_split": "split not told",
   "row.actions": "Change: {name}",
