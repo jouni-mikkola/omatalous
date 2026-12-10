@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/platform/config.ts";
 import { layoutOf, versionDir } from "../src/windows/layout.ts";
-import { newEnvFile, ownHostNames, parseEnvFile, serviceXml } from "../src/windows/service-config.ts";
+import { newEnvFile, ownHostNames, parseEnvFile, serviceXml, withEnvValue } from "../src/windows/service-config.ts";
 
 const layout = layoutOf({ ProgramFiles: "C:\\Program Files", ProgramData: "C:\\ProgramData" });
 
@@ -24,6 +24,11 @@ describe("the files of a Windows install", () => {
     expect(config.sessionDays).toBe(365);
     expect(config.extraHosts).toEqual(["olohuone-pc", "olohuone-pc.local", "olohuone-pc.lan"]);
     expect(config.defaults.appBaseUrl).toBe("http://localhost:8081");
+    // opening the home network changes the one line and keeps a person's own edits
+    const opened = withEnvValue(`${newEnvFile(8081, "pc")}# mine\nSYNC_HOURS=7\n`, "HOST", "0.0.0.0");
+    expect(parseEnvFile(opened)).toMatchObject({ HOST: "0.0.0.0", PORT: "8081", SYNC_HOURS: "7" });
+    expect(opened).toContain("# mine\n");
+    expect(withEnvValue("PORT=1\n", "HOST", "0.0.0.0")).toBe("PORT=1\nHOST=0.0.0.0\n");
     // a name that is no host name allows nothing
     expect(ownHostNames("bad name!")).toEqual([]);
   });

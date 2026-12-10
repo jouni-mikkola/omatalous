@@ -9,7 +9,8 @@ name: full
 #   proof   tools/ci/local-proof.sh: the image, its smoke test, the container checks, the signature of the newest
 #           release, an upgrade rehearsal from the public releases in tools/ci/upgrade-baselines.txt, and the drills
 #   windows the core and server tests on Windows, then the built server: it answers, stays idle and stops on Ctrl+C
-#           (tools/ci/windows-server.ps1), and the service installed from the payload (tools/ci/windows-service.ps1)
+#           (tools/ci/windows-server.ps1), the service installed from the payload (tools/ci/windows-service.ps1), and the
+#           installer built and run: install, shortcuts, setup link, uninstall with and without the data (tools/ci/windows-installer.ps1)
 #   scope   decides whether proof and windows run: always on main and by hand; on a pull request only when it changes what the
 #           proof exercises (the image and its inputs, the scripts, the migrations, the entry points, the database layer,
 #           the proof's own tools and this file)
@@ -291,6 +292,20 @@ jobs:
       - name: The service installs, runs under its own account, comes back and uninstalls
         if: ${{ !cancelled() }}
         run: ./tools/ci/windows-service.ps1 "$env:RUNNER_TEMP\payload"
+      - name: Windows installer
+        if: ${{ !cancelled() }}
+        run: ./tools/windows/installer.ps1 "$env:RUNNER_TEMP\payload" "$env:RUNNER_TEMP\installer"
+      - name: The installer installs, makes its shortcuts and setup link, and uninstalls with and without the data
+        if: ${{ !cancelled() }}
+        run: ./tools/ci/windows-installer.ps1 (Get-ChildItem "$env:RUNNER_TEMP\installer\*-setup.exe").FullName
+      - name: Keep the installer for a look
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installer
+          path: ${{ runner.temp }}/installer/*-setup.exe
+          retention-days: 7
+          if-no-files-found: ignore
 
   shots:
     # pictures of the top pages at 1440 and 390 px on made-up households, kept 7 days for a look before merge. Not in full-ok.

@@ -9,6 +9,7 @@
  *   <out>/dist/node.js, win-helper.js       the server and the Windows helper
  *   <out>/migrations, public, module_signers, LICENSE, THIRD_PARTY_NOTICES
  *   <out>/service/omatalous-service.exe     WinSW, renamed
+ *   <out>/omatalous.ico                     the app's icon for the shortcuts and the installer (ico.mjs)
  *   <out>/manifest.json                     version, commit and the two pins
  *
  * It runs on any system: nothing is executed, files are only fetched, checked and copied. A download whose hash differs
@@ -20,6 +21,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { icoFrom } from "./ico.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MAX_BYTES = 200 * 1024 * 1024;
@@ -72,5 +74,7 @@ cpSync(join(ROOT, "apps/server/migrations"), join(out, "migrations"), { recursiv
 cpSync(built.web, join(out, "public"), { recursive: true });
 for (const file of ["LICENSE", "THIRD_PARTY_NOTICES"]) copyFileSync(join(ROOT, file), join(out, file));
 copyFileSync(join(ROOT, "release/module_signers"), join(out, "module_signers"));
+const icon = (name) => readFileSync(join(built.web, "icons", name));
+writeFileSync(join(out, "omatalous.ico"), icoFrom(icon("icon-192.png"), icon("icon-512.png")));
 writeFileSync(join(out, "manifest.json"), `${JSON.stringify({ version, commit, node: pins.node.version, winsw: pins.winsw.version }, null, 2)}\n`);
 console.log(`payload: Omatalous ${version} (${commit.slice(0, 12)}) with Node.js ${pins.node.version} and WinSW ${pins.winsw.version} in ${out}`);
