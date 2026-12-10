@@ -6548,6 +6548,8 @@
     "fromSavingsCents": 0,
     "grossSpendCents": 202112,
     "largeCents": 0,
+    "borrowedCents": 0,
+    "financedCents": 0,
     "netCents": -202112,
     "grossNetCents": -202112,
     "complete": false

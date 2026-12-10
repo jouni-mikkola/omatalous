@@ -5,6 +5,7 @@
 import { addMonths, monthEnd, monthIndex, monthOf } from "./dates.ts";
 import { earnedIncome, monthIncome } from "./analysis/usual.ts";
 import { type AnalysisContext, inDays } from "./analysis/context.ts";
+import { financedPurchases } from "./analysis/financed.ts";
 import { type DateRange, toDayRange } from "./analysis/period.ts";
 import { DEFAULT_LANGUAGE, type Language } from "./locale.ts";
 import { knownMonths } from "./reports/shared.ts";
@@ -31,6 +32,10 @@ interface OverviewMonth {
   grossSpendCents: number | null;
   /** The large purchases (`largePurchases`) in `spendCents`: a car or a sofa, which the usual month leaves out. */
   largeCents: number;
+  /** Credit drawn to the accounts in the month (the `borrowed` of the flows above zero): money in that is no income. */
+  borrowedCents: number;
+  /** What of `spendCents` a credit draw paid (`financedPurchases`): a car bought with a loan, which the month's income did not pay. */
+  financedCents: number;
   /** `incomeCents` less `spendCents`; null when either is, as in a month the data does not reach. */
   netCents: number | null;
   /** `incomeCents` less `grossSpendCents`; null when either is. */
@@ -68,6 +73,11 @@ interface OverviewCompleteTotals {
   averageNetCents: number;
   /** The large purchases (`largePurchases`) in `spendCents`: a car is bought once, not every month. */
   largeCents: number;
+  /** The same months' credit drawn, and what of `spendCents` it paid (`financedPurchases`): `netCents` is below zero by at least the second without the income having been short of it. */
+  borrowedCents: number;
+  financedCents: number;
+  /** `grossNetCents` and `financedCents` together: Erotus of Vuosi without what a loan bought, which the income was never meant to pay. */
+  ownNetCents: number;
   /**
    * The regular month's spending: the usual month's level (`usualSpendCents`, which one dear month does not drag), else `spendCents` less `largeCents` over `months`.
    * Both are means over the complete months, as `averageIncomeCents` is; only the large purchases are left out of the spending, so the regular month and the mean differ by them (and by the rounding of a cent).
@@ -113,7 +123,7 @@ export interface Overview extends CashflowMonths {
 
 /** The complete months that have both sums, oldest first: the one set the complete months' totals and the trend read. */
 function wholeMonthsOf(months: readonly OverviewMonth[]) {
-  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents, grossSpendCents: m.grossSpendCents ?? m.spendCents, largeCents: m.largeCents }] : []));
+  return months.flatMap((m) => (m.complete && m.incomeCents !== null && m.spendCents !== null ? [{ month: m.month, incomeCents: m.incomeCents, spendCents: m.spendCents, grossSpendCents: m.grossSpendCents ?? m.spendCents, largeCents: m.largeCents, borrowedCents: m.borrowedCents, financedCents: m.financedCents }] : []));
 }
 
 /** The last complete months the trend averages as the recent level. */
@@ -167,6 +177,9 @@ function completeTotalsOf(months: readonly OverviewMonth[], usualSpendCents: num
     netCents: incomeCents - spendCents,
     averageNetCents: Math.round((incomeCents - spendCents) / whole.length),
     largeCents,
+    borrowedCents: whole.reduce((sum, m) => sum + m.borrowedCents, 0),
+    financedCents: whole.reduce((sum, m) => sum + m.financedCents, 0),
+    ownNetCents: incomeCents - grossSpendCents + whole.reduce((sum, m) => sum + m.financedCents, 0),
     averageRegularSpendCents,
     averageRegularNetCents: averageIncomeCents - averageRegularSpendCents,
   };
@@ -190,10 +203,21 @@ function cashflowOf(ctx: AnalysisContext, spending: SpendingMonthsReport): Cashf
   // the months' Menot are the bridge's spending, so a month's bars and Tulos add up; the report's sum is that and the debt paid from savings
   const spent = spending.totals.map((cents, i) => (cents === null ? null : cents - (spending.fromSavings[i] ?? 0)));
   const known = knownMonths(ctx, spending.months);
+  // credit drawn and what it bought, by month: read from the rows, since the spending report holds neither
+  const at = new Map(spending.months.map((m, i) => [monthIndex(m), i]));
+  const borrowed = spending.months.map(() => 0);
+  const financed = spending.months.map(() => 0);
+  const paid = financedPurchases(ctx);
+  for (const t of spending.months.length === 0 ? [] : inDays(ctx, toDayRange({ from: `${spending.months[0]}-01`, to: monthEnd(spending.months.at(-1)!) }))) {
+    const i = at.get(t.month);
+    if (i === undefined) continue;
+    borrowed[i]! += Math.max(0, t.flows.borrowed);
+    financed[i]! += paid.get(t.id) ?? 0;
+  }
   const months: OverviewMonth[] = spending.months.map((m, i) => {
     const incomeCents = known[i] ? monthIncome(ctx, m) : null;
     const spendCents = spent[i] ?? null;
-    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
+    return { month: m, incomeCents, spendCents, fromSavingsCents: spending.fromSavings[i] ?? null, grossSpendCents: spending.totals[i] ?? null, largeCents: spending.largeFlow[i] ?? 0, borrowedCents: borrowed[i]!, financedCents: financed[i]!, netCents: incomeCents !== null && spendCents !== null ? incomeCents - spendCents : null, grossNetCents: incomeCents !== null && spending.totals[i] != null ? incomeCents - spending.totals[i]! : null, complete: spending.complete[i]! };
   });
   return {
     months,

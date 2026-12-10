@@ -99,6 +99,8 @@ export const THRESHOLDS = {
   cardFlowDays: threshold(90, "days", "A judgement: three months of a card's own rows tell whether its debt grows; one month is a swing of the pay cycle."),
   askPayeeCents: threshold(30000, "cents", "A judgement: a payee or a payer nothing recognised is asked about from 300 € in a year. Under it the answer moves too little to be worth a question, and the money stays in Muut menot or Muut tulot."),
   askPayeePayments: threshold(3, "count", "A judgement: a payee paid three times in a year comes back, so one answer sorts what follows too. One or two payments under the sum limit are not asked about."),
+  financedMinDrawCents: threshold(100000, "cents", "A judgement: a credit draw of 1 000 € or more is the money of a purchase. A smaller one is day-to-day credit and pays no large purchase."),
+  financedDays: threshold(60, "days", "A judgement: a large purchase made within 60 days of a credit draw is bought with it. A loan is drawn for a purchase at hand, and a later one is paid by the money of its own months."),
 } as const;
 
 export const USUAL_MONTHS = THRESHOLDS.usualMonths.value;
@@ -175,6 +177,8 @@ export const LOAN_ROW_TOLERANCE_CENTS = THRESHOLDS.loanRowToleranceCents.value;
 export const LOAN_ROW_TOLERANCE_SHARE = THRESHOLDS.loanRowToleranceShare.value;
 export const ASK_PAYEE_CENTS = THRESHOLDS.askPayeeCents.value;
 export const ASK_PAYEE_PAYMENTS = THRESHOLDS.askPayeePayments.value;
+export const FINANCED_MIN_DRAW_CENTS = THRESHOLDS.financedMinDrawCents.value;
+export const FINANCED_DAYS = THRESHOLDS.financedDays.value;
 export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;
 export const SPIKE_MIN_CENTS = THRESHOLDS.spikeMinCents.value;
 export const SPIKE_MIN_PURCHASES = THRESHOLDS.spikeMinPurchases.value;

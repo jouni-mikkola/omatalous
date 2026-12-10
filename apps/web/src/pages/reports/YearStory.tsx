@@ -129,14 +129,14 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   const cards: CardOf[] = [
     intro,
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: span, chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
-    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: `${span} · ${t("story.spent_of")}`, chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
+    { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: `${span} · ${t("story.spent_of")}${totals.financedCents > 0 ? ` · ${t("story.financed", { sum: answerMoney(totals.financedCents) })}` : ""}`, chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
   if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.largest"), chart: <Categories spending={spending} /> });
   if (debt && debtMonths.length > 0) {
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
     cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
   }
-  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.grossNetCents), bad: totals.grossNetCents < 0, line: span, chart: <Bars bars={bars((m) => m.grossNetCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
+  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.grossNetCents), bad: totals.grossNetCents < 0, line: totals.financedCents > 0 ? `${span} · ${t("story.own_net", { sum: signedMoney(totals.ownNetCents) })}` : span, chart: <Bars bars={bars((m) => m.grossNetCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
   return cards;
 }
 

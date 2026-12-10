@@ -138,6 +138,16 @@ page's Menot, it names them as *Säästöistä maksettu* (a row under the tiles 
 Credit drawn (*Luotonnostot*) is money on the account that is not income. It is in *Tulos* and in no income figure,
 savings rate or margin (`netCents`).
 
+**Bought with credit.** A household that draws 20 000 € and buys a car for 13 000 € did not pay the car from its
+income: the lender paid, and the household pays the lender in the months after (Velanhoito). Money has no label, so
+`financedPurchases` in `analysis/financed.ts` applies one rule: a draw of at least 1 000 €
+(`FINANCED_MIN_DRAW_CENTS`) pays the large purchases (`largePurchases`) of its own day and the 60 days after it
+(`FINANCED_DAYS`), largest first, up to the drawn sum, each at what it cost after money that came back. The purchase
+stays spending in its category and its month. The months of *Tulot ja menot* carry `borrowedCents` (credit drawn)
+and `financedCents` (what of the month's spending a draw paid), and the complete months' sums add `ownNetCents`,
+the *Erotus* of Vuosi (`grossNetCents`) without what credit bought. The month's readout on Raportit shows *Nostettu luotto* and *Lainalla ostettu*
+under *Erotus*, and the Menot and Erotus cards of Vuosi name the sum in their line.
+
 When a period took more than its income, `coverOf` says how the gap was paid. Money has no label, so the order is a
 rule: the income pays first, then the credit drawn in the period (*Katettu luotolla*, at most the credit drawn), then
 money taken out of savings (*Katettu säästöistä*), then the accounts and the connected cards (*Tileiltä tai kortilta*,
