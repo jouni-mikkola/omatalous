@@ -13,6 +13,7 @@ import type { Language } from "../locale.ts";
 import { NO_INPUTS, type UserInputs } from "../types.ts";
 import { type BalanceInput, balanceReport } from "./balances.ts";
 import { categoryReport } from "./categories.ts";
+import { eatingOutReport } from "./eating-out.ts";
 import { figurePartsReport } from "./figure-parts.ts";
 import { fixedCostsReport } from "./fixed-costs.ts";
 import { incomeReport } from "./income.ts";
@@ -59,6 +60,8 @@ export const REPORTS = {
   figureParts: ({ ctx, range, lang }: ReportInput) => figurePartsReport(ctx, range, spendingMonthsReport(ctx, range, lang)),
   // Menot: the viewer's category targets beside the running month so far (ADR 0033)
   targets: ({ ctx, inputs }: ReportInput) => targetsReport(ctx, inputs),
+  // Menot: eating out by kind and by place
+  eatingOut: ({ ctx, range }: ReportInput) => eatingOutReport(ctx, range),
 } as const;
 
 export type ReportId = keyof typeof REPORTS;

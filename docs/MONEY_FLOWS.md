@@ -844,6 +844,14 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   so the rows of the first day are in it. When an account has no known balance on that day before, it runs from the
   close of the first month end at which every account is known (the first known day when no month end in the range is
   known), and the answer names that day (`basis: "firstDay"`).
+- *Ulkona syöminen* (Menot, `eatingOutReport`) divides the rows of *Ravintolat ja kahvilat* and *Ruoan kotiinkuljetus*
+  by kind and by place over every month shown, the running one too. The kind is read from the row on every run
+  (`eatingOutKind` in `eating-out.ts`) and stored nowhere. The first that holds decides: *Kotiinkuljetus* is the delivery
+  category; *Pikaruoka*, *Lounas*, *Kahvila* and *Baari* are a word of the payee (the `EATING_*` lists of
+  `wordlists.json`, in that order, so a burger bar is fast food and a lunch cafe is lunch); *Lounas* is also a purchase on
+  a weekday of at most 32 euros (two lunches), since a bank row has a day and no time of day; the rest is *Ravintola*.
+  The weekday is that of the purchase: a debit card row is booked days later and its reference starts with the day of
+  the purchase. A place with rows of two kinds is a row of the list under each, and the rows add up to the total.
 
 ## Cost kinds of the bills
 

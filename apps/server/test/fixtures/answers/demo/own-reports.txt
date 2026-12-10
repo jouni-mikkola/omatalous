@@ -6524,5 +6524,62 @@
   "day": 9,
   "targets": [],
   "figures": null
+ },
+ "eatingOut": {
+  "months": [
+   "2026-10"
+  ],
+  "from": "2026-10-01",
+  "to": "2026-10-09",
+  "kinds": [
+   {
+    "kind": "cafe",
+    "values": [
+     1805
+    ],
+    "totalCents": 1805,
+    "visits": 3
+   },
+   {
+    "kind": "delivery",
+    "values": [
+     10932
+    ],
+    "totalCents": 10932,
+    "visits": 3
+   }
+  ],
+  "totals": [
+   12737
+  ],
+  "totalCents": 12737,
+  "visits": 6,
+  "placeCount": 3,
+  "places": [
+   {
+    "name": "Wolt",
+    "kind": "delivery",
+    "visits": 3,
+    "cents": 10932,
+    "perVisitCents": 3644,
+    "lastDate": "2026-10-09"
+   },
+   {
+    "name": "Espresso House",
+    "kind": "cafe",
+    "visits": 2,
+    "cents": 1201,
+    "perVisitCents": 601,
+    "lastDate": "2026-10-09"
+   },
+   {
+    "name": "Robert's Coffee",
+    "kind": "cafe",
+    "visits": 1,
+    "cents": 604,
+    "perVisitCents": 604,
+    "lastDate": "2026-10-05"
+   }
+  ]
  }
 }
