@@ -13,6 +13,7 @@
 }
 /* a phone's bar has no room for another button (the view switch, the open questions and the user fill it): the user menu has the entry */
 @media (max-width: 640px) {
+  .search-box { display: contents; }
   .search-open { display: none; }
 }
 @media (min-width: 641px) {
