@@ -1,8 +1,8 @@
 /**
  * Decision: which recurring bill or subscription costs more than it did, so the household cancels it or puts it out to tender.
  *
- * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The usual charge,
- * the last one with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
+ * The one list of Laskut: each bill, subscription, contract and saving that still runs, and the bills typed in. The last charge
+ * with a chip when its price changed (core's `priceChange`), how often it comes, the next day and the payments of the last twelve months as a line.
  * A bill that did not come says so. A row opens to its history and its one action: the mark that ends a subscription with its
  * undo, or the removal of a bill typed in or one that was never a bill. What has ended waits in a folded group. The charges and
  * days are the series' own (`/api/recurring`); the line is `monthlyPaidCents` of the `fixedCosts` report.
@@ -113,7 +113,6 @@ export function RecurringList({
         </MarkCell>
       ),
     },
-    { key: "usual", label: t("kind.usual"), kind: "money", precision: "euros", cents: (r) => r.series?.typicalAmountCents ?? r.cents, phone: "hide" },
     {
       key: "last",
       label: t("bills.last"),
