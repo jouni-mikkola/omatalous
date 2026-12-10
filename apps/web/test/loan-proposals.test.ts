@@ -4,7 +4,7 @@
  */
 import "@banking/core/late";
 import { describe, expect, it } from "vitest";
-import { emptyForm, formOfLoan, formOfProposal, rateNow, readForm, setValue, shownFields } from "../src/components/loans/form.ts";
+import { emptyForm, formOfLoan, formOfProposal, rateNow, readForm, setValue, shownFields, withMarginOfRate } from "../src/components/loans/form.ts";
 import { eurosText } from "../src/format.ts";
 import type { Account, LoanProposalRow } from "../src/types.ts";
 import type { Fixings, InferredLoanTerms, Loan } from "@banking/core";
@@ -136,6 +136,14 @@ describe("the form of a proposal with the terms its rows tell", () => {
     const { body, errors } = readForm(typed, fixings);
     expect(errors).toEqual({});
     expect(body).toMatchObject({ rateBp: null, reference: "euribor_12", marginBp: 65, rateReviewDate: "2027-03-14", paymentCents: 31_250, intervalMonths: 1, repayment: "annuity", balanceDate: "2026-10-05" });
+  });
+
+  it("turns a rate typed where no margin is asked into the margin over the fixing, and leaves it as typed where none is told", () => {
+    const typed = setValue(setValue(filled, "balanceCents", "150 000"), "rateBp", "2,96");
+    expect(readForm(withMarginOfRate(typed, fixings), fixings).body).toMatchObject({ rateBp: null, reference: "euribor_12", marginBp: 65, rateReviewDate: "2027-03-14" });
+    const below = setValue(typed, "rateBp", "1,00");
+    expect(withMarginOfRate(below, fixings)).toEqual(below);
+    expect(withMarginOfRate(typed, {})).toEqual(typed);
   });
 
   it("asks the rate where no fixing is stored, for a fixed rate, and keeps a saved rate that has no margin", () => {

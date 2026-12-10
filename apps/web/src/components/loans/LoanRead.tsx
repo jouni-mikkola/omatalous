@@ -4,7 +4,7 @@
  * household checks against the lender's figure, so it is shown as one and filled into no field.
  */
 import type { LoanProposal } from "@banking/core";
-import { answerMoney, fullDate } from "../../format.ts";
+import { answerMoney, count, fullDate } from "../../format.ts";
 import { t } from "../../text.ts";
 import { referenceName } from "./labels.ts";
 import "../../styles/loans.css";
@@ -14,7 +14,7 @@ export function LoanRead({ euribor, estimate }: { euribor?: LoanProposal["euribo
   return (
     <p className="loan-read">
       {euribor && <span>{t("set.start.read_euribor", { reference: referenceName(euribor.reference), date: fullDate(euribor.nextReview) })}</span>}
-      {estimate && <span>{t("set.start.read_estimate", { low: answerMoney(estimate.lowCents), high: answerMoney(estimate.highCents) })}</span>}
+      {estimate && <span>{t("set.start.read_estimate", { low: count(estimate.lowCents / 100), high: answerMoney(estimate.highCents) })}</span>}
     </p>
   );
 }
