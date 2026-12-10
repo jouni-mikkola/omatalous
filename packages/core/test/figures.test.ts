@@ -19,7 +19,7 @@ import { addMonths, monthEnd, monthOf } from "../src/dates.ts";
 import { FIGURES } from "../src/figures.ts";
 import { MIN_COMPARE_MONTHS, USUAL_MONTHS } from "../src/thresholds.ts";
 import { median } from "../src/stats.ts";
-import type { Account, ExpectedBill, Loan } from "../src/types.ts";
+import { type Account, type ExpectedBill, type Loan, NO_INPUTS } from "../src/types.ts";
 import { buildHoldings, unsavedDebts } from "../src/holdings.ts";
 import { balanceReport } from "../src/reports/balances.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
@@ -51,6 +51,13 @@ const billsOfKind = (field: "essentialCents" | "debtCents" | "contractCents" | "
   const month = billCalendar(contextOf(h), h.inputs, h.balances).months[0]!;
   const rows = month.rows.filter((r) => (r.kind === "bill" || r.kind === "loan") && r.state !== "paid" && r.state !== "missed" && !r.onCard && costKindOf(r.category, r.kind === "loan") === kind);
   return { calendar: month[field], rows: rows.reduce((sum, r) => sum + r.cents, 0) };
+};
+
+const loanOnlyReports = new Map<string, ReturnType<typeof loansReport>>();
+/** The report of the typed loan alone on an empty context. It plans the payoff, which takes seconds, and it depends on the day only, so a day is worked out once. */
+const loanOnlyReport = (h: Household) => {
+  if (!loanOnlyReports.has(h.today)) loanOnlyReports.set(h.today, loansReport(createContext([], [], h.today), [], { ...NO_INPUTS, loans: [typedLoan(h)] }));
+  return loanOnlyReports.get(h.today)!;
 };
 
 const ANSWERS: Record<FigureKey, Answers> = {
@@ -236,7 +243,7 @@ const ANSWERS: Record<FigureKey, Answers> = {
     if (lacksTerms) expect(whole, `${h.name}: unknown beside an unsaved debt`).toBeNull();
     // every household has an unsaved debt, so the figure is read against its rows on a context with none: the report, the
     // rows added up (unknown when any row is) and the debt's own cost
-    const r = loansReport(createContext([], [], h.today), [], inputs);
+    const r = loanOnlyReport(h);
     const rows = r.loans.map((l) => l.cost?.next12?.cents ?? null);
     return {
       report: r.cost12.cents,
