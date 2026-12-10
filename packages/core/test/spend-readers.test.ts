@@ -50,6 +50,8 @@ const BILL_WHOLE = [
   "analysis/change.ts",
   "analysis/coverage.ts",
   "analysis/data-quality.ts",
+  // a lender's payments of a month, as the bank booked them
+  "analysis/debt-paid.ts",
   "analysis/fees.ts",
   "analysis/money-in.ts",
   "analysis/one-offs.ts",

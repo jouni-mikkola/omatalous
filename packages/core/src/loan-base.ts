@@ -35,7 +35,7 @@ export interface PaidRow {
 }
 
 /** What one month paid a lender, split. `baseCents + extraCents` is the month's sum, to the cent. */
-export interface PaidMonth {
+interface PaidMonth {
   month: string;
   baseCents: number;
   extraCents: number;

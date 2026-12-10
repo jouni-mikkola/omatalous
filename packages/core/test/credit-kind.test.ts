@@ -107,7 +107,7 @@ describe("the question of the kind", () => {
 
   it("is listed beside the debts as a credit of unknown kind with its monthly payment and no balance", () => {
     const { rows: listed, total } = unsavedDebts(ctx, NO_INPUTS);
-    expect(listed).toEqual([{ debtId: `proposal:${loanProposals(ctx, NO_INPUTS)[0]!.key}`, name: "Bank Norwegian", monthlyCents: expect.any(Number), card: false, kindUnknown: true }]);
+    expect(listed).toEqual([{ debtId: `proposal:${loanProposals(ctx, NO_INPUTS)[0]!.key}`, name: "Bank Norwegian", monthlyCents: expect.any(Number), baseCents: null, key: loanProposals(ctx, NO_INPUTS)[0]!.key, card: false, kindUnknown: true }]);
     expect(listed[0]!.monthlyCents).toBeGreaterThan(0);
     expect(total).toMatchObject({ count: 1 });
     const holdings = buildHoldings(ctx, [], NO_INPUTS);
