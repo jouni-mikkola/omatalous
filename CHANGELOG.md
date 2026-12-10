@@ -3,6 +3,88 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.10.0
+
+- Yhteenveto, Tapahtumat, Laskut, Varat ja velat and Raportit are redone around one picture each: a balance line, day bars, a strip of coming bills, cash against card debt, and twelve months of income and spending.
+- The finding sentences and the average figures are gone from the app; every figure is a number from your own rows.
+- Yhteenveto's balance line counts what is due today, and the coming pay is one sum everywhere.
+- The app answers 421 to an API request whose Host is not the address set in Asetukset, localhost or an IP address, and the message lists the allowed names. The add-ons' sign-out of every device needs this version.
+
+Money and reports
+
+- On the pay day a bill dated that day is paid from the pay and no longer counted as due before it.
+- An e-invoice that can wait for the pay (14 days from the day it reached the bank) is forecast on the pay day, also when it was once paid earlier.
+- A buffet, a fast food and a street food payee go to Ravintolat ja kahvilat.
+- A purchase under 30 e at a hotel is a meal there and goes to Ravintolat ja kahvilat, not Matkailu.
+- An Uber One membership is a subscription.
+- A payee whose apostrophe the bank dropped ("Kaisa s Oy" of Kaisa's Oy) is the same merchant as its other spelling.
+- Raportit > Menot has Ulkona syöminen: the months stacked by kind (Lounas, Ravintola, Kahvila, Pikaruoka, Kotiinkuljetus, Baari) and a list of the places with visits, the last visit, the sum per visit and the total.
+- A kind picked under the chart keeps only its columns' part and its places.
+- Tarkistettavat asks about an unknown payee only when it was paid three times in a year or got 300 € or more.
+- Money topped up to Revolut, Wise and the like from a card is an own transfer and is no longer asked about.
+- MobilePay money in that names no sender is no longer asked about, also under the name Vipps MobilePay AS.
+- A web purchase no rule knows is no longer asked about: the app guesses its category, marks the row "arvattu" in Tapahtumat and you can change it on the row.
+- More web brands are known by name: game stores, web services and marketplaces.
+- A saved loan with a rate follows its booked payments: an extra payment lowers the balance at once and a draw raises it.
+- The loans answer tells each lender's payments of twelve months as the instalment and what was paid on top.
+- Yhteenveto's balance line counts the pay and the bills due today, so it no longer sits too low on every coming day.
+- The coming pay has one sum on Yhteenveto, in the balance line and in Laskut.
+- Only a salary or a benefit is marked as pay on the balance line and in Laskut; a cashback is not.
+- Yhteenveto names the dates of the bills it adds up.
+
+Look
+
+- The balance line of Yhteenveto ahead of today moves by the coming bills and pays on their dates and by the everyday spending of a day, the median of the last three complete months without one-offs and fixed bills. It reaches the pay after the next one.
+- On a phone the update time stays on one line under the title and Tulossa shows the whole payee name with its date under it.
+- Varat ja velat is one month chart of cash and card debt at each month end, with the accounts and cards listed below with their 90 day change.
+- Laskut shows the coming months as a strip of bills sized by amount; the old hero and month-day views are gone.
+- The Laskut list has no Tavallinen column; the last charge and its price change stay.
+- The month chart of Raportit has value lines with their amounts at the right (not on a phone) and a key for the income line.
+- A pay near the right edge of the balance line keeps its name clear of the axis values.
+- At enlarged text the initials in a payee's disc fit it, and the labels of Laskut's readout wrap instead of being cut off.
+- The page no longer jumps sideways when it first opens on a wide window: the wait before the sidebar appears keeps the sidebar's room.
+- Tapahtumat, Tarkistettavat and Asetukset sit on the page itself: the totals strip, the list and the sections have no panels, and the question groups are a ruled list.
+- The comparison line under the totals of Tapahtumat is gone.
+- Menot kuukausittain is one stacked chart of the months by category group, with the usual month as a dashed line.
+- The old month bars, the usual-month labels and the averages beside the report figures are gone.
+- Raportit has a tab for each question: Tulot ja menot is the months alone, Rahan käyttö holds the sources and uses of money as two lists with a bar per row and the income types under them, and Verovuosi is the tax year's rows with the year's income as its figure. The blocks of colour with unnamed slivers and the boxed cards are gone, and the lender table is one fold.
+- Tapahtumat opens on one picture: the bars of the period in a dark panel with a fixed readout (the sum of the day under the pointer and its biggest rows, a tap limits the list to it), and the sums as four figures under it.
+- The rows of Tapahtumat no longer show the account on the closed row; it stays in the opened row.
+- The dark side rail reaches the bottom of a whole-page picture.
+- Raportit has a Vuosi tab: the year so far as five cards, each with one large figure and one chart (income, spending, the largest categories, the difference). Step with the arrows, the arrow keys or a swipe.
+- The Vuosi cards: the largest category counts what was bought (not loan repayments, card bills or cash), a new card shows the change in debts with the month ends, the spending card names what it counts, and the card is wider on a large screen.
+- Yhteenveto is one picture: the checking accounts' balance as a line from up to 90 days back to 30 days ahead, with the pays and bills marked and the rows of any day in a fixed readout.
+- Four figures and the next five payments sit under it. The panel headlines written as sentences, the average month and the other panels of the page are gone.
+- At enlarged text the Laskut figure and its lines wrap under each other instead of overlapping, and the list of bills drops the payee's initials on a phone so a name keeps whole words.
+
+Reliability
+
+- The published euribor fixings are read once until the next fetch, and the kept answers of the dashboard, reports and what is coming no longer key on all of them, so these pages answer faster.
+- The app refuses (421) an API request whose Host is not the address set in Asetukset, localhost or an IP address, once the first user exists. This stops a page on another name that was pointed at the server.
+- The list of transactions reads the rule behind a row's category once until the rules or the rows change, so paging and filtering answer faster.
+- The account list and the front page keep what the bank balances prove of each account until a balance, a record or the rows change, so they answer faster.
+- Signing out everywhere, an admin's password reset, an admin removing a second factor and `sessions revoke <username>` also end the user's service tokens and the add-on modules' device tokens.
+
+Maintenance
+
+- The copies the app makes before an update or a migration are readable by their owner only.
+- A Windows installer (`tools/windows/installer.ps1`): one file that installs the service and its shortcuts.
+- The installer can let the home network in: the app listens on every address and the firewall gets one rule.
+- Uninstalling on Windows keeps the household's data; `/PURGE` or a yes to the question removes it too.
+- A Windows payload and helper: `win-helper install` registers Omatalous as a Windows service under its own account.
+- `ALLOWED_HOSTS` lists other host names the app may be opened by, beside the address set in Asetukset.
+- The Windows helper can check that a release file was signed by this project's release workflow (`win-helper verify`).
+
+For developers
+
+- The proof job pulls base images through a Docker Hub mirror, so a rate limit on the runner's address no longer fails it.
+- The core and server tests and the built server now also run on Windows in the checks of a pull request.
+- The test-only ws dependency is held at 8.23 or later (a memory exhaustion fix), so the weekly audit is clean.
+
+Upgrade
+
+- Open the app by the address set in Asetukset > Palvelin ja ylläpito, localhost or the server's IP address.
+
 ## 1.9.2
 
 - A new income category, Bonukset, for the bonus money of the S group co-ops.
