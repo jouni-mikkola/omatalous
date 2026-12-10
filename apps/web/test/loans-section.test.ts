@@ -1,7 +1,7 @@
 import type { LoanRow, LoansReport } from "@banking/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
 import { Figure } from "../src/components/Figure.tsx";
 import { hasWhatIf } from "../src/components/loans/labels.ts";
@@ -61,6 +61,15 @@ const opened = (key: string, ctx: ReportContext) => {
   const search = { [DRILL_PARAM]: writeTableState(undefined, tableId(t("rpt.ln_caption")), key) };
   return html0(createElement(PageAddressContext.Provider, { value: { search, change: () => {} } }, createElement(loans.Component, { ctx })));
 };
+// The plan, the drill and the edit form load when they are first drawn: a first render starts the load, and the renders after the wait have them.
+beforeAll(async () => {
+  const plan = { debtFreeDate: "2029-03-01", baseDebtFreeDate: "2030-01-01", savedCents: 41_000, snowballExtraCents: 0, debts: [{ id: "home", order: 1, endDate: "2029-03-01", baseEndDate: "2029-03-01" }] };
+  await import("../src/components/loans/LoanDrill.tsx");
+  await import("../src/components/loans/LoanChanges.tsx");
+  await import("../src/charts/forms/DebtPath.tsx");
+  opened("home", context(report([row()], { plan })));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
 /** A connected card with 1 240 € used. */
 const card = (over: Partial<LoanRow> = {}) =>
   row({ id: "account:c1", name: "Esimerkkikortti Gold", lender: null, kind: "card", accountType: "credit_card", balance: { cents: 124_000, unknown: "repayment" }, rateBp: null, reference: null, repayment: null, payment: { cents: null, interestCents: null, amortisationCents: null, intervalMonths: null, date: null, unknown: "repayment" }, interest: { cents: null, unknown: "rate" }, payoff: { date: null, unknown: "repayment", never: false }, ...over });
