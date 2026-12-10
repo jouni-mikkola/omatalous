@@ -47,8 +47,6 @@ export const FI_REPORTS_5 = {
   "rpt.ln_caption": "Velat kalleimmasta halvimpaan",
   "rpt.ln_fill": "Täydennä lainat",
   "rpt.ln_balance_missing": "Saldo puuttuu",
-  "rpt.ln_open": "Tarkistettavat velat",
-  "rpt.ln_open_link": "Kerro velkojen tiedot",
   "rpt.ln_ended": "Päättyneet",
   "rpt.ln_ended_row": "päättyi {date}",
   "rpt.ln_last_due": "Viimeinen maksupäivä",

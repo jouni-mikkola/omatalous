@@ -174,6 +174,8 @@ const INDUSTRY_NOTICE = INDUSTRY_NOTICE_KEY;
 export const NOTICE_HOURS = 72;
 /** The settings key of the time a user last opened the line of a notice or the security log (`notices_seen:<user id>`). */
 export const NOTICES_SEEN = "notices_seen:";
+/** The settings key of the ids of the items a user had in front of them at their last visit to Tarkistettavat (`review_seen:<user id>`). */
+export const REVIEW_SEEN = "review_seen:";
 
 /** The user has read the notices of the events so far: Asetukset > Turvallisuus opened. */
 export async function markNoticesSeen(s: Services, userId: string): Promise<void> {

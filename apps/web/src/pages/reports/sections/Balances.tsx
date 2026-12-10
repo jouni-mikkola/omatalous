@@ -12,7 +12,7 @@ import { Notice } from "../../../components/ui/Notice.tsx";
 import { Segmented } from "../../../components/ui/Segmented.tsx";
 import { answerMoney, date, monthLabel, monthLong, money } from "../../../format.ts";
 import { SETTINGS_ANCHOR, settingsHash } from "../../../routes.ts";
-import { figureName, t, tn } from "../../../text.ts";
+import { figureName, t } from "../../../text.ts";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { HoldingPanels, type HoldingSide } from "../holdings/HoldingPanels.tsx";
 import { OpenDebts } from "../holdings/OpenDebts.tsx";
@@ -132,12 +132,6 @@ function Balances({ ctx }: SectionProps) {
                   <li>
                     <span>{t("home.num_cards")}</span>
                     <b className="num">{lit.debt === null ? "–" : answerMoney(lit.debt)}</b>
-                  </li>
-                )}
-                {lacking > 0 && (
-                  <li>
-                    <span>{t("holdings.other_debts")}</span>
-                    <b className="num">{tn(lacking, "holdings.other_debts_one", "holdings.other_debts_many")}</b>
                   </li>
                 )}
                 {owes && (
