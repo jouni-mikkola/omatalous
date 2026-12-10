@@ -4,9 +4,9 @@
  */
 import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, statSync, unlinkSync, writeSync } from "node:fs";
 
-/** Flushes a file that was written by other means (copyFileSync). */
+/** Flushes a file that was written by other means (copyFileSync). Opened for writing too: Windows flushes no handle that only reads. */
 export function fsyncFile(path: string): void {
-  const fd = openSync(path, "r");
+  const fd = openSync(path, "r+");
   try {
     fsyncSync(fd);
   } finally {

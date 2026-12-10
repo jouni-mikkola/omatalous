@@ -10,7 +10,7 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $bundle = Join-Path $root 'apps\server\dist\node.js'
-if (-not (Test-Path $bundle)) { throw "No $bundle: run pnpm build first." }
+if (-not (Test-Path $bundle)) { throw "No ${bundle}: run pnpm build first." }
 
 $port = if ($env:WIN_SERVER_PORT) { $env:WIN_SERVER_PORT } else { '18080' }
 $tmpRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }

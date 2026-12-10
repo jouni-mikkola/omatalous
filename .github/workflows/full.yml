@@ -334,10 +334,13 @@ jobs:
         run: |
           echo "jobs: $RESULTS, proof needed: $PROOF_NEEDED, proof: $PROOF_RESULT, windows needed: $WINDOWS_NEEDED, windows: $WINDOWS_RESULT"
           for r in $RESULTS; do [[ $r == success ]] || exit 1; done
-          # a job left out is fine only when scope said it was not needed
-          for pair in "$PROOF_NEEDED:$PROOF_RESULT" "$WINDOWS_NEEDED:$WINDOWS_RESULT"; do
-            case $pair in
-              true:success | false:skipped) ;;
-              *) exit 1 ;;
-            esac
-          done
+          # a proof left out is fine only when scope said it was not needed
+          case $PROOF_NEEDED:$PROOF_RESULT in
+            true:success | false:skipped) ;;
+            *) exit 1 ;;
+          esac
+          # the same for the Windows job
+          case $WINDOWS_NEEDED:$WINDOWS_RESULT in
+            true:success | false:skipped) ;;
+            *) exit 1 ;;
+          esac
