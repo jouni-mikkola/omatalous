@@ -29,7 +29,7 @@ import { isNamed } from "./returns.ts";
 import type { Transaction } from "./types.ts";
 import { isPersonShaped } from "./wording.ts";
 
-export const PASS_THROUGH = "pass_through";
+const PASS_THROUGH = "pass_through";
 
 /** A bank books a weekend's payment on Monday: Friday to Monday is this many days. */
 const NEAR_DAYS = 3;
