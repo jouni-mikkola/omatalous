@@ -4925,6 +4925,9 @@
   "totals": [
    202112
   ],
+  "previousTotals": [
+   355601
+  ],
   "totalCents": 202112,
   "fromSavings": [
    0
@@ -4964,6 +4967,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     105000
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Sato",
+       "cents": 105000,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Sato",
@@ -4989,6 +5007,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     28900
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Nordea Rahoitus Suomi Oy",
+       "cents": 28900,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Nordea Rahoitus Suomi Oy",
@@ -5014,6 +5047,36 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     64298
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "K-Market",
+       "cents": 8244,
+       "count": 2
+      },
+      {
+       "name": "S-Market",
+       "cents": 3265,
+       "count": 1
+      },
+      {
+       "name": "Alepa",
+       "cents": 2311,
+       "count": 1
+      },
+      {
+       "name": "Lidl",
+       "cents": 1785,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "K-Market",
@@ -5054,6 +5117,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     14230
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "If Vahinkovakuutus Oy",
+       "cents": 14230,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "If Vahinkovakuutus Oy",
@@ -5079,6 +5157,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     9471
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Wolt",
+       "cents": 10932,
+       "count": 3
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Wolt",
@@ -5104,6 +5197,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     6470
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "HSL",
+       "cents": 6470,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "HSL",
@@ -5129,6 +5237,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     5900
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Elixia",
+       "cents": 5900,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Elixia",
@@ -5154,6 +5277,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     18504
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Neste",
+       "cents": 5784,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Neste",
@@ -5179,6 +5317,31 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     12693
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "OpenAI",
+       "cents": 2300,
+       "count": 1
+      },
+      {
+       "name": "Netflix",
+       "cents": 1799,
+       "count": 1
+      },
+      {
+       "name": "Apple",
+       "cents": 99,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "OpenAI",
@@ -5214,6 +5377,21 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     2624
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Alko",
+       "cents": 3288,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Alko",
@@ -5239,6 +5417,26 @@
     "typicalCents": null,
     "lastDiffCents": null,
     "lastOff": false,
+    "previous": [
+     33487
+    ],
+    "monthPayees": [
+     [
+      {
+       "name": "Espresso House",
+       "cents": 1201,
+       "count": 2
+      },
+      {
+       "name": "Robert's Coffee",
+       "cents": 604,
+       "count": 1
+      }
+     ]
+    ],
+    "otherMonthCents": [
+     0
+    ],
     "payees": [
      {
       "name": "Espresso House",
@@ -5251,6 +5449,174 @@
       "count": 1
      }
     ],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "home",
+    "label": "Koti ja elektroniikka",
+    "tint": null,
+    "group": "Asuminen",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     24918
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "p2p",
+    "label": "Maksut yksityishenkilöille",
+    "tint": null,
+    "group": "Muut",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     3376
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "personal_care",
+    "label": "Kampaamo ja kauneus",
+    "tint": null,
+    "group": "Terveys ja hyvinvointi",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     3935
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "shopping",
+    "label": "Vaatteet ja ostokset",
+    "tint": null,
+    "group": "Muut",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     13828
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "telecom",
+    "label": "Puhelin ja netti",
+    "tint": null,
+    "group": "Muut",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     2990
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
+    "otherPayeesCents": 0,
+    "statementCents": 0
+   },
+   {
+    "category": "utilities",
+    "label": "Sähkö, vesi ja lämpö",
+    "tint": null,
+    "group": "Asuminen",
+    "values": [
+     0
+    ],
+    "large": [
+     0
+    ],
+    "totalCents": 0,
+    "typicalCents": null,
+    "lastDiffCents": null,
+    "lastOff": false,
+    "previous": [
+     4977
+    ],
+    "monthPayees": [
+     []
+    ],
+    "otherMonthCents": [
+     0
+    ],
+    "payees": [],
     "otherPayeesCents": 0,
     "statementCents": 0
    }

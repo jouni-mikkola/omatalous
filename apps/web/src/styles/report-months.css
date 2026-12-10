@@ -33,7 +33,9 @@
 .stk { --stk-gap: var(--sp-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); min-inline-size: 0; }
 .stk-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); }
 .stk-cols { display: flex; gap: var(--stk-gap); block-size: 100%; }
-.stk-col { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
+.stk-col { position: relative; flex: 1 1 0; min-inline-size: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
+/* the same month a year earlier: a hollow outline behind the column, drawn only where that month is in the data */
+.stk-ghost { position: absolute; inset-inline: 0; inset-block-end: 0; border: var(--stroke) solid var(--tone-fg2); border-block-end: 0; border-radius: min(0.4rem, 22%) min(0.4rem, 22%) 0 0; pointer-events: none; }
 .stk-col:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
 .stk-bar { inline-size: 100%; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: min(0.4rem, 22%) min(0.4rem, 22%) 0 0; opacity: 0.5; }
 @media (prefers-reduced-motion: no-preference) { .stk-bar { transition: opacity var(--t-open) var(--ease-out); } }

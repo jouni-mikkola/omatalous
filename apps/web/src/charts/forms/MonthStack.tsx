@@ -18,6 +18,8 @@ export interface StackMonth {
   cents: readonly number[];
   /** The income line's point; null when the month has no income figure. */
   income: number | null;
+  /** The same month a year earlier, drawn as a hollow outline behind the column; absent where that month is not in the data. */
+  previous?: number | null;
 }
 
 /** One part of the stack: its colour (the series of tokens.css, 1 to 6; null the grey of the rest) and name. */
@@ -46,7 +48,7 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
 }) {
   const shownCents = useTween(months.flatMap((m) => m.cents));
   const incomes = useTween(months.map((m) => m.income ?? 0));
-  const top = Math.max(1, ...months.map((m) => Math.max(m.cents.reduce((s, v) => s + v, 0), m.income ?? 0))) * 1.08;
+  const top = Math.max(1, ...months.map((m) => Math.max(m.cents.reduce((s, v) => s + v, 0), m.income ?? 0, m.previous ?? 0))) * 1.08;
   const reach = useTween([top])[0]!;
   const lit = hovered ?? picked;
   // faint lines with their value in the gutter at the right, so the height of a column and of the income line has a scale
@@ -87,6 +89,7 @@ export function MonthStack({ months, parts, picked, hovered, part, onHover, onPi
                   if (key) onPart(key);
                 }}
               >
+                {m.previous != null && <span className="stk-ghost" aria-hidden="true" ref={css({ height: `${(m.previous / reach) * 100}%` })} />}
                 <span className="stk-bar" ref={css({ height: `${(total / reach) * 100}%` })}>
                   {parts.map((p, k) => (
                     <i key={p.key} className="stk-seg" data-tint={p.tint ?? undefined} data-part={p.key} data-off={part !== null && part !== p.key ? "" : undefined} ref={css({ "flex-grow": own[k]! })} />

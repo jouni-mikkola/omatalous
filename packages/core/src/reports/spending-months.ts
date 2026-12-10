@@ -5,13 +5,14 @@ import { flowSpendOf } from "../analysis/counted.ts";
 import { type AnalysisContext, spendRows } from "../analysis/context.ts";
 import { categoryTints } from "../analysis/category-totals.ts";
 import { type DateRange, toDayRange } from "../analysis/period.ts";
-import { fromMonthIndex, monthEnd, monthOf } from "../dates.ts";
+import { addMonths, fromMonthIndex, monthEnd, monthOf } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { expectedLevel } from "../analysis/expected.ts";
 import { cardRowsMissingIn, gateFor } from "../analysis/usual.ts";
 import { largePurchases } from "../analysis/large.ts";
 import { roundedShares } from "../analysis/bridge-view.ts";
 import { SHARE_CATEGORIES, SPENDING_PAYEES, TINTED_CATEGORIES } from "../thresholds.ts";
+import { monthSpan, sameAccounts } from "../analysis/coverage.ts";
 import { fullMonths, knownMonths, rangeMonthIndexes, reportWindow, whereKnown } from "./shared.ts";
 
 interface SpendingPayee {
@@ -44,6 +45,12 @@ interface SpendingCategory {
   lastDiffCents: number | null;
   /** The newest complete month stands off `typicalCents` by at least the gate of the level (`gateFor`), on either side. False without a level. */
   lastOff: boolean;
+  /** The same month a year earlier, one per month of `months`; null where that month is not in the data on the same accounts (`sameAccounts`). */
+  previous: (number | null)[];
+  /** Per month of `months`: the largest payees of the category in that month (`SPENDING_PAYEES`); with `otherMonthCents` they add up to `values`. */
+  monthPayees: SpendingPayee[][];
+  /** Per month: what the payees past the named ones add up to. */
+  otherMonthCents: number[];
   /** The largest payees over the months shown, and the rest of them as one sum, so they add up to `totalCents`. */
   payees: SpendingPayee[];
   otherPayeesCents: number;
@@ -87,6 +94,8 @@ export interface SpendingMonthsReport {
   complete: boolean[];
   /** Spending per month (`spendRows`: consumption and debt service, a card's purchases on their own days); null in a month the data does not reach, which is no month's spending and in no average. */
   totals: (number | null)[];
+  /** The same month a year earlier, one per month of `months`: its spending on the same accounts; null where that month is not in the data on the same accounts. */
+  previousTotals: (number | null)[];
   /** The sum of the rows of the window's months (`window`): the complete months of the range, so it is the figure Rahan lähteet ja käyttö and Tulot ja menot count over. In a `window.fallback` it is the whole range. */
   totalCents: number;
   /**
@@ -157,7 +166,11 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
   const large = largePurchases(ctx);
   const largeTotals = indexes.map(() => 0);
   const largeFlowTotals = indexes.map(() => 0);
-  const byCategory = new Map<string, { values: number[]; largeValues: number[]; payees: Map<string, SpendingPayee>; statementCents: number; cardLinked: boolean }>();
+  const byCategory = new Map<string, { values: number[]; largeValues: number[]; previous: number[]; payees: Map<string, SpendingPayee>; monthPayees: Map<string, SpendingPayee>[]; statementCents: number; cardLinked: boolean }>();
+  const blank = (category: string) => ({ values: indexes.map(() => 0), largeValues: indexes.map(() => 0), previous: indexes.map(() => 0), payees: new Map<string, SpendingPayee>(), monthPayees: indexes.map(() => new Map<string, SpendingPayee>()), statementCents: 0, cardLinked: category === "card_bill" });
+  // last year's months on the accounts both years hold; a month they do not hold has no outline
+  const sameAt = months.map((m) => sameAccounts(ctx, monthSpan(addMonths(m, -12)), monthSpan(m)));
+  const previousTotals = indexes.map(() => 0);
   const offStatement = new Set<unknown>(ctx.explained);
   const cards = new Set(ctx.accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
   for (const t of spendRows(ctx, toDayRange(shown))) {
@@ -165,8 +178,13 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     const i = t.month - first;
     totals[i]! += t.spend;
     fromSavings[i]! += t.spend - flowSpendOf(t);
-    const e = byCategory.get(t.category) ?? { values: indexes.map(() => 0), largeValues: indexes.map(() => 0), payees: new Map<string, SpendingPayee>(), statementCents: 0, cardLinked: t.category === "card_bill" };
+    const e = byCategory.get(t.category) ?? blank(t.category);
     e.values[i]! += t.spend;
+    const inMonth = e.monthPayees[i]!;
+    const monthly = inMonth.get(t.merchant) ?? { name: t.merchant, cents: 0, count: 0 };
+    monthly.cents += t.spend;
+    monthly.count += 1;
+    inMonth.set(t.merchant, monthly);
     if (cards.has(t.accountId) || offStatement.has(t)) e.cardLinked = true;
     // money back for a large purchase leaves with it (as in the themes), or the level is lowered by a refund of a sum it left out
     if (large.has(ctx.returns.get(t.id) ?? t.id)) {
@@ -185,6 +203,12 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
       e.payees.set(name, payee);
     }
     byCategory.set(t.category, e);
+  }
+  for (const t of spendRows(ctx, toDayRange({ from: `${fromMonthIndex(first - 12)}-01`, to: monthEnd(fromMonthIndex(indexes[indexes.length - 1]! - 12)) }))) {
+    const i = t.month + 12 - first;
+    if (!t.spend || i < 0 || i >= indexes.length || !sameAt[i]) continue;
+    previousTotals[i]! += t.spend;
+    (byCategory.get(t.category) ?? byCategory.set(t.category, blank(t.category)).get(t.category)!).previous[i]! += t.spend;
   }
   const completeAt = indexes.map((_, i) => i).filter((i) => complete[i]);
   const last = completeAt.length ? completeAt[completeAt.length - 1]! : null;
@@ -224,10 +248,11 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     large: partValues(group, "largeValues"),
   }));
   const categories = [...byCategory.entries()]
-    .map(([category, { values, largeValues, payees, statementCents, cardLinked }]) => {
+    .map(([category, { values, largeValues, previous, payees, monthPayees, statementCents, cardLinked }]) => {
       const totalCents = values.reduce((s, v, i) => (counts(i) ? s + v : s), 0);
       const levelAt = cardLinked ? categoryAt : completeAt;
       const typicalCents = expectedLevel(levelAt.map((i) => values[i]! - largeValues[i]!));
+      const topPayees = monthPayees.map((m) => [...m.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name)).slice(0, SPENDING_PAYEES));
       const named = [...payees.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name)).slice(0, SPENDING_PAYEES);
       return {
         category,
@@ -240,6 +265,9 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
         typicalCents,
         lastDiffCents: typicalCents !== null && last !== null ? values[last]! - typicalCents : null,
         lastOff: typicalCents !== null && last !== null && Math.abs(values[last]! - typicalCents) >= gateFor(typicalCents),
+        previous: previous.map((v, i) => (sameAt[i] ? v : null)),
+        monthPayees: topPayees,
+        otherMonthCents: topPayees.map((p, i) => values[i]! - p.reduce((s, x) => s + x.cents, 0)),
         payees: named,
         otherPayeesCents: totalCents - named.reduce((s, p) => s + p.cents, 0),
         statementCents,
@@ -262,6 +290,7 @@ export function spendingMonthsReport(ctx: AnalysisContext, range: DateRange, lan
     complete,
     // the cells of an unknown month are null, the sums still hold every row: money spent is money spent
     totals: whereKnown(totals, known),
+    previousTotals: previousTotals.map((v, i) => (sameAt[i] ? v : null)),
     totalCents,
     fromSavings: whereKnown(fromSavings, known),
     fromSavingsCents: fromSavings.reduce((s, v, i) => (counts(i) ? s + v : s), 0),

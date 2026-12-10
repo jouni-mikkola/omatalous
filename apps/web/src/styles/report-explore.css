@@ -1,0 +1,19 @@
+/* Menojen erittely: the lime panel of Tulot ja menot with a breadcrumb, the payees of a category and last year's outline. */
+
+@layer pages {
+.ex-crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-8); margin: 0; padding: 0; list-style: none; font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
+.ex-crumbs li + li::before { content: ">"; margin-inline-end: var(--sp-8); color: var(--tone-fg2); }
+.ex-crumbs a { color: var(--tone-fg2); }
+.ex-crumbs [aria-current] { color: var(--tone-fg); }
+.ex-key { display: flex; align-items: center; gap: var(--sp-8); margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); }
+.ex-key i { inline-size: var(--sp-24); block-size: var(--sp-12); border: var(--stroke) solid var(--tone-fg2); border-block-end: 0; }
+.ex-payee { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 7rem; align-items: baseline; gap: var(--sp-16); padding: var(--sp-12) 0; color: inherit; text-decoration: none; }
+.ex-payee b { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
+.ex-payee .ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .ex-payee { grid-template-columns: minmax(0, 1fr) 4.5rem 5.5rem; gap: var(--sp-8); }
+  /* the phone shows the last two steps of the path */
+  .ex-crumbs li:not(:nth-last-child(-n + 2)) { display: none; }
+  .ex-crumbs li:nth-last-child(2)::before { content: none; }
+}
+}
