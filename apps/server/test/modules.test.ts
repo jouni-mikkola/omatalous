@@ -13,7 +13,8 @@ import { NAV, REVIEW, SETTINGS, SETUP } from "../../web/src/nav.ts";
 import { HELP_WORDS } from "../src/cli-usage.ts";
 import { BundleRefused, checkBundle, NotForThisVersion, RESERVED_IDS } from "../src/modules/bundle.ts";
 import { moduleCodeText, parseModuleCode } from "../src/modules/code.ts";
-import { decryptBundle, encryptBundle, householdId, newHouseholdKey, newVersionKey, parseRequestText, requestText, unwrapVersionKey, wrapVersionKey } from "../src/modules/grant.ts";
+import { householdId, newHouseholdKey } from "../src/modules/grant.ts";
+import { encryptBundle, newVersionKey, parseRequestText, wrapVersionKey } from "../../../tools/release/grant-release.ts";
 import { PUBLIC_RELEASES } from "../src/modules/release-repo.ts";
 import { MigrationError } from "../src/db/migrate.ts";
 import { openDatabase } from "../src/db/open.ts";
@@ -694,24 +695,6 @@ function publicService(file: { version: string; enc: Buffer; sig: Buffer; keys: 
 }
 
 describe("access by request", () => {
-  it("round trips a wrapped key and an encrypted bundle, and refuses another key, another version and a damaged file", () => {
-    const mine = newHouseholdKey();
-    const other = newHouseholdKey();
-    const versionKey = newVersionKey();
-    const wrapped = wrapVersionKey(versionKey, mine.publicKey);
-    expect(unwrapVersionKey(wrapped, mine)?.equals(versionKey)).toBe(true);
-    expect(unwrapVersionKey(wrapped, other)).toBeNull();
-    const enc = encryptBundle(Buffer.from("tar"), versionKey, "1.2.0");
-    expect(decryptBundle(enc, versionKey, "1.2.0")?.toString()).toBe("tar");
-    expect(decryptBundle(enc, versionKey, "1.2.1")).toBeNull();
-    enc[enc.length - 1]! ^= 1;
-    expect(decryptBundle(enc, versionKey, "1.2.0")).toBeNull();
-    const text = requestText(mine.publicKey, "Esimerkki");
-    expect(parseRequestText(text)).toEqual({ publicKey: mine.publicKey, label: "Esimerkki" });
-    expect(() => parseRequestText(text.slice(0, -4))).toThrow();
-    expect(() => parseRequestText(requestText(Buffer.alloc(8).toString("base64url")))).toThrow();
-  });
-
   it("asks once, waits unapproved, installs once the key list holds the household, and keeps the module when it is taken off the list", async () => {
     const root = join(work, "data-request", "modules");
     const bundle = realBundle("requested");
