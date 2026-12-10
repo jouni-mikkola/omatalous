@@ -427,7 +427,7 @@ test("an expected bill is added from Laskut, shows in its list, is still there a
   const seen = watch(page);
   await page.goto("/#/bills");
   const table = page.locator("#laskut-taulukko");
-  await expect(page.getByRole("heading", { name: "Laskut", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut", level: 2, exact: true })).toBeVisible();
   // the form is a dialog behind the button: it pushes nothing down
   await expect(page.getByRole("dialog", { name: "Lisää lasku" })).toHaveCount(0);
   const tableTop = (await table.boundingBox())!.y;
@@ -480,7 +480,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   await page.goto("/#/recurring");
   await expect.poll(() => new URL(page.url()).hash).toBe("#/bills");
   await expect(page).toHaveTitle(/^Laskut/);
-  await expect(page.getByRole("heading", { name: "Laskut", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut", level: 2, exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Laskut" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Toistuvat" })).toHaveCount(0);
   await page.goBack();
@@ -488,7 +488,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
 
   // what the page holds: the year's figure and the one table of the bills, and no old tile or list
   await page.goto("/#/bills");
-  for (const heading of ["Laskut", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  for (const heading of ["Laskut", "Laskut ja tilaukset"]) await expect(page.getByRole("heading", { name: heading, level: 2, exact: true })).toBeVisible();
   // the table holds no cards and no link to a report; above it the next months in one strip
   await expect(page.locator("#laskut-taulukko .card-datum")).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Laskut päivittäin" })).toBeVisible();
@@ -503,7 +503,7 @@ test("Toistuvat is Laskut: the old address opens the new page, and Yhteenveto li
   await page.goto("/#/overview");
   await page.getByRole("link", { name: "Laskut", exact: true }).first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe("#/bills");
-  await expect(page.getByRole("heading", { name: "Laskut", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Laskut", level: 2, exact: true })).toBeVisible();
   expect(seen.problems).toEqual([]);
   await context.close();
 });
