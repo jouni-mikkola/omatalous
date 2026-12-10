@@ -37,7 +37,7 @@ import {
 } from "../loans.ts";
 import type { AccountType, BalanceInput, IsoDate, Loan, Part, UserInputs } from "../types.ts";
 
-import { type DebtPaid, debtPaid } from "./debt-paid.ts";
+import { type DebtPaid, debtPaid } from "../analysis/debt-paid.ts";
 
 export type { MaybeTwice };
 

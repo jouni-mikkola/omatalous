@@ -8,15 +8,17 @@
  * base is a sum the lender was really paid, and the rest of a month is what was paid on top.
  *
  * How the base is found:
- * - The months of the rows are read one sum at a time. A sum gathers the months that have a row within `BASE_BAND` of
- *   it, one row a month, the nearest.
- * - The sum with the most months is the base, the one paid latest on a tie, when it has `MIN_BASE_MONTHS` months, at
- *   least half of the months paid since its first, and no later month that paid less than it. A base that stopped is no
- *   base: the lender is paid another way now, and the rows do not tell which.
- * - The base figure is the newest row of those months, so a payment the rate has moved reads as it is paid today.
+ * - The months are read oldest first. A row continues a run when it is within `BASE_BAND` of the run's newest row, one
+ *   row of a run a month, the nearest; any other row starts a run. So a payment the rate moves a little at each review
+ *   stays one run however far it drifts, and a jump to another sum starts another.
+ * - A run of `MIN_BASE_MONTHS` months or more is an instalment the lender was paid. The base today is the longest
+ *   such run, the one paid latest on a tie, that covers at least half of the months paid since its first and that no
+ *   later month paid less than. A run that stopped is no base today: the lender is paid another way now, and the rows
+ *   do not tell which. The base figure is the run's newest row.
  *
- * A month's base is its own row of the base, else the base of the month before it, never more than the month paid. What
- * the month paid above its base is extra. With no base a month is all base and nothing is extra.
+ * A month's base is its own row of an instalment run (today's base first, else the longest), else the base of the
+ * month before it, never more than the month paid. What the month paid above its base is extra. With no run at all a
+ * month is all base and nothing is extra.
  */
 import { monthOf } from "./dates.ts";
 import type { IsoDate } from "./types.ts";
@@ -57,46 +59,50 @@ export function baseInstalment(rows: readonly PaidRow[]): BaseInstalment {
   const months = [...byMonth.keys()].sort();
   const totalOf = (month: string) => byMonth.get(month)!.reduce((sum, r) => sum + r.cents, 0);
 
-  /** The months that have a row of this sum, each with its nearest row. */
-  const gather = (cents: number): Map<string, PaidRow> => {
-    const picks = new Map<string, PaidRow>();
-    for (const month of months) {
-      let best: PaidRow | undefined;
-      for (const row of byMonth.get(month)!) {
-        const apart = Math.abs(row.cents - cents);
-        if (apart <= cents * BASE_BAND && (best === undefined || apart < Math.abs(best.cents - cents))) best = row;
-      }
-      if (best) picks.set(month, best);
+  // the runs, oldest month first: the nearest pairs of a run and a row join first, and a row no run takes starts one
+  const runs: Run[] = [];
+  for (const month of months) {
+    const rows = byMonth.get(month)!;
+    const pairs = runs
+      .flatMap((run) => rows.map((row) => ({ run, row, apart: Math.abs(row.cents - run.last) })))
+      .filter((p) => p.apart <= p.run.last * BASE_BAND)
+      .sort((a, b) => a.apart - b.apart || b.run.picks.size - a.run.picks.size);
+    const joined = new Set<Run | PaidRow>();
+    for (const { run, row } of pairs) {
+      if (joined.has(run) || joined.has(row)) continue;
+      joined.add(run).add(row);
+      run.picks.set(month, row);
+      run.last = row.cents;
     }
-    return picks;
-  };
-  const newestOf = (picks: ReadonlyMap<string, PaidRow>): PaidRow => [...picks.values()].reduce((a, b) => (b.date > a.date ? b : a));
-
-  let base: { cents: number; picks: Map<string, PaidRow> } | null = null;
-  for (const cents of [...new Set([...byMonth.values()].flat().map((r) => r.cents))].sort((a, b) => b - a)) {
-    const picks = gather(cents);
-    if (picks.size < MIN_BASE_MONTHS) continue;
-    if (base === null || picks.size > base.picks.size || (picks.size === base.picks.size && newestOf(picks).date > newestOf(base.picks).date)) base = { cents, picks };
+    for (const row of rows) if (!joined.has(row)) runs.push({ picks: new Map([[month, row]]), last: row.cents });
   }
-  if (base !== null) {
-    const picked = [...base.picks.keys()];
-    const first = picked[0]!;
-    const last = picked.at(-1)!;
+  // the longest first, the one paid latest on a tie
+  const lastMonth = (run: Run) => [...run.picks.keys()].at(-1)!;
+  const instalments = runs.filter((run) => run.picks.size >= MIN_BASE_MONTHS).sort((a, b) => b.picks.size - a.picks.size || (lastMonth(a) < lastMonth(b) ? 1 : -1));
+  if (!instalments.length) return { cents: null, months: months.map((month) => ({ month, baseCents: totalOf(month), extraCents: 0 })) };
+
+  const paidToday = (run: Run): boolean => {
+    const first = [...run.picks.keys()][0]!;
     const since = months.filter((m) => m >= first).length;
-    const floor = newestOf(base.picks).cents * (1 - BASE_BAND);
-    const stopped = months.some((m) => m > last && totalOf(m) < floor);
-    if (base.picks.size * 2 < since || stopped) base = null;
-  }
-  if (base === null) return { cents: null, months: months.map((month) => ({ month, baseCents: totalOf(month), extraCents: 0 })) };
-
-  const firstPick = base.picks.get([...base.picks.keys()][0]!)!.cents;
-  let inForce = firstPick;
+    const stopped = months.some((m) => m > lastMonth(run) && totalOf(m) < run.last * (1 - BASE_BAND));
+    return run.picks.size * 2 >= since && !stopped;
+  };
+  const today = instalments.find(paidToday) ?? null;
+  const inOrder = today === null ? instalments : [today, ...instalments.filter((run) => run !== today)];
+  // before the first row of a run the base in force is that first row's
+  let inForce = inOrder.map((run) => [...run.picks.entries()][0]!).reduce((a, b) => (b[0] < a[0] ? b : a))[1].cents;
   const out = months.map((month): PaidMonth => {
     const total = totalOf(month);
-    const own = base!.picks.get(month);
+    const own = inOrder.find((run) => run.picks.has(month))?.picks.get(month);
     if (own) inForce = own.cents;
-    const baseCents = Math.min(total, own?.cents ?? inForce);
+    const baseCents = Math.min(total, inForce);
     return { month, baseCents, extraCents: total - baseCents };
   });
-  return { cents: newestOf(base.picks).cents, months: out };
+  return { cents: today?.last ?? null, months: out };
+}
+
+/** Rows of about one sum in month after month: one row a month, and the sum of its newest row. */
+interface Run {
+  picks: Map<string, PaidRow>;
+  last: number;
 }

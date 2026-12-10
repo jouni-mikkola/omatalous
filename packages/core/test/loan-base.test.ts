@@ -33,11 +33,18 @@ describe("the base instalment", () => {
     expect(r.months.map((m) => m.extraCents)).toEqual([0, 8_229, 0, 7_700]);
   });
 
-  it("a sum that stopped is no base, and neither are sums that never repeat: nothing is extra", () => {
+  it("a payment that drifts with the rate stays one base however far it has moved", () => {
+    // 770 to 861 is more than the band in all, and each step is inside it
+    expect(baseInstalment(paid(770, 793.78, 793.78, 812.95, 812.95, 843.64, 843.64, 861.41)).cents).toBe(86_141);
+  });
+
+  it("a sum that stopped is no base today, yet its months are split by it; sums that never repeat split nothing", () => {
     const stopped = baseInstalment(paid(215.8, 215.8, 215.8, 1259.4, 74.83, 74.83));
     expect(stopped.cents).toBeNull();
-    expect(stopped.months.every((m) => m.extraCents === 0)).toBe(true);
-    expect(baseInstalment(paid(392, 2620, [2605, 300], 1600, 90, 821)).cents).toBeNull();
+    expect(stopped.months.map((m) => m.extraCents)).toEqual([0, 0, 0, 104_360, 0, 0]);
+    const never = baseInstalment(paid(392, 2620, [2605, 300], 1600, 90, 821));
+    expect(never.cents).toBeNull();
+    expect(never.months.every((m) => m.extraCents === 0)).toBe(true);
     expect(baseInstalment(paid(400, 400)).cents).toBeNull();
   });
 });
