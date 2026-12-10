@@ -124,12 +124,6 @@ function Months({ ctx }: SectionProps) {
         />
         <LiveReadout text={`${kicker} ${answerMoney(total)}`} />
       </section>
-      <ChartWithTable
-        chart={null}
-        title={t("table.folded_months")}
-        rows={cashflow.months.length}
-        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
-      />
       <section className="ms-list" aria-label={monthLong(own.month)}>
         <h3 className="ms-list-title">{monthLong(own.month)}</h3>
         <ul className="ms-groups">
@@ -160,6 +154,12 @@ function Months({ ctx }: SectionProps) {
           })}
         </ul>
       </section>
+      <ChartWithTable
+        chart={null}
+        title={t("table.folded_months")}
+        rows={cashflow.months.length}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
+      />
     </div>
   );
 }

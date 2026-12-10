@@ -1,5 +1,5 @@
 /**
- * Raportit > Tulot ja menot: the tax-year card has no explanation lines and names the days it covers in its caption.
+ * Raportit > Verovuosi: the tax-year panel has no explanation lines and names the days it covers in its caption.
  */
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
@@ -57,10 +57,10 @@ describe("Verovuoden rivit", () => {
 
   it("names the days it covers in the caption, for a year in progress and a whole one", () => {
     const part = showTax(taxReport(true));
-    expect(plain(part.container.querySelector(".card-datum")!.textContent)).toBe("1.1.–11.11.2026");
+    expect(plain(part.container.querySelector(".ms-label")!.textContent)).toBe("Tulot 1.1.–11.11.2026");
     cleanup();
     const whole = showTax(taxReport(false));
-    expect(plain(whole.container.querySelector(".card-datum")!.textContent)).toBe("1.1.–31.12.2025");
+    expect(plain(whole.container.querySelector(".ms-label")!.textContent)).toBe("Tulot 1.1.–31.12.2025");
   });
 
   it("shows an interest sum that is not known as unknown, never 0, also with no interest row", () => {

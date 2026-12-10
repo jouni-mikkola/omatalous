@@ -129,6 +129,8 @@ export const FI_REPORTS_5 = {
   "rpt.page_balances": "Varat ja velat",
   "rpt.page_income": "Tulot ja menot",
   "rpt.page_shared": "Yhteiset menot",
+  "rpt.page_flow": "Rahan käyttö",
+  "rpt.page_tax": "Verovuosi",
   "rpt.page_spending": "Menot kategorioittain",
   "rpt.strip_net": "Erotus",
   "rpt.ms_spend": "Menot {month}",

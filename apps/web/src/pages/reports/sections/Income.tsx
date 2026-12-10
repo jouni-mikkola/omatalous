@@ -1,13 +1,11 @@
 // Decision: whether the income holds: from which kind of income, which payer and which payments the money of the period came
-import { ReportPanel } from "../../../charts/forms/parts.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
-import { ChartWithTable } from "../../../components/table/selection.tsx";
-import { date, money, percent } from "../../../format.ts";
-import { ShareBar } from "../Bento.tsx";
+import { date, percent } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
+import "../../../styles/report-months.css";
 
 type Report = ReportsData["income"];
 type Row = Report["types"][number];
@@ -47,25 +45,23 @@ function Income({ ctx }: SectionProps) {
     { key: "total", label: t("rpt.total"), kind: "money", main: true, precision: "cents", cents: (ty) => ty.totalCents },
   ];
   return (
-    <ReportPanel id={section.id} title={section.title}>
-      <ChartWithTable
-        chart={<ShareBar items={r.types.map((ty, i) => ({ key: ty.type, label: ty.label, tint: Math.min(i + 1, 7), share: ty.shareOfAll, figure: money(ty.totalCents, false) }))} income />}
-        table={
-          <Table<Row>
-            caption={t("rpt.in_types")}
-            className="in-types"
-            rows={r.types}
-            rowKey={(ty) => ty.type}
-            columns={columns}
-            drill={(ty) => <Payers row={ty} />}
-            drillLabel={(ty) => ty.label}
-            search={false}
-            toolbar={false}
-            csv={false}
-          />
-        }
+    <section className="ms-list" id={section.id} aria-labelledby={`${section.id}-h`}>
+      <h3 className="ms-list-title" id={`${section.id}-h`}>
+        {section.title}
+      </h3>
+      <Table<Row>
+        caption={t("rpt.in_types")}
+        className="in-types"
+        rows={r.types}
+        rowKey={(ty) => ty.type}
+        columns={columns}
+        drill={(ty) => <Payers row={ty} />}
+        drillLabel={(ty) => ty.label}
+        search={false}
+        toolbar={false}
+        csv={false}
       />
-    </ReportPanel>
+    </section>
   );
 }
 

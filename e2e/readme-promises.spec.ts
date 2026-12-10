@@ -12,10 +12,10 @@ test("what the README says about Lisää, English and statement files holds on t
     expect(demo.status()).toBe(200);
     const page = await context.newPage();
 
-    // the demo has two reports: Yhteiset menot waits for an account two members share
+    // the demo has four reports and the year's cards: Yhteiset menot waits for an account two members share
     await page.goto("/#/reports?q=menot");
     const more = page.getByRole("navigation", { name: "Raportit" });
-    await expect(more.getByRole("link")).toHaveText(["Tulot ja menot", "Menot kategorioittain", /^Vuosi \d{4}$/]);
+    await expect(more.getByRole("link")).toHaveText(["Tulot ja menot", "Menot kategorioittain", "Rahan käyttö", "Verovuosi", /^Vuosi \d{4}$/]);
     await expect(more.locator("[aria-current]")).toHaveText("Menot kategorioittain");
     await expect(page.getByRole("heading", { name: "Vuosivertailu" })).toBeVisible();
     await page.goto("/#/reports?q=tulot");

@@ -152,11 +152,11 @@ describe("Asetukset: the target and the card every address lands on", () => {
 
   it("Verovuoden rivit on Asetukset open their section of Raportit, and the section's own address is left alone", () => {
     for (const role of both) {
-      expect(lands("#/settings/data#verovuosi", role)).toBe("#/reports?q=tulot#verovuosi");
-      expect(lands("#/settings/banks#verovuosi", role)).toBe("#/reports?q=tulot#verovuosi");
-      expect(redirectRoute(parseHash("#/reports?q=tulot#verovuosi"), role)).toBeNull();
-      // a near miss: another section of the page stays where it is
-      expect(redirectRoute(parseHash("#/reports?q=tulot#tulot"), role)).toBeNull();
+      expect(lands("#/settings/data#verovuosi", role)).toBe("#/reports?q=verovuosi#verovuosi");
+      expect(lands("#/settings/banks#verovuosi", role)).toBe("#/reports?q=verovuosi#verovuosi");
+      expect(redirectRoute(parseHash("#/reports?q=verovuosi#verovuosi"), role)).toBeNull();
+      // a near miss: another section of Raportit stays where it is
+      expect(redirectRoute(parseHash("#/reports?q=kaytto#tulot"), role)).toBeNull();
     }
   });
 

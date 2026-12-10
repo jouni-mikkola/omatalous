@@ -126,6 +126,8 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.page_balances": "Assets and debts",
   "rpt.page_income": "Income and spending",
   "rpt.page_shared": "Shared spending",
+  "rpt.page_flow": "Use of money",
+  "rpt.page_tax": "Tax year",
   "rpt.page_spending": "Spending by category",
   "rpt.strip_net": "Difference",
   "rpt.ms_spend": "Spending {month}",
