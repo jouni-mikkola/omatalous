@@ -51,7 +51,7 @@ function menotOf(d: ReturnType<typeof dashboardOf>) {
   const { categories, months, ...rest } = d.overview;
   return {
     // the gross Menot (grossSpendCents, grossNetCents, and ownNetCents built on it) is the one that holds the loan
-    overview: { ...rest, completeTotals: rest.completeTotals && { ...rest.completeTotals, grossSpendCents: 0, grossNetCents: 0, ownNetCents: 0 }, months: months.map((m) => ({ ...m, fromSavingsCents: 0, grossSpendCents: 0, grossNetCents: 0 })), categories: { ...categories, rows: [], otherCents: 0, fromSavingsCents: 0 } },
+    overview: { ...rest, completeTotals: rest.completeTotals && { ...rest.completeTotals, grossSpendCents: 0, grossNetCents: 0, ownNetCents: 0 }, months: months.map((m) => ({ ...m, fromSavingsCents: 0, grossSpendCents: 0, regularSpendCents: 0, grossNetCents: 0 })), categories: { ...categories, rows: [], otherCents: 0, fromSavingsCents: 0 } },
     pace: d.pace,
   };
 }
