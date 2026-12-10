@@ -823,7 +823,7 @@ what a credit card is charged, each with its sum, sent by `GET /api/ahead`.
   worked out over the twelve months before the running month, the months Raportit's 12 kk holds, so the two pages tell the same figure. The level of a
   category (the dashed line of *Kehitys* and the base of *Ero kategorian tavalliseen* in the category table) is the level of its own sums, which keep a debt paid from savings, and the line of *Tulot kuukausittain* is the
   mean of the income months under that label. The buffer's *Menot ja lainanmaksut kuukaudessa* is another figure, the
-  *Odotettu* month with its loan payments, and does not carry the label. `apps/web/test/usual-month-label.test.ts` lists every reader of the label.
+  *Odotettu* month with its loan payments, and does not carry the label.
   `spendingChangeReport` (`reports/spending-change.ts`) is an older bridge of a month against its *Odotettu* plan with
   one-offs left out; no page shows it, and the findings and the module-host contract still read it.
 - A category whose refunds were greater than its spending in the range stays in *Kategoriat* as a

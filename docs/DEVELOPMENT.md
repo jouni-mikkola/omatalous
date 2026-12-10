@@ -10,6 +10,7 @@ pnpm dev           # API on :8080, Vite on :5173 with hot reload
 | Command | |
 |---|---|
 | `pnpm check` | typecheck, tests, shell lint and shell suites, short output |
+| `pnpm dead` | the second dead-code pass: knip on the product files alone (`knip.dead.json`, tests are no users), less the exports the add-on module host freezes in `contracts/<version>/module-host.json`; an export or file only a test uses must be in `tools/dead-code-baseline.txt`, which only shrinks (`--update` rewrites it after a deletion) |
 | `pnpm test` | all tests (Vitest), including `tools/repo-rules`, the invariants of CLAUDE.md as tests |
 | `pnpm coverage` | the web tests with line coverage by area (App, Auth, the loan intake, pages, components) against the floor in `apps/web/coverage-floor.json`; exit 1 when an area is under it. About 30 s. `--raise` writes the floor up to what the run reached (a tenth of a percent, rounded down), and a run refuses a floor lower than on `origin/main`. Run it with `pnpm check` before a change to the web app is handed back; it is not part of CI |
 | `pnpm test:sh` | the shell suites in `tools/test/` |

@@ -4,6 +4,7 @@ import "./parity.ts";
 import "./shell-rules.ts";
 import "./runners-rules.ts";
 import "./roadmap-rules.ts";
+import "./docs-paths-rules.ts";
 import "./message-keys.ts";
 
 warmParse();

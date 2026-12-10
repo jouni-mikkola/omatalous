@@ -38,7 +38,7 @@ signatures, so sign the release commit before such an install updates.
 1. Decide the version. `prepare.mjs` refuses a version that is not above the newest `v*` tag and the current version.
 2. Start from a clean tree on `main`, up to date with `origin/main`.
 3. Write the `changelog.d/*.md` fragments for what changed (format in [changelog.d/README.md](../changelog.d/README.md)),
-   with the refactors under `section: Internal`. Five or more fragments also need `changelog.d/_highlights.md`.
+   with the refactors under `section: Internal`. Five or more fragments also need a `_highlights.md` fragment in the same folder.
 4. Run `pnpm release:prepare X.Y.Z --dry-run` and read the output. Then run it without `--dry-run` and read the diff:
    `CHANGELOG.md`, `apps/server/src/version.ts` and the three `package.json` files.
 5. A release with new migrations also needs `contracts/X.Y.Z/` and the frozen database
