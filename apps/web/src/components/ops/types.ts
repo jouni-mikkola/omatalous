@@ -63,6 +63,8 @@ export interface HelperInfo {
   /** The helper waits for the app's wake and starts a request within seconds. */
   wakes: boolean;
   enableCommand: string;
+  /** The install is the Windows one: its helper comes with the app, and has no system check and no renewal. */
+  windows?: boolean;
 }
 
 export interface OpsState {

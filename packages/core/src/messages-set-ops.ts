@@ -7,6 +7,7 @@ export const FI_SET_OPS = {
   "ops.title": "Tila",
   "ops.helper_never": "Ylläpitoapuri ei ole käytössä",
   "ops.helper_never_help": "Ota se käyttöön palvelimella:",
+  "ops.helper_windows_help": "Apuri kuuluu Omatalouden Windows-asennukseen. Aja asennusohjelma uudelleen: se ottaa apurin käyttöön. Tietosi säilyvät.",
   "ops.helper_stale": "Apuri ei ole vastannut vuorokauteen. Tarkista ajastin palvelimella:",
   "ops.helper_outdated": "Apurista on uudempi versio. Päivitä se palvelimella:",
   "ops.helper_doc": "Ohje",

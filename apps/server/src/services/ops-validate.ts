@@ -211,15 +211,24 @@ export function helperStatus(seenAt: string | null, now: Date): { status: Helper
  * even when it never said which version it is.
  */
 export function helperKnows(version: string | null | undefined, action: OpsAction): boolean {
+  if (isWindowsHelper(version) && NOT_ON_WINDOWS.includes(action)) return false;
   const since = ACTION_SINCE[action];
   if (since <= HELPER_MIN_VERSION) return true;
   const n = version == null ? NaN : Number.parseInt(version, 10);
   return n >= since;
 }
 
-/** The page shows its Huolto panel (logs, prune, helper-renew) when the helper knows all three. */
+/**
+ * The helper of the Windows install (apps/server/src/windows/tick.ts) ends its version with `-windows`. It speaks the
+ * protocol of the number before it and has neither the system check nor a renewal of itself: it comes with each
+ * version of the app.
+ */
+export const isWindowsHelper = (version: string | null | undefined): boolean => /^\d+-windows$/.test(version ?? "");
+const NOT_ON_WINDOWS: readonly OpsAction[] = ["doctor", "helper-renew"];
+
+/** The page shows its Huolto panel (logs, prune, helper-renew) when the helper knows all of them that its platform has. */
 export function helperHasTools(version: string | null): boolean {
-  return (["logs", "prune", "helper-renew"] as const).every((a) => helperKnows(version, a));
+  return (["logs", "prune", "helper-renew"] as const).every((a) => (isWindowsHelper(version) && NOT_ON_WINDOWS.includes(a)) || helperKnows(version, a));
 }
 
 /** True when the helper waits for the app's wake. The version comes with every poll, so this is never stale as a snapshot field would be. */

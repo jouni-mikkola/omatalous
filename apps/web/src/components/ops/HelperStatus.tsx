@@ -29,6 +29,17 @@ export function Command({ text }: { text: string }) {
 }
 
 export function HelperStatus({ helper }: { helper: HelperInfo }) {
+  if (helper.windows) {
+    // nothing to type on Windows: the installer makes the helper's task, and every version brings its own helper
+    if (helper.status === "off")
+      return (
+        <Notice tone="warning" role="status">
+          <strong>{S.helperNever}</strong>
+          <p className="ops-line">{S.helperWindowsHelp}</p>
+        </Notice>
+      );
+    return helper.status !== "ok" ? <Notice tone="warning" role="status">{S.helperSlow(dateTime(helper.seenAt ?? ""))}</Notice> : null;
+  }
   if (helper.status === "off") {
     return (
       <Notice tone="warning" role="status">

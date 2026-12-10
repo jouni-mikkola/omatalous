@@ -7,6 +7,8 @@
  *   node.exe dist\win-helper.js check-update         (is a later release out; changes nothing)
  *   node.exe dist\win-helper.js update               (the latest release in place of this version, see windows/update.ts; exit code 3: its migrations failed on a copy and nothing changed)
  *   node.exe dist\win-helper.js rollback             (back to the version before the last update)
+ *   node.exe dist\win-helper.js tick                 (what the scheduled task runs once a minute: takes one request of the app's maintenance page and carries it out, see windows/tick.ts)
+ *   node.exe dist\win-helper.js self-test            (does this helper start and does the app answer it; asked before the task is moved to a new version's helper)
  *   node dist/win-helper.js verify FILE BUNDLE REVISION (is FILE signed by this project's release workflow in a run on the commit REVISION)
  *
  * It takes no other word and reads nothing from the database. `verify` runs on any system: the release workflow asks it
@@ -18,9 +20,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { installService, printSetupLink, uninstallService } from "../windows/install.ts";
 import { fetchTrustedRoot, verifyReleaseFile } from "../windows/release-signature.ts";
+import { selfTest, tick } from "../windows/tick.ts";
 import { checkUpdate, type Outcome, runRollback, runUpdate } from "../windows/update.ts";
 
-const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge] | check-update | update | rollback | verify FILE BUNDLE REVISION";
+const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge] | check-update | update | rollback | tick | self-test | verify FILE BUNDLE REVISION";
 
 /** Runs an action of the updater: its log lines as they come, then the sentence it ended with. */
 async function act(action: (env: NodeJS.ProcessEnv, say: (line: string) => void) => Promise<Outcome>): Promise<number> {
@@ -60,6 +63,8 @@ async function main(args: string[]): Promise<number> {
   if (command === "check-update" && rest.length === 0) return act(checkUpdate);
   if (command === "update" && rest.length === 0) return act(runUpdate);
   if (command === "rollback" && rest.length === 0) return act(runRollback);
+  if (command === "tick" && rest.length === 0) return tick(process.env);
+  if (command === "self-test" && rest.length === 0) return selfTest(process.env);
   console.error(USAGE);
   return 2;
 }

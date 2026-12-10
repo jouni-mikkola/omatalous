@@ -109,11 +109,24 @@ begin
   if not Result then Log('helper ' + Command + ' ended with ' + IntToStr(Code));
 end;
 
-{ The running server holds its files open: it is stopped before they are replaced. The helper starts it again. }
+{ The maintenance task (apps/server/src/windows/task.ts) runs the helper of one version folder once a minute: a run is
+  ended and the task removed. Nothing happens when there is none. }
+procedure RemoveMaintenanceTask;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/End /TN "Omatalous maintenance"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /TN "Omatalous maintenance" /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if Code = 0 then Sleep(2000);
+end;
+
+{ The running server and a run of the maintenance task hold their files open: both are stopped before the files are
+  replaced. The helper starts the server and makes the task again. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;
 begin
+  RemoveMaintenanceTask;
   Exec(ExpandConstant('{sys}\net.exe'), 'stop Omatalous', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Result := '';
 end;
@@ -186,6 +199,8 @@ begin
   Command := 'uninstall';
   if Purge then Command := Command + ' --purge';
   Dir := InstalledVersionDir;
+  { here too: the helper of an older version folder does not know the task }
+  RemoveMaintenanceTask;
   if (Dir = '') or (not Helper(Dir, Command, Line)) then
   begin
     { without a working helper the service is still taken away, so that the files can go }

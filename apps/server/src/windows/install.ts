@@ -11,6 +11,7 @@ import { APP_VERSION } from "../version.ts";
 import { readJournal, writeJournal } from "./journal.ts";
 import { type Layout, layoutOf, SERVICE_ACCOUNT, SERVICE_NAME, versionDir, WRAPPER_EXE } from "./layout.ts";
 import { type Env, run, serviceState, startService, stopService, system32 } from "./service.ts";
+import { registerTask, removeTask } from "./task.ts";
 import { newEnvFile, parseEnvFile, serviceXml, withEnvValue } from "./service-config.ts";
 
 const { join, resolve } = win32;
@@ -97,9 +98,11 @@ export async function installService(payloadDir: string, lan: boolean, env: Env 
     if (!existsSync(join(payload, part))) throw new Error(`${payload} is not an Omatalous payload: ${part} is missing`);
   }
 
+  // the maintenance task first: a run of it holds node.exe of the version it runs from
+  await removeTask(env);
   await stopService(env);
   if (payload.toLowerCase() !== target.toLowerCase()) {
-    rmSync(target, { recursive: true, force: true });
+    rmSync(target, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     mkdirSync(target, { recursive: true });
     cpSync(payload, target, { recursive: true });
   }
@@ -128,6 +131,7 @@ export async function installService(payloadDir: string, lan: boolean, env: Env 
   // the updater's record: this version runs. An install over another version leaves nothing to go back to
   const before = readJournal(layout);
   writeJournal(layout, before?.current === APP_VERSION ? { ...before, pending: null } : { current: APP_VERSION, previous: null, pending: null });
+  registerTask(env, layout, APP_VERSION);
   console.log(`Omatalous ${APP_VERSION} runs at http://localhost:${port}`);
   return 0;
 }
@@ -154,6 +158,7 @@ export function printSetupLink(payloadDir: string, env: Env = process.env): numb
  */
 export async function uninstallService(purge: boolean, env: Env = process.env): Promise<number> {
   const layout = layoutOf(env);
+  await removeTask(env);
   await stopService(env);
   if (serviceState(env) !== null) run(layout.wrapperExe, ["uninstall"]);
   for (const file of [layout.wrapperExe, layout.wrapperXml, layout.shortcut, layout.icon]) rmSync(file, { force: true });
