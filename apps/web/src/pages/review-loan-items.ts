@@ -1,4 +1,4 @@
-import type { InferredLoanTerms, LoanKind, LoanTermsMissing } from "@banking/core";
+import type { InferredLoanTerms, LoanBalanceEstimate, LoanKind, LoanTermsMissing } from "@banking/core";
 import { t } from "../text.ts";
 import type { Base } from "./review-items.ts";
 
@@ -38,6 +38,8 @@ export interface LoanTermsDebt {
   /** The mark "Älä muistuta tästä enää" goes on, for a saved loan. */
   subject: string | null;
   terms: InferredLoanTerms | null;
+  /** The range a loan of the rows may owe, an estimate shown at its balance field. */
+  estimate?: LoanBalanceEstimate;
   /** The loans saved with no link that the debt may be: card loans for a card that is not connected, card, credit line and consumer credit loans for a credit of unknown kind. */
   savedCards: { id: string; name: string }[];
   /** A card whose purchases are missing: the sum of its bills that pay them (null: none) and the day a connected card's rows begin (null: before the twelve months). */

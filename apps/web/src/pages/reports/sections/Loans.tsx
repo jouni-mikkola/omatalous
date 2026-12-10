@@ -327,7 +327,7 @@ function Loans({ ctx }: SectionProps) {
   // the table holds the debts that have a balance; the others are one short list with a link on each that can be changed here
   const tabled = entries.filter(hasBalance);
   // a lender the rows show is typed here, in its own row of fields (the form of Aloitus); a card or a saved loan with no balance stays in the short list
-  const lenders: LenderRow[] = r.unsaved.flatMap((u) => (u.key !== undefined && u.kind !== undefined ? [{ key: u.key, name: u.name, kind: u.kind, kindUnknown: u.kindUnknown === true, baseCents: u.baseCents ?? null, monthlyCents: u.monthlyCents }] : []));
+  const lenders: LenderRow[] = r.unsaved.flatMap((u) => (u.key !== undefined && u.kind !== undefined ? [{ key: u.key, name: u.name, kind: u.kind, kindUnknown: u.kindUnknown === true, baseCents: u.baseCents ?? null, monthlyCents: u.monthlyCents, ...(u.euribor ? { euribor: u.euribor } : {}), ...(u.estimate ? { estimate: u.estimate } : {}) }] : []));
   const typedHere = (e: Entry): boolean => e.unsaved?.key !== undefined && e.unsaved.kind !== undefined;
   const blank = entries.filter((e) => !hasBalance(e) && !typedHere(e)).map((e) => ({ id: e.id, name: e.loan ? e.loan.name : e.unsaved.name, href: e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null }));
   // a column is shown when a debt has its figure: one of dashes alone says nothing

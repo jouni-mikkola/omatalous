@@ -1,7 +1,9 @@
 /**
  * A lender the rows show, typed once: what is owed and on which day, the rate, and the instalment filled with the base
  * the rows show (core `baseInstalment`). One save makes the loan, linked to the lender's series (POST /api/loans), so
- * its balance follows the payments booked after that day. Aloitus and Varat ja velat ask with this one form.
+ * its balance follows the payments booked after that day. Aloitus and Varat ja velat ask with this one form. A loan
+ * whose payments step with a euribor is saved as an annuity on it, with the margin the typed rate holds over the fixing
+ * (`withMarginOfRate`), and the form shows what the payments tell (`LoanRead`).
  */
 import { LOAN_KINDS, type Loan, type LoanKind, type SetupLoan, isRevolving } from "@banking/core";
 import { type FormEvent, useId, useState } from "react";
@@ -11,12 +13,13 @@ import { t } from "../../text.ts";
 import type { LoansAnswer } from "../../types.ts";
 import { Button } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
-import { formOfProposal, PAYMENT, readForm } from "./form.ts";
+import { formOfProposal, PAYMENT, readForm, withMarginOfRate } from "./form.ts";
+import { LoanRead } from "./LoanRead.tsx";
 import { KIND_LABEL } from "./labels.ts";
 import "../../styles/loans.css";
 
 /** What the fields need of a lender. */
-export type Lender = Pick<SetupLoan, "key" | "name" | "kind" | "kindUnknown" | "baseCents">;
+export type Lender = Pick<SetupLoan, "key" | "name" | "kind" | "kindUnknown" | "baseCents" | "euribor" | "estimate">;
 
 type Key = "balance" | "date" | "rate" | "payment" | "kind";
 
@@ -54,8 +57,9 @@ export function LenderFields({ lender, today, answer, children, onSaved }: { len
     const form = formOfProposal({ key: lender.key, payee: lender.name, [PAYMENT]: lender.baseCents ?? 0, kind }, today, [], answer.loans);
     const payment = planned ? typed.payment.trim() : "";
     // the instalment typed is the one paid: a payment above it shortens the loan
-    const values = { ...form.values, balanceCents: typed.balance, balanceDate: typed.date || today, rateBp: typed.rate.trim(), [PAYMENT]: payment, repayment: payment === "" ? "" : "fixed_instalment" };
-    const read = readForm({ ...form, values }, answer.fixings);
+    const stepped = payment !== "" && lender.euribor ? { repayment: "annuity", reference: lender.euribor.reference, rateReviewDate: lender.euribor.nextReview } : {};
+    const values = { ...form.values, balanceCents: typed.balance, balanceDate: typed.date || today, rateBp: typed.rate.trim(), [PAYMENT]: payment, repayment: payment === "" ? "" : "fixed_instalment", ...stepped };
+    const read = readForm(withMarginOfRate({ ...form, values }, answer.fixings), answer.fixings);
     if (!read.body) {
       const own = { balance: read.errors.balanceCents, date: read.errors.balanceDate, rate: read.errors.rateBp, payment: read.errors[PAYMENT] };
       return setErrors({ ...own, other: Object.values(own).some(Boolean) ? undefined : Object.values(read.errors)[0] });
@@ -73,6 +77,7 @@ export function LenderFields({ lender, today, answer, children, onSaved }: { len
 
   return (
     <form className="lender-fields" onSubmit={(e) => void submit(e)} noValidate>
+      {planned && <LoanRead euribor={lender.euribor} estimate={lender.estimate} />}
       {/* the kind the rows guess is a guess: it is always shown, and changed here */}
       {(
         <Field label={t("set.start.kind")} error={errors.kind}>

@@ -1,5 +1,5 @@
 // Decision: what is owed to each lender the rows show, typed where the debts are listed
-import type { LoanKind } from "@banking/core";
+import type { LoanKind, LoanProposal } from "@banking/core";
 import { useState } from "react";
 import { LenderFields } from "../../../components/loans/LenderFields.tsx";
 import { Button } from "../../../components/ui/Button.tsx";
@@ -20,6 +20,8 @@ export interface LenderRow {
   kindUnknown: boolean;
   baseCents: number | null;
   monthlyCents: number | null;
+  euribor?: LoanProposal["euribor"];
+  estimate?: LoanProposal["estimate"];
 }
 
 /**
