@@ -3,5 +3,18 @@
   "maxGrowth": 0.1,
   "setOn": "2026-10-30",
   "firstPageScriptBytes": 769175,
-  "firstPageMaxGrowth": 0.05
+  "firstPageMaxGrowth": 0.05,
+  "routes": {
+    "OverviewView": 16274,
+    "BillsView": 104652,
+    "BalancesView": 158229,
+    "TransactionsView": 186864,
+    "ReportsView": 199599,
+    "ReviewView": 160369,
+    "SetupView": 163425,
+    "SettingsTargetViews": 176872
+  },
+  "routeMaxGrowth": 0.05,
+  "folderBytes": 27051696,
+  "folderMaxGrowth": 0.02
 }

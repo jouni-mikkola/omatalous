@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { REPORT_SECTIONS, visibleSections } from "../src/pages/reports/registry.ts";
+import { REPORT_SECTIONS } from "../src/pages/reports/registry.ts";
 import { page as spending } from "../src/pages/reports/pages/Spending.tsx";
 import type { ReportContext } from "../src/pages/reports/types.ts";
 
@@ -47,7 +47,10 @@ describe("the page of a section", () => {
       loans: { saved: 1 },
       taxYear: { income: { types: [{}] }, refunds: { rows: [] }, interest: { rows: [] }, loanPayments: [], household: { rows: [] }, residual: { rows: [] } },
     }, [{}]);
-  const ids = (page: "month" | "bills" | "balances" | "reports" | "optimise" | "settings") => visibleSections(full(), page).map((s) => s.id);
+  const ids = (page: "month" | "bills" | "balances" | "reports" | "optimise" | "settings") => {
+    const ctx = full();
+    return REPORT_SECTIONS.filter((s) => s.page === page && (s.visible?.(ctx) ?? true)).map((s) => s.id);
+  };
 
   it("every section names one, and each page shows the sections that name it", () => {
     expect(REPORT_SECTIONS.map((x) => x.id).sort()).toEqual(SECTION_IDS);

@@ -5,7 +5,7 @@
  * a loan another member typed in is changed by them alone, so neither has these.
  */
 import type { Loan, LoanDraft, LoanRow } from "@banking/core";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { loanCalls } from "../../api.ts";
 import { useApi } from "../../hooks.ts";
 import { usePageAddress } from "../../page-address.ts";
@@ -17,10 +17,12 @@ import { Button } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useModal } from "../useModal.ts";
 import { formOfLoan, linkChoices } from "./form.ts";
-import { LoanDraftTable } from "./LoanDraftTable.tsx";
 import { LoanEditor, LoanLinks } from "./LoanEditor.tsx";
 import { LoanSource } from "./LoanSource.tsx";
 import "../../styles/loans.css";
+
+// the table of a read loan text loads when a text has been read, not with the page that lists the loans
+const LoanDraftTable = lazy(async () => ({ default: (await import("./LoanDraftTable.tsx")).LoanDraftTable }));
 
 /** A saved loan in a dialog, with the form a new loan is confirmed in. `account` is the account the select starts on, "" for the loan's own. */
 function EditDialog({ loan, account, today, onSaved, onCancel }: { loan: Loan; account: string; today: string; onSaved: () => void; onCancel: () => void }) {
@@ -41,9 +43,6 @@ function EditDialog({ loan, account, today, onSaved, onCancel }: { loan: Loan; a
     </dialog>
   );
 }
-
-/** Whether the viewer can change the loan of a row: a loan they typed in themselves. */
-export const changesLoan = (l: LoanRow): boolean => !l.id.startsWith("account:") && !l.typedBy;
 
 /** `say` tells what a change did, in the line under the head of Saldot, which stays when the change hides this drill. */
 export function LoanChanges({ id, meta, say }: { id: string; meta: Pick<Meta, "accounts" | "today">; say?: (text: string | null) => void }) {
@@ -97,7 +96,9 @@ export function LoanChanges({ id, meta, say }: { id: string; meta: Pick<Meta, "a
         </div>
         {problem && <Notice tone="error">{problem}</Notice>}
         {read ? (
-          <LoanDraftTable drafts={read} loans={loans} today={meta.today} onSaved={() => say?.(t("set.loans.changes_saved"))} onClose={() => setRead(null)} />
+          <Suspense fallback={null}>
+            <LoanDraftTable drafts={read} loans={loans} today={meta.today} onSaved={() => say?.(t("set.loans.changes_saved"))} onClose={() => setRead(null)} />
+          </Suspense>
         ) : (
           <LoanSource today={meta.today} onDrafts={setRead} />
         )}

@@ -11,6 +11,7 @@ import { date, eurosText, money, monthYear, parseEuros, parseRate, percent, plai
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { LoansAnswer } from "../../types.ts";
+import "../../styles/loans.css";
 
 /** A payment typed above ten times the plan's is a slip of the finger. */
 const MAX_PAYMENT_TIMES = 10;
@@ -194,8 +195,6 @@ export function LoanDrill({ l, today, whatIf }: { l: LoanRow; today: string; wha
   );
 }
 
-/** Whether a loan's what-if can be worked out here: a loan the viewer typed in whole, which `GET /api/loans` sends. */
-export const hasWhatIf = (l: LoanRow): boolean => !l.id.startsWith("account:") && !l.typedBy && !belowWhole(l.part);
 
 type Plan = NonNullable<LoansReport["plan"]>;
 type Basis = NonNullable<LoansReport["consolidation"]>;
