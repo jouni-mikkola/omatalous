@@ -17,6 +17,15 @@ import { body, queryInt } from "./shared.ts";
 const DEFAULT_LIMIT = 200;
 const MAX_LIMIT = 1000;
 
+/**
+ * The lists read from the rows, kept while the analysis context they were read with stands: the context is replaced when the
+ * rows, the rules, the viewer's accounts or the day move, and a list is a pure function of those and the question.
+ * A few questions per context are kept, so a search typed letter by letter does not fill memory.
+ */
+const lists = new WeakMap<object, Map<string, ReturnType<ReturnType<Services["finance"]>["merchantSummaries"]>>>();
+const LISTS_PER_CONTEXT = 8;
+type MerchantFilter = Parameters<ReturnType<Services["finance"]>["merchantSummaries"]>[0];
+
 function parseMerchantName(value: unknown): string {
   if (typeof value !== "string" || !value || value.length > 200) throw new UserError("Virheellinen kauppiaan nimi.");
   return value;
@@ -41,7 +50,7 @@ export function merchantRoutes(s: Services) {
     const only = habit ? new Set(ctx.recurring.filter((r) => r.kind === "habit" && r.active).map((r) => r.merchant)) : undefined;
     // the colour of a category is the same on every page and under every filter (`categoryTints`)
     const tints = categoryTints(ctx);
-    const summaries = await s.finance(user.id).merchantSummaries({
+    const filter: MerchantFilter = {
       q: q?.slice(0, 100),
       category: category || undefined,
       from: from ? parseIsoDate(from, "check.date_range") : undefined,
@@ -52,7 +61,18 @@ export function merchantRoutes(s: Services) {
       basis: merchantBasis(ctx),
       own,
       household,
-    });
+    };
+    const kept = lists.get(ctx) ?? lists.set(ctx, new Map()).get(ctx)!;
+    const key = JSON.stringify([filter.q, filter.category, filter.from, filter.to, habit, filter.limit, household.map((words) => [...words].sort())]);
+    let found = kept.get(key);
+    if (!found) {
+      if (kept.size >= LISTS_PER_CONTEXT) kept.delete(kept.keys().next().value!);
+      found = s.finance(user.id).merchantSummaries(filter);
+      kept.set(key, found);
+      // a failed read is not kept
+      found.catch(() => kept.delete(key));
+    }
+    const summaries = await found;
     return c.json({ ...summaries, items: summaries.items.map((m) => ({ ...m, tint: tints.get(m.category) ?? null, trendChangeCents: sixMonthChange(m.trendCents) })) });
   });
 
