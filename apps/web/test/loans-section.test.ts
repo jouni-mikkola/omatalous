@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import "./fixed-clock.ts";
 import { Figure } from "../src/components/Figure.tsx";
-import { hasWhatIf } from "../src/components/loans/LoanDrill.tsx";
+import { hasWhatIf } from "../src/components/loans/labels.ts";
 import { percent } from "../src/format.ts";
 import { PageAddressContext } from "../src/page-address.ts";
 import { section as balances } from "../src/pages/reports/sections/Balances.tsx";
