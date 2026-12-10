@@ -2,11 +2,12 @@
  * Category rules and the categories set by hand. Each write here also decides how much to reprocess: a merchant's own
  * rule redoes that merchant's rows, anything broader redoes everything (both bump the user's data version).
  */
-import { builtinWordOf, type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
+import { type AnalysisContext, builtinWordOf, type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
 import type { FinanceRepo, MerchantRule } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
 import type { Services } from "./context.ts";
+import { memoOn } from "./context-memo.ts";
 import { reprocess, reprocessMerchantChange } from "./enrich.ts";
 import { derivedStateIsCurrent } from "./upgrade.ts";
 
@@ -26,24 +27,40 @@ function replacesWordRule(rules: readonly CategoryRule[], merchant: string): boo
 }
 
 /**
+ * What a context knows of each row's rule. Both answers below depend only on the row, the user's rules and their
+ * accounts, and a change of any of them replaces the context, so a row is worked out once per context and the next
+ * page of the list reads it back.
+ */
+const ownRuleKept = (ctx: AnalysisContext) => memoOn(ctx, "rules:own-rule-of-row", null, () => new Map<string, Pick<CategoryRule, "field" | "pattern"> | null>());
+const builtinWordKept = (ctx: AnalysisContext) => memoOn(ctx, "rules:builtin-word-of-row", null, () => new Map<string, string | null>());
+
+/**
  * The user's own rule behind each of their listed rows whose category a rule gave, by row id: what the row's detail says
  * the category came from. Another member's row was categorised by that member's rules, so it has none here.
  */
-export async function ownRulesOfRows(s: Services, userId: string, rows: readonly StoredTransaction[]): Promise<Map<string, Pick<CategoryRule, "field" | "pattern">>> {
+export async function ownRulesOfRows(s: Services, ctx: AnalysisContext, userId: string, rows: readonly StoredTransaction[]): Promise<Map<string, Pick<CategoryRule, "field" | "pattern">>> {
   const out = new Map<string, Pick<CategoryRule, "field" | "pattern">>();
   const ruled = rows.filter((t) => t.userId === userId && t.categorySource === "rule");
   if (!ruled.length) return out;
-  const repo = s.finance(userId);
-  const rules = await repo.listRules();
-  const own = compileRules(rules).filter((r) => r.byUser);
-  const byId = new Map(rules.map((r) => [r.id, r]));
-  // as the pipeline reads a row: money in on a card or a loan account gives back what the bank charged
-  const debts = new Set((await repo.listAccounts()).filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+  const kept = ownRuleKept(ctx);
+  const fresh = ruled.filter((t) => !kept.has(t.id));
+  if (fresh.length) {
+    const repo = s.finance(userId);
+    const rules = await repo.listRules();
+    const own = compileRules(rules).filter((r) => r.byUser);
+    const byId = new Map(rules.map((r) => [r.id, r]));
+    // as the pipeline reads a row: money in on a card or a loan account gives back what the bank charged
+    const debts = new Set((await repo.listAccounts()).filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+    for (const t of fresh) {
+      const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
+      const id = ownRuleOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, own)?.id;
+      const rule = id === undefined ? undefined : byId.get(id);
+      kept.set(t.id, rule ? { field: rule.field, pattern: rule.pattern } : null);
+    }
+  }
   for (const t of ruled) {
-    const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
-    const id = ownRuleOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, own)?.id;
-    const rule = id === undefined ? undefined : byId.get(id);
-    if (rule) out.set(t.id, { field: rule.field, pattern: rule.pattern });
+    const rule = kept.get(t.id);
+    if (rule) out.set(t.id, rule);
   }
   return out;
 }
@@ -52,15 +69,22 @@ export async function ownRulesOfRows(s: Services, userId: string, rows: readonly
  * The word of the app's own rule behind each of the viewer's listed rows whose category a rule gave and no rule of
  * theirs did, by row id. A row whose rule reads no word is left out.
  */
-export async function builtinWordsOfRows(s: Services, userId: string, rows: readonly StoredTransaction[], own: ReadonlyMap<string, unknown>): Promise<Map<string, string>> {
+export async function builtinWordsOfRows(s: Services, ctx: AnalysisContext, userId: string, rows: readonly StoredTransaction[], own: ReadonlyMap<string, unknown>): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   const ruled = rows.filter((t) => t.userId === userId && t.categorySource === "rule" && !own.has(t.id));
   if (!ruled.length) return out;
-  const accounts = await s.finance(userId).listAccounts();
-  const debts = new Set(accounts.filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+  const kept = builtinWordKept(ctx);
+  const fresh = ruled.filter((t) => !kept.has(t.id));
+  if (fresh.length) {
+    const accounts = await s.finance(userId).listAccounts();
+    const debts = new Set(accounts.filter((a) => a.type === "credit_card" || a.type === "loan").map((a) => a.id));
+    for (const t of fresh) {
+      const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
+      kept.set(t.id, builtinWordOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, accounts));
+    }
+  }
   for (const t of ruled) {
-    const onDebtAccount = t.amountCents > 0 && debts.has(t.accountId);
-    const word = builtinWordOf(onDebtAccount ? { ...t, onDebtAccount } : t, t.category, accounts);
+    const word = kept.get(t.id);
     if (word) out.set(t.id, word);
   }
   return out;

@@ -138,10 +138,10 @@ async function listedView(s: Services, userId: string, q: TransactionsQuery) {
       shared.map((a) => a.userId),
     ),
     extensionRowFields(s, userId, items.filter((t) => t.userId === userId)),
-    ownRulesOfRows(s, userId, items),
+    ownRulesOfRows(s, ctx, userId, items),
     repo.notesOf(items.filter((t) => t.userId === userId).map((t) => t.id)),
   ]);
-  const builtinWords = await builtinWordsOfRows(s, userId, items, ownRules);
+  const builtinWords = await builtinWordsOfRows(s, ctx, userId, items, ownRules);
   // the period the sums cover: the filter's, or from the first to the last matching row
   const span = days.length ? { from: range.from ?? days[0]!.date, to: range.to ?? days[days.length - 1]!.date } : null;
   const onPage = new Set(items.map((t) => t.bookingDate));
