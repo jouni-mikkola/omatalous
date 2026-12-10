@@ -42,8 +42,10 @@ export function MerchantPanel({ merchant, scope, refresh, categoryLabel }: { mer
         ? t("tx.pp_dot_readout", { date: date(purchases[at].date), amount: rowMoney(purchases[at].cents) })
         : "";
   const steps = p.monthly?.steps ?? [];
-  const now = steps.at(-1);
-  const before = steps.at(-2);
+  // a price that holds for months is a rate; a bill that is another sum every month has no price to compare
+  const stable = p.monthly !== null && steps.length * 2 <= p.monthly.months;
+  const now = stable ? steps.at(-1) : undefined;
+  const before = stable ? steps.at(-2) : undefined;
   return (
     <section className="panel panel-ink timeline mp" aria-label={t("tx.summary_of", { merchant: p.merchant })}>
       <header className="mp-head">
