@@ -95,7 +95,7 @@ export const FI_BILLS = {
   "bills.cal_label": "Laskut kalenterina",
   "bills.months_label": "Kuukauden valinta",
   "bills.diff_usual": "{sum} tavallisesta",
-  "bills.change_was": "{pct}, aiemmin {sum}",
+  "bills.price_was": "aiemmin {sum}",
   "bills.legend": "Merkit",
   "bills.last_sums": "Viimeksi {sums}",
   "bills.status_estimate": "Arvio",

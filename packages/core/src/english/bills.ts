@@ -93,7 +93,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.cal_label": "Bills as a calendar",
   "bills.months_label": "Pick a month",
   "bills.diff_usual": "{sum} from the usual",
-  "bills.change_was": "{pct}, was {sum}",
+  "bills.price_was": "was {sum}",
   "bills.legend": "Key",
   "bills.last_sums": "Last {sums}",
   "bills.status_estimate": "Estimate",

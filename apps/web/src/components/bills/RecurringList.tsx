@@ -128,7 +128,8 @@ export function RecurringList({
         return (
           <span className="rec-last">
             {answerMoney(s.lastAmountCents)}
-            {move !== 0 && <DeltaChip delta={move} text={t("bills.change_was", { pct: `${move > 0 ? "+" : ""}${percent(move)}`, sum: answerMoney(change!.fromCents) })} meaning="spend" />}
+            {move !== 0 && <DeltaChip delta={move} text={`${move > 0 ? "+" : ""}${percent(move)}`} meaning="spend" />}
+            {move !== 0 && <span className="muted small">{t("bills.price_was", { sum: answerMoney(change!.fromCents) })}</span>}
           </span>
         );
       },
