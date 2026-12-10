@@ -540,6 +540,7 @@
   "cardDebt": [
    285586
   ],
+  "cardsFrom": "2025-09-01",
   "rowChanges": {
    "from": "2026-07-11",
    "byAccount": [
@@ -3657,6 +3658,7 @@
     "card": false
    }
   ],
+  "open": [],
   "total": {
    "cents": 285586,
    "unknown": []

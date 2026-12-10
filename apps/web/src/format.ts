@@ -231,7 +231,7 @@ const dayNow = (): string => localDay(new Date().toISOString());
 
 /**
  * A day with the year only when it is not the running year: "2026-10-09" → "9.10." in 2026 and "9.10.2026" in 2027
- * (in English "9/10" and "9/10/2026"). A timestamp gives its day in the instance's time zone: "2026-10-23T22:30:00Z"
+ * (in English "9 Oct" and "9 Oct 2026"). A timestamp gives its day in the instance's time zone: "2026-10-23T22:30:00Z"
  * is the 24th. `today` is the household's day.
  */
 export function date(iso: string | null | undefined, today: string = dayNow()): string {
@@ -245,7 +245,7 @@ export const fullDate = (iso: string): string => formatFiDate(localDay(iso), lan
 /**
  * Two days as a period (core's `formatFiRangeIn`; timestamps give their day here): "10.–30.9.2026" inside one month,
  * "1.10.2025–30.9.2026" with both years when they differ. A period inside the running year leaves the year out:
- * "10.–30.9.", "1.9.–23.10." (in English "10/9–30/9"). `today` is the household's day.
+ * "10.–30.9.", "1.9.–23.10." (in English "10 Sep–30 Sep"). `today` is the household's day.
  */
 export function dateRange(from: string, to: string, today: string = dayNow()): string {
   return formatFiRangeIn(localDay(from), localDay(to), today, lang);

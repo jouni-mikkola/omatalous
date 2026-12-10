@@ -123,6 +123,13 @@ describe("a loan proposed from its payments", () => {
     expect(proposalsOf(mortgage(10, (i) => 600 + 4 * i))).toMatchObject([{ payee: "Nordea Bank Abp", months: 10, category: "mortgage" }]);
   });
 
+  it("a big payment that moves in small rate steps is proposed as a mortgage left for the household to place; a fixed one is not", () => {
+    const stepped = (i: number) => [538, 770, 770, 770, 793.78, 812.95, 812.95, 843.64, 861.41][i]!;
+    const lender = { counterparty: "NORDEA LAINAT", description: "10452006790977610307" };
+    expect(proposalsOf(monthly(9, stepped, lender))).toMatchObject([{ kind: "mortgage", placed: false }]);
+    expect(proposalsOf(monthly(9, 861.41, lender))[0]).toMatchObject({ kind: "consumer", placed: false });
+  });
+
   it("a car maker's finance company is a car loan without a car word in the text", () => {
     expect(proposalsOf(monthly(6, 250, { counterparty: "TOYOTA FINANCE FINLAND OY", description: "LASKU 44512" }))).toMatchObject([{ payee: "Toyota Finance Finland", category: "loans", kind: "car" }]);
   });

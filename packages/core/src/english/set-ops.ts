@@ -56,7 +56,6 @@ export const EN_SET_OPS: Record<keyof typeof FI_SET_OPS, string> = {
   "ops.reset_submit": "Clear",
   "ops.reset_banks": "Connect the banks again after you have signed in.",
   "ops.sign_in": "Sign in",
-  "ops.helper_slow": "The helper last answered {time}.",
   "ops.up_to_date": "up to date",
   "ops.channel_private": "Update channel: private development version",
   "ops.channel_source": "Update channel: source code",

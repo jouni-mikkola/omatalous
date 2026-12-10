@@ -27,7 +27,7 @@ import { type PageAddress, PageAddressContext } from "./page-address.ts";
 import { viewsParts } from "./part.ts";
 import { useOpenSync } from "./use-open-sync.ts";
 import { periodFor, periodRange, shellPeriodsOf } from "./period.ts";
-import { dropAnswers, forgetAnswers, META_PATH } from "./query-client.ts";
+import { dropAnswers, META_PATH } from "./query-client.ts";
 import { t, tn } from "./text.ts";
 import { pageTitle } from "./page-title.ts";
 import { openWord, reviewTitle, useReviewCount } from "./review-count.ts";
@@ -271,7 +271,7 @@ export function Shell() {
     await forgetFigures();
     try {
       await api("/api/auth/logout", { method: "POST" });
-      forgetAnswers();
+      // the cached answers are forgotten by the app once this page is gone (App.tsx `enter`)
       onSignedOut();
     } catch {
       // still signed in, so the figures go on being kept from the next answer

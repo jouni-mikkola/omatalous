@@ -31,6 +31,15 @@ describe("the words on a row of a part", () => {
   });
 });
 
+describe("the words in Koko talous, where every figure is the whole", () => {
+  it("name a joint account without a share and leave a debt's row bare", () => {
+    expect(partText(HALF, "account", false, true)).toBe("Yhteinen tili");
+    expect(partText(WHOLE, "account", true, true)).toBe("Yhteinen tili");
+    expect(partText(HALF, "debt", false, true)).toBeNull();
+    expect(partText(WHOLE, "account", false, true)).toBeNull();
+  });
+});
+
 describe("the words on a traced account", () => {
   it("name the viewer's part with no percent, whatever the part is", () => {
     for (const part of [HALF, THREE_FIFTHS, NONE, WHOLE, undefined]) {

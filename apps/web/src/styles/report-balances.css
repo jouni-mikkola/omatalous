@@ -27,7 +27,7 @@
 .hm-ticks > span { flex: 1 1 0; min-inline-size: 0; text-align: center; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); white-space: nowrap; }
 .hm-ticks > span[data-lit] { color: var(--tone-fg); }
 .hm-tick-first { display: none; }
-/* twelve month names need about four rem each: when the chart is narrower than that, in rem so enlarged text counts, the first letters stand there */
+/* twelve month names need about four rem each: when the chart is narrower than that, in rem so enlarged text counts, the month numbers stand there (first letters repeat: tammi, huhti, heinä) */
 @container (max-width: 48rem) {
   .hm-tick-full { display: none; }
   .hm-tick-first { display: inline; }

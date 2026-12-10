@@ -235,7 +235,7 @@ the sign-in answer, so the entry stays within its budget (`apps/web/src/language
 `e2e/english-scan.spec.ts` lists the pages whose whole text is scanned for Finnish words.
 
 English text is short and plain, like the Finnish: sentence case, no filler. Sums and dates follow the language through
-`money`, `date` and the other formatters of `apps/web/src/format.ts`: `€1,234.56`, `9/10/2026`, `Mon 12/10`. The locale of
+`money`, `date` and the other formatters of `apps/web/src/format.ts`: `€1,234.56`, `9 Oct 2026`, `Mon 12 Oct`. The locale of
 each language is named once in `packages/core/src/locale.ts`. `pnpm strings` lists the texts of both tables.
 
 ## Keeping it

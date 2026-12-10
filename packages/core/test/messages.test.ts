@@ -111,29 +111,29 @@ describe("message catalogue", () => {
     expect([Number.NaN, Number.POSITIVE_INFINITY, undefined as never].map((n) => formatEur(n))).toEqual(["–", "–", "–"]);
     expect(formatEur(-50, false, "en")).toBe("-€1");
     expect(formatFiDate("2026-08-01")).toBe("1.8.2026");
-    expect(formatFiDate("2026-08-01", "en")).toBe("1/8/2026");
+    expect(formatFiDate("2026-08-01", "en")).toBe("1 Aug 2026");
     expect(formatFiRange("2026-09-10", "2026-09-30")).toBe("10.–30.9.2026");
-    expect(formatFiRange("2026-09-10", "2026-09-30", "en")).toBe("10/9/2026–30/9/2026");
-    expect(formatFiRange("2026-09-10", "2026-09-10", "en")).toBe("10/9/2026");
+    expect(formatFiRange("2026-09-10", "2026-09-30", "en")).toBe("10 Sep 2026–30 Sep 2026");
+    expect(formatFiRange("2026-09-10", "2026-09-10", "en")).toBe("10 Sep 2026");
     expect(formatFiRange("2026-09-01", "2026-10-23")).toBe("1.9.–23.10.2026");
     expect(formatFiRange("2025-10-01", "2026-09-30")).toBe("1.10.2025–30.9.2026");
-    expect(formatFiRange("2025-10-01", "2026-09-30", "en")).toBe("1/10/2025–30/9/2026");
+    expect(formatFiRange("2025-10-01", "2026-09-30", "en")).toBe("1 Oct 2025–30 Sep 2026");
     expect(formatFiRange("2026-09-10", "2026-09-10")).toBe("10.9.2026");
   });
 
   it("leaves the year of `today` out of a day and of a period, and keeps any other year", () => {
     expect(formatFiDayMonth("2026-08-01")).toBe("1.8.");
-    expect(formatFiDayMonth("2026-08-01", "en")).toBe("1/8");
+    expect(formatFiDayMonth("2026-08-01", "en")).toBe("1 Aug");
     expect(formatFiDateIn("2026-08-01", "2026-11-11")).toBe("1.8.");
-    expect(formatFiDateIn("2026-08-01", "2026-11-11", "en")).toBe("1/8");
+    expect(formatFiDateIn("2026-08-01", "2026-11-11", "en")).toBe("1 Aug");
     expect(formatFiDateIn("2025-08-01", "2026-11-11")).toBe("1.8.2025");
-    expect(formatFiDateIn("2027-08-01", "2026-11-11", "en")).toBe("1/8/2027");
+    expect(formatFiDateIn("2027-08-01", "2026-11-11", "en")).toBe("1 Aug 2027");
     expect(formatFiRangeIn("2026-09-10", "2026-09-30", "2026-11-11")).toBe("10.–30.9.");
     expect(formatFiRangeIn("2026-09-01", "2026-10-23", "2026-11-11")).toBe("1.9.–23.10.");
     expect(formatFiRangeIn("2026-09-10", "2026-09-10", "2026-11-11")).toBe("10.9.");
-    expect(formatFiRangeIn("2026-09-10", "2026-09-30", "2026-11-11", "en")).toBe("10/9–30/9");
+    expect(formatFiRangeIn("2026-09-10", "2026-09-30", "2026-11-11", "en")).toBe("10 Sep–30 Sep");
     expect(formatFiRangeIn("2025-09-10", "2025-09-30", "2026-11-11")).toBe("10.–30.9.2025");
     expect(formatFiRangeIn("2025-10-01", "2026-09-30", "2026-11-11")).toBe("1.10.2025–30.9.2026");
-    expect(formatFiRangeIn("2026-12-01", "2027-01-31", "2026-11-11", "en")).toBe("1/12/2026–31/1/2027");
+    expect(formatFiRangeIn("2026-12-01", "2027-01-31", "2026-11-11", "en")).toBe("1 Dec 2026–31 Jan 2027");
   });
 });

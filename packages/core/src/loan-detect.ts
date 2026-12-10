@@ -93,7 +93,7 @@ export interface LoanProposal {
   /**
    * Whether the app can place the loan: the household said what it is (`LOAN_KIND_QUESTION`), the category says (mortgage,
    * student loan), the payee is a car financer, or a payment over `MORTGAGE_PAYMENT_CENTS` of a home owner (a housing
-   * company charge, no rent). Otherwise `kind` is a guess and the front page asks "Mikä laina tämä on?" once.
+   * company charge, no rent). A big payment that moves in small steps (a reference rate) has the kind mortgage unplaced. Otherwise `kind` is a guess and the front page asks "Mikä laina tämä on?" once.
    */
   placed: boolean;
   /**
@@ -132,6 +132,17 @@ export const paidForOthers = (payee: string, text: string): boolean => isInsuran
 
 /** A monthly instalment over this, paid by a home owner, is a mortgage. */
 const MORTGAGE_PAYMENT_CENTS = 40000;
+
+/** The largest step between two sums that a payment moving with a reference rate takes (the bank resets it every few months by a few percent). */
+const RATE_STEP = 0.08;
+/** Steps of that size that tell a payment follows a reference rate. */
+const RATE_STEPS = 3;
+
+/** Whether the payments changed in at least `RATE_STEPS` small steps: a variable-rate loan, which a fixed consumer credit and a card's bill are not. */
+function followsRate(charges: readonly AnalysisTx[]): boolean {
+  const sums = charges.map((t) => -billCents(t)).filter((cents, i, all) => i === 0 || cents !== all[i - 1]);
+  return sums.filter((cents, i) => i > 0 && Math.abs(cents - sums[i - 1]!) <= sums[i - 1]! * RATE_STEP).length >= RATE_STEPS;
+}
 
 // loan-mark.ts holds the mark, so the web entry makes it without loading this file
 export { notLoanMark } from "./loan-mark.ts";
@@ -331,6 +342,8 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
     // an issuer's changing sum is no mortgage however large: a card's bill of a home owner is as large
     const kindUnknown = issuer && !steady && told === null && drawn === null && !placing.placed && !plan;
     const home = !kindUnknown && !placing.placed && drawn === null && owner && paymentCents > MORTGAGE_PAYMENT_CENTS;
+    // a big payment that moves with a reference rate is likely a home loan, but unlike a home owner's it is only a guess for the form
+    const rateHome = !home && !kindUnknown && !placing.placed && drawn === null && told === null && !plan && !isFew && paymentCents > MORTGAGE_PAYMENT_CENTS && followsRate(charges);
     const owed = isFew ? fewOwed : (owedAtLeast(txs, draws, s.merchant, ctx.today)?.cents ?? null);
     chargesOf.set(s.id, charges);
     out.push({
@@ -348,7 +361,7 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
       firstDate: s.firstDate,
       lastDate: s.lastDate,
       category: s.category,
-      kind: told ?? drawn ?? (home ? "mortgage" : placing.kind),
+      kind: told ?? drawn ?? (home || rateHome ? "mortgage" : placing.kind),
       placed: told !== null || home || placing.placed || lender || plan,
       ...(kindUnknown ? { kindUnknown: true as const } : {}),
       plan,

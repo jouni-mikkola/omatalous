@@ -58,7 +58,6 @@ export const FI_SET_OPS = {
   "ops.reset_submit": "Tyhjennä",
   "ops.reset_banks": "Yhdistä pankit uudelleen, kun olet kirjautunut.",
   "ops.sign_in": "Kirjaudu sisään",
-  "ops.helper_slow": "Apuri vastasi viimeksi {time}.",
   "ops.up_to_date": "ajan tasalla",
   "ops.channel_private": "Päivityskanava: yksityinen kehitysversio",
   "ops.channel_source": "Päivityskanava: lähdekoodi",

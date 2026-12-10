@@ -77,7 +77,7 @@ export function HoldingsMonths({ months, picked, hovered, side, onHover, onPick,
         {months.map((m, i) => (
           <span key={m.month} data-lit={i === lit ? "" : undefined}>
             <span className="hm-tick-full">{m.tick}</span>
-            <span className="hm-tick-first">{m.tick.charAt(0).toLocaleUpperCase()}</span>
+            <span className="hm-tick-first">{Number(m.month.slice(5, 7))}</span>
           </span>
         ))}
       </div>

@@ -39,6 +39,6 @@ describe("ForeignRows", () => {
 
   it("writes the days in the English form in English", () => {
     setLanguage("en");
-    expect(days()).toEqual(["3/10", "3/10/2025"]);
+    expect(days()).toEqual(["3 Oct", "3 Oct 2025"]);
   });
 });

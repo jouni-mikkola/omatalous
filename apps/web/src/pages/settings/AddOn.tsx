@@ -6,13 +6,14 @@
  * server holds a code the field and Tallenna koodi are not drawn: the card then only removes the add-on. Tarkista päivitys
  * looks for a newer release at once, with no password, and says which version it found and whether a restart brings it in.
  */
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useContext, useState } from "react";
 import { api } from "../../api.ts";
 import { FoldCard } from "../../components/ui/FoldCard.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { useApi } from "../../hooks.ts";
 import { SETTINGS_ANCHOR } from "../../routes.ts";
+import { SessionContext } from "../../shell-context.ts";
 import "../../styles/settings.css";
 import { t } from "../../text.ts";
 import { addOnLine, type AddOnView } from "./addon-line.ts";
@@ -47,6 +48,8 @@ export function AddOnCheck({ view, busy, found, onCheck }: { view: AddOnView; bu
 export function AddOnForm({ view, busy, error, onSend }: { view: AddOnView; busy: Busy; error: string | null; onSend: (what: "save" | "remove", code: string, password: string) => Promise<boolean> }) {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  // the password field is the signed-in user's own: a form with a password and no username field is what the browser warns of
+  const username = useContext(SessionContext)?.user.username ?? "";
   const holdsCode = view.state === "pending" || (view.state === "connected" && !view.noCode);
   const send = async (what: "save" | "remove") => {
     if (await onSend(what, code.trim(), password)) {
@@ -60,6 +63,7 @@ export function AddOnForm({ view, busy, error, onSend }: { view: AddOnView; busy
   };
   return (
     <form className="setup-form" onSubmit={submit} noValidate>
+      <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />
       {!holdsCode && (
         <label>
           <span className="field-label">{t("set.addon.code")}</span>

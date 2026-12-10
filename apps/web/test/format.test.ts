@@ -221,9 +221,9 @@ describe("the language of sums and dates", () => {
   it("follows the member's language, and goes back to Finnish", () => {
     setLanguage("en");
     expect(money(123456)).toBe("€1,234.56");
-    expect(date("2026-10-09", "2027-06-01")).toBe("9/10/2026");
-    expect(dayMonth("2026-10-09")).toBe("9/10");
-    expect(dayHeading("2026-10-12", "2026-10-30")).toBe("Mon 12/10");
+    expect(date("2026-10-09", "2027-06-01")).toBe("9 Oct 2026");
+    expect(dayMonth("2026-10-09")).toBe("9 Oct");
+    expect(dayHeading("2026-10-12", "2026-10-30")).toBe("Mon 12 Oct");
     expect(signedMoney(5000)).toBe("+€50");
     expect(percent(0.0325, 2)).toBe("3.25%");
     setLanguage("fi");
@@ -256,9 +256,9 @@ describe("the year of a date is written only when it is not the running year", (
     expect(date("2027-01-02", "2026-11-11")).toBe("2.1.2027");
     expect(dayHeading("2025-10-12", "2026-10-30")).toBe("su 12.10.2025");
     setLanguage("en");
-    expect(date("2026-10-09", "2026-11-11")).toBe("9/10");
-    expect(date("2025-10-09", "2026-11-11")).toBe("9/10/2025");
-    expect(date("2027-01-02", "2026-11-11")).toBe("2/1/2027");
+    expect(date("2026-10-09", "2026-11-11")).toBe("9 Oct");
+    expect(date("2025-10-09", "2026-11-11")).toBe("9 Oct 2025");
+    expect(date("2027-01-02", "2026-11-11")).toBe("2 Jan 2027");
   });
 
   it("takes the running year from the household's clock when no day is given", () => {
@@ -280,9 +280,9 @@ describe("the year of a date is written only when it is not the running year", (
     // a period inside another year writes that year once, as before
     expect(dateRange("2025-09-10", "2025-09-30", today)).toBe("10.–30.9.2025");
     setLanguage("en");
-    expect(dateRange("2026-09-10", "2026-09-30", today)).toBe("10/9–30/9");
-    expect(dateRange("2026-09-10", "2026-09-10", today)).toBe("10/9");
-    expect(dateRange("2025-10-01", "2026-09-30", today)).toBe("1/10/2025–30/9/2026");
-    expect(dateRange("2025-09-10", "2025-09-30", today)).toBe("10/9/2025–30/9/2025");
+    expect(dateRange("2026-09-10", "2026-09-30", today)).toBe("10 Sep–30 Sep");
+    expect(dateRange("2026-09-10", "2026-09-10", today)).toBe("10 Sep");
+    expect(dateRange("2025-10-01", "2026-09-30", today)).toBe("1 Oct 2025–30 Sep 2026");
+    expect(dateRange("2025-09-10", "2025-09-30", today)).toBe("10 Sep 2025–30 Sep 2025");
   });
 });

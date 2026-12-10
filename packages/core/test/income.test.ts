@@ -170,9 +170,9 @@ describe("what changed", () => {
     const at = (rows: Transaction[], lang: "fi" | "en") => incomeChanges(incomeBase(ctxOf([...rows, ...filler("2025-06-01", TODAY)], TODAY), TODAY), true, lang);
     const ended = at(monthly("2025-12", 8, 31200, kela("ASUMISTUKI"), 1, "next"), "en").find((c) => c.kind === "benefit_ended")!;
     expect(ended.title).toBe("Housing allowance ended: −€312 a month");
-    expect(ended.detail).toBe("Last payment 1/7/2026; it was paid on the first banking day of the month.");
+    expect(ended.detail).toBe("Last payment 1 Jul 2026; it was paid on the first banking day of the month.");
     const missing = at(monthly("2025-09", 13, 300000, salary("Yritys Oy")), "en").find((c) => c.kind === "missing")!;
-    expect(missing.title).toBe("Pay is missing, expected 15/10");
+    expect(missing.title).toBe("Pay is missing, expected 15 Oct");
     const payers = at([...monthly("2025-08", 12, 300000, salary("Vanha Oy"), 15), ...monthly("2026-08", 3, 310000, salary("Uusi Oy"), 25)], "en");
     expect(payers[0]!.title).toBe("Employer changed: €3,100 a month");
     for (const c of [ended, missing, ...payers]) expect(`${c.title} ${c.detail} ${(c.calc ?? []).map((l) => l.label).join(" ")}`).not.toMatch(/[äöå]/);

@@ -21,18 +21,20 @@ export type HoldingSide = "cash" | "debt" | null;
 function Change({ cents, owed }: { cents: number | null | undefined; owed: boolean }) {
   if (cents === null || cents === undefined) return <span className="bal-change" />;
   const worse = owed ? cents > 0 : cents < 0;
+  // the column head names the change where there is a column; on a phone the row names it itself
   return (
     <span className="bal-change" data-tone={cents === 0 ? undefined : worse ? "bad" : "good"}>
       {signedMoney(cents)}
+      <span className="bal-change-word"> {t(owed ? "holdings.change_90_debt" : "holdings.change_90")}</span>
     </span>
   );
 }
 
-function PanelHead({ title, sum }: { title: string; sum?: string }) {
+function PanelHead({ title, sum, owed = false }: { title: string; sum?: string; owed?: boolean }) {
   return (
     <header className="bal-panel-head">
       <h3 className="kicker">{title}</h3>
-      <span className="kicker bal-change">{t("holdings.change_90")}</span>
+      <span className="kicker bal-change">{t(owed ? "holdings.change_90_debt" : "holdings.change_90")}</span>
       <span className="bal-head-sum">{sum && <Figure text={sum} size="s" />}</span>
     </header>
   );
@@ -42,7 +44,7 @@ function Panel({ children }: { children: ReactNode }) {
   return <section className="bal-panel">{children}</section>;
 }
 
-function Accounts({ holdings, meta, changes }: { holdings: Answer; meta: Meta; changes: Map<string, number | null> }) {
+function Accounts({ holdings, meta, changes, whole }: { holdings: Answer; meta: Meta; changes: Map<string, number | null>; whole: boolean }) {
   const { accounts } = holdings;
   const masks = maskedNames(accounts);
   const types = ACCOUNT_TYPES.map((type) => ({ type, rows: accounts.filter((a) => a.type === type) })).filter((g) => g.rows.length > 0);
@@ -62,7 +64,7 @@ function Accounts({ holdings, meta, changes }: { holdings: Answer; meta: Meta; c
             )}
             {g.rows.map((a) => {
               // an account cut by who paid has no share to name, and its row says it is the viewer's part
-              const part = partText(a.part, "account", meta.accounts.find((m) => m.id === a.id)?.traced);
+              const part = partText(a.part, "account", meta.accounts.find((m) => m.id === a.id)?.traced, whole);
               const mask = masks.get(a.id);
               const sub = [banks.size > 1 ? a.bank : null, a.loanPayment ? t("holdings.loan_account") : null, part, a.balanceAt ? t("holdings.balance_on", { date: date(a.balanceAt, meta.today) }) : null].filter(Boolean).join(" · ");
               return (
@@ -89,12 +91,12 @@ function Accounts({ holdings, meta, changes }: { holdings: Answer; meta: Meta; c
   );
 }
 
-function Cards({ holdings, meta, changes }: { holdings: Answer; meta: Meta; changes: Map<string, number | null> }) {
+function Cards({ holdings, meta, changes, whole }: { holdings: Answer; meta: Meta; changes: Map<string, number | null>; whole: boolean }) {
   const { cards, cardsCents } = holdings;
   const masks = cardMasks(cards);
   return (
     <Panel>
-      <PanelHead title={t("holdings.cards")} {...(cards.length > 1 && cardsCents !== null ? { sum: money(cardsCents) } : {})} />
+      <PanelHead owed title={t("holdings.cards")} {...(cards.length > 1 && cardsCents !== null ? { sum: money(cardsCents) } : {})} />
       <ul className="bal-rows">
         {cards.map((c) => {
           const over = c.overCents !== null && c.overCents > 0;
@@ -102,7 +104,7 @@ function Cards({ holdings, meta, changes }: { holdings: Answer; meta: Meta; chan
           const sub = [
             c.limitCents !== null ? t("tx.account_used_of", { used: figure(c.usedCents), limit: money(c.limitCents) }) : null,
             dearWord(c.costClass),
-            partText(c.part, "debt"),
+            partText(c.part, "debt", false, whole),
           ].filter(Boolean).join(" · ");
           return (
             <li key={c.id} className="bal-card">
@@ -124,7 +126,7 @@ function Cards({ holdings, meta, changes }: { holdings: Answer; meta: Meta; chan
   );
 }
 
-function Loans({ holdings, today }: { holdings: Answer; today: string }) {
+function Loans({ holdings, today, whole }: { holdings: Answer; today: string; whole: boolean }) {
   const { loans, loansCents } = holdings;
   return (
     <Panel>
@@ -138,7 +140,7 @@ function Loans({ holdings, today }: { holdings: Answer; today: string }) {
             l.lender,
             dearWord(l.costClass),
             l.paidOff ? t("holdings.paid_off") : null,
-            l.part && partText(l.part, "debt"),
+            l.part && partText(l.part, "debt", false, whole),
             l.typedBy && typedByText(l.typedBy),
           ].filter(Boolean);
           return (
@@ -163,18 +165,18 @@ function Loans({ holdings, today }: { holdings: Answer; today: string }) {
  * head and, per account and card, what the row moved in the last 90 days (`changes`, the server's `rowChanges`): every figure is the
  * answer's own, shown as given. A group with nothing in it is left out, and a pick of a side on the chart (`side`) leaves the other
  * side's lists out. The name of an account, a card or a loan is a link: to the account's rows in Tapahtumat, to the loan in Lainat.
- * `loansListed`: the report Lainat lists the loans (and the debts that lack a balance) under the lists, so no loan is listed twice.
+ * `whole`: Koko talous, where every figure is the whole of a joint account or debt. `loansListed`: the report Lainat lists the loans (and the debts that lack a balance) under the lists, so no loan is listed twice.
  */
-export function HoldingPanels({ holdings, meta, loansListed, changes, side = null }: { holdings: Answer; meta: Meta; loansListed: boolean; changes: ReportsData["balances"]["rowChanges"]; side?: HoldingSide }) {
+export function HoldingPanels({ holdings, meta, loansListed, changes, side = null, whole = false }: { holdings: Answer; meta: Meta; loansListed: boolean; changes: ReportsData["balances"]["rowChanges"]; side?: HoldingSide; whole?: boolean }) {
   const { accounts, cards } = holdings;
   const loans = loansListed ? [] : holdings.loans;
   if (accounts.length + cards.length + loans.length === 0) return null;
   const byId = new Map(changes.byAccount.map((c) => [c.accountId, c.cents]));
   return (
     <div className="bal-grid">
-      {accounts.length > 0 && side !== "debt" && <Accounts holdings={holdings} meta={meta} changes={byId} />}
-      {cards.length > 0 && side !== "cash" && <Cards holdings={holdings} meta={meta} changes={byId} />}
-      {loans.length > 0 && side === null && <Loans holdings={holdings} today={meta.today} />}
+      {accounts.length > 0 && side !== "debt" && <Accounts holdings={holdings} meta={meta} changes={byId} whole={whole} />}
+      {cards.length > 0 && side !== "cash" && <Cards holdings={holdings} meta={meta} changes={byId} whole={whole} />}
+      {loans.length > 0 && side === null && <Loans holdings={holdings} today={meta.today} whole={whole} />}
     </div>
   );
 }

@@ -19,6 +19,8 @@ import { type DebtPath, debtPath } from "../loan-path.ts";
 import { typedRateBpOn } from "../loan-schedule.ts";
 import { type MaybeTwice, maybeTwice, overdraftTwice } from "../household-debts.ts";
 import { debtPayments, type UnsavedRow, unsavedDebts } from "../holdings.ts";
+import { endedCredits } from "../ended-credit.ts";
+import { openCardRows } from "../unconnected-cards.ts";
 import {
   type DebtFigure,
   type DebtPayments,
@@ -129,6 +131,14 @@ export interface LoanRow {
   scenarios: readonly RateScenario[];
 }
 
+/** A debt only Tarkistettavat asks of: a card whose purchases are missing (`gap`, with the bills that pay them and the day its rows begin) or payments to a lender that stopped (`ended`, with the last day). */
+interface OpenDebt {
+  kind: "gap" | "ended";
+  name: string;
+  cents: number | null;
+  date: IsoDate | null;
+}
+
 export interface LoansReport {
   day: IsoDate;
   /** How many loans the household saved, linked ones too. The section shows only when there is one or `unsaved` has a row. */
@@ -136,6 +146,8 @@ export interface LoansReport {
   loans: LoanRow[];
   /** The loans the rows show and the cards whose bills the rows show that nobody saved: no balance is known, so `total` holds none of them (`unsavedDebts`). */
   unsaved: readonly UnsavedRow[];
+  /** The debts the page does not list and Tarkistettavat asks of (`OpenDebt`): the page names them and links there. */
+  open: readonly OpenDebt[];
   /** What is owed in all (`householdDebts`). */
   total: DebtFigure;
   /** False when a loan is left out of `total` for its balance date (`householdDebts`): the total reads "ei tiedossa". */
@@ -303,6 +315,10 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     saved: loansOf(inputs).length,
     loans,
     unsaved: unsaved.rows,
+    open: [
+      ...openCardRows(ctx, inputs).gaps.map((g): OpenDebt => ({ kind: "gap", name: g.payee, cents: g.cents, date: g.cardId ? g.since : g.lastDate })),
+      ...endedCredits(ctx, inputs).map((e): OpenDebt => ({ kind: "ended", name: e.payee, cents: null, date: e.lastDate })),
+    ],
     total: debts.total,
     totalKnown: debts.totalKnown,
     interest: debts.interest,
