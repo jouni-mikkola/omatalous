@@ -209,14 +209,16 @@ describe("front", () => {
   });
 
   it("gives the coming pay one sum on Tulossa, the line and the list of coming rows", () => {
-    const varying = [...pays().map((p, i) => ({ ...p, amountCents: i < 4 ? 250_000 : 340_000 })), ...rents(), ...shopping("2026-03-01", 4000)];
+    // a raise in the last three pays: the regular pays after the step are the evidence of the estimate, the series' median is lower
+    const varying = [...pays().map((p, i) => ({ ...p, amountCents: i < 5 ? 250_000 : 400_000 })), ...rents(), ...shopping("2026-03-01", 4000)];
     const ctx = createContext(varying, [own], TODAY);
     const data = buildDashboard(ctx, RANGE, [bal(200_000)], NO_INPUTS);
     const usual = data.ahead!.payday!.pay!.usualCents;
     const coming = comingList(ctx, NO_INPUTS).flatMap((p) => p.rows).filter((r) => r.source === "income");
-    expect(data.front!.upcoming.rows.find((r) => r.source === "income")!.cents).toBe(usual);
+    const tulossa = data.front!.upcoming.rows.find((r) => r.source === "income")!;
+    expect(tulossa.cents).toBe(usual);
     expect(coming.map((r) => r.cents)).toEqual(coming.map(() => usual));
-    expect(data.timeline!.days.find((d) => d.date === PAYDAY)!.rows[0]!.cents).toBe(usual);
+    expect(data.timeline!.days.find((d) => d.date === tulossa.date)!.rows.find((r) => (r.cents ?? 0) > 0)!.cents).toBe(usual);
   });
 
   it("is null when the range does not include today", () => {
