@@ -405,8 +405,8 @@ Its other half stays in the ordinary file as a check of the work. That check cou
 answer or the result. The shared setup goes in a `*-kit.ts` file beside them.
 
 `pnpm test` and `pnpm check` leave the `perf` project out. A loaded machine, or several runs at once, is no place to
-measure seconds. `pnpm test:perf [files]` runs them: start it when the machine is quiet. A change that touches a perf test file
-gets it in its `pnpm check --changed`.
+measure seconds. `pnpm test:perf [files]` runs them: start it when the machine is quiet. `.github/workflows/perf.yml` runs the project on main after a merge and every night, on a runner of its own. `apps/server/test/request-statements.test.ts` is the other half for the six common answers: it counts database statements, which a shared runner does not change.
+A change that touches a perf test file gets it in its `pnpm check --changed`.
 
 `--sequence.shuffle` runs the files and the tests of each in a random order: `pnpm test --sequence.shuffle` is how to
 find a test that leans on another's leftovers, and it is worth running twice on a change of a project's setup.
