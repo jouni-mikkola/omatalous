@@ -160,7 +160,6 @@ packages/core/src/loan-tracked.ts trackedBalance
 packages/core/src/merchant-knowledge.ts knownBrand
 packages/core/src/merchant-knowledge.ts moneyInKnowledge
 packages/core/src/merchant-knowledge.ts webPurchaseGuess
-packages/core/src/pay-day.ts PayRule
 packages/core/src/payees.ts PAYEES
 packages/core/src/reports/buffer.ts *
 packages/core/src/reports/income.ts regularIncomeMonths
