@@ -73,24 +73,27 @@ describe("a bill paid on the day the pay arrives", () => {
     expect(billDays(morning, "2026-10-09")).toEqual(["2026-10-09", "2026-10-09", "2026-10-09", "2026-10-09"]);
   });
 
-  it("on the morning of the pay day, before the pay is booked, the bills that follow it are no rows of today: the balance is not short of them, and a debit of the 9th is a row", () => {
+  it("on the morning of the pay day, before the pay is booked, the bills dated today are no rows of today: the balance is not short of them, nor of a debit of the 9th", () => {
     const MORNING = "2026-10-09";
-    // a direct debit on the 9th of every month: a day of its own, due today by chance
+    // a direct debit on the 9th of every month: a day of its own, due today by chance, and paid from the pay as the day before said
     const debit = ["03", "04", "05", "06", "07", "08", "09"].map((m) => tx({ accountId: "own", bookingDate: `2026-${m}-09`, amountCents: -2_990, merchant: "Puhelin Esimerkki Oy", category: "phone_internet" }));
     const before = [...pay(days.slice(0, -1)), ...bills(days.slice(0, -1)), ...debit];
     const d = cashAhead(createContext(before, [own], MORNING), [bal(own, 100_000, MORNING)], NO_INPUTS);
     expect(d).toMatchObject({ reason: "payday", to: MORNING, payday: { date: MORNING, name: "Esimerkki Oy" } });
-    expect(d.rows.map((r) => [r.date, r.name, r.cents])).toEqual([[MORNING, "Puhelin Esimerkki Oy", -2_990]]);
-    expect(d.totals.dueCents).toBe(2_990);
-    expect(d.balance).toMatchObject({ startCents: 100_000, freeCents: 97_010, shortCents: 0, shortOn: null });
-    // Laskut still lists the four, marked as paid from the pay, and the debit without the mark
+    expect(d.rows).toEqual([]);
+    expect(d.totals.dueCents).toBe(0);
+    expect(d.balance).toMatchObject({ startCents: 100_000, freeCents: 100_000, shortCents: 0, shortOn: null });
+    // Laskut still lists the five, marked as paid from the pay
     expect(d.upcoming.filter((r) => r.date === MORNING).map((r) => [r.name, r.withPay ?? false])).toEqual([
       ["Asunto Oy Esimerkki", true],
       ["Sähkö Esimerkki Oy", true],
       ["Vakuutus Esimerkki Oy", true],
       ["Vesi Esimerkki Oy", true],
-      ["Puhelin Esimerkki Oy", false],
+      ["Puhelin Esimerkki Oy", true],
     ]);
+    // a debit that is late from the day before is a row: it did not wait for the pay
+    const late = cashAhead(createContext([...pay(days.slice(0, -1)), ...bills(days.slice(0, -1)), ...debit.map((t) => ({ ...t, bookingDate: addDays(t.bookingDate, -1) }))], [own], MORNING), [bal(own, 100_000, MORNING)], NO_INPUTS);
+    expect(late.rows.map((r) => [r.name, r.cents])).toEqual([["Puhelin Esimerkki Oy", -2_990]]);
 
     // the near miss: the pay is booked, so the same four bills are rows of today against a balance that holds the pay
     const booked = cashAhead(createContext([...before, ...pay(days.slice(-1))], [own], MORNING), [bal(own, 400_000, MORNING)], NO_INPUTS);
@@ -154,6 +157,19 @@ describe("which series follow a pay", () => {
     // the pay began in October: of the eight charges of a bill two can be held against it, then three
     expect(dayOf([...pay(days.slice(-3)), ...bills([...days.slice(0, -3), ...days.slice(-2)])])).toBe(OWN_DAY);
     expect(dayOf([...pay(days.slice(-3)), ...bills(days)])).toBe(WITH_PAY);
+  });
+
+  it("an invoice that can wait for the pay follows it though it was once paid early, and one due before the pay does not", () => {
+    // the invoice reaches the bank on the 2nd: its 14 days hold the pay day; in September it was paid on the 3rd
+    const invoice = (arrives: number) =>
+      days.map((d) => tx({ accountId: "own", bookingDate: d === "2026-09-10" ? "2026-09-03" : d, amountCents: -9_000, merchant: "Verkko Esimerkki Oy", category: "utilities", description: `6140286636656195 ${d.slice(0, 7).replace("-", "")}${String(arrives).padStart(2, "0")}2588971E0330` }));
+    const next = (rows: Transaction[]) => detectRecurring(rows, TODAY).find((s) => s.merchant === "Verkko Esimerkki Oy")!;
+    expect(next([...pay(days), ...invoice(2)])).toMatchObject({ nextDate: WITH_PAY, follows: { afterDays: 0 } });
+    // the same payments with no day of arrival in the text: one payment a week early, a day of its own
+    expect(next([...pay(days), ...invoice(2).map((t) => ({ ...t, description: "6140286636656195" }))]).follows).toBeUndefined();
+    // an invoice of the 20th of the month before is due on the 4th, before the pay
+    const early = invoice(2).map((t) => ({ ...t, description: t.description!.replace(/ \d{8}/, ` ${addDays(`${t.bookingDate.slice(0, 7)}-10`, -21).replaceAll("-", "")}`) }));
+    expect(next([...pay(days), ...early]).follows).toBeUndefined();
   });
 
   it("a payer without a fixed day is no pay to follow", () => {

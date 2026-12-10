@@ -338,11 +338,11 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
   }
   // a loan's series has no charge after the loan's last day, as in Laskut (`loanLastChargeDay`)
   const expected = { cancelled: cancelledSubjects(inputs, ctx.today), savings: true, ends: loanChargeEnds(ctx, inputs, from, reachPayday), amounts: nextAmountBasis(ctx, inputs, from, to) };
-  // The payday itself, the pay not booked yet: a bill that follows this pay (`follows`, the pay's own day and rule) is
-  // paid from it. It is no row of today's window, so the balance is not said to be short of it; any other payment dated
-  // today is a row, a follower that is late from an earlier pay included.
+  // The payday itself, the pay not booked yet: a bill dated today is paid from the pay, as it is on every day before
+  // (`paidFromPayDay`). It is no row of today's window, so the balance is not said to be short of it. A bill that is late
+  // from an earlier day is a row.
   const awaited = next?.day === from ? payDayOf(next.past) : null;
-  const withPay = (s: RecurringSeries) => !!awaited && s.follows?.day === awaited.day && s.follows.rule === awaited.rule && s.nextDate === from;
+  const withPay = (s: RecurringSeries) => !!awaited && s.nextDate === from;
   const paying = ctx.recurring.filter(onCounted);
   // a bill settled by a payment the bank has not booked: the balance read from the bank does not hold that payment yet, so
   // the bill's money is still in it and the bill stays due until the payment is booked. Payments of an account the balance

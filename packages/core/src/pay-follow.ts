@@ -3,8 +3,12 @@
  * Friday when the 10th is a Saturday. Such a series follows the pay, and its next day is the pay's next day and not a
  * month from its last charge. A pay is a regular income with a pay day (`payDayOf`): the day of the month and the way a
  * closed day moves it, the same rule that gives the payday of the window on the first page.
+ *
+ * A bill also follows the pay when it can wait for it: an invoice whose term of payment (invoice-day.ts) holds a pay
+ * day is not due before that pay, whatever day the household happened to pay it on.
  */
 import { addDays, addMonths, daysBetween, monthOf } from "./dates.ts";
+import { dueBy } from "./invoice-day.ts";
 import { type PayDay, payDate, payDayOf } from "./pay-day.ts";
 import type { RecurringSeries } from "./recurring.ts";
 import { DAY_SAMPLE, MIN_DAY_SAMPLE } from "./recurring-cadence.ts";
@@ -51,11 +55,32 @@ function daysAfterPay(charges: readonly IsoDate[], paid: readonly IsoDate[]): nu
   return told.length - after.length <= 1 ? Math.round(median(after)) : null;
 }
 
+/** A paid invoice: the day it reached the bank and the day it was paid. */
+export interface PaidInvoice {
+  arrived: IsoDate;
+  paid: IsoDate;
+}
+
+/**
+ * Whether the invoices of a series wait for the pay: each of the last six whose day is known (three at least) had a pay
+ * inside its term of payment, from the day it came to the last day it could wait to, and was paid by the third day
+ * after that pay. An invoice due before its next pay, and one paid late, say the bill has a day of its own.
+ */
+function waitsForPay(invoices: readonly PaidInvoice[], paid: readonly IsoDate[]): boolean {
+  const told = invoices.filter((i) => i.arrived >= paid[0]!).slice(-DAY_SAMPLE);
+  return told.length >= MIN_DAY_SAMPLE && told.every((i) => paid.some((p) => p >= i.arrived && p <= dueBy(i.arrived) && i.paid <= addDays(p, AFTER_PAY_DAYS)));
+}
+
 /**
  * The series that follow a pay, each with the pay it follows. Money out only; of two pays a series fits, the larger.
- * `datesOf` gives the days the rows of a series were booked on, oldest first.
+ * `datesOf` gives the days the rows of a series were booked on, oldest first; `invoicesOf` the invoices among them
+ * whose day of arrival the bank's row tells, oldest first.
  */
-export function payFollowOf(series: readonly RecurringSeries[], datesOf: (s: RecurringSeries) => IsoDate[]): Map<RecurringSeries, PayFollow> {
+export function payFollowOf(
+  series: readonly RecurringSeries[],
+  datesOf: (s: RecurringSeries) => IsoDate[],
+  invoicesOf: (s: RecurringSeries) => PaidInvoice[] = () => [],
+): Map<RecurringSeries, PayFollow> {
   const out = new Map<RecurringSeries, PayFollow>();
   const pays = series
     .filter((s) => s.kind === "income")
@@ -70,7 +95,8 @@ export function payFollowOf(series: readonly RecurringSeries[], datesOf: (s: Rec
     if (s.kind === "income" || !s.nextDate) continue;
     const charges = datesOf(s);
     for (const { paid, rule } of pays) {
-      const afterDays = daysAfterPay(charges, paid);
+      // by habit, else by the term of payment: such a bill is paid on the day of the pay
+      const afterDays = daysAfterPay(charges, paid) ?? (waitsForPay(invoicesOf(s), paid) ? 0 : null);
       if (afterDays === null) continue;
       out.set(s, { day: rule.day, rule: rule.rule, afterDays });
       break;
