@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
 import { NOT_LOAN_SUBJECT } from "../src/loan-mark.ts";
+import { expectedCharges } from "../src/commitments.ts";
+import { nextAmountBasis } from "../src/loan-charge-ends.ts";
 import { billCalendar } from "../src/reports/bill-calendar.ts";
 import { seriesId } from "../src/series-id.ts";
 import { type Account, type Loan, NO_INPUTS, type Transaction, type UserInputs } from "../src/types.ts";
@@ -35,6 +37,17 @@ describe("a saved loan's series in the bill calendar", () => {
     expect(before.every((r) => r.loanSeries === undefined)).toBe(true);
     expect(after.map((r) => ({ ...r, loanSeries: undefined }))).toEqual(before.map((r) => ({ ...r, loanSeries: undefined })));
     expect(after.every((r) => r.kind === "bill" && r.loanSeries === true)).toBe(true);
+  });
+
+  it("forecasts a loan's base instalment, not the extra paid in the same month last year, in the calendar and in the forecast charges", () => {
+    const BASE = 40_000;
+    const history = MONTHS.map((m) => tx({ accountId: "own", bookingDate: `${m}-10`, amountCents: m === "2026-08" ? -250_000 : m === "2026-06" ? -730_000 : m >= "2026-09" ? -45_000 : -BASE, merchant: "Esimerkki Laina", category: "loans" }));
+    const ctx = createContext([...history, ...rent()], [own], TODAY);
+    const aug = (inputs: UserInputs) => billCalendar(ctx, inputs).months.find((m) => m.month === "2027-08")!.rows.find((r) => r.payee === "Esimerkki Laina")!;
+    const forecast = expectedCharges(ctx.recurring, TODAY, "2027-08-31", { amounts: nextAmountBasis(ctx, NO_INPUTS, TODAY, "2026-11-30") }).filter((c) => c.merchant === "Esimerkki Laina" && c.date.startsWith("2027-08"));
+    expect(aug(NO_INPUTS)).toMatchObject({ cents: BASE, state: "estimate" });
+    expect(ctx.recurring.find((s) => s.merchant === "Esimerkki Laina")?.kind).toBe("bill");
+    expect(forecast.map((c) => c.amountCents)).toEqual([BASE]);
   });
 
   it("leaves the rows of a series no saved loan names unmarked", () => {

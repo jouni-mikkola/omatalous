@@ -32,7 +32,7 @@ describe("expectedCharges", () => {
     const txs = series("2025-12-10", 30.44, amounts.length, (i) => -amounts[i]!, { merchant: "Vakuutus", category: "insurance" });
     const [s] = detectRecurring(txs, today);
     expect(s).toMatchObject({ kind: "bill", typicalAmountCents: 7999 });
-    const basis = { after: "2026-10-31", rowsOf: () => txs.map((t) => ({ bookingDate: t.bookingDate, amountCents: t.amountCents })), skip: new Set<string>() };
+    const basis = { after: "2026-10-31", rowsOf: () => txs.map((t) => ({ bookingDate: t.bookingDate, amountCents: t.amountCents })), instalments: new Map<string, number | null>() };
     expect(nextAmountCents(s!, "2026-12-10", basis)).toBe(7999);
   });
 });
