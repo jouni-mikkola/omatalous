@@ -2,14 +2,13 @@
  * Checks an add-on module bundle (docs/MODULES.md): its signature against the signers file of this tree, then every tar
  * entry and the manifest. Only a bundle that passes all of it comes back as files; nothing is written or run here.
  */
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atOrAbove, compatFloor, MigrationError } from "../db/migrate.ts";
 import { parseVersion, parseRange, satisfies } from "./semver.ts";
+import { verifySshSignature } from "./sshsig.ts";
 import { BundleRefused, readTarGz } from "./tar.ts";
 
 export { BundleRefused } from "./tar.ts";
@@ -22,7 +21,6 @@ export class NotForThisVersion extends BundleRefused {
 /** The principal and the namespace of every module signature. */
 const SIGNATURE_NAMESPACE = "omatalous-module";
 const SIG_MAX = 8 * 1024;
-const VERIFY_TIMEOUT_MS = 20_000;
 
 interface Manifest {
   id: string;
@@ -70,29 +68,19 @@ export function findSignersFile(): string | null {
   return [resolve(here, "../module_signers"), resolve(here, "../../../release/module_signers"), resolve(here, "../../../../release/module_signers")].find((p) => existsSync(p)) ?? null;
 }
 
-/** Runs `ssh-keygen -Y verify` over the tar. True only for a signature by a key of the signers file for the module namespace. */
+/**
+ * True only for a signature over the tar by a key of the signers file for the module namespace: what
+ * `ssh-keygen -Y verify -f <signers> -I omatalous-module -n omatalous-module` answers, checked here (sshsig.ts).
+ */
 async function signatureOk(packed: Buffer, signature: Buffer, signersFile: string): Promise<boolean> {
   if (signature.length === 0 || signature.length > SIG_MAX) return false;
-  const dir = await mkdtemp(join(tmpdir(), "module-sig-"));
+  let signers: string;
   try {
-    const sigFile = join(dir, "bundle.sig");
-    await writeFile(sigFile, signature, { mode: 0o600 });
-    return await new Promise<boolean>((done) => {
-      let child;
-      try {
-        child = spawn("ssh-keygen", ["-Y", "verify", "-f", signersFile, "-I", SIGNATURE_NAMESPACE, "-n", SIGNATURE_NAMESPACE, "-s", sigFile], { stdio: ["pipe", "ignore", "ignore"], timeout: VERIFY_TIMEOUT_MS });
-      } catch {
-        done(false);
-        return;
-      }
-      child.on("error", () => done(false));
-      child.on("close", (code) => done(code === 0));
-      child.stdin.on("error", () => undefined);
-      child.stdin.end(packed);
-    });
-  } finally {
-    await rm(dir, { recursive: true, force: true });
+    signers = await readFile(signersFile, "utf8");
+  } catch {
+    return false;
   }
+  return verifySshSignature(packed, signature, signers, SIGNATURE_NAMESPACE, SIGNATURE_NAMESPACE);
 }
 
 function parseManifest(raw: Buffer | undefined): Manifest {
