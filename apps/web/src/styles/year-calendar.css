@@ -12,11 +12,11 @@
 .yc-day, .yc-off { display: block; aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--stroke); }
 .yc-day { background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .yc-off { background: none; }
-button.yc-day { cursor: pointer; }
+i.yc-day[data-date] { cursor: pointer; }
 .yc-day[data-level="1"] { background: color-mix(in oklch, var(--tone-hi) 30%, transparent); }
 .yc-day[data-level="2"] { background: color-mix(in oklch, var(--tone-hi) 52%, transparent); }
 .yc-day[data-level="3"] { background: color-mix(in oklch, var(--tone-hi) 76%, transparent); }
 .yc-day[data-level="4"] { background: var(--tone-hi); }
-button.yc-day:hover { outline: 1px solid var(--tone-fg); }
-button.yc-day:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
+i.yc-day[data-date]:hover { outline: 1px solid var(--tone-fg); }
+i.yc-day[data-date]:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: 1px; }
 }

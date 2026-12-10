@@ -1,5 +1,6 @@
 // Decision: which days of the year the money went on, and which days it went on most
 import { addDays, type CalendarDay, dayNumber, weekdayOf } from "@banking/core";
+import type { KeyboardEvent } from "react";
 import { css } from "../css.ts";
 import { dayHeading, money, monthTick } from "../format.ts";
 import { useWidth } from "../hooks.ts";
@@ -7,6 +8,31 @@ import "../styles/year-calendar.css";
 
 /** The room a month's name needs, in pixels: a name whose next one starts nearer than this is left out. */
 const NAME_ROOM = 64;
+
+// The days are not buttons: a year of them would be 365 controls on the page. The container takes the taps and keys.
+function dateOf(target: EventTarget): string | null {
+  return target instanceof HTMLElement ? (target.closest<HTMLElement>("[data-date]")?.dataset.date ?? null) : null;
+}
+
+function keyOn(e: KeyboardEvent<HTMLElement>, onPick: (date: string) => void) {
+  const date = dateOf(e.target);
+  if (!date) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    onPick(date);
+    return;
+  }
+  const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key];
+  if (step === undefined) return;
+  e.preventDefault();
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-date]")];
+  const at = all.findIndex((el) => el.dataset.date === date);
+  // up and down are the day before and after that spent; left and right the first day that spent a week on, or before
+  const goal = addDays(date, step);
+  const target = Math.abs(step) === 1 ? all[at + step] : step > 0 ? all.find((el) => el.dataset.date! >= goal) : [...all].reverse().find((el) => el.dataset.date! <= goal);
+  target?.focus();
+  for (const el of all) el.tabIndex = el === target ? 0 : -1;
+}
 
 /** Under this width the weeks are laid in two rows, half a year each, so a day stays big enough to tap. */
 const NARROW = 560;
@@ -24,8 +50,10 @@ export function YearCalendar({ from, to, days, today, name, onPick, onAt }: { fr
   const weeks = Math.floor((dayNumber(to) - dayNumber(start)) / 7) + 1;
   const rows = width > 0 && width < NARROW && weeks > 27 ? 2 : 1;
   const perRow = Math.ceil(weeks / rows);
+  // one day takes the Tab key; the arrows move between the days that spent
+  const tabbable = days.find((d) => d.date >= from && d.date <= to)?.date;
   return (
-    <div className="yc" ref={ref} role="group" aria-label={name}>
+    <div className="yc" ref={ref} role="listbox" aria-label={name} onClick={(e) => { const d = dateOf(e.target); if (d) onPick(d); }} onPointerOver={(e) => { const d = dateOf(e.target); if (d) onAt?.(d); }} onPointerOut={(e) => { if (dateOf(e.target)) onAt?.(null); }} onFocus={(e) => { const d = dateOf(e.target); if (d) onAt?.(d); }} onBlur={(e) => { if (dateOf(e.target)) onAt?.(null); }} onKeyDown={(e) => keyOn(e, onPick)}>
       {Array.from({ length: rows }, (_, r) => {
         const first = r * perRow;
         const cols = Math.min(perRow, weeks - first);
@@ -46,7 +74,7 @@ export function YearCalendar({ from, to, days, today, name, onPick, onAt }: { fr
           <div className="yc-row" key={r} ref={css({ "--cols": cols })}>
             <div className="yc-months" aria-hidden="true">
               {named.map((c) => (
-                <span key={mondays[c]} ref={css({ "grid-column": cols - c < apart ? `${c + 1} / -1` : String(c + 1) })} className={cols - c < apart ? "yc-late" : undefined}>
+                <span key={mondays[c]} ref={css({ "grid-column": cols - c < apart ? `${c + 1} / ${cols + 1}` : String(c + 1) })} className={cols - c < apart ? "yc-late" : undefined}>
                   {monthTick(Number(monthOfColumn[c]))}
                 </span>
               ))}
@@ -59,7 +87,7 @@ export function YearCalendar({ from, to, days, today, name, onPick, onAt }: { fr
                   if (date < from || date > to) return <i key={date} className="yc-off" />;
                   if (!day) return <i key={date} className="yc-day" />;
                   return (
-                    <button key={date} type="button" className="yc-day" data-level={day.level} aria-label={`${dayHeading(date, today)}: ${money(day.cents, false)}`} onClick={() => onPick(date)} onPointerEnter={() => onAt?.(date)} onPointerLeave={() => onAt?.(null)} onFocus={() => onAt?.(date)} onBlur={() => onAt?.(null)} />
+                    <i key={date} role="option" aria-selected={false} className="yc-day" data-date={date} data-level={day.level} tabIndex={date === tabbable ? 0 : -1} aria-label={`${dayHeading(date, today)}: ${money(day.cents, false)}`} />
                   );
                 }),
               )}
