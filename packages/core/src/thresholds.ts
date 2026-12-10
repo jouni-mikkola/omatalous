@@ -43,6 +43,7 @@ export const THRESHOLDS = {
   maxPaydayDays: threshold(45, "days", "A judgement: a payday over a month and a half away is not waited for, since a monthly pay missed by a few weeks would stretch the window over the next one."),
   minPayGapDays: threshold(15, "days", "Half a month: a monthly pay is expected at least this long after the last one. A nearer day is the last pay, which came a little off its day."),
   majorPayShare: threshold(0.5, "share", "A judgement: the smaller of two salaries is at least half of the larger and is a pay to wait for, while a child benefit is not."),
+  debtPaidMonths: threshold(12, "months", "A year: the payments picture of the debts holds the month in progress and the eleven before it, as the other month pictures do."),
   sparseShare: threshold(0.5, "share", "A judgement (ADR 0021): a category with spending in under half of the base months is bought now and then, so its month is the mean of the months and no day of the month is its day."),
   periodicMonths: threshold(3, "months", "A bill that comes every three months or less often (quarterly, half-yearly, yearly) is paid in its own months and is expected only there (ADR 0021). One that comes every second month stays in the mean."),
   rangeLow: threshold(0.25, "share", "The lower quartile: a quarter of the base months spent less by the same day. The range is the middle half of the months (ADR 0021)."),
@@ -132,6 +133,7 @@ export const LOW_POINT_DAYS = THRESHOLDS.lowPointDays.value;
 export const MAX_PAYDAY_DAYS = THRESHOLDS.maxPaydayDays.value;
 export const MIN_PAY_GAP_DAYS = THRESHOLDS.minPayGapDays.value;
 export const MAJOR_PAY_SHARE = THRESHOLDS.majorPayShare.value;
+export const DEBT_PAID_MONTHS = THRESHOLDS.debtPaidMonths.value;
 export const DAILY_POINTS = THRESHOLDS.dailyPoints.value;
 export const DIRECTION_MONTHS = THRESHOLDS.directionMonths.value;
 export const DIRECTION_RECENT_MONTHS = THRESHOLDS.directionRecentMonths.value;

@@ -754,6 +754,8 @@
       "debtId": "proposal:out:chk:Nordea Bank Abp#61240",
       "name": "Nordea Bank Abp",
       "monthlyCents": 61240,
+      "baseCents": 61240,
+      "key": "out:chk:Nordea Bank Abp#61240",
       "card": false
      }
     ]
@@ -2897,6 +2899,8 @@
     "debtId": "proposal:out:chk:Nordea Bank Abp#61240",
     "name": "Nordea Bank Abp",
     "monthlyCents": 61240,
+    "baseCents": 61240,
+    "key": "out:chk:Nordea Bank Abp#61240",
     "card": false
    }
   ],
@@ -2933,7 +2937,60 @@
   "path": null,
   "maybeTwice": [],
   "overdraftTwice": [],
-  "ended": []
+  "ended": [],
+  "paid": {
+   "months": [
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
+   ],
+   "lenders": [
+    {
+     "name": "Nordea Bank Abp",
+     "ended": false,
+     "baseNowCents": 61240,
+     "baseCents": [
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240,
+      61240
+     ],
+     "extraCents": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "cents": 734880
+    }
+   ],
+   "totalCents": 734880
+  }
  },
  "housing": {
   "loans": [

@@ -322,6 +322,11 @@ export interface Loan {
    */
   accountId?: string | null;
   /**
+   * The day the household's typed balance is from, on a loan whose `balanceCents` and `balanceDate` were moved forward
+   * over its booked payments (`trackedInputs`). Set there and never stored or sent back; left out on a loan as typed.
+   */
+  trackedFrom?: IsoDate;
+  /**
    * The day the bank sets the rate again, as the user typed it. Left out or null means none typed. No figure of the
    * loan depends on it, and a day that has passed is kept: the rate has been reviewed since.
    */

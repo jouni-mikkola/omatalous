@@ -26,7 +26,7 @@ import { addMonthsToDate, dayNumber, monthIndex, monthOf } from "../dates.ts";
 import { normalizeIban } from "../iban.ts";
 import { paysSeries } from "../loan-detect.ts";
 import { divRound, endOf, intervalInterest, MAX_LOAN_PAYMENTS, planOf, typedPayment } from "../loan-plan.ts";
-import { loanSchedule, rateMilliAt } from "../loan-schedule.ts";
+import { loanSchedule, paymentFeeOf, rateMilliAt } from "../loan-schedule.ts";
 import { loansOf } from "../loans.ts";
 import { isCut } from "../shared.ts";
 import { LOAN_ROW_DAYS, LOAN_ROW_TOLERANCE_CENTS, LOAN_ROW_TOLERANCE_SHARE } from "../thresholds.ts";
@@ -178,8 +178,6 @@ function documentParts(ctx: AnalysisContext, inputs: UserInputs): Map<string, Ro
   return out;
 }
 
-/** The fee of the newest payment a document stated, else the one the household typed, in every payment. */
-const feeOf = (loan: Loan): number => [...(loan.paymentParts ?? [])].sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0]?.feeCents ?? loan.paymentFeeCents ?? 0;
 
 /** The balance before a payment, given the balance after it: `(B + row) / (1 + r·m/12)`, to the cent (1 200 000 = thousandths of a percent × months a year). Null past what whole numbers hold. */
 function balanceBefore(afterCents: number, paidCents: number, rateMilli: number, months: number): number | null {
@@ -225,7 +223,7 @@ function planParts(loan: Loan, rows: readonly AnalysisTx[]): Map<string, RowPart
   while (due(last) > loan.balanceDate) last--;
   while (due(last + 1) <= loan.balanceDate) last++;
 
-  const fee = feeOf(loan);
+  const fee = paymentFeeOf(loan);
   const typed = typedPayment(loan) ?? 0;
   const schedule = new Map(loanSchedule(loan, loan.balanceDate).rows.map((r) => [r.date, r] as const));
   /** The payment the plan expects on a due date, with the interest of the interval, the fee not counted. */

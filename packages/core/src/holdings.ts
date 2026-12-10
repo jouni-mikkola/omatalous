@@ -184,6 +184,10 @@ export interface UnsavedRow {
   debtId: string;
   name: string;
   monthlyCents: number | null;
+  /** The base instalment the lender is paid, for the payment field of the loan's form (`LoanProposal.baseCents`). Null when the rows show none. Left out for a card. */
+  baseCents?: number | null;
+  /** The series key a loan saved for this debt takes (`LoanProposal.key`). Left out for a card. */
+  key?: string;
   card: boolean;
   /** A credit whose kind the rows do not tell (`LoanProposal.kindUnknown`): a card, a credit line or a loan. Absent otherwise. */
   kindUnknown?: true;
@@ -205,7 +209,7 @@ export function unsavedDebts(ctx: AnalysisContext, inputs: UserInputs, proposals
   // a lender's few payments tell no monthly figure to sum: each has a row with none and is counted apart (`unsavedFewPayments`)
   const lenders = unsaved.filter(hasMonthly);
   const fewPayments = unsaved.filter((p) => !hasMonthly(p));
-  const rowOf = (p: LoanProposal): UnsavedRow => ({ debtId: `${p.plan ? "plan" : "proposal"}:${p.key}`, name: p.payee, monthlyCents: p.monthlyCents, card: false, ...(p.kindUnknown ? { kindUnknown: true as const } : {}), ...(unsavedDebtAnswered(inputs.marks, { proposal: p }) ? { asked: true as const } : {}) });
+  const rowOf = (p: LoanProposal): UnsavedRow => ({ debtId: `${p.plan ? "plan" : "proposal"}:${p.key}`, name: p.payee, monthlyCents: p.monthlyCents, baseCents: p.baseCents, key: p.key, card: false, ...(p.kindUnknown ? { kindUnknown: true as const } : {}), ...(unsavedDebtAnswered(inputs.marks, { proposal: p }) ? { asked: true as const } : {}) });
   return {
     few: fewPayments.length,
     total: unsavedLoans([...lenders, ...cards]),

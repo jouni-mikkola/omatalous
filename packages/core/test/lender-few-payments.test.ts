@@ -50,7 +50,7 @@ describe("a lender paid twice", () => {
     const ctx = contextOf(rows);
     expect(buildQuestions(ctx, range, NO_INPUTS).items.filter((q) => q.kind === "loan").map((q) => q.cents)).toEqual([1500]);
     const { holdings } = buildDashboard(ctx, range);
-    expect(holdings.unsavedLoans).toEqual({ count: 0, names: [], paymentCents: 0, rows: [{ debtId: `proposal:${proposed(rows)[0]!.key}`, name: "Malli Rahoitus Oy", monthlyCents: null, card: false }] });
+    expect(holdings.unsavedLoans).toEqual({ count: 0, names: [], paymentCents: 0, rows: [{ debtId: `proposal:${proposed(rows)[0]!.key}`, name: "Malli Rahoitus Oy", monthlyCents: null, baseCents: null, key: proposed(rows)[0]!.key, card: false }] });
     expect(holdings.unsavedFewPayments).toBe(1);
   });
 
