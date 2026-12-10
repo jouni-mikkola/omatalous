@@ -26,7 +26,7 @@ for (const { width, scale } of [{ width: 390, scale: 100 }, { width: 390, scale:
     }
     expect(await rows.count(), "rows").toBeGreaterThan(5);
 
-    const edge = await page.locator("#laskut-taulukko, .mdays").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
+    const edge = await page.locator("#laskut-taulukko, .bs-panel").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().width > 0).map((el) => {
         const box = el.getBoundingClientRect();
         return { what: el.getAttribute("aria-label") ?? el.textContent?.trim() ?? el.tagName, left: box.left, right: window.innerWidth - box.right };
@@ -43,18 +43,17 @@ for (const { width, scale } of [{ width: 390, scale: 100 }, { width: 390, scale:
   });
 }
 
-test("the hero's sum still to pay is the server's, and a month with nothing paid draws no bar", async ({ browser }) => {
+test("the readout's sum of the month is the server's", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1440, height: 900 } });
   const answer = await context.request.get("/api/reports?scope=own&reports=billCalendar");
   expect(answer.ok()).toBe(true);
-  const { billCalendar } = (await answer.json()) as { billCalendar: { months: { paidCents: number; billsCents: number }[] } };
+  const { billCalendar } = (await answer.json()) as { billCalendar: { months: { wholeBillsCents: number }[] } };
   const running = billCalendar.months[0]!;
   const page = await context.newPage();
   await page.goto("/#/bills");
-  const hero = page.locator(".bills-hero");
+  const hero = page.locator(".bs-readout .fig-hero");
   await expect(hero).toBeVisible();
-  // the hero shows whole euros
-  expect(Math.abs(cents(await hero.locator(".bills-hero-fig .fig").innerText()) - running.billsCents), "Maksamatta").toBeLessThanOrEqual(50);
-  await expect(hero.locator(".bills-hero-bar")).toHaveCount(running.paidCents > 0 ? 1 : 0);
+  // the readout shows whole euros
+  expect(Math.abs(cents(await hero.innerText()) - running.wholeBillsCents), "the month's bills").toBeLessThanOrEqual(50);
   await context.close();
 });

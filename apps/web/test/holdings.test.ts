@@ -435,7 +435,7 @@ describe("Holdings", () => {
 
     it("leaves the loans to the report Lainat when it lists them, so no loan stands twice on Varat ja velat", () => {
       const h = answer({ accounts: [account("a", "Käyttötili", 100_000)], accountsCents: 100_000, loans: [loan()], loansCents: 12_000_000, debtCents: 12_000_000, netCents: -11_900_000 });
-      const panels = (loansListed: boolean) => renderToStaticMarkup(createElement(HoldingPanels, { holdings: h, meta, scope: "own", loansListed }));
+      const panels = (loansListed: boolean) => renderToStaticMarkup(createElement(HoldingPanels, { holdings: h, meta, loansListed, changes: { from: "2026-08-01", byAccount: [] } }));
       expect(headings(panels(true), "h3")).toEqual(["Tilit"]);
       expect(headings(panels(false), "h3")).toEqual(["Tilit", "Lainat"]);
     });

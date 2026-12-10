@@ -1,14 +1,12 @@
 /**
  * Decision: what is coming in the next twelve months, and which bill, contract or subscription to drop.
  *
- * Laskut starts with the hero: this month's bills paid against still to come, the sum before payday against the money on
- * the accounts and the next bill (BillsHero, core's `billCalendar` and `billsBeforePayday`). Under it three figures of the year
- * (the year's bills, what the next month leaves after them, what to set aside a month for the bills that come less often),
- * then the twelve months in one low picture (MonthColumns: the bills that come every month and the rest, the months to come
- * marked as estimates), the picked month as a calendar (MonthDays: the running month, or the next, until one is picked),
- * and the one list of the bills, subscriptions and contracts with their last charge and the line of their payments, where a
- * row opens to its history and its mark or removal (RecurringList, the `fixedCosts` report).
- * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the hero, and is a row of the list. Every figure
+ * Laskut starts with the strip (BillStrip): the days from today to the end of the third month as one picture, each bill a block sized
+ * by its sum, and above it a readout that tells the running month at rest and one day under the pointer, with the sum before payday
+ * against the money on the accounts (core's `billCalendar` and `billsBeforePayday`). Under it the one list of the bills,
+ * subscriptions and contracts with their last charge and the line of their payments, where a row opens to its history and its mark
+ * or removal (RecurringList, the `fixedCosts` report).
+ * A bill the history cannot know yet is added by hand behind "Lisää lasku" in the strip's head, and is a row of the list. Every figure
  * comes from core's bill calendar and `upcoming` report (`billCalendar`, `isSubscription`, `isContract`, `isSavingsPlan`);
  * the page adds up nothing. A subscription marked as cancelled is out of every total. A mark is on one series
  * (`seriesMarkSubject`); an old one on a merchant still covers every series of it. Instalment plans and loans are asked
@@ -17,20 +15,14 @@
 import { type BillsBeforePayday, cancelledSubjects, countingMark, type MarkKind, marksBySubject, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
 import { useState } from "react";
 import { api, query } from "../api.ts";
-import { MonthColumns } from "../charts/forms/MonthColumns.tsx";
 import { BillForm } from "../components/bills/BillForm.tsx";
-import { BillsHero } from "../components/bills/BillsHero.tsx";
-import { monthsWithBills, nothingToCome, startOpenMonth } from "../components/bills/calendar-rows.ts";
+import { BillStrip } from "../components/bills/BillStrip.tsx";
 import { billItems } from "../components/bills/items.ts";
-import { MonthDays } from "../components/bills/MonthDays.tsx";
 import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
 import { RecurringList } from "../components/bills/RecurringList.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
-import { Tiles, type TileItem } from "../components/Tiles.tsx";
-import { ChartWithTable } from "../components/table/selection.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
-import { answerMoney, monthLong, monthOnto } from "../format.ts";
 import { useApi } from "../hooks.ts";
 import { t, tn } from "../text.ts";
 import type { Meta, Recurring as Series, ReportsData, Scope } from "../types.ts";
@@ -100,16 +92,6 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   };
   const items = billItems({ series, typed: upcoming.manual, cancelled, marks, today: meta.today });
   const listed = items.length > 0 || calendar.months.some((m) => m.rows.length > 0);
-  const { drawn } = monthsWithBills(calendar);
-  // what the month after today's leaves, told while it is known and something is still to come
-  const following = calendar.months[1];
-  const afterKnown = following !== undefined && !nothingToCome(following) && following.afterCents !== null;
-  // the three figures of the year
-  const tiles: TileItem[] = [
-    { label: t("bills.fig_year"), figure: answerMoney(calendar.billsCents), note: t("bills.fig_year_per", { perMonth: answerMoney(calendar.perMonthCents) }) },
-    ...(following && afterKnown ? [{ label: t("bills.fig_after", { month: monthOnto(following.month) }), figure: answerMoney(following.afterCents!), ...(following.incomeCents > 0 ? { note: t("bills.sum_income", { sum: answerMoney(following.incomeCents) }) } : {}) }] : []),
-    ...(calendar.yearlyCents > 0 ? [{ label: t("bills.fig_reserve"), figure: answerMoney(calendar.reserveMonthlyCents), note: t("bills.fig_reserve_year", { sum: answerMoney(calendar.yearlyCents) }) }] : []),
-  ];
   const add = (
     <div className="bills-add">
       <Button
@@ -136,7 +118,11 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
   );
   return (
     <div className={`page-grid ${recurring.loading || reports.loading ? "loading" : ""}`}>
-      {listed && <BillsHero calendar={calendar} month={calendar.months[0]!} before={ahead.data?.ahead.beforePayday ?? null} today={meta.today} action={add} />}
+      {listed && (
+        <div className="span-12">
+          <BillStrip calendar={calendar} before={ahead.data?.ahead.beforePayday ?? null} today={meta.today} action={add} />
+        </div>
+      )}
       {(added || calendar.unknownCount > 0) && (
         <div className="span-12">
           {added && (
@@ -147,54 +133,8 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
           {calendar.unknownCount > 0 && <p className="bills-unknown">{tn(calendar.unknownCount, "bills.unknown_one", "bills.unknown_many")}</p>}
         </div>
       )}
-      {listed && tiles.length > 0 && (
-        <div className="span-12 bills-tiles">
-          <Tiles items={tiles} />
-        </div>
-      )}
       {markError && <Notice tone="error">{markError}</Notice>}
-      {listed ? (
-        <ChartWithTable
-          chart={(pick) => {
-            // the picked month, else the one the table starts open on
-            const shown = calendar.months.find((m) => m.month === (pick.selected ?? startOpenMonth(calendar, items))) ?? calendar.months[0]!;
-            return (
-              <>
-                <section className="card span-12" aria-labelledby="bills-months-h">
-                  <div className="bills-head">
-                    <h2 id="bills-months-h">{t("bills.months_title")}</h2>
-                  </div>
-                  <MonthColumns
-                    months={drawn.map((m) => ({ month: m.month, complete: true, paid: [m.paidRegularCents, m.paidLessOftenCents], parts: [m.regularCents, m.lessOftenCents], totalCents: m.wholeBillsCents }))}
-                    series={[
-                      { key: "regular", label: t("bills.series_regular") },
-                      { key: "rare", label: t("bills.series_rare") },
-                    ]}
-                    tone="spending"
-                    usual={fixedCosts.monthlyCents > 0 ? { cents: fixedCosts.monthlyCents, label: `${t("kind.usual")} ${answerMoney(fixedCosts.monthlyCents)}`, short: `${t("kind.usual")} ${answerMoney(fixedCosts.monthlyCents)}` } : null}
-                    today={meta.today}
-                    ahead={t("bills.month_estimate")}
-                    keepHeight
-                    low
-                    states={{ paid: t("bills.total_paid"), coming: t("bills.total_coming") }}
-                    running={calendar.months[0]!.month}
-                    resting={shown.month}
-                    // picking the month the table shows keeps it; Escape lets go
-                    onSelect={(month) => month !== pick.selected && pick.select(month)}
-                    label={t("bills.chart_label")}
-                  />
-                </section>
-                {shown.wholeBillsCents > 0 && (
-                  <section className="card span-12" id="laskut-kalenteri" aria-labelledby="bills-days-h">
-                    <h2 id="bills-days-h">{t("bills.days_label", { month: monthLong(shown.month) })}</h2>
-                    <MonthDays month={shown} today={meta.today} before={ahead.data?.ahead.beforePayday ?? null} />
-                  </section>
-                )}
-              </>
-            );
-          }}
-        />
-      ) : (
+      {!listed && (
         <div className="card span-12 bills-first">
           <div className="bills-head">
             <h2>{t("bills.first_title")}</h2>

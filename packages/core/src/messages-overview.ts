@@ -38,8 +38,6 @@ export const FI_OVERVIEW = {
   "home.months_income": "Tulot",
   "home.months_spend": "Menot",
   // Nyt: the sum left before payday, what it is a day, the month's pace and the two figures the sum is made of
-  "home.months_running": "kesken",
-  "home.months_partial": "vajaa kuukausi",
   "home.payments_all": "Kaikki maksut Laskuissa",
   // Shared components
   "ui.close": "Sulje",

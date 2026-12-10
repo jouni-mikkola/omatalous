@@ -104,6 +104,24 @@ describe("holdings of the balance report", () => {
     expect(holdings.cardFlow).toEqual({ days: 20, cards: 1, boughtCents: 25_000, drawnCents: 10_000, paidCents: 20_000, costCents: 1_500, changeCents: 16_500 });
   });
 
+  it("tells the card debt at each month end and what each row moved in 90 days, a card that owes more as a plus", () => {
+    const txs = [
+      tx({ accountId: "main", bookingDate: "2026-07-02", amountCents: 5_000, merchant: "Esimerkkityönantaja" }),
+      tx({ accountId: "main", bookingDate: "2026-09-15", amountCents: -40_000, merchant: "Esimerkkikauppa" }),
+      tx({ accountId: "card", bookingDate: "2026-07-01", amountCents: -50_000, merchant: "Esimerkkiverkkokauppa" }),
+      tx({ accountId: "card", bookingDate: "2026-09-20", amountCents: -30_000, merchant: "Esimerkkiverkkokauppa" }),
+      tx({ accountId: "card", bookingDate: "2026-10-05", amountCents: -10_000, merchant: "Esimerkkiverkkokauppa" }),
+    ];
+    const { report } = household([input("main", "Käyttötili", "checking", 300_000), input("card", "Kortti", "credit_card", -120_000)], [], txs);
+    expect(report.cardDebt.at(-1)).toBe(120_000);
+    expect(report.cardDebt[report.months.indexOf("2026-09")]).toBe(110_000);
+    expect(report.rowChanges.from).toBe("2026-07-11");
+    expect(report.rowChanges.byAccount).toEqual([
+      { accountId: "main", cents: -40_000 },
+      { accountId: "card", cents: 40_000 },
+    ]);
+  });
+
   it("a card with no limit gives free null and no share", () => {
     const { holdings } = household([input("card", "Kortti", "credit_card", -120_000), input("zero", "Nollaraja", "credit_card", -5_000, { creditLimitCents: 0 })]);
     expect(holdings.cards.map((c) => [c.limitCents, c.usedCents, c.freeCents, c.overCents])).toEqual([[null, 120_000, null, null], [null, 5_000, null, null]]);

@@ -70,8 +70,6 @@ export const EN_REPORTS_3: Record<keyof typeof FI_REPORTS_3, string> = {
   "rpt.same_debt_twice": "The same debt may be in the sum twice",
   "rpt.u_month": "month",
   "rpt.u_months": "months",
-  "rpt.u_account": "account",
-  "rpt.u_accounts": "accounts",
   "rpt.u_event": "transaction",
   "rpt.u_events": "transactions",
   "rpt.u_piece": "item",

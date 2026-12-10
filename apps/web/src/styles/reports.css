@@ -43,7 +43,7 @@
 .kv .k { color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .kv .v { margin-top: 2px; }
 /* two columns on a phone at most (half the row, so a sum with its share fits); the minimum is in rem too, so larger text gives a column to each figure instead of a figure wider than its box */
-@media (max-width: 640px) { .kv { grid-template-columns: repeat(auto-fit, minmax(max(8rem, calc(50% - 1px)), 1fr)); } }
+@media (max-width: 640px) { .kv { grid-template-columns: repeat(auto-fit, minmax(max(8rem, calc(50% - 1px)), 1fr)); } .kv .v .fig { white-space: normal; } }
 
 /* loading: the first panel's shape in the well colour, so nothing moves when the figures come */
 .skeleton-card { display: grid; gap: 12px; }

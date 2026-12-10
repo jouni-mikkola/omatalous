@@ -1,4 +1,4 @@
-/** Laskut: the picture of the months stands whenever the page lists anything, also when no month has a bill it counts. */
+/** Laskut: the strip stands whenever the page lists anything, also when no month has a bill it counts, and tells no average. */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -16,48 +16,30 @@ const meta = { accounts: [], sharedAccounts: [], categories: [], today: "2026-10
 const html = () => renderToStaticMarkup(createElement(Bills, { meta, scope: "own" })).replace(/[  ]/g, " ");
 const answer = (cal: ReturnType<typeof calendar>) => ({ billCalendar: cal, upcoming: { manual: [] }, fixedCosts: { monthlyCents: 0, rows: [] } });
 
-describe("Laskut: the picture of the months", () => {
+describe("Laskut: the strip of the days", () => {
   it("is there, with a noun heading, when only a pay is listed", () => {
     const pay = bill({ date: "2026-10-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
     reports = answer(calendar([month("2026-10", [pay], { incomeCents: 300_000 }), month("2026-11", []), month("2026-12", [])]));
     const out = html();
-    expect(out).toContain("Laskut kuukausittain</h2>");
-    expect(out).toContain('aria-label="Laskut kuukausittain"');
+    expect(out).toContain('aria-label="Laskut päivittäin"');
+    expect(out).toContain("Laskut</h2>");
     expect(out).not.toContain("Tulevat maksut");
-    // "Lisää lasku" is in the hero
+    // "Lisää lasku" is in the head of the strip
     expect(out).toContain("Lisää lasku");
   });
 
-  it("says nothing of the months after the last bill", () => {
-    const power = bill({ date: "2026-12-05", cents: 5_000 });
-    reports = answer(calendar([month("2026-10", [], { wholeBillsCents: 1_000 }), month("2026-11", []), month("2026-12", [power], { wholeBillsCents: 5_000 }), month("2027-01", []), month("2027-02", [])]));
-    const out = html();
-    expect(out).not.toContain("Ei laskuja");
-    expect(out).not.toContain("marraskuu 2026–");
-  });
-
-  it("tells the year's bills, what is left after the next month and the reserve, and draws the picked month by day", () => {
+  it("tells the running month, the sum of a day's bills as the block, and no figure of a year or an average month", () => {
     const power = bill({ date: "2026-10-20", cents: 5_000 });
     const rent = bill({ date: "2026-12-05", payee: "Vuokra", cents: 90_000 });
-    const pay = bill({ date: "2026-11-25", payee: "Työnantaja", kind: "income", cents: 300_000 });
     reports = answer(
       calendar(
-        [
-          month("2026-10", [power], { billsCents: 5_000, wholeBillsCents: 5_000 }),
-          month("2026-11", [pay], { billsCents: 20_000, wholeBillsCents: 20_000, incomeCents: 300_000, afterCents: 280_000 }),
-          month("2026-12", [rent], { billsCents: 90_000, wholeBillsCents: 90_000 }),
-        ],
-        { billsCents: 115_000, perMonthCents: 9_583, yearlyCents: 60_000, reserveMonthlyCents: 5_000, next: { month: "2026-11", billsCents: 20_000, debtCents: 8_000 }, dearest: { month: "2026-12", billsCents: 90_000 } },
+        [month("2026-10", [power], { billsCents: 5_000, wholeBillsCents: 5_000, billDays: [{ date: "2026-10-20", cents: 5_000 }] }), month("2026-11", []), month("2026-12", [rent], { billsCents: 90_000, wholeBillsCents: 90_000, billDays: [{ date: "2026-12-05", cents: 90_000 }] })],
+        { billsCents: 95_000, perMonthCents: 7_917, yearlyCents: 60_000, reserveMonthlyCents: 5_000 },
       ),
     );
-    const out = html().replace(/[  ]/g, " ");
+    const out = html();
     expect(out).toContain("Laskut lokakuu 2026");
-    expect(out).not.toContain("Kallein kuukausi");
-    expect(out).toContain("Laskut 12 kuukaudessa");
-    expect(out).toContain("Noin 96 € kuussa");
-    expect(out).toContain(">2 800<");
-    expect(out).toContain("Varaa kuukaudessa harvoin tuleviin");
-    expect(out).toContain("600 € vuodessa");
-    expect(out).toContain("Laskut päivittäin, lokakuu 2026");
+    expect(out.match(/class="bs-seg"/g)).toHaveLength(2);
+    expect(out).not.toMatch(/Noin|kuussa|12 kuukaudessa|Varaa kuukaudessa/);
   });
 });

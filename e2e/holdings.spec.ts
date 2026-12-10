@@ -57,7 +57,7 @@ test("a name opens its rows in Tapahtumat, underlined when pointed at, and no to
   await context.close();
 });
 
-test("the balances of the accounts end on one right edge, two weights only, and the panels with no loan stand side by side", async ({ browser }) => {
+test("the balances of the accounts end on one right edge, two weights only, and the panels with no loan stand one under the other", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -80,17 +80,17 @@ test("the balances of the accounts end on one right edge, two weights only, and 
   expect(weights).toEqual(["400", "600"]);
 
   for (const line of await holdings.locator(".bal-account, .bal-sub").all()) expect(plain(await line.innerText()), "a row or a line without words").not.toBe("");
-  // no loan, so no hole where it would be: the accounts and the cards stand side by side
+  // no loan, so no hole where it would be: the cards stand right under the accounts, on the same left edge
   await expect(holdings.getByRole("heading", { name: "Lainat", exact: true })).toHaveCount(0);
   const [left, right] = await Promise.all([accounts.boundingBox(), panelOf(page, "Luottokortit").boundingBox()]);
-  expect(right!.x, "two panels side by side").toBeGreaterThan(left!.x + left!.width - 2);
-  expect(Math.abs(right!.y - left!.y)).toBeLessThanOrEqual(1);
+  expect(right!.y, "the cards under the accounts").toBeGreaterThan(left!.y + left!.height - 2);
+  expect(Math.abs(right!.x - left!.x)).toBeLessThanOrEqual(1);
 
   expect(seen.problems).toEqual([]);
   await context.close();
 });
 
-test("every card is a face row with its name as the one link, its arc shows what is used, and nothing scrolls sideways", async ({ browser }) => {
+test("every card is a row with its name as the one link, its sum shows what is used, and nothing scrolls sideways", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const seen = watch(page);
@@ -112,26 +112,23 @@ test("every card is a face row with its name as the one link, its arc shows what
   const units = panel.locator(".bal-card");
   await expect(units).toHaveCount(5);
 
-  // one face for each card, with its last four digits as text and its name as the one link
-  await expect(panel.locator(".card-face")).toHaveCount(5);
-  for (let i = 0; i < 5; i++) await expect(units.nth(i).locator(".card-face-mask")).toHaveText(`•••• ${1000 + i}`);
+  // one row for each card, with its name as the one link
   await expect(units.nth(1).getByRole("link", { name: "Esimerkkipankki Platinum", exact: true })).toBeVisible();
-  await expect(units.nth(1).locator(".card-face a")).toHaveCount(1);
+  await expect(units.nth(1).locator("a")).toHaveCount(1);
 
-  // each card has the arc of what is used, named by its two figures; the card over its limit has it in the colour of what is wrong
-  await expect(panel.locator(".credit-arc")).toHaveCount(5);
-  await expect(units.nth(1).getByRole("img", { name: /^Käytetty luotto 1\D*200,00\D*€, luottoraja 3\D*000,00\D*€$/ })).toHaveCount(1);
-  await expect(panel.locator(".credit-arc-over")).toHaveCount(2);
-  for (const over of [3, 4]) await expect(units.nth(over).locator(".credit-arc-over")).toHaveCount(1);
-  const arcPaint = (unit: number) => units.nth(unit).locator(".credit-arc-fill").evaluate((el) => getComputedStyle(el).stroke);
-  expect(await arcPaint(2), "within the limit the arc is not in the colour of what is wrong").not.toBe(await arcPaint(4));
+  // the card over its limit has its sum in the colour of what is wrong
+  await expect(panel.locator(".bal-bad")).toHaveCount(2);
+  for (const over of [3, 4]) await expect(units.nth(over).locator(".bal-bad")).toHaveCount(1);
+  const sumPaint = (unit: number) => units.nth(unit).locator(".bal-account-sum .fig").first().evaluate((el) => getComputedStyle(el).color);
+  expect(await sumPaint(2), "within the limit the sum is not in the colour of what is wrong").not.toBe(await sumPaint(4));
 
   for (const width of [1280, 1000, 700, 390, 360]) {
     await page.setViewportSize({ width, height: 900 });
+    const room = await panel.boundingBox();
     for (let i = 0; i < 5; i++) {
-      const [face, unit] = await Promise.all([units.nth(i).locator(".card-face").boundingBox(), units.nth(i).boundingBox()]);
-      expect(face!.x, "inside the card").toBeGreaterThanOrEqual(unit!.x);
-      expect(face!.x + face!.width, "inside the card").toBeLessThanOrEqual(unit!.x + unit!.width + 0.5);
+      const unit = await units.nth(i).boundingBox();
+      expect(unit!.x, "inside the panel").toBeGreaterThanOrEqual(room!.x - 0.5);
+      expect(unit!.x + unit!.width, "inside the panel").toBeLessThanOrEqual(room!.x + room!.width + 0.5);
     }
     expect(await overflow(page), `Varat ja velat scrolls sideways at ${width} px`).toBeLessThanOrEqual(1);
   }
