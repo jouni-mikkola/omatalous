@@ -31,7 +31,7 @@ export interface SectionProps {
 }
 
 /** The pages a section can be shown on: the page ids of 0.8.4's structure, so moving a section is a one-word change. */
-export type SectionPage = "month" | "bills" | "balances" | "reports" | "optimise" | "settings";
+type SectionPage = "month" | "bills" | "balances" | "reports" | "optimise" | "settings";
 
 /**
  * One block of a page. A file in `sections/` exports it as `section`; `registry.ts` finds it, so the nav and the
