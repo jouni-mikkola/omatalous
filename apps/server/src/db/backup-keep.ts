@@ -16,6 +16,8 @@ import { DatabaseSync } from "node:sqlite";
 export const RESET_LABEL = "pre-reset";
 /** What a secret rotation saved before it re-sealed the stored keys, `pre-secret-rotate-<time>.db`. Kept like the reset's copy. */
 export const SECRET_ROTATE_LABEL = "pre-secret-rotate";
+/** What an update saved before it changed the version, `pre-update-<time>.db`: the way back of a rollback. The updater prunes them itself (scripts/update.sh, and windows/update.ts on Windows). */
+export const UPDATE_LABEL = "pre-update";
 /** Days a reset's and a rotation's copy stays. The newest-N rule of the other copies never counts or removes them. */
 export const KEPT_COPY_DAYS = 14;
 export const MB = 1_048_576;

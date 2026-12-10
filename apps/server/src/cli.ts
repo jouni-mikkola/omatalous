@@ -15,6 +15,7 @@
  *   docker compose exec banking node dist/node.js address set <url>        (the app's own address, install.sh runs it)
  *   docker compose exec -T banking node dist/node.js ops poll|report|state  (the host helper, see cli-ops.ts)
  *   docker compose exec banking node dist/node.js service-token create|list|revoke   (read-only keys for scripts and agents, see cli-service-token.ts)
+ *   node dist/node.js copy pre-update   (a checked copy of the database as backups/pre-update-<time>.db; prints its path. The Windows updater runs it before it changes the version)
  * `help`, `--help` and `-h` print this list, one command to a line (cli-usage.ts, which has to name every line above).
  */
 import { option, readWords, type Takes } from "./cli-args.ts";
@@ -34,6 +35,8 @@ export interface CliContext {
   /** Null when the secret comes from APP_SECRET in the environment. */
   secretFile?: string | null;
   rotateSecret?: () => Promise<string[]>;
+  /** Takes a checked copy of the database before an update and returns its path. */
+  copyBeforeUpdate?: () => string;
   /** All of stdin as text (the ops subcommands read JSON from it). */
   readStdin?: () => Promise<string>;
 }
@@ -76,6 +79,11 @@ export async function runCli(s: Services, args: string[], ctx: CliContext = {}):
     return 0;
   }
   if (group === "sessions") return runSessionsCli(s, args.slice(1));
+  if (group === "copy" && command === "pre-update" && word === undefined && ctx.copyBeforeUpdate) {
+    // the path alone on stdout: the updater reads it
+    console.log(ctx.copyBeforeUpdate());
+    return 0;
+  }
   if (group === "address" && command === "set") {
     try {
       // same parser as the browser field, so the command cannot store anything the settings page would refuse

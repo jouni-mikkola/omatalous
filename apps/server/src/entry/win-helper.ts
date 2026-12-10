@@ -4,6 +4,9 @@
  *   node.exe dist\win-helper.js install [--lan]      (this version: files, service, access lists, start; --lan opens it to the home network)
  *   node.exe dist\win-helper.js setup-link           (the address to open, with the first admin's one-time code while no user exists)
  *   node.exe dist\win-helper.js uninstall [--purge]  (the service away; --purge removes the household's data too)
+ *   node.exe dist\win-helper.js check-update         (is a later release out; changes nothing)
+ *   node.exe dist\win-helper.js update               (the latest release in place of this version, see windows/update.ts; exit code 3: its migrations failed on a copy and nothing changed)
+ *   node.exe dist\win-helper.js rollback             (back to the version before the last update)
  *   node dist/win-helper.js verify FILE BUNDLE REVISION (is FILE signed by this project's release workflow in a run on the commit REVISION)
  *
  * It takes no other word and reads nothing from the database. `verify` runs on any system: the release workflow asks it
@@ -15,8 +18,16 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { installService, printSetupLink, uninstallService } from "../windows/install.ts";
 import { fetchTrustedRoot, verifyReleaseFile } from "../windows/release-signature.ts";
+import { checkUpdate, type Outcome, runRollback, runUpdate } from "../windows/update.ts";
 
-const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge] | verify FILE BUNDLE REVISION";
+const USAGE = "usage: win-helper install [--lan] | setup-link | uninstall [--purge] | check-update | update | rollback | verify FILE BUNDLE REVISION";
+
+/** Runs an action of the updater: its log lines as they come, then the sentence it ended with. */
+async function act(action: (env: NodeJS.ProcessEnv, say: (line: string) => void) => Promise<Outcome>): Promise<number> {
+  const { code, summary } = await action(process.env, (line) => console.log(line));
+  console.log(summary);
+  return code;
+}
 
 /** Exit code 0 and one line when the signature holds, 1 and the reason when it does not. */
 async function verify(file: string, bundle: string, commit: string): Promise<number> {
@@ -46,6 +57,9 @@ async function main(args: string[]): Promise<number> {
   if (command === "install" && rest.every((word) => word === "--lan")) return installService(payload, rest.length > 0);
   if (command === "setup-link" && rest.length === 0) return printSetupLink(payload);
   if (command === "uninstall" && rest.every((word) => word === "--purge")) return uninstallService(rest.length > 0);
+  if (command === "check-update" && rest.length === 0) return act(checkUpdate);
+  if (command === "update" && rest.length === 0) return act(runUpdate);
+  if (command === "rollback" && rest.length === 0) return act(runRollback);
   console.error(USAGE);
   return 2;
 }

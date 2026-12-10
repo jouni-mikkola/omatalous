@@ -10,7 +10,8 @@ name: full
 #           release, an upgrade rehearsal from the public releases in tools/ci/upgrade-baselines.txt, and the drills
 #   windows the core and server tests on Windows, then the built server: it answers, stays idle and stops on Ctrl+C
 #           (tools/ci/windows-server.ps1), the service installed from the payload (tools/ci/windows-service.ps1), and the
-#           installer built and run: install, shortcuts, setup link, uninstall with and without the data (tools/ci/windows-installer.ps1)
+#           installer built and run: install, shortcuts, setup link, uninstall with and without the data (tools/ci/windows-installer.ps1),
+#           and the updater: refusals, an update that is taken back, an update and a rollback (tools/ci/windows-update.ps1)
 #   scope   decides whether proof and windows run: always on main and by hand; on a pull request only when it changes what the
 #           proof exercises (the image and its inputs, the scripts, the migrations, the entry points, the database layer,
 #           the proof's own tools and this file)
@@ -336,6 +337,18 @@ jobs:
           & "$env:SystemRoot\System32\tar.exe" -czf $archive -C "$env:RUNNER_TEMP\payload" .
           if ($LASTEXITCODE -ne 0) { exit 1 }
           ./tools/ci/windows-release.ps1 $archive "$env:RUNNER_TEMP\installer"
+      # last, as it changes the checkout: the same code is built once more as the next version, and the install of this
+      # version is updated to it and rolled back
+      - name: The updater refuses, takes back, updates and rolls back
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/ci/windows-next-version.mjs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          pnpm --filter '@banking/server' build
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node tools/windows/payload.mjs "$env:RUNNER_TEMP\payload-next" --cache "$env:RUNNER_TEMP\payload-cache"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./tools/ci/windows-update.ps1 "$env:RUNNER_TEMP\payload" "$env:RUNNER_TEMP\payload-next"
       - name: Keep the installer for a look
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

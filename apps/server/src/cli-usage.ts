@@ -17,6 +17,7 @@ export const COMMANDS: readonly string[] = [
   "address set <url>",
   "ops poll|report|state",
   "service-token create|list|revoke",
+  "copy pre-update",
 ];
 
 /** The words that ask for the list. */
