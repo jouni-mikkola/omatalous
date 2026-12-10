@@ -40,11 +40,9 @@ import type { Meta, Scope } from "./types.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { PeriodSwitch } from "./components/PeriodSwitch.tsx";
 import { openSearch } from "./open-search.ts";
+import { SearchEntry } from "./components/SearchEntry.tsx";
 import { Segmented } from "./components/ui/Segmented.tsx";
 import { Notice } from "./components/ui/Notice.tsx";
-
-// the question box reads words and names that nothing else on the first page needs
-const SearchBox = lazy(() => import("./components/SearchBox.tsx"));
 
 // the wizard (and the bank app set-up it carries) is for one admin on one day, so it is not part of the entry
 const FirstRunWizard = lazy(async () => {
@@ -326,9 +324,7 @@ export function Shell() {
               </PageLink>
             ))}
           </nav>
-          <Suspense fallback={null}>
-            <SearchBox />
-          </Suspense>
+          <SearchEntry />
           <span className="spacer" />
           {hasHousehold && known && readsScope(page) && (
             <Segmented
