@@ -1,5 +1,5 @@
 // Decision: how the year went, in a few figures one at a time: what came in, what went out, where it went and what was left
-import { getCategory, monthEnd } from "@banking/core";
+import { addMonthsToDate, getCategory, monthEnd } from "@banking/core";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { query } from "../../api.ts";
 import { YearCalendar } from "../../charts/YearCalendarLazy.tsx";
@@ -149,7 +149,8 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, spending: Spendin
   if (biggest) cards.push({ id: "biggest", tone: "teal", kicker: t("story.biggest"), hero: answerMoney(biggest.cents), line: t("story.biggest_line", { merchant: biggest.merchant, date: date(biggest.date, meta.today) }), chart: <PurchaseList facts={facts} today={meta.today} /> });
   if (facts.days.length > 0) cards.push({ id: "days", tone: "ink", kicker: t("story.days"), hero: String(facts.days.length), line: t("story.days_line", { count: facts.coveredDays }), chart: <YearCalendar from={facts.from} to={facts.to} days={facts.days} today={meta.today} name={t("story.days_name")} onPick={(d) => (window.location.hash = `#/transactions${query({ from: d, to: d })}`)} /> });
   if (facts.monthly.length >= FIXED_CARD_MIN) cards.push({ id: "fixed", tone: "lime", kicker: t("story.fixed"), hero: answerMoney(facts.monthlyNowCents), line: t("story.fixed_line", { count: facts.monthly.length }), chart: <FixedList facts={facts} /> });
-  if (debt && debtMonths.length > 0) {
+  // a series that began less than six months ago says what the feed brought in, not how the debt moved: no card
+  if (debt && debtMonths.length > 0 && debt.from <= addMonthsToDate(meta.today, -6)) {
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
     cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
   }
@@ -211,7 +212,7 @@ export function YearStory({ meta, scope }: { meta: Meta; scope: Scope }) {
   );
   return (
     <section className="ys" aria-roledescription="carousel" aria-label={t("story.name", { year })}>
-      <div className={`panel panel-${card.tone} ys-card`} key={card.id} onPointerDown={(e) => (swipeFrom.current = e.clientX)} onPointerUp={onUp} onPointerCancel={() => (swipeFrom.current = null)}>
+      <div className={`panel panel-${card.tone} ys-card`} data-card={card.id} key={card.id} onPointerDown={(e) => (swipeFrom.current = e.clientX)} onPointerUp={onUp} onPointerCancel={() => (swipeFrom.current = null)}>
         <div className="ys-top">
           <ol className="ys-progress" aria-hidden="true">
             {cards.map((c, i) => (

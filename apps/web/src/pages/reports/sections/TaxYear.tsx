@@ -65,17 +65,17 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
   const other = r.income.types.filter((x) => !x.earned);
   return (
     <div className="ms tax" id={TAX_YEAR_ID} aria-labelledby={`${TAX_YEAR_ID}-h`} role="region">
-      <section className="panel panel-lime ms-panel">
-        <header className="ms-head">
+      <section className="panel panel-lime ms-panel tax-strip">
+        <div>
           <h2 className="finding" id={`${TAX_YEAR_ID}-h`}>
             {t("tax.title")}
           </h2>
-          <span className="tax-actions">
-            <SheetActions id={TAX_YEAR_ID} name={t("tax.csv_name")} csv={() => taxYearCsv(r, say, label)} />
-          </span>
-        </header>
-        <p className="kicker ms-label">{t("tax.earned")} {formatFiRange(r.range.from, r.range.to, language())}</p>
-        {r.income.types.length > 0 && <HeroFigure text={answerMoney(r.income.earnedCents)} />}
+          <p className="kicker ms-label">{t("tax.earned")} {formatFiRange(r.range.from, r.range.to, language())}</p>
+          {r.income.types.length > 0 && <HeroFigure text={answerMoney(r.income.earnedCents)} />}
+        </div>
+        <span className="tax-actions">
+          <SheetActions id={TAX_YEAR_ID} name={t("tax.csv_name")} csv={() => taxYearCsv(r, say, label)} />
+        </span>
         {r.dataFrom !== null && <Notice tone="warning">{t("tax.data_from", { date: date(r.dataFrom) })}</Notice>}
       </section>
       <div className="tax-tables">
