@@ -48,8 +48,8 @@ interface TimelineDay {
  */
 export interface BalanceTimeline {
   days: TimelineDay[];
-  /** The lowest day from today (from tomorrow when a row is due today) to the last day (the earliest of equal ones) and the same day less the cards' debt (null without a card). */
-  low: { date: IsoDate; cents: number; withCardCents: number | null };
+  /** The lowest day from today (from tomorrow when a row is due today) to the last day (the earliest of equal ones) and the same day less the cards' debt (null without a card). null on a line that ends at the newest row and has no days ahead. */
+  low: { date: IsoDate; cents: number; withCardCents: number | null } | null;
 }
 
 interface DayRows {
@@ -67,13 +67,14 @@ function flagsOf(entry: DayRows | undefined): Pick<TimelineDay, "pay" | "bill" |
 /**
  * `counted` are the balances of the checking accounts the window counts, `cards` those of the credit cards, `coming` the rows from today (Tulossa's 30 days and
  * the second payday period's rows) and `until` the last day drawn (at least `AHEAD_DAYS` after today). null without a known
- * balance on every counted account or without a day before today.
+ * balance on every counted account or without a day before today. With `endsAt` (the newest row's day when the data stops
+ * before the running month) the line is the past only: it ends on that day as today would, with no days ahead and no low.
  */
-export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly BalanceInput[], cards: readonly BalanceInput[], coming: readonly ComingMove[], everydayPerDayCents: number, until: IsoDate): BalanceTimeline | null {
+export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly BalanceInput[], cards: readonly BalanceInput[], coming: readonly ComingMove[], everydayPerDayCents: number, until: IsoDate, endsAt?: IsoDate): BalanceTimeline | null {
   const walks = counted.map((b) => balanceWalk(ctx, b));
   if (walks.length === 0 || walks.some((w) => w === null)) return null;
-  const today = ctx.todayDay;
-  const last = Math.max(today + AHEAD_DAYS, dayNumber(until));
+  const today = endsAt ? dayNumber(endsAt) : ctx.todayDay;
+  const last = endsAt ? today : Math.max(today + AHEAD_DAYS, dayNumber(until));
   const sum = (day: number): number | null => {
     let total = 0;
     for (const w of walks) {
@@ -148,6 +149,7 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     level += (entry?.rows.reduce((total, r) => total + (r.cents ?? 0), 0) ?? 0) - everydayPerDayCents;
     days.push({ date: fromDayNumber(day), cents: Math.round(level), withCardCents: less(Math.round(level), day), forecast: true, ...flagsOf(entry) });
   }
+  if (endsAt) return { days, low: null };
   // today's point is the balance before the rows due today are booked, so with one due (the pay) the low is looked for from tomorrow
   const from = coming.some((r) => dayNumber(r.date) === today) ? today + 1 : today;
   const low = days.filter((d) => dayNumber(d.date) >= from).reduce((lowest, d) => (d.cents < lowest.cents ? d : lowest));

@@ -83,10 +83,15 @@ export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zer
           <path className="tl-area" d={areaPath(days.map(() => floor), cents.map((c, i) => (i <= today ? c : null)), x, y)} fill={`url(#${gradient})`} />
           <path key={`past-${days[0]?.date}`} className="tl-line draw" d={linePath(cents, x, y, pastKeep)} />
           <path key={`ahead-${days[0]?.date}`} className="tl-line tl-ahead draw" d={linePath(cents, x, y, aheadKeep)} />
-          <line className="tl-today" x1={crisp(x(today))} x2={crisp(x(today))} y1={-TOP + 14} y2={plotH} />
-          <text className="tl-name" x={x(today)} y={-TOP + 10} textAnchor="middle">
-            {t("home.tl_today")}
-          </text>
+          {/* a line that ends on the newest row, before today, has no day ahead to divide from */}
+          {today < days.length - 1 && (
+            <>
+              <line className="tl-today" x1={crisp(x(today))} x2={crisp(x(today))} y1={-TOP + 14} y2={plotH} />
+              <text className="tl-name" x={x(today)} y={-TOP + 10} textAnchor="middle">
+                {t("home.tl_today")}
+              </text>
+            </>
+          )}
           {marks.map(({ i, pay }) => (
             <circle key={i} className={pay ? "tl-mark tl-pay" : "tl-mark tl-bill"} cx={x(i)} cy={y(cents[i]!)} r={pay ? 4.5 : 3.5} />
           ))}

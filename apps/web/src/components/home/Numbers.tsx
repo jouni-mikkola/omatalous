@@ -5,15 +5,15 @@ import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 
 /** Yhteenveto's four figures under the line, each a field of the answer; a figure the answer does not have is left out. The low point follows the line's switch. */
-export function Numbers({ data, today, withCard }: { data: DashboardData; today: string; withCard: boolean }) {
-  const month = monthLong(today.slice(0, 7)).replace(/ \d{4}$/, "");
+export function Numbers({ data, withCard }: { data: DashboardData; withCard: boolean }) {
+  const month = monthLong(data.range.to.slice(0, 7)).replace(/ \d{4}$/, "");
   const front = data.front;
   const low = data.timeline?.low;
   const figures: { key: string; label: string; cents: number | null | undefined; note?: string }[] = [
     { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents },
     { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "low", label: t("home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low && dayMonth(low.date) },
+    { key: "low", label: t("home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? dayMonth(low.date) : undefined },
   ];
   return (
     <dl className="numbers">

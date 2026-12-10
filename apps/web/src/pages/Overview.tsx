@@ -76,7 +76,7 @@ export function Overview({
           {stamp && <p className="sync-stamp">{stamp}</p>}
         </div>
       )}
-      <Numbers data={data} today={meta.today} withCard={withCard} />
+      <Numbers data={data} withCard={withCard} />
       <Coming data={data} today={meta.today} />
     </div>
   );

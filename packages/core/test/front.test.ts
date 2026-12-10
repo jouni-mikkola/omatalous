@@ -72,11 +72,11 @@ describe("front", () => {
     const ctx = createContext(rows, [own], TODAY);
     const plain = buildBalanceTimeline(ctx, [bal(200_000)], [], [], 5000, "2026-11-30")!;
     const ahead = plain.days.filter((d) => d.date >= TODAY);
-    expect(plain.low.cents).toBe(Math.min(...ahead.map((d) => d.cents)));
-    expect(plain.days.find((d) => d.date === plain.low.date)!.cents).toBe(plain.low.cents);
-    expect(plain.low.withCardCents).toBeNull();
+    expect(plain.low!.cents).toBe(Math.min(...ahead.map((d) => d.cents)));
+    expect(plain.days.find((d) => d.date === plain.low!.date)!.cents).toBe(plain.low!.cents);
+    expect(plain.low!.withCardCents).toBeNull();
     const withCard = buildBalanceTimeline(ctx, [bal(200_000)], [card], [], 5000, "2026-11-30")!;
-    expect(withCard.low.withCardCents).toBe(withCard.low.cents - 150_000);
+    expect(withCard.low!.withCardCents).toBe(withCard.low!.cents - 150_000);
     expect(withCard.days.at(-1)!.withCardCents).toBe(withCard.days.at(-1)!.cents - 150_000);
   });
 
@@ -108,7 +108,7 @@ describe("front", () => {
     expect(days[at]).toMatchObject({ pay: true, cents: 200_000 });
     expect(days[at + 1]!.cents).toBe(500_000);
     // the balance before the pay lands is not the low before the pay: it is looked for from tomorrow
-    expect(data.timeline!.low.date > day).toBe(true);
+    expect(data.timeline!.low!.date > day).toBe(true);
   });
 
   it("leaves a transfer between two counted accounts out of the day's rows", () => {
@@ -143,6 +143,17 @@ describe("front", () => {
     expect(tulossa.cents).toBe(usual);
     expect(coming.map((r) => r.cents)).toEqual(coming.map(() => usual));
     expect(data.timeline!.days.find((d) => d.date === tulossa.date)!.rows.find((r) => (r.cents ?? 0) > 0)!.cents).toBe(usual);
+  });
+
+  it("gives the month of the newest row its tiles and a line that ends on that row when the data stops before the running month", () => {
+    const fresh = dashboard();
+    const stale = buildDashboard(createContext(rows, [own], "2026-12-10"), RANGE, [bal(200_000)], NO_INPUTS);
+    expect(stale.running).toBe(false);
+    expect(stale.ahead).toBeNull();
+    expect(stale.front!.month).toEqual(fresh.front!.month);
+    expect(stale.front!.upcoming.rows).toEqual([]);
+    expect(stale.timeline!.days.at(-1)).toMatchObject({ date: TODAY, forecast: false, cents: 200_000 });
+    expect(stale.timeline!.low).toBeNull();
   });
 
   it("is null when the range does not include today", () => {
