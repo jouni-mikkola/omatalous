@@ -5,7 +5,7 @@
  * and the transfer mark the view counts it by, so the list, its sums and the front page say the same of it. A payment
  * that arrived short carries its fee as its part.
  */
-import { type AnalysisContext, type AnalysisTx, categoryTints, type Flows, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
+import { addMonths, type AnalysisContext, type AnalysisTx, categoryTints, cumulativeOut, type Flows, monthEnd, loweredRows, matchedPreviousTotals, moneyBins, partCents, partRowId, totalsOf } from "@banking/core";
 import { extensionRowFields } from "../extensions.ts";
 import { parseDateRange } from "../platform/validate.ts";
 import { parseScope, requestInputs, rowsInView } from "./analysis.ts";
@@ -42,22 +42,58 @@ export interface TransactionsQuery {
   /** The days the strip's figures are set against: with both, the answer has `against`, the change of each sum from those days to the listed ones. */
   againstFrom?: string;
   againstTo?: string;
+  /** "1" asks for `cumulative`, the running money out of a period that is one calendar month from its first day. */
+  cumulative?: string;
+}
+
+interface DayOuts {
+  date: string;
+  count: number;
+  outCents: number;
+}
+
+/** One month's running money out, a figure per day; the month before and the same month a year before only when they have rows. */
+interface CumulativeLines {
+  month: string;
+  now: number[] | null;
+  before: { month: string; cents: number[] } | null;
+  yearAgo: { month: string; cents: number[] } | null;
+}
+
+/**
+ * The period's spending as a running sum beside the same filter over the month before and the month a year before, each
+ * from the day sums of `listed`, so the line's end is the strip's Menot to the cent. Null unless the period starts on the
+ * first of a month and ends in it. The running month stops at today.
+ */
+async function cumulativeLines(s: Services, userId: string, q: TransactionsQuery, nowDays: DayOuts[]): Promise<CumulativeLines | null> {
+  const range = parseDateRange(q.from || undefined, q.to || undefined);
+  if (!range.from || !range.to || range.from.slice(0, 7) !== range.to.slice(0, 7) || range.from.slice(8) !== "01") return null;
+  const month = range.from.slice(0, 7);
+  const through = range.to < s.today() ? range.to : s.today();
+  const other = async (m: string) => {
+    const { days } = await listed(s, userId, { ...q, from: `${m}-01`, to: monthEnd(m), limit: 1, offset: undefined });
+    const cents = cumulativeOut(days, m, monthEnd(m));
+    return cents && { month: m, cents };
+  };
+  return { month, now: cumulativeOut(nowDays, month, through), before: await other(addMonths(month, -1)), yearAgo: await other(addMonths(month, -12)) };
 }
 
 export async function transactionsView(s: Services, userId: string, q: TransactionsQuery) {
-  const { againstFrom, againstTo, ...base } = q;
-  const now = await listedView(s, userId, base);
+  const { againstFrom, againstTo, cumulative, ...base } = q;
+  const first = await listed(s, userId, base);
+  const now = first.answer;
+  const lines = cumulative === "1" ? { cumulative: await cumulativeLines(s, userId, base, first.days) } : {};
   const range = againstFrom && againstTo ? parseDateRange(againstFrom, againstTo) : null;
-  if (!range || now.inCents === null || now.outCents === null) return { ...now, against: null };
+  if (!range || now.inCents === null || now.outCents === null) return { ...now, ...lines, against: null };
   const change = (a: number | null, b: number | null): number | null => (a !== null && b !== null ? a - b : null);
   // the whole running month is read as the first page reads it: the month before with its fixed costs matched up (`matchedPreviousTotals`)
   const own = parseDateRange(base.from || undefined, base.to || undefined);
   const matched = !narrowsList(base) && own.from && own.to ? await matchedBefore(s, userId, base.scope, { from: own.from, to: own.to }) : null;
-  if (matched) return { ...now, against: { inCents: now.inCents - matched.incomeCents, outCents: now.outCents - matched.expenseCents, netCents: change(now.netCents, matched.incomeCents - matched.expenseCents), leftCents: change(now.leftCents, matched.leftCents) } };
+  if (matched) return { ...now, ...lines, against: { inCents: now.inCents - matched.incomeCents, outCents: now.outCents - matched.expenseCents, netCents: change(now.netCents, matched.incomeCents - matched.expenseCents), leftCents: change(now.leftCents, matched.leftCents) } };
   // any other period: the same filter over the days before, one row asked for, so only its sums count
   const then = await listedView(s, userId, { ...base, ...range, limit: 1, offset: undefined });
-  if (then.inCents === null || then.outCents === null) return { ...now, against: null };
-  return { ...now, against: { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) } };
+  if (then.inCents === null || then.outCents === null) return { ...now, ...lines, against: null };
+  return { ...now, ...lines, against: { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) } };
 }
 
 /** A filter narrows the list to the rows it names, so the front page's figures are not its figures. */
@@ -69,7 +105,9 @@ async function matchedBefore(s: Services, userId: string, scope: string | undefi
   return matchedPreviousTotals(withoutWrongBills(ctx, inputs.marks), range, inputs);
 }
 
-async function listedView(s: Services, userId: string, q: TransactionsQuery) {
+const listedView = async (s: Services, userId: string, q: TransactionsQuery) => (await listed(s, userId, q)).answer;
+
+async function listed(s: Services, userId: string, q: TransactionsQuery) {
   const repo = s.finance(userId);
   const range = parseDateRange(q.from || undefined, q.to || undefined);
   const { shared, own, ctx } = await rowsInView(s, userId, parseScope(q.scope));
@@ -145,7 +183,7 @@ async function listedView(s: Services, userId: string, q: TransactionsQuery) {
   // the period the sums cover: the filter's, or from the first to the last matching row
   const span = days.length ? { from: range.from ?? days[0]!.date, to: range.to ?? days[days.length - 1]!.date } : null;
   const onPage = new Set(items.map((t) => t.bookingDate));
-  return {
+  const answer = {
     total,
     hidden,
     tints: Object.fromEntries(tints),
@@ -180,4 +218,5 @@ async function listedView(s: Services, userId: string, q: TransactionsQuery) {
       };
     }),
   };
+  return { answer, days };
 }

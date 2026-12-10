@@ -2,7 +2,7 @@
  * The histogram of a filtered list of rows: what its days add up to, in bins a small chart can draw. Decision: which
  * days or weeks of the period took the money, so the household knows where in the list to look.
  */
-import { addDays, dayNumber, daysBetween, fromDayNumber } from "./dates.ts";
+import { addDays, dayNumber, daysBetween, daysInMonth, fromDayNumber } from "./dates.ts";
 import type { IsoDate } from "./types.ts";
 
 interface DayMoney {
@@ -73,6 +73,20 @@ export function moneyBins(days: readonly DayMoney[], from: IsoDate, to: IsoDate)
     bin.outCents += day.outCents;
   }
   return { unit, bins: [...bins.values()] };
+}
+
+/**
+ * Money out of one calendar month as a running sum, one figure per day from the 1st to `through` (the whole month when
+ * that day is not in the month). Null when no row falls in the month, so a month without rows draws no line. Decision:
+ * is this month's spending ahead of or behind the months it is set against, on the same day.
+ */
+export function cumulativeOut(days: readonly Pick<DayMoney, "date" | "count" | "outCents">[], month: string, through: IsoDate): number[] | null {
+  const inMonth = days.filter((d) => d.date.slice(0, 7) === month);
+  if (!inMonth.some((d) => d.count > 0)) return null;
+  const length = through.slice(0, 7) === month ? Number(through.slice(8, 10)) : daysInMonth(month);
+  const byDay = new Map(inMonth.map((d) => [Number(d.date.slice(8, 10)), d.outCents]));
+  let sum = 0;
+  return Array.from({ length }, (_, i) => (sum += byDay.get(i + 1) ?? 0));
 }
 
 /** One calendar month of a payee: its rows, the money out and the mean purchase (null for a month with none). */

@@ -119,6 +119,11 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-hist-bar { fill: var(--tone-hi); fill-opacity: 0.5; transition: fill-opacity var(--t-state) var(--ease-out); }
 .tx-hist-bar.on { fill-opacity: 1; }
 .tx-hist-base { stroke: var(--tone-lo); stroke-width: 1; }
+.tx-sum-line { fill: none; stroke: var(--tone-hi); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tx-sum-ref { fill: none; stroke: var(--tone-fg2); stroke-width: 1.25; opacity: 0.8; }
+.tx-sum-ref.dashed { stroke-dasharray: 3 3; }
+.tx-sum-cursor { stroke: var(--tone-fg); stroke-opacity: 0.4; stroke-width: 1; }
+.tx-sum-name { position: absolute; transform: translateX(-0.25rem); font-size: var(--fs-label); line-height: var(--lh-small); color: var(--tone-fg2); pointer-events: none; white-space: nowrap; }
 .tx-hist-axis { display: flex; justify-content: space-between; margin-top: var(--sp-4); font-size: var(--fs-label); line-height: var(--lh-small); color: var(--tone-fg2); font-variant-numeric: tabular-nums; }
 
 

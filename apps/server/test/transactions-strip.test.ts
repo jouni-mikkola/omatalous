@@ -50,6 +50,17 @@ describe("GET /api/transactions: the strip and the day rows", () => {
     const august = (await admin.call("GET", "/api/transactions?from=2026-08-01&to=2026-08-31&limit=1")).body;
     expect(against.against).toEqual({ inCents: filtered.inCents - august.inCents, outCents: filtered.outCents - august.outCents, netCents: filtered.netCents - august.netCents, leftCents: filtered.leftCents - august.leftCents });
     expect(filtered.against).toBeNull();
+
+    // the running total of a month ends at its Menot, and the month before is a line only where it has rows
+    const running = (await admin.call("GET", "/api/transactions?from=2026-09-01&to=2026-09-30&cumulative=1&limit=1")).body.cumulative;
+    expect(running.month).toBe("2026-09");
+    expect(running.now).toHaveLength(30);
+    expect(running.now[29]).toBe(filtered.outCents);
+    expect(running.now[4]).toBe(10666 + 5415);
+    expect(running.before).toEqual({ month: "2026-08", cents: expect.any(Array) });
+    expect(running.before.cents[30]).toBe(august.outCents);
+    expect(running.yearAgo).toBeNull();
+    expect((await admin.call("GET", "/api/transactions?from=2026-09-02&to=2026-09-30&cumulative=1&limit=1")).body.cumulative).toBeNull();
   });
 
   it("a day's net takes what moved onto savings off with what was spent", async () => {

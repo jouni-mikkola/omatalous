@@ -109,7 +109,9 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
   // the period before, for the strip's chips: the server answers with the change of each sum against those days
   const before = previousPeriod({ from: filters.from, to: filters.to });
   const against = before && !whole ? { againstFrom: before.from, againstTo: before.to } : {};
-  const listPath = (offset: number, withAgainst = false) => `/api/transactions${query({ ...serverFilters, ...(withAgainst ? against : {}), scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
+  // a period that is one month from its first day also gets the running total set against two other months
+  const oneMonth = filters.from.slice(8) === "01" && filters.from.slice(0, 7) === filters.to.slice(0, 7);
+  const listPath = (offset: number, withAgainst = false) => `/api/transactions${query({ ...serverFilters, ...(withAgainst ? { ...against, ...(oneMonth ? { cumulative: "1" } : {}) } : {}), scope, limit: PAGE_ROWS, offset: offset || undefined })}`;
   const { data, error: listError, loading, reload } = useApi<ListAnswer>(listPath((pageNo - 1) * PAGE_ROWS, true));
   // the catalogue with the colour the server gives each category (the same on every page), for the chip and the picker
   const categories = useMemo(() => meta.categories.map((c) => ({ ...c, tint: data?.tints?.[c.id] ?? null })), [meta.categories, data?.tints]);
