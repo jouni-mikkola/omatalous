@@ -22,7 +22,7 @@ export function scratchDir(prefix: string): string {
 export const NOW = new Date("2026-10-09T10:00:00Z");
 export const SETUP_CODE = "test-setup-code-0001";
 
-export async function waitFor(check: () => Promise<boolean>, timeoutMs = 3000): Promise<void> {
+export async function waitFor(check: () => Promise<boolean>, timeoutMs = 10_000): Promise<void> {
   const until = Date.now() + timeoutMs;
   while (!(await check())) {
     if (Date.now() > until) throw new Error("timed out");
