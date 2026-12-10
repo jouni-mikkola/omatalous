@@ -120,6 +120,18 @@ export interface MerchantList {
 const basisRange = (basis: MerchantBasis): { from: string; to: string } | null =>
   basis.months.length ? { from: `${basis.months[0]}-01`, to: monthEnd(basis.months[basis.months.length - 1]!) } : null;
 
+/** Money out per merchant and the months it was paid in, over the whole months from `range.from` to `range.to` of `outByMonth`'s answer. */
+function paidOf(outByMonth: ReadonlyMap<string, ReadonlyMap<string, number>>, range: { from: string; to: string }): Map<string, { outCents: number; months: number }> {
+  const first = range.from.slice(0, 7);
+  const last = range.to.slice(0, 7);
+  const paid = new Map<string, { outCents: number; months: number }>();
+  for (const [merchant, byMonth] of outByMonth) {
+    const inRange = [...byMonth].filter(([month]) => month >= first && month <= last);
+    if (inRange.length) paid.set(merchant, { outCents: inRange.reduce((n, [, cents]) => n + cents, 0), months: inRange.length });
+  }
+  return paid;
+}
+
 export class MerchantsRepo {
   constructor(
     private readonly ctx: FinanceContext,
@@ -334,9 +346,11 @@ export class MerchantsRepo {
       .sort((a, b) => b.totalCents - a.totalCents || b.inCents - a.inCents || b.count - a.count || a.merchant.localeCompare(b.merchant))
       .slice(0, f.limit);
     const paidIn = basisRange(basis);
-    const out = paidIn ? await this.outInRange(paidIn, f.own) : new Map<string, { outCents: number; months: number }>();
     const first = addMonths(f.lastMonth, -11);
-    const trend = await this.outByMonth({ from: `${first}-01`, to: monthEnd(f.lastMonth) }, f.own);
+    const trendRange = { from: `${first}-01`, to: monthEnd(f.lastMonth) };
+    // one read for the basis months and the twelve of the trend: both are whole months of the same rows
+    const trend = await this.outByMonth(paidIn ? { from: paidIn.from < trendRange.from ? paidIn.from : trendRange.from, to: paidIn.to > trendRange.to ? paidIn.to : trendRange.to } : trendRange, f.own);
+    const out = paidIn ? paidOf(trend, paidIn) : new Map<string, { outCents: number; months: number }>();
     for (const m of items) {
       const paid = out.get(m.merchant);
       const byMonth = trend.get(m.merchant);
@@ -367,13 +381,6 @@ export class MerchantsRepo {
       byMerchant.set(String(r.merchant), months);
     }
     return byMerchant;
-  }
-
-  /** Money out per merchant and the months it was paid in, from `range.from` to `range.to`, own transfers and card bills left out. */
-  private async outInRange(range: { from: string; to: string }, own?: OwnRows): Promise<Map<string, { outCents: number; months: number }>> {
-    const paid = new Map<string, { outCents: number; months: number }>();
-    for (const [merchant, byMonth] of await this.outByMonth(range, own)) paid.set(merchant, { outCents: [...byMonth.values()].reduce((a, b) => a + b, 0), months: byMonth.size });
-    return paid;
   }
 
   /**

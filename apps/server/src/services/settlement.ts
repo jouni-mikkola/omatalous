@@ -5,24 +5,21 @@
  * others, the way they see an account only when it is theirs or shared with them.
  */
 import { isDeepStrictEqual } from "node:util";
-import { type AgreementRow, addMonths, type RunningPool, agreementRefusal, CLOSE_DAYS, type ClosedMonth, dayNumber, fromDayNumber, type Incomes, isEarnedIncome, isRealDay, monthLast, nettedMonth, type Owner, type Settlement, type SettlementLine, settlement, type Trace, type TraceUser } from "@banking/core";
-import type { StoredAgreement, StoredMember } from "../db/agreement-repo.ts";
+import { type RunningPool, agreementRefusal, CLOSE_DAYS, type ClosedMonth, dayNumber, isRealDay, monthLast, nettedMonth, type Owner, type Settlement, type SettlementLine, type TraceUser } from "@banking/core";
+import type { StoredMember } from "../db/agreement-repo.ts";
 import { accountKey } from "../db/household-repo.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
 import { strictObject } from "../platform/validate.ts";
 import type { Services } from "./context.ts";
 import { confirmedBy, confirmedByOnly, namedUsers, pendingOf, plainValue, sameRow } from "./agreement-pending.ts";
-import { isCardAccount, poolUsers, settledTrace } from "./money-trace.ts";
-import { closedOf, localDayOf, usesSaidOn } from "./settlement-inputs.ts";
+import { isCardAccount, poolUsers } from "./money-trace.ts";
+import { agreementOf, ASIDE_PAUSE_MS, byMonth, closeAll, engineOf, freezeAside, KINDS, type Kind, pause, QUICK_MONTHS, unstored } from "./settlement-engine.ts";
+import { closedOf } from "./settlement-inputs.ts";
 
-const KINDS = ["equal", "share", "income", "fixed"] as const;
-type Kind = (typeof KINDS)[number];
 /** The most a weight or a fixed amount can be, in cents: far above a month of any household, and eight of them add up exactly. */
 const MAX_CENTS = 1_000_000_000;
 /** A household has a handful of people. */
 const MAX_MEMBERS = 50;
-/** The key a card bill gets when the bank's category says it is one but no connected card holds its leg: nobody's, so core leaves it out. */
-const UNCONNECTED_CARD = "card:?";
 
 /** A pool a member may ask about: a real account with two users or more, not a card, that they are weighted in and can see; or (`card`) a card they hold. */
 interface Pool {
@@ -93,34 +90,6 @@ function closedMonthRefusal(month: string, closedOn: string, snapshot: string, t
   return null;
 }
 
-/** A stored row as core reads it; a row of a kind nobody knows or a value that is no object is no agreement. */
-function agreementOf(row: StoredAgreement, setOn?: string): AgreementRow | null {
-  if (!(KINDS as readonly string[]).includes(row.kind)) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(row.value);
-  } catch {
-    return null;
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  // who has put a row that shows the income ratio is for the page to read, not for the sums
-  return { accountKey: row.accountKey, validFrom: row.validFrom, kind: row.kind as Kind, value: plainValue(row.kind, value as Record<string, unknown>), ...(setOn ? { setOn } : {}) };
-}
-
-/** Earned income by user and month, from the rows of each user's own accounts. */
-async function incomesOf(s: Services, owners: readonly Owner[]): Promise<Incomes> {
-  const incomes = new Map<Owner, Map<string, number>>();
-  for (const owner of owners) {
-    if (!owner.startsWith("u:") || owner === "u:") continue;
-    const months = new Map<string, number>();
-    for (const t of (await s.analysis.get(s, owner.slice(2), "own")).ctx.txs) {
-      if (isEarnedIncome(t)) months.set(t.bookingDate.slice(0, 7), (months.get(t.bookingDate.slice(0, 7)) ?? 0) + t.flows.income);
-    }
-    incomes.set(owner, months);
-  }
-  return incomes;
-}
-
 /** The owners a month's lines name. */
 const namedIn = (lines: readonly SettlementLine[]): Set<Owner> => new Set(lines.flatMap((l) => [...l.paid, ...l.owed].map((e) => e.owner)));
 
@@ -157,77 +126,13 @@ interface PoolSettlement {
   settlement: Settlement;
 }
 
-/** What a pool's months are worked out from: the settlement of one month given the months closed before it, and the month the pool's first booked row is in. */
-async function engineOf(s: Services, pool: Pool) {
-  const t = await settledTrace(s, pool.key);
-  if (!t) return null;
-  const keys = [pool.key, ...t.cards.map((c) => c.key)];
-  const [stored, saidOn] = await Promise.all([s.agreements.agreementRows(keys), usesSaidOn(s, keys)]);
-  // a row that waits for a partner is not in force: the earlier row holds; a row in force was said when it was set or its last partner put it
-  const agreements = stored.filter((r) => !pendingOf(r)).flatMap((r) => agreementOf(r, localDayOf(s, r.setAt)) ?? []);
-  // a card bill the bank's category names whose card is not connected: a key no card holds, so core cannot say whose it is
-  const trace: Trace = { ...t.raw, rows: t.raw.rows.map((r) => (r.cardKey === undefined && r.cents < 0 && t.cardBills.has(r.key) ? { ...r, cardKey: UNCONNECTED_CARD } : r)) };
-  const incomes = agreements.some((a) => JSON.stringify(a).includes('"income"')) ? await incomesOf(s, t.users.map((u) => u.owner)) : new Map();
-  const compute = (m: string, closed: readonly ClosedMonth[]) => settlement(m, { key: pool.key, trace, answers: t.said, users: t.users, ...(t.split ? { split: t.split } : {}), usesSaidOn: saidOn }, agreements, t.members, t.cards, incomes, s.today(), closed);
-  // a month before the pool's first booked row has no settlement to keep: nothing is stored for it, however it is asked
-  const firstDay = Math.min(...trace.rows.filter((r) => !r.pending).map((r) => r.day));
-  return { t, compute, firstMonth: Number.isFinite(firstDay) ? fromDayNumber(firstDay).slice(0, 7) : null };
-}
-
-type Engine = NonNullable<Awaited<ReturnType<typeof engineOf>>>;
-const byMonth = (x: ClosedMonth, y: ClosedMonth): number => (x.month < y.month ? -1 : 1);
-
-/** How many months a quick answer may freeze itself: the one just ended and the one before, whose closing waits for its days. */
-const QUICK_MONTHS = 3;
-
-/** The rest a job on the side takes after each month it freezes, so the requests of the same process are not queued behind a long history (a month of a large pool is tens of milliseconds of work). */
-const ASIDE_PAUSE_MS = 250;
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** How many months of the pool from its first booked row up to the month before today have no stored snapshot. */
-function unstored(s: Services, e: Engine, closed: readonly ClosedMonth[]): number {
-  let n = 0;
-  for (let m = e.firstMonth ?? "9999-99"; m < s.today().slice(0, 7); m = addMonths(m, 1)) if (!closed.some((c) => c.month === m)) n += 1;
-  return n;
-}
-
-/** How long a pool whose freeze failed waits before a front page may start it again. */
-const RETRY_AFTER_MS = 10 * 60_000;
-
-/** The pools being frozen on the side, per server and key: one job each. A failure is logged and the pool waits RETRY_AFTER_MS, so a failing store is not worked through again on every front page. */
-const freezing = new WeakMap<Services, Map<string, Promise<unknown>>>();
-const failedAt = new WeakMap<Services, Map<string, number>>();
-function freezeAside(s: Services, key: string, job: () => Promise<unknown>): void {
-  const jobs = freezing.get(s) ?? freezing.set(s, new Map()).get(s)!;
-  const failed = failedAt.get(s) ?? failedAt.set(s, new Map()).get(s)!;
-  if (jobs.has(key) || Date.now() - (failed.get(key) ?? -Infinity) < RETRY_AFTER_MS) return;
-  const run = job().then(
-    () => failed.delete(key),
-    (err: unknown) => {
-      failed.set(key, Date.now());
-      console.error("settlement: freezing the closed months of a shared account failed:", err instanceof Error ? err.message : err);
-    },
-  );
-  jobs.set(key, run.finally(() => jobs.delete(key)));
-}
-
-/** Every month of the pool that has closed and is not in `closed`, oldest first, each worked out with the earlier ones; `keep` may say what stands for a month (the stored one). */
-async function closeAll(s: Services, e: Engine, closed: ClosedMonth[], keep: (done: Settlement, closed: ClosedMonth[]) => Promise<ClosedMonth[]>): Promise<ClosedMonth[]> {
-  for (let m = e.firstMonth ?? "9999-99"; m < s.today().slice(0, 7); m = addMonths(m, 1)) {
-    if (closed.some((c) => c.month === m)) continue;
-    const done = e.compute(m, closed);
-    if (!done.status.open) closed = await keep(done, closed);
-  }
-  return closed;
-}
-
 /**
  * The closed months of one of the user's pools as this server works them out now, stored ones as they were; null when the key is
  * no pool the user is weighted in or it has no trace. Nothing is written: an import compares a month it is given with these.
  */
 async function recomputedMonths(s: Services, userId: string, key: string): Promise<Map<string, ClosedMonth> | null> {
   const pool = (await poolsOf(s, userId)).find((p) => p.key === key);
-  const e = pool && (await engineOf(s, pool));
+  const e = pool && (await engineOf(s, pool.key));
   if (!e) return null;
   const stored = (await s.agreements.closedMonths(key)).flatMap((c) => closedOf(c) ?? []);
   const all = await closeAll(s, e, stored, async (done, closed) => [...closed, done as ClosedMonth].sort(byMonth));
@@ -287,7 +192,7 @@ async function poolSettlements(s: Services, userId: string, month: string, quick
   const out: { pool: Pool; settled: PoolSettlement }[] = [];
   const all = await namesOf(s);
   for (const pool of await poolsOf(s, userId)) {
-    const e = await engineOf(s, pool);
+    const e = await engineOf(s, pool.key);
     if (!e) continue;
     const { t, compute, firstMonth } = e;
     // a month is kept as it first reads closed: later answers reach the month after as a `late_change` line, never this one
@@ -297,16 +202,21 @@ async function poolSettlements(s: Services, userId: string, month: string, quick
       const kept = (await s.agreements.addClosedMonth(row)) ? (done as ClosedMonth) : (await s.agreements.closedMonths(pool.key)).flatMap((c) => (c.month === done.month ? (closedOf(c) ?? []) : []))[0];
       return kept ? [...closed, kept].sort(byMonth) : closed;
     };
-    // every month of the trace that has closed and has none yet, oldest first, so one nobody asked for is frozen near its closing too
-    const stored = (await s.agreements.closedMonths(pool.key)).flatMap((c) => closedOf(c) ?? []);
-    // a quick answer (the front page) never waits for a long history to be frozen: the pool is left out until a job on the side has done it
-    if (quick && unstored(s, e, stored) > QUICK_MONTHS) {
-      freezeAside(s, pool.key, () => closeAll(s, e, stored, async (done, closed) => (await pause(ASIDE_PAUSE_MS), keep(done, closed))));
-      continue;
+    // a month the engine has worked out already is the answer while the engine stands (it is replaced when its inputs move)
+    let done = e.worked.get(month);
+    if (!done) {
+      // every month of the trace that has closed and has none yet, oldest first, so one nobody asked for is frozen near its closing too
+      const stored = (await s.agreements.closedMonths(pool.key)).flatMap((c) => closedOf(c) ?? []);
+      // a quick answer (the front page) never waits for a long history to be frozen: the pool is left out until a job on the side has done it
+      if (quick && unstored(s, e, stored) > QUICK_MONTHS) {
+        freezeAside(s, pool.key, () => closeAll(s, e, stored, async (done, closed) => (await pause(ASIDE_PAUSE_MS), keep(done, closed))));
+        continue;
+      }
+      const closed = await closeAll(s, e, stored, keep);
+      done = compute(month, closed);
+      if (!done.status.open && firstMonth !== null && month >= firstMonth && !closed.some((c) => c.month === month)) done = (await keep(done, closed)).find((c) => c.month === month) ?? done;
+      e.worked.set(month, done);
     }
-    const closed = await closeAll(s, e, stored, keep);
-    let done = compute(month, closed);
-    if (!done.status.open && firstMonth !== null && month >= firstMonth && !closed.some((c) => c.month === month)) done = (await keep(done, closed)).find((c) => c.month === month) ?? done;
     // only the payers this month's lines name: the other months' are not this month's to show
     const named = namedIn(done.lines);
     const owners = [...pool.users.filter((u) => u.weight > 0).map((u) => u.owner), ...done.members.map((m) => m.owner), ...named, ...done.unknownPaidBy.map((e) => e.owner), ...done.unknownOwedBy.map((e) => e.owner)];
