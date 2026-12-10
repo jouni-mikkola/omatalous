@@ -203,6 +203,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # The runner's address is shared, and Docker Hub answers a pull from it with 429 now and then. The daemon asks Google's
+      # mirror of Docker Hub first and Docker Hub itself for what the mirror lacks, for every build of the proof.
+      - name: Docker Hub through a mirror
+        run: |
+          existing=$(sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}')
+          jq --argjson mirrors '["https://mirror.gcr.io"]' '. + {"registry-mirrors": $mirrors}' <<<"$existing" | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+          docker info --format '{{.RegistryConfig.Mirrors}}'
       # The baseline images the rehearsals build (proof-baseline:<commit>) come back from the cache, so neither the lane's
       # install nor the drills' install builds them. The cache is written once per list of baselines.
       - name: Baseline images cache
