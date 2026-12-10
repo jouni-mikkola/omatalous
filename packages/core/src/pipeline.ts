@@ -16,6 +16,7 @@ import { dayNumber } from "./dates.ts";
 import { applyGamblingServices } from "./gambling-services.ts";
 import { applyMerchantKnowledge } from "./merchant-knowledge.ts";
 import { applyPayerConsistency } from "./payer-consistency.ts";
+import { applyPeopleGuess, peopleGuessReachesBeyond } from "./people-guess.ts";
 import { answeredWalletRows, applyPayerRoles, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
 import { matchReturns, monthlyRunRows, partyKey, returnClassOf, SHARE_WINDOW_DAYS, steadyParties } from "./returns.ts";
 import { mayBeTransferLeg } from "./pairing.ts";
@@ -241,6 +242,7 @@ function* enrichSteps(
   applyPayerConsistency(next, locked);
   // a person paid back whole is one pair: the payment stays with its return, whatever role the person has
   applyPayerRoles(next, locked, payers);
+  applyPeopleGuess(next, locked);
   applyGamblingServices(next, locked);
   applyDeclaredLenders(next, locked, loans);
   applyDeclaredMortgages(next, locked, loans);
@@ -302,6 +304,8 @@ export type IslandResult = { ok: true; changed: Transaction[] } | { ok: false; r
  *   island purchase is looked for;
  * - payer roles act on one row from the row and the payer's median, and the median is read from `payerRows`, so a
  *   merchant's roles stay inside the island;
+ * - a payment to a person is filed by whether that person has sent money (people-guess.ts), which the island does not
+ *   see: an island with such a row ends in the full run;
  * - the old inputs run through the same steps must give the stored rows back, which also catches a stored state that
  *   an earlier version derived differently.
  */
@@ -390,6 +394,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
   // a purchase in the island must not have a matched row outside it: a friend's share carries its category
   const next = finish(now);
   if (!next) return { ok: false, reason: "industry shops depend on payee accounts outside the merchant" };
+  if (peopleGuessReachesBeyond(oldFinal, next)) return { ok: false, reason: "a payment to a person is read with that person's money in, outside the merchant" };
   const changed = changedRows(next, rows);
   if (input.outsideMatches.length) {
     for (const [i, t] of next.entries()) {

@@ -364,7 +364,8 @@ describe("enrichTransactions with merchant memory and industries", () => {
     const byId = new Map(enrichTransactions(rows, [checking, card], [], industries).map((t) => [t.id, t]));
     expect(byId.get(rows[0]!.id)).toMatchObject({ category: "restaurants", categorySource: "industry" });
     expect(byId.get(rows[1]!.id)).toMatchObject({ category: "income", categorySource: "default" });
-    expect(byId.get(rows[2]!.id)?.categorySource ?? rows[2]!.categorySource).toBe("default");
+    // the name has also sent money, so the payment to it is guessed as money between people, not as the register's trade
+    expect(byId.get(rows[2]!.id)).toMatchObject({ category: "p2p", categorySource: "guess" });
   });
 
   it("a found register entry beats a stem of the lexicon, a stem with no entry keeps its category, and a company row of the lexicon beats the register", () => {

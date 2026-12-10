@@ -16,6 +16,13 @@ what it is at once, and nobody answers a list of such questions. Unanswered, the
   shapes are read from the row alone (`merchant-knowledge.ts`): a web shop's payment service with a shop named behind
   it, a card account's row from another country than Finland, the shop platform's mark before the name, a domain as
   the name.
+- Money in is read the same way (`moneyInKnowledge`), as a guess: from a public agency it is money paid back
+  (Hyvitykset), and with no payer and a street address as its text it is cash put in at a deposit machine
+  (Käteisnostot). An agency's pay to its own staff that no pay word marks is guessed as paid back too, and is changed
+  on the row.
+- One person is asked about once. Money from a person is a payer's question; a payment to a person who has sent the
+  household money is Maksut yksityishenkilöille as a guess (`people-guess.ts`), unless it is about the same sum in
+  three months or more, which may be rent and is asked about.
 - A guess counts as its category in every figure. The row carries the tag "arvattu", its reason says it was guessed,
   and the household changes it with the row's own category picker. A category set by hand, a rule and a trade
   register entry all come before a guess, and the register is still asked about a guessed merchant.

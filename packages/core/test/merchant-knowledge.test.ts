@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
 import { buildQuestions } from "../src/analysis/questions.ts";
 import { normalizeMerchant } from "../src/merchant.ts";
-import { knownBrand, webPurchaseGuess } from "../src/merchant-knowledge.ts";
+import { knownBrand, moneyInKnowledge, webPurchaseGuess } from "../src/merchant-knowledge.ts";
 import { enrichTransactions } from "../src/pipeline.ts";
 import { type Account, NO_INPUTS, type Transaction } from "../src/types.ts";
 import { tx } from "./helpers.ts";
@@ -45,6 +45,31 @@ describe("a row that looks like a web purchase", () => {
     expect(webPurchaseGuess(row("Osto FIN TAMPERE KONE SP"))).toBeNull();
     expect(webPurchaseGuess(row("SP KAUPPA OY", "12345", "FI2112345600000785"))).toBeNull();
     expect(webPurchaseGuess(row("Matti Meikalainen", "esimerkki.com tilaus", "FI2112345600000785"))).toBeNull();
+  });
+});
+
+describe("money in that nothing recognised", () => {
+  it("is money paid back from a public agency, and cash put in when a street address is all the row says", () => {
+    expect(moneyInKnowledge(row("Liikenne- ja viestintävirasto", "Pano"))).toBe("reimbursements");
+    expect(moneyInKnowledge(row("TRAFICOM"))).toBe("reimbursements");
+    expect(moneyInKnowledge(row("", "40100 ESIMERKKIKATU 5 KAUPUNKI"))).toBe("cash");
+    expect(moneyInKnowledge(row("", "00100 ISO ESIMERKKITIE 12 B KAUPUNKI"))).toBe("cash");
+    // a company, a text with a payer and a text that is no address say nothing
+    expect(moneyInKnowledge(row("Virastotalo Esimerkki Oy"))).toBeNull();
+    expect(moneyInKnowledge(row("ESIMERKKI OY", "40100 ESIMERKKIKATU 5 KAUPUNKI"))).toBeNull();
+    expect(moneyInKnowledge(row("", "40100 12345"))).toBeNull();
+    expect(moneyInKnowledge(row("", "VIITE 40100 ESIMERKKIKATU 5 KAUPUNKI"))).toBeNull();
+  });
+
+  it("in the run the agency's money is Hyvitykset and the deposit cash, both as a guess, and neither is asked about", () => {
+    const rows = run([
+      tx({ id: "agency", bookingDate: "2026-09-10", amountCents: 60_000, ...row("Liikenne- ja viestintävirasto", "Pano") }),
+      tx({ id: "cash", bookingDate: "2026-09-11", amountCents: 70_000, ...row("", "40100 ESIMERKKIKATU 5 KAUPUNKI") }),
+      tx({ id: "plain", bookingDate: "2026-09-12", amountCents: 80_000, ...row("ESIMERKKI TMI") }),
+    ]);
+    expect(Object.fromEntries(rows.map((t) => [t.id, [t.category, t.categorySource]]))).toEqual({ agency: ["reimbursements", "guess"], cash: ["cash", "guess"], plain: ["income", "default"] });
+    const asked = buildQuestions(createContext(rows, [checking], "2026-10-09"), { from: "2026-09-01", to: "2026-10-09" }, NO_INPUTS).items;
+    expect(asked.map((i) => (i.kind === "payee_in" ? i.merchant : i.kind))).toEqual([rows.find((t) => t.id === "plain")!.merchant]);
   });
 });
 
