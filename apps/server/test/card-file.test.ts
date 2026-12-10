@@ -101,6 +101,27 @@ describe("card statement rows", () => {
     expect((await db.first<{ n: number }>("SELECT count(*) AS n FROM transactions"))?.n).toBe(3);
   });
 
+  it("fill the past of a connected card: the statement's older rows are stored on it and the rows it holds are left out", async () => {
+    const { admin, adminId, s, db } = await setupApp();
+    const repo = s.finance(adminId);
+    await repo.upsertAccount({ id: "eb-card", connectionId: null, provider: "enablebanking", externalId: "k", identity: "eb-card", name: "Esimerkki Gold", iban: null, currency: "EUR", type: "credit_card" });
+    await repo.upsertAccount({ id: "chk", connectionId: null, provider: "enablebanking", externalId: "c", identity: "chk", name: "Käyttötili", iban: null, currency: "EUR", type: "checking" });
+    const fetched = (id: string, bookingDate: string, amountCents: number, counterparty: string): RawTransaction => ({ externalId: id, bookingDate, valueDate: null, amountCents, currency: "EUR", status: "booked", counterparty, counterpartyIban: null, description: null, reference: null, mcc: null });
+    // the bank's rows of the card begin on 5.9.: the statement's first purchase is older
+    await ingestTransactions(repo, "eb-card", [fetched("f2", "2026-09-05", -4120, "SUSHIBAR HELSINKI"), fetched("f3", "2026-09-28", 6460, "Maksu kiitos")], "enablebanking");
+    const saved = await admin.call("POST", "/api/card-file", { ...body(), name: null, accountId: "eb-card" });
+    expect(saved.status).toBe(200);
+    expect(saved.body).toMatchObject({ accountId: "eb-card", inserted: 1 });
+    expect(await db.all<{ booking_date: string; source: string }>("SELECT booking_date, source FROM transactions WHERE account_id = 'eb-card' ORDER BY booking_date")).toEqual([
+      { booking_date: "2026-09-03", source: "cardfile" },
+      { booking_date: "2026-09-05", source: "enablebanking" },
+      { booking_date: "2026-09-28", source: "enablebanking" },
+    ]);
+    // the same statement again stores nothing more, and a bank's checking account takes no card statement
+    expect((await admin.call("POST", "/api/card-file", { ...body(), name: null, accountId: "eb-card" })).body).toMatchObject({ inserted: 0 });
+    expect((await admin.call("POST", "/api/card-file", { ...body(), name: null, accountId: "chk" })).status).toBe(400);
+  });
+
   it("can be removed with their account", async () => {
     const { admin } = await setupApp();
     const r = await admin.call("POST", "/api/card-file", body());

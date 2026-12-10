@@ -90,6 +90,8 @@ export function generateDemoData(today: string, months = 14): DemoAccount[] {
 
     // ── checking account: income, housing, bills ──
     add(checking, workday(day(m, 25)), 395000, "ACME OY", "PALKKA");
+    // two work trips the employer paid back: the claim names the trip's days, as a payroll system writes them
+    if (monthsAgo === 5 || monthsAgo === 9) add(checking, workday(day(m, 12)), monthsAgo === 5 ? 21460 : 38715, "ACME OY", `MATKALASKU${day(addMonths(m, -1), 18)}-${day(addMonths(m, -1), monthsAgo === 5 ? 19 : 21)}Nro${monthsAgo === 5 ? 2291 : 2176}`);
     add(checking, day(m, 2), -105000, "SATO OYJ", "VUOKRA");
     add(checking, day(m, 15), -between(winter ? 70 : 32, winter ? 110 : 55), "HELEN OY", "SÄHKÖLASKU");
     add(checking, day(m, 20), -2990, "ELISA OYJ", "E-LASKU");

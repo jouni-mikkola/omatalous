@@ -161,6 +161,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.in_payment_count": "Payments",
   "rpt.in_payers": "Payers: {label}",
   "rpt.in_payments": "Payments: {payer}",
+  "rpt.in_claim_days": "For the days",
   "rpt.fd_share": "Share",
   "rpt.sm_running": "{month}, in progress",
   "rpt.sm_short": "{month}, partial",

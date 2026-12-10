@@ -48,6 +48,7 @@ export const FI_REPORTS_2 = {
   "income.type_sales": "Myyntitulot",
   "income.type_other_income": "Muut tulot",
   "income.type_persons": "Maksut yksityishenkilöiltä",
+  "income.type_expense_claim": "Matka- ja kulukorvaukset",
   "income.type_refunds": "Hyvitykset",
   "income.type_unknown": "Tulot ilman kategoriaa",
   "income.group_salary": "Palkka",

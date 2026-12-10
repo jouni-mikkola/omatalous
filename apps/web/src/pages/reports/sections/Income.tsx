@@ -1,7 +1,7 @@
 // Decision: whether the income holds: from which kind of income, which payer and which payments the money of the period came
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
-import { date, monthLong, percent } from "../../../format.ts";
+import { date, dateRange, monthLong, percent } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -22,6 +22,8 @@ const paymentHref = (payer: string, day: string): string => `#/transactions${que
 function Payments({ payer }: { payer: Payer }) {
   const columns: Column<Payment>[] = [
     { key: "day", label: t("ui.day"), kind: "text", rowHead: true, cell: (p) => <a href={paymentHref(payer.payer, p.date)}>{date(p.date)}</a> },
+    // a travel or expense claim names the days it is for: the trip, beside the day the employer paid
+    ...(payer.rows.some((p) => p.period) ? [{ key: "period", label: t("rpt.in_claim_days"), kind: "text", cell: (p) => (p.period ? dateRange(p.period.from, p.period.to) : "") } satisfies Column<Payment>] : []),
     { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (p) => p.amountCents },
   ];
   return <Table<Payment> caption={t("rpt.in_payments", { payer: payer.payer })} rows={payer.rows} rowKey={(p) => `${p.id}:${p.amountCents}`} columns={columns} toolbar={false} csv={false} />;

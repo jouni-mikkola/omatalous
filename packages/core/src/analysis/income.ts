@@ -14,7 +14,7 @@ import { categoryUnderRole } from "../payer-role.ts";
 import { median } from "../stats.ts";
 import type { IsoDate, PayerRole } from "../types.ts";
 import type { AnalysisTx } from "./context.ts";
-import { isPensionPayerName } from "../wording.ts";
+import { isExpenseClaimText, isPensionPayerName } from "../wording.ts";
 import { oneOffs, PAY } from "./one-offs.ts";
 
 export type IncomeType =
@@ -38,6 +38,7 @@ export type IncomeType =
   | "sales"
   | "other_income"
   | "persons"
+  | "expense_claim"
   | "refunds"
   | "unknown";
 
@@ -76,6 +77,8 @@ export const INCOME_TYPES: Record<IncomeType, IncomeTypeDef> = {
   sales: { label: "Myyntitulot", group: "other", regular: false, earned: true },
   other_income: { label: "Muut tulot", group: "other", regular: false, earned: true },
   persons: { label: "Maksut yksityishenkilöiltä", group: "not_earned", regular: false, earned: false },
+  // a travel claim or an expense report the employer pays back: the household's own money coming back, no pay
+  expense_claim: { label: "Matka- ja kulukorvaukset", group: "not_earned", regular: false, earned: false },
   refunds: { label: "Hyvitykset", group: "not_earned", regular: false, earned: false },
   // money in that nothing has told yet: no salary until the user says so, as Muut menot is no spending they chose
   unknown: { label: "Tulot ilman kategoriaa", group: "unknown", regular: false, earned: false },
@@ -174,7 +177,7 @@ export function incomeTypeOf(t: IncomeRow, role: PayerRole | null = null): Incom
     case "p2p":
       return "persons";
     case "reimbursements":
-      return "refunds";
+      return isExpenseClaimText(textOf(t)) ? "expense_claim" : "refunds";
     default:
       return getCategory(category).kind === "income" ? "other_income" : "refunds";
   }
