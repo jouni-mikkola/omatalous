@@ -24,7 +24,7 @@ test("the tax sheet prints alone and the page comes back after", async ({ browse
       window.printed += 1;
     };
   });
-  await page.goto("/#/reports?q=tulot#verovuosi");
+  await page.goto("/#/reports?q=verovuosi#verovuosi");
   const root = page.locator("html");
   const sheet = page.locator("#verovuosi");
   const table = sheet.locator("table").first();

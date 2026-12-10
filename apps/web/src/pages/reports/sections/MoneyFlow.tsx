@@ -1,29 +1,19 @@
 // Decision: how much of the household's life is paid with credit or savings, and how large a cut would end it (reads moneyFlow)
 import { useState } from "react";
-import { MoneyFlow, MoneyFlowMonths } from "../../../charts/forms/MoneyFlow.tsx";
-import { ReportPanel } from "../../../charts/forms/parts.tsx";
+import { MoneyFlowMonths, MoneyFlowSide } from "../../../charts/forms/MoneyFlow.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
-import { Tiles, type TileItem } from "../../../components/Tiles.tsx";
-import { answerMoney, money } from "../../../format.ts";
+import { HeroFigure } from "../../../components/HeroFigure.tsx";
+import { answerMoney } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
-import { t, tn } from "../../../text.ts";
-import { windowNote } from "../window-note.ts";
+import { t } from "../../../text.ts";
+import "../../../styles/report-months.css";
 
 type Band = ReportsData["moneyFlow"]["sources"][number];
 
 /** The bands that move credit or savings: drawn from, put aside or paid back. */
 const CREDIT_OR_SAVINGS = new Set(["savings", "credit", "saved", "repaid"]);
-
-/** One side of the picture as a list: the bands and their equal total. */
-function Side({ caption, bands, totalCents }: { caption: string; bands: Band[]; totalCents: number }) {
-  const columns: Column<Band>[] = [
-    { key: "band", label: caption, kind: "text", rowHead: true, cell: (b) => b.label, csv: (b) => b.label },
-    { key: "sum", label: t("rpt.sum"), kind: "money", main: true, precision: "cents", cents: (b) => b.cents },
-  ];
-  return <Table<Band> caption={caption} rows={bands} rowKey={(b) => b.id} columns={columns} total={{ label: t("rpt.total"), cells: { sum: money(totalCents) } }} search={false} toolbar={false} csv={false} />;
-}
 
 type Unsplit = ReportsData["moneyFlow"]["unsplitBy"][number];
 
@@ -71,16 +61,16 @@ function rowsFilter(band: Band): string | null {
   return null;
 }
 
+/**
+ * Rahan käyttö: one panel. The credit drawn is its figure (the whole money of the picked month or period when none was drawn),
+ * the months are the row under the name, and the sources and the uses stand side by side as lists with a bar per band.
+ * The payees of the debt that is not split are one fold under it.
+ */
 function MoneyFlowSection({ ctx }: SectionProps) {
   const r = ctx.data.moneyFlow;
   const [pickedMonth, pick] = useState<string | null>(null);
   const month = r.months.find((m) => m.month === pickedMonth) ?? null;
   const shown = month ?? { ...r, from: r.months[0]?.from ?? ctx.range.from, to: r.months.at(-1)?.to ?? ctx.range.to, creditCents: r.sources.find((b) => b.id === "credit")?.cents ?? 0, creditCoverCents: r.creditCoverCents };
-  // the cover is a tile only when the credit drawn paid for less than it came to
-  const tiles: TileItem[] = [
-    { label: t("rpt.mf_credit"), figure: answerMoney(shown.creditCents) },
-    ...(shown.creditCoverCents < shown.creditCents ? [{ label: t("rpt.mf_cover"), figure: answerMoney(shown.creditCoverCents) }] : []),
-  ];
   // a band of one category has the colour the category has on every page; the other bands have none
   const tints = new Map((ctx.data.spendingMonths?.categories ?? []).map((c) => [c.category, c.tint]));
   const tintOf = (band: Band): number | null => (band.id.startsWith("category:") ? (tints.get(band.id.slice("category:".length).replace(/:returned$/, "")) ?? null) : null);
@@ -88,24 +78,37 @@ function MoneyFlowSection({ ctx }: SectionProps) {
     const filter = rowsFilter(band);
     return filter ? `#/transactions?${filter}&from=${shown.from}&to=${shown.to}` : null;
   };
-  // the picture covers the complete months, the window every spending figure of Raportit counts (`spendingMonths.window`); the months it leaves out are named
-  const base = windowNote(ctx.data.spendingMonths?.window) ?? tn(r.monthCount, "rpt.mf_base_one", "rpt.mf_base_many");
+  const credit = shown.creditCents > 0;
+  // the cover is a line only when the credit drawn paid for less than it came to
+  const cover = credit && shown.creditCoverCents < shown.creditCents;
   return (
-    <ReportPanel id={section.id} title={section.title} datum={month ? undefined : base}>
-      {shown.creditCents > 0 && <Tiles items={tiles} />}
-      {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
-      <ChartWithTable
-        rows={shown.sources.length + shown.uses.length}
-        chart={<MoneyFlow sources={shown.sources} uses={shown.uses} href={href} tintOf={tintOf} />}
-        table={
-          <>
-            <Side caption={t("rpt.mf_sources")} bands={shown.sources} totalCents={shown.totalCents} />
-            <Side caption={t("rpt.mf_uses")} bands={shown.uses} totalCents={shown.totalCents} />
-          </>
-        }
-      />
-      {shown.unsplitBy.length > 0 && <UnsplitTable groups={shown.unsplitBy} />}
-    </ReportPanel>
+    <div className="ms" id={section.id}>
+      <section className="panel panel-sand ms-panel" aria-label={section.title}>
+        <header className="ms-head">
+          <h2 className="finding">{section.title}</h2>
+        </header>
+        {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
+        <div className="ms-readout">
+          <div>
+            <p className="kicker ms-label">{credit ? t("rpt.mf_credit") : t("rpt.total")}</p>
+            <HeroFigure text={answerMoney(credit ? shown.creditCents : shown.totalCents)} />
+          </div>
+          {cover && (
+            <ul className="ms-rows">
+              <li>
+                <span>{t("rpt.mf_cover")}</span>
+                <b className="num">{answerMoney(shown.creditCoverCents)}</b>
+              </li>
+            </ul>
+          )}
+        </div>
+        <div className="mf-sides">
+          <MoneyFlowSide name={t("rpt.mf_sources")} side={shown.sources} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
+          <MoneyFlowSide name={t("rpt.mf_uses")} side={shown.uses} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
+        </div>
+      </section>
+      {shown.unsplitBy.length > 0 && <ChartWithTable chart={null} title={t("rpt.mf_unsplit_by")} rows={shown.unsplitBy.length} table={<UnsplitTable groups={shown.unsplitBy} />} />}
+    </div>
   );
 }
 

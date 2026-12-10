@@ -27,11 +27,13 @@ describe("the question Raportit opens", () => {
   });
 });
 
-describe("the three reports of Raportit", () => {
-  it("are Tulot ja menot, Menot kategorioittain and Yhteiset menot, in that order", () => {
+describe("the reports of Raportit", () => {
+  it("are Tulot ja menot, Menot kategorioittain, Rahan käyttö, Verovuosi and Yhteiset menot, in that order", () => {
     expect(REPORT_PAGES.map((p) => ({ id: p.id, title: p.title }))).toEqual([
       { id: "tulot", title: "Tulot ja menot" },
       { id: "menot", title: "Menot kategorioittain" },
+      { id: "kaytto", title: "Rahan käyttö" },
+      { id: "verovuosi", title: "Verovuosi" },
       { id: "yhteiset", title: "Yhteiset menot" },
     ]);
   });

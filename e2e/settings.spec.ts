@@ -194,7 +194,7 @@ test("every address of Asetukset lands on the card it names, on the target that 
     ["/#/settings/members", "#/settings/members", null],
     ["/#/settings/data", "#/settings/data", null],
     // the tax year rows are a section of Raportit: the old address of the card opens it
-    ["/#/settings/data#verovuosi", "#/reports?q=tulot#verovuosi", "verovuosi"],
+    ["/#/settings/data#verovuosi", "#/reports?q=verovuosi#verovuosi", "verovuosi"],
     // an address from the time the cards were on three targets: it opens the target that has the card now
     ["/#/settings/household#salasana", "#/settings/security#salasana", "salasana"],
     ["/#/settings/household#kirjautuminen", "#/settings/security#kirjautuminen", "kirjautuminen"],

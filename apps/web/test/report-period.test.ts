@@ -26,8 +26,8 @@ describe("the period switch of a report page", () => {
       expect(res.status).toBe(200);
       return Object.entries(res.body as Record<string, unknown>).filter(([k]) => !today.has(k as ReportId));
     };
-    // a page that follows the year of the period alone would keep its switch unjudged; none does now that Tulot lists the income of the period
-    const yearOnly: QuestionId[] = [];
+    // a page that follows the year of the period alone keeps its switch unjudged: the tax year is that of the period's end
+    const yearOnly: QuestionId[] = ["verovuosi"];
     const changing: string[] = [];
     for (const id of QUESTIONS) if (JSON.stringify(await ask(id, "3m")) !== JSON.stringify(await ask(id, "12m"))) changing.push(id);
     expect(QUESTIONS.filter((id) => !PERIOD_FREE_QUESTIONS.includes(id) && !yearOnly.includes(id))).toEqual(changing);

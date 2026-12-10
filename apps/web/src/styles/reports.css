@@ -29,8 +29,8 @@
 .q-page > details.card:not([open]) { padding-block: 0; margin-bottom: calc(var(--gap) * -1); }
 .coverage-notices { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-8); max-width: 70ch; color: var(--muted); font-size: var(--fs-body); line-height: var(--lh-prose); }
 .recommendation { margin: 0; max-width: 70ch; line-height: var(--lh-prose); }
-/* wide enough, the period switch sits at the right end of the tab row and one line runs under both */
-@media (min-width: 1100px) {
+/* wide enough for five tabs, the Vuosi link and the switch with its range, the switch sits at the right end of the tab row and one line runs under both */
+@media (min-width: 1700px) {
   .q-bar { flex-direction: row; align-items: center; gap: var(--sp-16); border-bottom: var(--hairline) solid var(--border); }
   .q-bar .q-tabs { flex: 1 1 0; min-inline-size: 0; border-bottom: 0; }
   .q-bar > .filters { flex: none; flex-wrap: nowrap; }

@@ -104,7 +104,7 @@ collection row is never split. An unknown part is never counted as 0. *Tulos* st
 The dashboard answer carries the three sums (`split`) and the cash flow report data carries them too, and no page
 shows them.
 
-The interest of the tax-year sheet (`taxYearReport`, Raportit > Tulot ja menot > Verovuoden rivit) is the interest of home and student loans
+The interest of the tax-year sheet (`taxYearReport`, Raportit > Verovuosi) is the interest of home and student loans
 alone: the interest rows that pay a saved home or student loan, and the interest part (the fee left out) of each row of
 the categories `mortgage` and `student_loan` that the same evidence splits (`debtRowParts`). A payment row that reaches
 a saved loan whose interest the bank booked as a row of its own in the same calendar month holds no interest. The sum

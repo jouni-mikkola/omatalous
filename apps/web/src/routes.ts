@@ -243,8 +243,8 @@ export function redirectRoute(route: Route, role: "admin" | "member" = "member")
   }
   if (route.page === "transactions" && route.anchor === RULES_ANCHOR) return merchantsView({ ...route, page: "rules" });
   if (route.page === "categories" || route.page === "rules" || ((route.page === "settings" || route.page.startsWith("settings/")) && route.anchor === RULES_ANCHOR)) return merchantsView(route);
-  // Verovuoden rivit stood on Asetukset > Tiedot for a while and are a section of Raportit again (Tulot ja menot)
-  if ((route.page === "settings" || route.page.startsWith("settings/")) && route.anchor === TAX_YEAR_ID) return { page: "reports", params: new URLSearchParams({ q: "tulot" }), anchor: TAX_YEAR_ID };
+  // Verovuoden rivit stood on Asetukset > Tiedot for a while and are the tab Verovuosi of Raportit
+  if ((route.page === "settings" || route.page.startsWith("settings/")) && route.anchor === TAX_YEAR_ID) return { page: "reports", params: new URLSearchParams({ q: "verovuosi" }), anchor: TAX_YEAR_ID };
   // an address that names a card on another target (a link from before the card moved) opens the card's own target
   const home = route.page === "settings" || route.page.startsWith("settings/") ? targetOfCard(route.anchor) : undefined;
   if (home && route.page !== `settings/${home}`) return opened({ page: `settings/${home}`, params: route.params, anchor: route.anchor! }, role);

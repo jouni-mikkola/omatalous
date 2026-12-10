@@ -32,7 +32,8 @@ describe("a page asks the server for the reports of its own sections", () => {
     expect(REPORT_PAGES.map((p) => p.id)).toEqual([...QUESTIONS]);
     const pageOf = (id: string) => REPORT_PAGES.find((p) => p.sections.some((s) => s.id === id))?.id;
     expect(pageOf("vuodet")).toBe("menot");
-    expect(pageOf("verovuosi")).toBe("tulot");
+    expect(pageOf("verovuosi")).toBe("verovuosi");
+    expect(pageOf("rahan-kulku")).toBe("kaytto");
     expect(pageOf("lainat")).toBeUndefined();
     expect(pageOf("tulot-ja-menot")).toBe("tulot");
   });

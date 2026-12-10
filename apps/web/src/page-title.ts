@@ -6,6 +6,8 @@ import { t } from "./text.ts";
 const QUESTION_NAME = {
   tulot: "rpt.page_income",
   menot: "rpt.page_spending",
+  kaytto: "rpt.page_flow",
+  verovuosi: "rpt.page_tax",
   yhteiset: "rpt.page_shared",
 } as const satisfies Record<QuestionId, MessageCode>;
 

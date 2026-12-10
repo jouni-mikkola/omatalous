@@ -5,13 +5,14 @@ import { query } from "../../../api.ts";
 import { Empty } from "../../../components/ui/Empty.tsx";
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { useApi } from "../../../hooks.ts";
-import { ReportPanel } from "../../../charts/forms/parts.tsx";
+import { HeroFigure } from "../../../components/HeroFigure.tsx";
 import { SheetActions } from "../../../components/SheetActions.tsx";
 import { type Column, Table } from "../../../components/table/Table.tsx";
-import { date, language, money } from "../../../format.ts";
+import { answerMoney, date, language, money } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
+import "../../../styles/report-months.css";
 import { TAX_YEAR_ID } from "./ids.ts";
 
 type TaxYearReport = ReportsData["taxYear"];
@@ -46,45 +47,59 @@ function Rows({ caption, rows, total }: { caption: string; rows: readonly TaxRow
 export const hasTaxRows = (r: TaxYearReport): boolean =>
   r.interest.cents === null || r.income.types.length + r.refunds.rows.length + r.interest.rows.length + r.loanPayments.length + r.household.rows.length + r.residual.rows.length > 0;
 
-/** The sheet of one year: its tables, with Tulosta and Lataa CSV in the head of the card. */
+/** The sheet of one year: a panel with the year's income, its range and Tulosta and Lataa CSV, and the tables under it on the page's own ground. */
 export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryId: string) => string }) {
   const say = (code: Parameters<typeof messageIn>[1], params?: Record<string, string | number>) => messageIn(language(), code, params as never);
   return (
-    <ReportPanel id={TAX_YEAR_ID} title={t("tax.title")} datum={formatFiRange(r.range.from, r.range.to, language())} actions={<SheetActions id={TAX_YEAR_ID} name={t("tax.csv_name")} csv={() => taxYearCsv(r, say, label)} />}>
-      {r.income.types.length > 0 && (
-        <>
-          <h3 className="sheet-part">{t("tax.income")}</h3>
-          <Table<TaxIncomeRow>
-            caption={t("tax.income")}
-            rows={r.income.types}
-            rowKey={(x) => x.type}
-            columns={incomeColumns()}
-            total={{ label: t("sheet.total"), cells: { amount: money(r.income.totalCents) } }}
-            toolbar={false}
-          />
-        </>
-      )}
-      <Rows caption={t("tax.refunds")} rows={r.refunds.rows} />
-      <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
-      {r.loanPayments.length > 0 && (
-        <>
-          <h3 className="sheet-part">{t("tax.loans")}</h3>
-          <Table<(typeof r.loanPayments)[number]>
-            caption={t("tax.loans")}
-            rows={r.loanPayments}
-            rowKey={(p) => p.category}
-            columns={[
-              { key: "category", label: t("tax.category"), kind: "text", rowHead: true, cell: (p) => label(p.category) },
-              { key: "count", label: t("tax.count"), kind: "count", cell: (p) => String(p.count) },
-              { key: "amount", label: t("sheet.amount"), kind: "money", main: true, cents: (p) => p.cents },
-            ]}
-            toolbar={false}
-          />
-        </>
-      )}
-      <Rows caption={t("tax.household")} rows={r.household.rows} total={{ label: t("tax.household_total"), cents: r.household.cents }} />
-      <Rows caption={t("tax.residual")} rows={r.residual.rows} />
-    </ReportPanel>
+    <div className="ms tax" id={TAX_YEAR_ID} aria-labelledby={`${TAX_YEAR_ID}-h`} role="region">
+      <section className="panel panel-lime ms-panel">
+        <header className="ms-head">
+          <h2 className="finding" id={`${TAX_YEAR_ID}-h`}>
+            {t("tax.title")}
+          </h2>
+          <span className="tax-actions">
+            <SheetActions id={TAX_YEAR_ID} name={t("tax.csv_name")} csv={() => taxYearCsv(r, say, label)} />
+          </span>
+        </header>
+        <p className="kicker ms-label">{t("rpt.strip_income")} {formatFiRange(r.range.from, r.range.to, language())}</p>
+        {r.income.types.length > 0 && <HeroFigure text={answerMoney(r.income.totalCents)} />}
+      </section>
+      <div className="tax-tables">
+        {r.income.types.length > 0 && (
+          <>
+            <h3 className="sheet-part">{t("tax.income")}</h3>
+            <Table<TaxIncomeRow>
+              caption={t("tax.income")}
+              rows={r.income.types}
+              rowKey={(x) => x.type}
+              columns={incomeColumns()}
+              total={{ label: t("sheet.total"), cells: { amount: money(r.income.totalCents) } }}
+              toolbar={false}
+            />
+          </>
+        )}
+        <Rows caption={t("tax.refunds")} rows={r.refunds.rows} />
+        <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
+        {r.loanPayments.length > 0 && (
+          <>
+            <h3 className="sheet-part">{t("tax.loans")}</h3>
+            <Table<(typeof r.loanPayments)[number]>
+              caption={t("tax.loans")}
+              rows={r.loanPayments}
+              rowKey={(p) => p.category}
+              columns={[
+                { key: "category", label: t("tax.category"), kind: "text", rowHead: true, cell: (p) => label(p.category) },
+                { key: "count", label: t("tax.count"), kind: "count", cell: (p) => String(p.count) },
+                { key: "amount", label: t("sheet.amount"), kind: "money", main: true, cents: (p) => p.cents },
+              ]}
+              toolbar={false}
+            />
+          </>
+        )}
+        <Rows caption={t("tax.household")} rows={r.household.rows} total={{ label: t("tax.household_total"), cents: r.household.cents }} />
+        <Rows caption={t("tax.residual")} rows={r.residual.rows} />
+      </div>
+    </div>
   );
 }
 
@@ -109,9 +124,7 @@ function TaxYear({ ctx }: SectionProps) {
   if (ctx.scope === "own") return <TaxYearSheet r={ctx.data.taxYear} label={ctx.label} />;
   if (!data)
     return (
-      <ReportPanel id={TAX_YEAR_ID} title={t("tax.title")}>
-        {error ? <Notice tone="error">{error}</Notice> : <Empty>{t("rpt.loading")}</Empty>}
-      </ReportPanel>
+      <div id={TAX_YEAR_ID}>{error ? <Notice tone="error">{error}</Notice> : <Empty>{t("rpt.loading")}</Empty>}</div>
     );
   return <TaxYearSheet r={data.taxYear} label={ctx.label} />;
 }

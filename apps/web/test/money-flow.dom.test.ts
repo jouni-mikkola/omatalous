@@ -1,9 +1,9 @@
-/** Rahan lähteet ja käyttö (MoneyFlow): the blocks of a side, their names and the colour of a category band. */
+/** Rahan käyttö (MoneyFlow): the rows of a side, their bars and the colour of a category band. */
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import "@banking/core/late";
-import { MoneyFlow, MoneyFlowMonths } from "../src/charts/forms/MoneyFlow.tsx";
+import { MoneyFlowMonths, MoneyFlowSide } from "../src/charts/forms/MoneyFlow.tsx";
 import { section } from "../src/pages/reports/sections/MoneyFlow.tsx";
 import type { ReportContext } from "../src/pages/reports/types.ts";
 import { t } from "../src/text.ts";
@@ -20,15 +20,12 @@ const uses = [
 ] as const;
 
 describe("Rahan lähteet ja käyttö", () => {
-  it("draws each side as a column of blocks, names a large block and colours a tinted band", () => {
+  it("lists each side with its sum, a bar per band and the colour of a tinted band", () => {
     const tintOf = (b: { id: string }) => (b.id === "category:housing" ? 3 : null);
-    const { container } = render(createElement(MoneyFlow, { sources, uses, tintOf }));
-    const columns = [...container.querySelectorAll(".mf-column")];
-    expect(columns).toHaveLength(2);
-    expect([...columns[1]!.querySelectorAll(".mf-seg")].map((seg) => seg.getAttribute("data-tint"))).toEqual(["3", null]);
-    // the thin credit band is named by the legend only, the large ones in their block
-    expect([...columns[0]!.querySelectorAll(".mf-seg-name")].map((n) => n.textContent)).toEqual(["Palkka"]);
-    expect([...container.querySelectorAll(".mf-legend .mf-key")].map((k) => k.getAttribute("data-tint"))).toEqual([null, null, "3", null]);
+    const { container } = render(createElement(MoneyFlowSide, { name: "Käyttö", side: uses, totalCents: 301_000, tintOf }));
+    expect([...container.querySelectorAll(".mf-rows li .mf-name")].map((n) => n.textContent)).toEqual(["Asuminen", "Jäi tileille"]);
+    expect([...container.querySelectorAll(".mf-bar")].map((bar) => bar.getAttribute("data-tint"))).toEqual(["3", null]);
+    expect(container.querySelector(".mf-side-head .num")?.textContent?.replace(/\s/g, "")).toContain("3010");
   });
 
   it("picks a month with a press and returns to the period with the same press or the whole-period chip", () => {
@@ -44,8 +41,8 @@ describe("Rahan lähteet ja käyttö", () => {
   });
 
   it("links the bands the address names and no others", () => {
-    const { container } = render(createElement(MoneyFlow, { sources, uses, href: (b) => (b.id === "earned" ? "#/transactions?kind=income" : null) }));
-    expect([...container.querySelectorAll(".mf-legend a")].map((a) => a.getAttribute("href"))).toEqual(["#/transactions?kind=income"]);
+    const { container } = render(createElement(MoneyFlowSide, { name: "Lähteet", side: sources, totalCents: 301_000, href: (b) => (b.id === "earned" ? "#/transactions?kind=income" : null) }));
+    expect([...container.querySelectorAll(".mf-rows a")].map((a) => a.getAttribute("href"))).toEqual(["#/transactions?kind=income"]);
   });
 
   it("tells what the credit covered only when that is less than the credit drawn", () => {
@@ -53,9 +50,9 @@ describe("Rahan lähteet ja käyttö", () => {
       const moneyFlow = { from: "2026-01-01", to: "2026-03-31", totalCents: 301_000, sources, uses, months: [], unsplitBy: [], creditCoverCents };
       const ctx = { data: { moneyFlow }, range: { from: "2026-01-01", to: "2026-03-31" } } as unknown as ReportContext;
       cleanup();
-      return [...render(createElement(section.Component, { ctx })).container.querySelectorAll(".strip-label")].map((e) => e.textContent);
+      return [...render(createElement(section.Component, { ctx })).container.querySelectorAll(".ms-rows li span")].map((e) => e.textContent);
     };
-    expect(shown(400)).toEqual([t("rpt.mf_credit"), t("rpt.mf_cover")]);
-    expect(shown(1_000)).toEqual([t("rpt.mf_credit")]);
+    expect(shown(400)).toEqual([t("rpt.mf_cover")]);
+    expect(shown(1_000)).toEqual([]);
   });
 });
