@@ -1370,6 +1370,7 @@
    {
     "date": "2026-07-17",
     "cents": 219569,
+    "withCardCents": 159909,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1382,6 +1383,7 @@
    {
     "date": "2026-07-18",
     "cents": 216279,
+    "withCardCents": 144389,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1399,6 +1401,7 @@
    {
     "date": "2026-07-19",
     "cents": 216279,
+    "withCardCents": 144389,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1411,6 +1414,7 @@
    {
     "date": "2026-07-20",
     "cents": 214289,
+    "withCardCents": 142399,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1428,6 +1432,7 @@
    {
     "date": "2026-07-21",
     "cents": 214289,
+    "withCardCents": 134177,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1440,6 +1445,7 @@
    {
     "date": "2026-07-22",
     "cents": 214289,
+    "withCardCents": 134177,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1452,6 +1458,7 @@
    {
     "date": "2026-07-23",
     "cents": 214289,
+    "withCardCents": 134177,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1464,6 +1471,7 @@
    {
     "date": "2026-07-24",
     "cents": 566289,
+    "withCardCents": 485550,
     "forecast": false,
     "pay": true,
     "bill": false,
@@ -1481,6 +1489,7 @@
    {
     "date": "2026-07-25",
     "cents": 566289,
+    "withCardCents": 485550,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1493,6 +1502,7 @@
    {
     "date": "2026-07-26",
     "cents": 536289,
+    "withCardCents": 451450,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1510,6 +1520,7 @@
    {
     "date": "2026-07-27",
     "cents": 536289,
+    "withCardCents": 446522,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1522,6 +1533,7 @@
    {
     "date": "2026-07-28",
     "cents": 536289,
+    "withCardCents": 446522,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1534,6 +1546,7 @@
    {
     "date": "2026-07-29",
     "cents": 536289,
+    "withCardCents": 437468,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1546,6 +1559,7 @@
    {
     "date": "2026-07-30",
     "cents": 536289,
+    "withCardCents": 433480,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1558,6 +1572,7 @@
    {
     "date": "2026-07-31",
     "cents": 536289,
+    "withCardCents": 433480,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1570,6 +1585,7 @@
    {
     "date": "2026-08-01",
     "cents": 536289,
+    "withCardCents": 429007,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1582,6 +1598,7 @@
    {
     "date": "2026-08-02",
     "cents": 431289,
+    "withCardCents": 324007,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1599,6 +1616,7 @@
    {
     "date": "2026-08-03",
     "cents": 431289,
+    "withCardCents": 324007,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1611,6 +1629,7 @@
    {
     "date": "2026-08-04",
     "cents": 431289,
+    "withCardCents": 320562,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1623,6 +1642,7 @@
    {
     "date": "2026-08-05",
     "cents": 370049,
+    "withCardCents": 247774,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1640,6 +1660,7 @@
    {
     "date": "2026-08-06",
     "cents": 370049,
+    "withCardCents": 247774,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1652,6 +1673,7 @@
    {
     "date": "2026-08-07",
     "cents": 370049,
+    "withCardCents": 247774,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1664,6 +1686,7 @@
    {
     "date": "2026-08-08",
     "cents": 342059,
+    "withCardCents": 212534,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1681,6 +1704,7 @@
    {
     "date": "2026-08-09",
     "cents": 342059,
+    "withCardCents": 212534,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1693,6 +1717,7 @@
    {
     "date": "2026-08-10",
     "cents": 239250,
+    "withCardCents": 212534,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1710,6 +1735,7 @@
    {
     "date": "2026-08-11",
     "cents": 239250,
+    "withCardCents": 209053,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1722,6 +1748,7 @@
    {
     "date": "2026-08-12",
     "cents": 235208,
+    "withCardCents": 201534,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1739,6 +1766,7 @@
    {
     "date": "2026-08-13",
     "cents": 235208,
+    "withCardCents": 189757,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1751,6 +1779,7 @@
    {
     "date": "2026-08-14",
     "cents": 235208,
+    "withCardCents": 185786,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1763,6 +1792,7 @@
    {
     "date": "2026-08-15",
     "cents": 235208,
+    "withCardCents": 177768,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1775,6 +1805,7 @@
    {
     "date": "2026-08-16",
     "cents": 235208,
+    "withCardCents": 173845,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1787,6 +1818,7 @@
    {
     "date": "2026-08-17",
     "cents": 235208,
+    "withCardCents": 167276,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1799,6 +1831,7 @@
    {
     "date": "2026-08-18",
     "cents": 231918,
+    "withCardCents": 159935,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1816,6 +1849,7 @@
    {
     "date": "2026-08-19",
     "cents": 231918,
+    "withCardCents": 159443,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1828,6 +1862,7 @@
    {
     "date": "2026-08-20",
     "cents": 229928,
+    "withCardCents": 156765,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -1845,6 +1880,7 @@
    {
     "date": "2026-08-21",
     "cents": 229928,
+    "withCardCents": 156765,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1857,6 +1893,7 @@
    {
     "date": "2026-08-22",
     "cents": 229928,
+    "withCardCents": 151070,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1869,6 +1906,7 @@
    {
     "date": "2026-08-23",
     "cents": 229928,
+    "withCardCents": 144490,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1881,6 +1919,7 @@
    {
     "date": "2026-08-24",
     "cents": 229928,
+    "withCardCents": 142869,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1893,6 +1932,7 @@
    {
     "date": "2026-08-25",
     "cents": 581928,
+    "withCardCents": 480556,
     "forecast": false,
     "pay": true,
     "bill": false,
@@ -1910,6 +1950,7 @@
    {
     "date": "2026-08-26",
     "cents": 551928,
+    "withCardCents": 446820,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1927,6 +1968,7 @@
    {
     "date": "2026-08-27",
     "cents": 551928,
+    "withCardCents": 446820,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1939,6 +1981,7 @@
    {
     "date": "2026-08-28",
     "cents": 551928,
+    "withCardCents": 436926,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1951,6 +1994,7 @@
    {
     "date": "2026-08-29",
     "cents": 551928,
+    "withCardCents": 432039,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1963,6 +2007,7 @@
    {
     "date": "2026-08-30",
     "cents": 551928,
+    "withCardCents": 426642,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1975,6 +2020,7 @@
    {
     "date": "2026-08-31",
     "cents": 551928,
+    "withCardCents": 424604,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1987,6 +2033,7 @@
    {
     "date": "2026-09-01",
     "cents": 551928,
+    "withCardCents": 417845,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -1999,6 +2046,7 @@
    {
     "date": "2026-09-02",
     "cents": 446928,
+    "withCardCents": 311826,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2016,6 +2064,7 @@
    {
     "date": "2026-09-03",
     "cents": 446928,
+    "withCardCents": 311826,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2028,6 +2077,7 @@
    {
     "date": "2026-09-04",
     "cents": 446928,
+    "withCardCents": 311826,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2040,6 +2090,7 @@
    {
     "date": "2026-09-05",
     "cents": 385688,
+    "withCardCents": 245644,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2057,6 +2108,7 @@
    {
     "date": "2026-09-06",
     "cents": 385688,
+    "withCardCents": 245644,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2069,6 +2121,7 @@
    {
     "date": "2026-09-07",
     "cents": 385688,
+    "withCardCents": 244837,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2081,6 +2134,7 @@
    {
     "date": "2026-09-08",
     "cents": 357698,
+    "withCardCents": 216847,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2098,6 +2152,7 @@
    {
     "date": "2026-09-09",
     "cents": 357698,
+    "withCardCents": 216847,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2110,6 +2165,7 @@
    {
     "date": "2026-09-10",
     "cents": 230374,
+    "withCardCents": 213089,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2127,6 +2183,7 @@
    {
     "date": "2026-09-11",
     "cents": 230374,
+    "withCardCents": 203437,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2139,6 +2196,7 @@
    {
     "date": "2026-09-12",
     "cents": 226296,
+    "withCardCents": 192546,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2156,6 +2214,7 @@
    {
     "date": "2026-09-13",
     "cents": 226296,
+    "withCardCents": 192546,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2168,6 +2227,7 @@
    {
     "date": "2026-09-14",
     "cents": 226296,
+    "withCardCents": 184092,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2180,6 +2240,7 @@
    {
     "date": "2026-09-15",
     "cents": 226296,
+    "withCardCents": 170383,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2192,6 +2253,7 @@
    {
     "date": "2026-09-16",
     "cents": 226296,
+    "withCardCents": 165886,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2204,6 +2266,7 @@
    {
     "date": "2026-09-17",
     "cents": 226296,
+    "withCardCents": 165886,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2216,6 +2279,7 @@
    {
     "date": "2026-09-18",
     "cents": 223006,
+    "withCardCents": 152243,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2233,6 +2297,7 @@
    {
     "date": "2026-09-19",
     "cents": 223006,
+    "withCardCents": 151240,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2245,6 +2310,7 @@
    {
     "date": "2026-09-20",
     "cents": 221016,
+    "withCardCents": 141822,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2262,6 +2328,7 @@
    {
     "date": "2026-09-21",
     "cents": 221016,
+    "withCardCents": 141069,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2274,6 +2341,7 @@
    {
     "date": "2026-09-22",
     "cents": 221016,
+    "withCardCents": 137183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2286,6 +2354,7 @@
    {
     "date": "2026-09-23",
     "cents": 221016,
+    "withCardCents": 137183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2298,6 +2367,7 @@
    {
     "date": "2026-09-24",
     "cents": 221016,
+    "withCardCents": 137183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2310,6 +2380,7 @@
    {
     "date": "2026-09-25",
     "cents": 573016,
+    "withCardCents": 489183,
     "forecast": false,
     "pay": true,
     "bill": false,
@@ -2327,6 +2398,7 @@
    {
     "date": "2026-09-26",
     "cents": 543016,
+    "withCardCents": 459183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2344,6 +2416,7 @@
    {
     "date": "2026-09-27",
     "cents": 543016,
+    "withCardCents": 459183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2356,6 +2429,7 @@
    {
     "date": "2026-09-28",
     "cents": 543016,
+    "withCardCents": 459183,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2368,6 +2442,7 @@
    {
     "date": "2026-09-29",
     "cents": 543016,
+    "withCardCents": 453537,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2380,6 +2455,7 @@
    {
     "date": "2026-09-30",
     "cents": 543016,
+    "withCardCents": 453537,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2392,6 +2468,7 @@
    {
     "date": "2026-10-01",
     "cents": 543016,
+    "withCardCents": 449345,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2404,6 +2481,7 @@
    {
     "date": "2026-10-02",
     "cents": 438016,
+    "withCardCents": 343532,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2421,6 +2499,7 @@
    {
     "date": "2026-10-03",
     "cents": 438016,
+    "withCardCents": 334493,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2433,6 +2512,7 @@
    {
     "date": "2026-10-04",
     "cents": 438016,
+    "withCardCents": 334493,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2445,6 +2525,7 @@
    {
     "date": "2026-10-05",
     "cents": 362546,
+    "withCardCents": 259023,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2466,6 +2547,7 @@
    {
     "date": "2026-10-06",
     "cents": 362546,
+    "withCardCents": 250037,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2478,6 +2560,7 @@
    {
     "date": "2026-10-07",
     "cents": 362546,
+    "withCardCents": 244008,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2490,6 +2573,7 @@
    {
     "date": "2026-10-08",
     "cents": 334556,
+    "withCardCents": 211493,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2507,6 +2591,7 @@
    {
     "date": "2026-10-09",
     "cents": 334556,
+    "withCardCents": 211493,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2519,6 +2604,7 @@
    {
     "date": "2026-10-10",
     "cents": 245077,
+    "withCardCents": 211493,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2536,6 +2622,7 @@
    {
     "date": "2026-10-11",
     "cents": 245077,
+    "withCardCents": 211493,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2548,6 +2635,7 @@
    {
     "date": "2026-10-12",
     "cents": 240000,
+    "withCardCents": 194457,
     "forecast": false,
     "pay": false,
     "bill": true,
@@ -2565,6 +2653,7 @@
    {
     "date": "2026-10-13",
     "cents": 240000,
+    "withCardCents": 181811,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2577,6 +2666,7 @@
    {
     "date": "2026-10-14",
     "cents": 240000,
+    "withCardCents": 176923,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2589,6 +2679,7 @@
    {
     "date": "2026-10-15",
     "cents": 240000,
+    "withCardCents": 176923,
     "forecast": false,
     "pay": false,
     "bill": false,
@@ -2601,6 +2692,7 @@
    {
     "date": "2026-10-16",
     "cents": 236774,
+    "withCardCents": 173697,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2613,6 +2705,7 @@
    {
     "date": "2026-10-17",
     "cents": 233548,
+    "withCardCents": 170471,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2625,6 +2718,7 @@
    {
     "date": "2026-10-18",
     "cents": 227032,
+    "withCardCents": 163955,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2642,6 +2736,7 @@
    {
     "date": "2026-10-19",
     "cents": 223806,
+    "withCardCents": 160729,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2654,6 +2749,7 @@
    {
     "date": "2026-10-20",
     "cents": 218590,
+    "withCardCents": 155513,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2671,6 +2767,7 @@
    {
     "date": "2026-10-21",
     "cents": 215364,
+    "withCardCents": 152287,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2683,6 +2780,7 @@
    {
     "date": "2026-10-22",
     "cents": 212138,
+    "withCardCents": 149061,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2695,6 +2793,7 @@
    {
     "date": "2026-10-23",
     "cents": 560912,
+    "withCardCents": 497835,
     "forecast": true,
     "pay": true,
     "bill": false,
@@ -2712,6 +2811,7 @@
    {
     "date": "2026-10-24",
     "cents": 557686,
+    "withCardCents": 494609,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2724,6 +2824,7 @@
    {
     "date": "2026-10-25",
     "cents": 554460,
+    "withCardCents": 491383,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2736,6 +2837,7 @@
    {
     "date": "2026-10-26",
     "cents": 551234,
+    "withCardCents": 488157,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2748,6 +2850,7 @@
    {
     "date": "2026-10-27",
     "cents": 548008,
+    "withCardCents": 484931,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2760,6 +2863,7 @@
    {
     "date": "2026-10-28",
     "cents": 544782,
+    "withCardCents": 481705,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2772,6 +2876,7 @@
    {
     "date": "2026-10-29",
     "cents": 541556,
+    "withCardCents": 478479,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2784,6 +2889,7 @@
    {
     "date": "2026-10-30",
     "cents": 538330,
+    "withCardCents": 475253,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2796,6 +2902,7 @@
    {
     "date": "2026-10-31",
     "cents": 535104,
+    "withCardCents": 472027,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2808,6 +2915,7 @@
    {
     "date": "2026-11-01",
     "cents": 531878,
+    "withCardCents": 468801,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2820,6 +2928,7 @@
    {
     "date": "2026-11-02",
     "cents": 423652,
+    "withCardCents": 360575,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2837,6 +2946,7 @@
    {
     "date": "2026-11-03",
     "cents": 420426,
+    "withCardCents": 357349,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2849,6 +2959,7 @@
    {
     "date": "2026-11-04",
     "cents": 417200,
+    "withCardCents": 354123,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2861,6 +2972,7 @@
    {
     "date": "2026-11-05",
     "cents": 352734,
+    "withCardCents": 289657,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2878,6 +2990,7 @@
    {
     "date": "2026-11-06",
     "cents": 349508,
+    "withCardCents": 286431,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2890,6 +3003,7 @@
    {
     "date": "2026-11-07",
     "cents": 346282,
+    "withCardCents": 283205,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2902,6 +3016,7 @@
    {
     "date": "2026-11-08",
     "cents": 315066,
+    "withCardCents": 251989,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2919,6 +3034,7 @@
    {
     "date": "2026-11-09",
     "cents": 311840,
+    "withCardCents": 248763,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2931,6 +3047,7 @@
    {
     "date": "2026-11-10",
     "cents": 245537,
+    "withCardCents": 182460,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2948,6 +3065,7 @@
    {
     "date": "2026-11-11",
     "cents": 242311,
+    "withCardCents": 179234,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2960,6 +3078,7 @@
    {
     "date": "2026-11-12",
     "cents": 227295,
+    "withCardCents": 164218,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -2977,6 +3096,7 @@
    {
     "date": "2026-11-13",
     "cents": 224069,
+    "withCardCents": 160992,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -2989,6 +3109,7 @@
    {
     "date": "2026-11-14",
     "cents": 220843,
+    "withCardCents": 157766,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3001,6 +3122,7 @@
    {
     "date": "2026-11-15",
     "cents": 217617,
+    "withCardCents": 154540,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3013,6 +3135,7 @@
    {
     "date": "2026-11-16",
     "cents": 214391,
+    "withCardCents": 151314,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3025,6 +3148,7 @@
    {
     "date": "2026-11-17",
     "cents": 211165,
+    "withCardCents": 148088,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3037,6 +3161,7 @@
    {
     "date": "2026-11-18",
     "cents": 204649,
+    "withCardCents": 141572,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -3054,6 +3179,7 @@
    {
     "date": "2026-11-19",
     "cents": 201423,
+    "withCardCents": 138346,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3066,6 +3192,7 @@
    {
     "date": "2026-11-20",
     "cents": 196207,
+    "withCardCents": 133130,
     "forecast": true,
     "pay": false,
     "bill": true,
@@ -3083,6 +3210,7 @@
    {
     "date": "2026-11-21",
     "cents": 192981,
+    "withCardCents": 129904,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3095,6 +3223,7 @@
    {
     "date": "2026-11-22",
     "cents": 189755,
+    "withCardCents": 126678,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3107,6 +3236,7 @@
    {
     "date": "2026-11-23",
     "cents": 186529,
+    "withCardCents": 123452,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3119,6 +3249,7 @@
    {
     "date": "2026-11-24",
     "cents": 183303,
+    "withCardCents": 120226,
     "forecast": true,
     "pay": false,
     "bill": false,
@@ -3131,6 +3262,7 @@
    {
     "date": "2026-11-25",
     "cents": 532077,
+    "withCardCents": 469000,
     "forecast": true,
     "pay": true,
     "bill": false,
@@ -3145,7 +3277,12 @@
      "cents": 0
     }
    }
-  ]
+  ],
+  "low": {
+   "date": "2026-11-24",
+   "cents": 183303,
+   "withCardCents": 120226
+  }
  },
  "questions": {
   "share": 1,

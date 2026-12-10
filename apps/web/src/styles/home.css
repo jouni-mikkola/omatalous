@@ -13,6 +13,7 @@
 .tl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
 .tl-head > div { min-inline-size: 0; }
 .tl-head .segmented { flex: none; flex-wrap: nowrap; }
+.tl-switches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-8); }
 .tl-head .finding { margin: 0; }
 .tl-head .sync-stamp { color: var(--tone-fg2); white-space: nowrap; }
 .timeline .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
@@ -46,6 +47,9 @@
 .timeline-chart .tl-mark { stroke: var(--tone-bg); stroke-width: var(--stroke); }
 .timeline-chart .tl-pay { fill: var(--tone-hi); }
 .timeline-chart .tl-bill { fill: var(--tone-bad); }
+.timeline-chart .tl-zero { stroke: var(--tone-bad); stroke-width: var(--hairline); }
+.timeline-chart .tl-low { fill: var(--tone-bg); stroke: var(--tone-fg); stroke-width: var(--stroke-l); }
+.timeline-chart .tl-low-name { fill: var(--tone-fg); }
 .timeline-chart .tl-rule { stroke: var(--tone-fg2); stroke-width: var(--hairline); }
 .timeline-chart .tl-halo { fill: color-mix(in oklch, var(--tone-hi) 28%, transparent); }
 .timeline-chart .tl-dot { fill: var(--tone-fg); stroke: var(--tone-hi); stroke-width: var(--stroke); }
@@ -66,6 +70,7 @@
 .numbers > div { display: grid; gap: var(--sp-4); align-content: start; min-inline-size: 0; }
 .numbers dd { margin: 0; }
 .numbers dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
+.numbers dt small { display: block; font-size: inherit; }
 @media (max-width: 640px) { .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Tulossa: a hairline row for each payment, the sums at the right */

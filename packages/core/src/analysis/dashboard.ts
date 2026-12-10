@@ -187,7 +187,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const later = laterPeriods.at(-1);
   const beyond = (r: { date: IsoDate; source: string }) => r.date > addDays(ctx.today, AHEAD_DAYS) || (r.source === "income" && !!firstPeriod && r.date > firstPeriod.to);
   const timeline = basis && front && basis.ahead.missing !== "balance"
-    ? buildBalanceTimeline(ctx, counted, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
+    ? buildBalanceTimeline(ctx, counted, balances.filter((b) => b.type === "credit_card"), [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], medianEverydayPerDay(ctx, monthOf(ctx.today), basis.planned), later?.to ?? ctx.today)
     : null;
 
   return {

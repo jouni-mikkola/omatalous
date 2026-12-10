@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { TimelineChart } from "../../charts/forms/TimelineChart.tsx";
 import { LiveReadout } from "../../charts/kit/Readout.tsx";
-import { dayHeading, rowMoney, answerMoney } from "../../format.ts";
+import { dayHeading, dayMonth, rowMoney, answerMoney } from "../../format.ts";
 import { t, tn } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
 import { HeroFigure } from "../HeroFigure.tsx";
@@ -15,14 +15,19 @@ const SPAN_DAYS: Record<Span, number> = { "1": 30, "2": 60, "3": 90 };
 /**
  * Yhteenveto's page: the checking accounts' balance as one line from up to 90 days back to 30 ahead (`timeline`). The
  * readout above it is fixed: the figure and the day's own rows, today's when the pointer is away, the day under the
- * pointer, a touch or the arrow keys otherwise. The switch picks how far back the line starts.
+ * pointer, a touch or the arrow keys otherwise. The switch picks how far back the line starts. With `withCard` the line is the
+ * balance less the cards' debt, from the first day every card's balance is known. The lowest day ahead is the one marked dot.
  */
-export function Timeline({ timeline, today, stamp }: { timeline: NonNullable<DashboardData["timeline"]>; today: string; stamp: string | null }) {
+export function Timeline({ timeline, today, stamp, withCard, onWithCard }: { timeline: NonNullable<DashboardData["timeline"]>; today: string; stamp: string | null; withCard: boolean; onWithCard: (on: boolean) => void }) {
   const [span, setSpan] = useState<Span>("2");
   const [at, setAt] = useState<number | null>(null);
   const all = timeline.days;
   const first = Math.max(0, all.findIndex((d) => d.date === today) - SPAN_DAYS[span]);
-  const days = all.slice(first);
+  const hasCard = all.find((d) => d.date === today)?.withCardCents != null;
+  const shown = all.slice(first);
+  const days = withCard && hasCard ? shown.flatMap((d) => (d.withCardCents === null ? [] : [{ ...d, cents: d.withCardCents }])) : shown;
+  const lowAt = days.findIndex((d) => d.date === timeline.low.date);
+  const lowCents = withCard && hasCard ? timeline.low.withCardCents : timeline.low.cents;
   const todayAt = days.findIndex((d) => d.date === today);
   const picked = at !== null && at < days.length ? at : null;
   const day = days[picked ?? todayAt]!;
@@ -35,6 +40,21 @@ export function Timeline({ timeline, today, stamp }: { timeline: NonNullable<Das
           <h2 className="finding">{t("nav.overview")}</h2>
           {stamp && <p className="sync-stamp">{stamp}</p>}
         </div>
+        <div className="tl-switches">
+        {hasCard && (
+          <Segmented
+            label={t("home.tl_view")}
+            value={withCard ? "card" : "accounts"}
+            onChange={(next) => {
+              onWithCard(next === "card");
+              setAt(null);
+            }}
+            options={[
+              { value: "accounts", label: t("home.tl_view_accounts") },
+              { value: "card", label: t("home.tl_view_card") },
+            ]}
+          />
+        )}
         <Segmented
           label={t("home.tl_span")}
           value={span}
@@ -48,6 +68,7 @@ export function Timeline({ timeline, today, stamp }: { timeline: NonNullable<Das
             { value: "3", label: t("home.tl_span_3") },
           ]}
         />
+        </div>
       </header>
       <div className="tl-readout">
         <div className="tl-balance">
@@ -69,7 +90,7 @@ export function Timeline({ timeline, today, stamp }: { timeline: NonNullable<Das
           )}
         </ul>
       </div>
-      <TimelineChart days={days} today={todayAt} at={picked} onAt={setAt} label={t("home.tl_chart")} />
+      <TimelineChart days={days} today={todayAt} at={picked} onAt={setAt} label={t("home.tl_chart")} low={lowAt >= 0 ? lowAt : null} lowLabel={t("home.tl_low", { sum: answerMoney(lowCents ?? timeline.low.cents), date: dayMonth(timeline.low.date) })} zero={withCard && hasCard} />
       <LiveReadout text={`${label} ${answerMoney(day.cents)}`} />
     </section>
   );

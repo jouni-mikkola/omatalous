@@ -20,17 +20,16 @@ const TOP = 30;
 const BOTTOM = 26;
 /** The width a first paint draws at, before the box is measured. */
 const UNMEASURED = 640;
-/** A pay's name is left out when another mark stands closer than this many pixels. */
-const LABEL_ROOM = 56;
-/** A pay at the right edge ends its name at the dot, so the name does not run into the values of the grid lines. */
-const PAY_NAME_HALF = 28;
+/** The low point's name stands left of its dot, right of it when the dot is closer than this to the left edge. The line comes from above on that side, so the name sits under it. On a narrow chart it stands under the dot, over it where there is no room under. */
+const LOW_NAME_ROOM = 130;
 
 /**
  * The balance as a line a day over `days` (oldest first): solid up to today, dotted on a tinted band after it, the pays as
- * lime dots with their name and the bills as small dots. Three or four faint grid lines carry their values at the right edge.
+ * lime dots and the bills as small dots, none named (the readout names them on the day under the pointer). Three or four faint grid lines carry their values at the right edge.
  * `at` is the day the readout shows (null: today); the pointer, touch and the arrow keys move it, Escape lets go.
+ * `low` is the one marked day (the lowest ahead) with its `lowLabel`; `zero` draws the zero line of a balance that can be below it.
  */
-export function TimelineChart({ days, today, at, onAt, label }: { days: readonly TimelineDay[]; today: number; at: number | null; onAt: (i: number | null) => void; label: string }) {
+export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zero }: { days: readonly TimelineDay[]; today: number; at: number | null; onAt: (i: number | null) => void; label: string; low: number | null; lowLabel: string; zero: boolean }) {
   const [ref, measured] = useWidth<HTMLDivElement>();
   const gradient = useId().replace(/:/g, "");
   const width = measured || UNMEASURED;
@@ -47,7 +46,6 @@ export function TimelineChart({ days, today, at, onAt, label }: { days: readonly
   const aheadKeep = days.map((_, i) => i).filter((i) => i >= today);
   const xs = days.map((_, i) => x(i));
   const marks = days.flatMap((d, i) => (d.pay || d.bill ? [{ i, pay: d.pay }] : []));
-  const labelled = new Set(marks.filter((m) => m.pay && marks.every((o) => o === m || Math.abs(x(o.i) - x(m.i)) >= LABEL_ROOM || !o.pay)).map((m) => m.i));
   const monthStarts = days.flatMap((d, i) => (d.date.endsWith("-01") && i > 0 ? [{ i, text: monthTick(Number(d.date.slice(5, 7))) }] : []));
   const shown = at ?? today;
 
@@ -81,6 +79,7 @@ export function TimelineChart({ days, today, at, onAt, label }: { days: readonly
               </text>
             </g>
           ))}
+          {zero && y.domain[0] < 0 && y.domain[1] > 0 && <line className="tl-zero" x1={0} x2={plotW} y1={crisp(y(0))} y2={crisp(y(0))} />}
           <path className="tl-area" d={areaPath(days.map(() => floor), cents.map((c, i) => (i <= today ? c : null)), x, y)} fill={`url(#${gradient})`} />
           <path key={`past-${days[0]?.date}`} className="tl-line draw" d={linePath(cents, x, y, pastKeep)} />
           <path key={`ahead-${days[0]?.date}`} className="tl-line tl-ahead draw" d={linePath(cents, x, y, aheadKeep)} />
@@ -89,15 +88,16 @@ export function TimelineChart({ days, today, at, onAt, label }: { days: readonly
             {t("home.tl_today")}
           </text>
           {marks.map(({ i, pay }) => (
-            <g key={i}>
-              <circle className={pay ? "tl-mark tl-pay" : "tl-mark tl-bill"} cx={x(i)} cy={y(cents[i]!)} r={pay ? 4.5 : 3.5} />
-              {labelled.has(i) && (
-                <text className="tl-name" x={x(i)} y={y(cents[i]!) - 12} textAnchor={x(i) > plotW - PAY_NAME_HALF ? "end" : "middle"}>
-                  {t("home.coming_pay")}
-                </text>
-              )}
-            </g>
+            <circle key={i} className={pay ? "tl-mark tl-pay" : "tl-mark tl-bill"} cx={x(i)} cy={y(cents[i]!)} r={pay ? 4.5 : 3.5} />
           ))}
+          {low !== null && (
+            <g>
+              <circle className="tl-low" cx={x(low)} cy={y(cents[low]!)} r={6} />
+              <text className="tl-name tl-low-name" x={x(low) + (narrow ? 6 : x(low) < LOW_NAME_ROOM ? 12 : -12)} dy="0.32em" y={y(cents[low]!) + (narrow ? (plotH - y(cents[low]!) > 30 ? 20 : -16) : 0)} textAnchor={!narrow && x(low) < LOW_NAME_ROOM ? "start" : "end"}>
+                {lowLabel}
+              </text>
+            </g>
+          )}
           <line className="tl-axis" x1={0} x2={plotW} y1={crisp(plotH)} y2={crisp(plotH)} />
           {monthStarts.map((m) => (
             <text key={m.i} className="tl-name tl-month" x={x(m.i)} y={plotH + 18} textAnchor="middle">
