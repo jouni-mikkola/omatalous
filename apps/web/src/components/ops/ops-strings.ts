@@ -67,6 +67,16 @@ export const S = {
   get update() {
     return t("ops.update");
   },
+  get autoUpdate() {
+    return t("ops.auto_update");
+  },
+  autoUpdateHelp: (hour: number) => t("ops.auto_update_help", { hour }),
+  get autoUpdateTitle() {
+    return t("ops.auto_update_title");
+  },
+  get autoUpdateSubmit() {
+    return t("ops.auto_update_submit");
+  },
   get updateTitle() {
     return t("ops.update_title");
   },

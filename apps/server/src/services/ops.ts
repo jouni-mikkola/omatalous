@@ -266,6 +266,24 @@ async function slotRefusal(s: Services, action: OpsAction): Promise<Refusal | nu
   return null;
 }
 
+/** What the app itself needs to know before it asks for an update (ops-auto.ts): the helper, and whether it has reported a newer version. */
+export async function updateOffer(s: Services) {
+  const [helper, snapshot] = await Promise.all([helperInfo(s), loadSnapshot(s)]);
+  return { helper, available: withoutStaleOffer(snapshot, s.build.version).update_available === true, latest: snapshot.latest_version ?? null };
+}
+
+/**
+ * An update the app asks for by itself, in the name of the admin who turned that on (ops-auto.ts). The same refusals
+ * as a request from the page; the password was asked when the setting was turned on. False when nothing was queued.
+ */
+export async function requestUpdateByApp(s: Services, userId: string): Promise<boolean> {
+  await expireStale(s);
+  if ((await helperRefusal(s, "update")) || (await slotRefusal(s, "update"))) return false;
+  if (!(await insertQueued(s, { id: newId(), action: "update", requestedBy: userId, at: s.now().toISOString() }))) return false;
+  await recordEvent(s, { kind: "ops_request", userId, detail: `${ACTION_LABEL.update}: jonossa` });
+  return true;
+}
+
 export async function requestOp(s: Services, user: User, raw: unknown, req: Req) {
   const input = parseOpsRequest(raw);
   const { action } = input;

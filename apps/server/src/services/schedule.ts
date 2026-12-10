@@ -13,6 +13,7 @@ import { keepReserve } from "./disk.ts";
 import { sweepImportSessions } from "./data-import-session.ts";
 import { drainLookups, type LookupResult } from "./industry.ts";
 import { expireStale } from "./ops.ts";
+import { autoUpdateTick } from "./ops-auto.ts";
 import { finishPendingReprocess } from "./recovery.ts";
 import { upgradeAndLog } from "./upgrade.ts";
 import { pruneEvents } from "./security.ts";
@@ -110,6 +111,7 @@ export async function hourlyTick(s: Services): Promise<TickResult> {
   await chore("deleting expired sessions", () => s.users.deleteExpiredSessions(s.now()));
   await chore("pruning events", () => pruneEvents(s));
   await chore("dropping abandoned import sessions", async () => sweepImportSessions(s));
+  await chore("asking for the night's update", () => autoUpdateTick(s, hour, today)); // only with the setting on (ops-auto.ts)
   await chore("expiring stale requests", () => expireStale(s)); // a queued request nobody collected (no helper at all) ends as expired
   await chore("cleaning bank link states", () => s.settings.deleteOlder(LINK_STATE_PREFIX, new Date(s.now().getTime() - STATE_TTL_MS)));
   return { synced, lookup };
