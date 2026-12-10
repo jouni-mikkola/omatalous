@@ -70,7 +70,8 @@ describe("a merchant renamed by the card account's wording", () => {
     expect(await runUpgradeTasks(s, "0.10.0+tori")).toMatchObject({ users: 1, merchantsRenamed: 4 });
 
     // the two the household never sorted stay automatic; its two choices are kept on their own purchase, as its own
-    const after = ["Tori gifts/user", "Tori home/user", "Tori other/default", "Tori other/default"];
+    // (a purchase at the marketplace is shopping by the table of web brands)
+    const after = ["Tori gifts/user", "Tori home/user", "Tori shopping/rule", "Tori shopping/rule"];
     expect(await state()).toEqual(after);
     // the two rules chose differently: the new name has none, and the old names keep theirs for a rollback
     expect((await repo.listRules()).map((r) => r.pattern).sort()).toEqual([TORI[0]![1], TORI[1]![1]].sort());

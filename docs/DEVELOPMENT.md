@@ -51,6 +51,7 @@ packages/core/src            pure logic, no I/O (runs on Node and in the browser
   pairing-legs.ts            the pairing variants that read one leg against a list: card legs, loan payments, bill legs, pools, moves
   card-channel.ts            a card's payment channel, learned from paired rows on every run and stored nowhere
   industry.ts                trade register match, TOL code to category, which rows are businesses
+  merchant-knowledge.ts      well-known web brands (merchant-knowledge.json) and the guess for a web purchase nothing names
   pipeline.ts                categorize, transfers, merchant memory, industry; run after every change
   recurring.ts               subscriptions, bills, habits, income, price changes
   recurring-cadence.ts       the cadence table and fitting; recurring-cost.ts a series' cost

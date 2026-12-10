@@ -237,6 +237,10 @@ is never changed.
 5. Transfers: pairs of rows, a card's payment channel, the issuer fallback (*Card bills*).
 6. What the same merchant's other rows say: a payee that paid credit out is a lender (*Lenders*), and the register's
    industry gives the rest.
+7. A payment out that is still unknown: a brand of the table of well-known web brands gives its category, and a row that
+   looks like a web purchase (a web shop's payment service, a card purchase from another country, a shop platform's
+   mark, a domain as the name) is guessed as *Vaatteet ja ostokset*. A guess is marked "arvattu" on the row, counts as
+   its category and is never asked about (ADR 0051).
 
 A payment out on a category of spending that you split is read as its parts: one row per part with the part's amount and
 its category, in the date, merchant and account of the bank's row. The parts add up to the row, so the flows of the

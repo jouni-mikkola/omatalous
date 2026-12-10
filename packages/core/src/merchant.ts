@@ -366,6 +366,12 @@ const cityKey = (city: string) => fold(city).replace(/AE/g, "A").replace(/OE/g, 
  * the word may be the first of the name, so only the country goes. A town followed by nothing but a company form
  * ("TIKKURILA OYJ") is a company named for its town, kept.
  */
+/** The country code of a card account's text (CARD_ACCOUNT_TEXT, upper case), or null when the text is not one. */
+export function cardAccountCountry(s: string): string | null {
+  const m = CARD_ACCOUNT_TEXT.exec(s);
+  return m && (m[1] === undefined || isCurrencyCode(m[1])) && COUNTRY_CODES.has(m[2]!) ? m[2]! : null;
+}
+
 export function dropCardAccountPrefix(s: string): string {
   const m = CARD_ACCOUNT_TEXT.exec(s);
   if (!m || (m[1] !== undefined && !isCurrencyCode(m[1])) || !COUNTRY_CODES.has(m[2]!) || m[5] === undefined) return s;

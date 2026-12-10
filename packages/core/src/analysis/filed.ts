@@ -39,7 +39,7 @@ export function filedWithoutAsking(ctx: AnalysisContext, to: IsoDate = ctx.today
     else if (t.categorySource === "default" || t.category === "other" || t.category === "card_bill") continue;
     else {
       filed += cents;
-      if (t.categorySource === "industry") guess += cents;
+      if (t.categorySource === "industry" || t.categorySource === "guess") guess += cents;
     }
   }
   if (total === 0) return null;

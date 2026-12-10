@@ -96,9 +96,10 @@ export interface RawTransaction {
  * Where a category came from: the user by hand, a rule, the card's MCC, the
  * same merchant's other rows, the trade register, nothing (default),
  * transfer detection, a payment it cancels (match: a refund, money paid back), or the household's word about the
- * payer (payer: a role, see payer-role.ts).
+ * payer (payer: a role, see payer-role.ts), or the app's best guess from the shape of the row alone (guess: a web
+ * purchase nothing names, see merchant-knowledge.ts).
  */
-export const CATEGORY_SOURCES = ["user", "rule", "mcc", "merchant", "industry", "default", "transfer", "match", "payer"] as const;
+export const CATEGORY_SOURCES = ["user", "rule", "mcc", "merchant", "industry", "default", "transfer", "match", "payer", "guess"] as const;
 export type CategorySource = (typeof CATEGORY_SOURCES)[number];
 
 /** What money from a payer is: a share of the common costs, a sale, the member's own money, a gift, or pay or a benefit. */

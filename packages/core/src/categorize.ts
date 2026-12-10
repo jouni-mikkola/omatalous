@@ -35,7 +35,7 @@ export interface CategorizeInput {
 
 export interface CategorizeResult {
   category: string;
-  source: Exclude<CategorySource, "user" | "transfer" | "merchant" | "industry" | "match" | "payer">;
+  source: Exclude<CategorySource, "user" | "transfer" | "merchant" | "industry" | "match" | "payer" | "guess">;
   /** True when one of the user's own rules decided, so later steps leave the category alone. */
   byUser?: boolean;
 }
