@@ -42,6 +42,8 @@ function Months({ ctx }: SectionProps) {
   const sm: Spending = spending;
   const n = sm.months.length;
   const incomeOf = new Map(cashflow.months.map((m) => [m.month, m.incomeCents]));
+  // the table counts Menot as the columns do: the debt paid from savings is spending (the columns are the spending of Menot kuukausittain)
+  const tableMonths = cashflow.months.map((m): Month => ({ ...m, spendCents: m.spendCents === null ? null : m.spendCents + (m.fromSavingsCents ?? 0), fromSavingsCents: null }));
   const lastWhole = sm.complete.lastIndexOf(true);
   const picked = Math.max(0, month !== null && sm.months.includes(month) ? sm.months.indexOf(month) : lastWhole >= 0 ? lastWhole : n - 1);
   const cut = (i: number, k: number) => (sm.groups[k]!.values[i] ?? 0) - (mode === "regular" ? (sm.groups[k]!.large[i] ?? 0) : 0);
@@ -158,7 +160,7 @@ function Months({ ctx }: SectionProps) {
         chart={null}
         title={t("table.folded_months")}
         rows={cashflow.months.length}
-        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={tableMonths} rowKey={(m) => m.month} columns={monthColumns(tableMonths, ctx.running)} search={false} />}
       />
     </div>
   );

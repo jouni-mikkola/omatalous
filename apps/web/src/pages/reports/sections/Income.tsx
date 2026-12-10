@@ -1,7 +1,7 @@
 // Decision: whether the income holds: from which kind of income, which payer and which payments the money of the period came
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { query } from "../../../api.ts";
-import { date, percent } from "../../../format.ts";
+import { date, monthLong, percent } from "../../../format.ts";
 import type { ReportsData } from "../../../types.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import { t } from "../../../text.ts";
@@ -39,6 +39,8 @@ function Payers({ row }: { row: Row }) {
 
 function Income({ ctx }: SectionProps) {
   const r = ctx.data.income;
+  // the types add up the rows of every month in the period, a month in progress too, which the other figures of the page leave out
+  const incomplete = r.months.filter((m) => !m.complete && m.totalCents !== null).map((m) => monthLong(m.month).replace(/ \d{4}$/, ""));
   const columns: Column<Row>[] = [
     { key: "type", label: t("rpt.in_type"), kind: "text", rowHead: true, cell: (ty) => ty.label },
     { key: "share", label: t("rpt.fd_share"), kind: "share", className: () => "in-share-bar", cell: (ty) => percent(ty.shareOfAll), bar: { tone: "income", value: (ty) => ty.shareOfAll, max: 1 } },
@@ -61,6 +63,7 @@ function Income({ ctx }: SectionProps) {
         toolbar={false}
         csv={false}
       />
+      {incomplete.length > 0 && <p className="muted small">{t("rpt.in_types_incomplete", { months: incomplete.join(", ") })}</p>}
     </section>
   );
 }
