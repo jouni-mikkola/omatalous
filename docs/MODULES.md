@@ -245,7 +245,7 @@ interface WebModuleHost {
 ```
 
 `WebExtension` is the type in the web app's extension file: `id`, `settingsCard?`, `settingsAnchor?`, `page?` (`label`,
-`component`), `securityLabels?`, `rowPart?`, `rowMark?`.
+`component`), `securityLabels?`, `rowPart?`, `rowMark?`, `yearCards?`.
 
 `host.modules` holds `react`, `react/jsx-runtime`, `react-dom`, `@banking/core`, and the web's own files by their path
 under `apps/web/src` without the extension: `api`, `hooks`, `format`, `routes`, `types`, `css`, `design/tokens`,
@@ -263,6 +263,7 @@ stylesheets hold no state.
 |---|---|---|
 | `page` | the module | its own address `#/<id>`, its tab after the others, in the header and in the phone's tab bar (`Shell.tsx`) |
 | `settingsCard` | the module | Asetukset > Lisäosa (`#/settings/addon`), above the add-on's own card; an address of its `settingsAnchor` opens it there |
+| `yearCards` | the module | after the cards of the year on Vuosi: `yearCards({ year, from, to, scope })` answers the cards for that year (`id`, `order`, `tone`, `kicker`, `hero`, `line`, `chart`), none when it has nothing to say; the cards sort by `order`, then extension id and card id, and a rejected promise adds none |
 | `rowMark` | `rowFields` | on the line of a row of Tapahtumat, beside its tags; it keeps the row one line high |
 | `rowPart` | `rowFields` | in the opened row of Tapahtumat, above the payee's months |
 

@@ -2,8 +2,29 @@
  * What an add-on module adds to the web app, the web half of the server's extensions.ts (docs/MODULES.md). Empty unless
  * the server loaded a module and the page names it; `module-host.ts` then fills it before the first render.
  */
-import type { ComponentType } from "react";
-import type { TransactionItem } from "./types.ts";
+import type { ComponentType, ReactNode } from "react";
+import type { Scope, TransactionItem } from "./types.ts";
+
+/** What a year card is asked for: the year shown on Vuosi and the days it covers (the running year ends today). */
+export interface YearCardInput {
+  readonly year: string;
+  readonly from: string;
+  readonly to: string;
+  readonly scope: Scope;
+}
+
+/** One card an extension adds to Vuosi: a figure and a picture, drawn like the card of the year itself. */
+export interface YearCard {
+  /** Unique within the extension. */
+  readonly id: string;
+  /** The place among the cards of extensions: lower first, then by extension id and card id. */
+  readonly order: number;
+  readonly tone: "ink" | "sand" | "teal" | "lime";
+  readonly kicker: string;
+  readonly hero: string;
+  readonly line: string;
+  readonly chart: ReactNode;
+}
 
 export interface WebExtension {
   /** The server extension's id: its route prefix and its page id. */
@@ -20,6 +41,8 @@ export interface WebExtension {
   readonly rowPart?: ComponentType<{ row: TransactionItem }>;
   /** On a row's line in Tapahtumat, beside its tags: a mark that keeps the row one line high. */
   readonly rowMark?: ComponentType<{ row: TransactionItem }>;
+  /** After the cards of the year on Vuosi: the cards it has for that year, none when it has nothing to say. A failure leaves its cards out. */
+  readonly yearCards?: (input: YearCardInput) => Promise<readonly YearCard[]>;
 }
 
 export const WEB_EXTENSIONS: WebExtension[] = [];
@@ -73,6 +96,20 @@ export function reloadForAddOn(answer: { addOn?: boolean }, reload: () => void =
   }
   markAddOnFailed();
   return false;
+}
+
+/** The cards the extensions add to Vuosi, in the order of their `order`. An extension that fails adds none and the others still show. */
+export async function yearCardsOf(input: YearCardInput, extensions: readonly WebExtension[] = WEB_EXTENSIONS): Promise<{ extensionId: string; card: YearCard }[]> {
+  const lists = await Promise.all(
+    extensions.map(async (e) => {
+      try {
+        return ((await e.yearCards?.(input)) ?? []).map((card) => ({ extensionId: e.id, card }));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return lists.flat().sort((a, b) => a.card.order - b.card.order || a.extensionId.localeCompare(b.extensionId) || a.card.id.localeCompare(b.card.id));
 }
 
 /** The extensions with a page, in the order they were added. */

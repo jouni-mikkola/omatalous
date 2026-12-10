@@ -5,7 +5,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { WEB_EXTENSIONS, extensionPages } from "../src/extensions.ts";
+import { WEB_EXTENSIONS, type YearCard, type YearCardInput, extensionPages, yearCardsOf } from "../src/extensions.ts";
 import { type ListedRow, TxTable } from "../src/pages/TransactionRows.tsx";
 import type { TransactionItem } from "../src/types.ts";
 
@@ -54,6 +54,24 @@ describe("a row of Tapahtumat with an add-on module", () => {
     // a module that has neither point changes nothing either
     WEB_EXTENSIONS.push({ id: "example" });
     expect([list(told), list(told, true)]).toEqual(without);
+  });
+});
+
+const yearCard = (id: string, order: number): YearCard => ({ id, order, tone: "sand", kicker: id, hero: "1", line: "", chart: null });
+const input = { year: "2026", from: "2026-01-01", to: "2026-10-11", scope: "own" } as const;
+
+describe("the cards of an add-on module on Vuosi", () => {
+  it("are asked for the year shown, sorted by order then extension then id, and a module that fails or has none adds none", async () => {
+    expect(await yearCardsOf(input, [])).toEqual([]);
+    const asked: string[] = [];
+    const mods = [
+      { id: "b", yearCards: async (i: YearCardInput) => (asked.push(i.year), [yearCard("two", 2), yearCard("one", 1)]) },
+      { id: "a", yearCards: async () => [yearCard("late", 2)] },
+      { id: "broken", yearCards: async () => Promise.reject(new Error("down")) },
+      { id: "plain" },
+    ];
+    expect((await yearCardsOf(input, mods)).map((x) => `${x.extensionId}:${x.card.id}`)).toEqual(["b:one", "a:late", "b:two"]);
+    expect(asked).toEqual(["2026"]);
   });
 });
 
