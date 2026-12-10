@@ -10,7 +10,7 @@
  * debt taken for taxable income is, and nothing here tells that apart from a home loan, so its cost reads too high,
  * which is the safe side.
  */
-import { addMonthsToDate, DAYS_PER_MONTH, daysBetween, monthIndex, monthOf } from "./dates.ts";
+import { addMonthsToDate, daysBetween, monthsBetween } from "./dates.ts";
 import { centsOf, type Debt, partly } from "./debt-part.ts";
 import { dueDates, endOf, intervalOf } from "./loan-plan.ts";
 import { loanSchedule, type ScheduleRow } from "./loan-schedule.ts";
@@ -63,10 +63,6 @@ interface Flow {
 
 /** The rate tried at most, in thousandths of a percent: a cost over this is no figure to tell. */
 const MAX_RATE_MILLI = 100_000_000;
-
-/** The months from one day to another, a part month by its days. Due dates on the same day of the month are whole months apart. */
-const monthsBetween = (from: IsoDate, to: IsoDate): number =>
-  monthIndex(monthOf(to)) - monthIndex(monthOf(from)) + (Number(to.slice(8)) - Number(from.slice(8))) / DAYS_PER_MONTH;
 
 /**
  * The day the flows count from: one interval before the first payment left, where the interval that payment pays

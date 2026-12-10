@@ -88,6 +88,10 @@ export function addMonthsToDate(date: IsoDate, n: number): IsoDate {
 /** The mean month in days: a span of days as months. The one copy of this number. */
 export const DAYS_PER_MONTH = 30.44;
 
+/** The months from one day to another, a part month by its days. The same day of two months is whole months apart. */
+export const monthsBetween = (from: IsoDate, to: IsoDate): number =>
+  monthIndex(monthOf(to)) - monthIndex(monthOf(from)) + (Number(to.slice(8)) - Number(from.slice(8))) / DAYS_PER_MONTH;
+
 /** 0 = Monday … 6 = Sunday (1970-01-01 was a Thursday). */
 export function weekdayOf(s: IsoDate): number {
   return (((dayNumber(s) + 3) % 7) + 7) % 7;

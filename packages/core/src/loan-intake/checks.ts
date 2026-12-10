@@ -2,8 +2,7 @@
  * Cross-checks of one draft. A figure that disagrees with the others was probably misread, so the check lowers the
  * fields it compared to `check` and adds a warning. It never changes a value and never fills one in.
  */
-import { DAYS_PER_MONTH } from "../dates.ts";
-import type { IsoDate } from "../types.ts";
+import { monthsBetween } from "../dates.ts";
 import type { LoanDraftField, LoanDraftKey, LoanDraftValues, LoanDraftWarning, LoanDraftWarningId, LoanTextOptions } from "./types.ts";
 
 export type DraftFields = { [K in LoanDraftKey]?: LoanDraftField<LoanDraftValues[K]> };
@@ -43,12 +42,6 @@ export function lower(fields: DraftFields, warnings: LoanDraftWarning[], id: Loa
 const PARTS_SLACK_CENTS = 100;
 /** Whether `cents` equals one of the `candidates`: a payment can hold the other costs or leave them out. */
 const within = (cents: number, candidates: readonly number[]) => candidates.some((c) => Math.abs(cents - c) <= PARTS_SLACK_CENTS);
-
-function monthsBetween(from: IsoDate, to: IsoDate): number {
-  const [fy, fm, fd] = from.split("-").map(Number) as [number, number, number];
-  const [ty, tm, td] = to.split("-").map(Number) as [number, number, number];
-  return (ty - fy) * 12 + (tm - fm) + (td - fd) / DAYS_PER_MONTH;
-}
 
 /** One whole payment of a loan with `periods` payments left, at the rate of one period. */
 function paymentOf(repayment: LoanDraftValues["repayment"], balance: number, rate: number, periods: number): number {
