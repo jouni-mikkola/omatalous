@@ -221,6 +221,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_unsplit_no_plan": "Lainan ehdot puuttuvat",
   "rpt.mf_unsplit_no_loan": "Ei tallennettu lainaksi",
   "rpt.mf_unsplit_card": "Kortin tiliä ei ole yhdistetty",
+  "rpt.mf_unsplit_card_history": "Laskun ostot eivät ole kortin riveissä",
   "rpt.mf_unsplit_collection": "Perintä, jaosta ei ole tietoa",
   "rpt.mf_saved": "Säästöön siirretty",
   "rpt.mf_repaid": "Luottoa maksettu takaisin",

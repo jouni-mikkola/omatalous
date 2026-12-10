@@ -40,7 +40,7 @@ interface MerchantItem {
 
 const LIMIT = 200;
 /** A payee whose rows are a loan's payments carries the mark, so a lender does not read as a shop. */
-const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["loans", "mortgage", "student_loan"]);
+const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["loans", "car_loan", "mortgage", "student_loan"]);
 
 /**
  * The Kauppiaat tab of Tapahtumat: every merchant of a period with the category its rows go to. The filters live in the address (`q`, `category`, `from`, `to`), so a link from another page can open a month.

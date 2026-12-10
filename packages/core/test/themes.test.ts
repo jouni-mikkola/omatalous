@@ -117,7 +117,7 @@ describe("the table of themes", () => {
   it("has the car's finance under Velanhoito, not in Auto", () => {
     expect(THEMES.find((t) => t.id === "car")!.lines.some((l) => l.id === "finance")).toBe(false);
     expect(THEMES.find((t) => t.id === "loans")!.lines.map((l) => l.id)).toContain("loans");
-    expect(places([carLoan()])).toEqual(["Velanhoito / Kulutusluotot"]);
+    expect(places([carLoan()])).toEqual(["Velanhoito / Muut lainat ja luotot"]);
   });
 });
 
@@ -166,7 +166,7 @@ describe("a row's theme and line", () => {
   });
 
   it("a loan that names the car is debt service like another loan: Velanhoito, never Auto", () => {
-    expect(places([carLoan(), paid("2026-10-07", 120, LENDER, "loans", "KULUTUSLUOTTO")])).toEqual(["Velanhoito / Kulutusluotot", "Velanhoito / Kulutusluotot"]);
+    expect(places([carLoan(), paid("2026-10-07", 120, LENDER, "loans", "KULUTUSLUOTTO")])).toEqual(["Velanhoito / Muut lainat ja luotot", "Velanhoito / Muut lainat ja luotot"]);
   });
 
   it("a lease is Auto whatever its category, the same payee's other bill is not", () => {
@@ -199,8 +199,8 @@ describe("a row's theme and line", () => {
 
 describe("the theme Auto of a household that has not said how many cars it has", () => {
   const rows = [fuel("2026-10-01"), carInsurance(), vehicleTax(), carLoan(), lease()];
-  const inAuto = ["Auto / Polttoaine", "Auto / Liikenne- ja autovakuutus", "Auto / Ajoneuvovero", "Velanhoito / Kulutusluotot", "Auto / Leasing"];
-  const noAuto = ["Liikkuminen / Auto, polttoaine ja pysäköinti", "Vakuutukset / Vakuutukset", "Verot ja maksut / Verot, maksut ja sakot", "Velanhoito / Kulutusluotot", "Raha-asiat / Muut menot"];
+  const inAuto = ["Auto / Polttoaine", "Auto / Liikenne- ja autovakuutus", "Auto / Ajoneuvovero", "Velanhoito / Muut lainat ja luotot", "Auto / Leasing"];
+  const noAuto = ["Liikkuminen / Auto, polttoaine ja pysäköinti", "Vakuutukset / Vakuutukset", "Verot ja maksut / Verot, maksut ja sakot", "Velanhoito / Muut lainat ja luotot", "Raha-asiat / Muut menot"];
 
   it("exists with six purchases of fuel or charging in the window, and with five every row stays in the theme of its category", () => {
     expect(places(rows, notAsked(6))).toEqual(inAuto);

@@ -178,7 +178,7 @@
     "categories": [
      {
       "category": "loans",
-      "label": "Kulutusluotot",
+      "label": "Muut lainat ja luotot",
       "group": "Velanhoito",
       "kind": "debt",
       "totalCents": 28900,
@@ -4976,7 +4976,7 @@
    },
    {
     "category": "loans",
-    "label": "Kulutusluotot",
+    "label": "Muut lainat ja luotot",
     "tint": null,
     "group": "Velanhoito",
     "values": [
@@ -5344,7 +5344,7 @@
     },
     {
      "category": "loans",
-     "label": "Kulutusluotot",
+     "label": "Muut lainat ja luotot",
      "tint": null,
      "shareUnits": 14
     },

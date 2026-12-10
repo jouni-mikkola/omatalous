@@ -31,6 +31,7 @@ import { loansOf } from "../loans.ts";
 import { isCut } from "../shared.ts";
 import { LOAN_ROW_DAYS, LOAN_ROW_TOLERANCE_CENTS, LOAN_ROW_TOLERANCE_SHARE } from "../thresholds.ts";
 import { type Account, type IsoDate, isRevolving, type Loan, type Part, type UserInputs } from "../types.ts";
+import { billIssuer, issuerCards } from "./card-bills.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows } from "./context.ts";
 import { type DateRange, toDayRange } from "./period.ts";
 
@@ -44,8 +45,8 @@ export interface DebtSplit {
   unsplitCents: number;
 }
 
-/** Why a payee's rows are unsplit: its loan has no plan or rate that fits them, it is not saved as a loan, it is a card bill of a card that is not connected, or a collection. */
-export type UnsplitReason = "no_plan" | "no_loan" | "card" | "collection";
+/** Why a payee's rows are unsplit: its loan has no plan or rate that fits them, it is not saved as a loan, it is a card bill of a card that is not connected (`card`) or of a connected card whose rows do not hold the bill's purchases (`card_history`), or a collection. */
+export type UnsplitReason = "no_plan" | "no_loan" | "card" | "card_history" | "collection";
 
 /** The unsplit debt of one payee. `key` names a saved loan (`loan:<id>`) or a merchant; `label` is the loan's name or the merchant. */
 export interface UnsplitGroup {
@@ -314,6 +315,7 @@ export function debtSplitDetail(ctx: AnalysisContext, range: DateRange, inputs: 
   const keys = loans.flatMap((l) => l.seriesKey ?? []);
   const linked = savedLoanPaidBy(ctx, inputs);
   const loanOf = (t: AnalysisTx): Loan | undefined => loans.find((l) => l.seriesKey !== null && paysSeries(l.seriesKey, { accountId: t.accountId, merchant: t.merchant, amountCents: billCents(t) }, keys)) ?? linked(t);
+  const cardOf = issuerCards(ctx);
   const groups = new Map<string, UnsplitGroup>();
   for (const t of rows) {
     const debt = t.flows.debt;
@@ -325,7 +327,7 @@ export function debtSplitDetail(ctx: AnalysisContext, range: DateRange, inputs: 
     if (parts === undefined) {
       split.unsplitCents += debt;
       const loan = t.category === "card_bill" || t.category === "collection" ? undefined : loanOf(t);
-      const reason: UnsplitReason = t.category === "card_bill" ? "card" : t.category === "collection" ? "collection" : loan ? "no_plan" : "no_loan";
+      const reason: UnsplitReason = t.category === "card_bill" ? (cardOf(billIssuer(t)) ? "card_history" : "card") : t.category === "collection" ? "collection" : loan ? "no_plan" : "no_loan";
       const key = loan ? `loan:${loan.id}` : `${reason}:${t.merchant}`;
       const group = groups.get(key) ?? { key, label: loan ? loan.name : t.merchant, cents: 0, reason };
       group.cents += debt;

@@ -18,7 +18,7 @@ import { CONSUMER_LENDER_WORDS, INSTALMENT_SERVICE_WORDS, isInstalmentPlanText, 
 /** Under this a monthly charge is a fee or a small service, whatever its text says, and a credit paid in a refund. */
 export const MIN_LOAN_PAYMENT_CENTS = 2000;
 /** Interest alone is the cost of a card or an overdraft, and a collector's plan is paid to someone who lent nothing. */
-export const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["mortgage", "loans", "student_loan"]);
+export const LOAN_CATEGORIES: ReadonlySet<string> = new Set(["mortgage", "car_loan", "loans", "student_loan"]);
 /** A run with no payment for this many days has stopped. A due day moved to the month's end and back stays inside. */
 export const LENDER_ACTIVE_DAYS = 45;
 

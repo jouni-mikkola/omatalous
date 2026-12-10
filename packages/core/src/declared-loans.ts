@@ -12,6 +12,8 @@
  * loan's key names is never taken. Every step reads the rows of one payee, so a run of a single merchant
  * (`enrichIsland`) agrees with the full run.
  *
+ * A saved loan of kind car names its series the same way, and its rows are `car_loan` by the same steps.
+ *
  * A saved loan of kind card likewise names the series of its bills: a lender that issues cards and lends otherwise is paid
  * by its name alone, which the lender rule reads as a credit of unknown kind (`loans`), and the household's answer makes
  * those rows the card's bills (`card_bill`). A card's bill changes every month, so its key holds no amount and every
@@ -30,6 +32,11 @@ import { isLoanText } from "./wording.ts";
 /** The series keys of the saved loans that are the home loan, in a fixed order so two lists compare. */
 export function mortgageSeriesKeys(loans: readonly Loan[]): string[] {
   return loans.flatMap((loan) => (loan.kind === "mortgage" && loan.seriesKey ? [loan.seriesKey] : [])).sort();
+}
+
+/** The series keys of the saved car loans, in a fixed order so two lists compare. Their rows are `car_loan`, as the home loan's are `mortgage`. */
+export function carSeriesKeys(loans: readonly Loan[]): string[] {
+  return loans.flatMap((loan) => (loan.kind === "car" && loan.seriesKey ? [loan.seriesKey] : [])).sort();
 }
 
 /** The series keys of the saved card loans, in a fixed order so two lists compare. */
@@ -151,13 +158,19 @@ export function applyDeclaredLenders(next: readonly Transaction[], locked: Reado
   }
 }
 
-/** Reads the rows of the saved home loans' series as `mortgage`. Changes `next` in place; no such loan, no change. */
+/** Reads the rows of the saved home loans' series as `mortgage` and of the saved car loans' as `car_loan`. Changes `next` in place; no such loan, no change. */
 export function applyDeclaredMortgages(next: readonly Transaction[], locked: ReadonlySet<string>, loans: readonly Loan[] | undefined): void {
   if (!loans?.length) return;
-  const keys = mortgageSeriesKeys(loans);
+  applySeries(next, locked, loans, mortgageSeriesKeys(loans), "mortgage");
+  // after the home loans, so a row a home loan's series took is not a car loan's to take
+  applySeries(next, locked, loans, carSeriesKeys(loans), "car_loan");
+}
+
+/** Reads the rows of the series `keys` name as `category`, by the steps the head of this file tells. */
+function applySeries(next: readonly Transaction[], locked: ReadonlySet<string>, loans: readonly Loan[], keys: readonly string[], category: "mortgage" | "car_loan"): void {
   if (!keys.length) return;
   const others = loans.flatMap((loan) => loan.seriesKey ?? []);
-  const loanRows = next.filter((t) => t.amountCents < 0 && !t.isTransfer && (t.category === "loans" || t.category === "mortgage"));
+  const loanRows = next.filter((t) => t.amountCents < 0 && !t.isTransfer && (t.category === "loans" || t.category === category));
   for (const key of keys) {
     const rivals = others.filter((other) => other !== key);
     const payees = new Map<string, Transaction[]>();
@@ -176,7 +189,7 @@ export function applyDeclaredMortgages(next: readonly Transaction[], locked: Rea
       walk(oldest, seeds, taken);
       walk(oldest.reverse(), seeds, taken);
       for (const t of rows) {
-        if (taken.has(t.id) && t.category === "loans" && !locked.has(t.id) && !SETTLED.has(t.categorySource)) Object.assign(t, { category: "mortgage", categorySource: "rule" });
+        if (taken.has(t.id) && t.category === "loans" && !locked.has(t.id) && !SETTLED.has(t.categorySource)) Object.assign(t, { category, categorySource: "rule" });
       }
     }
   }
