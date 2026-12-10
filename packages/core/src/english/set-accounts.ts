@@ -33,4 +33,12 @@ export const EN_SET_ACCOUNTS: Record<keyof typeof FI_SET_ACCOUNTS, string> = {
   "set.acc.account_name": "Account name",
   "set.acc.accounts_appear_here": "Accounts appear here when you connect a bank or import a statement file.",
   "set.acc.try_sample_data": "Try the sample data.",
+  "set.else.title": "Own accounts that are not connected",
+  "set.else.own_account": "Own account at another bank",
+  "set.else.own_account_digits": "Own account •••• {digits}",
+  "set.else.rows_one": "{count} transfer",
+  "set.else.rows_many": "{count} transfers",
+  "set.else.out": "{amount} to the account",
+  "set.else.in": "{amount} from the account",
+  "set.else.connect": "Connect a bank",
 };

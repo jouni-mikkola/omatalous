@@ -86,6 +86,7 @@ export { isUnnamedMobilePay } from "./mobilepay.ts";
 export { isOwnMoneyService } from "./wording-moves.ts";
 export { billPayWay, type PayWay, payWayOf } from "./pay-way.ts";
 export { type CardRowText, cardRowText, homeCountryOf } from "./card-row.ts";
+export { type OwnAccountElsewhere, ownAccountsElsewhere } from "./analysis/own-elsewhere.ts";
 export * from "./analysis/flows.ts";
 export * from "./analysis/bridge-view.ts";
 export * from "./analysis/debt-split.ts";

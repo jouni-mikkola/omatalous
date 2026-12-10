@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, ownAccountsElsewhere, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -110,6 +110,8 @@ export function financeRoutes(s: Services) {
       accounts: await Promise.all(accountViews.map(async (account) => ({ ...account, digits: accountDigits(account), ...(paying.has(account.id) ? { loanPayment: true as const } : {}), ...uses.get(account.id), ...(await split(account, true)), reconcile: reconciled.get(account.id) ?? null }))),
       // without the bank of the owner's connection: the member sees the account by its name, and a card has no IBAN that tells more
       sharedAccounts: await Promise.all(sharedAccounts.map(async ({ bank: _bank, ...account }) => ({ ...account, digits: accountDigits(account), ...uses.get(account.id), ...(await split(account, false)), reconcile: reconciled.get(account.id) ?? null }))),
+      // the viewer's own accounts that no connection holds: the other end of repeated transfers in the viewer's own name
+      ownElsewhere: memoOn(own.ctx, "own-elsewhere", null, () => ownAccountsElsewhere(own.ctx)),
       members: members.map((m) => ({ id: m.id, displayName: m.displayName })),
       shares: await s.household.sharesOf(user.id),
       householdHasAccounts: await s.household.othersHaveAccounts(user.id),

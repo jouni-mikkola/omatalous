@@ -1,5 +1,5 @@
 /** Shapes of the server's JSON responses. Domain types come from @banking/core. */
-import type { BankFreshness, HealthRun, Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
+import type { BankFreshness, HealthRun, Fixings, Language, Loan, AccountType, AccountUse, ReconcileResult, Category, CategoryRule, DashboardAnswer, ReconcileVerdict, LoanProposal, OwnAccountElsewhere, RoundConsent, RoundView, Part, RecurringSeries, ReportsData, Transaction } from "@banking/core";
 
 export type { AccountType, Category, CategoryRule, ReportsData };
 /** What `GET /api/dashboard` sends, with the verdicts and the joint pools the server adds. */
@@ -148,6 +148,8 @@ export interface Meta {
   kinds: Record<string, string>;
   accounts: Account[];
   sharedAccounts: SharedAccount[];
+  /** The viewer's own accounts that no connection holds, seen as the other end of repeated transfers (core `ownAccountsElsewhere`). */
+  ownElsewhere?: OwnAccountElsewhere[];
   /** Another member has linked accounts: the start page then offers no example data. */
   householdHasAccounts: boolean;
   members: { id: string; displayName: string }[];

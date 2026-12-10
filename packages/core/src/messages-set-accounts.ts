@@ -35,4 +35,12 @@ export const FI_SET_ACCOUNTS = {
   "set.acc.account_name": "Tilin nimi",
   "set.acc.accounts_appear_here": "Tilit tulevat tähän, kun yhdistät pankin tai tuot tiliotteen tiedostosta.",
   "set.acc.try_sample_data": "Kokeile esimerkkitiedoilla.",
+  "set.else.title": "Omat tilit, joita ei ole yhdistetty",
+  "set.else.own_account": "Oma tili toisessa pankissa",
+  "set.else.own_account_digits": "Oma tili •••• {digits}",
+  "set.else.rows_one": "{count} siirto",
+  "set.else.rows_many": "{count} siirtoa",
+  "set.else.out": "tilille {amount}",
+  "set.else.in": "tililtä {amount}",
+  "set.else.connect": "Yhdistä pankki",
 } as const;
