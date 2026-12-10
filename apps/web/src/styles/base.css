@@ -202,7 +202,7 @@ code { background: var(--surface-2); padding: 1px 4px; border-radius: var(--radi
 textarea { font: inherit; color: inherit; width: 100%; min-height: 120px; padding: 8px 8px; font-family: var(--font-code); font-size: var(--fs-small); }
 
 a.btn:not(.btn-link) { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
-a.btn-primary { color: var(--on-fill); }
+a.btn.btn-primary:not(.btn-link) { color: var(--on-fill); }
 .spacer { flex: 1; }
 
 /* a category button that opens the real select on click (CategoryPicker) */

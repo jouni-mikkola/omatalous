@@ -16,6 +16,7 @@ type Problem = "table" | "camt" | "currency" | "accounts" | "balance" | "entry" 
 
 /** The layouts the household settled on stay in this browser, under the header of the bank's file: the header names no row. */
 const STORE = "omatalous.bank-csv-layout:";
+const ACCOUNT_STORE = "omatalous.bank-csv-account:";
 
 function recall(table: BankCsvTable): BankCsvLayout | null {
   try {
@@ -43,6 +44,18 @@ function open(text: string) {
   return { table, layout: remembered ?? guessBankCsvLayout(table) ?? { delimiter: table.delimiter, amount: null, debit: null, credit: null }, known: remembered !== null, camt: null };
 }
 
+/** The account a file belongs to, so the next file of the same bank needs no pick: a camt statement by its account number, a CSV by the account its columns were saved to last time. "" asks. */
+function matchingAccount(start: ReturnType<typeof open>, accounts: Meta["accounts"]): string {
+  const camt = start.camt && "read" in start.camt ? start.camt.read : null;
+  if (camt) return camt.iban ? (accounts.find((a) => a.iban === camt.iban)?.id ?? "") : "";
+  try {
+    const id = start.table ? localStorage.getItem(ACCOUNT_STORE + bankCsvKey(start.table.header)) : null;
+    return id && accounts.some((a) => a.id === id) ? id : "";
+  } catch {
+    return "";
+  }
+}
+
 /** `text` is the file as the picker read it; a new pick mounts this again (`key`). */
 /** The default name not yet taken: the server derives the account from its name, so an unnamed second file would land in the first one's account. */
 export function freeDefaultName(base: string, taken: string[]): string {
@@ -58,14 +71,14 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
   const [known, setKnown] = useState(start.known);
   const [problem, setProblem] = useState<Problem | null>(start.table || start.camt ? null : "table");
   const [camt, setCamt] = useState<{ read: BankCamtRead } | { refused: BankCamtError } | null>(start.camt);
-  const [account, setAccount] = useState("");
+  // the file's own accounts, and the user's bank-connected checking accounts, which the file fills in (the sync skips what the file holds)
+  const accounts = meta.accounts.filter((a) => a.provider === "bankfile" || (a.provider === "enablebanking" && a.type === "checking"));
+  const [account, setAccount] = useState(() => matchingAccount(start, accounts));
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [leftOut, setLeftOut] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
-  // the file's own accounts, and the user's bank-connected checking accounts, which the file fills in (the sync skips what the file holds)
-  const accounts = meta.accounts.filter((a) => a.provider === "bankfile" || (a.provider === "enablebanking" && a.type === "checking"));
 
   const full = layout && table && layout.date != null && layout.text != null && isBankCsvLayout(layout as BankCsvLayout, table.header.length) ? (layout as BankCsvLayout) : null;
   const read = useMemo(() => (table && full ? readBankCsvRows(table, full) : null), [table, full]);
@@ -111,7 +124,10 @@ export function BankRows({ text, meta, onChange }: { text: string; meta: Meta; o
         accountId = accountId ?? one.accountId ?? null;
       }
       try {
-        if (table && full) localStorage.setItem(STORE + bankCsvKey(table.header), JSON.stringify(full));
+        if (table && full) {
+          localStorage.setItem(STORE + bankCsvKey(table.header), JSON.stringify(full));
+          if (accountId) localStorage.setItem(ACCOUNT_STORE + bankCsvKey(table.header), accountId);
+        }
       } catch {
         // a browser that keeps nothing asks for the columns again
       }

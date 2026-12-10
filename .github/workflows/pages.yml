@@ -39,8 +39,9 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main || { echo "The tagged commit is not on main"; exit 1; }
       - name: Check the pages
         run: |
+          test -f relay/index.html
           for page in callback privacy terms; do test -f "relay/$page/index.html"; done
-          for f in relay/*/index.html; do
+          for f in relay/index.html relay/*/index.html; do
             # a page that loads anything from elsewhere does not ship
             if grep -Eiq '<script[^>]*src=|<link|<img|<iframe|https?://[a-z]' "$f"; then
               echo "$f references an outside resource"; exit 1

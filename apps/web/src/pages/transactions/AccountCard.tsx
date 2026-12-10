@@ -22,7 +22,7 @@ import "../../styles/holdings.css";
 
 export function AccountCard({ accountId, meta, scope }: { accountId: string; meta: Meta; scope: Scope }) {
   // the same request as Yhteenveto's, so its answer is reused when the reader comes from there
-  const { data } = useApi<DashboardData>(`/api/dashboard${query({ ...periodRange("month", meta.today), scope })}`, true);
+  const { data } = useApi<DashboardData>(`/api/dashboard${query({ ...periodRange("month", meta.anchor), scope })}`, true);
   const account = data?.holdings.accounts.find((a) => a.id === accountId);
   const card = data?.holdings.cards.find((c) => c.id === accountId);
   const found = account ?? card;

@@ -26,6 +26,8 @@ interface CamtRow {
 export interface BankCamtRead {
   periodFrom: IsoDate;
   periodTo: IsoDate;
+  /** The statement's account number, "" when it gives none: the web matches it to an account the household has. */
+  iban: string;
   rows: CamtRow[];
   /** Entries not booked yet, each as day and text: the balances count booked entries only. */
   unread: string[];
@@ -125,6 +127,7 @@ export function readBankCamt(xml: string): BankCamtRead | BankCamtError {
   if (!statements.length) return { error: "not_camt" };
   const accounts = new Set(statements.map((s) => text(s, "Acct", "Id", "IBAN") || text(s, "Acct", "Id", "Othr", "Id")));
   if (accounts.size > 1) return { error: "accounts" };
+  const iban = [...accounts][0] ?? "";
 
   const rows: CamtRow[] = [];
   const unread: string[] = [];
@@ -170,6 +173,6 @@ export function readBankCamt(xml: string): BankCamtRead | BankCamtError {
   const first = days[0]!;
   const last = days[days.length - 1]!;
   // the stated period is shown only when every statement states one and no row lies outside it; else the row days
-  if (allStated && statedFrom <= first && last <= statedTo) return { periodFrom: statedFrom, periodTo: statedTo, rows, unread };
-  return { periodFrom: first, periodTo: last, rows, unread };
+  if (allStated && statedFrom <= first && last <= statedTo) return { periodFrom: statedFrom, periodTo: statedTo, iban, rows, unread };
+  return { periodFrom: first, periodTo: last, iban, rows, unread };
 }

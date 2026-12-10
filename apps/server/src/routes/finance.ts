@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, billsBeforePayday, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, upcomingElsewhereCents, upcomingGroups } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, billsBeforePayday, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor, upcomingElsewhereCents, upcomingGroups } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -99,6 +99,7 @@ export function financeRoutes(s: Services) {
     return c.json({
       today,
       opening,
+      anchor: periodAnchor(today, own.ctx.txs.at(-1)?.bookingDate ?? null, opening),
       user,
       categories: categoriesIn(user.language),
       kinds: kindLabelsIn(user.language),

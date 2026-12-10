@@ -40,7 +40,7 @@ export function Overview({
   const [withCard, setWithCard] = useState(false);
   const hasData = meta.accounts.length > 0 || (scope === "household" && meta.sharedAccounts.length > 0);
   // no request while there are no accounts: the first one after demo data or a sync is a fresh fetch
-  const now = useApi<DashboardData>(hasData ? `/api/dashboard${query({ ...periodRange("month", meta.today), scope })}` : null, true);
+  const now = useApi<DashboardData>(hasData ? `/api/dashboard${query({ ...periodRange("month", meta.anchor), scope })}` : null, true);
 
   // a member who only sees accounts shared with them has nothing under "Oma"
   if (!hasData && meta.sharedAccounts.length > 0) {

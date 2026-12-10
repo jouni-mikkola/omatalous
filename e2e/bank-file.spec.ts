@@ -172,6 +172,8 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       await page.goto("/#/settings");
       await pick(csv([["03.01.2020", "-9,00", "KOLMAS RIVI"]]));
       await columns();
+      // the account of the last save is the default now; a new account is picked to name it
+      await page.getByRole("combobox", { name: "Tili", exact: true }).selectOption({ value: "" });
       await page.getByLabel("Tilin nimi").fill("Uusi tili");
       await page.getByRole("button", { name: "Tallenna rivit" }).click();
       await expect(page.getByText("Rivejä ei voi tallentaa tälle tilille.")).toBeVisible();

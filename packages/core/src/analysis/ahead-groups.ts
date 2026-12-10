@@ -4,6 +4,8 @@
  * What the first page and the bills page read of the window (`ahead.ts`) once the server has built it. A file of its own
  * so that the browser does not load the window's whole build (`cashAhead` and the analyses it reads) for them.
  */
+import { monthEnd, monthOf } from "../dates.ts";
+import type { IsoDate } from "../types.ts";
 import type { AheadData, AheadRow } from "./ahead.ts";
 
 /** A group of `upcoming` as Laskut lists it, with the group's one sum. */
@@ -30,6 +32,16 @@ export function openingMonth({ from, payday }: Pick<AheadData, "from" | "payday"
   if (!payday) return "month";
   const month = from.slice(0, 7);
   return (payday.expected ?? payday.date).slice(0, 7) === month ? "last-month" : "month";
+}
+
+/**
+ * The day Yhteenveto and Raportit count their months from: today, or the last day of the newest row's month when the
+ * page opens on the running month and the data stops before it (a household that imports files and has not for a
+ * while). The month presets then read the months that have data instead of the empty running one, and the page is a
+ * past month with no forecast of a month nobody has data for.
+ */
+export function periodAnchor(today: IsoDate, newestDay: IsoDate | null, opening: "month" | "last-month"): IsoDate {
+  return opening === "month" && newestDay && monthOf(newestDay) < monthOf(today) ? monthEnd(monthOf(newestDay)) : today;
 }
 
 /**
