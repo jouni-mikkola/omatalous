@@ -19,7 +19,7 @@ export interface ClaimPeriod {
 /** A claim covers a trip or a few months of costs: a longer span is two dates that are no period. */
 const MAX_DAYS = 366;
 const pad = (n: string): string => n.padStart(2, "0");
-const DASH = String.raw`\s*[-–—]\s*`;
+const DASH = String.raw`\s*[-–]\s*`;
 // 2025-07-12-2025-07-26, also with a slash or a space between
 const ISO_PAIR = new RegExp(String.raw`(?<!\d)(\d{4})-(\d{2})-(\d{2})(?:${DASH}|\s*/\s*|\s+)(\d{4})-(\d{2})-(\d{2})(?!\d)`);
 // 12.7.2025-26.7.2025, 12.7.-26.7.2025 and 12.-26.7.2025: the end tells what the start leaves out
