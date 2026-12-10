@@ -152,6 +152,10 @@ describe("the demo household", () => {
     expect(checking.intervals[0]).toMatchObject({ state: "matched", diffCents: 0 });
     expect(accounts.find((a) => a.type === "savings")!.reconcile).toMatchObject({ type: null, status: "unknown", reason: "only_available", intervals: [] });
     expect(accounts.find((a) => a.type === "credit_card")!.reconcile).toMatchObject({ type: null, status: "unknown", reason: "too_few" });
+    // the bank's row type says which bills pay themselves: the rent is typed in the bank each month, the e-invoices are not
+    const series = (await app.admin.call("GET", "/api/recurring")).body.series as { merchant: string; payWay?: string }[];
+    const ways = Object.fromEntries(series.filter((s) => s.payWay).map((s) => [s.merchant, s.payWay]));
+    expect(ways).toEqual({ Sato: "hand", Helen: "auto", Elisa: "auto" });
   });
 
   it("stops at a row that is one cent off: the stretch starts after it, and a second load makes the same answer", async () => {

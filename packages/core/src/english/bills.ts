@@ -98,6 +98,7 @@ export const EN_BILLS: Record<keyof typeof FI_BILLS, string> = {
   "bills.last_sums": "Last {sums}",
   "bills.status_estimate": "Estimate",
   "bills.chip_sub": "Subscription",
+  "bills.chip_hand": "Paid by hand",
   "bills.unknown_one": "The sum or day of {count} bill is not known",
   "bills.unknown_many": "The sum or day of {count} bills is not known",
   // Bills page frame

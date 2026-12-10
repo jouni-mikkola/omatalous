@@ -100,6 +100,7 @@ export const FI_BILLS = {
   "bills.last_sums": "Viimeksi {sums}",
   "bills.status_estimate": "Arvio",
   "bills.chip_sub": "Tilaus",
+  "bills.chip_hand": "Maksetaan itse",
   "bills.unknown_one": "{count} laskun summa tai päivä ei ole tiedossa",
   "bills.unknown_many": "{count} laskun summa tai päivä ei ole tiedossa",
   // Bills page frame

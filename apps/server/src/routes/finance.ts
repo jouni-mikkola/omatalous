@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, cashAhead, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -189,7 +189,14 @@ export function financeRoutes(s: Services) {
     const { ctx } = await s.analysis.get(s, userId, parseScope(c.req.query("scope")));
     // the household view shows the viewer's own marks, as the dashboard does
     const marks = await repoOf(userId).listMarks();
-    const series = memoOn(ctx, "recurring", marks, () => withoutWrongBills(ctx, marks).recurring.map(({ transactionIds: _ids, ...rest }) => rest));
+    const series = memoOn(ctx, "recurring", marks, () => {
+      const rows = standingById(ctx);
+      return withoutWrongBills(ctx, marks).recurring.map(({ transactionIds, ...rest }) => {
+        // what the bank says of the bill's newest payments: by itself or by hand
+        const payWay = rest.kind === "income" || rest.kind === "habit" ? null : billPayWay(transactionIds.flatMap((id) => rows.get(id) ?? []));
+        return payWay ? { ...rest, payWay } : rest;
+      });
+    });
     return c.json({ series, marks });
   });
 
