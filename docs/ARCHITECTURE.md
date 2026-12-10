@@ -71,6 +71,14 @@ each row becomes a block; series columns open as a labelled list beneath it. No 
 One subject's facts use `KeyValue` (`dl`); an empty list uses a sentence. A redundant view is deleted with its
 styles, tests and texts (see [ADR 0018](adr/0018-one-table-delete-redundant-views.md)).
 
+### The question box
+
+The search button of the header (and `/`) takes a typed question such as "Elisa 2026", "ruokakauppa marraskuu" or
+"suurin ostos" and opens the page that already shows the answer: a payee or a category in Tapahtumat for the
+period it names, a page such as Laskut, or the cards of Vuosi. `resolveQuestion` in `packages/core/src/question-box.ts`
+reads the words against the household's payee names and categories, in any Finnish case and with a slip of the keys. It
+uses no language model and sends nothing anywhere; text it does not know is a text search in Tapahtumat.
+
 ### The web stack
 
 The web app is React 19.3 with the React Compiler. Controls come from React Aria Components, with Finnish and
