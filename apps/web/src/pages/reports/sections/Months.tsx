@@ -158,7 +158,7 @@ function Months({ ctx }: SectionProps) {
         chart={null}
         title={t("table.folded_months")}
         rows={cashflow.months.length}
-        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running)} search={false} />}
+        table={<Table<Month> caption={t("rpt.sec_cashflow")} rows={cashflow.months} rowKey={(m) => m.month} columns={monthColumns(cashflow.months, ctx.running, true)} search={false} />}
       />
     </div>
   );
