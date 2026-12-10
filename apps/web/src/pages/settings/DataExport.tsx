@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { apiDownload, saveFile } from "../../api.ts";
-import { DataImport } from "./DataImport.tsx";
+import { settingsCardHash, SETTINGS_ANCHOR } from "../../routes.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Notice.tsx";
 import { t } from "../../text.ts";
-/** Asetukset > Vienti ja tuonti: the user's own data and what is shared with them as one file; its format is docs/DATA_EXPORT.md. */
+/** Asetukset > Vienti ja tuonti: the user's own data and what is shared with them as one file; its format is docs/DATA_EXPORT.md. The file comes back in at Pankit ja tilit > Tuo tiedostosta, which the card links to. */
 export function DataExport() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function DataExport() {
           <Button disabled={busy} aria-busy={busy} onClick={() => void download()}>
             {t("set.dx.export_all_data")}
           </Button>
-          <DataImport />
+          <Button href={settingsCardHash(SETTINGS_ANCHOR.statement)}>{t("set.dx.import_link")}</Button>
         </div>
       </div>
       {error && <Notice tone="error">{error}</Notice>}

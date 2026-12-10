@@ -6,4 +6,5 @@
 export const FI_SET_DX = {
   "set.dx.data": "Tiedot",
   "set.dx.export_all_data": "Vie kaikki tiedot",
+  "set.dx.import_link": "Tuo tiedostosta",
 } as const;

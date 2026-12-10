@@ -2,7 +2,8 @@
 import type { FI_CARD_FILE } from "../messages-card-file.ts";
 
 export const EN_CARD_FILE: Record<keyof typeof FI_CARD_FILE, string> = {
-  "card_file.title": "Statement from a file",
+  "card_file.title": "Import from a file",
+  "card_file.kinds": "A bank or card statement (CSV or camt.053) or the app's own export file. We recognise the file ourselves.",
   "card_file.pick": "Choose a file",
   "card_file.reading": "Reading…",
   "card_file.err_empty": "No rows were found in the file.",

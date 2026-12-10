@@ -31,7 +31,7 @@ export const FI_SET_CONNECTIONS = {
   "set.conn.connect_a_bank": "Yhdistä pankki",
   "set.conn.add_each_account_and_credit": "Lisää jokainen tili ja luottokortti erikseen.",
   "set.conn.the_administrator_must_first_turn": "Ylläpitäjän pitää ensin ottaa pankkiyhteydet käyttöön.",
-  "set.conn.no_app": "Ylläpitäjä asettaa pankkiyhteyden. Siihen asti voit tuoda tapahtumat tiliotteesta kohdassa Tiliote tiedostosta.",
+  "set.conn.no_app": "Ylläpitäjä asettaa pankkiyhteyden. Siihen asti voit tuoda tapahtumat tiliotteesta kohdassa Tuo tiedostosta.",
   "set.conn.open_control_panel": "Avaa Control Panel",
   "set.conn.bank": "Pankki",
   "set.conn.state": "Tila",

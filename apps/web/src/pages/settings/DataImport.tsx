@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { api } from "../../api.ts";
 import { KeyValue } from "../../components/table/KeyValue.tsx";
 import { Button } from "../../components/ui/Button.tsx";
@@ -116,11 +116,11 @@ export function storeLine(s: StorePlan): string {
 }
 
 /**
- * Asetukset > Vienti ja tuonti > "Tuo tiedot": reads the file of "Vie kaikki tiedot", stages it on the server, shows the dry run and
- * commits on "Tuo". It sits in the card head beside the export button; what it prints wraps to its own lines.
+ * Asetukset > Pankit ja tilit > Tuo tiedostosta, for the file of "Vie kaikki tiedot" (StatementFile picks the file and
+ * tells it from a statement): stages `text` on the server when it mounts, shows the dry run and commits on "Tuo".
+ * A new file is a new mount (`key`).
  */
-export function DataImport() {
-  const input = useRef<HTMLInputElement>(null);
+export function DataImport({ text }: { text: string }) {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ at: number; of: number } | null>(
     null,
@@ -130,7 +130,7 @@ export function DataImport() {
   const [error, setError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
-  const pick = async (file: File) => {
+  const start = async () => {
     setBusy(true);
     setError(null);
     setPlan(null);
@@ -138,7 +138,7 @@ export function DataImport() {
     try {
       let body: Record<string, unknown>;
       try {
-        body = JSON.parse(await file.text()) as Record<string, unknown>;
+        body = JSON.parse(text) as Record<string, unknown>;
       } catch {
         throw new Error(notOurs());
       }
@@ -167,9 +167,16 @@ export function DataImport() {
     } finally {
       setProgress(null);
       setBusy(false);
-      if (input.current) input.current.value = "";
     }
   };
+  // once for the file this mount was made for, also under StrictMode's second run of the effect
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `text` never changes: a new file is a new mount
+  }, []);
 
   const commit = async () => {
     if (!plan) return;
@@ -205,21 +212,6 @@ export function DataImport() {
 
   return (
     <>
-      <input
-        ref={input}
-        type="file"
-        accept=".json,application/json"
-        hidden
-        onChange={(e) => e.target.files?.[0] && void pick(e.target.files[0])}
-      />
-      <Button
-        
-        disabled={busy || plan !== null}
-        aria-busy={busy}
-        onClick={() => input.current?.click()}
-      >
-        {t("set.imp.import_data")}
-      </Button>
       {progress && (
         <div className="data-import-line">
           <progress value={progress.at} max={progress.of} aria-label={t("set.imp.import")} />{" "}

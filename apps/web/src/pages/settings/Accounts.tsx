@@ -1,15 +1,15 @@
 /**
  * Asetukset > Tilit: every account with its name and
  * type (the bank's code is a guess for savings, so the type can be changed; the IBAN or card number, bank and holder show in the Muokkaa form) and who uses it (AccountUse.tsx); the user's own name for any account;
- * balance and removal for the accounts the user brought in themselves (an earlier CSV import, demo). A bank account's balance comes
- * from the bank. Tietojen laatu sits under the table.
+ * balance and removal for the accounts the user brought in themselves (an earlier CSV import, demo). No balance is listed here:
+ * the accounts with their money are Varat ja velat's, which the card links to. Tietojen laatu sits under the table.
  */
 import { cardLimitCents, creditAccountLoan, creditUse } from "@banking/core";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { api } from "../../api.ts";
 import { type Column, Table } from "../../components/table/Table.tsx";
 import { useApi } from "../../hooks.ts";
-import { ACCOUNT_TYPE_LABEL, accountNumber, eurosText, money, moneyIn, parseEuros } from "../../format.ts";
+import { ACCOUNT_TYPE_LABEL, accountNumber, eurosText, money, parseEuros } from "../../format.ts";
 import { CONTROL_PANEL, leftOutText } from "../../consent-notices.ts";
 import type { Account, Connection, Meta } from "../../types.ts";
 import { isJoint, namesOther, optionsOf } from "./account-use.ts";
@@ -166,7 +166,6 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
     );
   const columns: Column<Account>[] = [
     { key: "name", label: t("set.acc.account"), kind: "text", rowHead: true, cell: nameCell },
-    { key: "balance", label: t("set.acc.balance"), kind: "money", main: true, cell: (a: Account) => (a.balanceCents === null ? "–" : a.use && isJoint(a.use) ? <>{moneyIn(a.balanceCents, a.currency)} <span className="small muted">{t("set.acc.balance_whole")}</span></> : moneyIn(a.balanceCents, a.currency)) },
     { key: "edit", label: t("set.acc.actions"), headHidden: true, kind: "text", className: () => "num", cell: editOf },
   ];
 
@@ -175,6 +174,7 @@ export function Accounts({ meta, onChange }: { meta: Meta; onChange: () => void 
       <div className="card-head">
         <div>
           <h2>{t("set.acc.accounts")}</h2>
+          {meta.accounts.length > 0 && <Button href="#/balances">{t("set.acc.balances_link")}</Button>}
         </div>
       </div>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}

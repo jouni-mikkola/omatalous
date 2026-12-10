@@ -29,7 +29,7 @@ export const EN_SET_CONNECTIONS: Record<keyof typeof FI_SET_CONNECTIONS, string>
   "set.conn.connect_a_bank": "Connect a bank",
   "set.conn.add_each_account_and_credit": "Add each account and credit card separately.",
   "set.conn.the_administrator_must_first_turn": "The administrator must first turn on bank connections.",
-  "set.conn.no_app": "The administrator sets up the bank connection. Until then you can import transactions from a statement under Statement from a file.",
+  "set.conn.no_app": "The administrator sets up the bank connection. Until then you can import transactions from a statement under Import from a file.",
   "set.conn.open_control_panel": "Open Control Panel",
   "set.conn.bank": "Bank",
   "set.conn.state": "State",

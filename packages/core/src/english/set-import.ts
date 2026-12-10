@@ -38,7 +38,6 @@ export const EN_SET_IMPORT: Record<keyof typeof FI_SET_IMPORT, string> = {
   "set.imp.not_imported_does_not_match": "Not imported: does not match or the month has not ended",
   "set.imp.the_file_is_not_an": "The file is not an Omatalous data file.",
   "set.imp.no_export_date": "no export date",
-  "set.imp.import_data": "Import data",
   "set.imp.import": "Import",
   "set.imp.file": "File",
   "set.imp.total": "Total",
