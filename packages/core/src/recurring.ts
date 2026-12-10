@@ -183,12 +183,29 @@ function clusterByAmount(txs: readonly SeriesInput[]): SeriesInput[][] {
   return clusters;
 }
 
-function habitSeries(id: string, merchant: string, txs: readonly SeriesInput[], today: IsoDate): RecurringSeries | null {
+/** A month holding more of a habit's recent purchases than this is a burst (a run of top-ups), not a habit of every month. Under `MIN_BURST_ROWS` rows a share says too little. */
+const MAX_BURST_SHARE = 0.6;
+const MIN_BURST_ROWS = 5;
+
+/**
+ * Do the purchases come in more than one month and no single month holds most of them? A habit's monthly figure is its
+ * recent total over the months, so a burst of one month would pass for a rate of every month.
+ */
+function isSpreadOverMonths(dates: readonly IsoDate[]): boolean {
+  const perMonth = new Map<string, number>();
+  for (const d of dates) perMonth.set(monthOf(d), (perMonth.get(monthOf(d)) ?? 0) + 1);
+  return perMonth.size >= 2 && (dates.length < MIN_BURST_ROWS || Math.max(...perMonth.values()) <= MAX_BURST_SHARE * dates.length);
+}
+
+/** `back`: money in from the merchant on the same account; refunds of the last 90 days come off the total. */
+function habitSeries(id: string, merchant: string, txs: readonly SeriesInput[], today: IsoDate, back: readonly SeriesInput[]): RecurringSeries | null {
   const occ = toOccurrences(txs);
   const recent = txs.filter((t) => daysBetween(t.bookingDate, today) <= 90);
-  if (recent.length < 4 || daysBetween(occ[0]!.date, today) < 45) return null;
+  if (recent.length < 4 || daysBetween(occ[0]!.date, today) < 45 || !isSpreadOverMonths(recent.map((t) => t.bookingDate))) return null;
   const last = occ[occ.length - 1]!;
-  const recentTotal = sum(recent.map((t) => Math.abs(t.amountCents)));
+  const refunds = sum(back.filter((t) => daysBetween(t.bookingDate, today) <= 90 && t.bookingDate <= today).map((t) => t.amountCents));
+  const recentTotal = sum(recent.map((t) => Math.abs(t.amountCents))) - refunds;
+  if (recentTotal <= 0) return null;
   const months = 90 / DAYS_PER_MONTH;
   const monthly = Math.round(recentTotal / months);
   return {
@@ -307,6 +324,11 @@ const VISITED_CATEGORIES = new Set([...SHOPPING_CATEGORIES, "car", "health"]);
 function isBill(occ: readonly Occurrence[], fit: { cadence: CadenceDef }, category: string, direction: "in" | "out"): boolean {
   // two repairs at a garage half a year apart can cost the same by chance: a third charge decides
   if (direction === "out" && occ.length < 3 && fit.cadence.days >= 180 && VISITED_CATEGORIES.has(category)) return false;
+  // a varying amount is a bill only while it keeps coming: after a long silence a single purchase is not the next bill
+  if (direction === "out" && fit.cadence.days >= 20 && !isFixedAmount(occ) && occ.length >= 2) {
+    const gap = daysBetween(occ[occ.length - 2]!.date, occ[occ.length - 1]!.date);
+    if (gap > 2 * fit.cadence.days + 2 * fit.cadence.tolerance) return false;
+  }
   if (direction === "in" || fit.cadence.days < 20 || isFixedAmount(occ)) return true;
   return occ.length >= MIN_BILL_CHARGES && !SHOPPING_CATEGORIES.has(category);
 }
@@ -391,10 +413,10 @@ function seriesOfGroup(id: string, merchant: string, direction: "in" | "out", gr
   if (products.length) {
     // a fixed product among everyday purchases: report both
     const inProducts = new Set(products.flatMap((p) => p.transactionIds));
-    const habit = direction === "out" ? habitSeries(id, merchant, group.filter((t) => !inProducts.has(t.id)), today) : null;
+    const habit = direction === "out" ? habitSeries(id, merchant, group.filter((t) => !inProducts.has(t.id)), today, back) : null;
     return habit ? [...products, habit] : products;
   }
-  const habit = direction === "out" ? habitSeries(id, merchant, group, today) : null;
+  const habit = direction === "out" ? habitSeries(id, merchant, group, today, back) : null;
   return habit ? [habit] : [];
 }
 
