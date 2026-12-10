@@ -37,7 +37,7 @@ describe("the groups of Erääntyvät maksut", () => {
   it("a pay that ends the window splits the list at its day; a bill paid from the pay goes after it; a card's charges are last", () => {
     const row = (date: string, cents: number, more = {}) => ({ date, name: date, category: null, cents, source: "recurring" as const, ...more });
     const upcoming = [row("2026-10-12", -1000), row("2026-10-15", -2000, { withPay: true }), row("2026-10-13", -300, { onCard: true }), row("2026-10-20", -4000), row("2026-10-21", 500)];
-    const payday = { date: "2026-10-15", name: "Palkka", pay: null };
+    const payday = { date: "2026-10-15", name: "Palkka", category: "salary", pay: null };
     expect(upcomingGroups({ upcoming, to: "2026-10-14", reason: "payday", payday })).toEqual([
       { key: "window", rows: [0], cents: 1000 },
       { key: "after", rows: [1, 3], cents: 6000 },
@@ -70,6 +70,6 @@ describe("the month Yhteenveto opens on", () => {
   it("a household with no regular pay opens on the running month", () => {
     expect(openingMonth({ from: "2026-10-03", payday: null })).toBe("month");
     // a pay behind its day this month has not come
-    expect(openingMonth({ from: "2026-10-17", payday: { date: "2026-10-17", expected: "2026-10-15", name: "Palkka", pay: null } })).toBe("last-month");
+    expect(openingMonth({ from: "2026-10-17", payday: { date: "2026-10-17", expected: "2026-10-15", name: "Palkka", category: "salary", pay: null } })).toBe("last-month");
   });
 });

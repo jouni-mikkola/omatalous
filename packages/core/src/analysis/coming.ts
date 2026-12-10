@@ -14,7 +14,8 @@ import { AHEAD_DAYS, MAJOR_PAY_SHARE, MAX_PAYDAY_DAYS, MIN_PAY_GAP_DAYS } from "
 import type { IsoDate, UserInputs } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, standingOf } from "./context.ts";
 import { expectedBillRows } from "./forecast.ts";
-import { nextPayDate, payDayOf } from "./income.ts";
+import { INCOME_TYPES, type IncomeType, incomeTypes, nextPayDate, payDayOf } from "./income.ts";
+import { type Pay, type PayEstimate, payEstimate } from "./pay-estimate.ts";
 
 /**
  * The coming pay days of an income series. A monthly salary comes on its pay day as `payDayOf` finds it from the days it
@@ -57,6 +58,15 @@ interface ComingPays {
   major: ComingPay[];
   /** The nearest pay among them whose day is still to come, at most `MAX_PAYDAY_DAYS` away: the payday, whatever else is late or behind. */
   next: { s: RecurringSeries; past: IsoDate[]; day: IsoDate } | null;
+  /** The regular pays of a series that came (holiday pay and other pay left out), as rows. */
+  regularOf: (s: RecurringSeries) => Pay[];
+  /** The estimate of a series' pay due on `due`, from its regular pays only (holiday pay and other pay left out); null under three pays. */
+  payOf: (s: RecurringSeries, due: IsoDate) => PayEstimate | null;
+  /**
+   * The one figure of a coming pay, for every list and line that shows it: the estimate's usual sum, or the series' typical
+   * sum where the pays are too few for an estimate. (`PayEstimate.floorCents` is the least the window counts on, not this figure.)
+   */
+  payCents: (s: RecurringSeries, due: IsoDate) => number;
 }
 
 /** The incomes and their coming pay days, as far as two paydays reach (each at most `MAX_PAYDAY_DAYS` after the one before). */
@@ -78,7 +88,17 @@ export function comingPays(ctx: AnalysisContext): ComingPays {
   const major = (top ? pays.filter((p) => p.s.typicalAmountCents >= top.typicalAmountCents * MAJOR_PAY_SHARE) : []).sort((a, b) => b.s.typicalAmountCents - a.s.typicalAmountCents);
   const near = addDays(from, MAX_PAYDAY_DAYS);
   const [next = null] = major.flatMap((p) => p.expected.filter((d) => d >= from && d <= near).slice(0, 1).map((day) => ({ s: p.s, past: p.past, day }))).sort((a, b) => a.day.localeCompare(b.day));
-  return { incomes, top, rowsOf, pays, major, next };
+  let types: Map<string, IncomeType> | null = null;
+  const regularOf = (s: RecurringSeries): Pay[] => {
+    types ??= incomeTypes(standingOf(ctx).txs);
+    return s.transactionIds.flatMap((id) => {
+      const t = rowsOf.get(id);
+      return t && t.amountCents > 0 && INCOME_TYPES[types!.get(id) ?? "other_income"].regular ? [{ id, date: t.bookingDate, cents: t.amountCents }] : [];
+    });
+  };
+  const payOf = (s: RecurringSeries, due: IsoDate): PayEstimate | null => payEstimate(regularOf(s), from, due);
+  const payCents = (s: RecurringSeries, due: IsoDate): number => payOf(s, due)?.usualCents ?? s.typicalAmountCents;
+  return { incomes, top, rowsOf, pays, major, next, regularOf, payOf, payCents };
 }
 
 interface ComingRow {
@@ -134,7 +154,7 @@ export function comingList(ctx: AnalysisContext, inputs: UserInputs, found: Comi
   for (const { s, expected, dates } of found.pays) {
     dates.forEach((date, i) => {
       if (date > until || (waited.has(s) && expected[i]! < today)) return;
-      rows.push({ date, name: s.merchant, category: s.category, cents: s.typicalAmountCents, source: "income", lastCents: null });
+      rows.push({ date, name: s.merchant, category: s.category, cents: found.payCents(s, expected[i]!), source: "income", lastCents: null });
     });
   }
   const opts = { cancelled: cancelledSubjects(inputs, today), savings: true };

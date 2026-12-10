@@ -1,5 +1,5 @@
 // Decision: which days the bills of the next months fall on and how large each is, so a heavy week is seen before it comes
-import { addDays, type BillsBeforePayday, daysBetween, monthEnd } from "@banking/core";
+import { addDays, type BillsBeforePayday, daysBetween, isPayCategory, monthEnd } from "@banking/core";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from "react";
 import { LiveReadout } from "../../charts/kit/Readout.tsx";
 import { css } from "../../css.ts";
@@ -155,7 +155,7 @@ export function BillStrip({ calendar, before, today, action }: { calendar: Calen
               {d.bills.map((b, k) => (
                 <i key={`${k}:${b.payee}`} className="bs-seg" data-estimate={b.state === "estimate" ? "" : undefined} ref={css({ height: `${(b.cents / reach) * 100}%` })} />
               ))}
-              {d.pay.length > 0 && <i className="bs-pay" />}
+              {d.pay.some((r) => isPayCategory(r.category)) && <i className="bs-pay" />}
             </span>
           ))}
         </div>

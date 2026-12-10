@@ -321,11 +321,11 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     for (const [i, date] of dates.entries()) {
       // a pay to wait for whose day has gone by has not come: it is no row
       if (date > windowEnd || (waited.has(s) && expected[i]! < today)) continue;
-      rows.push({ ...income, date, cents: s.typicalAmountCents, state: "known" });
+      rows.push({ ...income, date, cents: found.payCents(s, expected[i]!), state: "known" });
     }
     // beyond the pays found, a regular pay comes at its typical sum, on the days of the same rule
     const reached = expected.at(-1) ?? today;
-    for (const d of payDates(s, past, windowEnd)) if (d > reached) rows.push({ ...income, date: d, cents: s.typicalAmountCents, state: "estimate" });
+    for (const d of payDates(s, past, windowEnd)) if (d > reached) rows.push({ ...income, date: d, cents: found.payCents(s, d), state: "estimate" });
   }
 
   const months = Array.from({ length: YEAR_MONTHS }, (_, i): BillMonth => {

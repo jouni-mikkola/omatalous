@@ -14,7 +14,7 @@ const rows: AheadRow[] = [
   row("2026-12-06", "Sähkö", 130),
   { ...row("2026-12-08", "Rahasto", 150), category: "investments" },
 ];
-const payday: AheadData["payday"] = { date: "2026-12-10", name: "Esimerkki Oy", pay: null };
+const payday: AheadData["payday"] = { date: "2026-12-10", name: "Esimerkki Oy", category: "salary", pay: null };
 const aheadWith = (startCents: number | null): Pick<AheadData, "reason" | "payday" | "rows" | "balance"> => ({
   reason: "payday",
   payday,

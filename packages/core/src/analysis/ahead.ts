@@ -25,9 +25,9 @@ import { type AnalysisContext, type AnalysisTx, standingOf } from "./context.ts"
 import { expectedEverydayPerDay } from "./expected.ts";
 import { expectedBillRows } from "./forecast.ts";
 import { loanChargeEnds, nextAmountBasis } from "../loan-charge-ends.ts";
-import { INCOME_TYPES, type IncomeType, incomeTypes, payDayOf } from "./income.ts";
+import { payDayOf } from "./income.ts";
 import { cardPaymentRows, cardPayments, type Pool, poolOf, poolPays, type UnresolvedCard, unresolvedCards } from "./pool.ts";
-import { type Pay, type PayEstimate, payEstimate, payEvidence } from "./pay-estimate.ts";
+import { type Pay, type PayEstimate, payEvidence } from "./pay-estimate.ts";
 import { AHEAD_DAYS, CARD_PACE_DAYS, CARD_PACE_MIN_PAYMENTS } from "../thresholds.ts";
 
 /** A payment row of a regular saving (category kind `savings`): it leaves the accounts but is no bill. The one test of Laskut and of the parts of Jää palkkapäivänä. */
@@ -152,6 +152,8 @@ interface Payday {
   next?: IsoDate;
   /** The payer. */
   name: string;
+  /** The category of the pay's series. */
+  category: string;
   /** What the pay is expected to be, from the regular pays of the series; null under three pays. */
   pay: PayEstimate | null;
 }
@@ -291,17 +293,7 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
 
   // the incomes and the pays to wait for, as the coming list has them (coming.ts); its reach is past this window's
   const found = comingPays(ctx);
-  const { top, rowsOf, pays, major, next } = found;
-  // the estimate of a series' next pay: from its regular pays only, holiday pay and other pay left out
-  let types: Map<string, IncomeType> | null = null;
-  const regularOf = (s: RecurringSeries): Pay[] => {
-    types ??= incomeTypes(standingOf(ctx).txs);
-    return s.transactionIds.flatMap((id) => {
-      const t = rowsOf.get(id);
-      return t && t.amountCents > 0 && INCOME_TYPES[types!.get(id) ?? "other_income"].regular ? [{ id, date: t.bookingDate, cents: t.amountCents }] : [];
-    });
-  };
-  const payOf = (s: RecurringSeries, due: IsoDate): PayEstimate | null => payEstimate(regularOf(s), from, due);
+  const { top, pays, major, next, regularOf, payOf } = found;
   // `next`, the nearest pay among them whose day is still to come, ends the window
   // one whose day has gone by and that is not late yet: it has not come, so it ends no window
   const behind = major.find((p) => p.expected.length > 0 && p.expected[0]! < from);
@@ -313,15 +305,15 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
   if (top?.overdue) {
     reason = "late";
     const due = top.nextDate ?? top.lastDate;
-    payday = { date: due, name: top.merchant, pay: payOf(top, due) };
+    payday = { date: due, name: top.merchant, category: top.category, pay: payOf(top, due) };
     paySeries = top;
   } else if (behind) {
     reason = "payday";
-    payday = { date: from, expected: behind.expected[0]!, ...(next ? { next: next.day } : {}), name: behind.s.merchant, pay: payOf(behind.s, behind.expected[0]!) };
+    payday = { date: from, expected: behind.expected[0]!, ...(next ? { next: next.day } : {}), name: behind.s.merchant, category: behind.s.category, pay: payOf(behind.s, behind.expected[0]!) };
     paySeries = behind.s;
   } else if (next) {
     reason = "payday";
-    payday = { date: next.day, name: next.s.merchant, pay: payOf(next.s, next.day) };
+    payday = { date: next.day, name: next.s.merchant, category: next.s.category, pay: payOf(next.s, next.day) };
     paySeries = next.s;
   }
   const to = !next ? addDays(from, AHEAD_DAYS) : next.day > from ? addDays(next.day, -1) : from;
