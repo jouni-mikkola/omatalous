@@ -125,8 +125,8 @@ export function subscriptionsMonthlyCents(
 const MERCHANT_MONTHS = 12;
 
 /**
- * A merchant is paid regularly when money went out in at least this many of those months and in at least half of them:
- * a few purchases in a year, or one heavy month among quiet ones, have no monthly figure.
+ * A merchant is paid regularly when money went out in at least this many of those months and in at least two thirds of them:
+ * a few purchases in a year, half the months with a heavy one among them, have no monthly figure.
  */
 const MERCHANT_MIN_PAID_MONTHS = 3;
 
@@ -151,7 +151,7 @@ export function merchantBasis(ctx: AnalysisContext): MerchantBasis {
 
 /** A merchant's figure per month and the year it comes from. */
 export interface MerchantMonthly {
-  /** Positive cents; null without an active series and without money out in at least `MERCHANT_MIN_PAID_MONTHS` and half of the basis months. */
+  /** Positive cents; null without an active series and without money out in at least `MERCHANT_MIN_PAID_MONTHS` and two thirds of the basis months. */
   monthlyCents: number | null;
   /** The series' year, or the money out of the months counted. */
   yearCents: number;
@@ -174,14 +174,14 @@ export function sixMonthChange(monthly: readonly number[]): number | null {
  * A merchant's figure per month, one definition for Laskut, Kauppiaat and the merchant summary: an active series gives
  * its own cost; any other merchant the money out of the basis months (`outInMonths`, own transfers left out) over their
  * number, so the running month and the months before the history began never pull it down. That holds only for a payee
- * paid in at least `MERCHANT_MIN_PAID_MONTHS` and half of those months (`paidMonths`): a purchase now and then is not a monthly cost. A payee
+ * paid in at least `MERCHANT_MIN_PAID_MONTHS` and two thirds of those months (`paidMonths`): a purchase now and then is not a monthly cost. A payee
  * with nothing paid in the newest two of the basis months (`recentOutCents`) has stopped, and its past months say no cost of today.
  */
 export function merchantMonthly(basis: MerchantBasis, merchant: string, outInMonths: number, paidMonths: number, recentOutCents: number): MerchantMonthly {
   const series = basis.series.get(merchant);
   if (series) return { monthlyCents: series.monthlyCents, yearCents: series.yearlyCents, months: 0, fromSeries: true };
   const n = basis.months.length;
-  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS && paidMonths * 2 >= n && recentOutCents > 0 ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
+  return { monthlyCents: n && paidMonths >= MERCHANT_MIN_PAID_MONTHS && paidMonths * 3 >= n * 2 && recentOutCents > 0 ? Math.round(outInMonths / n) : null, yearCents: outInMonths, months: n, fromSeries: false };
 }
 
 const CADENCE_MONTHS = { quarterly: 3, semiannual: 6, yearly: 12 } as const;
