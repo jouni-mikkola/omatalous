@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountDigits, merchantMonths, moneyBins } from "../src/day-bins.ts";
+import { accountDigits, cumulativeOut, merchantMonths, moneyBins } from "../src/day-bins.ts";
 
 const day = (date: string, outCents: number, inCents = 0) => ({ date, count: 1, outCount: outCents > 0 ? 1 : 0, inCount: inCents > 0 ? 1 : 0, outCents, inCents });
 
@@ -62,6 +62,21 @@ describe("merchantMonths", () => {
 
   it("leaves a month before the twelve out", () => {
     expect(merchantMonths({ "2025-02": 500 }, { "2025-02": 1 }, "2026-02-01").year).toEqual({ count: 0, outCents: 0, meanCents: null });
+  });
+});
+
+describe("cumulativeOut", () => {
+  const days = [day("2026-02-03", 500), day("2026-02-05", 250), day("2026-01-31", 900)];
+
+  it("runs a month's money out day by day, to its end or to the day given", () => {
+    const whole = cumulativeOut(days, "2026-02", "2026-02-28")!;
+    expect(whole).toHaveLength(28);
+    expect([whole[1], whole[2], whole[4], whole[27]]).toEqual([0, 500, 750, 750]);
+    expect(cumulativeOut(days, "2026-02", "2026-02-04")).toEqual([0, 0, 500, 500]);
+  });
+
+  it("is null for a month without rows", () => {
+    expect(cumulativeOut(days, "2025-02", "2025-02-28")).toBeNull();
   });
 });
 
