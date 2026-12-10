@@ -44,7 +44,6 @@ function Months({ ctx }: SectionProps) {
   const sm: Spending = spending;
   const n = sm.months.length;
   const incomeOf = new Map(cashflow.months.map((m) => [m.month, m.incomeCents]));
-  const earnedOf = new Map(cashflow.months.map((m) => [m.month, m.earnedCents]));
   const creditOf = new Map(cashflow.months.map((m) => [m.month, m]));
   const lastWhole = sm.complete.lastIndexOf(true);
   const picked = Math.max(0, month !== null && sm.months.includes(month) ? sm.months.indexOf(month) : lastWhole >= 0 ? lastWhole : n - 1);
@@ -63,19 +62,14 @@ function Months({ ctx }: SectionProps) {
   const total = lit.cents.reduce((s, v) => s + v, 0);
   const groupRow = part === null ? undefined : { label: parts.find((p) => p.key === part)!.label, cents: lit.cents[parts.findIndex((p) => p.key === part)]! };
   // the table of months follows the switch: a month without its large purchases reads as the columns do
-  const tableMonths = mode === "regular" ? cashflow.months.map((m) => {
-    const i = sm.months.indexOf(m.month);
-    const large = i < 0 ? 0 : sm.groups.reduce((s, _, k) => s + (sm.groups[k]!.large[i] ?? 0), 0);
-    return { ...m, grossSpendCents: m.grossSpendCents === null ? null : m.grossSpendCents - large };
-  }) : cashflow.months;
+  const tableMonths = mode === "regular" ? cashflow.months.map((m) => ({ ...m, grossSpendCents: m.regularSpendCents })) : cashflow.months;
   // the difference of the printed figures, so the three read as a sum
   const wholeEuros = (cents: number): number => Math.round(cents / 100) * 100;
   const kicker = t("rpt.ms_spend", { month: monthLong(lit.month) });
   // what a loan paid of the month: named beside Erotus, which the income did not have to cover alone
   const credit = creditOf.get(lit.month);
   // the money in that is no pay: from persons, refunds
-  const earned = earnedOf.get(lit.month) ?? null;
-  const otherIncome = lit.income !== null && earned !== null ? lit.income - earned : 0;
+  const otherIncome = credit?.otherIncomeCents ?? 0;
 
   // the list under the chart is the picked month's, not the previewed one
   const own = months[picked]!;

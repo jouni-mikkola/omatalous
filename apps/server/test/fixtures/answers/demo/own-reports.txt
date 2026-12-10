@@ -3778,6 +3778,7 @@
   "income": {
    "totalCents": 3562584,
    "earnedCents": 3555000,
+   "otherCents": 7584,
    "types": [
     {
      "type": "salary",
@@ -6698,7 +6699,8 @@
    {
     "month": "2026-10",
     "incomeCents": 0,
-    "earnedCents": 0,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 202112,
     "spendCents": 202112,
     "fromSavingsCents": 0,
     "grossSpendCents": 202112,

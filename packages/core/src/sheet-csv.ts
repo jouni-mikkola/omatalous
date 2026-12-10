@@ -17,7 +17,7 @@ export function taxYearCsv(r: TaxYearReport, say: Say, label: (category: string)
   lines.push([say("tax.income"), say("sheet.total"), null, euros(r.income.earnedCents)]);
   const other = r.income.types.filter((x) => !x.earned);
   for (const t of other) lines.push([say("tax.other_income"), t.label, null, euros(t.totalCents)]);
-  if (other.length) lines.push([say("tax.other_income"), say("sheet.total"), null, euros(r.income.totalCents - r.income.earnedCents)]);
+  if (other.length) lines.push([say("tax.other_income"), say("sheet.total"), null, euros(r.income.otherCents)]);
   part(say("tax.refunds"), r.refunds.rows);
   part(say("tax.interest"), r.interest.rows);
   // the sum is blank, not 0, while some of the interest is not known

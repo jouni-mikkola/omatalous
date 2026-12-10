@@ -80,7 +80,7 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
       </section>
       <div className="tax-tables">
         <IncomeRows caption={t("tax.income")} rows={earned} totalCents={r.income.earnedCents} />
-        <IncomeRows caption={t("tax.other_income")} rows={other} totalCents={r.income.totalCents - r.income.earnedCents} />
+        <IncomeRows caption={t("tax.other_income")} rows={other} totalCents={r.income.otherCents} />
         <Rows caption={t("tax.refunds")} rows={r.refunds.rows} />
         <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
         {r.loanPayments.length > 0 && (

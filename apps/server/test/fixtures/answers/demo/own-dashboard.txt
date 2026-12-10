@@ -784,7 +784,8 @@
    {
     "month": "2025-11",
     "incomeCents": 397889,
-    "earnedCents": 395000,
+    "otherIncomeCents": 2889,
+    "regularSpendCents": 258543,
     "spendCents": 258543,
     "fromSavingsCents": 0,
     "grossSpendCents": 258543,
@@ -798,7 +799,8 @@
    {
     "month": "2025-12",
     "incomeCents": 396694,
-    "earnedCents": 395000,
+    "otherIncomeCents": 1694,
+    "regularSpendCents": 295514,
     "spendCents": 295514,
     "fromSavingsCents": 0,
     "grossSpendCents": 295514,
@@ -812,7 +814,8 @@
    {
     "month": "2026-01",
     "incomeCents": 396604,
-    "earnedCents": 395000,
+    "otherIncomeCents": 1604,
+    "regularSpendCents": 337560,
     "spendCents": 337560,
     "fromSavingsCents": 0,
     "grossSpendCents": 337560,
@@ -826,7 +829,8 @@
    {
     "month": "2026-02",
     "incomeCents": 395000,
-    "earnedCents": 395000,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 296893,
     "spendCents": 296893,
     "fromSavingsCents": 0,
     "grossSpendCents": 296893,
@@ -840,7 +844,8 @@
    {
     "month": "2026-03",
     "incomeCents": 396229,
-    "earnedCents": 395000,
+    "otherIncomeCents": 1229,
+    "regularSpendCents": 295275,
     "spendCents": 295275,
     "fromSavingsCents": 0,
     "grossSpendCents": 295275,
@@ -854,7 +859,8 @@
    {
     "month": "2026-04",
     "incomeCents": 436250,
-    "earnedCents": 395000,
+    "otherIncomeCents": 41250,
+    "regularSpendCents": 306054,
     "spendCents": 306054,
     "fromSavingsCents": 0,
     "grossSpendCents": 306054,
@@ -868,7 +874,8 @@
    {
     "month": "2026-05",
     "incomeCents": 396860,
-    "earnedCents": 395000,
+    "otherIncomeCents": 1860,
+    "regularSpendCents": 321071,
     "spendCents": 321071,
     "fromSavingsCents": 0,
     "grossSpendCents": 321071,
@@ -882,7 +889,8 @@
    {
     "month": "2026-06",
     "incomeCents": 395000,
-    "earnedCents": 395000,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 345637,
     "spendCents": 345637,
     "fromSavingsCents": 0,
     "grossSpendCents": 345637,
@@ -896,7 +904,8 @@
    {
     "month": "2026-07",
     "incomeCents": 397891,
-    "earnedCents": 395000,
+    "otherIncomeCents": 2891,
+    "regularSpendCents": 342516,
     "spendCents": 342516,
     "fromSavingsCents": 0,
     "grossSpendCents": 342516,
@@ -910,7 +919,8 @@
    {
     "month": "2026-08",
     "incomeCents": 395000,
-    "earnedCents": 395000,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 350121,
     "spendCents": 350121,
     "fromSavingsCents": 0,
     "grossSpendCents": 350121,
@@ -924,7 +934,8 @@
    {
     "month": "2026-09",
     "incomeCents": 395000,
-    "earnedCents": 395000,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 388983,
     "spendCents": 388983,
     "fromSavingsCents": 0,
     "grossSpendCents": 388983,
@@ -938,7 +949,8 @@
    {
     "month": "2026-10",
     "incomeCents": 0,
-    "earnedCents": 0,
+    "otherIncomeCents": 0,
+    "regularSpendCents": 202112,
     "spendCents": 202112,
     "fromSavingsCents": 0,
     "grossSpendCents": 202112,
