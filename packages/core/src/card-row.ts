@@ -10,6 +10,7 @@
  * text, and a bank that writes its card rows another way, gives null: the row says less and nothing is guessed.
  */
 import { COUNTRY_CODES, isCurrencyCode } from "./card-text.ts";
+import { CARD_ROW_WORDS } from "./wording-codes.ts";
 
 export type CardRowKind = "purchase" | "refund" | "sent";
 
@@ -23,7 +24,7 @@ export interface CardRowText {
 
 const KINDS: Record<string, CardRowKind> = { OSTO: "purchase", HYVITYS: "refund", "SIIRTO KORTILTA": "sent" };
 /** Groups: the currency, its sum ("1 234,56", "20.00", "1500"), the leading word, the country. Something must follow the country. */
-const SHAPE = /^(?:([A-Z]{3})\s+(\d{1,3}(?:[  ]\d{3})*|\d+)(?:[.,](\d{1,3}))?\s+)?(OSTO|HYVITYS|SIIRTO KORTILTA)\s+([A-Z]{3})\s+\S/;
+const SHAPE = new RegExp(`^(?:([A-Z]{3})\\s+(\\d{1,3}(?:[  ]\\d{3})*|\\d+)(?:[.,](\\d{1,3}))?\\s+)?(${CARD_ROW_WORDS})\\s+([A-Z]{3})\\s+\\S`);
 
 /** The row's own word of itself, read from the text a card account names its payee with; null for any other text. */
 export function cardRowText(text: string | null | undefined): CardRowText | null {

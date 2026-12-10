@@ -11,6 +11,42 @@
         "VIPPS"
       ]
     },
+    "AUTO_PAYMENT_WORDS": {
+      "about": "A bank's own words for the kind of a row that is paid by itself: an e-invoice, a direct debit, a standing order. Folded text.",
+      "alternatives": [
+        "E-?LASKU",
+        "E-?FAKTURA",
+        "E-?INVOICE",
+        "SUORAMAKSU",
+        "SUORAVELOITUS",
+        "DIRECT DEBIT",
+        "AUTOGIRO",
+        "STANDING ORDER",
+        "TOISTUVA MAKSU",
+        "TOISTUVA TILISIIRTO",
+        "STAENDE OVERFORING"
+      ]
+    },
+    "HAND_PAYMENT_WORDS": {
+      "about": "A bank's own words for the kind of a row the customer paid in the bank's own service. Folded text.",
+      "alternatives": [
+        "ITSEPALVELU",
+        "VERKKOPANKKI",
+        "MOBIILIPANKKI",
+        "SELF.?SERVICE",
+        "SJALVBETJANING",
+        "NATBANK",
+        "ONLINE BANK"
+      ]
+    },
+    "CARD_ROW_WORDS": {
+      "about": "The word a card account's row begins its payee text with, before the country: a purchase, a refund, money sent from the card.",
+      "alternatives": [
+        "OSTO",
+        "HYVITYS",
+        "SIIRTO KORTILTA"
+      ]
+    },
     "PERSON_PAYMENT_WORDS": {
       "about": "A bank's own words for a payment between people, sent by phone number. They name nobody.",
       "alternatives": [

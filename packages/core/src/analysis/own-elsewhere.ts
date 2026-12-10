@@ -16,6 +16,7 @@
 import { holdersOf, isUserName } from "../categorize-people.ts";
 import { fold } from "../merchant.ts";
 import { transferAllocations } from "../pairing.ts";
+import { OWN_ELSEWHERE_MIN_ROWS } from "../thresholds.ts";
 import type { IsoDate } from "../types.ts";
 import { isOwnMoneyService } from "../wording-moves.ts";
 import type { AnalysisContext, AnalysisTx } from "./context.ts";
@@ -36,7 +37,6 @@ export interface OwnAccountElsewhere {
   lastDay: IsoDate;
 }
 
-const MIN_ROWS = 3;
 const plain = (iban: string) => iban.replace(/\s/g, "").toUpperCase();
 
 /** `alsoConnected`: the account numbers of connected accounts that are not in the view (those another member shares with the viewer). */
@@ -70,5 +70,5 @@ export function ownAccountsElsewhere(ctx: Pick<AnalysisContext, "txs" | "account
     if (iban && connected.has(iban)) continue;
     add(t, iban ? `account:${iban}` : "account:", "account", null, iban ? iban.slice(-4) : null);
   }
-  return [...found.values()].filter((a) => a.rows >= MIN_ROWS).sort((a, b) => (a.lastDay < b.lastDay ? 1 : a.lastDay > b.lastDay ? -1 : a.key < b.key ? -1 : 1));
+  return [...found.values()].filter((a) => a.rows >= OWN_ELSEWHERE_MIN_ROWS).sort((a, b) => (a.lastDay < b.lastDay ? 1 : a.lastDay > b.lastDay ? -1 : a.key < b.key ? -1 : 1));
 }

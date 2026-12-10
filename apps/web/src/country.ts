@@ -22,12 +22,3 @@ export function countryName(alpha3: string): string {
     return alpha3;
   }
 }
-
-/** A sum in another currency as the reader's language writes it ("20,00 USD"). */
-export function foreignMoney(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat(language(), { style: "currency", currency, currencyDisplay: "code" }).format(amount);
-  } catch {
-    return `${amount} ${currency}`;
-  }
-}

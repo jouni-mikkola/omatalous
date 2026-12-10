@@ -10,13 +10,9 @@
  */
 import { fold } from "./merchant.ts";
 import type { Transaction } from "./types.ts";
+import { isAutoPaymentWord, isHandPaymentWord } from "./wording-codes.ts";
 
 export type PayWay = "auto" | "hand";
-
-/** The banks' words for a payment that goes by itself, folded: an e-invoice, a direct debit, a standing order. */
-const AUTO_WORDS = /\bE-?(?:LASKU|FAKTURA|INVOICE)|\bSUORA(?:MAKSU|VELOITUS)|\bDIRECT DEBIT|\bAUTOGIRO|\bSTANDING ORDER|\bTOISTUVA (?:MAKSU|TILISIIRTO)|\bSTAENDE OVERFORING/;
-/** The banks' words for a payment made by the customer in the bank's own service. */
-const HAND_WORDS = /\bITSEPALVELU|\bVERKKOPANKKI|\bMOBIILIPANKKI|\bSELF.?SERVICE|\bSJALVBETJANING|\bNATBANK|\bONLINE BANK/;
 
 /**
  * The ISO families and sub-families of a payment that goes by itself: any direct debit (issued or received, as banks
@@ -30,8 +26,8 @@ export function payWayOf(row: Pick<Transaction, "bankType" | "bankTxnCode" | "am
   if (row.bankTxnCode && AUTO_CODE.test(row.bankTxnCode)) return "auto";
   const words = row.bankType ? fold(row.bankType) : "";
   if (!words) return null;
-  if (AUTO_WORDS.test(words)) return "auto";
-  return HAND_WORDS.test(words) ? "hand" : null;
+  if (isAutoPaymentWord(words)) return "auto";
+  return isHandPaymentWord(words) ? "hand" : null;
 }
 
 /** How many of a bill's newest payments are read: a bill moved to an e-invoice is read as one from its next payment. */
