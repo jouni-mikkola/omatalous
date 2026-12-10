@@ -28,14 +28,14 @@ export interface LenderRow {
 
 /**
  * The lenders the rows show and nobody saved, a row each with the fields of Aloitus (`LenderFields`): what is owed and
- * on which day, the rate, the instalment. One lender's fields are open at a time, the first to begin with. A save makes
+ * on which day, the rate, the instalment. One lender's fields are open at a time, none to begin with. A save makes
  * the loan and reads the page's answer again, so the lender moves to the table of the debts with no page change.
  */
 export function LenderRows({ lenders, today, onSaved }: { lenders: readonly LenderRow[]; today: string; onSaved: () => void }) {
   const loans = useApi<LoansAnswer>("/api/loans");
   const [picked, setPicked] = useState<string | null>(null);
   if (lenders.length === 0) return null;
-  const open = lenders.some((l) => l.key === picked) ? picked : lenders[0]!.key;
+  const open = lenders.some((l) => l.key === picked) ? picked : null;
   return (
     <section className="loan-blank" id={LENDER_ROWS_ID}>
       <h3 className="kicker">{t("rpt.ln_balance_missing")}</h3>
