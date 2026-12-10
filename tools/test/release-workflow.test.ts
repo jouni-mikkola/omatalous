@@ -2,7 +2,8 @@
  * The shape of the release workflow (.github/workflows/release.yml), read from its YAML.
  *
  * The line it holds: no step that makes a tag on the image, a signature, a GitHub release or anything else a user's
- * install can see runs in a job that does not need the commit check, both builds and both smoke tests. The types, the
+ * install can see runs in a job that does not need the commit check, both builds, both smoke tests and the Windows
+ * leg (the installer built from the tested image's files and run on a Windows runner). The types, the
  * build and the tests are not here: the local gate runs them on the public tree before the push (the last tests below).
  * Besides it: the permissions of each job, the pins of the actions, and the rows of what a run checks, signs and
  * publishes (a cut that drops a row fails here).
@@ -166,10 +167,10 @@ interface Workflow {
   jobs: Record<string, Job>;
 }
 
-/** Jobs that must have passed before anything public is made: the commit check, both builds, both smoke tests. */
-const GATES = ["verify", "build", "smoke"];
-/** The jobs that are neither a gate nor a publisher. The dry run builds and smoke tests, and makes nothing; the index only prints. */
-const OTHERS = ["plan", "dry-run", "index"];
+/** Jobs that must have passed before anything public is made: the commit check, both builds, both smoke tests, the Windows installer. */
+const GATES = ["verify", "build", "smoke", "windows"];
+/** The jobs that are neither a gate nor a publisher. The dry run builds and smoke tests, and makes nothing, and so does its Windows leg; the index only prints. */
+const OTHERS = ["plan", "dry-run", "windows-dry-run", "index"];
 const RANK: Record<string, number> = { none: 0, read: 1, write: 2 };
 /** The widest each job may be. The build pushes images by digest and nothing else, so it holds packages: write. */
 const LIMITS: Record<string, Record<string, string>> = {
@@ -226,6 +227,10 @@ const ROWS: [string, RegExp, string[]][] = [
   ["the smoke test of the rehearsal", /smoke-image\.sh omatalous:dry-run/, ["dry-run"]],
   ["the index under the version tag", /imagetools create --tag/, ["publish"]],
   ["the platforms of the index", /linux\/amd64 linux\/arm64/, ["publish"]],
+  ["the Windows files, made from the image that was smoke tested", /tools\/ci\/windows-payload\.sh/, ["smoke", "dry-run"]],
+  ["the Windows installer, built and run on a Windows runner", /tools\/ci\/windows-release\.ps1/, ["windows", "windows-dry-run"]],
+  ["the signatures of the Windows files, and the check a Windows install runs", /tools\/ci\/windows-sign\.sh/, ["publish"]],
+  ["the Windows files of the release, exactly four", /The signed Windows files are not exactly four/, ["release"]],
   ["the index of a candidate, printed and not pushed", /imagetools create --dry-run/, ["index"]],
   ["the check and the record of a candidate (its script)", /tools\/ci\/candidate-index\.sh/, ["index"]],
   ["the signature by digest", /cosign sign --yes/, ["publish"]],
@@ -293,7 +298,7 @@ function violations(text: string): string[] {
 
 // ── the tests ────────────────────────────────────────────────────────────────────────────────────────────────────
 const WORKFLOW = readText(".github/workflows/release.yml");
-const PUBLISH_NEEDS = "needs: [plan, verify, build, smoke]";
+const PUBLISH_NEEDS = "needs: [plan, verify, build, smoke, windows]";
 
 /** The text with `from` replaced by `to`, inside the block of one job. Throws when the workflow has no such text. */
 function change(id: string, from: string | RegExp, to: string): string {
@@ -312,12 +317,14 @@ describe("release workflow", () => {
     // the jobs that make something public are these two, and the second needs the first
     const publishers = Object.keys(w.jobs).filter((id) => (w.jobs[id] as Job).steps.some((s) => madePublic(s).length > 0));
     expect(publishers.sort()).toEqual(["publish", "release"]);
-    expect([...closure(w.jobs, "release")].sort()).toEqual(["build", "plan", "publish", "smoke", "verify"]);
+    expect([...closure(w.jobs, "release")].sort()).toEqual(["build", "plan", "publish", "smoke", "verify", "windows"]);
   });
 
   it("names the job that lacks a gate, whichever gate it is", () => {
     for (const gate of GATES) {
-      const found = violations(change("publish", PUBLISH_NEEDS, PUBLISH_NEEDS.replace(`, ${gate}`, ""))).join("\n");
+      // the Windows leg needs the smoke tests, so publish stays behind them while it names windows: both are taken away
+      const without = gate === "smoke" ? PUBLISH_NEEDS.replace(", smoke, windows", "") : PUBLISH_NEEDS.replace(`, ${gate}`, "");
+      const found = violations(change("publish", PUBLISH_NEEDS, without)).join("\n");
       // the smoke tests need the build, so publish stays behind it; but publish reads the digests the build wrote
       const expected = gate === "build" ? /publish reads needs.build and does not name build in needs/ : new RegExp(`publish makes .* does not need ${gate}`);
       expect(found, `without ${gate}`).toMatch(expected);
@@ -374,10 +381,13 @@ describe("release workflow", () => {
     expect((w.jobs.verify as Job).if).toMatch(/release == 'true' \|\| .*dry_run == 'true'/);
   });
 
-  it("leaves the types, the build and the tests to the local gate: no job for them, and publish needs exactly plan, verify, build and smoke", () => {
+  it("leaves the types, the build and the tests to the local gate: no job for them, and publish needs exactly plan, verify, build, smoke and windows", () => {
     const w = parseYaml(WORKFLOW) as unknown as Workflow;
-    expect(Object.keys(w.jobs).sort()).toEqual(["build", "dry-run", "index", "plan", "publish", "release", "smoke", "verify"]);
-    expect(needsOf(w.jobs.publish as Job).sort()).toEqual(["build", "plan", "smoke", "verify"]);
+    expect(Object.keys(w.jobs).sort()).toEqual(["build", "dry-run", "index", "plan", "publish", "release", "smoke", "verify", "windows", "windows-dry-run"]);
+    expect(needsOf(w.jobs.publish as Job).sort()).toEqual(["build", "plan", "smoke", "verify", "windows"]);
+    // the Windows legs build no JavaScript: they take the files of the tested image, each after the job that tested it
+    expect(needsOf(w.jobs.windows as Job).sort()).toEqual(["plan", "smoke"]);
+    expect(needsOf(w.jobs["windows-dry-run"] as Job).sort()).toEqual(["dry-run", "plan"]);
     expect(JSON.stringify(w)).not.toMatch(/pnpm (typecheck|test|install)|check-migrations|--shard/);
   });
 
@@ -417,8 +427,10 @@ const ON_CANDIDATE: Record<string, Record<string, string> | "never"> = {
   build: { contents: "read", packages: "write" },
   smoke: { contents: "read", packages: "read" },
   index: { contents: "read", packages: "read" },
+  windows: { contents: "read" },
   verify: "never",
   "dry-run": "never",
+  "windows-dry-run": "never",
   publish: "never",
   release: "never",
 };
@@ -501,7 +513,9 @@ describe("release workflow on a candidate branch", () => {
     const cond = /\(needs\.plan\.outputs\.release == 'true' \|\| needs\.plan\.outputs\.candidate == 'true'\)/;
     expect((w.jobs.build as Job).if).toMatch(cond);
     expect((w.jobs.smoke as Job).if).toMatch(cond);
-    expect(needsOf(w.jobs.index as Job).sort()).toEqual(["build", "plan", "smoke"]);
+    // and after the Windows leg, so a candidate whose installer fails leaves no candidate.json to release from
+    expect(needsOf(w.jobs.index as Job).sort()).toEqual(["build", "plan", "smoke", "windows"]);
+    expect((w.jobs.windows as Job).if).toMatch(cond);
     expect((w.jobs.index as Job).if).toMatch(/outputs\.candidate == 'true'$/);
     // the verify job asks whether the commit is on main, which a candidate's commit is not yet
     expect((w.jobs.verify as Job).if).not.toMatch(/candidate/);
@@ -539,10 +553,16 @@ describe("release workflow on a candidate branch", () => {
       build: [["plan"], { contents: "read", packages: "write" }, undefined],
       "dry-run": [["plan"], { contents: "read" }, undefined],
       smoke: [["build", "plan"], { contents: "read", packages: "read" }, undefined],
-      publish: [["build", "plan", "smoke", "verify"], { contents: "read", packages: "write", "id-token": "write" }, "release"],
+      // publish also waits for the Windows leg (windows-1): its rights and its environment are the ones it had
+      publish: [["build", "plan", "smoke", "verify", "windows"], { contents: "read", packages: "write", "id-token": "write" }, "release"],
       release: [["plan", "publish"], { contents: "write" }, undefined],
     };
-    expect(Object.keys(w.jobs).filter((id) => !(id in before))).toEqual(["index"]);
+    expect(Object.keys(w.jobs).filter((id) => !(id in before)).sort()).toEqual(["index", "windows", "windows-dry-run"]);
+    // the two Windows legs read the repository and hold nothing else
+    for (const id of ["windows", "windows-dry-run"]) {
+      expect((w.jobs[id] as Job).permissions, id).toEqual({ contents: "read" });
+      expect((w.jobs[id] as Job).environment, id).toBeUndefined();
+    }
     for (const [id, [needs, perms, env]] of Object.entries(before)) {
       const job = w.jobs[id] as Job;
       expect(needsOf(job).sort(), `${id} needs`).toEqual(needs);
@@ -561,7 +581,12 @@ describe("release workflow on a candidate branch", () => {
     const smoke = readText("tools/ci/smoke-image.sh");
     for (const label of ["talous.version", "talous.commit", "talous.compose"]) expect(smoke, label).toContain(`"${label}"`);
     expect(smoke).toMatch(/\[\[ \$platform == "\$host" \]\]/);
-    expect(textOf((w.jobs.smoke as Job).steps.at(-1) as Step)).toContain("smoke-image.sh");
+    const steps = (w.jobs.smoke as Job).steps;
+    const smokeAt = steps.findIndex((s) => textOf(s).includes("smoke-image.sh"));
+    expect(smokeAt).toBeGreaterThan(-1);
+    // what follows the smoke test only makes the Windows files of the image that passed, on one processor, and keeps them for the run
+    for (const s of steps.slice(smokeAt + 1)) expect(s.if, textOf(s)).toBe("matrix.arch == 'amd64'");
+    expect(steps.slice(smokeAt + 1).map((s) => (s.uses ?? s.run ?? "").split(/[@ ]/)[0])).toEqual(["actions/setup-node", "tools/ci/windows-payload.sh", "actions/upload-artifact"]);
   });
 });
 

@@ -12,7 +12,8 @@ it. Every other check (the types, the build, the tests, the upgrade rehearsal) r
 have passed does `publish` give one index of the two the
 version tag, sign it with cosign through GitHub OIDC and verify the signature with the function installs run
 (`scripts/lib/release.sh`). `release` writes the GitHub release, which is the latest one at once (see Holding and pulling below). A failed check, build
-or smoke test leaves no tag, no signature and no release. The return page
+or smoke test leaves no tag, no signature and no release. Between `smoke` and `publish` the job `windows` builds the
+Windows installer and runs it ([The Windows files](#the-windows-files)); a red Windows leg stops the release like any other. The return page
 workflow publishes `relay/` to GitHub Pages on the same tags and on every push to `main` that changes `relay/`. The
 release workflow has no approval step. It runs when a push to `main` brings a version that has no tag yet, when a tag
 is pushed, or by hand with *Run workflow* on `main`. On `main` it creates the tag on that commit itself. A push of a
@@ -71,8 +72,8 @@ release machine runs the same script on every image it builds (`tools/ci/local-p
 `tools/ci/smoke-image.sh x unknown unknown`.
 
 A red run leaves untagged image digests in `ghcr.io/jouni-mikkola/omatalous` and nothing an install can see: no tag on an
-image, no signature, no GitHub release. `publish` and `release` need `verify`, both builds and both smoke tests, and
-the build, which runs beside `verify`, pushes by digest only. A fault of the runner or the network is repeated with
+image, no signature, no GitHub release. `publish` and `release` need `verify`, both builds, both smoke tests and the
+Windows leg, and the build, which runs beside `verify`, pushes by digest only. A fault of the runner or the network is repeated with
 *Re-run failed jobs*, which keeps the push and the jobs that passed; a fault in the code is fixed in a new commit.
 
 The images of a release can be built and smoke tested ahead, by a run of the release workflow on a branch
@@ -81,14 +82,44 @@ tag. Until the promotion half lands, the run on `main` builds its own.
 
 The rehearsal is Actions, Release, *Run workflow* on `main` with `dry_run` ticked. The jobs `plan`, `verify`
 and `dry-run` run, the last on both runners beside `verify`: the images are built into each runner's own Docker
-and smoke tested there, and nothing is pushed, signed or released. `build`, `smoke`, `publish` and `release` are skipped.
+and smoke tested there, and nothing is pushed, signed or released. `windows-dry-run` then builds the Windows installer
+from the files of the amd64 image and runs it. `build`, `smoke`, `windows`, `publish` and `release` are skipped.
 Use it after a change to the Dockerfile, the release workflow or the runner images, and before the first release with this
 workflow. It does not rehearse the push by digest of `build`, the pull by digest of `smoke`, or `publish` (the index, the
-platform check, the signature, the label check). Their first run is the release itself. A fault there leaves no tag,
+platform check, the signatures of the image and of the Windows files, the label check). Their first run is the release itself. A fault there leaves no tag,
 because the tag is made in `publish` after `verify` and both smoke tests, but it costs a release attempt.
 
-Every job of a release runs on `ubuntu-24.04` or `ubuntu-24.04-arm` (the Windows checks of `full.yml` on `windows-2025`), and a repo rule refuses a `-latest` label. Moving to a newer image
+Every job of a release runs on `ubuntu-24.04` or `ubuntu-24.04-arm`, and its Windows leg on `windows-2025` like the Windows checks of `full.yml`. A repo rule refuses a `-latest` label. Moving to a newer image
 is `RUNNERS` in `tools/repo-rules/runners.ts` and the `runs-on` lines together, then a rehearsal.
+
+## The Windows files
+
+A release carries four files for Windows, beside the image:
+
+- `omatalous-X.Y.Z-windows-x64-setup.exe`, the installer a person runs.
+- `omatalous-X.Y.Z-windows-x64.tar.gz`, the same program files as one archive, which an install updates from.
+- `<file>.sigstore.json` for each: its signature as a Sigstore bundle.
+
+No JavaScript is built for them. On the amd64 runner, after the smoke test has passed, `tools/ci/windows-payload.sh`
+copies `/app` out of the tested image, adds `node.exe`, the service wrapper WinSW and nothing else
+(`tools/windows/payload.mjs`; both are fetched by the address and SHA-256 in `tools/windows/pins.json`) and packs the
+archive. The job `windows` unpacks it on `windows-2025`, builds the installer with Inno Setup (pinned the same way) and
+runs it: a silent install, the front page, the shortcuts, the setup link that makes the first user, an uninstall that
+keeps the data, an install over it with the home network let in, and an uninstall with `/PURGE`
+(`tools/ci/windows-release.ps1`, `tools/ci/windows-installer.ps1`). What passed goes on as an artifact of the run.
+
+`publish` signs the two files with `cosign sign-blob` under the same identity as the image, and checks each signature
+with cosign and with `win-helper verify` taken from the archive itself, which is the check a Windows install runs
+before an update. That check must also refuse the file with one byte added (`tools/ci/windows-sign.sh`). `release`
+attaches exactly the four files. On a candidate branch `windows` runs too, and `index` waits for it, so a candidate
+whose installer fails leaves no `candidate.json`.
+
+The installer is not code signed, so Windows shows its SmartScreen warning for it. The Sigstore bundle says who built
+the file; it does not change what Windows shows.
+
+A new Node.js for Windows is `node` in `pins.json` (the version the image and the workflows run, the address of `win-x64/node.exe` and its
+SHA-256 from `SHASUMS256.txt` of that version). WinSW and Inno Setup move the same way: version, address, SHA-256 of
+the downloaded file. The Windows job of `full.yml` runs on every change to `tools/windows/`.
 
 ## Passwords and rollback
 

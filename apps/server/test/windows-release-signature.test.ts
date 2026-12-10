@@ -18,6 +18,23 @@ describe("the signature of a release file", () => {
     expect(verifyReleaseFile(file, bundle, COMMIT, root, beacon)).toBe(BEACON);
   });
 
+  it("is accepted and refused the same way when the log is of the second generation, with a timestamp beside the entry", () => {
+    const bundle2 = Buffer.from(fixture("rekor2-bundle.sigstore.json.b64").toString("ascii"), "base64").toString("utf8");
+    const root2 = trustedRootFrom(fixture("rekor2-trusted_root.json").toString("utf8"));
+    const commit2 = "9739798945b2a848e911bcf1dddb97298cade0b1";
+    expect(JSON.parse(bundle2).verificationMaterial.tlogEntries[0].kindVersion.version).toBe("0.0.2");
+    expect(verifyReleaseFile(file, bundle2, commit2, root2, beacon)).toBe(BEACON);
+    expect(() => verifyReleaseFile(Buffer.concat([file, Buffer.from("x")]), bundle2, commit2, root2, beacon)).toThrow(/the signature is refused/);
+    expect(() => verifyReleaseFile(file, bundle2, commit2, root2)).toThrow(/certificate identity error/);
+    expect(() => verifyReleaseFile(file, bundle2, COMMIT, root2, beacon)).toThrow(/not made in a run on revision/);
+    // the production root does not know the staging log and authority that made this one
+    expect(() => verifyReleaseFile(file, bundle2, commit2, root, beacon)).toThrow(/the signature is refused/);
+    // without its timestamp nothing says when the signature was made
+    const cut = JSON.parse(bundle2) as { verificationMaterial: { timestampVerificationData?: unknown } };
+    delete cut.verificationMaterial.timestampVerificationData;
+    expect(() => verifyReleaseFile(file, JSON.stringify(cut), commit2, root2, beacon)).toThrow(/the signature/);
+  });
+
   it("is refused when one byte of the file differs", () => {
     const changed = Buffer.from(file);
     changed[10] = (changed[10] ?? 0) ^ 1;
