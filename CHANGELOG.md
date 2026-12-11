@@ -3,6 +3,15 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.12.2
+
+Money and reports
+
+- A purchase in a phone operator's web shop is shopping, not Puhelin ja netti.
+- A text that ends in osamaksu (laiteosamaksu) is an instalment, not a plan's invoice.
+- A shop paid through MobilePay under a web address or a cut transit name is no longer read as a person.
+- A scholarship or grant paid in is income, not a refund of study costs.
+
 ## 1.12.1
 
 Money and reports
