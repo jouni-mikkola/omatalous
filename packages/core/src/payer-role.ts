@@ -1,5 +1,6 @@
 /**
- * Payer roles: what money from a steady payer is. One answer per payer (per member, with a household default) moves
+ * Payer roles: what money from a steady payer is (`household`: a member of the household, whose money moves both ways and is
+ * money between members, so it acts on money out too). One answer per payer (per member, with a household default) moves
  * every row of that payer, past and future. The run stores the result as the row's category (source `payer`), so every
  * sum reads one answer; `applyPayerRoles` is the one place a role acts, and `categoryUnderRole` the one table of what
  * a role does to a category.
@@ -17,7 +18,14 @@ import type { PayerInput, PayerRole, PayerRoleRow, Transaction } from "./types.t
 import { hasPayeeForm, isPaymentMethodName } from "./wording.ts";
 
 /** The roles in the order a page offers them. */
-export const PAYER_ROLES = ["cost_share", "sales", "own_money", "gift", "pay"] as const satisfies readonly PayerRole[];
+export const PAYER_ROLES = ["cost_share", "sales", "own_money", "household", "gift", "pay"] as const satisfies readonly PayerRole[];
+
+/**
+ * The roles a payer may be asked about. Own money is for a payer that is a person (money from people), a household member
+ * for any payer with a person's name: both are never a company's.
+ */
+export const rolesOfPayer = (isPerson: boolean, hasPersonName: boolean = isPerson): readonly PayerRole[] =>
+  PAYER_ROLES.filter((r) => (r !== "own_money" || isPerson) && (r !== "household" || hasPersonName));
 
 /** A household default can be any role but `own_money`: whose own money it is only a member can say. */
 const DEFAULT_ROLES: readonly PayerRole[] = PAYER_ROLES.filter((r) => r !== "own_money");
@@ -235,18 +243,18 @@ function resolver(roles: readonly PayerRoleRow[], memberId: string): (t: RoleRow
   const memo = new Map<string, PayerRole | null>();
   return (t) => {
     // a category set by hand stays: no role for the row
-    if (t.categorySource === "user" || t.amountCents <= 0) return null;
+    if (t.categorySource === "user" || t.amountCents === 0) return null;
     const key = `${t.counterpartyIban ?? ""}\u0000${payerNameOf(t)}`;
     let role = memo.get(key);
     if (role === undefined) memo.set(key, (role = answeredRole(roles, t, memberId)));
-    // a role acts on money in only: what is paid to the same counterparty is never moved by it
-    return t.amountCents < 0 ? null : role;
+    // a role acts on money in only, but a household member's: what is paid to the same counterparty is never moved by another role
+    return t.amountCents < 0 && role !== "household" ? null : role;
   };
 }
 
 /**
  * The role that applies to a row in `memberId`'s view, or null. A row whose category the user set by hand has none, and
- * so has money out: a role acts on money in only.
+ * so has money out: a role acts on money in only, but `household`, which acts on both.
  */
 export const payerRoleOf = (roles: readonly PayerRoleRow[], t: RoleRow, memberId: string): PayerRole | null => resolver(roles, memberId)(t);
 
@@ -258,6 +266,7 @@ export function categoryUnderRole(role: PayerRole, category: string): string {
     case "sales":
       return "sales";
     case "own_money":
+    case "household":
       return "transfer";
     case "gift":
     case "cost_share":
@@ -272,7 +281,7 @@ export const isOffMedian = (cents: number, typical: number): boolean => Math.abs
 export const isPersonName = (counterparty: string | null): boolean => !hasForm(nameOf(counterparty ?? "")) && !isPaymentMethodName(fold(counterparty ?? "").trim());
 
 /** A refund stays a refund under every role: a refund word's category, or money in on a spending category (not the person's own `p2p`). */
-const isRefund = (t: Pick<Transaction, "category">): boolean => t.category === "reimbursements" || (t.category !== "p2p" && ["expense", "debt"].includes(getCategory(t.category).kind));
+const isRefund = (t: Pick<Transaction, "category" | "amountCents">): boolean => t.amountCents > 0 && (t.category === "reimbursements" || (t.category !== "p2p" && ["expense", "debt"].includes(getCategory(t.category).kind)));
 
 /** The payers whose money in is steady (see `steadyBy`), each with its median: the rows of the whole history, whatever their category, keyed as `pooled` says. */
 export const steadyPayers = (rows: readonly Pick<Transaction, "counterparty" | "counterpartyIban" | "amountCents" | "bookingDate">[], pooled: ReadonlySet<string>): Map<string, number> =>
@@ -327,7 +336,7 @@ export function applyPayerRoles(next: readonly Transaction[], locked: ReadonlySe
       const typical = steady.get(payerKeyOf(t, pooled) ?? "");
       if (typical !== undefined && isOffMedian(t.amountCents, typical)) continue;
     }
-    Object.assign(t, { category: categoryUnderRole(role, t.category), categorySource: "payer", isTransfer: role === "own_money" });
+    Object.assign(t, { category: categoryUnderRole(role, t.category), categorySource: "payer", isTransfer: role === "own_money" || role === "household" });
   }
   return shares;
 }

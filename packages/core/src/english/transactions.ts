@@ -275,6 +275,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "payers.role_cost_share": "Share of shared costs",
   "payers.role_sales": "Sales",
   "payers.role_own_money": "Own money",
+  "payers.role_household": "Household member",
   "payers.role_gift": "Gift",
   "payers.role_pay": "Pay or benefit",
   "payers.what_are": "What are these: {name}",

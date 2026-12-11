@@ -110,8 +110,8 @@ export interface RawTransaction {
 export const CATEGORY_SOURCES = ["user", "rule", "mcc", "merchant", "industry", "default", "transfer", "match", "payer", "guess"] as const;
 export type CategorySource = (typeof CATEGORY_SOURCES)[number];
 
-/** What money from a payer is: a share of the common costs, a sale, the member's own money, a gift, or pay or a benefit. */
-export type PayerRole = "cost_share" | "sales" | "own_money" | "gift" | "pay";
+/** What money from a payer is: a share of the common costs, a sale, the member's own money, a member of the household (money both ways), a gift, or pay or a benefit. */
+export type PayerRole = "cost_share" | "sales" | "own_money" | "household" | "gift" | "pay";
 
 /** One answer about a payer, as the server reads it from the store: a member's own, or the household's default (userId null). */
 export interface PayerRoleRow {

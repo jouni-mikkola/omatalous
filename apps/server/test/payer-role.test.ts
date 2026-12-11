@@ -137,7 +137,7 @@ describe("the member's own answers listed", () => {
     expect((await t.maija.call("GET", "/api/payer-roles")).body).toEqual({ answers: [] });
     const list = await t.admin.call("GET", "/api/payer-roles");
     expect(list.status).toBe(200);
-    expect(list.body.answers).toEqual([{ key: KEY, name: "Esimerkki Ville", role: "sales", options: ["cost_share", "sales", "own_money", "gift", "pay"], count: 3 }]);
+    expect(list.body.answers).toEqual([{ key: KEY, name: "Esimerkki Ville", role: "sales", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], count: 3 }]);
     // taking the answer back takes it off the list; a changed answer shows as changed
     await t.say(t.admin, "pay");
     expect((await t.admin.call("GET", "/api/payer-roles")).body.answers[0]).toMatchObject({ role: "pay", count: 3 });

@@ -1,15 +1,15 @@
-import { dayNumber } from "../dates.ts";
+import { dayNumber, monthOf } from "../dates.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { isUnknownMerchant } from "../merchant.ts";
 import { isUnnamedMobilePay } from "../mobilepay.ts";
-import { isOffMedian, isPersonName, PAYER_ROLES, payerKeyOf, payerKeysOf, payerRoleOf, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
+import { isOffMedian, isPersonName, payerKeyOf, payerKeysOf, payerRoleOf, rolesOfPayer, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
 import { serviceNamed } from "../payment-services.ts";
 import { holdersOf } from "../categorize-people.ts";
 import { shopBase } from "../merchant-family.ts";
 import { nameOf, samePerson, userNameOf } from "../person-names.ts";
 import { steadyBy } from "../returns.ts";
 import { proposalWeight } from "../shared.ts";
-import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS } from "../thresholds.ts";
+import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS, HOUSEHOLD_MEMBER_MONTHS } from "../thresholds.ts";
 import { normalizeIban } from "../transfers.ts";
 import type { IsoDate, PayerInput, PayerRole, UserInputs } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, netSpend, spendRows } from "./context.ts";
@@ -181,7 +181,8 @@ const isOpenIncome = (t: AnalysisTx, netted: ReadonlySet<string>) =>
  * (the row's name is the member's own and its IBAN is no account of the view, so it is no transfer pair), a steady
  * share of the common costs. Never a gift.
  */
-function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>): PayerRole | null {
+function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>, ofHousehold: boolean): PayerRole | null {
+  if (ofHousehold) return "household";
   if (t.category === "salary" || t.category === "benefits") return "pay";
   if (t.category === "sales") return "sales";
   const iban = normalizeIban(t.counterpartyIban);
@@ -192,9 +193,9 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
 /**
  * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
  * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
- * holds nothing to check an answer against, so it stays money from people. Nor is another holder of one of the accounts
- * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money stays money
- * from a person until a rule or a row says otherwise.
+ * holds nothing to check an answer against, so it stays money from people. A person who holds one of the accounts too
+ * (`holdersOf`), or who is paid as steadily as they pay, is proposed as a member of the household (`household`): the
+ * household says, and a yes moves their money both ways out of spending and income.
  */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);
@@ -220,6 +221,12 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const ownIbans = new Set(ctx.accounts.map((a) => normalizeIban(a.iban)));
   const own = userNameOf(ctx.accounts);
   const coHolders = holdersOf(ctx.accounts).others;
+  // the months the household paid each person: a person paid in three months or more and steadily paying is one of the household
+  const monthsOut = new Map<string, Set<string>>();
+  for (const t of ctx.txs) {
+    const k = t.amountCents < 0 && !t.isTransfer ? payerKeyOf(t, ctx.pooled) : null;
+    if (k) monthsOut.set(k, (monthsOut.get(k) ?? new Set()).add(monthOf(t.bookingDate)));
+  }
   const items: PayerQuestion[] = [];
   const covered = new Set<string>();
   for (const [key, all] of byPayer) {
@@ -230,15 +237,17 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
     if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
-    if (coHolders.length && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)))) continue;
+    const coHolder = coHolders.length > 0 && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)));
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));
     const largest = all.reduce((a, b) => (b.amountCents > a.amountCents ? b : a));
     const lastDate = open.reduce((d, t) => (t.bookingDate > d ? t.bookingDate : d), open[0]!.bookingDate);
     const offMedianCents = typical === undefined ? [] : open.filter((t) => isOffMedian(t.amountCents, typical)).map((t) => incomeAsAsked(t, ctx.netted));
-    const options: readonly PayerRole[] = isPerson ? PAYER_ROLES : PAYER_ROLES.filter((r) => r !== "own_money");
-    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans);
+    const named = all.every((t) => isPersonName(t.counterparty));
+    const options = rolesOfPayer(isPerson, named);
+    const bothWays = typical !== undefined && [...(rawKeys.get(key) ?? [key])].some((k) => (monthsOut.get(k)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
+    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans, named && (coHolder || bothWays));
     items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents });
     for (const t of open) covered.add(t.merchant);
   }
