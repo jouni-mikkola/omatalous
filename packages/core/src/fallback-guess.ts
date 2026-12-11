@@ -110,8 +110,7 @@ const isRepayer = (r: Transaction): boolean => {
 function explainedPayments(next: readonly Transaction[], skip: ReadonlySet<string>, refunded: ReadonlySet<string>): Set<string> {
   const explained = new Set<string>(refunded);
   const used = new Set<string>();
-  const payments = next.filter((t) => t.amountCents < 0 && !t.isTransfer && isTopUpService(t) && !refunded.has(t.id));
-  for (const t of payments.sort((a, b) => (a.purchaseDate ?? a.bookingDate).localeCompare(b.purchaseDate ?? b.bookingDate))) {
+  for (const t of next.filter((t) => t.amountCents < 0 && !t.isTransfer && isTopUpService(t) && !refunded.has(t.id))) {
     const date = t.purchaseDate ?? t.bookingDate;
     const repayment = next.find((r) => {
       const days = daysBetween(date, r.bookingDate);
