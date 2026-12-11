@@ -161,6 +161,9 @@ the base of the tiles of *Tulot ja menot*. Sources: *Palkka* (`earned`), *Muut t
 *Korot ja luottokulut*, *Lyhennykset* and the debt service no evidence splits, *Säästöön siirretty*, *Luottoa maksettu
 takaisin* and what stayed on the accounts. Every band is read from the same flows as *Tulos*, so the two sides are equal
 to the cent by construction and `reports-money-flow.test.ts` holds it; a band that came out below zero stands on the other side.
+The uses list is not *Menot* of Vuosi and *Tulot ja menot* (`spentCents`, consumption and debt service with the debt paid from
+savings accounts, `fromSavingsCents`): it adds the money set aside, credit paid back and what stayed, and leaves the savings-paid
+debt out of its debt bands. The page says the Menot figure under the lists when it differs from the total, and the part paid from savings.
 The picture shows the two sides as two columns of equal height. Its sentence says how much credit was drawn over the months, and the same sum per month (`creditPerMonthCents`, rounded
 to the cent), and adds how much of the spending and saving the credit paid (`creditCoverCents`, the credit cover) only when that is
 less than the credit drawn, with its own wording when it is zero; with no credit drawn it has no sentence. The section is shown only when credit or savings were drawn, or something was saved or credit paid back in those months (the savings, credit, saved and repaid bands); otherwise it has no decision to serve. The credit band is the credit drawn and nothing else, never the gap between income and spending; drawn credit that paid for nothing stays in *Jäi tileille*, as in the equation above.

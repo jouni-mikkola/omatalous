@@ -194,7 +194,10 @@ function completeMonthRows(ctx: AnalysisContext, spending: SpendingMonthsReport)
   const months = spending.months.filter((_, i) => spending.complete[i]);
   const indexes = new Set(months.map(monthIndex));
   const rows = months.length === 0 ? [] : inDays(ctx, toDayRange({ from: `${months[0]}-01`, to: monthEnd(months.at(-1)!) })).filter((x) => indexes.has(x.month));
-  return { months, rows };
+  // the months' Menot as Vuosi and Tulot ja menot add them, and the debt paid from savings inside them
+  const spentCents = spending.totals.filter((_, i) => spending.complete[i]).map((cents) => cents ?? 0);
+  const fromSavingsCents = spending.fromSavings.filter((_, i) => spending.complete[i]).map((cents) => cents ?? 0);
+  return { months, rows, spentCents, fromSavingsCents };
 }
 
 /** `completeMonthRows` of the months of `range`. */

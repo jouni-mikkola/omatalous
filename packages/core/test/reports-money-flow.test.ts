@@ -25,6 +25,9 @@ describe("Tulot ja menot: where the money came from and went", () => {
       expect(f.uses.reduce((s, b) => s + b.cents, 0)).toBe(f.totalCents);
       expect([...f.sources, ...f.uses].every((b) => b.cents > 0)).toBe(true);
       expect(f.monthCount).toBeGreaterThan(0);
+      // Menot of Vuosi are the consumption and debt bands and the debt paid from savings, which the bands leave out
+      expect(f.spentCents - f.fromSavingsCents).toBe(f.uses.filter((b) => (b.kind === "spending" || b.kind === "debt") && b.id !== "repaid").reduce((s, b) => s + b.cents, 0));
+      expect(f.months.reduce((s, m) => s + m.spentCents, 0)).toBe(f.spentCents);
       const sum = (groups: { cents: number }[]) => groups.reduce((s, g) => s + g.cents, 0);
       expect(sum(f.unsplitBy)).toBe(f.uses.find((b) => b.id === "unsplit")?.cents ?? 0);
       for (const m of f.months) expect(sum(m.unsplitBy)).toBe(m.uses.find((b) => b.id === "unsplit")?.cents ?? 0);
@@ -53,7 +56,7 @@ describe("Tulot ja menot: where the money came from and went", () => {
   it("counts only the complete months, as the tiles do", () => {
     const ctx = createContext(dataset(), [checking], "2026-10-09");
     const running = flowOf(ctx, { from: "2026-10-01", to: "2026-10-09" });
-    expect(running).toEqual({ sources: [], uses: [], totalCents: 0, unsplitBy: [], monthCount: 0, creditCoverCents: 0, months: [] });
+    expect(running).toEqual({ sources: [], uses: [], totalCents: 0, unsplitBy: [], monthCount: 0, creditCoverCents: 0, months: [], spentCents: 0, fromSavingsCents: 0 });
   });
 
   it("a period that took more than its income is paid for by the credit and savings drawn, and stays equal", () => {
