@@ -16,6 +16,9 @@ import { words } from "./wording.ts";
 
 const SERVICES = PAYMENT_SERVICES.filter((s) => s.textMerchant).map((s) => ({ name: s.name, re: words(s.names.join("|"), true) }));
 
+const ROUND_DEPOSIT_CENTS = 500;
+const ROUND_DEPOSITS = 4;
+
 /** The text-merchant service a row's payee names, else null. */
 const serviceOf = (t: Transaction): string | null => {
   const payee = fold(t.counterparty ?? t.merchant);
@@ -34,6 +37,19 @@ export function applyGamblingServices(next: readonly Transaction[], locked: Read
     const service = t.category === "gambling" && !t.isTransfer ? serviceOf(t) : null;
     if (service) proven.add(service);
   }
+  // a service that names no casino in any row still shows the pattern of one: round deposits of whole fives and a payout that is not a deposit given back (a refund returns the sum paid)
+  const money = new Map<string, { sums: Set<number>; round: number; paidIn: number[] }>();
+  for (const t of next) {
+    const service = t.isTransfer ? null : serviceOf(t);
+    if (!service) continue;
+    const seen = money.get(service) ?? { sums: new Set<number>(), round: 0, paidIn: [] };
+    if (t.amountCents < 0) {
+      seen.sums.add(-t.amountCents);
+      if (t.amountCents % ROUND_DEPOSIT_CENTS === 0) seen.round++;
+    } else seen.paidIn.push(t.amountCents);
+    money.set(service, seen);
+  }
+  for (const [service, seen] of money) if (seen.round >= ROUND_DEPOSITS && seen.paidIn.some((cents) => !seen.sums.has(cents))) proven.add(service);
   for (const t of next) {
     if (t.categorySource !== "default" || t.isTransfer || locked.has(t.id) || (t.category !== "other" && t.category !== "income")) continue;
     const service = serviceOf(t);
