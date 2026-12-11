@@ -3,7 +3,7 @@
  * keeps its own answer route (rules, payer roles, marks, loans, account answers); this only gathers and orders, so an
  * answer given here changes what the old card's answer changed.
  */
-import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isOwnMoneyService, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
+import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isBenefitCard, isOwnMoneyService, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
 import type { User } from "../db/rows.ts";
 import { extensionQuestions } from "../extensions.ts";
 import { connectionView } from "./accounts.ts";
@@ -74,6 +74,7 @@ const front: Source = async (s, userId, own) => {
         return [{ ...rest, id: `payer:${q.key}`, options: rest.options.filter((r) => r !== "own_money"), proposal: rest.proposal === "own_money" ? null : rest.proposal }];
       }
       if (q.kind === "loan" || q.kind === "plan") return [];
+      if (q.kind === "payee_out" && isBenefitCard(q.merchant)) return [{ ...q, id: `${q.kind}:${q.merchant}`, picks: BENEFIT_PICKS, benefit: true }];
       // the picks are the kinds this payee may be, never the household's most used categories, which say nothing of it
       const { candidates, guess, person } = rank(q.merchant, q.kind === "payee_in" ? "in" : "out");
       const picks = person ? [q.kind === "payee_in" ? "p2p_in" : "p2p"] : candidates.map((c) => c.category).slice(0, PICKS);
@@ -81,6 +82,9 @@ const front: Source = async (s, userId, own) => {
     });
   });
 };
+
+/** What a benefit wallet's money goes to: lunch, sport, culture. "Muu kategoria…" is the rest. */
+const BENEFIT_PICKS = ["restaurants", "fitness", "entertainment"];
 
 /** How many quick picks a payee's question offers before "Muu kategoria…". */
 const PICKS = 4;

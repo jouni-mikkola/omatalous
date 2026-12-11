@@ -40,9 +40,10 @@ interface ItemRow {
 /**
  * A payee of Muut menot or Muut tulot: a category for it (POST /api/rules) or "Älä kysy tästä enää" (mark `question:payee:`).
  * `picks` are the categories the payee may be (`payeeGuesser`, core payee-guess.ts), the guess first when there is one;
- * a payee that may be a person is offered the category of payments to people, and one with no evidence none.
+ * a payee that may be a person is offered the category of payments to people, and one with no evidence none. A benefit
+ * wallet (`benefit`) is asked what the benefit goes to: lunch, sport or culture.
  */
-type PayeeItem = Base & Omit<PayeeAsked, "cents" | "rowIds"> & { picks: string[]; guess?: Pick<GuessCandidate, "category" | "reason"> };
+type PayeeItem = Base & Omit<PayeeAsked, "cents" | "rowIds"> & { picks: string[]; guess?: Pick<GuessCandidate, "category" | "reason">; benefit?: true };
 
 /** Money from a payer no role answers: PUT /api/payer-roles. `proposal` is the app's guess. */
 type PayerItem = Base & Omit<PayerAsked, "cents" | "offMedianCents" | "rowIds">;

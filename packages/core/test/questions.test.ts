@@ -54,6 +54,14 @@ describe("how much of the spending is known (knownSpending)", () => {
     expect(waiting.items).toEqual(q.items);
   });
 
+  it("asks one question for a shop written with a place, a company form or a number, and keeps other shops apart", () => {
+    const rows = [...base(), unknownOut(40, "Rusta Espoo"), unknownOut(70, "Rusta Oy", { bookingDate: "2026-09-25" }), unknownOut(20, "Rusta", { bookingDate: "2026-09-28" }), unknownOut(60, "Kahvila Ilo"), unknownOut(60, "Kahvila Ilmari"), unknownOut(60, "Kauppa Espoo"), unknownOut(60, "Kauppa Turku")];
+    const { items } = questionsOf(rows);
+    const shop = items.find((i) => i.kind === "payee_out" && i.merchant === "Rusta Oy");
+    expect(shop).toMatchObject({ names: expect.arrayContaining(["Rusta Espoo", "Rusta Oy", "Rusta"]), cents: 13000, count: 3 });
+    expect(names(items).filter((n) => n.startsWith("Kahvila") || n.startsWith("Kauppa")).sort()).toEqual(["Kahvila Ilmari", "Kahvila Ilo", "Kauppa Espoo", "Kauppa Turku"]);
+  });
+
   it("nets a payment that came back: whole it moves nothing, in part it counts what was left", () => {
     const back = (euros: number) => tx({ bookingDate: "2026-09-28", amountCents: eur(euros), merchant: "Kioski Oy" });
     const whole = questionsOf([...base(), unknownOut(500, "Kioski Oy"), back(500)]);

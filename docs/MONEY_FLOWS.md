@@ -211,7 +211,7 @@ without saying how the difference was paid.
 | An invoice with a reference number to an account that another row names a lender for (the shop's name on a purchase paid in instalments, the finance company's on the later invoices) | debt ("Muut lainat ja luotot") | one contract is one payee: the account's holder is the lender whatever the bank calls the payee that month. A payment with no reference and a shop's own account stay the shop's |
 | A sum from someone outside the household and the same sum out to another party (a bill a friend pays through the household, a sale paid on, a purchase a relative pays back the same day) | neither income nor spending ("Välitetyt maksut", group Siirrot), both rows | see *Money that passes through* |
 | Another holder of a joint account moving money out of it to an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no spending of the user's. A payment with a reference is a bill. Money she pays in stays money from a person: whose money it was is the account's use and the question "Kenen rahaa?" to say |
-| A top-up of a benefit wallet (Epassi, Smartum, Edenred) | spending ("Muut menot") under the wallet's one name, never a bill or a series | what was bought with the balance is not in the bank's rows |
+| A top-up of a benefit wallet (Epassi, Smartum, Edenred, Tyky) | spending ("Muut menot") under the wallet's one name, never a bill or a series | what was bought with the balance is not in the bank's rows. Tarkistettavat asks once per wallet what the benefit is used for (lunch, sport, culture or another category); the answer is the wallet's merchant rule and takes the rows to come |
 | Money in from a payment service that also carries gambling money (Trustly, Zimpler), with no gambling row from it | the category of the household's own payments to the service, no income | the household's own money coming back; with a gambling row from the service it is "Rahapelit". A friend's wallet share is not set against "Rahapelit" by itself: a stake put in together is asked about |
 | Rent received from a tenant | income ("Muut tulot") | a sender who pays about the same amount in three or more months is regular income |
 | Refund from a shop | spending goes down in the category of the purchase when the shop was paid in the 120 days before and the refund is not larger than what is left of those payments; otherwise it is income ("Hyvitykset") | a refund cancels a purchase, see *Money that comes back* |
@@ -1251,6 +1251,11 @@ nothing. Each window answers whether that member's own money lasts to the pay.
   merchant, old and new, and removing the merchant's rule returns it to the built-in rules and the trade register.
 - Write your own rules under *Tapahtumat > Säännöt*. A rule is plain words, such as a merchant's name, and
   matches whole words. Case does not matter, and ä and å match a, ö matches o.
+- A merchant answer (*Kauppias (tarkka)*) takes the merchant's name and the same shop written with a place, a district,
+  a company form, a store number or a word the card text cut after it (`shopBase`): "Rusta Espoo" also takes "Rusta Oy".
+  It never takes a person's name, a payment service's name, a shop that sells many kinds of goods (Amazon, Tori), a name
+  that starts with a town, or a spelling the household has answered itself. Tarkistettavat asks once for such a family and
+  names the spellings its answer covers.
 
 A category you set by hand never changes by itself, not even after an update.
 

@@ -3,6 +3,7 @@
  * the same server process, so a user pattern is never run as a regex.
  */
 import { fold } from "./merchant.ts";
+import { shopBase } from "./merchant-family.ts";
 
 /** "/…/" with optional flags: how older versions stored a regex rule. */
 const USER_REGEX = /^\/(.+)\/([a-z]*)$/;
@@ -106,8 +107,18 @@ export function compilePattern(pattern: string): (text: string) => boolean {
   return (text) => res.some((re) => re.test(text));
 }
 
-/** A merchant_exact pattern: the whole merchant name, compared after fold(). */
-export function exactPattern(pattern: string): (text: string) => boolean {
+/**
+ * A merchant_exact pattern: the whole merchant name, compared after fold(), and the same shop written with a place, a
+ * company form or a store number after it (`shopBase`), unless that spelling has a rule of its own (`named`, the
+ * household's other merchant_exact names): an answer given to one spelling is never taken from it.
+ */
+export function exactPattern(pattern: string, named: ReadonlySet<string> = new Set()): (text: string) => boolean {
   const name = fold(pattern.trim()).replace(/\s+/g, " ");
-  return (text) => name !== "" && text.trim().replace(/\s+/g, " ") === name;
+  const base = shopBase(name);
+  return (text) => {
+    const spelled = text.trim().replace(/\s+/g, " ");
+    if (name === "") return false;
+    // the base begins every spelling of the shop: the cheap test first
+    return spelled === name || (base !== null && spelled.startsWith(base) && !named.has(spelled) && shopBase(spelled) === base);
+  };
 }

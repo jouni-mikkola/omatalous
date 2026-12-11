@@ -2,7 +2,7 @@
  * Category rules and the categories set by hand. Each write here also decides how much to reprocess: a merchant's own
  * rule redoes that merchant's rows, anything broader redoes everything (both bump the user's data version).
  */
-import { type AnalysisContext, builtinWordOf, type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
+import { type AnalysisContext, builtinWordOf, type CategoryRule, compileRules, fold, isKnownCategory, isUnknownMerchant, MIXED_MERCHANT_WORDS, namesUnknownMerchant, ownRuleOf, type RuleField, rulePatternKey } from "@banking/core";
 import type { FinanceRepo, MerchantRule } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { NotFound, UserError } from "../platform/errors.ts";
@@ -234,13 +234,6 @@ export async function clearMerchantRule(s: Services, userId: string, merchant: s
   if (!(await repo.deleteMerchantRules(merchant))) return 0;
   return reprocessRule(s, repo, merchant, oldRules);
 }
-
-/**
- * First words of merchants that sell several kinds of goods (marketplaces, payment services, electronics and
- * department chains): one purchase there says nothing of the merchant's others, so a correction is never offered to
- * its namesakes. Folded, as `fold` writes names.
- */
-const MIXED_MERCHANT_WORDS = new Set(["AMAZON", "PAYPAL", "KLARNA", "EBAY", "ALIEXPRESS", "TEMU", "ETSY", "WISH", "TORI", "HUUTO.NET", "APPLE.COM", "APPLE", "GOOGLE", "VERKKOKAUPPA.COM", "GIGANTTI", "POWER", "STOCKMANN", "SUMUP", "IZETTLE", "ZETTLE", "STRIPE", "MOBILEPAY", "NETS"]);
 
 /** At most this many namesakes are offered at once. */
 const MAX_SIBLINGS = 10;

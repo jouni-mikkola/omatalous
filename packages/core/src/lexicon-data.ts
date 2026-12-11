@@ -69,7 +69,7 @@ export const LEXICON: readonly LexiconEntry[] = [
   company("gambling", "purchase", "FINTOTO"),
   company("loans", "intermediary", "AVARDA"),
   company("card_bill", "card_bill", "EUROCARD"),
-  company("other", "intermediary", "EPASSI", "EPASSI PAYMENTS", "SMARTUM", "EDENRED", "HUUTO.NET", "NEXI", "BAMBORA", "WORLDLINE", "PAYSAFECARD"),
+  company("other", "intermediary", "EPASSI", "EPASSI PAYMENTS", "SMARTUM", "EDENRED", "TYKY", "HUUTO.NET", "NEXI", "BAMBORA", "WORLDLINE", "PAYSAFECARD"),
   company("health", "purchase", "MEDICOVER", "TAYS"),
   company("loans", "contract", "CREDITSTAR"),
   // a housing loan's guarantee fee
