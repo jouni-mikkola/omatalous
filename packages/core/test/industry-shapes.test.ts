@@ -10,7 +10,7 @@ const checking: Account = { id: "chk", name: "Käyttötili", iban: "FI2112345600
 
 describe("business evidence", () => {
   const openBanking = (counterparty: string) =>
-    tx({ accountId: "chk", amountCents: -2500, counterparty, counterpartyIban: "FI4950009420028731", reference: "1234561", merchant: normalizeMerchant(counterparty, null) });
+    tx({ accountId: "chk", bookingDate: "2026-09-01", amountCents: -2500, counterparty, counterpartyIban: "FI4950009420028731", reference: "1234561", merchant: normalizeMerchant(counterparty, null) });
 
   it("a shop named behind a payment service is a business", () => {
     expect(isBusinessRow(openBanking("Paytrail Oyj Hutunki"), new Set())).toBe(true);
