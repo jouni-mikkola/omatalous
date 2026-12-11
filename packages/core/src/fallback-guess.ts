@@ -5,7 +5,8 @@
  * under the category its evidence makes most likely (source "fallback"): it counts as that category in every figure,
  * the row says it was guessed and the household changes it on the row. It is no recognition: the measure of what the app
  * knows, the register lookup and Tarkistettavat read it as they read a row at the default. Each row is read from itself
- * and from its own payee's other rows alone, so a run of one merchant's rows (`enrichIsland`) agrees with the full run.
+ * and from its own payee's other rows, except an intermediary's payment, which also reads a person's repayment, a row of
+ * another payee: `enrichIsland` ends in the full run for a run with such a row (`readsOtherPayees`).
  *
  * Money out, the first evidence that holds:
  *   - a benefit wallet (Epassi, Smartum): a lunch-sized payment on a weekday is lunch, any other is exercise; payments of
@@ -13,8 +14,8 @@
  *     and on a tie each reads its own weekday);
  *   - a payment to an intermediary of gambling money (Zimpler, Paysafe), when the merchant is the service itself and not a
  *     shop it paid for: Rahapelit only with gambling evidence from the household's own rows through that service (a row
- *     filed as gambling, a payout back that is no refund of a payment, a series of round deposits), never from the name;
- *     a payment a refund of the same sum came back for, or that a person repaid with a text of what it was for, is a purchase;
+ *     filed as gambling, or a series of round deposits with a payout that is no refund of a payment, `showsGamblingMoney`), never from the name;
+ *     a payment that the refund pairing paired with money back, or that a person repaid (once) with a text, is a purchase;
  *   - a payee that looks like a person: Maksut yksityishenkilöille;
  *   - a payee paid in a monthly run of equal sums by card or with no payee account: a subscription (rent or a premium paid
  *     between accounts is left to the bill detector);
@@ -27,7 +28,7 @@
  * before this step), marked as guessed so the income report still counts it as unknown.
  */
 import { daysBetween, weekdayOf } from "./dates.ts";
-import { ROUND_DEPOSIT_CENTS, ROUND_DEPOSITS } from "./gambling-services.ts";
+import { showsGamblingMoney } from "./gambling-services.ts";
 import { hasTerminalShape } from "./industry.ts";
 import { fold, isBenefitCard } from "./merchant.ts";
 import { isUnnamedMobilePay } from "./mobilepay.ts";
@@ -37,7 +38,7 @@ import { partyKind } from "./party-kind.ts";
 import { monthlyRunRows } from "./returns.ts";
 import { CAFE_PURCHASE_CENTS, LUNCH_BENEFIT_MAX_CENTS } from "./thresholds.ts";
 import type { Transaction } from "./types.ts";
-import { isGamblingTopUpService } from "./wording-gambling.ts";
+import { isGamblingOperator, isGamblingTopUpService, isGamblingWord } from "./wording-gambling.ts";
 
 /** ISO 20022 family code of interest ("MCOP-INTR"): a bank's code on money in that no word says more of. */
 const INTEREST_CODE = /-INTR$/;
@@ -49,6 +50,9 @@ const REPAYMENT_DAYS = 14;
 
 /** An intermediary of gambling money, as the merchant: a shop the service paid for names itself instead. */
 const isTopUpService = (t: Transaction): boolean => isGamblingTopUpService(fold(t.merchant));
+
+/** Whether a run holds a row whose guess reads another payee's rows: an intermediary's payment, or a person's money in that may repay one. */
+export const readsOtherPayees = (rows: readonly Transaction[]): boolean => rows.some((t) => isTopUpService(t) || (t.amountCents > 0 && !!t.counterparty?.trim() && isPersonName(t.counterparty)));
 
 /** A payout that names a deposit; the bank wraps its text in lines, so a word may be cut in two. */
 const namesDeposit = (t: Transaction): boolean => {
@@ -79,36 +83,43 @@ function walletSums(open: readonly Transaction[]): Map<string, string> {
   return new Map([...seen].filter(([, c]) => c.all >= 2 && c.lunch * 2 !== c.all).map(([key, c]) => [key, c.lunch * 2 > c.all ? "restaurants" : "fitness"]));
 }
 
-/**
- * The intermediaries (by merchant) the household's own rows show carrying gambling: a row filed as gambling that no guess
- * made, money back of a sum no payment was (a refund returns the sum paid), or a series of round deposits.
- */
+/** The intermediaries (by merchant) the household's own rows show carrying gambling: a row filed as gambling that no guess made, or the money's own pattern. */
 function gamblingEvidence(next: readonly Transaction[]): Set<string> {
-  const by = new Map<string, { named: boolean; paid: Set<number>; round: number; back: number[] }>();
+  const by = new Map<string, { named: boolean; paid: number[]; back: number[] }>();
   for (const t of next) {
     if (t.isTransfer || !isTopUpService(t)) continue;
-    const seen = by.get(t.merchant) ?? { named: false, paid: new Set<number>(), round: 0, back: [] };
+    const seen = by.get(t.merchant) ?? { named: false, paid: [], back: [] };
     if (t.category === "gambling" && t.categorySource !== "fallback" && t.categorySource !== "match") seen.named = true;
-    if (t.amountCents > 0) seen.back.push(t.amountCents);
-    else {
-      seen.paid.add(-t.amountCents);
-      if (t.amountCents % ROUND_DEPOSIT_CENTS === 0) seen.round++;
-    }
+    (t.amountCents > 0 ? seen.back : seen.paid).push(Math.abs(t.amountCents));
     by.set(t.merchant, seen);
   }
-  return new Set([...by].filter(([, s]) => s.named || s.round >= ROUND_DEPOSITS || (s.paid.size > 0 && s.back.some((cents) => !s.paid.has(cents)))).map(([merchant]) => merchant));
+  return new Set([...by].filter(([, s]) => s.named || showsGamblingMoney(s.paid, s.back)).map(([merchant]) => merchant));
 }
 
-/** The payments to an intermediary that something else explains: the same sum came back from it (a refund), or a person (money in read as from people, matched to the payment as a return or not read at all; wallet text with no name aside) repaid it with a text of what it was for (a shop's goods bought for them). */
-function explainedPayments(next: readonly Transaction[]): Set<string> {
-  const explained = new Set<string>();
-  const moneyIn = next.filter((t) => t.amountCents > 0 && !t.isTransfer);
-  for (const t of next) {
-    if (t.amountCents >= 0 || t.isTransfer || !isTopUpService(t)) continue;
+/** A person's text that gives no gambling word: it says what the money was for. */
+const namesPurchase = (r: Transaction): boolean => {
+  const text = fold(r.description ?? "");
+  return /\p{L}{3}/u.test(text) && !isGamblingOperator(text) && !isGamblingWord(text);
+};
+
+/**
+ * The payments to an intermediary that something else explains: the refund pairing paired them (`refunded`), or a person
+ * (money in read as from people or not read at all, no row the pairing or another step settled; wallet text with no name
+ * aside) repaid the same sum with a text of what it was for (a shop's goods bought for them). One repayment explains one payment.
+ */
+function explainedPayments(next: readonly Transaction[], skip: ReadonlySet<string>, refunded: ReadonlySet<string>): Set<string> {
+  const explained = new Set<string>(refunded);
+  const used = new Set<string>();
+  const payments = next.filter((t) => t.amountCents < 0 && !t.isTransfer && isTopUpService(t) && !refunded.has(t.id));
+  for (const t of payments.sort((a, b) => (a.purchaseDate ?? a.bookingDate).localeCompare(b.purchaseDate ?? b.bookingDate))) {
     const date = t.purchaseDate ?? t.bookingDate;
-    const days = (r: Transaction) => daysBetween(date, r.bookingDate);
-    const repaid = (r: Transaction) => days(r) >= 0 && days(r) <= REPAYMENT_DAYS && (isOpen(r) || r.category === "p2p_in" || r.categorySource === "match") && !isUnnamedMobilePay(r) && /\p{L}{3}/u.test(r.description ?? "") && !!r.counterparty?.trim() && isPersonName(r.counterparty);
-    if (moneyIn.some((r) => r.amountCents === Math.abs(t.amountCents) && ((r.merchant === t.merchant) || repaid(r)))) explained.add(t.id);
+    const repayment = next.find((r) => {
+      const days = daysBetween(date, r.bookingDate);
+      return r.amountCents === Math.abs(t.amountCents) && !r.isTransfer && !used.has(r.id) && !skip.has(r.id) && days >= 0 && days <= REPAYMENT_DAYS && (isOpen(r) || r.category === "p2p_in") && !isUnnamedMobilePay(r) && namesPurchase(r) && !!r.counterparty?.trim() && isPersonName(r.counterparty);
+    });
+    if (!repayment) continue;
+    used.add(repayment.id);
+    explained.add(t.id);
   }
   return explained;
 }
@@ -131,16 +142,16 @@ function inCategory(t: Transaction, gambling: ReadonlySet<string>): string {
 
 /**
  * Files the rows still at the default. `skip`: rows another step settled or ties to a row (the household's own rules,
- * a refund and a pass-through); a purchase a refund was matched to is filed, and the refund takes its category after.
- * Returns whether a row changed. Changes `next` in place.
+ * a refund and a pass-through); a purchase a refund was matched to (`refunded`) is filed, and the refund takes its
+ * category after. Returns whether a row changed. Changes `next` in place.
  */
-export function applyFallbackGuess(next: readonly Transaction[], skip: ReadonlySet<string>): boolean {
+export function applyFallbackGuess(next: readonly Transaction[], skip: ReadonlySet<string>, refunded: ReadonlySet<string>): boolean {
   const open = next.filter((t) => isOpen(t) && !skip.has(t.id));
   if (!open.length) return false;
   const run = monthlyRunRows(open.filter((t) => t.amountCents < 0));
   const wallet = walletSums(open);
   const gambling = gamblingEvidence(next);
-  const explained = explainedPayments(next);
+  const explained = explainedPayments(next, skip, refunded);
   for (const t of open) Object.assign(t, { category: t.amountCents < 0 ? outCategory(t, run, wallet, gambling, explained) : inCategory(t, gambling), categorySource: "fallback" });
   return true;
 }

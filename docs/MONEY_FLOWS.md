@@ -263,10 +263,10 @@ is never changed.
    row stays in *Muut menot* or *Muut tulot*. Money out: a benefit wallet is lunch on a weekday up to the lunch size and
    exercise otherwise, and payments of one sum follow the wallet's other payments of that sum; a payment service of
    gambling money (Zimpler, Paysafe, Skrill) is an intermediary, a role and no merchant: its payment is *Rahapelit* only
-   with gambling evidence from the household's own rows through that service (a row filed as gambling, a payout back
-   that is no refund of a payment, a series of round deposits) and otherwise a purchase; a payment a refund of the same
-   sum came back for, or that a person repaid within two weeks with a text of what it was for, is a purchase and the
-   repayment takes its category; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
+   with gambling evidence from the household's own rows through that service (a row filed as gambling, or a series of
+   round deposits with a payout that is no refund of a payment) and otherwise a purchase; a payment the refund pairing
+   paired with money back, or that a person repaid (one repayment, one payment) within two weeks with a text that names
+   no gambling, is a purchase and the repayment takes its category; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
    equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
    detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up
    to the café size is a café or a kiosk; any other is a purchase. Money in: a person is *Maksut yksityishenkilöiltä*,
@@ -277,6 +277,11 @@ is never changed.
    it, a spending-rise alert leaves it out, and Tarkistettavat asks about it as about a row at the default. A refund
    paired to a guessed purchase takes its category and is a matched row. A rule of the household and a household answer
    win over it.
+
+The Poliisi list of licensed gambling operators (licences start 1.7.2027) and its payment-block list are not read: the
+licence list holds legal names that rarely match a statement text, and absence from it says nothing of a foreign
+operator. The evidence above comes from the household's own rows. The trade register's class (TOL 92) applies to a
+merchant that names itself, never to a payment that names only an intermediary.
 
 A payment out on a category of spending that you split is read as its parts: one row per part with the part's amount and
 its category, in the date, merchant and account of the bank's row. The parts add up to the row, so the flows of the
@@ -708,10 +713,6 @@ asked or under 95 % is classified. A question has one of five kinds:
   transfer, no spending, saving, income or borrowing. A steady person whose money out is rent, a bill or carries a
   reference, or whose payments name rent or maintenance (*vuokra*, *elatus*), is asked about, with *Kotitalouden jäsen*
   proposed: a tenant or a parent paying maintenance looks the same otherwise.
-
-The Poliisi list of licensed gambling operators (licences start 1.7.2027) and its payment-block list are not read: the
-licence list holds legal names that rarely match a statement text, and absence from it says nothing of a foreign
-operator. The evidence above comes from the household's own rows and the trade register's class (TOL 92).
 
 The questions come largest sum first (the window's sum; a loan's is twelve payments, or with no monthly figure what it owes at least or its latest payment, `proposalWeight`), ties by kind and name. The block lists five, or three when the inputs
 carry payer roles; `total` counts them all. A card bill is told in a line of its own (the issuers of the largest two), not as a question.
