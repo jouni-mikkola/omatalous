@@ -104,7 +104,7 @@ function Tags({ t, explained }: { t: ListedRow } & Pick<StatementProps, "explain
       {t.split && <span className="tx-tag">{msg("row.tag_parts", { n: String(t.split.length) })}</span>}
       {t.status === "pending" && <span className="tx-tag warn">{msg("row.tag_pending")}</span>}
       {t.categorySource === "match" && <span className="tx-tag">{msg("row.tag_refund")}</span>}
-      {t.categorySource === "guess" && <span className="tx-tag">{msg("row.tag_guess")}</span>}
+      {(t.categorySource === "guess" || t.categorySource === "fallback") && <span className="tx-tag">{msg("row.tag_guess")}</span>}
       {company && (
         <span className="tx-tag" title={company}>
           {msg("row.tag_register")}
@@ -213,6 +213,8 @@ function whyCategory(t: ListedRow, categoryLabel: string): ReactNode {
       if (t.category === "p2p") return msg("row.why_guess_person", { merchant, category });
       if (incoming) return msg(t.category === "cash" ? "row.why_guess_cash" : "row.why_guess_agency", { merchant, category });
       return msg("row.why_guess", { merchant, category });
+    case "fallback":
+      return msg(incoming ? "row.why_fallback_in" : "row.why_fallback", { merchant, category });
     case "default":
       return msg(incoming ? "row.why_default_in" : "row.why_default", { merchant, category });
     case "transfer":

@@ -96,7 +96,7 @@ const PICKS = 4;
 function usedMost(txs: readonly Pick<AnalysisTx, "bookingDate" | "status" | "isTransfer" | "category" | "categorySource" | "amountCents">[], from: string): { out: string[]; in: string[] } {
   const counts = { out: new Map<string, number>(), in: new Map<string, number>() };
   for (const t of txs) {
-    if (t.bookingDate < from || t.status !== "booked" || t.isTransfer || t.categorySource === "default") continue;
+    if (t.bookingDate < from || t.status !== "booked" || t.isTransfer || t.categorySource === "default" || t.categorySource === "fallback") continue;
     const kind = getCategory(t.category)?.kind;
     const side = t.amountCents < 0 && kind === "expense" && t.category !== "other" ? counts.out : t.amountCents > 0 && kind === "income" && t.category !== "income" ? counts.in : null;
     side?.set(t.category, (side.get(t.category) ?? 0) + 1);
@@ -269,10 +269,10 @@ const rows: Source = async (s, _userId, own) => {
     const from = addDays(today, -364);
     const picks = usedMost(ctx.txs, addDays(today, -365));
     return ctx.txs.flatMap((t): Sourced[] => {
-      if (t.bookingDate < from || t.status !== "booked" || t.isTransfer || t.categorySource !== "default" || !isUnknownMerchant(t.merchant)) return [];
-      const out = t.category === "other" && t.spend > 0 ? netSpend(t) : 0;
+      if (t.bookingDate < from || t.status !== "booked" || t.isTransfer || (t.categorySource !== "default" && t.categorySource !== "fallback") || !isUnknownMerchant(t.merchant)) return [];
+      const out = (t.category === "other" || t.categorySource === "fallback") && t.amountCents < 0 && t.spend > 0 ? netSpend(t) : 0;
       const answered = t.amountCents > 0 && payers !== undefined && (asked.has(t.id) || payerRoleOf(payers.roles, t, payers.memberId) !== null);
-      const cents = out || (t.category === "income" && !answered ? t.flows.income : 0);
+      const cents = out || ((t.category === "income" || (t.categorySource === "fallback" && t.category !== "p2p_in")) && t.amountCents > 0 && !answered ? t.flows.income : 0);
       if (cents <= 0) return [];
       const side = out ? "out" : "in";
       return [{ kind: "row", id: `row:${t.id}`, cents, rowId: t.id, side, date: t.bookingDate, picks: picks[side], rowIds: [t.id] }];

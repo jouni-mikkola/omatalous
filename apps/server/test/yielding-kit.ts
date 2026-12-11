@@ -13,7 +13,8 @@ export async function history(setup: Setup, count: number, accountId = "acc", us
     // a few dates only, so the id breaks most ties and page borders fall inside a day
     bookingDate: `2026-0${1 + (i % 9)}-0${1 + (i % 3)}`,
     valueDate: null,
-    amountCents: -(100 + (i % 977)),
+    // above what the fallback guess reads as a café, so the tests' own restaurants rule is the only way into that category
+    amountCents: -(2000 + (i % 977)),
     currency: "EUR",
     status: "booked" as const,
     counterparty: null,

@@ -36,7 +36,7 @@ export function filedWithoutAsking(ctx: AnalysisContext, to: IsoDate = ctx.today
     if (cents <= 0) continue;
     total += cents;
     if (t.categorySource === "user") user += cents;
-    else if (t.categorySource === "default" || t.category === "other" || t.category === "card_bill") continue;
+    else if (t.categorySource === "default" || t.categorySource === "fallback" || t.category === "other" || t.category === "card_bill") continue;
     else {
       filed += cents;
       if (t.categorySource === "industry" || t.categorySource === "guess") guess += cents;

@@ -96,6 +96,8 @@ export const FI_TABLES = {
   "row.why_industry_word": "Saajan nimen toimialasana vastaa kategoriaa {category}",
   "row.why_default": "Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut saajaa {merchant}, joten kategoria on {category}",
   "row.why_default_in": "Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut maksajaa {merchant}, joten kategoria on {category}",
+  "row.why_fallback": "Mikään sääntö tai kortin kauppiaskoodi ei tunnistanut saajaa {merchant}. Summa ja maksutapa viittaavat kategoriaan {category}, joten se arvattiin",
+  "row.why_fallback_in": "Mikään sääntö ei tunnistanut maksajaa {merchant}. Maksaja viittaa kategoriaan {category}, joten se arvattiin",
   "row.why_transfer": "Rahan toinen pää on talouden oma tili, joten rivi on siirto",
   "row.why_match": "Saajalta {merchant} on ostettu aiemmin, ja raha palaa samaan kategoriaan {category}",
   "row.why_guess": "Saajaa {merchant} ei tunnistettu. Rivi näyttää verkko-ostokselta, joten kategoriaksi arvattiin {category}",

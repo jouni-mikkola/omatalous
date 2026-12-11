@@ -101,6 +101,7 @@ const LOOKBACK_DAYS = 800;
 const OVERDUE_DAYS = 5;
 
 /** Payments to and from people, cash and own transfers are not services, even when they repeat. */
+const GUESSED_PURCHASES = new Set(["shopping", "restaurants"]);
 const NEVER_RECURRING = new Set(["p2p", "p2p_in", "cash"]);
 
 /** The calendar months from the month of `first` to that of `last`, both counted. */
@@ -265,7 +266,9 @@ function needsReview(s: RecurringSeries, otherPurchases: number): boolean {
  * knows only its own rows: a bill paid from another account or under another
  * payee name is settled afterwards by recurring-settled.ts.
  */
-export function detectRecurring(txs: readonly SeriesInput[], today: IsoDate): RecurringSeries[] {
+export function detectRecurring(all: readonly SeriesInput[], today: IsoDate): RecurringSeries[] {
+  // a purchase or café guessed for a row nothing recognised (fallback-guess.ts) is no evidence against a bill: a payee paid monthly in varying sums is read as before the guess
+  const txs = all.map((t) => (t.categorySource === "fallback" && GUESSED_PURCHASES.has(t.category) ? { ...t, category: "other" } : t));
   const groups = new Map<string, { id: string; merchant: string; direction: "in" | "out"; txs: SeriesInput[] }>();
   // the household's first charge of each merchant on any account: a series that starts after it has moved, not started
   const firstPaid = new Map<string, IsoDate>();

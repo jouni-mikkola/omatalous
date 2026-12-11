@@ -127,7 +127,7 @@ export interface AnalysisContext {
 function loanPaymentRow(t: Transaction, paying: ReturnType<typeof loanPaymentAccounts>): Transaction {
   if (t.categorySource === "user") return t;
   if (paying.legs.has(t.id)) return { ...t, category: "transfer", categorySource: "transfer", isTransfer: true };
-  if (paying.ids.has(t.accountId) && t.amountCents < 0 && t.categorySource === "default") return { ...t, category: "loans", categorySource: "rule" };
+  if (paying.ids.has(t.accountId) && t.amountCents < 0 && (t.categorySource === "default" || t.categorySource === "fallback")) return { ...t, category: "loans", categorySource: "rule" };
   return t;
 }
 

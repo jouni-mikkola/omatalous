@@ -259,6 +259,17 @@ is never changed.
    looks like a web purchase (a web shop's payment service, a card purchase from another country, a shop platform's
    mark, a domain as the name) is guessed as *Vaatteet ja ostokset*. A guess is marked "arvattu" on the row, counts as
    its category and is never asked about (ADR 0051).
+8. A row nothing recognised is filed as a guess of the evidence it has (`fallback-guess.ts`, source `fallback`), so no
+   row stays in *Muut menot* or *Muut tulot*. Money out: a benefit wallet is lunch on a weekday up to the lunch size and
+   exercise otherwise; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
+   equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
+   detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up
+   to the café size is a café or a kiosk; any other is a purchase. Money in: a person is *Maksut yksityishenkilöiltä*,
+   the bank's code of interest is interest, any other payer stays *Muut tulot* and counts as unknown income. The row
+   counts as that category in every figure and is marked as a guess. It is no recognition: a transfer pair still takes
+   it, a spending-rise alert leaves it out, and Tarkistettavat asks about it as about a row at the default. A refund
+   paired to a guessed purchase takes its category and is a matched row. A rule of the household and a household answer
+   win over it.
 
 A payment out on a category of spending that you split is read as its parts: one row per part with the part's amount and
 its category, in the date, merchant and account of the bank's row. The parts add up to the row, so the flows of the
@@ -525,7 +536,7 @@ more than a shop name or an amount:
   category, whatever the payee and the days. Any other money in on a spending category is income: *Hyvitykset*, or
   *Maksut yksityishenkilöiltä* from a person. A purchase that was paid back leaves the lists of merchants, habits and double
   charges by the amount that came back.
-- Money from a person that nothing placed (*Maksut yksityishenkilöiltä*, a rule's row and no answer) settles what you sent the
+- Money from a person that nothing placed (*Maksut yksityishenkilöiltä*, a rule's row or a guess, and no answer) settles what you sent the
   same person in the same month (`netPersons` in `analysis/person-netting.ts`, after the refunds and the split guess).
   The row takes what is left of those payments and lowers *Maksut yksityishenkilöille* by that much, so the income and the
   spending fall by the same cents and Tulos is what it was. Only the rest stays income that is not earned, so a month

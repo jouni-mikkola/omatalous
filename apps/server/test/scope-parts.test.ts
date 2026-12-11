@@ -651,7 +651,7 @@ describe("a household where nobody uses an account together", () => {
     await book(s, adminId, "aino-own", [raw("2026-09-01", -25, "VIERAS VEIKKO"), raw("2026-09-03", 25, "VIERAS VEIKKO")]);
     await book(s, adminId, "aino-savings", [raw("2026-09-02", 25, "TOINEN TYYPPI")]);
     expect(await app.db.all("SELECT amount_cents, category_source, is_transfer FROM transactions WHERE account_id IN ('aino-own', 'aino-savings') ORDER BY amount_cents, account_id")).toEqual([
-      { amount_cents: -2500, category_source: "default", is_transfer: 0 },
+      { amount_cents: -2500, category_source: "fallback", is_transfer: 0 },
       { amount_cents: 2500, category_source: "match", is_transfer: 0 },
       // money in from a person's name with no reference: the bank gives no payer account on it, so the name and the missing reference say it
       { amount_cents: 2500, category_source: "rule", is_transfer: 0 },

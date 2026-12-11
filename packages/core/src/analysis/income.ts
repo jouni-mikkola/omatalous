@@ -126,7 +126,7 @@ const PENSION_WORDS = w(String.raw`[A-Z]*ELAKE[A-Z]*|PENSION`);
 export type IncomeRow = Pick<AnalysisTx, "category" | "merchant" | "counterparty" | "description" | "amountCents"> & Partial<Pick<AnalysisTx, "categorySource">>;
 
 /** Money in that no rule, payer role or user has told: the bank's default Muut tulot. */
-const isUnknownIncome = (t: Pick<IncomeRow, "category" | "categorySource">): boolean => t.category === "income" && t.categorySource === "default";
+const isUnknownIncome = (t: Pick<IncomeRow, "category" | "categorySource">): boolean => t.category === "income" && (t.categorySource === "default" || t.categorySource === "fallback");
 
 const textOf = (t: IncomeRow) => fold(`${t.merchant} ${t.counterparty ?? ""} ${t.description ?? ""}`);
 

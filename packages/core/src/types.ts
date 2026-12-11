@@ -105,9 +105,10 @@ export interface RawTransaction {
  * same merchant's other rows, the trade register, nothing (default),
  * transfer detection, a payment it cancels (match: a refund, money paid back), or the household's word about the
  * payer (payer: a role, see payer-role.ts), or the app's best guess from the shape of the row alone (guess: a web
- * purchase nothing names, see merchant-knowledge.ts).
+ * purchase nothing names, see merchant-knowledge.ts), or the category the row's sum, payment kind and day make most likely
+ * when nothing recognised it (fallback: counts as its category in every figure, but is no recognition, see fallback-guess.ts).
  */
-export const CATEGORY_SOURCES = ["user", "rule", "mcc", "merchant", "industry", "default", "transfer", "match", "payer", "guess"] as const;
+export const CATEGORY_SOURCES = ["user", "rule", "mcc", "merchant", "industry", "default", "transfer", "match", "payer", "guess", "fallback"] as const;
 export type CategorySource = (typeof CATEGORY_SOURCES)[number];
 
 /** What money from a payer is: a share of the common costs, a sale, the member's own money, a member of the household (money both ways), a gift, or pay or a benefit. */

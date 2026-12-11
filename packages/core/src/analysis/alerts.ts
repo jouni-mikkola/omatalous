@@ -138,7 +138,7 @@ const MAX_UNCATEGORISED = 3;
 function uncategorised(ctx: AnalysisContext, range: DateRange, dismissed: ReadonlySet<string>, lang: Language): Alert[] {
   const toDay = dayNumber(range.to);
   return inDays(ctx, { fromDay: toDay - UNCATEGORISED_DAYS + 1, toDay })
-    .filter((t) => t.status === "booked" && !t.isTransfer && t.category === "other" && t.categorySource === "default" && netSpend(t) >= UNCATEGORISED_MIN_CENTS)
+    .filter((t) => t.status === "booked" && !t.isTransfer && ((t.category === "other" && t.categorySource === "default") || t.categorySource === "fallback") && t.amountCents < 0 && netSpend(t) >= UNCATEGORISED_MIN_CENTS)
     .filter((t) => !dismissed.has(`uncategorised:${t.id}`))
     .sort((a, b) => netSpend(b) - netSpend(a) || b.day - a.day || (a.id < b.id ? -1 : 1))
     .slice(0, MAX_UNCATEGORISED)

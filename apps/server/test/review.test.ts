@@ -136,8 +136,8 @@ describe("the review queue", () => {
     expect((tele.picks as string[])[0]).toBe("telecom");
     // no evidence: no guess and no picks
     expect(items.find((i) => i.id === "payee_out:Kummakauppa Xyz")!.guess).toBeUndefined();
-    // nothing was filed by the guess; the answer goes through the rule as any pick
-    expect(new Set((await repo.allTransactions()).filter((r) => r.merchant === "Happy Dog Trimmi West").map((r) => r.category))).toEqual(new Set(["other"]));
+    // the guess filed nothing: the rows hold the fallback's category; the answer goes through the rule as any pick
+    expect(new Set((await repo.allTransactions()).filter((r) => r.merchant === "Happy Dog Trimmi West").map((r) => r.categorySource))).toEqual(new Set(["fallback"]));
     expect((await t.admin.call("POST", "/api/rules", { field: "merchant_exact", pattern: "Happy Dog Trimmi West", category: "pets" })).status).toBe(200);
     expect(await ids(t.admin)).not.toContain("payee_out:Happy Dog Trimmi West");
   });

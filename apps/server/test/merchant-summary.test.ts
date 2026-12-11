@@ -31,7 +31,7 @@ describe("GET /api/merchants/summary", () => {
       firstDate: "2025-12-24",
       lastDate: "2026-09-20",
       transfers: 0,
-      category: "other",
+      category: "shopping",
       // the history starts on 24.12., so January to September are the complete months; 42 € in one of them is no monthly cost
       monthly: { monthlyCents: null, yearCents: 4200, months: 9, fromSeries: false },
       recurring: null,

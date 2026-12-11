@@ -168,18 +168,18 @@ export class MerchantsRepo {
 
   /** Spending rows nothing categorised. The reference number tells an invoice from a transfer (core `isBusinessRow`). */
   uncategorisedSpending() {
-    return this.spendingFiledBy(["default"]);
+    return this.spendingFiledBy(["default", "fallback"]);
   }
 
   /**
-   * The input of the trade register lookup: the rows nothing categorised, and those a guess filed (a lexicon stem, an
+   * The input of the trade register lookup: the rows nothing categorised (the fallback guess's among them), and those a guess filed (a lexicon stem, an
    * earlier register answer, or the shape of a web purchase), since a found entry replaces a stem's category. A list of its own: no figure of a page reads it.
    */
   registerLookupRows() {
-    return this.spendingFiledBy(["default", "industry", "guess"]);
+    return this.spendingFiledBy(["default", "fallback", "industry", "guess"]);
   }
 
-  private async spendingFiledBy(sources: readonly ("default" | "industry" | "guess")[]): Promise<
+  private async spendingFiledBy(sources: readonly ("default" | "fallback" | "industry" | "guess")[]): Promise<
     (Pick<Transaction, "accountId" | "amountCents" | "isTransfer" | "categorySource" | "merchant" | "mcc" | "counterparty" | "counterpartyIban" | "description" | "source"> & { reference: string | null })[]
   > {
     const rows = await this.ctx.db.all<Row>(

@@ -319,7 +319,8 @@ function holdSecondPage(setup: Setup, userId: string) {
 describe("a reprocess writes in pieces and the analysis reads them whole", () => {
   it("the rows go in pieces with turns between them, and the version moves with the last piece", async () => {
     const setup = await setupApp();
-    const repo = await history(setup, 12_000);
+    // every row changes: the fallback guess files them all
+    const repo = await history(setup, 6000);
     const pieces: boolean[] = [];
     const batch = setup.db.batch.bind(setup.db);
     setup.db.batch = async (statements) => {

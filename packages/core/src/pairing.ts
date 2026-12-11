@@ -52,14 +52,15 @@ export type TransferInput = Pick<
  */
 export function mayBeTransferLeg(t: TransferInput): boolean {
   if (t.categorySource === "user") return false;
-  if (t.categorySource === "default") return true;
+  // a guess (`fallback`) is no recognition either
+  if (t.categorySource === "default" || t.categorySource === "fallback") return true;
   const kind = getCategory(t.category).kind;
   return PAIRABLE_CATEGORIES.has(t.category) || kind === "savings" || kind === "debt" || kind === "transfer";
 }
 
 /** A purchase: money out in a spending category the rules chose, not the default nor a bank's fee. */
 const isPurchase = (t: TransferInput): boolean =>
-  t.categorySource !== "default" && t.category !== "other" && t.category !== "hold" && t.category !== "fees" && getCategory(t.category).kind === "expense";
+  t.categorySource !== "default" && t.categorySource !== "fallback" && t.category !== "other" && t.category !== "hold" && t.category !== "fees" && getCategory(t.category).kind === "expense";
 
 /** How a pair was formed. Today's pairs have one way, the amount on the days of the window; the links of the plan come with the readers' move. */
 export type PairLink = "amount-day";
@@ -167,7 +168,7 @@ export function transferAllocations(txs: readonly TransferInput[], accounts: rea
       if ((external(outIban) || external(incIban)) && !isCard(out) && !isCard(inc)) return false;
       // money in from a person is never what a purchase the rules could not place was paid back with; nor is it what a
       // card row no rule placed ("Osto ...") was, whatever text the bank gave it
-      if (inc.category === "p2p_in" && (isUnplacedCardPurchase(out) || (isCard(out) && out.categorySource === "default" && out.category === "other"))) return false;
+      if (inc.category === "p2p_in" && (isUnplacedCardPurchase(out) || (isCard(out) && ((out.categorySource === "default" && out.category === "other") || out.categorySource === "fallback")))) return false;
       // a payment to a person and money in from a person are one movement only when an own account or a holder's name says so
       const named = (iban: string | null) => !!iban && ownIbans.has(iban);
       if (out.category === "p2p" && inc.category === "p2p_in" && !named(outIban) && !named(incIban) && !namesHolder(inc, accountById.get(out.accountId)) && !namesHolder(out, accountById.get(inc.accountId))) return false;
