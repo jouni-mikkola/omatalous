@@ -18,7 +18,8 @@ describe("Shell: a page carries its tab's name", () => {
 
   it("shows the Tarkistettavat link with its count while something is open", async () => {
     await startServer();
-    await openApp("#/overview");
+    // on its own page the mark counts every open item; elsewhere only the ones new since the last visit
+    await openApp("#/review");
     await waitFor(() => expect(document.querySelector("header .review-link .nav-count")).not.toBeNull(), { timeout: 15000 });
   }, 60000);
 

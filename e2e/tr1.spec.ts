@@ -346,8 +346,8 @@ test("no other page asks: Yhteenveto has no question card, and the count is the 
   await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Luokittelemattomat" })).toHaveCount(0);
   await expect(page.locator(".question-row")).toHaveCount(0);
-  await expect(headerCount(page)).toHaveText("2 avoinna");
-  await page.getByRole("link", { name: "Tarkistettavat 2 avoinna" }).click();
+  await expect(headerCount(page)).toHaveText("2 uutta");
+  await page.getByRole("link", { name: "Tarkistettavat 2 uutta" }).click();
   await expect(card(page).locator(".review-name")).toHaveText("Esimerkki Kauppa Oy");
   expect(seen.problems).toEqual([]);
   await context.close();

@@ -38,7 +38,7 @@ for (const width of [390, 1280]) {
     const tab = page.locator("header.topbar .review-link");
     const count = tab.locator(".nav-count");
     await expect(tab).toContainText("Tarkistettavat");
-    await expect(count).toHaveText("5 avoinna");
+    await expect(count).toHaveText("5 uutta");
     await tab.click();
     await expect(tab).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tarkistettavat: 5 avoinna");
