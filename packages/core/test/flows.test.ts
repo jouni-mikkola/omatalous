@@ -529,6 +529,14 @@ describe("MobilePay to businesses", () => {
     expect(flows[0]).toEqual({ ...neutral, consumption: 1260 });
   });
 
+  it("a shop paid through the wallet is no person when its name is a web address or a transit operator cut at the card's width", () => {
+    const { final } = run(
+      [row("chk", "2026-03-06", -50.3, "260305097784 HELSINKI", "MOB.PAY*VR.FI"), row("chk", "2026-03-10", -3.3, "260309097929 HELSINKI", "MOB.PAY*HELSINGIN SEUDUN")],
+      [checking],
+    );
+    expect(final.map((t) => t.category)).toEqual(["transport", "transport"]);
+  });
+
   it("people whose names are brand words stay people", () => {
     const { final } = run(
       [row("chk", "2026-09-10", -20, "MOBILEPAY", "ELISA VIRTANEN"), row("chk", "2026-09-11", 20, "MOBILEPAY", "OTTO HEIKKINEN")],
@@ -543,6 +551,14 @@ describe("MobilePay to businesses", () => {
       [checking],
     );
     expect(final.map((t) => t.category)).toEqual(["p2p", "other", "other"]);
+  });
+});
+
+describe("a scholarship paid in", () => {
+  it("is income, whoever pays it", () => {
+    const { final, flows } = run([row("chk", "2026-06-02", 300, "RFB/Stipendi-06-2026", "ESIMERKKI AMMATTIKORKEAKOULU OY")], [checking]);
+    expect(final[0]!.category).toBe("benefits");
+    expect(flows[0]).toEqual({ ...neutral, income: 30000 });
   });
 });
 
