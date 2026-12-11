@@ -25,6 +25,7 @@ export const FI_OVERVIEW = {
   "home.num_low": "Alimmillaan ennen seuraavaa palkkaa, arvio",
   "home.num_low_any": "Alimmillaan, arvio",
   "home.tl_low": "Alin {sum} · {date}",
+  "home.tl_range": "{from} … {to}",
   "home.tl_view": "Saldo",
   "home.tl_view_accounts": "Tilit",
   "home.tl_view_card": "Kortti mukana",

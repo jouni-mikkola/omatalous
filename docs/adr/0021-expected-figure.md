@@ -39,7 +39,9 @@ The method, for a month:
    were paid as a bill. A running month's change report by days waits for the same months. A card's series is put back
    into an earlier base month only where that card's own rows exist: another card's gap leaves it as it is. The
    everyday spending of a span of days (`expectedEveryday`) spreads such a bill's sum evenly over the days of its month,
-   unless the card the bill names has rows in that month: those rows are its purchases there. The payday runway takes
+   unless the card the bill names has rows in that month: those rows are its purchases there. Once two base months have the
+   card's rows, the months with the bill only are left out of that mean (`EVERYDAY_COVERED_MONTHS`): a bill also pays
+   the card's earlier debt, so it runs above what was bought and lifts the rate. The payday runway takes
    the spread of a card that is not connected off nothing, as its bills hold it, before the payday or after it.
 
 Expected income is the mean of the earned income (`earnedIncome`) of the same base months.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
-import { coversCategories, expectedEverydayPerDay, expectedFor, usualGap } from "../src/analysis/expected.ts";
+import { coversCategories, expectedEverydayRangePerDay, expectedFor, usualGap } from "../src/analysis/expected.ts";
 import { addDays, daysInMonth } from "../src/dates.ts";
 import { plannedLoanRow } from "../src/loan-planned-row.ts";
 import { seriesId } from "../src/series-id.ts";
@@ -21,7 +21,7 @@ const shopping = (cents = 4000, accountId = "acc-1"): Transaction[] => {
 };
 const ctxOf = (rows: Transaction[], today: IsoDate = TODAY) => createContext(rows.filter((t) => t.bookingDate <= today), [checking, card], today);
 /** The expected everyday spending of a day of `month` over these rows. */
-const perDay = (rows: Transaction[], month = "2026-10", planned?: (t: Transaction) => boolean) => expectedEverydayPerDay(ctxOf(rows), month, planned);
+const perDay = (rows: Transaction[], month = "2026-10", planned?: (t: Transaction) => boolean) => expectedEverydayRangePerDay(ctxOf(rows), month, planned).cents;
 
 describe("the expected everyday spending of a day", () => {
   it("40 euros a day for six months is 40 euros a day, in a month of 31 days too (the 31st counts as an average day)", () => {
@@ -106,8 +106,8 @@ describe("the everyday spending where a card's purchases are only a bill", () =>
     expect(usualGap(ctx, "2026-10")).toBe("cards");
     const perMonth = figure.months.map((m) => 4000 + billOf(m) / daysInMonth(m));
     const mean = perMonth.reduce((n, v) => n + v, 0) / perMonth.length;
-    expect(Math.abs(expectedEverydayPerDay(ctx, "2026-10") - mean)).toBeLessThanOrEqual(1);
-    expect(expectedEverydayPerDay(ctx, "2026-10")).toBeGreaterThan(4000);
+    expect(Math.abs(expectedEverydayRangePerDay(ctx, "2026-10").cents - mean)).toBeLessThanOrEqual(1);
+    expect(expectedEverydayRangePerDay(ctx, "2026-10").cents).toBeGreaterThan(4000);
   });
 
   it("spreads a bill only in a month where the card it names has no rows: the card's rows are its purchases there", () => {
@@ -116,9 +116,18 @@ describe("the everyday spending where a card's purchases are only a bill", () =>
     const rows = [...shopping(), ...shopping(2000, "card").filter((t) => t.bookingDate >= "2026-06-12")];
     const bills = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07"].map((m) => tx({ accountId: "acc-1", bookingDate: `${m}-09`, amountCents: -billOf(m), merchant: "Esimerkkipankki", counterparty: "Esimerkkipankki", category: "card_bill" }));
     const julyBill = bills.at(-1)!;
-    const figureOf = (list: Transaction[]) => expectedEverydayPerDay(createContext(list, [checking, named], TODAY), "2026-10");
+    const figureOf = (list: Transaction[]) => expectedEverydayRangePerDay(createContext(list, [checking, named], TODAY), "2026-10").cents;
     expect(expectedFor(createContext([...rows, ...bills], [checking, named], TODAY), "2026-10")!.months).toContain("2026-07");
     // the bill of 9.7. is not spread: without it the figure is the same
     expect(figureOf([...rows, ...bills])).toBe(figureOf([...rows, ...bills.filter((b) => b !== julyBill)]));
+  });
+
+  it("leaves the months of a bill only out of the rate once two months have the card's rows: a bill runs above what was bought", () => {
+    const named: Account = { ...card, bank: "Esimerkkipankki" };
+    const rows = [...shopping(), ...shopping(2000, "card").filter((t) => t.bookingDate >= "2026-08-01")];
+    const bills = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07"].map((m) => tx({ accountId: "acc-1", bookingDate: `${m}-09`, amountCents: -billOf(m), merchant: "Esimerkkipankki", counterparty: "Esimerkkipankki", category: "card_bill" }));
+    const ctx = createContext([...rows, ...bills], [checking, named], TODAY);
+    expect(expectedFor(ctx, "2026-10")!.months).toContain("2026-05");
+    expect(expectedEverydayRangePerDay(ctx, "2026-10").cents).toBe(6000);
   });
 });

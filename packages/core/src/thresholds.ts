@@ -19,6 +19,7 @@ const threshold = <const V extends number>(value: V, unit: ThresholdUnit, why: s
 export const THRESHOLDS = {
   usualMonths: threshold(6, "months", "A judgement (ADR 0005): six months follow a change in the household's living within half a year, and the median of six stays put while two months are odd. It is the one period of every usual level, income included (ADR 0020)."),
   minCompareMonths: threshold(3, "months", "A judgement: under three values the median is one value or the mean of two, so no month is odd against it."),
+  everydayCoveredMonths: threshold(2, "months", "A judgement: the everyday rate leaves out the months whose card purchases are a bill only once two months have the card's rows, since a bill also pays earlier debt and runs high. One month with rows is a month's luck."),
   spendingPayees: threshold(8, "count", "A judgement: eight payees of a category fit on a screen under its months; the rest are one sum."),
   moneyFlowCategoryBands: threshold(6, "count", "A judgement: six consumption categories keep a band of their own in the picture of sources and uses; the rest are one band, so the picture fits a screen."),
   yearCardRows: threshold(5, "count", "A judgement: five payees or purchases fit a card of the year on a phone beside its figure and picture."),
@@ -108,6 +109,7 @@ export const THRESHOLDS = {
 
 export const USUAL_MONTHS = THRESHOLDS.usualMonths.value;
 export const MIN_COMPARE_MONTHS = THRESHOLDS.minCompareMonths.value;
+export const EVERYDAY_COVERED_MONTHS = THRESHOLDS.everydayCoveredMonths.value;
 export const SPENDING_PAYEES = THRESHOLDS.spendingPayees.value;
 export const MONEY_FLOW_CATEGORY_BANDS = THRESHOLDS.moneyFlowCategoryBands.value;
 export const SHARE_CATEGORIES = THRESHOLDS.shareCategories.value;

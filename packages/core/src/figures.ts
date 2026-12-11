@@ -163,7 +163,7 @@ export const FIGURES = {
   everyday: {
     name: "Arkimenot päivässä",
     definition: "The expected everyday spending of a day over every account in view. A card's purchases are in it. It is the mean of the complete months before the month: six at most, three at least. Subscriptions, bills, card bills and one-off purchases are left out (ADR 0021).",
-    source: { file: "analysis/expected.ts", fn: "expectedEverydayPerDay", field: "cents" },
+    source: { file: "analysis/expected.ts", fn: "expectedEverydayRangePerDay", field: "cents" },
     unit: "cents",
     scope: "own",
     additive: false,

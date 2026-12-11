@@ -12,13 +12,16 @@ export function Numbers({ data, withCard }: { data: DashboardData; withCard: boo
   const month = monthLong(data.range.to.slice(0, 7)).replace(/ \d{4}$/, "");
   const front = data.front;
   const low = data.timeline?.low;
+  // the low day is a range after today, shifted by the cards' debt as the line is
+  const shift = withCard && low?.withCardCents != null ? low.withCardCents - low.cents : 0;
+  const lowRange = low?.rangeCents && low.rangeCents[0] !== low.rangeCents[1] ? t("home.tl_range", { from: answerMoney(low.rangeCents[0] + shift), to: answerMoney(low.rangeCents[1] + shift) }) : null;
   const change = front?.month.spendChange;
   const base = change && change.cents !== 0 ? t(change.whole ? "home.num_spend_base_whole" : "home.num_spend_base", { month: monthLong(change.month).replace(/ \d{4}$/, "") }) : undefined;
   const figures: { key: string; label: string; cents: number | null | undefined; note?: string; changeCents?: number }[] = [
     { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents, note: base, changeCents: base ? change!.cents : undefined },
     { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "low", label: t(low?.beforePay === false ? "home.num_low_any" : "home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? dayMonth(low.date) : undefined },
+    { key: "low", label: t(low?.beforePay === false ? "home.num_low_any" : "home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? [dayMonth(low.date), lowRange].filter(Boolean).join(" · ") : undefined },
   ];
   return (
     <dl className="numbers">
