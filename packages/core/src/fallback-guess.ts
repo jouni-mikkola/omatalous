@@ -52,8 +52,7 @@ const REPAYMENT_DAYS = 14;
 const isTopUpService = (t: Transaction): boolean => isGamblingTopUpService(fold(t.merchant));
 
 /** Whether a run holds a row whose guess reads another payee's rows: an intermediary's payment, or a person's money in with a text that no answer or role settled. */
-export const readsOtherPayees = (rows: readonly Transaction[]): boolean =>
-  rows.some((t) => isTopUpService(t) || (t.amountCents > 0 && t.categorySource !== "user" && t.categorySource !== "payer" && !!t.counterparty?.trim() && isPersonName(t.counterparty) && namesPurchase(t)));
+export const readsOtherPayees = (rows: readonly Transaction[]): boolean => rows.some((t) => isTopUpService(t) || (isRepayer(t) && t.categorySource !== "user" && t.categorySource !== "payer"));
 
 /** A payout that names a deposit; the bank wraps its text in lines, so a word may be cut in two. */
 const namesDeposit = (t: Transaction): boolean => {
@@ -97,10 +96,10 @@ function gamblingEvidence(next: readonly Transaction[]): Set<string> {
   return new Set([...by].filter(([, s]) => s.named || showsGamblingMoney(s.paid, s.back)).map(([merchant]) => merchant));
 }
 
-/** A person's text that gives no gambling word: it says what the money was for. */
-const namesPurchase = (r: Transaction): boolean => {
+/** Money in from a person with a text that gives no gambling word: it says what the money was for (a wallet's text with no name aside). */
+const isRepayer = (r: Transaction): boolean => {
   const text = fold(r.description ?? "");
-  return /\p{L}{3}/u.test(text) && !isGamblingOperator(text) && !isGamblingWord(text);
+  return r.amountCents > 0 && !r.isTransfer && !isUnnamedMobilePay(r) && /\p{L}{3}/u.test(text) && !isGamblingOperator(text) && !isGamblingWord(text) && !!r.counterparty?.trim() && isPersonName(r.counterparty);
 };
 
 /**
@@ -116,7 +115,7 @@ function explainedPayments(next: readonly Transaction[], skip: ReadonlySet<strin
     const date = t.purchaseDate ?? t.bookingDate;
     const repayment = next.find((r) => {
       const days = daysBetween(date, r.bookingDate);
-      return r.amountCents === Math.abs(t.amountCents) && !r.isTransfer && !used.has(r.id) && !skip.has(r.id) && days >= 0 && days <= REPAYMENT_DAYS && (isOpen(r) || r.category === "p2p_in") && !isUnnamedMobilePay(r) && namesPurchase(r) && !!r.counterparty?.trim() && isPersonName(r.counterparty);
+      return r.amountCents === Math.abs(t.amountCents) && !r.isTransfer && !used.has(r.id) && !skip.has(r.id) && days >= 0 && days <= REPAYMENT_DAYS && (isOpen(r) || r.category === "p2p_in") && isRepayer(r);
     });
     if (!repayment) continue;
     used.add(repayment.id);
