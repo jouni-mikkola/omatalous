@@ -75,21 +75,20 @@ describe("GET /api/merchants", () => {
     expect(items.map((m) => m.trendChangeCents)).toEqual([null, null, null, null]);
     const tints = items.map((m) => m.tint);
     expect(tints.every((n) => n !== null && n >= 1 && n <= 6)).toBe(true);
-    // two merchants in one category share its colour
-    expect(tints[2]).toBe(tints[3]);
-    expect(tints[1]).not.toBe(tints[2]);
+    // the merchants nothing recognised are guessed in one category and share its colour
+    expect(new Set([tints[1], tints[2], tints[3]]).size).toBe(1);
     expect(items.map(({ tint: _tint, trendChangeCents: _change, ...m }: Record<string, unknown>) => m)).toEqual([
       { merchant: "Lidl", category: "groceries", count: 3, totalCents: 7215, inCents: 0, monthlyCents: null, trendCents: sept(7215), lastDate: "2026-09-14", rule: null, otherCategories: [] },
       { merchant: "Qwerty Puoti", category: "shopping", count: 1, totalCents: 5550, inCents: 0, monthlyCents: null, trendCents: sept(5550), lastDate: "2026-09-10", rule: null, otherCategories: [] },
-      { merchant: "Xyzzy Tuntematon", category: "restaurants", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, trendCents: sept(4200), lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "shopping", count: 1, totalCents: 3000, inCents: 0 }, { category: "reimbursements", count: 1, totalCents: 0, inCents: 3500 }] },
-      { merchant: "Kärkkäinen", category: "restaurants", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, trendCents: sept(700), lastDate: "2026-09-15", rule: null, otherCategories: [] },
+      { merchant: "Xyzzy Tuntematon", category: "shopping", count: 3, totalCents: 4200, inCents: 3500, monthlyCents: null, trendCents: sept(4200), lastDate: "2026-09-20", rule: null, otherCategories: [{ category: "income", count: 1, totalCents: 0, inCents: 3500 }] },
+      { merchant: "Kärkkäinen", category: "shopping", count: 1, totalCents: 700, inCents: 0, monthlyCents: null, trendCents: sept(700), lastDate: "2026-09-15", rule: null, otherCategories: [] },
     ]);
   });
 
   it("filters by category and by the folded name, and limits the list", async () => {
     const { admin } = await withData();
     expect(names(await list(admin, "?category=groceries"))).toEqual(["Lidl"]);
-    expect(names(await list(admin, "?category=restaurants"))).toEqual(["Xyzzy Tuntematon", "Kärkkäinen"]);
+    expect(names(await list(admin, "?category=shopping"))).toEqual(["Qwerty Puoti", "Xyzzy Tuntematon", "Kärkkäinen"]);
     expect(await list(admin, "?category=no_such_category")).toEqual([]);
     for (const q of ["karkkainen", "KÄRKKÄINEN", "kärk"]) expect(names(await list(admin, `?q=${encodeURIComponent(q)}`)), q).toEqual(["Kärkkäinen"]);
     expect(names(await list(admin, "?q=tikkurila&category=other"))).toEqual([]);
@@ -415,7 +414,7 @@ describe("DELETE /api/merchants/rule", () => {
 });
 
 describe("GET /api/merchants/siblings", () => {
-  const siblings = async (c: Client, merchant: string, category = "shopping") => ((await c.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(merchant)}&category=${category}`)).body.items as { merchant: string }[]).map((i) => i.merchant).sort();
+  const siblings = async (c: Client, merchant: string, category = "fitness") => ((await c.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(merchant)}&category=${category}`)).body.items as { merchant: string }[]).map((i) => i.merchant).sort();
 
   it("offers own namesakes only, and none set by hand, ruled, mixed or shaped like a person", async () => {
     const { admin, member, s } = await setupApp();
@@ -433,10 +432,10 @@ describe("GET /api/merchants/siblings", () => {
     const turkuRow = ((await admin.call("GET", "/api/transactions?limit=50")).body.items as { id: string; merchant: string }[]).find((t) => t.merchant === turku)!;
     await admin.call("PATCH", `/api/transactions/${turkuRow.id}`, { category: "restaurants" });
     expect(await siblings(admin, kamppi)).toEqual([itis]);
-    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=shopping`)).body.totalCents).toBe(1000);
+    expect((await admin.call("GET", `/api/merchants/siblings?merchant=${encodeURIComponent(kamppi)}&category=fitness`)).body.totalCents).toBe(1000);
 
     // a namesake already in the category is not offered again
-    await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "shopping" });
+    await admin.call("PUT", "/api/merchants/category", { merchant: itis, category: "fitness" });
     expect(await siblings(admin, kamppi)).toEqual([]);
 
     // a mixed merchant, a person's name have none, an unknown category is refused

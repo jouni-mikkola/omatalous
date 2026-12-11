@@ -38,8 +38,8 @@ const isOpen = (t: Transaction): boolean =>
 /** A payment a card terminal left: its description has the shape of a sale, or the bank gave a card code. */
 const isCardPayment = (t: Transaction): boolean => hasTerminalShape(t) || !!t.mcc;
 
-/** A card payment names the shop and its town, which is shaped like a person's name; any other payment may be to a person. */
-const isPerson = (t: Transaction): boolean => !!t.counterparty?.trim() && !isCardPayment(t) && partyKind(t.counterparty, t.description ?? "") === "person";
+/** A card payment names the shop and its town, which is shaped like a person's name; only a payment to an account is to a person. */
+const isPerson = (t: Transaction): boolean => !!t.counterparty?.trim() && !!t.counterpartyIban?.trim() && !isCardPayment(t) && partyKind(t.counterparty, t.description ?? "") === "person";
 
 function outCategory(t: Transaction, run: ReadonlySet<string>): string {
   const cents = -t.amountCents;
