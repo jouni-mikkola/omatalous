@@ -442,12 +442,7 @@ function paysCardWithRows(ctx: AnalysisContext, t: AnalysisTx, month: string): b
   return ctx.accounts.some((a) => a.type === "credit_card" && here.has(a.id) && namesCard(text, a));
 }
 
-/** The expected everyday spending of a day of `month` in whole cents, over all the accounts in view: the month's expected everyday spending over its days. 0 without a figure. */
-export function expectedEverydayPerDay(ctx: AnalysisContext, month: string, planned?: (t: AnalysisTx) => boolean): number {
-  return expectedEverydayRangePerDay(ctx, month, planned).cents;
-}
-
-/** `expectedEverydayPerDay` with the lower and the upper quartile of the base months' rates around it; all 0 without a figure. */
+/** The expected everyday spending of a day of `month` in whole cents (`cents`), over all the accounts in view: the month's expected everyday spending over its days, with the lower and the upper quartile of the base months' rates around it; all 0 without a figure. */
 export function expectedEverydayRangePerDay(ctx: AnalysisContext, month: string, planned?: (t: AnalysisTx) => boolean): { cents: number; lowCents: number; highCents: number } {
   const found = expectedEveryday(ctx, `${month}-01`, monthEnd(month), () => true, month, planned);
   if (typeof found === "string") return { cents: 0, lowCents: 0, highCents: 0 };

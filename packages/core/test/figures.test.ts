@@ -11,7 +11,7 @@ import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { fixedShareOn } from "../src/analysis/fixed-share.ts";
 import { createContext, spendTotals } from "../src/analysis/context.ts";
 import { toDayRange } from "../src/analysis/period.ts";
-import { expectedEverydayPerDay, expectedIncome, expectedSpending } from "../src/analysis/expected.ts";
+import { expectedEverydayRangePerDay, expectedIncome, expectedSpending } from "../src/analysis/expected.ts";
 import { completeMonthsBefore, earnedIncome } from "../src/analysis/usual.ts";
 import { type CostKind, costKindOf } from "../src/cost-kinds.ts";
 import { debtCost } from "../src/debt-cost.ts";
@@ -124,7 +124,7 @@ const ANSWERS: Record<FigureKey, Answers> = {
   everyday: (h) => {
     const ctx = contextOf(h);
     const ahead = buildDashboard(ctx, running(h), h.balances, h.inputs).ahead;
-    return { dashboard: ahead?.everydayPerDayCents ?? null, expected: expectedEverydayPerDay(ctx, monthOf(h.today)), cashAhead: cashAhead(ctx, h.balances, h.inputs).everydayPerDayCents };
+    return { dashboard: ahead?.everydayPerDayCents ?? null, expected: expectedEverydayRangePerDay(ctx, monthOf(h.today)).cents, cashAhead: cashAhead(ctx, h.balances, h.inputs).everydayPerDayCents };
   },
   fixed: (h) => {
     const ctx = contextOf(h);
