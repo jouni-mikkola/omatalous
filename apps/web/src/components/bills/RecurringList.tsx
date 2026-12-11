@@ -140,7 +140,7 @@ export function RecurringList({
       key: "next",
       label: t("bills.next"),
       kind: "date",
-      cell: (r) => (r.ended && r.series ? `${t("bills.contract.ended")} ${date(r.series.lastDate, today)}` : r.next ? date(r.next, today) : "–"),
+      cell: (r) => (r.ended && r.series ? `${t("bills.contract.ended")} ${date(r.series.lastDate, today)}` : r.next ? (r.next < today ? t("bills.late", { date: date(r.next, today) }) : r.next === today ? t("bills.today") : date(r.next, today)) : "–"),
       phone: "hide",
     },
   ];

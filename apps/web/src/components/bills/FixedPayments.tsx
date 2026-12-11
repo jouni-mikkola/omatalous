@@ -60,7 +60,7 @@ export function FixedPayments({ fixed, today }: { fixed: Fixed; today: string })
       {stopped.length > 0 && (
         <details className="fp-stopped">
           <summary>
-            {t("bills.ended")} {stopped.length}
+            {t("fixed.ended_payers")} {stopped.length}
           </summary>
           <ul className="fp-rows">
             {stopped.map((p) => (

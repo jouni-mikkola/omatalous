@@ -119,8 +119,8 @@ export async function transactionsView(s: Services, userId: string, q: Transacti
   return { ...now, ...lines, against: { inCents: now.inCents - then.inCents, outCents: now.outCents - then.outCents, netCents: change(now.netCents, then.netCents), leftCents: change(now.leftCents, then.leftCents) } };
 }
 
-/** A filter narrows the list to the rows it names, so the front page's figures are not its figures. */
-const narrowsList = (q: TransactionsQuery): boolean => !!(q.accountId || q.category || q.kind === "income" || q.merchant || cardOf(q) || q.q?.trim() || q.hideTransfers === "1");
+/** A filter narrows the list to the rows it names, so the front page's figures are not its figures. Hiding transfers narrows no sum, so the change stays the front page's. */
+const narrowsList = (q: TransactionsQuery): boolean => !!(q.accountId || q.category || q.kind === "income" || q.merchant || cardOf(q) || q.q?.trim());
 /** The card a query names: four digits, anything else names none. */
 const cardOf = (q: Pick<TransactionsQuery, "card">): string | undefined => (/^\d{4}$/.test(q.card ?? "") ? q.card : undefined);
 

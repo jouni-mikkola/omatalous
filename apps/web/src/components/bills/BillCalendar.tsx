@@ -14,6 +14,9 @@ const STATE_TEXT = { paid: "bills.total_paid", known: "bills.status_known", esti
 /** The bills and loan payments of a month as the grid draws them: the ones a card or another account pays are in no sum, so not here. */
 const isBlock = (r: CalBill): boolean => (r.kind === "bill" || r.kind === "loan") && !r.onCard;
 
+/** A sum in whole euros as the page shows it (`answerMoney`): the headline adds the rows as they read, so 725 and 915 make 1 640. */
+const wholeEuros = (cents: number): number => Math.round(cents / 100) * 100;
+
 /**
  * Laskut's panel: one month of the twelve as a calendar, the twelve months as bars under it to pick from, and over it the month's
  * figure with what is paid and what is still to pay. A tapped block fills the readout row under the grid (payee, sum, day, state
@@ -28,6 +31,7 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
   const picked = blocks.find((b) => b.key === pickedKey) ?? null;
   const sums = picked?.row.seriesId ? (history.get(picked.row.seriesId) ?? []).filter((v): v is number => v !== null).slice(-3) : [];
   const change = picked?.row.diffCents === undefined ? null : billDelta(picked.row.diffCents);
+  const headline = month === calendar.months[0] ? wholeEuros(month.paidCents) + wholeEuros(month.billsCents) : month.wholeBillsCents;
   const pick = (key: string | null) => {
     setPickedKey(key);
     onPick(blocks.find((b) => b.key === key)?.row.seriesId ?? null);
@@ -41,7 +45,7 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
       <div className="bc-readout">
         <div>
           <p className="kicker bc-label">{t("bills.hero_kicker", { month: monthLong(month.month) })}</p>
-          <HeroFigure text={answerMoney(month.wholeBillsCents)} />
+          <HeroFigure text={answerMoney(headline)} />
         </div>
         <ul className="bc-rows">
           {month === calendar.months[0] && (

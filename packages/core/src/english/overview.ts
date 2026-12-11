@@ -4,8 +4,8 @@ import type { FI_OVERVIEW } from "../messages-overview.ts";
 export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   // Yhteenveto
   "home.coming_title": "Coming up",
-  "home.tl_label_today": "Balance today {date}",
-  "home.tl_label_past": "Balance {date}",
+  "home.tl_label_today": "Checking accounts today {date}",
+  "home.tl_label_past": "Checking accounts {date}",
   "home.tl_label_future": "Forecast {date}",
   "home.tl_today": "Today",
   "home.tl_span": "Period",
