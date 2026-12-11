@@ -176,7 +176,7 @@ test("with questions open the mark in the header and the number on Tarkistettava
   const items = [1, 2, 3].map((n) => ({ kind: "payee_out", id: `payee_out:Esimerkki ${n}`, cents: 10_000 * n, merchant: `Esimerkki ${n}`, count: 2, lastDate: "2026-09-20", picks: ["groceries"], rows: [], rowCount: 2 }));
   const called: string[] = [];
   await page.route(/\/api\/review$/, (route) => (called.push("queue"), route.fulfill({ json: { items } })));
-  await page.route(/\/api\/review\/count$/, (route) => (called.push("count"), route.fulfill({ json: { count: items.length } })));
+  await page.route(/\/api\/review\/count$/, (route) => (called.push("count"), route.fulfill({ json: { count: items.length, fresh: items.length } })));
   await page.goto("/#/overview");
   const mark = page.locator(".review-link .nav-count");
   await expect(mark).toHaveText("3 avoinna");

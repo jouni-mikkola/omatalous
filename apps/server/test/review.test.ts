@@ -78,9 +78,11 @@ describe("the review queue", () => {
 
   it("the mark counts only the items that came after the last visit, and the count itself stays", async () => {
     const t = await household();
-    const all = (await queue(t.admin)).length;
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all, fresh: all });
-    expect((await t.admin.call("POST", "/api/review/seen")).status).toBe(200);
+    const first = (await t.admin.call("GET", "/api/review/count")).body;
+    const all = first.count as number;
+    expect(all).toBeGreaterThan(0);
+    expect(first).toEqual({ count: all, fresh: all });
+    expect((await t.admin.call("GET", "/api/review")).status).toBe(200);
     expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all, fresh: 0 });
   });
 

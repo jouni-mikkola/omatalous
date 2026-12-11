@@ -13,7 +13,7 @@ import { api } from "../api.ts";
 import { Figure } from "../components/Figure.tsx";
 import { MarkCell } from "../components/table/Cells.tsx";
 import { date, money } from "../format.ts";
-import { markReviewSeen, publishReviewCount } from "../review-count.ts";
+import { publishReviewCount } from "../review-count.ts";
 import type { Meta } from "../types.ts";
 import { eyebrow, figureOf, leftText, linkedFirst, nameOf, NEW_SITTING, openItems, questionOf, readableText, type ReviewAnswer, type ReviewItem, type Sitting, sittingView } from "./review-items.ts";
 import { type GroupId, groupOf, reviewGroups } from "./review-groups.ts";
@@ -49,9 +49,7 @@ export function Review({ meta, queue, first = null }: { meta: Meta; queue: Queue
   const items = read && held && !read.some((i) => i.id === held.id) ? [held, ...read] : read;
   const asked = items ? openItems(items, sitting).length : undefined;
   useEffect(() => {
-    if (asked === undefined) return;
-    publishReviewCount(asked);
-    void markReviewSeen();
+    if (asked !== undefined) publishReviewCount(asked);
   }, [asked]);
   // a layout effect: the focus moves in the commit that puts the new heading in the page, not in a later pass
   useLayoutEffect(() => {

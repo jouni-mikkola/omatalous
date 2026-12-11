@@ -195,6 +195,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_repaid": "Credit paid back",
   "rpt.mf_credit": "Credit drawn",
   "rpt.mf_cover": "Needed for spending and savings",
+  "rpt.mf_total": "All the money",
   "rpt.mf_months": "Month",
   "rpt.mf_whole_period": "Whole period",
   "rpt.sec_loans": "Loans",

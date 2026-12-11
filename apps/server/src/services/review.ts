@@ -360,9 +360,9 @@ async function seenIds(s: Services, userId: string): Promise<Set<string>> {
 }
 
 /**
- * The user opened Tarkistettavat: every item in the queue now is seen, and the mark in the header counts only what
- * comes after (`fresh`). An item that is still open and was seen keeps no mark. The queue is read here, never taken from the browser.
+ * The queue went to the user's Tarkistettavat: every item in it is seen, and the mark in the header counts only what
+ * comes after (`fresh`). An item that is still open and was seen keeps no mark. Only that page reads the queue.
  */
-export async function markReviewSeen(s: Services, viewer: User): Promise<void> {
-  await s.settings.set(`${REVIEW_SEEN}${viewer.id}`, JSON.stringify((await reviewQueue(s, viewer)).items.map((i) => i.id)));
+export async function markReviewSeen(s: Services, viewer: User, items: readonly { id: string }[]): Promise<void> {
+  await s.settings.set(`${REVIEW_SEEN}${viewer.id}`, JSON.stringify(items.map((i) => i.id)));
 }

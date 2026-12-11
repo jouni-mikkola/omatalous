@@ -198,6 +198,7 @@ export const FI_REPORTS_5 = {
   "rpt.mf_repaid": "Luottoa maksettu takaisin",
   "rpt.mf_credit": "Luottoa nostettu",
   "rpt.mf_cover": "Menoihin ja säästöihin tarvittu",
+  "rpt.mf_total": "Rahaa yhteensä",
   "rpt.mf_months": "Kuukausi",
   "rpt.mf_whole_period": "Koko jakso",
   "rpt.sec_loans": "Lainat",

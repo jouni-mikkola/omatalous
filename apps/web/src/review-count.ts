@@ -1,4 +1,3 @@
-import { api } from "./api.ts";
 import { useApi } from "./hooks.ts";
 import { queryClient } from "./query-client.ts";
 import { t } from "./text.ts";
@@ -24,15 +23,10 @@ export function useReviewCount(): { count: number; fresh: number; known: boolean
 /**
  * The questions still open on Tarkistettavat, written over the count: the mark, the tab title, the heading and the
  * queue then say the same number from the moment an answer is given, before the queue is read again. The page being
- * open, nothing in it is new, and the server is told so.
+ * open, nothing in it is new (the server marks the queue seen as it sends it).
  */
 export function publishReviewCount(count: number): void {
   queryClient.setQueryData<Counted>([REVIEW_COUNT_PATH], { count, fresh: 0 });
-}
-
-/** The queue is in front of the user: its items stop being new in the header's mark. */
-export async function markReviewSeen(): Promise<void> {
-  await api("/api/review/seen", { method: "POST", quiet: true }).catch(() => undefined);
 }
 
 /** How the count reads wherever it is shown, as words: the mark in the header, the title of the tab and the page's heading. */
