@@ -48,8 +48,8 @@ export function spendingBase(txs: readonly Pick<AnalysisTx, "spend" | "category"
   return base;
 }
 
-/** A row of Muut menot that nobody set: the user's own choice of that category is an answer, not a gap. */
-const isUnknownOther = (t: Pick<AnalysisTx, "category" | "categorySource">): boolean => t.category === "other" && t.categorySource !== "user";
+/** A row of Muut menot that nobody set, or one the fallback guess filed elsewhere: the user's own choice of that category is an answer, not a gap. */
+const isUnknownOther = (t: Pick<AnalysisTx, "category" | "categorySource">): boolean => (t.category === "other" && t.categorySource !== "user") || t.categorySource === "fallback";
 
 /** The spending rows of a range, the Muut menot nobody set among them and the card bills whose purchases are not itemised. */
 function spendingParts(ctx: AnalysisContext, range: DateRange): { rows: AnalysisTx[]; otherCents: number; cards: MissingCards; spendingCents: number } {

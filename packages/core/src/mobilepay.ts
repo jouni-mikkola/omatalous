@@ -30,7 +30,7 @@ const NOT_SHARED = new Set(["housing", "utilities", "telecom", "insurance", "tax
 export const isSharedPurchase = (category: string): boolean => !NOT_SHARED.has(category);
 
 /** Sources that say no rule read the row: what it pays is a guess of the merchant's other rows or its register entry at most. */
-const UNREAD_SOURCES: ReadonlySet<string> = new Set(["default", "merchant", "industry"]);
+const UNREAD_SOURCES: ReadonlySet<string> = new Set(["default", "fallback", "merchant", "industry"]);
 /**
  * Whether an unnamed wallet share may be set against a payment: a shared purchase by its category, and no payment to an
  * account that no rule read. Such a row is an invoice of something unknown, a card's bill paid to the bank among them,

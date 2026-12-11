@@ -104,6 +104,8 @@ export const THRESHOLDS = {
   askPayeeCents: threshold(30000, "cents", "A judgement: a payee or a payer nothing recognised is asked about from 300 € in a year. Under it the answer moves too little to be worth a question, and the money stays in Muut menot or Muut tulot."),
   askPayeePayments: threshold(3, "count", "A judgement: a payee paid three times in a year comes back, so one answer sorts what follows too. One or two payments under the sum limit are not asked about."),
   householdMemberMonths: threshold(3, "count", "A judgement: a person the household paid in three different months is paid regularly, so one who also pays steadily is asked about as a member of the household. One or two months can be a gift or a loan."),
+  cafePurchaseCents: threshold(1500, "cents", "A judgement, checked on one household's card rows that no rule placed: under 15 € most were a café, a kiosk or a lunch, and above it mostly a shop. It only picks the guess for a card payment nothing else names."),
+  lunchBenefitMaxCents: threshold(2500, "cents", "A judgement: a lunch benefit is spent a meal at a time, and a meal and a drink stay under 25 €. A benefit payment on a weekday up to it is guessed as lunch, any other as exercise."),
   financedMinDrawCents: threshold(100000, "cents", "A judgement: a credit draw of 1 000 € or more is the money of a purchase. A smaller one is day-to-day credit and pays no large purchase."),
   financedDays: threshold(60, "days", "A judgement: a large purchase made within 60 days of a credit draw is bought with it. A loan is drawn for a purchase at hand, and a later one is paid by the money of its own months."),
 } as const;
@@ -186,6 +188,8 @@ export const LOAN_ROW_TOLERANCE_SHARE = THRESHOLDS.loanRowToleranceShare.value;
 export const ASK_PAYEE_CENTS = THRESHOLDS.askPayeeCents.value;
 export const ASK_PAYEE_PAYMENTS = THRESHOLDS.askPayeePayments.value;
 export const HOUSEHOLD_MEMBER_MONTHS = THRESHOLDS.householdMemberMonths.value;
+export const CAFE_PURCHASE_CENTS = THRESHOLDS.cafePurchaseCents.value;
+export const LUNCH_BENEFIT_MAX_CENTS = THRESHOLDS.lunchBenefitMaxCents.value;
 export const FINANCED_MIN_DRAW_CENTS = THRESHOLDS.financedMinDrawCents.value;
 export const FINANCED_DAYS = THRESHOLDS.financedDays.value;
 export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;

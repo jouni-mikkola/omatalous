@@ -257,8 +257,8 @@ describe("after a version change", () => {
       230000: "null health rule",
       220000: "null health rule",
       [-6000]: "PMNT-CCRD-CWDL cash rule",
-      [-1200]: "null other default",
-      [-700]: "null other default",
+      [-1200]: "null restaurants fallback",
+      [-700]: "null restaurants fallback",
     });
 
     // every run: rows an older version fetched after a rollback have no code, and the next update gives it to them

@@ -250,7 +250,7 @@ describe("industry lookup", () => {
     expect(await lookupIndustries(s, { pauseMs: 0 })).toMatchObject({ looked: 0 });
     expect(asked).toHaveLength(2);
     // the register told nothing: what is not a person's is what it was
-    expect((await repo.allTransactions()).filter((t) => t.category !== "p2p").every((t) => t.categorySource === "default")).toBe(true);
+    expect((await repo.allTransactions()).filter((t) => t.category !== "p2p").every((t) => t.categorySource === "fallback")).toBe(true);
   });
 
   it("a household member with no login guards the door too: a payee with their name is never asked, a business that only contains the word is", async () => {
@@ -325,7 +325,7 @@ describe("industry lookup", () => {
     await repo.upsertAccount({ id: "eero-chk", connectionId: null, provider: "csv", externalId: null, identity: null, name: "Eeron tili", iban: null, currency: "EUR", type: "checking" });
     await ingestTransactions(repo, "eero-chk", [raw("2026-09-05", -8, "PIKKU PUOTI", { description: "KORTTIOSTO" })], "csv");
     await reprocess(repo, s.settings);
-    expect((await repo.allTransactions())[0]).toMatchObject({ merchant: "Pikku Puoti", categorySource: "default" });
+    expect((await repo.allTransactions())[0]).toMatchObject({ merchant: "Pikku Puoti", categorySource: "fallback" });
     const list = await eero.call("GET", "/api/transactions");
     expect(list.body.items[0].industry).toBeUndefined();
 
@@ -358,7 +358,7 @@ describe("industry lookup", () => {
   it("trusts only an exact name when the register returned one page of a longer list", async () => {
     const page = (total: number) => Response.json({ totalResults: total, companies: [company("3456789-3", ["Lyhty Puoti Kallio Oy"], "56300")] });
     for (const [total, expected] of [
-      [120, "default"],
+      [120, "fallback"],
       [1, "industry"],
     ] as const) {
       const { fetchMock } = fakeRegister({ answer: (name) => (name === "Lyhty Puoti" ? page(total) : undefined) });
@@ -378,7 +378,7 @@ describe("industry lookup", () => {
       // an equal name among the hits: nothing more to ask
       [[...namesakes, company("3456780-3", ["Belvento"], "93130")], false, "industry"],
       // ten hits or fewer: the plain answer stands
-      [namesakes.slice(0, 10), false, "default"],
+      [namesakes.slice(0, 10), false, "fallback"],
     ] as const) {
       const { asked, fetchMock } = fakeRegister({
         answer: (name) => (name === "Belvento" ? Response.json({ totalResults: plain.length, companies: plain }) : name === "Belvento Oy" ? Response.json({ totalResults: 1, companies: [own] }) : undefined),
@@ -416,7 +416,7 @@ describe("industry lookup", () => {
     expect(r).toMatchObject({ looked: 1, categorised: 1 });
     const byMerchant = new Map((await repo.allTransactions()).map((t) => [t.merchant, t]));
     expect(byMerchant.get("Pikku Puoti")).toMatchObject({ categorySource: "industry" });
-    expect(byMerchant.get("Saumaus Nieminen Oy")).toMatchObject({ categorySource: "default" });
+    expect(byMerchant.get("Saumaus Nieminen Oy")).toMatchObject({ categorySource: "fallback" });
     expect(await s.db.first("SELECT status FROM merchant_industry WHERE merchant = ?", ["Saumaus Nieminen Oy"])).toEqual({ status: "error" });
     const logged = JSON.stringify([...errors.mock.calls, ...warnings.mock.calls]);
     expect(errors).toHaveBeenCalled();

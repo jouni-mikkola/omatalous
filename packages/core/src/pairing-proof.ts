@@ -14,7 +14,7 @@ type PurchaseRow = Pick<Transaction, "amountCents" | "category" | "categorySourc
  * transaction code decides nothing here: a card's settlement and money loaded with a card carry purchase codes too.
  */
 export const isUnplacedCardPurchase = (t: PurchaseRow): boolean =>
-  t.amountCents < 0 && t.categorySource === "default" && t.category === "other" && (!!t.mcc || hasTerminalShape({ counterparty: t.counterparty ?? null, description: t.description ?? null }));
+  t.amountCents < 0 && ((t.categorySource === "default" && t.category === "other") || t.categorySource === "fallback") && (!!t.mcc || hasTerminalShape({ counterparty: t.counterparty ?? null, description: t.description ?? null }));
 
 /** The row names a holder of the account, by the holder line the bank gives (two words at least, either order). */
 export function namesHolder(t: { counterparty?: string | null }, account: Pick<Account, "holder"> | undefined): boolean {

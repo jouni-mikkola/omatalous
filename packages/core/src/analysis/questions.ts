@@ -174,7 +174,7 @@ const isOpenIncome = (t: AnalysisTx, netted: ReadonlySet<string>) =>
   t.categorySource !== "match" &&
   t.categorySource !== "transfer" &&
   t.categorySource !== "payer" &&
-  (isFromPeople(t, netted) || (t.categorySource === "default" && UNTOLD_IN.has(incomeTypeOf(t))));
+  (isFromPeople(t, netted) || (t.categorySource === "default" && UNTOLD_IN.has(incomeTypeOf(t))) || t.categorySource === "fallback");
 
 /**
  * The role to propose for a payer, by its largest row of the window: pay or a benefit, a sale, the member's own money
@@ -241,7 +241,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     if (coHolders.length && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)))) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
-    const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));
+    const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income") || t.categorySource === "fallback") && isPersonName(t.counterparty));
     const largest = all.reduce((a, b) => (b.amountCents > a.amountCents ? b : a));
     const lastDate = open.reduce((d, t) => (t.bookingDate > d ? t.bookingDate : d), open[0]!.bookingDate);
     const offMedianCents = typical === undefined ? [] : open.filter((t) => isOffMedian(t.amountCents, typical)).map((t) => incomeAsAsked(t, ctx.netted));
@@ -271,10 +271,11 @@ export function buildQuestions(ctx: AnalysisContext, range: DateRange, inputs: U
   const out = new Map<string, Group>();
   const inn = new Map<string, Group>();
   for (const t of rows) {
-    if (t.category === "other" && t.categorySource === "default" && t.spend > 0) add(out, t, netSpend(t));
+    // a row filed by the fallback guess (fallback-guess.ts) is asked about as one nothing recognised: the guess holds until the answer
+    if (((t.category === "other" && t.categorySource === "default") || (t.categorySource === "fallback" && t.amountCents < 0)) && t.spend > 0) add(out, t, netSpend(t));
     // a payer that has a role is never asked as a payee: what its role leaves (off the usual sum) is the role's to say
     const answered = inputs.payers !== undefined && t.amountCents > 0 && payerRoleOf(inputs.payers.roles, t, inputs.payers.memberId) !== null;
-    if (!answered && t.flows.income !== 0 && t.categorySource === "default" && UNTOLD_IN.has(incomeTypeOf(t))) {
+    if (!answered && t.flows.income !== 0 && ((t.categorySource === "default" && UNTOLD_IN.has(incomeTypeOf(t))) || (t.categorySource === "fallback" && t.category !== "p2p_in"))) {
       add(inn, t, t.flows.income);
     }
   }

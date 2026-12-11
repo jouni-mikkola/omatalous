@@ -15,7 +15,7 @@ async function withUnnamedRows() {
     accountId: "card",
     bookingDate,
     valueDate: null,
-    amountCents: -1500,
+    amountCents: -2000,
     currency: "EUR",
     status: "booked",
     counterparty,
@@ -44,14 +44,14 @@ async function withUnnamedRows() {
 describe("a category for an unnamed row", () => {
   it("changes that row only, with the merchant checkbox on", async () => {
     const { admin, categories } = await withUnnamedRows();
-    expect(await categories()).toEqual({ "t-a": "other/default", "t-b": "other/default", "t-c": "other/default" });
+    expect(await categories()).toEqual({ "t-a": "shopping/fallback", "t-b": "shopping/fallback", "t-c": "shopping/fallback" });
 
     const r = await admin.call("PATCH", "/api/transactions/t-a", { category: "restaurants", createRule: true });
     expect(r.status).toBe(200);
     expect(r.body.changed).toBe(1);
     expect(r.body.transaction).toMatchObject({ id: "t-a", category: "restaurants", categorySource: "user" });
     // the other unnamed row and the named one stay as they were
-    expect(await categories()).toEqual({ "t-a": "restaurants/user", "t-b": "other/default", "t-c": "other/default" });
+    expect(await categories()).toEqual({ "t-a": "restaurants/user", "t-b": "shopping/fallback", "t-c": "shopping/fallback" });
     expect((await admin.call("GET", "/api/rules")).body.rules).toEqual([]);
     const unnamed = (await admin.call("GET", "/api/merchants")).body.items.find((m: { merchant: string }) => m.merchant === UNKNOWN_MERCHANT);
     expect(unnamed.rule).toBeNull();
@@ -59,10 +59,10 @@ describe("a category for an unnamed row", () => {
 
   it("still becomes the merchant's rule for a named merchant", async () => {
     const { admin, categories } = await withUnnamedRows();
-    const r = await admin.call("PATCH", "/api/transactions/t-c", { category: "shopping", createRule: true });
+    const r = await admin.call("PATCH", "/api/transactions/t-c", { category: "home", createRule: true });
     expect(r.body.changed).toBe(1);
-    expect((await admin.call("GET", "/api/rules")).body.rules).toMatchObject([{ field: "merchant_exact", pattern: "Qwerty Puoti", category: "shopping" }]);
-    expect(await categories()).toEqual({ "t-a": "other/default", "t-b": "other/default", "t-c": "shopping/user" });
+    expect((await admin.call("GET", "/api/rules")).body.rules).toMatchObject([{ field: "merchant_exact", pattern: "Qwerty Puoti", category: "home" }]);
+    expect(await categories()).toEqual({ "t-a": "shopping/fallback", "t-b": "shopping/fallback", "t-c": "home/user" });
   });
 
   it("is refused as a rule for all unnamed rows on Kauppiaat", async () => {
@@ -71,7 +71,7 @@ describe("a category for an unnamed row", () => {
     expect(r.status).toBe(400);
     expect(r.body.error).toBe("Tuntemattomalle kauppiaalle ei voi asettaa kategoriaa. Vaihda kategoria tapahtumalta.");
     expect((await admin.call("GET", "/api/rules")).body.rules).toEqual([]);
-    expect(await categories()).toEqual({ "t-a": "other/default", "t-b": "other/default", "t-c": "other/default" });
+    expect(await categories()).toEqual({ "t-a": "shopping/fallback", "t-b": "shopping/fallback", "t-c": "shopping/fallback" });
   });
 });
 
@@ -99,12 +99,12 @@ describe("a rule for unnamed rows from an older version", () => {
 
     // before the cleanup the rules already move nothing
     await reprocess(repo, s.settings);
-    expect(await categories()).toEqual({ "t-a": "gifts/user", "t-b": "other/default", "t-c": "shopping/rule" });
+    expect(await categories()).toEqual({ "t-a": "gifts/user", "t-b": "shopping/fallback", "t-c": "shopping/rule" });
 
     await s.db.run("UPDATE transactions SET category = 'restaurants', category_source = 'rule' WHERE id = 't-b'");
     expect(await runUpgradeTasks(s, "0.8.4+unknown-merchant")).toMatchObject({ users: 1 });
     expect((await repo.listRules()).map((r) => `${r.field}:${r.pattern}`)).toEqual(["merchant_exact:Qwerty Puoti"]);
-    expect(await categories()).toEqual({ "t-a": "gifts/user", "t-b": "other/default", "t-c": "shopping/rule" });
+    expect(await categories()).toEqual({ "t-a": "gifts/user", "t-b": "shopping/fallback", "t-c": "shopping/rule" });
     expect((await admin.call("GET", "/api/rules")).body.rules).toHaveLength(1);
   });
 });

@@ -386,7 +386,7 @@ describe("the bank code of a fetched row", () => {
     const read = async () => (await f.repo.allTransactions()).map((t) => `${t.bookingDate} ${t.bankTxnCode} ${t.category}`);
     const first = await read();
     // pay from an employer a merchant rule knows is pay and cash from a shop's till is cash; the same pay without a code stays the merchant's
-    expect(first).toEqual(["2026-10-01 PMNT-RCDT-SALA salary", "2026-10-02 PMNT-CCRD-CWDL cash", "2026-10-03 null other", "2026-10-04 null health"]);
+    expect(first).toEqual(["2026-10-01 PMNT-RCDT-SALA salary", "2026-10-02 PMNT-CCRD-CWDL cash", "2026-10-03 null restaurants", "2026-10-04 null health"]);
     const version = await f.s.settings.get(`data_version:${f.adminId}`);
     expect(await syncUser(f.s, f.adminId, "manual")).toMatchObject({ status: "ok", inserted: 0 });
     expect(await read()).toEqual(first);

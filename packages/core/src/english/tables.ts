@@ -94,6 +94,8 @@ export const EN_TABLES: Record<keyof typeof FI_TABLES, string> = {
   "row.why_industry_word": "A trade word in the payee's name fits the category {category}",
   "row.why_default": "No rule or card merchant code recognised the payee {merchant}, so the category is {category}",
   "row.why_default_in": "No rule or card merchant code recognised the payer {merchant}, so the category is {category}",
+  "row.why_fallback": "No rule or card merchant code recognised the payee {merchant}. The sum and the way of paying point to the category {category}, so it was guessed",
+  "row.why_fallback_in": "No rule recognised the payer {merchant}. The payer points to the category {category}, so it was guessed",
   "row.why_transfer": "The other end of the money is the household's own account, so the row is a transfer",
   "row.why_match": "An earlier purchase from {merchant} exists, and the money goes back to the same category {category}",
   "row.why_guess": "The payee {merchant} was not recognised. The row looks like a web purchase, so the category was guessed as {category}",
