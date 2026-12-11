@@ -12,9 +12,15 @@
 }
 }
 
-/* the head of the tax year's panel: the name and the two links at the right */
+/* the tax year's panel is one row: the name and the figure at the left, the two links at the right; a note under it takes the whole row */
 @layer pages {
+.tax-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-8) var(--sp-16); }
+.tax-strip > .notice { grid-column: 1 / -1; }
 .tax-actions { display: inline-flex; align-items: center; gap: var(--sp-8); margin-inline-start: auto; }
+@media (max-width: 640px) {
+  .tax-strip { grid-template-columns: minmax(0, 1fr); }
+  .tax-actions { margin-inline-start: 0; }
+}
 .tax .sheet-sep { color: var(--tone-fg2); }
 .tax-tables { min-inline-size: 0; }
 }

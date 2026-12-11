@@ -10,7 +10,7 @@ test("Yhteenveto shows no question, the header's link opens Tarkistettavat, and 
   const page = await context.newPage();
   const seen = watch(page);
   // the header shows its link only while something is open
-  await page.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 2 } }));
+  await page.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 2, fresh: 2 } }));
   await page.goto("/#/overview");
   await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   await expect(page.getByRole("region", { name: "Huomioitavaa", exact: true })).toHaveCount(0);

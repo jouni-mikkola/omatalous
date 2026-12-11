@@ -13,6 +13,7 @@ export const EN_SHELL: Record<keyof typeof FI_SHELL, string> = {
   "nav.settings": "Settings",
   "nav.setup": "Getting started",
   "nav.review_open": "open",
+  "nav.review_new": "new",
   "est.about": "about",
   // the header
   "shell.skip": "Skip to content",

@@ -96,7 +96,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
         {leftOut.length > 0 && <p className="muted small">{t("rpt.left_out", { months: leftOut.join(", ") })}</p>}
         <div className="ms-readout">
           <div>
-            <p className="kicker ms-label">{credit ? t("rpt.mf_credit") : t("rpt.total")}</p>
+            <p className="kicker ms-label">{credit ? t("rpt.mf_credit") : t("rpt.mf_total")}</p>
             <HeroFigure text={answerMoney(credit ? shown.creditCents : shown.totalCents)} />
           </div>
           {cover && (

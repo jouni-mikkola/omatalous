@@ -17,7 +17,7 @@ import type { UserInputs } from "../types.ts";
 type MoneyFlowKind = "income" | "drawn" | "spending" | "debt" | "kept";
 
 interface MoneyFlowBand {
-  /** `earned`, `other_income`, `savings`, `credit`, `accounts`, `refunds`; `category:<id>`, `other_spending`, `interest`, `principal`, `card_purchases`, `unsplit`, `saved`, `repaid`, `stayed`; a band that came out below zero on its own side is on the other with `:returned` added. */
+  /** `earned`, `other_income`, `savings`, `credit`, `accounts`, `refunds`; `category:<id>`, `other_spending`, `interest`, `principal`, `unsplit`, `saved`, `repaid`, `stayed`; a band that came out below zero on its own side is on the other with `:returned` added. */
   id: string;
   label: string;
   kind: MoneyFlowKind;
@@ -66,23 +66,19 @@ export interface MoneyFlowReport {
  * period took and what stayed. Every figure is read from the same flows as Tulos (`totalsOf`), so the two sides are
  * equal to the cent and neither is made to match the other. A refund larger than the spending it comes off is carried
  * down the bands, and what is still below zero stands on the other side (refunds as a source). The picture is cash: a
- * card that is not connected has its bill in the debt band "Velanhoito, ei jaettu korkoihin ja lyhennyksiin", and Rahankäyttö lists the same
- * purchases by category from the statement rows.
+ * card that is not connected has its bill in the debt band "Ei eritelty", with the debt service that has no split into
+ * interest and repayment; the band's parts are `unsplitBy`.
  */
 export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: UserInputs, lang: Language = DEFAULT_LANGUAGE): MoneyFlowReport {
   const { months, rows } = completeMonthRowsOf(ctx, range, lang);
   const splits = months.map((month) => debtSplitDetail(ctx, { from: `${month}-01`, to: monthEnd(month) }, inputs));
-  const parts = (p: (typeof splits)[number]) => ({ interestCents: p.interestCents, principalCents: p.principalCents, cardPurchasesCents: sumOf(p.unsplitBy.filter(isCardPurchases), (g) => g.cents) });
-  const unsplitOf = (groups: UnsplitGroup[]) => groups.filter((g) => !isCardPurchases(g));
-  const split = { interestCents: sumOf(splits, (p) => p.interestCents), principalCents: sumOf(splits, (p) => p.principalCents), cardPurchasesCents: sumOf(splits, (p) => parts(p).cardPurchasesCents) };
-  const unsplitBy = mergeGroups(splits.flatMap((p) => unsplitOf(p.unsplitBy)));
+  const parts = (p: (typeof splits)[number]) => ({ interestCents: p.interestCents, principalCents: p.principalCents });
+  const split = { interestCents: sumOf(splits, (p) => p.interestCents), principalCents: sumOf(splits, (p) => p.principalCents) };
+  const unsplitBy = mergeGroups(splits.flatMap((p) => p.unsplitBy));
   const whole = bandsOf(rows, split, lang);
-  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), parts(splits[i]!), lang), unsplitBy: unsplitOf(splits[i]!.unsplitBy) }));
+  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), parts(splits[i]!), lang), unsplitBy: splits[i]!.unsplitBy }));
   return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditCoverCents: whole.creditCoverCents, months: perMonth };
 }
-
-/** A card bill whose card has no rows of the bill's months: what the card bought is spending, and is no debt to split. */
-const isCardPurchases = (g: UnsplitGroup): boolean => g.reason === "card_history";
 
 /** The groups of several months as one list: a payee's months added, largest first. */
 function mergeGroups(groups: UnsplitGroup[]): UnsplitGroup[] {
@@ -96,7 +92,7 @@ function mergeGroups(groups: UnsplitGroup[]): UnsplitGroup[] {
 }
 
 /** The two equal lists for the rows of some complete months and the interest and principal of the same months. */
-function bandsOf(rows: ReturnType<typeof completeMonthRowsOf>["rows"], split: { interestCents: number; principalCents: number; cardPurchasesCents: number }, lang: Language) {
+function bandsOf(rows: ReturnType<typeof completeMonthRowsOf>["rows"], split: { interestCents: number; principalCents: number }, lang: Language) {
   const totals = totalsOf(rows.map((x) => x.flows));
   const cover = coverOf(totals);
 
@@ -132,8 +128,7 @@ function bandsOf(rows: ReturnType<typeof completeMonthRowsOf>["rows"], split: { 
     { id: "other_spending", label: messageIn(lang, "rpt.mf_other_spending"), kind: "spending", cents: rest },
     { id: "interest", label: messageIn(lang, "rpt.mf_interest"), kind: "debt", cents: split.interestCents },
     { id: "principal", label: messageIn(lang, "rpt.mf_principal"), kind: "debt", cents: split.principalCents },
-    { id: "card_purchases", label: messageIn(lang, "rpt.mf_card_purchases"), kind: "spending", cents: split.cardPurchasesCents },
-    { id: "unsplit", label: messageIn(lang, "rpt.mf_unsplit"), kind: "debt", cents: totals.debtCents - split.interestCents - split.principalCents - split.cardPurchasesCents },
+    { id: "unsplit", label: messageIn(lang, "rpt.mf_unsplit"), kind: "debt", cents: totals.debtCents - split.interestCents - split.principalCents },
     { id: "saved", label: messageIn(lang, "rpt.mf_saved"), kind: "kept", cents: Math.max(0, totals.savedCents) },
     { id: "repaid", label: messageIn(lang, "rpt.mf_repaid"), kind: "debt", cents: cover.creditRepaidCents },
     { id: "stayed", label: messageIn(lang, "rpt.mf_stayed"), kind: "kept", cents: Math.max(0, totals.leftCents) },

@@ -69,11 +69,21 @@ describe("the review queue", () => {
     const t = await household();
     const res = await t.admin.call("GET", "/api/review/count");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ count: (await queue(t.admin)).length });
+    expect(res.body).toEqual({ count: (await queue(t.admin)).length, fresh: (await queue(t.admin)).length });
     expect(res.body.count).toBeGreaterThan(0);
     expect((await queue(t.admin)).filter((i) => i.small)).toEqual([]);
     const maija = await t.member("maija", "Maija");
-    expect((await maija.call("GET", "/api/review/count")).body).toEqual({ count: 0 });
+    expect((await maija.call("GET", "/api/review/count")).body).toEqual({ count: 0, fresh: 0 });
+  });
+
+  it("the mark counts only the items that came after the last visit, and the count itself stays", async () => {
+    const t = await household();
+    const first = (await t.admin.call("GET", "/api/review/count")).body;
+    const all = first.count as number;
+    expect(all).toBeGreaterThan(0);
+    expect(first).toEqual({ count: all, fresh: all });
+    expect((await t.admin.call("GET", "/api/review")).status).toBe(200);
+    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all, fresh: 0 });
   });
 
   it("each item sends its own rows, newest first: a payee's the question counts, a series' its own and no other of the payee", async () => {
@@ -229,7 +239,7 @@ describe("the review queue", () => {
     const small = items.filter((i) => i.small);
     expect(small.map((i) => [i.kind, i.merchant])).toEqual([["payee_out", "Pieni Palvelu"]]);
     expect(items.at(-1)).toBe(small[0]);
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: items.length });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toMatchObject({ count: items.length });
   });
 
   it("a price rise and a new regular charge are each one item, none twice, and the answer takes it away", async () => {
@@ -344,7 +354,7 @@ describe("what is wrong, in the same queue", () => {
     // today's questions stay: the queue is still ordered by the money, and the tab's count is of all of it
     const all = await queue(t.admin);
     expect(all.map((i) => i.cents)).toEqual([...all.map((i) => i.cents)].sort((a, b) => b - a));
-    expect((await t.admin.call("GET", "/api/review/count")).body).toEqual({ count: all.length });
+    expect((await t.admin.call("GET", "/api/review/count")).body).toMatchObject({ count: all.length });
   });
 
   it("each goes when its cause does: a category for the row, Lopetettu for the bill, a new consent, a balance that adds up", async () => {

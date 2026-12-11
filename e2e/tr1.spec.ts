@@ -39,7 +39,7 @@ async function follow(page: Page, items: Item[]): Promise<Stub> {
   const drop = (test: (i: Item) => boolean) => (stub.items = stub.items.filter((i) => !test(i)));
   await page.route(/\/api\/review$/, (route) => route.fulfill({ json: { items: stub.items } }));
   // the header's mark reads the count alone (routes/review.ts), and says what the queue holds
-  await page.route(/\/api\/review\/count$/, (route) => route.fulfill({ json: { count: stub.items.length } }));
+  await page.route(/\/api\/review\/count$/, (route) => route.fulfill({ json: { count: stub.items.length, fresh: stub.items.length } }));
   const record = async (route: Parameters<Parameters<Page["route"]>[1]>[0], json: unknown, remove: (body: any) => (i: Item) => boolean) => {
     const req = route.request();
     const body = req.postDataJSON();
@@ -346,8 +346,8 @@ test("no other page asks: Yhteenveto has no question card, and the count is the 
   await expect(page.locator(OVERVIEW_HERO)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Luokittelemattomat" })).toHaveCount(0);
   await expect(page.locator(".question-row")).toHaveCount(0);
-  await expect(headerCount(page)).toHaveText("2 avoinna");
-  await page.getByRole("link", { name: "Tarkistettavat 2 avoinna" }).click();
+  await expect(headerCount(page)).toHaveText("2 uutta");
+  await page.getByRole("link", { name: "Tarkistettavat 2 uutta" }).click();
   await expect(card(page).locator(".review-name")).toHaveText("Esimerkki Kauppa Oy");
   expect(seen.problems).toEqual([]);
   await context.close();

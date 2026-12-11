@@ -86,7 +86,7 @@ for (const width of [390, 1440]) {
     const context = await browser.newContext({ storageState: STATE, viewport: { width, height: 900 }, ...(width < 641 ? { isMobile: true, hasTouch: true } : {}) });
     const page = await context.newPage();
     const seen = watch(page);
-    await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 7 } }));
+    await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 7, fresh: 7 } }));
     await page.goto("/#/review");
     await expect(page.getByText("Ladataan…")).toHaveCount(0, { timeout: 15_000 });
     // Tarkistettavat: its own address and title, its link the current one and no tab
@@ -174,7 +174,7 @@ test("390 px: Tarkistettavat leaves the header only when the count says nothing 
 test("390 px: Tarkistettavat has its word in the top row and the header holds one row", async ({ browser }) => {
   const { context, page } = await phone(browser);
   // the header shows its link only while something is open
-  await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 7 } }));
+  await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: 7, fresh: 7 } }));
   await page.goto("/#/overview");
   const link = review(page);
   await expect(link).toContainText("Tarkistettavat");
@@ -203,7 +203,7 @@ for (const width of [320, 360, 390]) {
       const items = Array.from({ length: count }, (_, n) => ({ kind: "payee_out", id: `payee_out:Kauppa ${n}`, cents: 100_000 - n, merchant: `Kauppa ${n}`, count: 2, lastDate: "2026-09-20", picks: ["groceries"], rows: [], rowCount: 0 }));
       await context.route(/\/api\/review$/, (r) => r.fulfill({ json: { items } }));
       // the header reads the count alone (routes/review.ts)
-      await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: items.length } }));
+      await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: items.length, fresh: items.length } }));
       await page.goto("/#/overview");
       await expect(page.locator(".scope-toggle")).toBeVisible({ timeout: 15_000 });
       // what is drawn, not only the name a screen reader gets: the word is inside the link's box and has a size

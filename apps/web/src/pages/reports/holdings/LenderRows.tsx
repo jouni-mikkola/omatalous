@@ -1,7 +1,6 @@
 // Decision: what is owed to each lender the rows show, typed where the debts are listed
 import type { LoanKind, LoanProposal } from "@banking/core";
 import { lazy, Suspense, useState } from "react";
-import { Button } from "../../../components/ui/Button.tsx";
 import { money } from "../../../format.ts";
 import { useApi } from "../../../hooks.ts";
 import { t } from "../../../text.ts";
@@ -46,9 +45,9 @@ export function LenderRows({ lenders, today, onSaved }: { lenders: readonly Lend
               <span className="lender-row-name">{l.name}</span>
               {l.monthlyCents !== null && <span className="lender-row-sum">{t("rpt.ln_per_month", { amount: money(l.monthlyCents) })}</span>}
               {open !== l.key && (
-                <Button aria-label={`${t("set.start.loan_q")}: ${l.name}`} onClick={() => setPicked(l.key)}>
+                <button type="button" className="btn btn-link" aria-label={`${t("set.start.loan_q")}: ${l.name}`} onClick={() => setPicked(l.key)}>
                   {t("set.start.loan_q")}
-                </Button>
+                </button>
               )}
             </div>
             {open === l.key && loans.data && (

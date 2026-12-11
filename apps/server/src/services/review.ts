@@ -24,6 +24,7 @@ import { setupItems } from "./setup.ts";
 import type { OwnView } from "./review-own.ts";
 import type { ReviewItem, Source, Sourced, SubscriptionItem } from "./review-types.ts";
 import { unresolvedItems } from "./review-unresolved.ts";
+import { REVIEW_SEEN } from "./security.ts";
 import { temporaryIsLong } from "./users.ts";
 import { withoutWrongBills } from "./wrong-bills.ts";
 
@@ -343,6 +344,25 @@ export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
  * How many items the tab's mark and the page's title say: every open question, the small ones too, each kind a source
  * sends having its card on the page (apps/web review-items.ts `KINDS`), so the groups of the list add up to the mark.
  */
-export async function reviewCount(s: Services, viewer: User): Promise<{ count: number }> {
-  return { count: (await reviewQueue(s, viewer)).items.length };
+export async function reviewCount(s: Services, viewer: User): Promise<{ count: number; fresh: number }> {
+  const ids = (await reviewQueue(s, viewer)).items.map((i) => i.id);
+  const seen = await seenIds(s, viewer.id);
+  return { count: ids.length, fresh: ids.filter((id) => !seen.has(id)).length };
+}
+
+async function seenIds(s: Services, userId: string): Promise<Set<string>> {
+  try {
+    const ids: unknown = JSON.parse((await s.settings.get(`${REVIEW_SEEN}${userId}`)) ?? "[]");
+    return new Set(Array.isArray(ids) ? ids.filter((i): i is string => typeof i === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * The queue went to the user's Tarkistettavat: every item in it is seen, and the mark in the header counts only what
+ * comes after (`fresh`). An item that is still open and was seen keeps no mark. Only that page reads the queue.
+ */
+export async function markReviewSeen(s: Services, viewer: User, items: readonly { id: string }[]): Promise<void> {
+  await s.settings.set(`${REVIEW_SEEN}${viewer.id}`, JSON.stringify(items.map((i) => i.id)));
 }

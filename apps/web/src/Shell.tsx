@@ -30,7 +30,7 @@ import { periodFor, periodRange, shellPeriodsOf } from "./period.ts";
 import { dropAnswers, META_PATH } from "./query-client.ts";
 import { t, tn } from "./text.ts";
 import { pageTitle } from "./page-title.ts";
-import { openWord, reviewTitle, useReviewCount } from "./review-count.ts";
+import { newWord, openWord, reviewTitle, useReviewCount } from "./review-count.ts";
 import { paramsOf } from "./search.ts";
 import { CONNECT_BANK_HASH, SETTINGS_ANCHOR, settingsCardHash, settingsHash } from "./routes.ts";
 import { LANGUAGE_NAME } from "./components/ui/DeviceLanguage.tsx";
@@ -67,7 +67,7 @@ export function Shell() {
   const known = pages.some((e) => e.id === requested);
   const page = known ? requested : "overview";
   // the open questions: only their count, in the header of every page and read again when a page opens, since any page can answer one (a rule, a mark, a loan); the queue is Tarkistettavat's own
-  const { count: open, known: askedKnown, reload: reloadReview } = useReviewCount();
+  const { count: open, fresh, known: askedKnown, reload: reloadReview } = useReviewCount();
   // a notice of the server that is news (a state that needs the admin, an event not seen) is a dot on the user menu and a line of Turvallisuus
   const news = useNoticeNews();
   const shownPage = useRef(page);
@@ -335,15 +335,15 @@ export function Shell() {
               onChange={setScope}
             />
           )}
-          {/* Tarkistettavat carries the count of its open items, the same count the page shows */}
+          {/* away from Tarkistettavat the mark counts the items that came after the last visit; on the page, the title, the heading and the mark count every open one */}
           {/* the link goes only when the server has said that nothing is open: not while the count loads or when it failed; the page stays reachable by its address and shows while it is open */}
           {(open > 0 || !askedKnown || page === REVIEW.id) && (
             <PageLink id={REVIEW.id} className="review-link" current={page === REVIEW.id}>
               {REVIEW.label}
-              {open > 0 && (
+              {(page === REVIEW.id ? open : fresh) > 0 && (
                 <span className="nav-count">
-                  {open}
-                  <span className="sr-only"> {openWord()}</span>
+                  {page === REVIEW.id ? open : fresh}
+                  <span className="sr-only"> {page === REVIEW.id ? openWord() : newWord()}</span>
                 </span>
               )}
             </PageLink>

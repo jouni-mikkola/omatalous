@@ -25,7 +25,7 @@ for (const width of [390, 1280]) {
     const sent: string[] = [];
     const gone = (id: string) => (items = items.filter((i) => i.id !== id));
     await context.route(/\/api\/review$/, (r) => r.fulfill({ json: { items } }));
-    await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: items.length } }));
+    await context.route(/\/api\/review\/count$/, (r) => r.fulfill({ json: { count: items.length, fresh: items.length } }));
     const answered = (id: string) => async (r: Route) => {
       sent.push(`${r.request().method()} ${new URL(r.request().url()).pathname} ${r.request().postData() ?? ""}`);
       gone(id);
@@ -38,7 +38,7 @@ for (const width of [390, 1280]) {
     const tab = page.locator("header.topbar .review-link");
     const count = tab.locator(".nav-count");
     await expect(tab).toContainText("Tarkistettavat");
-    await expect(count).toHaveText("5 avoinna");
+    await expect(count).toHaveText("5 uutta");
     await tab.click();
     await expect(tab).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tarkistettavat: 5 avoinna");

@@ -80,7 +80,7 @@ describe("the cache of answers", () => {
     expect(queryClient.getQueryState(["/api/meta"])?.isInvalidated).toBe(false);
     expect(queryClient.getQueryState(["/api/dashboard"])?.isInvalidated).toBe(true);
     publishReviewCount(4);
-    expect(queryClient.getQueryData([REVIEW_COUNT_PATH])).toEqual({ count: 4 });
+    expect(queryClient.getQueryData([REVIEW_COUNT_PATH])).toEqual({ count: 4, fresh: 0 });
     forgetAnswers();
     expect(queryClient.getQueryData(["/api/dashboard"])).toBeUndefined();
   });

@@ -146,7 +146,7 @@ test("every page reads the count and none but Tarkistettavat the queue; the mark
 
   // what the server holds: the count is the length of the queue
   const queue = ((await (await context.request.get("/api/review")).json()) as { items: unknown[] }).items;
-  expect(await (await context.request.get("/api/review/count")).json()).toEqual({ count: queue.length });
+  expect(await (await context.request.get("/api/review/count")).json()).toMatchObject({ count: queue.length });
   called.length = 0;
 
   await page.goto("/#/overview");
@@ -162,8 +162,9 @@ test("every page reads the count and none but Tarkistettavat the queue; the mark
 
   // the page's count is the mark's
   const mark = page.locator(".review-link .nav-count");
-  if (queue.length > 0) await expect(mark).toHaveText(`${queue.length} avoinna`);
-  else await expect(page.locator(".review-link")).toHaveCount(0);
+  // reading the queue above marked it seen: the mark counts what is new since, so old items show no count
+  await expect(mark).toHaveCount(0);
+  if (queue.length === 0) await expect(page.locator(".review-link")).toHaveCount(0);
   if (queue.length > 0) await page.getByRole("link", { name: /^Tarkistettavat/ }).click();
   else await page.goto("/#/review");
   await expect(page).toHaveTitle(/^Tarkistettavat/);
@@ -176,10 +177,10 @@ test("with questions open the mark in the header and the number on Tarkistettava
   const items = [1, 2, 3].map((n) => ({ kind: "payee_out", id: `payee_out:Esimerkki ${n}`, cents: 10_000 * n, merchant: `Esimerkki ${n}`, count: 2, lastDate: "2026-09-20", picks: ["groceries"], rows: [], rowCount: 2 }));
   const called: string[] = [];
   await page.route(/\/api\/review$/, (route) => (called.push("queue"), route.fulfill({ json: { items } })));
-  await page.route(/\/api\/review\/count$/, (route) => (called.push("count"), route.fulfill({ json: { count: items.length } })));
+  await page.route(/\/api\/review\/count$/, (route) => (called.push("count"), route.fulfill({ json: { count: items.length, fresh: items.length } })));
   await page.goto("/#/overview");
   const mark = page.locator(".review-link .nav-count");
-  await expect(mark).toHaveText("3 avoinna");
+  await expect(mark).toHaveText("3 uutta");
   // the first page reads the count for the mark, and no question stands on it
   await expect.poll(() => [...new Set(called)].sort()).toEqual(["count"]);
   await page.getByRole("link", { name: /^Tarkistettavat/ }).click();
