@@ -1,14 +1,15 @@
 import { addDays, type ExpectedCadence, parseBankBarcode } from "@banking/core";
 import { type FormEvent, useRef, useState } from "react";
 import { api } from "../../api.ts";
-import { CADENCE_LABEL, fullDate, parseEuros } from "../../format.ts";
+import { fullDate, parseEuros } from "../../format.ts";
 import { t } from "../../text.ts";
 import { Button } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useModal } from "../useModal.ts";
+import { cadenceLabel } from "./cadence-label.ts";
+import "../../styles/bills.css";
 /** The cadences a typed-in bill can have, in the order of the picker. */
 const BILL_CADENCES: readonly ExpectedCadence[] = ["yearly", "semiannual", "quarterly", "once"];
-export const cadenceLabel = (cadence: string) => (cadence === "once" ? t("cadence.once") : (CADENCE_LABEL[cadence] ?? cadence));
 /** Same window as the server: a bill that fell due last month, up to about a year and a month ahead. */
 const DAYS_BACK = 31;
 const DAYS_AHEAD = 400;
