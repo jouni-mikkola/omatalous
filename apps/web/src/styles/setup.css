@@ -21,6 +21,10 @@
 .lender-rows { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
 .lender-rows > li { display: grid; gap: var(--sp-12); padding-block: var(--sp-12); border-block-start: var(--hairline) solid var(--border); }
 .lender-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8) var(--sp-16); inline-size: 100%; min-block-size: var(--tap-min); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+/* the row opens: the same chevron that turns as the rows of a table have */
+.lender-row-head::before { content: "›"; flex: none; inline-size: var(--sp-16); margin-inline-end: calc(-1 * var(--sp-8)); color: var(--muted); font-size: var(--fs-h2); line-height: 1; text-align: center; }
+.lender-row-head[aria-expanded="true"]::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) { .lender-row-head::before { transition: transform var(--t-state) var(--ease-out); } }
 .lender-row-name { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; font-weight: var(--w-strong); }
 .lender-row-sum { font-variant-numeric: tabular-nums; color: var(--text-2); }
 .lender-fields-actions > * { min-height: calc(var(--tap-min) + var(--sp-12)); padding-inline: var(--sp-16); }
