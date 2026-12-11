@@ -1,4 +1,5 @@
 // Decision: how much of the household's life is paid with credit or savings, and how large a cut would end it
+import { useEffect, useRef } from "react";
 import { css } from "../../css.ts";
 import { money, monthLabel } from "../../format.ts";
 import { t } from "../../text.ts";
@@ -21,8 +22,14 @@ const MONTHS_WITHOUT_YEAR = 12;
  */
 export function MoneyFlowMonths({ months, picked, onPick, whole = true }: { months: readonly string[]; picked: string | null; onPick: (month: string | null) => void; whole?: boolean }) {
   const withYear = months.length > MONTHS_WITHOUT_YEAR;
+  const row = useRef<HTMLDivElement>(null);
+  // where the row scrolls sideways (a phone), the picked month is brought to its middle so it is in sight
+  useEffect(() => {
+    const button = row.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (button && row.current) row.current.scrollLeft += button.getBoundingClientRect().left - row.current.getBoundingClientRect().left - (row.current.clientWidth - button.offsetWidth) / 2;
+  }, [picked]);
   return (
-    <div className="mf-months" role="group" aria-label={t("rpt.mf_months")}>
+    <div ref={row} className="mf-months" role="group" aria-label={t("rpt.mf_months")}>
       {whole && (
         <button type="button" className="mf-month" aria-pressed={picked === null} onClick={() => onPick(null)}>
           {t("rpt.mf_whole_period")}
