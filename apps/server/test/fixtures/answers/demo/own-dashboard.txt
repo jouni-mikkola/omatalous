@@ -2813,11 +2813,12 @@
      "cost_share",
      "sales",
      "own_money",
+     "household",
      "gift",
      "pay"
     ],
     "steady": true,
-    "proposal": "cost_share",
+    "proposal": "household",
     "offMedianCents": [
      2889,
      1229,

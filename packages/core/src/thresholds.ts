@@ -103,6 +103,7 @@ export const THRESHOLDS = {
   ownElsewhereMinRows: threshold(3, "count", "A judgement: three transfers with one account in the holder's own name show an account in use. One or two can be a refund or a gift to a namesake."),
   askPayeeCents: threshold(30000, "cents", "A judgement: a payee or a payer nothing recognised is asked about from 300 € in a year. Under it the answer moves too little to be worth a question, and the money stays in Muut menot or Muut tulot."),
   askPayeePayments: threshold(3, "count", "A judgement: a payee paid three times in a year comes back, so one answer sorts what follows too. One or two payments under the sum limit are not asked about."),
+  householdMemberMonths: threshold(3, "count", "A judgement: a person the household paid in three different months is paid regularly, so one who also pays steadily is asked about as a member of the household. One or two months can be a gift or a loan."),
   financedMinDrawCents: threshold(100000, "cents", "A judgement: a credit draw of 1 000 € or more is the money of a purchase. A smaller one is day-to-day credit and pays no large purchase."),
   financedDays: threshold(60, "days", "A judgement: a large purchase made within 60 days of a credit draw is bought with it. A loan is drawn for a purchase at hand, and a later one is paid by the money of its own months."),
 } as const;
@@ -184,6 +185,7 @@ export const LOAN_ROW_TOLERANCE_CENTS = THRESHOLDS.loanRowToleranceCents.value;
 export const LOAN_ROW_TOLERANCE_SHARE = THRESHOLDS.loanRowToleranceShare.value;
 export const ASK_PAYEE_CENTS = THRESHOLDS.askPayeeCents.value;
 export const ASK_PAYEE_PAYMENTS = THRESHOLDS.askPayeePayments.value;
+export const HOUSEHOLD_MEMBER_MONTHS = THRESHOLDS.householdMemberMonths.value;
 export const FINANCED_MIN_DRAW_CENTS = THRESHOLDS.financedMinDrawCents.value;
 export const FINANCED_DAYS = THRESHOLDS.financedDays.value;
 export const SPIKE_RATIO = THRESHOLDS.spikeRatio.value;

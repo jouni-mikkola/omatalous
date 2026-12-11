@@ -187,8 +187,10 @@ describe("which answer reaches a row", () => {
     expect(roleOf([member("1", "name:ESIMERKKI VILLE", "gift")], hand)).toBeNull();
     const out = row("Ville Esimerkki", null, -50);
     expect(roleOf([member("1", "name:ESIMERKKI VILLE", "gift")], out)).toBeNull();
-    for (const role of PAYER_ROLES) expect(roleOf([member("1", "name:ESIMERKKI VILLE", role)], out)).toBeNull();
+    for (const role of PAYER_ROLES.filter((r) => r !== "household")) expect(roleOf([member("1", "name:ESIMERKKI VILLE", role)], out)).toBeNull();
     expect(roleOf([member("1", "name:ESIMERKKI VILLE", "own_money")], out)).toBeNull();
+    // a member of the household is the one role that acts on money out too
+    expect(roleOf([member("1", "name:ESIMERKKI VILLE", "household")], out)).toBe("household");
   });
 });
 
@@ -211,13 +213,14 @@ describe("a role in the run", () => {
       pay: { category: "salary", earned: eur(900) },
       sales: { category: "sales", earned: eur(900) },
       own_money: { category: "transfer", earned: 0 },
+      household: { category: "transfer", earned: 0 },
       gift: { category: "p2p_in", earned: 0 },
       cost_share: { category: "p2p_in", earned: 0 },
     };
     for (const role of PAYER_ROLES) {
       const rows = settled([anchor(), ...villeRows(), fromVille(300, "2026-11-04")], [member("1", VILLE, role)]);
       expect(rows.slice(1).map((t) => [t.category, t.categorySource])).toEqual(Array(4).fill([expected[role].category, "payer"]));
-      expect(rows.slice(1).every((t) => t.isTransfer === (role === "own_money"))).toBe(true);
+      expect(rows.slice(1).every((t) => t.isTransfer === (role === "own_money" || role === "household"))).toBe(true);
       const ctx = ctxOf(rows);
       expect([role, earnedIncome(ctx, "2026-08") + earnedIncome(ctx, "2026-09") + earnedIncome(ctx, "2026-10")]).toEqual([role, expected[role].earned]);
     }
@@ -480,7 +483,25 @@ describe("the questions about a payer", () => {
     const q = payersOf(ask([anchor(), ...villeRows()], []));
     // the rows it counts go with it, for Tarkistettavat to show
     expect(q.map((i) => i.rowIds?.length)).toEqual([3]);
-    expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "gift", "pay"], steady: true, proposal: "cost_share", offMedianCents: [] }]);
+    expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], steady: true, proposal: "cost_share", offMedianCents: [] }]);
+  });
+
+  it("proposes a household member for a person the household pays as steadily as they pay it, and asks nothing of a holder of one of its accounts", () => {
+    const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
+    expect(payersOf(ask([anchor(), ...villeRows(), ...paid], []))).toMatchObject([{ key: VILLE, proposal: "household" }]);
+    expect(payersOf(ask([anchor(), ...villeRows()], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
+    // the user's name is the one on most accounts, so a second account of their own names it
+    const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
+    const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };
+    expect(payersOf(ask([anchor(), ...villeRows()], [], [joint, solo]))).toEqual([]);
+  });
+
+  it("moves the money both ways of a household member to transfers, and leaves a company no such question", () => {
+    const paid = ["2026-08-10", "2026-10-10"].map((d) => fromVille(-80, d, { category: "p2p", categorySource: "rule" }));
+    const rows = settled([anchor(), ...villeRows(), ...paid], [member("1", VILLE, "household")]);
+    expect(rows.slice(1).map((t) => [t.category, t.categorySource, t.isTransfer])).toEqual(Array(5).fill(["transfer", "payer", true]));
+    const company = fromVille(300, "2026-10-03", { counterparty: "Ville Esimerkki Oy", merchant: "Ville Esimerkki Oy" });
+    expect(payersOf(ask([anchor(), company, { ...company, id: "c2", bookingDate: "2026-09-03" }, { ...company, id: "c3", bookingDate: "2026-08-03" }], []))[0]?.options ?? []).not.toContain("household");
   });
 
   it("asks nothing about steady transfers between two tracked accounts that no pool of senders pays from", () => {

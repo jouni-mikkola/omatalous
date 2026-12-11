@@ -277,6 +277,7 @@ export const FI_TRANSACTIONS = {
   "payers.role_cost_share": "Yhteisten menojen osuus",
   "payers.role_sales": "Myynti",
   "payers.role_own_money": "Omaa rahaa",
+  "payers.role_household": "Kotitalouden jäsen",
   "payers.role_gift": "Lahja",
   "payers.role_pay": "Palkka tai etuus",
   "payers.what_are": "Mitä nämä ovat: {name}",

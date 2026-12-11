@@ -30,6 +30,7 @@ export const PAYER_ROLE_LABEL = labelTable<PayerRole>({
   cost_share: () => t("payers.role_cost_share"),
   sales: () => t("payers.role_sales"),
   own_money: () => t("payers.role_own_money"),
+  household: () => t("payers.role_household"),
   gift: () => t("payers.role_gift"),
   pay: () => t("payers.role_pay"),
 });

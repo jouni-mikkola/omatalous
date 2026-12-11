@@ -681,6 +681,10 @@ asked or under 95 % is classified. A question has one of five kinds:
   reaches `ASK_PAYEE_CENTS`, with no role yet; it takes the place of the payee questions about the same money. A role
   (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
   about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
+  A person (a name with no company form) whom the household pays in three months or more, and who pays steadily, is
+  asked with *Kotitalouden jäsen* proposed (the household decides); another holder of the user's accounts is not asked. That role is the one that acts on money out too: every row to and
+  from the person is a transfer, no spending, saving, income or borrowing. A steady person who pays with no reference
+  is asked the same way, never settled by a rule, since a tenant paying rent with an empty text looks the same.
 
 The questions come largest sum first (the window's sum; a loan's is twelve payments, or with no monthly figure what it owes at least or its latest payment, `proposalWeight`), ties by kind and name. The block lists five, or three when the inputs
 carry payer roles; `total` counts them all. A card bill is told in a line of its own (the issuers of the largest two), not as a question.

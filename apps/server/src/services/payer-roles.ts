@@ -4,7 +4,7 @@
  * Every answer, change and restore reprocesses that member, so the past months move with it. Rows of the household scope
  * are read by core but never written here.
  */
-import { isPersonName, PAYER_ROLES, type PayerRole, payerKeyOf, payerKeysOf, payerRoleOf } from "@banking/core";
+import { isPersonName, PAYER_ROLES, type PayerRole, payerKeyOf, payerKeysOf, payerRoleOf, rolesOfPayer } from "@banking/core";
 import { UserError } from "../platform/errors.ts";
 import type { Services } from "./context.ts";
 import { reprocess } from "./enrich.ts";
@@ -18,7 +18,7 @@ interface PayerAnswer {
   role: PayerRole | null;
 }
 
-/** Refuses a key that is not a payer's and a role that is not one of the five. */
+/** Refuses a key that is not a payer's and a role that is not one of the six. */
 export function parsePayerAnswer(value: { key: unknown; role: unknown }): PayerAnswer {
   const { key, role } = value;
   if (typeof key !== "string" || !PAYER_KEY.test(key)) throw new UserError("Virheellinen maksaja.");
@@ -68,7 +68,7 @@ export async function payerAnswers(s: Services, userId: string): Promise<PayerAn
       key: answer.counterpartyKey,
       name,
       role: answer.role,
-      options: isPersonName(name) ? PAYER_ROLES : PAYER_ROLES.filter((r) => r !== "own_money"),
+      options: rolesOfPayer(isPersonName(name)),
       count: reached.filter((t) => t.categorySource === "payer").length,
     };
   });
