@@ -134,6 +134,8 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.ex_last_year_key": "The same month a year earlier",
   "rpt.ex_count_one": "{count} purchase",
   "rpt.ex_count_many": "{count} purchases",
+  "rpt.ex_refund_one": "{count} refund",
+  "rpt.ex_refund_many": "{count} refunds",
   "rpt.ex_rows": "Rows in Transactions",
   "rpt.ex_payees_of": "Payees: {name}, {month}",
   "rpt.strip_net": "Difference",

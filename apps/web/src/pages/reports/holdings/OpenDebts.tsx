@@ -9,7 +9,7 @@ export function OpenDebts({ open }: { open: LoansReport["open"] }) {
   if (open.length === 0) return null;
   return (
     <section>
-      <dl className="st-rows balance-rows">
+      <dl className="st-rows balance-rows balance-open">
         {open.map((d) => (
           <FigureRow key={`${d.kind} ${d.name}`} label={d.name}>
             {[...[d.cents === null ? null : t("set.rc.card_bills_year", { amount: answerMoney(d.cents) }), d.date === null ? null : t(d.kind === "gap" ? "set.rc.card_rows_from" : "rpt.ln_ended_row", { date: date(d.date) })].filter(Boolean), t("rpt.ln_balance_unknown")].join(" · ")}
