@@ -193,7 +193,7 @@
     "LOAN_WORDS": {
       "about": "Words of a loan payment in a row's text.",
       "alternatives": [
-        "OSAMAKSU[A-Z]*",
+        "[A-Z]*OSAMAKSU[A-Z]*",
         "LAINA[A-Z]*",
         "LYHENNYS",
         "LAINANHOITO",

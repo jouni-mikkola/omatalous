@@ -143,6 +143,8 @@ describe("debt", () => {
   it.each([
     ["NORDEA RAHOITUS SUOMI OY", "OSAMAKSU AUTO 12/48", "loans"],
     ["NORDEA RAHOITUS SUOMI OY", "SOPIMUS 123456", "loans"],
+    ["DNA OYJ", "LAITEOSAMAKSU 12/24", "loans"],
+    ["ELISA OYJ", "PUHELINOSAMAKSU", "loans"],
     ["NORDEA BANK ABP", "ASUNTOLAINAN LYHENNYS", "mortgage"],
     ["NORDEA BANK ABP", "LAINAN LYHENNYS", "mortgage"],
     ["SANTANDER CONSUMER BANK", "LAINAN LYHENNYS", "loans"],
@@ -154,6 +156,16 @@ describe("debt", () => {
     const { byDesc, flows } = run([row("chk", "2026-09-10", -250, description, counterparty)], [checking]);
     expect(byDesc(description).category).toBe(category);
     expect(flows[0]).toEqual({ ...neutral, debt: 25000 });
+  });
+
+  it("an operator's invoice is telecom and a purchase in its web shop is shopping", () => {
+    const { byDesc, totals } = run(
+      [row("chk", "2026-09-10", -47.19, "12506405179", "DNA OYJ"), row("chk", "2026-09-11", -1203.99, "8648477440", "PAYTRAIL OYJ DNA OYJ VERKKOKAU")],
+      [checking],
+    );
+    expect(byDesc("12506405179").category).toBe("telecom");
+    expect(byDesc("8648477440").category).toBe("shopping");
+    expect(totals).toMatchObject({ consumptionCents: 125118, debtCents: 0 });
   });
 
   it("a loan payout is borrowing, not income", () => {
