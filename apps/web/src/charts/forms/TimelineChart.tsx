@@ -39,7 +39,7 @@ export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zer
   const plotW = Math.max(1, width - right);
   const plotH = height - TOP - BOTTOM;
   const cents = days.map((d) => d.cents);
-  const y = linear(cents, [plotH, 0], { zero: false, target: 3 });
+  const y = linear([...cents, ...days.flatMap((d) => d.rangeCents ?? [])], [plotH, 0], { zero: false, target: 3 });
   const x = points(days.length, plotW);
   const floor = y.domain[0];
   const pastKeep = days.map((_, i) => i).filter((i) => i <= today);
@@ -81,6 +81,8 @@ export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zer
           ))}
           {zero && y.domain[0] < 0 && y.domain[1] > 0 && <line className="tl-zero" x1={0} x2={plotW} y1={crisp(y(0))} y2={crisp(y(0))} />}
           <path className="tl-area" d={areaPath(days.map(() => floor), cents.map((c, i) => (i <= today ? c : null)), x, y)} fill={`url(#${gradient})`} />
+          {/* after today the balance is a range: the line is its middle, the band its two ends of everyday spending */}
+          <path className="tl-range" d={areaPath(days.map((d) => d.rangeCents?.[0] ?? null), days.map((d) => d.rangeCents?.[1] ?? null), x, y)} />
           {/* the two paths stay the same elements over a change of the span or the view, so the line is wiped in once, when its data first shows, and is then redrawn in place */}
           <path className="tl-line draw" d={linePath(cents, x, y, pastKeep)} />
           <path className="tl-line tl-ahead draw" d={linePath(cents, x, y, aheadKeep)} />
@@ -98,6 +100,7 @@ export function TimelineChart({ days, today, at, onAt, label, low, lowLabel, zer
           ))}
           {low !== null && (
             <g>
+              {days[low]!.rangeCents && <line className="tl-low-range" x1={crisp(x(low))} x2={crisp(x(low))} y1={y(days[low]!.rangeCents![0])} y2={y(days[low]!.rangeCents![1])} />}
               <circle className="tl-low" cx={x(low)} cy={y(cents[low]!)} r={6} />
               <text className="tl-name tl-low-name" x={x(low) + (narrow ? 6 : x(low) < LOW_NAME_ROOM ? 12 : -12)} dy="0.32em" y={y(cents[low]!) + (narrow ? (plotH - y(cents[low]!) > 30 ? 20 : -16) : 0)} textAnchor={!narrow && x(low) < LOW_NAME_ROOM ? "start" : "end"}>
                 {lowLabel}

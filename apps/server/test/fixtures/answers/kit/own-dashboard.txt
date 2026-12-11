@@ -464,6 +464,8 @@
   ],
   "outside": [],
   "everydayPerDayCents": 3982,
+  "everydayLowPerDayCents": 3250,
+  "everydayHighPerDayCents": 4184,
   "totals": {
    "recurringCents": 5280,
    "typedCents": 0,
@@ -1049,6 +1051,7 @@
     "cents": 219569,
     "withCardCents": 159909,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1062,6 +1065,7 @@
     "cents": 216279,
     "withCardCents": 144389,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1080,6 +1084,7 @@
     "cents": 216279,
     "withCardCents": 144389,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1093,6 +1098,7 @@
     "cents": 214289,
     "withCardCents": 142399,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1111,6 +1117,7 @@
     "cents": 214289,
     "withCardCents": 134177,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1124,6 +1131,7 @@
     "cents": 214289,
     "withCardCents": 134177,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1137,6 +1145,7 @@
     "cents": 214289,
     "withCardCents": 134177,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1150,6 +1159,7 @@
     "cents": 566289,
     "withCardCents": 485550,
     "forecast": false,
+    "rangeCents": null,
     "pay": true,
     "bill": false,
     "rows": [
@@ -1168,6 +1178,7 @@
     "cents": 566289,
     "withCardCents": 485550,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1181,6 +1192,7 @@
     "cents": 536289,
     "withCardCents": 451450,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -1199,6 +1211,7 @@
     "cents": 536289,
     "withCardCents": 446522,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1212,6 +1225,7 @@
     "cents": 536289,
     "withCardCents": 446522,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1225,6 +1239,7 @@
     "cents": 536289,
     "withCardCents": 437468,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1238,6 +1253,7 @@
     "cents": 536289,
     "withCardCents": 433480,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1251,6 +1267,7 @@
     "cents": 536289,
     "withCardCents": 433480,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1264,6 +1281,7 @@
     "cents": 536289,
     "withCardCents": 429007,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1277,6 +1295,7 @@
     "cents": 431289,
     "withCardCents": 324007,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1295,6 +1314,7 @@
     "cents": 431289,
     "withCardCents": 324007,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1308,6 +1328,7 @@
     "cents": 431289,
     "withCardCents": 320562,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1321,6 +1342,7 @@
     "cents": 370049,
     "withCardCents": 247774,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1339,6 +1361,7 @@
     "cents": 370049,
     "withCardCents": 247774,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1352,6 +1375,7 @@
     "cents": 370049,
     "withCardCents": 247774,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1365,6 +1389,7 @@
     "cents": 342059,
     "withCardCents": 212534,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1383,6 +1408,7 @@
     "cents": 342059,
     "withCardCents": 212534,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1396,6 +1422,7 @@
     "cents": 239250,
     "withCardCents": 212534,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -1414,6 +1441,7 @@
     "cents": 239250,
     "withCardCents": 209053,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1427,6 +1455,7 @@
     "cents": 235208,
     "withCardCents": 201534,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1445,6 +1474,7 @@
     "cents": 235208,
     "withCardCents": 189757,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1458,6 +1488,7 @@
     "cents": 235208,
     "withCardCents": 185786,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1471,6 +1502,7 @@
     "cents": 235208,
     "withCardCents": 177768,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1484,6 +1516,7 @@
     "cents": 235208,
     "withCardCents": 173845,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1497,6 +1530,7 @@
     "cents": 235208,
     "withCardCents": 167276,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1510,6 +1544,7 @@
     "cents": 231918,
     "withCardCents": 159935,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1528,6 +1563,7 @@
     "cents": 231918,
     "withCardCents": 159443,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1541,6 +1577,7 @@
     "cents": 229928,
     "withCardCents": 156765,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1559,6 +1596,7 @@
     "cents": 229928,
     "withCardCents": 156765,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1572,6 +1610,7 @@
     "cents": 229928,
     "withCardCents": 151070,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1585,6 +1624,7 @@
     "cents": 229928,
     "withCardCents": 144490,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1598,6 +1638,7 @@
     "cents": 229928,
     "withCardCents": 142869,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1611,6 +1652,7 @@
     "cents": 581928,
     "withCardCents": 480556,
     "forecast": false,
+    "rangeCents": null,
     "pay": true,
     "bill": false,
     "rows": [
@@ -1629,6 +1671,7 @@
     "cents": 551928,
     "withCardCents": 446820,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -1647,6 +1690,7 @@
     "cents": 551928,
     "withCardCents": 446820,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1660,6 +1704,7 @@
     "cents": 551928,
     "withCardCents": 436926,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1673,6 +1718,7 @@
     "cents": 551928,
     "withCardCents": 432039,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1686,6 +1732,7 @@
     "cents": 551928,
     "withCardCents": 426642,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1699,6 +1746,7 @@
     "cents": 551928,
     "withCardCents": 424604,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1712,6 +1760,7 @@
     "cents": 551928,
     "withCardCents": 417845,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1725,6 +1774,7 @@
     "cents": 446928,
     "withCardCents": 311826,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1743,6 +1793,7 @@
     "cents": 446928,
     "withCardCents": 311826,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1756,6 +1807,7 @@
     "cents": 446928,
     "withCardCents": 311826,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1769,6 +1821,7 @@
     "cents": 385688,
     "withCardCents": 245644,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1787,6 +1840,7 @@
     "cents": 385688,
     "withCardCents": 245644,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1800,6 +1854,7 @@
     "cents": 385688,
     "withCardCents": 244837,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1813,6 +1868,7 @@
     "cents": 357698,
     "withCardCents": 216847,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1831,6 +1887,7 @@
     "cents": 357698,
     "withCardCents": 216847,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1844,6 +1901,7 @@
     "cents": 230374,
     "withCardCents": 213089,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -1862,6 +1920,7 @@
     "cents": 230374,
     "withCardCents": 203437,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1875,6 +1934,7 @@
     "cents": 226296,
     "withCardCents": 192546,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1893,6 +1953,7 @@
     "cents": 226296,
     "withCardCents": 192546,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1906,6 +1967,7 @@
     "cents": 226296,
     "withCardCents": 184092,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1919,6 +1981,7 @@
     "cents": 226296,
     "withCardCents": 170383,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1932,6 +1995,7 @@
     "cents": 226296,
     "withCardCents": 165886,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1945,6 +2009,7 @@
     "cents": 226296,
     "withCardCents": 165886,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1958,6 +2023,7 @@
     "cents": 223006,
     "withCardCents": 152243,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -1976,6 +2042,7 @@
     "cents": 223006,
     "withCardCents": 151240,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -1989,6 +2056,7 @@
     "cents": 221016,
     "withCardCents": 141822,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -2007,6 +2075,7 @@
     "cents": 221016,
     "withCardCents": 141069,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2020,6 +2089,7 @@
     "cents": 221016,
     "withCardCents": 137183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2033,6 +2103,7 @@
     "cents": 221016,
     "withCardCents": 137183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2046,6 +2117,7 @@
     "cents": 221016,
     "withCardCents": 137183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2059,6 +2131,7 @@
     "cents": 573016,
     "withCardCents": 489183,
     "forecast": false,
+    "rangeCents": null,
     "pay": true,
     "bill": false,
     "rows": [
@@ -2077,6 +2150,7 @@
     "cents": 543016,
     "withCardCents": 459183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -2095,6 +2169,7 @@
     "cents": 543016,
     "withCardCents": 459183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2108,6 +2183,7 @@
     "cents": 543016,
     "withCardCents": 459183,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2121,6 +2197,7 @@
     "cents": 543016,
     "withCardCents": 453537,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2134,6 +2211,7 @@
     "cents": 543016,
     "withCardCents": 453537,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2147,6 +2225,7 @@
     "cents": 543016,
     "withCardCents": 449345,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2160,6 +2239,7 @@
     "cents": 438016,
     "withCardCents": 343532,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -2178,6 +2258,7 @@
     "cents": 438016,
     "withCardCents": 334493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2191,6 +2272,7 @@
     "cents": 438016,
     "withCardCents": 334493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2204,6 +2286,7 @@
     "cents": 362546,
     "withCardCents": 259023,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -2226,6 +2309,7 @@
     "cents": 362546,
     "withCardCents": 250037,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2239,6 +2323,7 @@
     "cents": 362546,
     "withCardCents": 244008,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2252,6 +2337,7 @@
     "cents": 334556,
     "withCardCents": 211493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -2270,6 +2356,7 @@
     "cents": 334556,
     "withCardCents": 211493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2283,6 +2370,7 @@
     "cents": 245077,
     "withCardCents": 211493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [
@@ -2301,6 +2389,7 @@
     "cents": 245077,
     "withCardCents": 211493,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2314,6 +2403,7 @@
     "cents": 240000,
     "withCardCents": 194457,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": true,
     "rows": [
@@ -2332,6 +2422,7 @@
     "cents": 240000,
     "withCardCents": 181811,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2345,6 +2436,7 @@
     "cents": 240000,
     "withCardCents": 176923,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2358,6 +2450,7 @@
     "cents": 240000,
     "withCardCents": 176923,
     "forecast": false,
+    "rangeCents": null,
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2371,6 +2464,10 @@
     "cents": 236018,
     "withCardCents": 172941,
     "forecast": true,
+    "rangeCents": [
+     235816,
+     236750
+    ],
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2384,6 +2481,10 @@
     "cents": 232036,
     "withCardCents": 168959,
     "forecast": true,
+    "rangeCents": [
+     231632,
+     233500
+    ],
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2397,6 +2498,10 @@
     "cents": 224764,
     "withCardCents": 161687,
     "forecast": true,
+    "rangeCents": [
+     224158,
+     226960
+    ],
     "pay": false,
     "bill": true,
     "rows": [
@@ -2415,6 +2520,10 @@
     "cents": 220782,
     "withCardCents": 157705,
     "forecast": true,
+    "rangeCents": [
+     219974,
+     223710
+    ],
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2428,6 +2537,10 @@
     "cents": 214810,
     "withCardCents": 151733,
     "forecast": true,
+    "rangeCents": [
+     213800,
+     218470
+    ],
     "pay": false,
     "bill": true,
     "rows": [
@@ -2446,6 +2559,10 @@
     "cents": 210828,
     "withCardCents": 147751,
     "forecast": true,
+    "rangeCents": [
+     209616,
+     215220
+    ],
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2459,6 +2576,10 @@
     "cents": 206846,
     "withCardCents": 143769,
     "forecast": true,
+    "rangeCents": [
+     205432,
+     211970
+    ],
     "pay": false,
     "bill": false,
     "rows": [],
@@ -2472,475 +2593,10 @@
     "cents": 554864,
     "withCardCents": 491787,
     "forecast": true,
-    "pay": true,
-    "bill": false,
-    "rows": [
-     {
-      "name": "Acme",
-      "cents": 352000
-     }
+    "rangeCents": [
+     553248,
+     560720
     ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-24",
-    "cents": 550882,
-    "withCardCents": 487805,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-25",
-    "cents": 546900,
-    "withCardCents": 483823,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-26",
-    "cents": 542918,
-    "withCardCents": 479841,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-27",
-    "cents": 538936,
-    "withCardCents": 475859,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-28",
-    "cents": 534954,
-    "withCardCents": 471877,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-29",
-    "cents": 530972,
-    "withCardCents": 467895,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-30",
-    "cents": 526990,
-    "withCardCents": 463913,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-10-31",
-    "cents": 523008,
-    "withCardCents": 459931,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-01",
-    "cents": 519026,
-    "withCardCents": 455949,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-02",
-    "cents": 410044,
-    "withCardCents": 346967,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Sato",
-      "cents": -105000
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-03",
-    "cents": 406062,
-    "withCardCents": 342985,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-04",
-    "cents": 402080,
-    "withCardCents": 339003,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-05",
-    "cents": 336858,
-    "withCardCents": 273781,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Nordea Bank Abp",
-      "cents": -61240
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-06",
-    "cents": 332876,
-    "withCardCents": 269799,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-07",
-    "cents": 328894,
-    "withCardCents": 265817,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-08",
-    "cents": 296922,
-    "withCardCents": 233845,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Helsingin Kaupunki",
-      "cents": -27990
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-09",
-    "cents": 292940,
-    "withCardCents": 229863,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-10",
-    "cents": 225881,
-    "withCardCents": 162804,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Nordea Gold",
-      "cents": -63077
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-11",
-    "cents": 221899,
-    "withCardCents": 158822,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-12",
-    "cents": 206127,
-    "withCardCents": 143050,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Helen",
-      "cents": -11790
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-13",
-    "cents": 202145,
-    "withCardCents": 139068,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-14",
-    "cents": 198163,
-    "withCardCents": 135086,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-15",
-    "cents": 194181,
-    "withCardCents": 131104,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-16",
-    "cents": 190199,
-    "withCardCents": 127122,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-17",
-    "cents": 186217,
-    "withCardCents": 123140,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-18",
-    "cents": 178945,
-    "withCardCents": 115868,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Sanoma Media Finland",
-      "cents": -3290
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-19",
-    "cents": 174963,
-    "withCardCents": 111886,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-20",
-    "cents": 168991,
-    "withCardCents": 105914,
-    "forecast": true,
-    "pay": false,
-    "bill": true,
-    "rows": [
-     {
-      "name": "Elisa",
-      "cents": -1990
-     }
-    ],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-21",
-    "cents": 165009,
-    "withCardCents": 101932,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-22",
-    "cents": 161027,
-    "withCardCents": 97950,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-23",
-    "cents": 157045,
-    "withCardCents": 93968,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-24",
-    "cents": 153063,
-    "withCardCents": 89986,
-    "forecast": true,
-    "pay": false,
-    "bill": false,
-    "rows": [],
-    "more": {
-     "count": 0,
-     "cents": 0
-    }
-   },
-   {
-    "date": "2026-11-25",
-    "cents": 501081,
-    "withCardCents": 438004,
-    "forecast": true,
     "pay": true,
     "bill": false,
     "rows": [
@@ -2959,6 +2615,10 @@
    "date": "2026-10-22",
    "cents": 206846,
    "withCardCents": 143769,
+   "rangeCents": [
+    205432,
+    211970
+   ],
    "beforePay": true
   }
  },

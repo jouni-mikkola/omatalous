@@ -59,12 +59,11 @@ describe("front", () => {
     const today = days.findIndex((d) => d.date === TODAY);
     expect(days[today]).toMatchObject({ forecast: false, cents: data.ahead!.balance!.startCents });
     expect(days.slice(0, today + 1).every((d) => !d.forecast)).toBe(true);
-    expect(days.slice(today + 1).length).toBeGreaterThanOrEqual(30);
     expect(days.slice(today + 1).every((d) => d.forecast)).toBe(true);
-    // the line reaches the pay after the next one and rises on it
+    // the line stops on the next pay and rises on it: nothing after it is drawn
     const pays = days.filter((d) => d.forecast && d.pay);
-    expect(pays).toHaveLength(2);
-    expect(days.at(-1)).toBe(pays[1]);
+    expect(pays).toHaveLength(1);
+    expect(days.at(-1)).toBe(pays[0]);
     expect(days.at(-1)!.cents).toBeGreaterThan(days.at(-2)!.cents);
     // the coming pay is a mark on its day and moves the line up by its sum less that day's everyday spending
     const payIndex = days.findIndex((d) => d.date === PAYDAY);

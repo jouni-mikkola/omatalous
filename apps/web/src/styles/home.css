@@ -40,7 +40,10 @@
 .timeline-chart .tl-band { fill: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .timeline-chart .tl-stop-hi { stop-color: var(--tone-hi); stop-opacity: 0.32; }
 .timeline-chart .tl-stop-lo { stop-color: var(--tone-hi); stop-opacity: 0; }
+.timeline .tl-range-text { margin: 0; color: var(--tone-fg2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .timeline-chart .tl-area { stroke: none; }
+.timeline-chart .tl-range { fill: var(--tone-hi); fill-opacity: 0.22; stroke: none; }
+.timeline-chart .tl-low-range { stroke: var(--tone-fg); stroke-width: var(--stroke-l); stroke-linecap: round; }
 .timeline-chart .tl-line { fill: none; stroke: var(--tone-hi); stroke-width: var(--stroke-l); stroke-linejoin: round; stroke-linecap: round; }
 .timeline-chart .tl-ahead { stroke-width: var(--stroke); stroke-dasharray: 1 var(--tick); }
 .timeline-chart .tl-today { stroke: var(--tone-fg2); stroke-width: var(--hairline); stroke-dasharray: var(--tick) var(--tick); }

@@ -23,6 +23,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "home.num_low": "Lowest before the next pay, estimate",
   "home.num_low_any": "Lowest, estimate",
   "home.tl_low": "Low {sum} · {date}",
+  "home.tl_range": "{from} … {to}",
   "home.tl_view": "Balance",
   "home.tl_view_accounts": "Accounts",
   "home.tl_view_card": "With card",

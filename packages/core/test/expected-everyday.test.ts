@@ -121,4 +121,13 @@ describe("the everyday spending where a card's purchases are only a bill", () =>
     // the bill of 9.7. is not spread: without it the figure is the same
     expect(figureOf([...rows, ...bills])).toBe(figureOf([...rows, ...bills.filter((b) => b !== julyBill)]));
   });
+
+  it("leaves the months of a bill only out of the rate once two months have the card's rows: a bill runs above what was bought", () => {
+    const named: Account = { ...card, bank: "Esimerkkipankki" };
+    const rows = [...shopping(), ...shopping(2000, "card").filter((t) => t.bookingDate >= "2026-08-01")];
+    const bills = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07"].map((m) => tx({ accountId: "acc-1", bookingDate: `${m}-09`, amountCents: -billOf(m), merchant: "Esimerkkipankki", counterparty: "Esimerkkipankki", category: "card_bill" }));
+    const ctx = createContext([...rows, ...bills], [checking, named], TODAY);
+    expect(expectedFor(ctx, "2026-10")!.months).toContain("2026-05");
+    expect(expectedEverydayPerDay(ctx, "2026-10")).toBe(6000);
+  });
 });

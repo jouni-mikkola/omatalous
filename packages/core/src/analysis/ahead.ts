@@ -22,7 +22,7 @@ import { balanceWalk } from "./balance-walk.ts";
 import { reconcileCardPayments, type TypedCardBill } from "./card-payments.ts";
 import { type ComingPeriod, comingList, comingPays } from "./coming.ts";
 import { type AnalysisContext, type AnalysisTx, standingOf } from "./context.ts";
-import { expectedEverydayPerDay } from "./expected.ts";
+import { expectedEverydayRangePerDay } from "./expected.ts";
 import { expectedBillRows } from "./forecast.ts";
 import { loanChargeEnds, nextAmountBasis } from "../loan-charge-ends.ts";
 import { payDayOf } from "./income.ts";
@@ -206,11 +206,14 @@ export interface AheadData {
   outside: AheadRow[];
   /**
    * The expected everyday spending of a day in the running month, in whole cents, over every account in view, a card's
-   * purchases included (`expectedEverydayPerDay`). Taken off none of these figures: the runway (`runwayOf`) takes off
+   * purchases included (`expectedEverydayRangePerDay`). Taken off none of these figures: the runway (`runwayOf`) takes off
    * the part the counted accounts pay before the payday. 0 under three complete months or when a linked card's
    * purchases are missing from them.
    */
   everydayPerDayCents: number;
+  /** The lower and the upper quartile of the base months' rates around `everydayPerDayCents`, a day's spending at its low and high end. */
+  everydayLowPerDayCents: number;
+  everydayHighPerDayCents: number;
   totals: AheadTotals;
   /**
    * What the counted accounts pay on the day of the pay that ends the window, from that pay: the bills dated that day,
@@ -231,6 +234,10 @@ const centsOf = (r: AheadRow): number => r.cents ?? 0;
 const sumOf = (rows: readonly AheadRow[], source: AheadRow["source"]) => rows.filter((r) => r.source === source).reduce((sum, r) => sum + Math.abs(centsOf(r)), 0);
 
 const byDay = (a: AheadRow, b: AheadRow) => a.date.localeCompare(b.date) || Math.abs(centsOf(b)) - Math.abs(centsOf(a)) || a.name.localeCompare(b.name);
+const everydayOf = (ctx: AnalysisContext, month: string, planned: (t: AnalysisTx) => boolean) => {
+  const { cents, lowCents, highCents } = expectedEverydayRangePerDay(ctx, month, planned);
+  return { everydayPerDayCents: cents, everydayLowPerDayCents: lowCents, everydayHighPerDayCents: highCents };
+};
 const chargeRow = (c: ExpectedCharge): AheadRow => ({ date: c.date, name: c.merchant, category: c.category, cents: -c.amountCents, source: "recurring" });
 
 /**
@@ -413,7 +420,7 @@ export function aheadBasis(ctx: AnalysisContext, balances: readonly BalanceInput
   });
   const [recurringCents, typedCents, cardCents, transferCents] = [sumOf(rows, "recurring"), sumOf(rows, "expected"), sumOf(rows, "card"), sumOf(rows, "transfer")];
   const totals: AheadTotals = { recurringCents, typedCents, cardCents, transferCents, dueCents: recurringCents + typedCents + cardCents, leavingCents: recurringCents + typedCents + cardCents + transferCents, incomeCents: sumOf(rows, "income") };
-  const base = { from, to, days, reason, payday, rows, upcoming, outside: outsideRows.sort(byDay), everydayPerDayCents: expectedEverydayPerDay(ctx, monthOf(from), planned), totals, paydayCents };
+  const base = { from, to, days, reason, payday, rows, upcoming, outside: outsideRows.sort(byDay), ...everydayOf(ctx, monthOf(from), planned), totals, paydayCents };
   const evidence: Pay[] = payday?.pay && paySeries ? payEvidence(regularOf(paySeries), from) : [];
   const periods = comingList(ctx, inputs, found);
   // the rows are those of every counted account, so the figures need the balance of every one of them

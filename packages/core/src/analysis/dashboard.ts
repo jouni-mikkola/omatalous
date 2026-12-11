@@ -160,7 +160,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const timeline = !basis || !front || basis.ahead.missing === "balance"
     ? null
     : ahead
-      ? buildBalanceTimeline(ctx, counted, cards, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], ahead.everydayPerDayCents, later?.to ?? ctx.today)
+      ? buildBalanceTimeline(ctx, counted, cards, [...front.upcoming.rows, ...laterPeriods.flatMap((p) => p.rows).filter(beyond)], ahead.everydayPerDayCents, later?.to ?? ctx.today, undefined, ahead.everydayHighPerDayCents > ahead.everydayLowPerDayCents ? { lowCents: ahead.everydayLowPerDayCents, highCents: ahead.everydayHighPerDayCents } : undefined)
       : buildBalanceTimeline(ctx, counted, cards, [], 0, newest!, newest!);
 
   return {

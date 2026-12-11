@@ -18,7 +18,7 @@
 import { dayNumber, daysBetween, daysInMonth, monthEnd, monthIndex, monthOf } from "../dates.ts";
 import type { RecurringSeries } from "../recurring.ts";
 import { CADENCES } from "../recurring-cadence.ts";
-import { MIN_COMPARE_MONTHS, PERIODIC_MONTHS, RANGE_HIGH, RANGE_LOW, SPARSE_SHARE } from "../thresholds.ts";
+import { EVERYDAY_COVERED_MONTHS, MIN_COMPARE_MONTHS, PERIODIC_MONTHS, RANGE_HIGH, RANGE_LOW, SPARSE_SHARE } from "../thresholds.ts";
 import { namesCard } from "../transfers.ts";
 import type { IsoDate } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows } from "./context.ts";
@@ -406,10 +406,15 @@ function everydaySpans(ctx: AnalysisContext, keep: (t: AnalysisTx) => boolean, m
   };
 }
 
-/** Each base month's everyday spending as one even daily rate: a span reads the months' pace, not what landed on its days of the month. */
+/**
+ * Each base month's everyday spending as one even daily rate: a span reads the months' pace, not what landed on its days of the month.
+ * A month whose card purchases are a bill only (not `covered`) is left out once `EVERYDAY_COVERED_MONTHS` months have the card's
+ * rows: a bill also pays the card's earlier debt, so it runs above what was bought and lifts the rate.
+ */
 function everydayRates(ctx: AnalysisContext, figure: Expected, keep: (t: AnalysisTx) => boolean, planned: (t: AnalysisTx) => boolean): number[] {
   const struck = expectedOneOffs(ctx, [...figure.months, figure.month]);
-  return figure.months.map((m) => {
+  const rows = figure.months.filter((m) => figure.covered.includes(m));
+  return (rows.length >= EVERYDAY_COVERED_MONTHS ? rows : figure.months).map((m) => {
     const bridged = !figure.covered.includes(m);
     let total = 0;
     for (const t of rowsOf(ctx, m)) {
@@ -439,6 +444,13 @@ function paysCardWithRows(ctx: AnalysisContext, t: AnalysisTx, month: string): b
 
 /** The expected everyday spending of a day of `month` in whole cents, over all the accounts in view: the month's expected everyday spending over its days. 0 without a figure. */
 export function expectedEverydayPerDay(ctx: AnalysisContext, month: string, planned?: (t: AnalysisTx) => boolean): number {
+  return expectedEverydayRangePerDay(ctx, month, planned).cents;
+}
+
+/** `expectedEverydayPerDay` with the lower and the upper quartile of the base months' rates around it; all 0 without a figure. */
+export function expectedEverydayRangePerDay(ctx: AnalysisContext, month: string, planned?: (t: AnalysisTx) => boolean): { cents: number; lowCents: number; highCents: number } {
   const found = expectedEveryday(ctx, `${month}-01`, monthEnd(month), () => true, month, planned);
-  return typeof found === "string" ? 0 : Math.round(found.cents / daysInMonth(month));
+  if (typeof found === "string") return { cents: 0, lowCents: 0, highCents: 0 };
+  const perDay = (cents: number) => Math.round(cents / daysInMonth(month));
+  return { cents: perDay(found.cents), lowCents: perDay(found.lowCents), highCents: perDay(found.highCents) };
 }
