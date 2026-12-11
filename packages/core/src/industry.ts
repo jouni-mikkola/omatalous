@@ -6,7 +6,8 @@
  * its industry code (TOL) means for the household (the tables are in
  * industry-codes.ts).
  */
-import { fold, isPlaceName, UNKNOWN_MERCHANT } from "./merchant.ts";
+import { fold, isPlaceName, serviceOf, UNKNOWN_MERCHANT } from "./merchant.ts";
+import { serviceNamed } from "./payment-services.ts";
 import { householdWords, mayBePerson, nameIn, payeeName, payeeText, TERMINAL_PREFIX } from "./payee-guard.ts";
 import { companyForms, hasBusinessWord, hasPayeeForm, isBusinessPaymentText, isPaymentMethodName, isPersonShaped, MOBILEPAY_WORDS, namesBusiness, PERSON_PAYMENT_PREFIX } from "./wording.ts";
 import { categoryForIndustry, type IndustryCodeSet } from "./industry-codes.ts";
@@ -214,12 +215,24 @@ export function ledgersWithPayeeAccounts(txs: readonly Pick<Transaction, "accoun
 /** The text a bank leaves when it gives the shop's name apart: the terminal's number and its town ("483920 HELSINKI"). */
 const TERMINAL_TEXT = /^\d{4,}(?:\s+\d+)*\s+(\p{L}+(?:\s+\p{L}+)?)$/u;
 
+/** A terminal number, the currency and amount of a foreign purchase and its town, or a web address in the town's place. Any town: the currency or the address is the proof. */
+const TERMINAL_FOREIGN_OR_WEB = /^\d{4,}\s+(?:[A-Z]{3}\s+\d[\d.,]*\s+\p{L}[\p{L} ]*|(?:WWW\.|[\p{L}\d-]+\.(?:FI|COM|NET|EU|SE|ORG)(?![\p{L}\d]))\S*)$/iu;
+
 /** The shape a card terminal gives a row, on any account. */
 export function hasTerminalShape(t: Pick<Transaction, "counterparty" | "description">): boolean {
   if (TERMINAL_PREFIX.test(payeeText(t))) return true;
   // beside a payee's name only: the text of a row that names no payee is the name itself
-  const town = t.counterparty?.trim() && t.description ? TERMINAL_TEXT.exec(t.description.trim())?.[1] : undefined;
+  if (!t.counterparty?.trim() || !t.description) return false;
+  if (TERMINAL_FOREIGN_OR_WEB.test(t.description.trim())) return true;
+  const town = TERMINAL_TEXT.exec(t.description.trim())?.[1];
   return !!town && (isPlaceName(town) || town.split(/\s+/).every(isPlaceName));
+}
+
+/** A shop named behind a payment service ("Paytrail Oyj Hutunki"): the service stands in front of a business. A wallet or a service that is the whole payee names none. */
+function namesShopBehindService(t: BusinessRowFields): boolean {
+  if (t.merchant === undefined || t.merchant === UNKNOWN_MERCHANT || serviceNamed(t.merchant)) return false;
+  const service = serviceOf(t.counterparty, t.description);
+  return !!service && service !== "MobilePay" && service !== "Vipps";
 }
 
 const WALLET_PREFIX = new RegExp(String.raw`^\s*(?:${PERSON_PAYMENT_PREFIX})\s*\*`, "i");
@@ -296,6 +309,7 @@ export function isBusinessRow(t: BusinessRowFields, cards: ReadonlySet<string>, 
 /** Business evidence of a row other than an invoice. */
 function isPaidAsBusiness(t: BusinessRowFields, cards: ReadonlySet<string>, shops: ReadonlySet<string>, mobilePay: boolean): boolean {
   if (paysBareNameByWallet(t, mobilePay)) return false;
+  if (namesShopBehindService(t)) return true;
   // a payee account means a transfer, also from a card account (credit moved to a person)
   if (!t.counterpartyIban && (t.mcc || cards.has(t.accountId) || hasTerminalShape(t))) return true;
   if (!t.counterpartyIban && t.merchant !== undefined && shops.has(t.merchant) && !mobilePay) return true;
