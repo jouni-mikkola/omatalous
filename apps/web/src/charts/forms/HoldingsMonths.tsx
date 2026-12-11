@@ -9,6 +9,8 @@ export interface HoldingsMonth {
   tick: string;
   /** What a screen reader hears for the column. */
   name: string;
+  /** The money on the accounts as written over the lit column; null when it is not known. */
+  value: string | null;
   /** What the accounts held at the end of the month; null when it is not known. */
   cash: number | null;
   /** What was owed on the cards; null when it is not known. */
@@ -64,6 +66,11 @@ export function HoldingsMonths({ months, picked, hovered, side, onHover, onPick,
             >
               <span className="hm-up" ref={css({ "flex-basis": `${(up / reach) * 100}%` })}>
                 <i className="hm-bar" data-side="cash" data-off={side === "debt" ? "" : undefined} ref={css({ height: `${(values[i]! / Math.max(up, 1)) * 100}%` })} />
+                {i === lit && m.value !== null && (
+                  <b className="hm-value" aria-hidden="true" ref={css({ bottom: `${(values[i]! / Math.max(up, 1)) * 100}%` })}>
+                    {m.value}
+                  </b>
+                )}
               </span>
               <span className="hm-down" ref={css({ "flex-basis": `${(down / reach) * 100}%` })}>
                 <i className="hm-bar" data-side="debt" data-off={side === "cash" ? "" : undefined} ref={css({ height: `${(values[n + i]! / Math.max(down, 1)) * 100}%` })} />

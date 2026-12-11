@@ -1,5 +1,5 @@
 // Decision: is the money on the accounts growing against what is owed on the cards, and which account or card moved
-import type { LoansReport } from "@banking/core";
+import { cardName, type LoansReport } from "@banking/core";
 import { useState } from "react";
 import { HoldingsMonths, type HoldingsMonth } from "../../../charts/forms/HoldingsMonths.tsx";
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
@@ -68,6 +68,7 @@ function Balances({ ctx }: SectionProps) {
     month: m.month,
     tick: monthLabel(m.month),
     name: `${monthLong(m.month)}: ${m.cash === null ? "–" : answerMoney(m.cash)}${m.debt === null ? "" : `, ${t("home.num_cards")} ${answerMoney(m.debt)}`}`,
+    value: m.cash === null ? null : answerMoney(m.cash),
     cash: m.cash,
     debt: m.debt,
   }));
@@ -166,7 +167,7 @@ function Balances({ ctx }: SectionProps) {
       )}
       {/* a viewer with no account has nothing more here */}
       {r.accounts.length > 0 && <HoldingPanels holdings={h} meta={ctx.meta} loansListed={listsLoans(ctx.data.loans)} changes={r.rowChanges} side={side} whole={ctx.scope === "household"} />}
-      <OpenDebts open={ctx.data.loans.open} />
+      <OpenDebts open={ctx.data.loans.open} drawn={h.cards.map((c) => cardName(c.name))} />
       <EndedCredits ended={ctx.data.loans.ended} />
     </div>
   );

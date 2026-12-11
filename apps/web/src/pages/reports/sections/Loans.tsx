@@ -184,7 +184,7 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     label: t("rpt.ln_col_balance"),
     kind: "money",
     main: true,
-    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <Unknown>{t("rpt.ln_balance_unknown")}</Unknown>),
+    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <Unknown />),
   },
   ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("bills.after_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
@@ -333,8 +333,8 @@ function Loans({ ctx }: SectionProps) {
   // the debts the household has not told the balance of: one link to where they are typed, in the head of the page's tiles when that asks already
   const asking = r.unsaved.filter((u) => !u.asked && (u.key === undefined || u.kind === undefined)).length;
   const addBalances = asking > 0;
-  // each debt's payment, the figure of Maksut kuukaudessa opens them; a card has none to tell
-  const payments = entries.flatMap((e) => (e.loan ? (e.loan.accountType === "credit_card" ? [] : [{ id: e.id, name: e.loan.name, value: payment(e.loan).value === null ? DASH : [payment(e.loan).value, payment(e.loan).sub].filter(Boolean).join(" ") }]) : e.unsaved.card ? [] : [{ id: e.id, name: e.unsaved.name, value: e.unsaved.monthlyCents === null ? DASH : t("rpt.ln_per_month", { amount: money(e.unsaved.monthlyCents, false) }) }]));
+  // each debt's payment, the figure of Maksut kuukaudessa opens them; a card has none to tell, and a lender typed in its own row tells it there
+  const payments = entries.flatMap((e) => (e.loan ? (e.loan.accountType === "credit_card" ? [] : [{ id: e.id, name: e.loan.name, value: payment(e.loan).value === null ? DASH : [payment(e.loan).value, payment(e.loan).sub].filter(Boolean).join(" ") }]) : e.unsaved.card || typedHere(e) ? [] : [{ id: e.id, name: e.unsaved.name, value: e.unsaved.monthlyCents === null ? DASH : t("rpt.ln_per_month", { amount: money(e.unsaved.monthlyCents, false) }) }]));
   const paymentRows = (
     <dl className="st-rows">
       {payments.map((p) => (

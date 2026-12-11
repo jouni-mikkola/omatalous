@@ -11,12 +11,16 @@
 .loan-said { margin: 0 0 var(--sp-12); font-size: var(--fs-body); font-weight: 600; }
 
 .hm { container-type: inline-size; --hm-gap: var(--sp-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); min-inline-size: 0; }
-.hm-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); }
+.hm-plot { position: relative; block-size: clamp(14rem, 36vh, 24rem); margin-block-start: var(--sp-24); }
 .hm-cols { display: flex; gap: var(--hm-gap); block-size: 100%; }
 .hm-col { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--sp-4); touch-action: pan-y; }
 .hm-col:focus-visible { outline: var(--stroke) solid var(--tone-fg); outline-offset: var(--sp-4); }
 .hm-up, .hm-down { flex: 0 0 auto; display: flex; min-block-size: 0; }
-.hm-up { align-items: flex-end; }
+.hm-up { align-items: flex-end; position: relative; }
+/* the value of the lit column stands over its bar; the outer columns keep it inside the plot */
+.hm-value { position: absolute; inset-inline-start: 50%; transform: translateX(-50%); padding-block-end: var(--sp-4); white-space: nowrap; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg); pointer-events: none; }
+.hm-col:first-child .hm-value { inset-inline-start: 0; transform: none; }
+.hm-col:last-child .hm-value { inset-inline: auto 0; transform: none; }
 .hm-down { align-items: flex-start; }
 .hm-bar { display: block; inline-size: 100%; opacity: 0.5; }
 @media (prefers-reduced-motion: no-preference) { .hm-bar { transition: opacity var(--t-open) var(--ease-out); } }
