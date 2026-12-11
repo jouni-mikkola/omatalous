@@ -12,9 +12,8 @@
  * in Tarkistettavat, never here.
  */
 import { addMonths, cancelledSubjects, countingMark, type MarkKind, marksBySubject, monthOf, NO_INPUTS, seriesMarkSubject, type UserMark } from "@banking/core";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { api, query } from "../api.ts";
-import { BillForm } from "../components/bills/BillForm.tsx";
 import { BillCalendar } from "../components/bills/BillCalendar.tsx";
 import { billItems } from "../components/bills/items.ts";
 import type { MarkControls } from "../components/bills/RecurringDrill.tsx";
@@ -30,6 +29,9 @@ import type { Meta, Recurring as Series, ReportsData, Scope } from "../types.ts"
 import "../styles/table.css";
 import "../styles/bills.css";
 import "../styles/statement.css";
+
+// the dialog is opened by hand, so the page does not carry it
+const BillForm = lazy(async () => ({ default: (await import("../components/bills/BillForm.tsx")).BillForm }));
 
 /** The months the dots of the recurring payments reach back, the running one included. */
 const FIXED_MONTHS = 20;
@@ -111,15 +113,17 @@ export function Bills({ meta, scope }: { meta: Meta; scope: Scope }) {
       </Button>
       {/* the dialog opens over the card, so the page stays where it was */}
       {adding && (
-        <BillForm
-          today={meta.today}
-          onCancel={() => setAdding(false)}
-          onAdded={(name) => {
-            setAdding(false);
-            setAdded(name);
-            refresh();
-          }}
-        />
+        <Suspense fallback={null}>
+          <BillForm
+            today={meta.today}
+            onCancel={() => setAdding(false)}
+            onAdded={(name) => {
+              setAdding(false);
+              setAdded(name);
+              refresh();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

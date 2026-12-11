@@ -14,7 +14,7 @@ import { t } from "../../text.ts";
 import type { Recurring as Series, Scope } from "../../types.ts";
 import { DrillRows } from "../table/DrillRows.tsx";
 import { Button } from "../ui/Button.tsx";
-import { cadenceLabel } from "./BillForm.tsx";
+import { cadenceLabel } from "./cadence-label.ts";
 import type { Item, TypedBill } from "./items.ts";
 
 /** What one subscription row can do next to the mark it already has. */
