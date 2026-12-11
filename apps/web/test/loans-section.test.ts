@@ -238,10 +238,10 @@ describe("Raportit: Lainat", () => {
     const out = html(loans, context(data));
     expect(out).toContain("Esimerkkirahoitus");
     expect(out).toContain("Esimerkkikauppa");
-    // the debts with no balance are one short list, not rows of the table
-    expect(words(out)).toContain("Saldo puuttuu Esimerkkirahoitus Esimerkkikauppa");
-    expect(out).not.toContain("saldo puuttuu");
-    expect(out).not.toContain("<table");
+    // the debts with no balance are plain rows of the table, each saying so in the value cell, under no heading of their own
+    expect(namesOf(out)).toEqual(["Esimerkkirahoitus", "Esimerkkikauppa"]);
+    expect(out.match(/<span class="loan-unknown">saldo ei tiedossa<\/span>/g)).toHaveLength(2);
+    expect(out).not.toMatch(/saldo puuttuu/i);
     // the unsaved loan's payment is in the rows of Kuukausierät, with no sum while no loan is saved; a card has none
     expect(out).toContain("100 €/kk");
     expect(out).not.toContain("200 €/kk");
@@ -250,7 +250,7 @@ describe("Raportit: Lainat", () => {
     expect(out).not.toContain("rt-total");
     expect(out).not.toContain("data-drill");
     // no total of a debt nobody told: the tiles are of the saved loans
-    expect(out).not.toContain("tiedossa");
+    expect(out).not.toContain("Tiedossa olevat velat");
   });
 
   it("gives a lender the rows show a row of its own to type in, and sends nobody to Tarkistettavat for it", () => {
@@ -260,11 +260,12 @@ describe("Raportit: Lainat", () => {
       { debtId: "card_bill:b", name: "Esimerkkikauppa", monthlyCents: 20_000, card: true },
     ];
     const out = html(loans, context(report([row()], { unsaved })));
-    // the lenders have rows, each closed behind its button; the card stays in the short list and keeps the link to its question
+    // the lenders have rows, each closed behind its button; the card is a row of the table
     expect(out).toContain('id="velan-tiedot"');
-    expect(out).toMatch(/<span class="lender-row-name">Esimerkkirahoitus<\/span><span class="lender-row-sum">100,00 €\/kk<\/span><button[^>]*aria-label="Velan tiedot: Esimerkkirahoitus"/);
+    expect(out).toMatch(/<span class="lender-row-name">Esimerkkirahoitus<\/span><span class="lender-row-sum">100,00 €\/kk<\/span><span class="loan-unknown">saldo ei tiedossa<\/span><button[^>]*aria-label="Velan tiedot: Esimerkkirahoitus"/);
     expect(out).toContain('aria-label="Velan tiedot: Mallirahoitus"');
-    expect(words(out)).toContain("Saldo puuttuu Esimerkkikauppa");
+    expect(namesOf(out)).toContain("Esimerkkikauppa");
+    expect(out).not.toMatch(/saldo puuttuu/i);
     expect(out).toContain(">Lisää velan määrä</a>");
     // with the lenders alone nothing links to the list of Tarkistettavat
     expect(html(loans, context(report([row()], { unsaved: unsaved.slice(0, 2) })))).not.toContain("#/review?item=loan-terms");
@@ -394,13 +395,14 @@ describe("Raportit: Lainat", () => {
     expect(words(out)).toContain("Ei tiedossa");
   });
 
-  it("a connected card keeps its row, and a saved loan with no balance links to its form", () => {
+  it("a connected card keeps its row, and a debt with no balance has one too", () => {
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }];
     const out = html(loans, context(report([card(), row({ id: "b", name: "Autolaina" })], { unsaved })));
-    expect(namesOf(out).sort()).toEqual(["Autolaina", "Esimerkkikortti Gold"]);
-    expect(words(out)).toContain("Saldo puuttuu Esimerkkirahoitus");
+    expect(namesOf(out).sort()).toEqual(["Autolaina", "Esimerkkikortti Gold", "Esimerkkirahoitus"]);
     expect(out).not.toContain('<a href="#/review?item=loan-terms">Esimerkkirahoitus</a>');
-    expect(html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])))).toContain(`<a href="${loanHash("home")}">Kodin laina</a>`);
+    const blank = html(loans, context(report([row({ balance: { cents: null, unknown: "before_balance_date" } })])));
+    expect(namesOf(blank)).toEqual(["Kodin laina"]);
+    expect(blank).toContain('<span class="loan-unknown">saldo ei tiedossa</span>');
     expect(namesOf(html(loans, context(report([card()]))))).toEqual(["Esimerkkikortti Gold"]);
   });
 

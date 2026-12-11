@@ -144,12 +144,12 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   await expect(section.locator(".loan-plan")).toHaveCount(0);
   await expect(section.locator(".loans-notes")).toHaveCount(0);
   // no line says which payment is not known: the tile says at least, and its panel lists each debt's payment
-  await expect(section.getByText(/ei tiedossa/)).toHaveCount(0);
+  await expect(section.getByText(/(?<!saldo )ei tiedossa/)).toHaveCount(0);
   // the accounts less the debts are told only for a range that reaches today (apps/web/test/loans-section.test.ts
   // reads their texts), and nothing on the page calls a figure net worth
   await expect(page.locator("main")).not.toContainText("Nettovarallisuus");
 
-  // the head of the table, then the debts that have a balance dearest first: the mortgage and the card with no rate; the loan nobody saved is in the short list of the debts without one
+  // the head of the table, then the debts that have a balance dearest first: the mortgage and the card with no rate; the loan nobody saved is in its own rows under the table
   expect(await texts(page, "#lainat table.rt thead th")).toEqual(expect.arrayContaining(["Velka", "Velkaa jäljellä", "Todellinen korko", "Korot ja kulut 12 kk"]));
   const rows = section.locator(ROWS);
   await expect(rows).toHaveCount(2);
@@ -158,7 +158,7 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % [\d ]+ €$/);
   // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
   expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
-  await expect(section.locator(".loan-blank")).toContainText("Saldo puuttuu");
+  await expect(section.locator(".loan-blank")).toContainText("saldo ei tiedossa");
   await expect(section.locator(".loan-blank a")).toHaveCount(0);
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
@@ -275,7 +275,7 @@ test("Lainat fits a phone: each debt is a block, its drill opens and the page do
   const { page, seen, context } = await open(browser, 390);
   const rows = page.locator(`#lainat ${ROWS}`);
   await expect(rows).toHaveCount(2);
-  // the debt with a cost comes first and the one with none follows, as at a desktop's width; the loan nobody saved is in the short list under the table
+  // the debt with a cost comes first and the one with none follows, as at a desktop's width; the loan nobody saved is in its own row under the table
   await expect(page.locator("#lainat .loan-name")).toHaveText([/^Kodin laina/, /^Kaupan kortti/]);
   await expect(page.locator("#lainat .loan-blank li")).toHaveCount(1);
   await page.locator("#lainat").scrollIntoViewIfNeeded();

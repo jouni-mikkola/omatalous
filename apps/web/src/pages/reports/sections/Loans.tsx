@@ -13,7 +13,6 @@ import { typedByText } from "../../../part.ts";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
 import { dearWord } from "../holdings/holding-rows.ts";
 import { type LenderRow, LenderRows } from "../holdings/LenderRows.tsx";
-import { MissingBalances } from "../holdings/MissingBalances.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
 import "../../../styles/loans.css";
@@ -160,7 +159,7 @@ function rateCell(l: LoanRow) {
   );
 }
 
-/** A debt with no balance is in the list of `MissingBalances`, not in the table of the debts. */
+/** A debt with no balance keeps its row in the table of the debts and says so in the value cell. */
 const hasBalance = (e: Entry): boolean => e.loan !== undefined && e.loan.balance.cents !== null;
 
 /** The columns of the debts. `rates` and `costs`: some debt has that figure; a column that would hold only dashes is left out. */
@@ -185,7 +184,7 @@ const columns = (rates: boolean, costs: boolean): Column<Entry>[] => [
     label: t("rpt.ln_col_balance"),
     kind: "money",
     main: true,
-    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : DASH),
+    cell: (e) => (e.loan && e.loan.balance.cents !== null ? money(e.loan.balance.cents, false) : <Unknown>{t("rpt.ln_balance_unknown")}</Unknown>),
   },
   ...(rates ? [{ key: "rate", label: t("rpt.ln_col_rate"), kind: "share", cell: (e) => (e.loan ? rateCell(e.loan) : <Unknown>{t("bills.after_unknown")}</Unknown>) } satisfies Column<Entry>] : []),
   ...(costs ? [{ key: "cost", label: t("rpt.ln_cost12"), kind: "money", cell: (e) => (e.loan?.cost?.next12 ? money(e.loan.cost.next12.cents, false) : <Unknown />) } satisfies Column<Entry>] : []),
@@ -324,12 +323,10 @@ function Loans({ ctx }: SectionProps) {
   const listAsks = r.unsaved.some((u) => !u.asked && (u.key === undefined || u.kind === undefined)) || r.loans.some((l) => l.id.startsWith("account:") && l.accountType === "credit_card" && l.cost?.unknown === "rate");
   const ownUnknown = r.loans.find((l) => changesLoan(l) && l.cost?.unknown != null);
   const fillHref = listAsks ? LOAN_TERMS_HASH : ownUnknown ? loanHash(ownUnknown.id) : null;
-  // the table holds the debts that have a balance; the others are one short list with a link on each that can be changed here
-  const tabled = entries.filter(hasBalance);
-  // a lender the rows show is typed here, in its own row of fields (the form of Aloitus); a card or a saved loan with no balance stays in the short list
+  // a lender the rows show is typed here, in its own row of fields (the form of Aloitus); every other debt is a row of the table, with no balance said so
   const lenders: LenderRow[] = r.unsaved.flatMap((u) => (u.key !== undefined && u.kind !== undefined ? [{ key: u.key, name: u.name, kind: u.kind, kindUnknown: u.kindUnknown === true, baseCents: u.baseCents ?? null, monthlyCents: u.monthlyCents, ...(u.euribor ? { euribor: u.euribor } : {}), ...(u.estimate ? { estimate: u.estimate } : {}) }] : []));
   const typedHere = (e: Entry): boolean => e.unsaved?.key !== undefined && e.unsaved.kind !== undefined;
-  const blank = entries.filter((e) => !hasBalance(e) && !typedHere(e)).map((e) => ({ id: e.id, name: e.loan ? e.loan.name : e.unsaved.name, href: e.loan && changesLoan(e.loan) ? loanHash(e.loan.id) : null }));
+  const tabled = entries.filter((e) => hasBalance(e) || !typedHere(e));
   // a column is shown when a debt has its figure: one of dashes alone says nothing
   const rates = tabled.some((e) => (e.loan?.cost?.rateMilli ?? null) !== null);
   const costs = r.cost12.cents !== null || tabled.some((e) => e.loan?.cost?.next12 != null);
@@ -449,7 +446,6 @@ function Loans({ ctx }: SectionProps) {
       />
       )}
       <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} />
-      <MissingBalances rows={blank} />
     </ReportPanel>
   );
 }

@@ -37,13 +37,13 @@ export function LenderRows({ lenders, today, onSaved }: { lenders: readonly Lend
   const open = lenders.some((l) => l.key === picked) ? picked : null;
   return (
     <section className="loan-blank" id={LENDER_ROWS_ID}>
-      <h3 className="kicker">{t("rpt.ln_balance_missing")}</h3>
       <ul className="lender-rows">
         {lenders.map((l) => (
           <li key={l.key}>
             <div className="lender-row-head">
               <span className="lender-row-name">{l.name}</span>
               {l.monthlyCents !== null && <span className="lender-row-sum">{t("rpt.ln_per_month", { amount: money(l.monthlyCents) })}</span>}
+              <span className="loan-unknown">{t("rpt.ln_balance_unknown")}</span>
               {open !== l.key && (
                 <button type="button" className="btn btn-link" aria-label={`${t("set.start.loan_q")}: ${l.name}`} onClick={() => setPicked(l.key)}>
                   {t("set.start.loan_q")}
