@@ -486,14 +486,14 @@ describe("the questions about a payer", () => {
     expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], steady: true, proposal: "cost_share", offMedianCents: [] }]);
   });
 
-  it("proposes a household member for a person the household pays as steadily as they pay it, and for a holder of one of its accounts", () => {
+  it("proposes a household member for a person the household pays as steadily as they pay it, and asks nothing of a holder of one of its accounts", () => {
     const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
     expect(payersOf(ask([anchor(), ...villeRows(), ...paid], []))).toMatchObject([{ key: VILLE, proposal: "household" }]);
     expect(payersOf(ask([anchor(), ...villeRows()], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
     // the user's name is the one on most accounts, so a second account of their own names it
     const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
     const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };
-    expect(payersOf(ask([anchor(), ...villeRows()], [], [joint, solo]))).toMatchObject([{ key: VILLE, proposal: "household" }]);
+    expect(payersOf(ask([anchor(), ...villeRows()], [], [joint, solo]))).toEqual([]);
   });
 
   it("moves the money both ways of a household member to transfers, and leaves a company no such question", () => {

@@ -193,9 +193,10 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
 /**
  * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
  * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
- * holds nothing to check an answer against, so it stays money from people. A person who holds one of the accounts too
- * (`holdersOf`), or who is paid as steadily as they pay, is proposed as a member of the household (`household`): the
- * household says, and a yes moves their money both ways out of spending and income.
+ * holds nothing to check an answer against, so it stays money from people. Nor is another holder of one of the accounts
+ * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money stays money
+ * from a person until a rule or a row says otherwise. A person who is paid as steadily as they pay is proposed as a member
+ * of the household (`household`): the household says, and a yes moves their money both ways out of spending and income.
  */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);
@@ -237,7 +238,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const cents = open.reduce((sum, t) => sum + incomeAsAsked(t, ctx.netted), 0);
     const typical = steady.get(key);
     if (key === WALLET_PAYER_KEY || (typical === undefined && cents < ASK_PAYEE_CENTS)) continue;
-    const coHolder = coHolders.length > 0 && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)));
+    if (coHolders.length && open.every((t) => isPersonName(t.counterparty) && coHolders.some((name) => samePerson(nameOf(t.counterparty ?? ""), name)))) continue;
     if ([...(rawKeys.get(key) ?? [key])].some((k) => dismissed.has(k)) || open.some((t) => dismissed.has(t.merchant))) continue;
     // own money is only for a person: a company or a lender (rows read by a rule of their own) is never the member's
     const isPerson = all.every((t) => (isFromPeople(t, ctx.netted) || (t.categorySource === "default" && t.category === "income")) && isPersonName(t.counterparty));
@@ -247,7 +248,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const named = all.every((t) => isPersonName(t.counterparty));
     const options = rolesOfPayer(isPerson, named);
     const bothWays = typical !== undefined && [...(rawKeys.get(key) ?? [key])].some((k) => (monthsOut.get(k)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
-    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans, named && (coHolder || bothWays));
+    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans, named && bothWays);
     items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents });
     for (const t of open) covered.add(t.merchant);
   }
