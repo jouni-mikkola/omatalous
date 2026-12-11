@@ -6,8 +6,8 @@
 export const FI_OVERVIEW = {
   // Yhteenveto
   "home.coming_title": "Tulossa",
-  "home.tl_label_today": "Saldo tänään {date}",
-  "home.tl_label_past": "Saldo {date}",
+  "home.tl_label_today": "Käyttötileillä tänään {date}",
+  "home.tl_label_past": "Käyttötileillä {date}",
   "home.tl_label_future": "Ennuste {date}",
   "home.tl_today": "Tänään",
   "home.tl_span": "Aikaväli",

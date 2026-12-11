@@ -3,7 +3,7 @@ import { HeroFigure } from "../../../components/HeroFigure.tsx";
 import { ChartWithTable } from "../../../components/table/selection.tsx";
 import { Table } from "../../../components/table/Table.tsx";
 import { css } from "../../../css.ts";
-import { answerMoney, monthLabel, monthLong } from "../../../format.ts";
+import { answerMoney, dateRange, monthLabel, monthLong } from "../../../format.ts";
 import { t } from "../../../text.ts";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/report-income.css";
@@ -35,6 +35,7 @@ function Bonus({ ctx }: SectionProps) {
       <h3 className="finding" id={`${section.id}-h`}>
         {section.title}
       </h3>
+      <p className="kicker">{dateRange(ctx.range.from, ctx.range.to)}</p>
       <HeroFigure text={answerMoney(r.totalCents)} />
       <div className="bo-bars" role="img" aria-label={t("bonus.chart")} ref={css({ "--n": r.months.length })}>
         {r.months.map((m, i) => (

@@ -40,7 +40,7 @@ for (const width of [390, 1440] as const) {
     const today = timeline.days.find((d: { forecast: boolean }, i: number, all: { forecast: boolean }[]) => !d.forecast && (all[i + 1]?.forecast ?? true));
     expect(Math.abs(cents(await page.locator(".tl-balance .fig").innerText()) - ahead.balance.startCents), "today's balance").toBeLessThan(100);
     expect(today.cents).toBe(ahead.balance.startCents);
-    expect(plain(await page.locator(".tl-label").innerText())).toMatch(/^saldo tänään /i);
+    expect(plain(await page.locator(".tl-label").innerText())).toMatch(/^käyttötileillä tänään /i);
     // the pointer over the line moves the readout to that day, and leaving it returns to today
     const chart = (await page.locator(".timeline-chart svg").boundingBox())!;
     await page.mouse.move(chart.x + chart.width * 0.2, chart.y + chart.height / 2);

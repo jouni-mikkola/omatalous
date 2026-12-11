@@ -64,7 +64,7 @@ function rowsFilter(band: Band): string | null {
 }
 
 /**
- * Rahan käyttö: one panel. The credit drawn is its figure (the whole money of the picked month or period when none was drawn),
+ * Rahan käyttö: one panel. The whole money of the picked month or period is its figure, with the debt that is not split as a line under it,
  * the months are the row under the name, and the sources and the uses stand side by side as lists with a bar per band.
  * The payees of the debt that is not split are one fold under it.
  */
@@ -86,6 +86,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   const credit = shown.creditCents > 0;
   // the cover is a line only when the credit drawn paid for less than it came to
   const cover = credit && shown.creditCoverCents < shown.creditCents;
+  const unsplitCents = shown.uses.find((b) => b.id === "unsplit")?.cents ?? 0;
   // Menot of Vuosi and Tulot ja menot count no money set aside, so the uses differ from them unless nothing was set aside
   const spentLine = shown.spentCents > 0 && shown.spentCents !== shown.totalCents ? t("rpt.mf_spent", { sum: answerMoney(shown.spentCents) }) + (shown.fromSavingsCents > 0 ? t("rpt.mf_spent_savings", { sum: answerMoney(shown.fromSavingsCents) }) : "") : null;
   return (
@@ -98,15 +99,23 @@ function MoneyFlowSection({ ctx }: SectionProps) {
         {leftOut.length > 0 && <p className="muted small">{t("rpt.left_out", { months: leftOut.join(", ") })}</p>}
         <div className="ms-readout">
           <div>
-            <p className="kicker ms-label">{credit ? t("rpt.mf_credit") : t("rpt.mf_total")}</p>
-            <HeroFigure text={answerMoney(credit ? shown.creditCents : shown.totalCents)} />
+            <p className="kicker ms-label">{t("rpt.mf_total")}</p>
+            <HeroFigure text={answerMoney(shown.totalCents)} />
           </div>
-          {cover && (
+          {(cover || unsplitCents > 0) && (
             <ul className="ms-rows">
-              <li>
-                <span>{t("rpt.mf_cover")}</span>
-                <b className="num">{answerMoney(shown.creditCoverCents)}</b>
-              </li>
+              {cover && (
+                <li>
+                  <span>{t("rpt.mf_cover")}</span>
+                  <b className="num">{answerMoney(shown.creditCoverCents)}</b>
+                </li>
+              )}
+              {unsplitCents > 0 && (
+                <li>
+                  <span>{t("rpt.mf_unsplit")}</span>
+                  <b className="num">{answerMoney(unsplitCents)}</b>
+                </li>
+              )}
             </ul>
           )}
         </div>
