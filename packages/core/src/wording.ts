@@ -288,7 +288,7 @@ const NAMED_LAINA = /(?<![A-Z])LAINA(?![A-Z])/;
 export const isNamedLaina = (foldedPayee: string) => NAMED_LAINA.test(foldedPayee);
 
 // OSISSA and ERASSA: "maksa osissa", "kolmessa erässä". Anyday sells nothing but a purchase split in four.
-const INSTALMENT_PLAN = words(String.raw`OSAMAKSU[A-Z]*|ERAMAKSU[A-Z]*|MAKSUERA[A-Z]*|KUUKAUSIERA[A-Z]*|OSISSA|ERASSA|ERA \d+ ?/ ?\d+|RAHOITUS|FINANCING|DELBETALNING|PART PAYMENT|ANYDAY`);
+const INSTALMENT_PLAN = words(String.raw`[A-Z]*OSAMAKSU[A-Z]*|ERAMAKSU[A-Z]*|MAKSUERA[A-Z]*|KUUKAUSIERA[A-Z]*|OSISSA|ERASSA|ERA \d+ ?/ ?\d+|RAHOITUS|FINANCING|DELBETALNING|PART PAYMENT|ANYDAY`);
 /**
  * A row of a payment service (`INSTALMENT_SERVICE_WORDS`) that pays a purchase in parts, in a folded text. A row
  * without such a word is a purchase paid at once, as far as its text tells.
