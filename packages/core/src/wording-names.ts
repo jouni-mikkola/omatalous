@@ -82,7 +82,7 @@ export const hasBusinessWord = (folded: string) => BUSINESS_NAME.test(folded);
  */
 const NAME_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'-]*\.?$/u;
 /** A web address is one word: "ESIMERKKI.FI" is no first name and surname. */
-const WEB_ADDRESS = /^\p{L}[\p{L}\p{N}-]{2,}\.(?:FI|COM|NET|ORG|EU|IO)$/u;
+const WEB_ADDRESS = /^\p{L}[\p{L}\p{N}-]+\.(?:FI|COM|NET|ORG|EU|IO)$/u;
 
 /** The parts of a folded name between spaces. A part without a letter is no word of a name: a number, "&". */
 const spacedParts = (folded: string): string[] => folded.split(/[\s,;/]+/).filter((part) => /\p{L}/u.test(part));
