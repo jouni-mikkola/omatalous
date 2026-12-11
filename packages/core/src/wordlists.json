@@ -604,6 +604,25 @@
         "EUTELLER": "euteller.com, bank payment"
       }
     },
+    "GAMBLING_TOPUP_SERVICES": {
+      "about": "Payment services whose payments from a household are mostly top-ups of a gambling or gaming account. Only the guess for a payment to one that nothing else names reads them so.",
+      "alternatives": [
+        "ZIMPLER",
+        "PAYSAFECARD",
+        "PAYSAFE",
+        "SKRILL",
+        "NETELLER",
+        "MUCHBETTER"
+      ],
+      "sources": {
+        "ZIMPLER": "zimpler.com, Pay N Play deposits and payouts",
+        "PAYSAFECARD": "paysafecard.com, prepaid vouchers",
+        "PAYSAFE": "paysafe.com, the company behind Paysafecard, Skrill and Neteller",
+        "SKRILL": "skrill.com, e-wallet",
+        "NETELLER": "neteller.com, e-wallet",
+        "MUCHBETTER": "muchbetter.com, e-wallet"
+      }
+    },
     "CAR_PLACE_WORDS": {
       "about": "A parking place, garage or car shelter: a row of its own in Asuminen, never a home's rent.",
       "alternatives": [

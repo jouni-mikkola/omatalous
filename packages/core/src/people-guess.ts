@@ -30,12 +30,15 @@ const isOpenPaymentToPerson = (t: Row): boolean =>
   t.amountCents < 0 && !t.isTransfer && t.category === "other" && t.categorySource === "default" && personOf(t.counterparty) !== null;
 
 /**
- * Whether a change to one merchant's rows may move this guess: a row of theirs is one the guess could file, before
- * or after the change. Who has sent money is read from the whole history, by the payer's name and the direction
- * alone, so no change of a category moves it. `was` and `now` are the same rows before and after the change.
+ * Whether a change to one merchant's rows may move what is read of a person's money from the rest of the history: a
+ * row of theirs is to or from a person, before or after the change. The guess below reads who has sent money, and a
+ * person is a member of the household (`householdMemberTest`) by their steady money in and the months the household
+ * paid them, both from the whole history. `was` and `now` are the same rows before and after the change. `answered`:
+ * the payer of a row has an answer, which the rest of the history does not move.
  */
-export function peopleGuessReachesBeyond(was: readonly Row[], now: readonly Row[]): boolean {
-  return was.some(isOpenPaymentToPerson) || now.some(isOpenPaymentToPerson);
+export function peopleGuessReachesBeyond<R extends Row>(was: readonly R[], now: readonly R[], answered: (t: R) => boolean = () => false): boolean {
+  const involvesPerson = (t: R) => t.amountCents !== 0 && personOf(t.counterparty) !== null && !answered(t);
+  return was.some(involvesPerson) || now.some(involvesPerson);
 }
 
 /**

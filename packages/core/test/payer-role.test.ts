@@ -356,7 +356,7 @@ describe("the one-merchant run", () => {
   });
 
   /** Ville's rows are of two merchants (written two ways), so the median of the payer reads rows outside the island. */
-  const ville = (euros: number, date: string, over: Partial<Transaction>) => fromVille(euros, date, { description: "Siirto", reference: "1234", ...over });
+  const ville = (euros: number, date: string, over: Partial<Transaction>) => fromVille(euros, date, { description: "Siirto", reference: "1234", counterparty: "Esimerkki Kauppa Oy", ...over });
   const history = () => [
     anchor(),
     ville(300, "2026-08-03", { id: "v1" }),
@@ -486,14 +486,23 @@ describe("the questions about a payer", () => {
     expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], steady: true, proposal: "cost_share", offMedianCents: [] }]);
   });
 
-  it("proposes a household member for a person the household pays as steadily as they pay it, and asks nothing of a holder of one of its accounts", () => {
+  it("reads a household member from a person the household pays as steadily as they pay it without asking, and asks nothing of a holder of one of its accounts", () => {
     const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
-    expect(payersOf(ask([anchor(), ...villeRows(), ...paid], []))).toMatchObject([{ key: VILLE, proposal: "household" }]);
+    expect(payersOf(ask([anchor(), ...villeRows(), ...paid], []))).toEqual([]);
+    expect(settled([anchor(), ...villeRows(), ...paid], []).slice(1).map((t) => t.category)).toEqual(Array(6).fill("transfer"));
     expect(payersOf(ask([anchor(), ...villeRows()], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
     // the user's name is the one on most accounts, so a second account of their own names it
     const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
     const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };
     expect(payersOf(ask([anchor(), ...villeRows()], [], [joint, solo]))).toEqual([]);
+  });
+
+  it("files money between the user and another holder of their accounts as transfers without a role or a question", () => {
+    const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
+    const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };
+    const rows = [fromVille(20, "2026-10-03", { id: "in" }), fromVille(-20, "2026-10-04", { id: "out" })];
+    expect(settled(rows, [], "1", [joint, solo]).map((t) => [t.category, t.isTransfer])).toEqual([["transfer", true], ["transfer", true]]);
+    expect(settled(rows, [], "1", [checking]).map((t) => t.isTransfer)).toEqual([false, false]);
   });
 
   it("moves the money both ways of a household member to transfers, and leaves a company no such question", () => {

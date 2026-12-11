@@ -8,13 +8,14 @@
  * A payer is the row's IBAN when it has one, else the folded words of its counterparty. A row with neither has no payer.
  */
 import { getCategory } from "./categories.ts";
-import { dayNumber } from "./dates.ts";
+import { dayNumber, monthOf } from "./dates.ts";
 import { fold } from "./merchant.ts";
 import { isSharedPurchase, isUnnamedMobilePay, nearestPurchase } from "./mobilepay.ts";
 import { nameOf, type Name, samePerson } from "./person-names.ts";
 import { steadyBy, STEADY_BAND } from "./returns.ts";
 import { normalizeIban } from "./transfers.ts";
 import type { PayerInput, PayerRole, PayerRoleRow, Transaction } from "./types.ts";
+import { HOUSEHOLD_MEMBER_MONTHS } from "./thresholds.ts";
 import { hasPayeeForm, isPaymentMethodName } from "./wording.ts";
 
 /** The roles in the order a page offers them. */
@@ -229,6 +230,9 @@ function answeredRole(roles: readonly PayerRoleRow[], t: PayerRow, memberId: str
   return shared === CONFLICT ? null : shared;
 }
 
+/** Whether the member (or the household) answered for the payer of the row, so no reading of the rest of the history decides it. */
+export const isPayerAnswered = (t: PayerRow, payers: PayerInput | undefined): boolean => !!payers && answeredRole(payers.roles, t, payers.memberId) !== null;
+
 type RoleRow = PayerRow & Pick<Transaction, "amountCents" | "categorySource">;
 
 /** The unnamed MobilePay rows of a payer the member answered: the answer decides them, so pairing with a purchase leaves them. */
@@ -238,15 +242,63 @@ export function answeredWalletRows(rows: readonly (RoleRow & Pick<Transaction, "
   return new Set(rows.filter((t) => t.amountCents > 0 && isUnnamedMobilePay(t) && roleOf(t)).map((t) => t.id));
 }
 
-/** The resolver behind `payerRoleOf`, deciding each distinct payer once. */
-function resolver(roles: readonly PayerRoleRow[], memberId: string): (t: RoleRow) => PayerRole | null {
-  const memo = new Map<string, PayerRole | null>();
+type MemberRow = PayerRow & Pick<Transaction, "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer">;
+
+/** Money in that no rule placed anywhere else: from a person, or income nothing named. */
+const looksLikePeople = (t: MemberRow): boolean => t.category === "p2p_in" || (t.category === "income" && t.categorySource === "default");
+/** A row the household or pairing decided (set by hand, paired as a transfer or a return, passed through) says nothing of who the payer is. */
+const isDecided = (t: MemberRow): boolean => DECIDED.has(t.categorySource) || t.categorySource === "user" || t.category === "pass_through";
+
+/**
+ * The payers that are members of the household by what the rows show: a person (a name with no company form, in rows
+ * that read as money from people) who pays steadily (`steadyBy`) and whom the household pays in `HOUSEHOLD_MEMBER_MONTHS`
+ * months or more. Their money moves both ways between members, so it needs no question: `applyPayerRoles` reads them as
+ * `household` until the member answers the payer. Returns whether a row's payer is one.
+ */
+export function householdMemberTest(rows: readonly MemberRow[], pooled: ReadonlySet<string>): (t: PayerRow) => boolean {
+  const incoming = rows.filter((t) => t.amountCents > 0);
+  const keyOf = payerKeysOf(incoming, pooled);
+  const steady = steadyBy(incoming.filter((t) => !isUnnamedMobilePay(t)), keyOf);
+  const rawKeys = new Map<string, Set<string>>();
+  const byPayer = new Map<string, MemberRow[]>();
+  for (const t of incoming) {
+    const [key, raw] = [keyOf(t), payerKeyOf(t, pooled)];
+    if (!key || !raw || key === WALLET_PAYER_KEY) continue;
+    rawKeys.set(key, (rawKeys.get(key) ?? new Set()).add(raw));
+    byPayer.set(key, [...(byPayer.get(key) ?? []), t]);
+  }
+  const monthsOut = new Map<string, Set<string>>();
+  for (const t of rows) {
+    const key = t.amountCents < 0 && !t.isTransfer ? payerKeyOf(t, pooled) : null;
+    if (key) monthsOut.set(key, (monthsOut.get(key) ?? new Set()).add(monthOf(t.bookingDate)));
+  }
+  const members = new Set<string>();
+  for (const [key, list] of byPayer) {
+    // the rows not decided otherwise read as money from people, under a person's name
+    const read = list.filter((t) => !isDecided(t));
+    const named = list.some((t) => nameOf(payerNameOf(t)).size >= 2);
+    const paidOften = [...rawKeys.get(key)!].some((raw) => (monthsOut.get(raw)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
+    if (steady.has(key) && named && paidOften && read.length > 0 && read.every(looksLikePeople) && list.every((t) => isPersonName(t.counterparty))) members.add(key);
+  }
+  return (t) => {
+    const key = keyOf(t);
+    return key !== null && members.has(key);
+  };
+}
+
+/**
+ * The resolver behind `payerRoleOf`, deciding each distinct payer once. `member`: a payer nobody answered who is a member of
+ * the household by the rows; `coHolder`: a row of money between the user and another holder of their accounts, a member too.
+ */
+function resolver<R extends RoleRow>(roles: readonly PayerRoleRow[], memberId: string, member?: (t: R) => boolean, coHolder?: (t: R) => boolean): (t: R) => PayerRole | null {
+  const memo = new Map<string, { answered: PayerRole | null; member: boolean }>();
   return (t) => {
     // a category set by hand stays: no role for the row
     if (t.categorySource === "user" || t.amountCents === 0) return null;
     const key = `${t.counterpartyIban ?? ""}\u0000${payerNameOf(t)}`;
-    let role = memo.get(key);
-    if (role === undefined) memo.set(key, (role = answeredRole(roles, t, memberId)));
+    let payer = memo.get(key);
+    if (!payer) memo.set(key, (payer = { answered: answeredRole(roles, t, memberId), member: member?.(t) ?? false }));
+    const role = payer.answered ?? (payer.member || coHolder?.(t) ? "household" : null);
     // a role acts on money in only, but a household member's: what is paid to the same counterparty is never moved by another role
     return t.amountCents < 0 && role !== "household" ? null : role;
   };
@@ -306,18 +358,20 @@ const DECIDED = new Set(["transfer", "match"]);
  * `payer`. In this order the first that applies decides: a category set by hand, the member's own rules, what pairing
  * decided (a transfer leg, a card bill, a return with both its rows), a refund, then the role. `locked`: the rows of the member's
  * own rules and both rows of every return. For a steady payer with `cost_share` or `gift`, a
- * row more than the band from the payer's median keeps today's reading. Changes `next` in place; no roles, no change.
+ * row more than the band from the payer's median keeps today's reading. Changes `next` in place. A payer nobody answered
+ * is read as `household` when the rows show a member of the household (`householdMemberTest`), and so is money between the
+ * user and another holder of their accounts (`coHolder`); an answer for the payer decides first.
  * `history`: the medians and the pooled accounts of the whole history when `next` is only some of its rows (one
  * merchant's); else read from `next`.
  * MobilePay money that names no sender and is answered as shares of shared purchases (`cost_share`) is no income: it
  * nets against the category of the nearest household purchase in the 14 days before it, else against "other". Returns
  * those rows' purchase ids (null: none found), for the panel; the rows then read other rows, so the run is the full one.
  */
-export function applyPayerRoles(next: readonly Transaction[], locked: ReadonlySet<string>, payers: PayerInput | undefined, history?: PayerHistory): Map<string, string | null> {
+export function applyPayerRoles(next: readonly Transaction[], locked: ReadonlySet<string>, payers: PayerInput | undefined, history?: PayerHistory, coHolder?: (t: Transaction) => boolean): Map<string, string | null> {
   const shares = new Map<string, string | null>();
-  if (!payers || !payers.roles.length) return shares;
-  const roleOf = resolver(payers.roles, payers.memberId);
+  if (!payers) return shares;
   const { pooled, steady } = history ?? payerHistoryOf(next);
+  const roleOf = resolver(payers.roles, payers.memberId, householdMemberTest(next, pooled), coHolder);
   let purchases: { id: string; day: number; cents: number; category: string }[] | undefined;
   for (const t of next) {
     if (locked.has(t.id) || DECIDED.has(t.categorySource) || t.isTransfer || t.category === "card_bill" || isRefund(t)) continue;

@@ -29,13 +29,21 @@ describe("the fallback guess", () => {
   it("reads a benefit wallet's sum and weekday, a person by a payment between accounts, and money in by its payer", () => {
     const by = run([
       row("lunch", "2026-06-03", -2_000, "Epassi"),
+      row("lunch2", "2026-06-04", -2_000, "Epassi"),
       row("weekend", "2026-06-06", -2_000, "Epassi"),
+      row("gym", "2026-06-06", -2_500, "Epassi"),
+      row("topup", "2026-06-08", -2_000, "Zimpler"),
       row("person", "2026-06-10", -4_000, "Maija Esimerkki", { counterpartyIban: IBAN }),
       row("from-person", "2026-06-11", 5_500, "Pekka Esimerkki", { counterpartyIban: IBAN }),
       row("from-firm", "2026-06-12", 8_000, "Vrentex Palvelut", { counterpartyIban: IBAN }),
       row("interest", "2026-06-13", 3, "Esimerkki Pankki", { bankTxnCode: "MCOP-INTR" }),
     ]);
-    expect(by).toMatchObject({ lunch: ["restaurants", "fallback"], weekend: ["fitness", "fallback"], person: ["p2p", "fallback"], "from-person": ["p2p_in", "fallback"], "from-firm": ["income", "fallback"], interest: ["investment_income", "fallback"] });
+    expect(by).toMatchObject({ lunch: ["restaurants", "fallback"], weekend: ["restaurants", "fallback"], gym: ["fitness", "fallback"], topup: ["gambling", "fallback"], person: ["p2p", "fallback"], "from-person": ["p2p_in", "fallback"], "from-firm": ["income", "fallback"], interest: ["investment_income", "fallback"] });
+  });
+
+  it("files a company's payout that names a deposit as saved money coming back", () => {
+    const by = run([row("payout", "2026-06-12", 180_000, "Esimerkki Pankki AS", { counterpartyIban: IBAN, description: "Talle\ntus" }), row("other", "2026-06-13", 8_000, "Vrentex Palvelut", { counterpartyIban: IBAN })]);
+    expect(by).toMatchObject({ payout: ["savings", "fallback"], other: ["income", "fallback"] });
   });
 
   it("files a small payment between accounts and a monthly run between accounts as purchases, not as a café or a subscription", () => {

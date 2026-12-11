@@ -422,7 +422,7 @@ describe("access and use are two matters", () => {
 });
 
 describe("money a user pays into the joint account", () => {
-  it("his monthly 400: Tapahtumat and Kauppiaat say what the front page says, in her view and in his", async () => {
+  it("his monthly 400, being a holder of the joint account, is a transfer in every view: Tapahtumat and Kauppiaat say what the front page says, in her view and in his", async () => {
     const { s, aino, eero } = await household();
     await book(s, aino.id, "joint", [raw("2026-07-01", 400, EERO)]);
     await book(s, eero.id, "eero-own", [raw("2026-07-01", -400, AINO)]);
@@ -446,20 +446,19 @@ describe("money a user pays into the joint account", () => {
     expect(lines.map((line) => line.endsWith(";kyllä"))).toEqual([true, true]);
     expect(lines.filter((line) => line.includes(";-400;") || line.includes(";400;"))).toHaveLength(2);
 
-    // near miss: the household view counts the stored rows whole. Nobody shares his own account with her, so there
-    // his 400 is money from a person
+    // the household view counts the stored rows whole: he holds the joint account, so his 400 is a transfer there too
     const whole = await get(aino, `/api/transactions?${JULY}&scope=household`);
-    expect([whole.inCents, whole.outCents, whole.items.map((t: { category: string }) => t.category)]).toEqual([40000, 0, ["p2p_in"]]);
-    expect((await get(aino, `/api/dashboard?${JULY}&scope=household`)).totals).toMatchObject({ incomeCents: 40000, expenseCents: 0 });
+    expect([whole.inCents, whole.outCents, whole.items.map((t: { category: string }) => t.category)]).toEqual([0, 0, ["transfer"]]);
+    expect((await get(aino, `/api/dashboard?${JULY}&scope=household`)).totals).toMatchObject({ incomeCents: 0, expenseCents: 0 });
   });
 
-  it("his 400 from an account she does not see is no income of hers, and money from a person in the household view", async () => {
+  it("his 400 from an account she does not see is no income of hers, and in the household view only the money of somebody who holds no part of the account is income", async () => {
     const { s, aino } = await household();
     await book(s, aino.id, "joint", [raw("2026-07-01", 400, EERO), raw("2026-07-02", 55, "VIERAS VEIKKO")]);
     const hers = await partOfJoint(aino);
     // near miss: the 55 of somebody who holds no part of the account is income, at her part
     expect((await totalsOf(aino, "from=2026-07-01&to=2026-07-31")).incomeCents).toBe(partCents(5500, hers));
-    expect((await get(aino, "/api/dashboard?from=2026-07-01&to=2026-07-31&scope=household")).totals.incomeCents).toBe(45500);
+    expect((await get(aino, "/api/dashboard?from=2026-07-01&to=2026-07-31&scope=household")).totals.incomeCents).toBe(5500);
   });
 });
 

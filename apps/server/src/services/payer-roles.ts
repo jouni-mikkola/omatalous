@@ -53,13 +53,24 @@ interface PayerAnswerItem {
   options: readonly PayerRole[];
   /** The payments the answer moved: rows of the payer the run read as it said. */
   count: number;
+  /** The run read the payer as a member of the household by its rows; nobody answered. Answering it changes the role. */
+  automatic?: true;
 }
 
-/** The member's own answers, largest first. A household row is never listed: it is not the member's to change. */
+/** The member's own answers, largest first, and the payers the run read as members of the household with no answer. A household row is never listed: it is not the member's to change. */
 export async function payerAnswers(s: Services, userId: string): Promise<PayerAnswerItem[]> {
-  const own = (await s.finance(userId).payerRoles()).filter((r) => r.scope === "member" && r.userId === userId);
-  if (!own.length) return [];
+  const roles = await s.finance(userId).payerRoles();
+  const own = roles.filter((r) => r.scope === "member" && r.userId === userId);
   const { ctx } = await s.analysis.get(s, userId, "own");
+  const keyOf = payerKeysOf(ctx.txs.filter((t) => t.amountCents > 0), ctx.pooled);
+  const automatic = new Map<string, { name: string; count: number }>();
+  for (const t of ctx.txs) {
+    const key = t.categorySource === "payer" && t.category === "transfer" ? keyOf(t) : null;
+    if (!key || payerRoleOf(roles, t, userId)) continue;
+    const item = automatic.get(key) ?? { name: t.counterparty || key.slice(key.indexOf(":") + 1), count: 0 };
+    automatic.set(key, { ...item, count: item.count + 1 });
+  }
+  const readByRows = [...automatic].map(([key, a]): PayerAnswerItem => ({ key, name: a.name, role: "household", options: rolesOfPayer(isPersonName(a.name)), count: a.count, automatic: true }));
   const items = own.map((answer): PayerAnswerItem => {
     const reached = ctx.txs.filter((t) => payerRoleOf([answer], t, userId) !== null);
     const written = (reached.find((t) => payerKeyOf(t) === answer.counterpartyKey) ?? reached[0])?.counterparty;
@@ -72,5 +83,5 @@ export async function payerAnswers(s: Services, userId: string): Promise<PayerAn
       count: reached.filter((t) => t.categorySource === "payer").length,
     };
   });
-  return items.sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return [...items, ...readByRows].sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }

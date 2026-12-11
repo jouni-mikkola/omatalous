@@ -261,11 +261,13 @@ is never changed.
    its category and is never asked about (ADR 0051).
 8. A row nothing recognised is filed as a guess of the evidence it has (`fallback-guess.ts`, source `fallback`), so no
    row stays in *Muut menot* or *Muut tulot*. Money out: a benefit wallet is lunch on a weekday up to the lunch size and
-   exercise otherwise; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
+   exercise otherwise, and payments of one sum follow the wallet's other payments of that sum; a payment service of
+   gambling top-ups is *Rahapelit*; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
    equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
    detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up
    to the café size is a café or a kiosk; any other is a purchase. Money in: a person is *Maksut yksityishenkilöiltä*,
-   the bank's code of interest is interest, any other payer stays *Muut tulot* and counts as unknown income. The row
+   the bank's code of interest is interest, a top-up service pays *Rahapelit*, a company's payout that names a deposit is
+   the household's own saving coming back (*Siirto säästöön*), any other payer stays *Muut tulot* and counts as unknown income. The row
    counts as that category in every figure and is marked as a guess. It is no recognition: a transfer pair still takes
    it, a spending-rise alert leaves it out, and Tarkistettavat asks about it as about a row at the default. A refund
    paired to a guessed purchase takes its category and is a matched row. A rule of the household and a household answer
@@ -368,9 +370,11 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
 - **Same person.** Two names are one person when every word of the shorter one is in the longer, and it has two words
   at least: "Meikalainen Matti Juhani" is "Matti Meikalainen". A payee with a company form is a company, also when it
   is named after a holder.
-- **An own transfer, and money from a co-holder.** Money in from another holder of any of your accounts is money from a
-  person (*Maksut yksityishenkilöiltä*, income that is not earned), whatever the text says, and also when the bank calls it an
-  own transfer. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
+- **An own transfer, and money from a co-holder.** Another holder of any of your accounts is a member of the household:
+  money in from them, whatever the text says and also when the bank calls it an own transfer, and money out to them, by
+  a transfer or by MobilePay, is a transfer (the `household` payer role applied without a question,
+  `coHolderMoney`), no income and no spending. The one exception is a payment with a reference number out, which is a bill
+  they are paid for. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
   from you, or from a sender the row does not name, stays your saving. An own transfer out stays your saving; out of a joint
   account to its other holder it is that holder's own move, a transfer. Where the co-holder's account is one that another member of the household connected, the
   money between the two is a transfer in both members' views: a member's categorisation reads the IBANs of the other
@@ -693,7 +697,7 @@ asked or under 95 % is classified. A question has one of five kinds:
   (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
   about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
   A person (a name with no company form) whom the household pays in three months or more, and who pays steadily, is
-  asked with *Kotitalouden jäsen* proposed (the household decides); another holder of the user's accounts is not asked. That role is the one that acts on money out too: every row to and
+  read as *Kotitalouden jäsen* without a question (the household can answer otherwise); another holder of the user's accounts is not asked. That role is the one that acts on money out too: every row to and
   from the person is a transfer, no spending, saving, income or borrowing. A steady person who pays with no reference
   is asked the same way, never settled by a rule, since a tenant paying rent with an empty text looks the same.
 
