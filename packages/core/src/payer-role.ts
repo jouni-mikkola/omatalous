@@ -16,7 +16,7 @@ import { steadyBy, STEADY_BAND } from "./returns.ts";
 import { normalizeIban } from "./transfers.ts";
 import type { PayerInput, PayerRole, PayerRoleRow, Transaction } from "./types.ts";
 import { HOUSEHOLD_MEMBER_MONTHS } from "./thresholds.ts";
-import { hasPayeeForm, isPaymentMethodName } from "./wording.ts";
+import { hasPayeeForm, isMaintenanceText, isPaymentMethodName, isRent } from "./wording.ts";
 
 /** The roles in the order a page offers them. */
 export const PAYER_ROLES = ["cost_share", "sales", "own_money", "household", "gift", "pay"] as const satisfies readonly PayerRole[];
@@ -242,18 +242,27 @@ export function answeredWalletRows(rows: readonly (RoleRow & Pick<Transaction, "
   return new Set(rows.filter((t) => t.amountCents > 0 && isUnnamedMobilePay(t) && roleOf(t)).map((t) => t.id));
 }
 
-type MemberRow = PayerRow & Pick<Transaction, "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer">;
+type MemberRow = PayerRow & Pick<Transaction, "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer" | "reference">;
 
 /** Money in that no rule placed anywhere else: from a person, or income nothing named. */
 const looksLikePeople = (t: MemberRow): boolean => t.category === "p2p_in" || (t.category === "income" && t.categorySource === "default");
 /** A row the household or pairing decided (set by hand, paired as a transfer or a return, passed through) says nothing of who the payer is. */
 const isDecided = (t: MemberRow): boolean => DECIDED.has(t.categorySource) || t.categorySource === "user" || t.category === "pass_through";
+/** Money out that reads as a payment to a person: no rule placed it as a bill or anything else, and it carries no reference number. */
+const looksLikePayingPeople = (t: MemberRow): boolean => (t.category === "p2p" || t.category === "other") && !t.reference?.trim();
+/** Money in whose text names rent or maintenance: a tenant's or a parent's payment, which membership never settles. */
+const namesRentOrMaintenance = (t: MemberRow): boolean => {
+  const text = fold(t.description ?? "");
+  return isRent(text) || isMaintenanceText(text);
+};
 
 /**
  * The payers that are members of the household by what the rows show: a person (a name with no company form, in rows
  * that read as money from people) who pays steadily (`steadyBy`) and whom the household pays in `HOUSEHOLD_MEMBER_MONTHS`
- * months or more. Their money moves both ways between members, so it needs no question: `applyPayerRoles` reads them as
- * `household` until the member answers the payer. Returns whether a row's payer is one.
+ * months or more within the months of those steady payments. Their money moves both ways between members, so it needs no
+ * question: `applyPayerRoles` reads them as `household` until the member answers the payer. Money out to them must read as
+ * payments to a person too (a rent, a bill or a payment with a reference number is a bill, never between members), and a
+ * payment that names rent or maintenance keeps the question. Returns whether a row's payer is one.
  */
 export function householdMemberTest(rows: readonly MemberRow[], pooled: ReadonlySet<string>): (t: PayerRow) => boolean {
   const incoming = rows.filter((t) => t.amountCents > 0);
@@ -265,20 +274,28 @@ export function householdMemberTest(rows: readonly MemberRow[], pooled: Readonly
     const [key, raw] = [keyOf(t), payerKeyOf(t, pooled)];
     if (!key || !raw || key === WALLET_PAYER_KEY) continue;
     rawKeys.set(key, (rawKeys.get(key) ?? new Set()).add(raw));
-    byPayer.set(key, [...(byPayer.get(key) ?? []), t]);
+    const list = byPayer.get(key) ?? [];
+    list.push(t);
+    byPayer.set(key, list);
   }
-  const monthsOut = new Map<string, Set<string>>();
+  const paidTo = new Map<string, MemberRow[]>();
   for (const t of rows) {
     const key = t.amountCents < 0 && !t.isTransfer ? payerKeyOf(t, pooled) : null;
-    if (key) monthsOut.set(key, (monthsOut.get(key) ?? new Set()).add(monthOf(t.bookingDate)));
+    if (!key) continue;
+    const list = paidTo.get(key) ?? [];
+    list.push(t);
+    paidTo.set(key, list);
   }
   const members = new Set<string>();
   for (const [key, list] of byPayer) {
     // the rows not decided otherwise read as money from people, under a person's name
     const read = list.filter((t) => !isDecided(t));
     const named = list.some((t) => nameOf(payerNameOf(t)).size >= 2);
-    const paidOften = [...rawKeys.get(key)!].some((raw) => (monthsOut.get(raw)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
-    if (steady.has(key) && named && paidOften && read.length > 0 && read.every(looksLikePeople) && list.every((t) => isPersonName(t.counterparty))) members.add(key);
+    const months = list.map((t) => monthOf(t.bookingDate)).sort();
+    const paid = [...rawKeys.get(key)!].flatMap((raw) => paidTo.get(raw) ?? []);
+    const monthsPaid = new Set(paid.map((t) => monthOf(t.bookingDate)).filter((m) => m >= months[0]! && m <= months.at(-1)!));
+    const paidOften = monthsPaid.size >= HOUSEHOLD_MEMBER_MONTHS && paid.every(looksLikePayingPeople);
+    if (steady.has(key) && named && paidOften && read.length > 0 && read.every(looksLikePeople) && !list.some(namesRentOrMaintenance) && list.every((t) => isPersonName(t.counterparty))) members.add(key);
   }
   return (t) => {
     const key = keyOf(t);

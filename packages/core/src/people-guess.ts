@@ -6,6 +6,7 @@
  * "guess"), which the money the person sends back then settles (person-netting.ts). A payment that is about the same
  * sum in three months or more is left to be asked about: a steady payment to a person may be rent.
  */
+import { noCard } from "./categorize-people.ts";
 import { isPersonName, sameName } from "./payer-role.ts";
 import { type Name, nameOf } from "./person-names.ts";
 import { steadyBy } from "./returns.ts";
@@ -14,7 +15,7 @@ import type { Transaction } from "./types.ts";
 /** Maksut yksityishenkilöille. */
 const TO_PERSONS = "p2p";
 
-type Row = Pick<Transaction, "id" | "counterparty" | "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer">;
+type Row = Pick<Transaction, "id" | "counterparty" | "amountCents" | "bookingDate" | "category" | "categorySource" | "isTransfer" | "mcc" | "bankTxnCode" | "description">;
 
 /** A person by first and last name, written in letters only: the words of the name, or null. */
 function personOf(counterparty: string | null): Name | null {
@@ -30,15 +31,19 @@ const isOpenPaymentToPerson = (t: Row): boolean =>
   t.amountCents < 0 && !t.isTransfer && t.category === "other" && t.categorySource === "default" && personOf(t.counterparty) !== null;
 
 /**
- * Whether a change to one merchant's rows may move what is read of a person's money from the rest of the history: a
- * row of theirs is to or from a person, before or after the change. The guess below reads who has sent money, and a
- * person is a member of the household (`householdMemberTest`) by their steady money in and the months the household
- * paid them, both from the whole history. `was` and `now` are the same rows before and after the change. `answered`:
- * the payer of a row has an answer, which the rest of the history does not move.
+ * Whether a change to one merchant's rows may move what is read of a person's money from the rest of the history. The
+ * guess below reads who has sent money, and a person is a member of the household (`householdMemberTest`) by their
+ * steady money in and the months the household paid them, both from the whole history. So a row counts that can
+ * affect membership or be moved by it: money in read as from people, money out that is no transfer and no card payment,
+ * or a row whose category or transfer state changed. `was` and `now` are the same rows before and after the change.
+ * `answered`: the payer of a row has an answer, which the rest of the history does not move.
  */
 export function peopleGuessReachesBeyond<R extends Row>(was: readonly R[], now: readonly R[], answered: (t: R) => boolean = () => false): boolean {
-  const involvesPerson = (t: R) => t.amountCents !== 0 && personOf(t.counterparty) !== null && !answered(t);
-  return was.some(involvesPerson) || now.some(involvesPerson);
+  const involvesPerson = (t: R) =>
+    personOf(t.counterparty) !== null &&
+    !answered(t) &&
+    (t.amountCents > 0 ? t.category === "p2p_in" || (t.category === "income" && t.categorySource === "default") : t.amountCents < 0 && !t.isTransfer && noCard(t));
+  return was.some((t, i) => involvesPerson(t) || involvesPerson(now[i]!) || (personOf(t.counterparty) !== null && !answered(t) && (t.category !== now[i]!.category || t.isTransfer !== now[i]!.isTransfer)));
 }
 
 /**

@@ -497,6 +497,14 @@ describe("the questions about a payer", () => {
     expect(payersOf(ask([anchor(), ...villeRows()], [], [joint, solo]))).toEqual([]);
   });
 
+  it("keeps the question when the money out to the steady payer is a bill, or comes from before their payments", () => {
+    const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
+    const bill = fromVille(-600, "2026-10-12", { reference: "RF031214762430465852635" });
+    expect(payersOf(ask([anchor(), ...villeRows(), ...paid, bill], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
+    const early = ["2026-01-10", "2026-02-10", "2026-03-10"].map((d) => fromVille(-80, d));
+    expect(payersOf(ask([anchor(), ...villeRows(), ...early], []))).toMatchObject([{ key: VILLE }]);
+  });
+
   it("files money between the user and another holder of their accounts as transfers without a role or a question", () => {
     const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
     const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };

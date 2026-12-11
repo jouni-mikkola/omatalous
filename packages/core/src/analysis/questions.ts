@@ -193,8 +193,8 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
  * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
  * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
  * holds nothing to check an answer against, so it stays money from people. Nor is another holder of one of the accounts
- * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money stays money
- * from a person until a rule or a row says otherwise.
+ * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money is a transfer
+ * (`coHolderMoney`).
  */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);

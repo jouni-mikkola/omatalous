@@ -41,6 +41,17 @@ describe("the fallback guess", () => {
     expect(by).toMatchObject({ lunch: ["restaurants", "fallback"], weekend: ["restaurants", "fallback"], gym: ["fitness", "fallback"], topup: ["gambling", "fallback"], person: ["p2p", "fallback"], "from-person": ["p2p_in", "fallback"], "from-firm": ["income", "fallback"], interest: ["investment_income", "fallback"] });
   });
 
+  it("files a top-up service's payments as gambling only when no shop is named, and its payout only after a payment of gambling", () => {
+    const alone = run([row("payout", "2026-06-12", 5_000, "Skrill", { counterpartyIban: IBAN })]);
+    expect(alone.payout).toEqual(["income", "fallback"]);
+    const paid = run([row("payout", "2026-06-12", 5_000, "Skrill"), row("deposit", "2026-06-10", -2_000, "Skrill")]);
+    expect(paid).toMatchObject({ deposit: ["gambling", "fallback"], payout: ["gambling", "fallback"] });
+    const shop = run([row("shop", "2026-06-12", -3_500, "Kukkakauppa Ilo", { counterparty: "Zimpler", description: "KUKKAKAUPPA ILO VERKKOMAKSU" })]);
+    expect(shop.shop?.[0]).not.toBe("gambling");
+    const tie = run([row("mon", "2026-06-01", -1_000, "Epassi"), row("sat", "2026-06-06", -1_000, "Epassi")]);
+    expect(tie).toMatchObject({ mon: ["restaurants", "fallback"], sat: ["fitness", "fallback"] });
+  });
+
   it("files a company's payout that names a deposit as saved money coming back", () => {
     const by = run([row("payout", "2026-06-12", 180_000, "Esimerkki Pankki AS", { counterpartyIban: IBAN, description: "Talle\ntus" }), row("other", "2026-06-13", 8_000, "Vrentex Palvelut", { counterpartyIban: IBAN })]);
     expect(by).toMatchObject({ payout: ["savings", "fallback"], other: ["income", "fallback"] });
