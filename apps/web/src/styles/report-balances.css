@@ -5,6 +5,8 @@
 /* the ended credits, as rows of the statement look; a label is told whole */
 .balance-rows { max-inline-size: 48ch; margin-bottom: var(--sp-12); }
 .balance-rows .st-name { overflow: visible; white-space: normal; }
+/* the open debts: the name, and what is known of the debt under it in the quiet ink, wrapped inside the card (a figure that stays on one line ran past a phone's edge) */
+.balance-open .st-num { flex: 1 1 100%; text-align: left; white-space: normal; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-small); }
 /* what the last change of a loan did, one line under the head */
 .loan-said { margin: 0 0 var(--sp-12); font-size: var(--fs-body); font-weight: 600; }
 

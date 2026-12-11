@@ -163,7 +163,7 @@ function Explorer({ ctx }: SectionProps) {
               <li key={p.name}>
                 <a className="ex-payee" href={payeeHref(p.name)}>
                   <span className="ms-name">{p.name || t("rpt.sm_no_name")}</span>
-                  <span className="ms-share">{tn(p.count, "rpt.ex_count_one", "rpt.ex_count_many")}</span>
+                  <span className="ms-share">{p.cents < 0 ? tn(p.count, "rpt.ex_refund_one", "rpt.ex_refund_many") : tn(p.count, "rpt.ex_count_one", "rpt.ex_count_many")}</span>
                   <b className="num">{answerMoney(p.cents)}</b>
                 </a>
               </li>

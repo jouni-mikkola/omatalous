@@ -137,6 +137,8 @@ export const FI_REPORTS_5 = {
   "rpt.ex_last_year_key": "Sama kuukausi vuotta aiemmin",
   "rpt.ex_count_one": "{count} ostos",
   "rpt.ex_count_many": "{count} ostosta",
+  "rpt.ex_refund_one": "{count} palautus",
+  "rpt.ex_refund_many": "{count} palautusta",
   "rpt.ex_rows": "Rivit Tapahtumissa",
   "rpt.ex_payees_of": "Saajat: {name}, {month}",
   "rpt.strip_net": "Erotus",

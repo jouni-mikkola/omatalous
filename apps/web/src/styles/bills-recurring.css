@@ -11,6 +11,13 @@
 .rec-last { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-4) var(--sp-8); }
 /* on a phone the chip stands under the sum, so the name keeps the width of the line */
 .rt-wrap[data-block] .rec-last { flex-direction: column; align-items: flex-end; }
-/* and the payee's initials give way to the name: at enlarged text the name would otherwise break inside its words */
-.rt-wrap[data-block] .rec-table .mk-plate { display: none; }
+}
+
+/* the payee's initials give way to the name, in a block row and on a phone, where the list keeps its three columns: the name would otherwise break inside its words.
+   In the utilities layer, where `.mk-plate` sets its display, so that this rule is not outranked. */
+@layer utilities {
+  .rt-wrap[data-block] .rec-table .mk-plate { display: none; }
+  @media (max-width: 600px) {
+    .rec-table .mk-plate { display: none; }
+  }
 }
