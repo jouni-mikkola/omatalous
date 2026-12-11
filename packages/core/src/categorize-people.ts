@@ -94,7 +94,8 @@ function isCoHolder(input: CategorizeInput, holders: Holders): boolean {
 }
 
 /** The wallet company as the bank prints it as the payer ("VIPPS MOBILEPAY AS"), the person being in the text. */
-const WALLET_COMPANY = /^(?:(?:VIPPS|MOBILEPAY|PIVO|AS)[^A-Z0-9]*)+$/;
+const WALLET_WORDS = new RegExp(String.raw`\b(?:${MOBILEPAY_WORDS})\b|\bAS\b`, "g");
+const isWalletCompany = (payee: string): boolean => !/[A-Z0-9]/.test(payee.replace(WALLET_WORDS, ""));
 
 /**
  * Whether a row is money between the user and another holder of their accounts, by transfer or MobilePay: money between
@@ -107,7 +108,7 @@ export function coHolderMoney(accounts: readonly Account[]): (t: CategorizeInput
     if (!holders.user) return false;
     const payee = payeeOf(t);
     const viaCard = SHOP_PREFIX.test(payee);
-    const byText = WALLET_COMPANY.test(payee) && WALLET_PREFIX.test(fold(t.description ?? "").trim());
+    const byText = isWalletCompany(payee) && WALLET_PREFIX.test(fold(t.description ?? "").trim());
     if (!byText && (hasPayeeForm(payee) || !t.counterparty)) return false;
     const named = (byText ? fold(t.description ?? "").trim() : payee).replace(SHOP_PREFIX, "").replace(WALLET_PREFIX, "");
     const name = nameOf(named);
