@@ -51,8 +51,9 @@ const REPAYMENT_DAYS = 14;
 /** An intermediary of gambling money, as the merchant: a shop the service paid for names itself instead. */
 const isTopUpService = (t: Transaction): boolean => isGamblingTopUpService(fold(t.merchant));
 
-/** Whether a run holds a row whose guess reads another payee's rows: an intermediary's payment, or a person's money in that may repay one. */
-export const readsOtherPayees = (rows: readonly Transaction[]): boolean => rows.some((t) => isTopUpService(t) || (t.amountCents > 0 && !!t.counterparty?.trim() && isPersonName(t.counterparty)));
+/** Whether a run holds a row whose guess reads another payee's rows: an intermediary's payment, or a person's money in with a text that no answer or role settled. */
+export const readsOtherPayees = (rows: readonly Transaction[]): boolean =>
+  rows.some((t) => isTopUpService(t) || (t.amountCents > 0 && t.categorySource !== "user" && t.categorySource !== "payer" && !!t.counterparty?.trim() && isPersonName(t.counterparty) && namesPurchase(t)));
 
 /** A payout that names a deposit; the bank wraps its text in lines, so a word may be cut in two. */
 const namesDeposit = (t: Transaction): boolean => {
