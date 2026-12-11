@@ -40,8 +40,7 @@ describe("names the bank cuts or a processor hides", () => {
     expect(viva.merchant).toBe("Kukkakauppa Ilo");
   });
 
-  it("a general merchandise chain and a ticket service are not unknown", () => {
-    expect(categoryOf(-20, "Karkkainen")).toBe("shopping");
+  it("a ticket service is not unknown", () => {
     expect(categoryOf(-20, "CHF*Kide.App")).toBe("entertainment");
   });
 

@@ -32,8 +32,6 @@ export const PAYMENT_SERVICES: readonly PaymentService[] = [
   { name: "Viva Wallet", names: ["VIVA WALLET"], codes: ["VIVA"] },
   { name: "Teya", names: ["TEYA"] },
   { name: "Shopify", names: ["SHOPIFY"] },
-  { name: "Nexi", names: ["NEXI"] },
-  { name: "Worldline", names: ["WORLDLINE"] },
   { name: "Trustly", names: ["TRUSTLY"], textMerchant: true },
   { name: "Zimpler", names: ["ZIMPLER"], textMerchant: true },
   { name: "Brite", names: ["BRITE"], textMerchant: true },
