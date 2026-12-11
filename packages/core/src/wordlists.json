@@ -211,7 +211,9 @@
         "CHARGEBACK",
         "OIKAISU",
         "LIIKASUORITUS",
-        "YLISUORITUS"
+        "YLISUORITUS",
+        "CASHBACK",
+        "TAKAISINMAKSU"
       ]
     },
     "RESIDUAL_TAX_WORDS": {
@@ -407,7 +409,9 @@
       "about": "The bank's own words for a move between the household's accounts when it gives no account number.",
       "alternatives": [
         "SIIRTO TILILTA",
-        "SIIRTO OMALLE TILILLE"
+        "SIIRTO OMALLE TILILLE",
+        "OMIEN TILIEN VALILLA",
+        "OMIEN TILIEN VALINEN"
       ]
     },
     "OWN_MONEY_SERVICE_WORDS": {

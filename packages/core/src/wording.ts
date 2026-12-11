@@ -184,6 +184,10 @@ export const REIMBURSEMENT_WORDS = `VAKUUTUSKORVAUS|KORVAUS|${EXPENSE_CLAIM_WORD
 const REIMBURSEMENT_TEXT = words(REIMBURSEMENT_WORDS, true);
 export const isReimbursementText = (folded: string) => REIMBURSEMENT_TEXT.test(folded);
 
+const BANK_FEE_COMPOUND = words(String.raw`[A-Z]{4,}(?:MAKSU|PALKKIO|AVGIFT)`);
+/** A payment text of one compound that ends in a fee word (PANKKIPALVELUMAKSU, HALLINNOINTIPALKKIO, KONTOAVGIFT): each bank names its fees its own way. */
+export const isBankFeeText = (folded: string): boolean => BANK_FEE_COMPOUND.test(folded);
+
 /** Residual tax and the other taxes paid to the same office, as regex alternations: taxes in categorize.ts reads both. */
 export const RESIDUAL_TAX_WORDS = alternation("RESIDUAL_TAX_WORDS");
 export const OTHER_TAX_WORDS = alternation("OTHER_TAX_WORDS");
