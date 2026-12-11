@@ -3,6 +3,95 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.12.0
+
+- Yhteenveto draws the line to the next pay as a range.
+- Bank rows keep the purchase day, the running balance and the country of a purchase abroad, and Tilit checks the balance.
+- Money that only passes through is neither income nor spending.
+- Debts with no balance are plain rows in Varat ja velat and Lainat.
+
+Money and reports
+
+- A rare bill that varies, such as a quarterly housing company charge, is expected at its last charge in the list, the calendar and the year's figure alike.
+- A phone or similar bill whose sum moves every month is found from its latest months even when older charges fit no pattern. Three monthly charges of electricity, water or heat are enough for a bill.
+- A payment counts as monthly only after six months in a row (it was three). A trial, a plan change or a run of top-ups no longer shows as a payment every month.
+- Laskut puts every bill and loan payment still to come on a banking day, whatever its kind.
+- The change chip of a bill names the price it moved from and shows only when the last charge is that move. The price before a move is shown on a payee only when it held for three months.
+- The calendar of Laskut has a key for its blocks, no hint line, and the difference of a paid bill is named in the line of the picked bill instead of a bare figure in the cell.
+- A card bill that left your account is counted as paid on that day, also while the card still shows its side of the payment as pending. Before, a card paid in full each month asked for its interest rate on the day after the bill and counted the paid bill as still to come.
+- Travel and expense claims an employer pays back are a kind of income of their own (Matka- ja kulukorvaukset), apart from pay and refunds, and each payment shows the days its text names.
+- A card statement file can be saved to a connected card: it fills the purchases from before the bank's rows begin, and rows the card holds already are left out.
+- Debts with no balance are plain rows in the lists of Varat ja velat, with "saldo ei tiedossa" in the value cell. The separate "Saldo puuttuu" lists are gone.
+- Money that only passes through is neither income nor spending: a bill someone else pays through your account, a sale paid on to another person and a purchase paid back the same day get the new category Välitetyt maksut.
+- An instalment invoiced under the shop's name is a debt payment when the same account and reference later carry the finance company's name.
+- A joint account's other holder moving money out of it to an account of their own is a transfer, not your saving, and Tarkistettavat no longer asks who that person is.
+- Verot holds taxes only. A fee or a fine of a public office and a municipality's invoice are the new category Viranomaismaksut ja sakot, and a parking fine is a cost of the car.
+- A MobilePay credit equal to a purchase to the cent pays that purchase back, a friend's share is no longer set against an invoice no rule read or against Rahapelit by itself, and a payout of a payment service you paid into is no income.
+- Epassi, Smartum and Edenred have one name each and their top-ups are no longer listed as a recurring payment. A city paid through MobilePay is no longer a person.
+- The line of Yhteenveto stops on the next pay. After today it is drawn as a range between the high and the low end of the everyday spending, and the lowest day is a range too.
+- The everyday spending of a day leaves out the months whose card purchases are known only as a bill, once two months have the card's rows. A bill also pays earlier debt and lifted the rate.
+- A loan that is not saved yet tells more from its payments: the Euribor its payment follows and the next rate review are also found after the loan's terms changed or an extra payment was made, and where the payments and the published fixings agree, an estimate of what the loan owes is shown as a range beside its fields in Varat ja velat, Aloitus and Tarkistettavat. The estimate is in no total.
+- A rate typed for such a loan is saved with its margin over the Euribor, so the loan's rate follows the fixings from the next review.
+- A card payment that has left the account and not reached the card yet no longer counts as card debt: Yhteenveto, Varat ja velat and the year card agree.
+- Yhteenveto's list for today shows booked rows only.
+- A pay that varies is shown as an estimate (noin), from the newest three pays, in Tulossa, the line and Laskut.
+- The balance line uses the same everyday spending per day as the window of the days to the pay.
+- The lowest point says which pay it is before, and that it is an estimate.
+- A bank's branch in Finland is named as the bank (Resurs Bank, Svea Bank, If Vahinkovakuutus), and a cash machine's address row is named Käteisnosto.
+- One person is one payee: a name seen in another month or in another word order joins the name already stored, and the holders of a joint account in one text give the first name once.
+- Etsi: a name several payees fit opens the text search for all of them, an income category opens the income view, and Raportit and the pages of a module are found by name.
+- Verovuosi headlines earned income only. Money from persons and refunds are listed apart as "Muu raha sisään", and a year the data does not cover from its start says where the data begins.
+- Tulot ja menot: the month switch no longer leaves the headline on another month than the list, the table of months follows "Ilman isoja hankintoja", the list names a group of the grey part when it is large in the picked month, the difference is taken from the printed figures, a pale bar is explained, and income that is no pay has its own line.
+- Rahan käyttö: card bills whose card has no rows of those months are their own line, "Kortilla ostettu, ei kategorioissa", not debt service. Months left out are named.
+- Vuosi: "ilman syyskuuta" reads right, the largest category says when card purchases are only in card bills, and payments to private persons are no payees, purchases or monthly payments.
+- Koti ja elektroniikka belongs to Ostokset on every page.
+- The tab row of the question pages fades where more tabs lie beyond the edge.
+- Menojen erittely opens on the categories of the picked month, with a row of months to pick from. The months' columns stay on Tulot ja menot, and a category still has its own columns and payees.
+- Rahan lähteet ja käyttö says the Menot figure of Vuosi and Tulot ja menot under its lists, and the part of it paid from savings, so the two totals can be told apart.
+- Varat ja velat: in Koko talous a joint account says only "Yhteinen tili", with no share, since the figure is the whole balance.
+- Varat ja velat: a note says when card history starts and that card debt before it is not shown. Card bills whose purchases are missing and payments that stopped are listed with a link to Tarkistettavat. The debts without a balance are counted beside the figure.
+- Varat ja velat: the 90-day change column says what changed, and a debt's change is named separately. The month ticks of the chart on a phone are numbers.
+- A big loan payment that moves in small steps like a variable rate is proposed as a home loan to confirm, and the separate home loan question is not asked beside it.
+- Tarkistettavat: the money of a group is labelled 12 kk, as it holds both the last year's payments and yearly sums of monthly ones.
+- English dates read "9 Dec" and "9 Dec 2026" instead of day/month numbers.
+
+Fetching and importing
+
+- A bank row keeps four more things when the bank sends them: the day of the purchase, the account's balance after the row, the bank's own type of the row (e-lasku, Itsepalvelu, Korttiosto) and the last four digits of the card that paid. A row opened in Tapahtumat shows them.
+- Tilit checks an account's rows against the bank's running balance where the bank sends one. A day with a missing or doubled row reads "Ei täsmää pankin saldoon" with the day, and the member gets a notice.
+- Tilit lists the cards that pay from an account, each with the day it was last used. A card opens its purchases in Tapahtumat, across the accounts it pays from.
+- A card purchase made abroad shows its country (Ostomaa) and the sum in the currency of the purchase, when the bank's row says them.
+- Laskut marks a bill "Maksetaan itse" when the bank's rows say its payments are made by hand in the bank and not by e-lasku or direct debit.
+- Tilit lists "Omat tilit, joita ei ole yhdistetty": an account in the member's own name that repeated transfers go to or come from and that no bank connection holds, with a link to connect the bank.
+- The balances of example data that was removed no longer stay in the database.
+
+Look
+
+- Varat ja velat opens with the fields of an unsaved loan closed, so the page does not start with a form.
+- The page no longer jumps sideways when the app opens on a wide screen.
+- Loading frames have the tone and height of the panel they stand for on Yhteenveto, Laskut, Raportit, Varat ja velat and Vuosi, and a slow start no longer blinks them out between its steps.
+- Keyboard focus shows on the dark panels.
+- Yhteenveto: spending carries its change from the same days of the month before, Tulossa writes money coming in with a plus and keeps every row on one line, and the line is drawn in once, not on every change of its span.
+- Raportit: the groups of a month have a bar of their share and a chevron, Bonukset lists its months in a folded table, and the settings pages draw their cards when their lines are read.
+- One rule for euros and cents: a single payment has cents, a sum of several payments or an estimate is whole euros.
+- Lists and tables are titled in one size, a table of two or three columns keeps a readable width, an account number is masked one way, and the split of a joint account is one control on a phone.
+- A failed page says its reason once.
+- Rahan käyttö shows the card purchases that are not in categories and the debt service with no split as one row, Ei eritelty, with its parts by payee under it.
+- Rahan käyttö names its total Rahaa yhteensä: it holds the money put aside, so it is not the Menot of Vuosi.
+- Vuosi leaves out the Velat card while the debt series is under six months, and its first card is only as high as its content.
+- Verovuosi starts with one row: the figure at the left, Tulosta and Lataa CSV at the right.
+- The mark on Tarkistettavat counts only the items that came after the last visit to the page. Old unanswered items no longer keep it lit.
+- Varat ja velat no longer has the Tarkistettavat velat block, its link and the count of debts without a balance in the header. A debt with no balance is a plain row, and Velan tiedot is a link on its row.
+
+Reliability
+
+- Signing out no longer makes the page ask for data once more and log 401 errors.
+- The maintenance status says once, in its row, when the helper last answered.
+
+Upgrade
+
+- Migration 0039 runs on the first start, after the usual copy. The rows fetched before get the new fields from the bank's stored answer on that start.
+
 ## 1.11.0
 
 - Vuosi has cards for merchants, the largest purchase, fixed monthly payments and a calendar of spending days.
