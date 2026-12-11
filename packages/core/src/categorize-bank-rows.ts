@@ -14,7 +14,7 @@ import { type Holders, noCard } from "./categorize-people.ts";
 import { fold } from "./merchant.ts";
 import { isBankName, namesBank } from "./transfers.ts";
 import type { Account, Transaction } from "./types.ts";
-import { isCardText, isInsuranceText, isLenderName, isNoCreditText, isReimbursementText } from "./wording.ts";
+import { isBankFeeText, isCardText, isInsuranceText, isLenderName, isNoCreditText, isReimbursementText, isSavingsAccountText } from "./wording.ts";
 import { hasInterestWord, hasLoanText, isBankOnlyName, isLenderShapedName, isStreetAddressText } from "./wording-lenders.ts";
 
 /** The folded text of a row that names no payee, else null. Such a row is the bank's own: cash from a machine, interest, a fee. */
@@ -48,6 +48,8 @@ export function bankRowRules(namedLikeBusiness: (name: string) => boolean, cashM
     rule("cash", (_text, input) => (!input.mcc || cashMcc(input.mcc)) && isStreetAddressText(bankText(input) ?? ""), "out"),
     // interest the bank takes, in a compound too (VELKAKORKO), which the whole words of the interest rule miss
     rule("interest", (_text, input) => hasInterestWord(bankText(input) ?? ""), "out"),
+    // a small payment to a bank whose text is one compound of fee (PANKKIPALVELUMAKSU, HALLINNOINTIPALKKIO, a Swedish -AVGIFT): every bank names its fees differently, and a loan, a deposit or an instalment is not one
+    rule("fees", (text, input, _holders, accounts) => input.amountCents > -10000 && isBankFeeText(fold(input.description ?? "")) && (isBankOnlyName(payeeOf(input)) || accounts.some((a) => isBankName(payeeOf(input), a))) && !hasLoanText(text) && !isSavingsAccountText(text) && !isInsuranceText(text), "out"),
     // money to the bank of a connected account with no reference and no word of its own in the text: the household's own
     // money moved there. A payment under a reference may be a loan's instalment (lenderEvidence reads it), and a text
     // names a fee, a loan or a card (the rules above and below read it)
