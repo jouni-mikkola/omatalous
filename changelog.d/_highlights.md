@@ -1,0 +1,4 @@
+- Yhteenveto draws the line to the next pay as a range.
+- Bank rows keep the purchase day, the running balance and the country of a purchase abroad, and Tilit checks the balance.
+- Money that only passes through is neither income nor spending.
+- Debts with no balance are plain rows in Varat ja velat and Lainat.
