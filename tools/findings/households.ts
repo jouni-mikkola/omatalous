@@ -119,7 +119,7 @@ export interface HouseholdView {
 
 /** The rows after enrichment: `enrichTransactions` returns only the rows it changed. */
 function enriched(h: Household, txs: readonly Transaction[], accounts: readonly Account[], household?: ReadonlySet<string>): Transaction[] {
-  const changed = new Map(enrichTransactions(txs, accounts, h.rules, h.industry, undefined, undefined, household).map((t) => [t.id, t]));
+  const changed = new Map(enrichTransactions(txs, accounts, h.rules, h.industry, undefined, undefined, household, undefined, true).map((t) => [t.id, t]));
   return txs.map((t) => changed.get(t.id) ?? t);
 }
 
@@ -196,7 +196,7 @@ export function byDateAndId<T extends Pick<Transaction, "bookingDate" | "id">>(t
  * ones). No household here has a register lookup, so enrichment gets no industry categories.
  */
 export function contextOf(h: Household): AnalysisContext {
-  const changed = new Map(enrichTransactions(h.txs, h.accounts, h.rules, new Map()).map((t) => [t.id, t]));
+  const changed = new Map(enrichTransactions(h.txs, h.accounts, h.rules, new Map(), undefined, undefined, undefined, undefined, true).map((t) => [t.id, t]));
   return createContext(
     h.txs.map((t) => changed.get(t.id) ?? t),
     h.accounts,

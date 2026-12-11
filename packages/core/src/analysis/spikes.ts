@@ -20,9 +20,21 @@ const SEASONAL = new Map<number, ReadonlySet<string>>([
   [8, SUMMER],
 ]);
 
+const sureRows = new WeakMap<AnalysisContext, AnalysisContext>();
+
+/** The context without the rows filed by a guess (fallback-guess.ts): an alert is built on what was recognised, not on a guess. */
+function withoutGuesses(ctx: AnalysisContext): AnalysisContext {
+  let sure = sureRows.get(ctx);
+  if (!sure) {
+    sure = { ...ctx, txs: ctx.txs.filter((t) => t.categorySource !== "fallback") };
+    sureRows.set(ctx, sure);
+  }
+  return sure;
+}
+
 /** The month's usual view with the rises that are spikes, the largest rise first; null when the history gives the month no usual view. */
 export function categorySpikes(ctx: AnalysisContext, month: string): { found: MonthRises; spikes: MonthRises["rises"] } | null {
-  const found = categoryRises(ctx, month);
+  const found = categoryRises(withoutGuesses(ctx), month);
   if (!found) return null;
   const season = SEASONAL.get(Number(month.slice(5, 7)));
   const spikes = found.rises

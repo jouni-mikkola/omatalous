@@ -1,7 +1,7 @@
 /** A merchant's charges folded to one occurrence a day: what the cadence fit and the cost of recurring.ts read. */
 import type { IsoDate, Transaction } from "./types.ts";
 
-export type SeriesInput = Pick<Transaction, "id" | "accountId" | "bookingDate" | "amountCents" | "merchant" | "category" | "isTransfer" | "status"> & Partial<Pick<Transaction, "description">>;
+export type SeriesInput = Pick<Transaction, "id" | "accountId" | "bookingDate" | "amountCents" | "merchant" | "category" | "isTransfer" | "status"> & Partial<Pick<Transaction, "description" | "categorySource">>;
 
 export interface Occurrence {
   date: IsoDate;

@@ -10,11 +10,13 @@
  * Money out, the first evidence that holds:
  *   - a benefit wallet (Epassi, Smartum): a lunch-sized payment on a weekday is lunch, any other is exercise;
  *   - a payee that looks like a person: Maksut yksityishenkilöille;
- *   - a payee paid in a monthly run of equal sums: a subscription;
- *   - a card or terminal payment (no payee account) up to `CAFE_PURCHASE_CENTS`: a café or a kiosk;
+ *   - a payee paid in a monthly run of equal sums by card or with no payee account: a subscription (rent or a premium paid
+ *     between accounts is left to the bill detector);
+ *   - a payment with a terminal shape or a card code, up to `CAFE_PURCHASE_CENTS`: a café or a kiosk;
  *   - any other payment: a purchase.
- * Money in: a person pays Maksut yksityishenkilöiltä; the bank's code of interest is interest; any other payer gives money
- * back (Hyvitykset), which also holds a company's payout nothing says more of.
+ * Money in: a person pays Maksut yksityishenkilöiltä; the bank's code of interest is interest; any other payer stays Muut
+ * tulot (a salary or a benefit looks like a company's payout; a refund is paired by its payee before this step), marked as
+ * guessed so the income report still counts it as unknown.
  */
 import { weekdayOf } from "./dates.ts";
 import { hasTerminalShape } from "./industry.ts";
@@ -33,23 +35,23 @@ const WEEKDAY_END = 5;
 const isOpen = (t: Transaction): boolean =>
   t.categorySource === "default" && !t.isTransfer && ((t.amountCents < 0 && t.category === "other") || (t.amountCents > 0 && t.category === "income"));
 
-/** A payment with no payee account: what a card terminal or a web shop leaves (its reference is the sale's number). */
-const isCardPayment = (t: Transaction): boolean => hasTerminalShape(t) || !!t.mcc || !t.counterpartyIban?.trim();
+/** A payment a card terminal left: its description has the shape of a sale, or the bank gave a card code. */
+const isCardPayment = (t: Transaction): boolean => hasTerminalShape(t) || !!t.mcc;
 
-/** A card payment names the shop and its town, which is shaped like a person's name; only a payment between accounts is to a person. */
+/** A card payment names the shop and its town, which is shaped like a person's name; any other payment may be to a person. */
 const isPerson = (t: Transaction): boolean => !!t.counterparty?.trim() && !isCardPayment(t) && partyKind(t.counterparty, t.description ?? "") === "person";
 
 function outCategory(t: Transaction, run: ReadonlySet<string>): string {
   const cents = -t.amountCents;
-  if (isBenefitCard(t.merchant)) return weekdayOf(t.bookingDate) < WEEKDAY_END && cents <= LUNCH_BENEFIT_MAX_CENTS ? "restaurants" : "fitness";
+  if (isBenefitCard(t.merchant)) return weekdayOf(t.purchaseDate ?? t.bookingDate) < WEEKDAY_END && cents <= LUNCH_BENEFIT_MAX_CENTS ? "restaurants" : "fitness";
   if (isPerson(t)) return "p2p";
-  if (run.has(t.id)) return "subscriptions";
+  if (run.has(t.id) && (isCardPayment(t) || !t.counterpartyIban?.trim())) return "subscriptions";
   return isCardPayment(t) && cents <= CAFE_PURCHASE_CENTS ? "restaurants" : "shopping";
 }
 
 function inCategory(t: Transaction): string {
   if (isPerson(t)) return "p2p_in";
-  return INTEREST_CODE.test(t.bankTxnCode ?? "") ? "investment_income" : "reimbursements";
+  return INTEREST_CODE.test(t.bankTxnCode ?? "") ? "investment_income" : "income";
 }
 
 /**
