@@ -22,9 +22,10 @@ The pictures show the example household the app can load for a first look.
 - Works with Nordea, OP, Danske Bank, S-Pankki and the [other Finnish banks](docs/ENABLE_BANKING.md#which-banks)
   Enable Banking offers. It was built with Nordea's data. A bank connection lasts 180 days or less.
 - Sorts each transaction into a category and a money flow (consumption, debt, saved, income, borrowed) or a transfer.
-- Yhteenveto shows the balance and the days ahead until the next payday, with the bills due before it.
+- Yhteenveto shows the balance and the days ahead until the next payday as a range, with the bills due before it.
 - Laskut lists the bills by day. Tapahtumat lists the transactions. Raportit shows income and spending by month and category.
 - Varat ja velat tracks accounts, cards and loans.
+- Tarkistettavat is the one list of what the app cannot settle itself, such as an unknown payee.
 - Several users in one household, with optional read-only sharing of accounts.
 - Loads a statement file (CSV or camt.053) in the browser when a bank gives no account.
 
