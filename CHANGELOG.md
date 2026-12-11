@@ -3,6 +3,24 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.12.1
+
+Money and reports
+
+- The spending change of the month is the same on Yhteenveto and in Tapahtumat.
+- Yhteenveto names its balance as the checking accounts' balance.
+- Laskut: a late next date reads "Myöhässä", the headline adds up from the rows, and the ended payers say what they count.
+- Rahan käyttö leads with the whole money of the period and shows the unsplit debt under it.
+- Kauppiaat names its change column "Muutos"; the bonus panel names its period.
+
+Look
+
+- Varat ja velat no longer scrolls sideways on a phone: the debts with no balance wrap inside the card.
+- In Laskut a phone shows payee names whole instead of breaking them inside a word.
+- A payee whose rows net to a refund in Menojen erittely reads "palautusta", not "ostosta".
+- Varat ja velat: debts without a balance are named in one row instead of "saldo ei tiedossa" lines and per-row links.
+- Varat ja velat: the lit month's sum stands over its bar in the chart.
+
 ## 1.12.0
 
 - Yhteenveto draws the line to the next pay as a range.
