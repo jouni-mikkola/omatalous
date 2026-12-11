@@ -158,13 +158,13 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % [\d ]+ €$/);
   // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
   expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
-  await expect(section.locator(".loan-blank")).toContainText("saldo ei tiedossa");
+  await expect(section.locator(".loan-blank")).not.toContainText("saldo ei tiedossa");
   await expect(section.locator(".loan-blank a")).toHaveCount(0);
   await expect(section.locator("table.rt tfoot")).toHaveCount(0);
 
   // the loan nobody saved is typed in its own row here, so nothing sends the reader to the list of Tarkistettavat for it
   await expect(section.locator("#velan-tiedot").getByRole("button", { name: "Tallenna" })).toHaveCount(0);
-  await section.locator("#velan-tiedot").getByRole("button", { name: /^Velan tiedot/ }).first().click();
+  await section.locator("#velan-tiedot .lender-row-head").first().click();
   await expect(section.locator("#velan-tiedot").getByRole("button", { name: "Tallenna" })).toHaveCount(1);
   await expect(page.locator("main").getByRole("link", { name: /Lisää (velan määrä|velkojen määrät)/ })).toHaveCount(0);
 

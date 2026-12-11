@@ -27,7 +27,7 @@ export interface LenderRow {
 
 /**
  * The lenders the rows show and nobody saved, a row each with the fields of Aloitus (`LenderFields`): what is owed and
- * on which day, the rate, the instalment. One lender's fields are open at a time, none to begin with. A save makes
+ * on which day, the rate, the instalment. The row opens them; one lender's fields are open at a time, none to begin with. A save makes
  * the loan and reads the page's answer again, so the lender moves to the table of the debts with no page change.
  */
 export function LenderRows({ lenders, today, onSaved }: { lenders: readonly LenderRow[]; today: string; onSaved: () => void }) {
@@ -40,16 +40,10 @@ export function LenderRows({ lenders, today, onSaved }: { lenders: readonly Lend
       <ul className="lender-rows">
         {lenders.map((l) => (
           <li key={l.key}>
-            <div className="lender-row-head">
+            <button type="button" className="lender-row-head" aria-expanded={open === l.key} onClick={() => setPicked(open === l.key ? null : l.key)}>
               <span className="lender-row-name">{l.name}</span>
               {l.monthlyCents !== null && <span className="lender-row-sum">{t("rpt.ln_per_month", { amount: money(l.monthlyCents) })}</span>}
-              <span className="loan-unknown">{t("rpt.ln_balance_unknown")}</span>
-              {open !== l.key && (
-                <button type="button" className="btn btn-link" aria-label={`${t("set.start.loan_q")}: ${l.name}`} onClick={() => setPicked(l.key)}>
-                  {t("set.start.loan_q")}
-                </button>
-              )}
-            </div>
+            </button>
             {open === l.key && loans.data && (
               <Suspense fallback={null}>
                 <LenderFields
