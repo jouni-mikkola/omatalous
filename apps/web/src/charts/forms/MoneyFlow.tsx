@@ -17,17 +17,19 @@ const MONTHS_WITHOUT_YEAR = 12;
 /**
  * One row of the whole period and its complete months, under the name of what it does: a press picks the month and the
  * same press again, or the press of the whole period, returns to the period. The list itself is the caller's, so the
- * hero follows the pick too.
+ * hero follows the pick too. Without the whole-period chip (`whole` false) a month is always picked and a press of it changes nothing.
  */
-export function MoneyFlowMonths({ months, picked, onPick }: { months: readonly string[]; picked: string | null; onPick: (month: string | null) => void }) {
+export function MoneyFlowMonths({ months, picked, onPick, whole = true }: { months: readonly string[]; picked: string | null; onPick: (month: string | null) => void; whole?: boolean }) {
   const withYear = months.length > MONTHS_WITHOUT_YEAR;
   return (
     <div className="mf-months" role="group" aria-label={t("rpt.mf_months")}>
-      <button type="button" className="mf-month" aria-pressed={picked === null} onClick={() => onPick(null)}>
-        {t("rpt.mf_whole_period")}
-      </button>
+      {whole && (
+        <button type="button" className="mf-month" aria-pressed={picked === null} onClick={() => onPick(null)}>
+          {t("rpt.mf_whole_period")}
+        </button>
+      )}
       {months.map((m) => (
-        <button key={m} type="button" className="mf-month" aria-pressed={picked === m} onClick={() => onPick(picked === m ? null : m)}>
+        <button key={m} type="button" className="mf-month" aria-pressed={picked === m} onClick={() => onPick(picked === m && whole ? null : m)}>
           {monthLabel(m, withYear)}
         </button>
       ))}

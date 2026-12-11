@@ -40,6 +40,10 @@ interface MoneyFlowMonth {
   creditCoverCents: number;
   /** The `unsplit` band told per payee; the groups add up to the band. */
   unsplitBy: UnsplitGroup[];
+  /** The month's Menot as Vuosi and Tulot ja menot give them (`grossSpendCents`): consumption and debt service, with the debt paid from savings. The uses add money set aside and what stayed on top, so the two differ. */
+  spentCents: number;
+  /** The part of `spentCents` that was paid from savings accounts. */
+  fromSavingsCents: number;
 }
 
 export interface MoneyFlowReport {
@@ -57,6 +61,10 @@ export interface MoneyFlowReport {
   unsplitBy: UnsplitGroup[];
   /** The same picture for each complete month, oldest first. */
   months: MoneyFlowMonth[];
+  /** The Menot of those months, as in `MoneyFlowMonth.spentCents`. */
+  spentCents: number;
+  /** The part of `spentCents` paid from savings accounts. */
+  fromSavingsCents: number;
 }
 
 /**
@@ -70,14 +78,14 @@ export interface MoneyFlowReport {
  * interest and repayment; the band's parts are `unsplitBy`.
  */
 export function moneyFlowReport(ctx: AnalysisContext, range: DateRange, inputs: UserInputs, lang: Language = DEFAULT_LANGUAGE): MoneyFlowReport {
-  const { months, rows } = completeMonthRowsOf(ctx, range, lang);
+  const { months, rows, spentCents, fromSavingsCents } = completeMonthRowsOf(ctx, range, lang);
   const splits = months.map((month) => debtSplitDetail(ctx, { from: `${month}-01`, to: monthEnd(month) }, inputs));
   const parts = (p: (typeof splits)[number]) => ({ interestCents: p.interestCents, principalCents: p.principalCents });
   const split = { interestCents: sumOf(splits, (p) => p.interestCents), principalCents: sumOf(splits, (p) => p.principalCents) };
   const unsplitBy = mergeGroups(splits.flatMap((p) => p.unsplitBy));
   const whole = bandsOf(rows, split, lang);
-  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), parts(splits[i]!), lang), unsplitBy: splits[i]!.unsplitBy }));
-  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditCoverCents: whole.creditCoverCents, months: perMonth };
+  const perMonth = months.map((month, i): MoneyFlowMonth => ({ month, from: `${month}-01`, to: monthEnd(month), ...bandsOf(rows.filter((x) => x.month === monthIndex(month)), parts(splits[i]!), lang), unsplitBy: splits[i]!.unsplitBy, spentCents: spentCents[i]!, fromSavingsCents: fromSavingsCents[i]! }));
+  return { sources: whole.sources, uses: whole.uses, totalCents: whole.totalCents, unsplitBy, monthCount: months.length, creditCoverCents: whole.creditCoverCents, months: perMonth, spentCents: sumOf(spentCents, (c) => c), fromSavingsCents: sumOf(fromSavingsCents, (c) => c) };
 }
 
 /** The groups of several months as one list: a payee's months added, largest first. */

@@ -55,4 +55,16 @@ describe("Rahan lähteet ja käyttö", () => {
     expect(shown(400)).toEqual([t("rpt.mf_cover")]);
     expect(shown(1_000)).toEqual([]);
   });
+
+  it("says what Menot of Vuosi hold when they differ from the total, and the part paid from savings", () => {
+    const line = (spentCents: number, fromSavingsCents: number) => {
+      const moneyFlow = { from: "2026-01-01", to: "2026-03-31", totalCents: 301_000, sources, uses, months: [], unsplitBy: [], creditCoverCents: 0, spentCents, fromSavingsCents };
+      const ctx = { data: { moneyFlow }, range: { from: "2026-01-01", to: "2026-03-31" } } as unknown as ReportContext;
+      cleanup();
+      return render(createElement(section.Component, { ctx })).container.querySelector(".ms-panel > p.muted")?.textContent?.replace(/\s/g, "") ?? null;
+    };
+    expect(line(301_000, 0)).toBeNull();
+    expect(line(250_000, 0)).toBe("Menot2500€:kulutusjavelanhoito");
+    expect(line(250_000, 40_000)).toBe("Menot2500€:kulutusjavelanhoito,mukanasäästöiltämaksetut400€");
+  });
 });

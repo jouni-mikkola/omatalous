@@ -2,6 +2,7 @@
 import { addMonths, monthEnd } from "@banking/core";
 import { useState } from "react";
 import { MonthStack, type StackMonth, type StackPart } from "../../../charts/forms/MonthStack.tsx";
+import { MoneyFlowMonths } from "../../../charts/forms/MoneyFlow.tsx";
 import { LiveReadout } from "../../../charts/kit/Readout.tsx";
 import { query } from "../../../api.ts";
 import { HeroFigure } from "../../../components/HeroFigure.tsx";
@@ -34,11 +35,11 @@ function stepHref(address: URLSearchParams, patch: { m?: string | null; c?: stri
 }
 
 /**
- * Menojen erittely: one lime panel at every level, its content changing as the reader goes down. Level 0 and 1: the months as
- * columns stacked by group with the income as a line, the picked month's groups under it and, opened, its categories. Level 2
- * (`c` in the address): the columns of that one category, and under them its payees of the picked month, each a link to the
- * rows. A hollow outline behind a column is the same month a year earlier, drawn only where the same accounts hold that month.
- * Every figure is the answer's.
+ * Menojen erittely: one lime panel at every level, its content changing as the reader goes down. Level 0 and 1: the row of
+ * months, the picked month's figure and, under it, its categories, each a link one level down; the months' columns are Tulot ja
+ * menot's. Level 2 (`c` in the address): the columns of that one category, and under them its payees of the picked month,
+ * each a link to the rows. A hollow outline behind a column is the same month a year earlier, drawn only where the same
+ * accounts hold that month. Every figure is the answer's.
  */
 function Explorer({ ctx }: SectionProps) {
   const spending = ctx.data.spendingMonths;
@@ -57,41 +58,41 @@ function Explorer({ ctx }: SectionProps) {
   const go = (patch: Parameters<typeof stepHref>[1]) => {
     window.location.hash = stepHref(address, patch);
   };
-  const parts: StackPart[] = category ? [{ key: category.category, tint: category.tint, label: category.label }] : sm.groups.map((g) => ({ key: g.group, tint: g.tint, label: g.label }));
-  const months: StackMonth[] = sm.months.map((m, i) => {
-    const cents = category ? [category.values[i] ?? 0] : sm.groups.map((g) => g.values[i] ?? 0);
-    return {
-      month: m,
-      tick: tickOf(m, i, n),
-      name: `${monthName({ month: m, complete: sm.complete[i]!, unknown: sm.totals[i] === null }, ctx.running)}, ${answerMoney(cents.reduce((s, v) => s + v, 0))}`,
-      partial: !sm.complete[i],
-      cents,
-      income: category ? null : (incomeOf.get(m) ?? null),
-      previous: category ? category.previous[i] : sm.previousTotals[i],
-    };
-  });
-  const shown = hovered ?? picked;
-  const lit = months[shown]!;
-  const total = lit.cents.reduce((s, v) => s + v, 0);
-  const own = months[picked]!;
-  const kicker = category ? `${category.label} ${monthLong(lit.month)}` : t("rpt.ms_spend", { month: monthLong(lit.month) });
-  const before = lit.previous ?? null;
-  const year = own.month.slice(0, 4);
-  const monthWord = monthLong(own.month).replace(/ \d{4}$/, "");
+  const parts: StackPart[] = category ? [{ key: category.category, tint: category.tint, label: category.label }] : [];
+  const months: StackMonth[] = category
+    ? sm.months.map((m, i) => {
+        const cents = [category.values[i] ?? 0];
+        return {
+          month: m,
+          tick: tickOf(m, i, n),
+          name: `${monthName({ month: m, complete: sm.complete[i]!, unknown: sm.totals[i] === null }, ctx.running)}, ${answerMoney(cents[0]!)}`,
+          partial: !sm.complete[i],
+          cents,
+          income: null,
+          previous: category.previous[i],
+        };
+      })
+    : [];
+  const ownMonth = sm.months[picked]!;
+  const monthCents = (i: number) => (category ? (category.values[i] ?? 0) : sm.categories.reduce((s, c) => s + (c.values[i] ?? 0), 0));
+  // only the category's chart has columns to hover
+  const shown = category ? (hovered ?? picked) : picked;
+  const litMonth = sm.months[shown]!;
+  const total = monthCents(shown);
+  const kicker = category ? `${category.label} ${monthLong(litMonth)}` : t("rpt.ms_spend", { month: monthLong(litMonth) });
+  const before = (category ? category.previous[shown] : sm.previousTotals[shown]) ?? null;
+  const income = category ? null : (incomeOf.get(litMonth) ?? null);
+  const year = ownMonth.slice(0, 4);
+  const monthWord = monthLong(ownMonth).replace(/ \d{4}$/, "");
 
-  const groups = parts
-    .map((p, k) => ({ ...p, cents: own.cents[k]! }))
-    .filter((r) => r.cents > 0)
-    .sort((a, b) => Number(a.tint === null) - Number(b.tint === null) || b.cents - a.cents);
-  const ownTotal = own.cents.reduce((s, v) => s + v, 0);
-  const categoriesOf = (key: string) =>
-    sm.categories
-      .filter((c) => c.group === key)
-      .map((c) => ({ id: c.category, label: c.label, cents: c.values[picked] ?? 0 }))
-      .filter((c) => c.cents > 0)
-      .sort((a, b) => b.cents - a.cents);
-  const payeeHref = (name: string) => `#/transactions${query({ category: category!.category, merchant: name, from: `${own.month}-01`, to: monthEnd(own.month) })}`;
-  const rowsHref = category ? `#/transactions${query({ category: category.category, from: `${own.month}-01`, to: monthEnd(own.month) })}` : null;
+  const ownTotal = monthCents(picked);
+  const categories = sm.categories
+    .map((c) => ({ id: c.category, label: c.label, tint: c.tint, cents: c.values[picked] ?? 0 }))
+    .filter((c) => c.cents > 0)
+    .sort((a, b) => b.cents - a.cents);
+  const largest = Math.max(1, ...categories.map((c) => c.cents));
+  const payeeHref = (name: string) => `#/transactions${query({ category: category!.category, merchant: name, from: `${ownMonth}-01`, to: monthEnd(ownMonth) })}`;
+  const rowsHref = category ? `#/transactions${query({ category: category.category, from: `${ownMonth}-01`, to: monthEnd(ownMonth) })}` : null;
 
   return (
     <div className="ms ex" id={section.id}>
@@ -100,7 +101,7 @@ function Explorer({ ctx }: SectionProps) {
           <nav aria-label={t("rpt.ex_crumbs")}>
             <ol className="ex-crumbs">
               <li>{category || asked !== null ? <a href={stepHref(address, { m: null, c: null })}>{year}</a> : <span aria-current="true">{year}</span>}</li>
-              {(category || asked !== null) && <li>{category ? <a href={stepHref(address, { c: null, m: own.month })}>{monthWord}</a> : <span aria-current="true">{monthWord}</span>}</li>}
+              {(category || asked !== null) && <li>{category ? <a href={stepHref(address, { c: null, m: ownMonth })}>{monthWord}</a> : <span aria-current="true">{monthWord}</span>}</li>}
               {category && (
                 <li>
                   <span aria-current="true">{category.label}</span>
@@ -117,40 +118,46 @@ function Explorer({ ctx }: SectionProps) {
           <ul className="ms-rows">
             {before !== null && (
               <li>
-                <span>{monthLong(addMonths(lit.month, -12))}</span>
+                <span>{monthLong(addMonths(litMonth, -12))}</span>
                 <b className="num">{answerMoney(before)}</b>
               </li>
             )}
-            {!category && lit.income !== null && (
+            {income !== null && (
               <li>
                 <span>{t("rpt.strip_income")}</span>
-                <b className="num">{answerMoney(lit.income)}</b>
+                <b className="num">{answerMoney(income)}</b>
               </li>
             )}
           </ul>
         </div>
-        <MonthStack
-          months={months}
-          parts={parts}
-          picked={picked}
-          hovered={hovered}
-          part={part}
-          onHover={setHovered}
-          onPick={(i) => go({ m: sm.months[i]! })}
-          onPart={(key) => setPart((was) => (was === key ? null : key))}
-          label={category ? t("rpt.ex_category_chart", { name: category.label }) : t("rpt.ex_chart")}
-        />
-        {months.some((m) => (m.previous ?? 0) > 0) && (
-          <p className="ex-key" aria-hidden="true">
-            <i />
-            {t("rpt.ex_last_year_key")}
-          </p>
+        {category ? (
+          <>
+            <MonthStack
+              months={months}
+              parts={parts}
+              picked={picked}
+              hovered={hovered}
+              part={part}
+              onHover={setHovered}
+              onPick={(i) => go({ m: sm.months[i]! })}
+              onPart={(key) => setPart((was) => (was === key ? null : key))}
+              label={t("rpt.ex_category_chart", { name: category.label })}
+            />
+            {months.some((m) => (m.previous ?? 0) > 0) && (
+              <p className="ex-key" aria-hidden="true">
+                <i />
+                {t("rpt.ex_last_year_key")}
+              </p>
+            )}
+          </>
+        ) : (
+          <MoneyFlowMonths months={sm.months} picked={ownMonth} whole={false} onPick={(m) => go({ m })} />
         )}
         <LiveReadout text={`${kicker} ${answerMoney(total)}`} />
       </section>
       {category ? (
-        <section className="ms-list" aria-label={t("rpt.ex_payees_of", { name: category.label, month: monthLong(own.month) })}>
-          <h3 className="list-title">{monthTitle(own.month)}</h3>
+        <section className="ms-list" aria-label={t("rpt.ex_payees_of", { name: category.label, month: monthLong(ownMonth) })}>
+          <h3 className="list-title">{monthTitle(ownMonth)}</h3>
           <ul className="ms-groups ex-payees">
             {category.monthPayees[picked]!.map((p) => (
               <li key={p.name}>
@@ -176,39 +183,24 @@ function Explorer({ ctx }: SectionProps) {
           </p>
         </section>
       ) : (
-        <section className="ms-list" aria-label={monthLong(own.month)}>
-          <h3 className="list-title">{monthTitle(own.month)}</h3>
+        <section className="ms-list" aria-label={monthLong(ownMonth)}>
+          <h3 className="list-title">{monthTitle(ownMonth)}</h3>
           <ul className="ms-groups">
-            {groups.map((r) => {
-              const open = part === r.key;
-              // the bar is the row's share of the largest row, so the largest fills its track
-              const largest = Math.max(1, ...groups.map((x) => x.cents));
-              return (
-                <li key={r.key}>
-                  <button type="button" className="ms-group" aria-expanded={open} onClick={() => setPart(open ? null : r.key)}>
-                    <span className="ms-name">
-                      <i className="ms-dot" data-tint={r.tint ?? undefined} aria-hidden="true" />
-                      {r.label}
-                    </span>
-                    <span className="ms-bar" data-tint={r.tint ?? undefined} aria-hidden="true">
-                      <i ref={css({ "inline-size": `${Math.max(1, Math.round((r.cents / largest) * 100))}%` })} />
-                    </span>
-                    <span className="ms-share">{percent(r.cents / ownTotal)}</span>
-                    <b className="num">{answerMoney(r.cents)}</b>
-                  </button>
-                  {open && (
-                    <ul className="ms-cats">
-                      {categoriesOf(r.key).map((c) => (
-                        <li key={c.id}>
-                          <a href={stepHref(address, { c: c.id, m: own.month })}>{c.label}</a>
-                          <b className="num">{answerMoney(c.cents)}</b>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
+            {categories.map((c) => (
+              <li key={c.id}>
+                <a className="ms-group ex-category" href={stepHref(address, { c: c.id, m: ownMonth })}>
+                  <span className="ms-name">
+                    <i className="ms-dot" data-tint={c.tint ?? undefined} aria-hidden="true" />
+                    {c.label}
+                  </span>
+                  <span className="ms-bar" data-tint={c.tint ?? undefined} aria-hidden="true">
+                    <i ref={css({ "inline-size": `${Math.max(1, Math.round((c.cents / largest) * 100))}%` })} />
+                  </span>
+                  <span className="ms-share">{percent(c.cents / ownTotal)}</span>
+                  <b className="num">{answerMoney(c.cents)}</b>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
       )}
