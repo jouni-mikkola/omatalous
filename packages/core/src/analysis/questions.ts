@@ -5,6 +5,7 @@ import { isUnnamedMobilePay } from "../mobilepay.ts";
 import { isOffMedian, isPersonName, PAYER_ROLES, payerKeyOf, payerKeysOf, payerRoleOf, sameName, WALLET_PAYER_KEY } from "../payer-role.ts";
 import { serviceNamed } from "../payment-services.ts";
 import { holdersOf } from "../categorize-people.ts";
+import { shopBase } from "../merchant-family.ts";
 import { nameOf, samePerson, userNameOf } from "../person-names.ts";
 import { steadyBy } from "../returns.ts";
 import { proposalWeight } from "../shared.ts";
@@ -126,8 +127,14 @@ interface Group {
   names: Map<string, number>;
 }
 
-/** The key a payee is grouped by: a person written "First Last" or "Last First" is one payee. Any other payee is its own name. */
+/**
+ * The key a payee is grouped by: a shop written with a place, a company form or a store number after it (`shopBase`) is
+ * one payee, and so is a person written "First Last" or "Last First". Any other payee is its own name.
+ */
 function payeeKey(merchant: string): string {
+  // a shop's name with a place after it is shaped like a person's: the shop is read first
+  const base = shopBase(merchant);
+  if (base !== null) return `shop:${base}`;
   const words = [...nameOf(merchant)];
   // letters, spaces and hyphens only, so numbered branches of a shop never join
   return words.length >= 2 && /^[\p{L}\s-]+$/u.test(merchant) && isPersonName(merchant) ? `name:${words.sort().join(" ")}` : merchant;

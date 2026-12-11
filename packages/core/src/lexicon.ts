@@ -94,7 +94,7 @@ export function isWalletAlone(name: string): boolean {
   if (alone === undefined) ALONE.set(name, (alone = NO_CONTRACT.test(fold(name)) && !/\p{L}/u.test(withoutServices(fold(name), true))));
   return alone;
 }
-const NO_CONTRACT = words(["EPASSI", "SMARTUM", "EDENRED", "PAYSAFECARD", ...PAYMENT_SERVICES.filter((s) => s.textMerchant).flatMap((s) => s.names)].map(spell).join("|"));
+const NO_CONTRACT = words(["EPASSI", "SMARTUM", "EDENRED", "TYKY", "PAYSAFECARD", ...PAYMENT_SERVICES.filter((s) => s.textMerchant).flatMap((s) => s.names)].map(spell).join("|"));
 // asked of every row of a history, and a household's payee names are few
 const ALONE = new Map<string, boolean>();
 

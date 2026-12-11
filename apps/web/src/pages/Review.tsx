@@ -240,6 +240,7 @@ function ItemCard({ item, position, of, smallLeft, meta, heading, busy, waiting,
         </ul>
       )}
       {all && (item.rowCount ?? 0) > own.length && <p className="review-note">{t("set.rv.newest_of", { shown: own.length, total: item.rowCount ?? 0 })}</p>}
+      {(item.kind === "payee_out" || item.kind === "payee_in") && (item.names?.length ?? 0) > 1 && <p className="review-note">{t("set.rv.answer_covers_names", { names: item.names!.filter((n) => n !== item.merchant).join(", ") })}</p>}
 
       <h2 id="review-q" className="review-q" ref={heading} tabIndex={-1}>
         {/* in the heading, so the focus that moves here says the place once, with the question */}

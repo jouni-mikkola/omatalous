@@ -1,4 +1,4 @@
-import { type CategoryRule, categoryForCompany, enrichIsland, enrichTransactionsPausing, fold, normalizeIban, type Transaction } from "@banking/core";
+import { type CategoryRule, categoryForCompany, enrichIsland, enrichTransactionsPausing, fold, normalizeIban, shopBase, type Transaction } from "@banking/core";
 import type { FinanceRepo } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import type { SettingsRepo } from "../db/settings-repo.ts";
@@ -197,7 +197,7 @@ const ISLAND_MAX_ROWS = 20_000;
 export interface MerchantChange {
   /** The merchants the change is about. */
   merchants: readonly string[];
-  /** A merchant rule: every merchant whose folded name equals one of these is in it too. */
+  /** A merchant rule: every merchant whose folded name equals one of these, or that is the same shop (`shopBase`), is in it too. */
   rule: boolean;
   /** What the rows the change set by hand were before it. */
   before: ReadonlyMap<string, Pick<Transaction, "category" | "categorySource">>;
@@ -219,7 +219,9 @@ export async function reprocessMerchantChange(repo: FinanceRepo, settings: Setti
     let merchants = [...change.merchants];
     if (change.rule) {
       const names = new Set(merchants.map((m) => fold(m)));
-      merchants = (await repo.merchantNames()).filter((m) => names.has(fold(m)));
+      // the rule also takes the other spellings of the shop (`exactPattern`)
+      const shops = new Set(merchants.flatMap((m) => shopBase(m) ?? []));
+      merchants = (await repo.merchantNames()).filter((m) => names.has(fold(m)) || shops.has(shopBase(m) ?? ""));
     }
     const [rows, accounts, rules, industries, outsideMatches, roles, household, loans, outsideSums] = await Promise.all([
       repo.transactionsOfMerchants(merchants),

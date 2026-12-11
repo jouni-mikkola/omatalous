@@ -59,6 +59,7 @@ export const FI_SET_RI = {
   "set.ri.the_bill_was_expected_on": "Laskua odotettiin {date}, mutta sitä ei ole tullut.",
   "set.ri.what_did_these_payments_go": "Mihin nämä maksut menivät?",
   "set.ri.which_category_do_these_payments": "Mihin kategoriaan nämä maksut kuuluvat?",
+  "set.ri.what_is_the_benefit_used_for": "Mihin käytät tätä etua?",
   "set.ri.what_is_this_income": "Mitä tämä tulo on?",
   "set.ri.what_are_these_payments": "Mitä nämä maksut ovat?",
   "set.ri.whose_money_was_this": "Kenen rahaa tämä oli?",

@@ -397,6 +397,7 @@ const DEALER_RULES: readonly CompiledRule[] = [
 
 /** User rules (low priority number) are placed before the built-in rules. */
 export function compileRules(userRules: readonly CategoryRule[]): CompiledRule[] {
+  const exactNames = new Set(userRules.filter((r) => r.field === "merchant_exact").map((r) => fold(r.pattern.trim()).replace(/\s+/g, " ")));
   const user = userRules
     .filter((r) => !namesUnknownMerchant(r))
     .sort((a, b) => a.priority - b.priority)
@@ -406,7 +407,7 @@ export function compileRules(userRules: readonly CategoryRule[]): CompiledRule[]
       category: r.category,
       field: r.field,
       byUser: true,
-      test: r.field === "merchant_exact" ? exactPattern(r.pattern) : compilePattern(r.pattern),
+      test: r.field === "merchant_exact" ? exactPattern(r.pattern, exactNames) : compilePattern(r.pattern),
     }));
   const builtin = (rules: readonly BuiltinRule[]) => rules.map<CompiledRule>((r) => ({
     category: r.category,

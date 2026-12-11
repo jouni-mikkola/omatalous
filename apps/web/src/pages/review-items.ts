@@ -40,6 +40,8 @@ interface PayeeItem extends Base {
   count: number;
   lastDate: string;
   service?: string;
+  /** A benefit wallet: asked what the benefit is used for. */
+  benefit?: true;
   /** The categories the payee may be, the guess first when there is one; none when the app has no evidence. */
   picks: string[];
   /** The app's guess and why, when its evidence is strong enough; the household decides. */
@@ -335,7 +337,7 @@ export function nameOf(item: ReviewItem): string {
 export function questionOf(item: ReviewItem): string {
   switch (item.kind) {
     case "payee_out":
-      return item.service ? t("set.ri.what_did_these_payments_go") : t("set.ri.which_category_do_these_payments");
+      return item.service ? t("set.ri.what_did_these_payments_go") : item.benefit ? t("set.ri.what_is_the_benefit_used_for") : t("set.ri.which_category_do_these_payments");
     case "payee_in":
       return t("set.ri.what_is_this_income");
     case "payer":

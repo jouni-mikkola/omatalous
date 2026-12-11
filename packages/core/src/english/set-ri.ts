@@ -57,6 +57,7 @@ export const EN_SET_RI: Record<keyof typeof FI_SET_RI, string> = {
   "set.ri.the_bill_was_expected_on": "The bill was expected on {date} but has not come.",
   "set.ri.what_did_these_payments_go": "What did these payments go to?",
   "set.ri.which_category_do_these_payments": "Which category do these payments belong to?",
+  "set.ri.what_is_the_benefit_used_for": "What do you use this benefit for?",
   "set.ri.what_is_this_income": "What is this income?",
   "set.ri.what_are_these_payments": "What are these payments?",
   "set.ri.whose_money_was_this": "Whose money was this?",

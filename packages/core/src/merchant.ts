@@ -18,12 +18,17 @@ export { cardIssuerName, cardIssuerOfAccountText, cardName } from "./merchant-ca
 /** Brands that are a first name or a surname too: a row of two plain name words ("STARK TONY") is a person's, not theirs. */
 const NAMES_TOO = new Set(["Stark", "Elisa"]);
 
+/** The benefit wallets: a row under the wallet alone names no venue, so what the benefit was spent on is asked once per wallet. */
+const BENEFIT_CARDS: ReadonlySet<string> = new Set(["Epassi", "Smartum", "Edenred", "Tyky"]);
+export const isBenefitCard = (merchant: string): boolean => BENEFIT_CARDS.has(merchant);
+
 /** [pattern on folded upper-case text, display name]. The first match wins. */
 const BRANDS: ReadonlyArray<readonly [RegExp, string]> = [
   // benefit wallets under their company's whole name; with a shop after the name ("EPASSI LOUNAS X") the row keeps it
   [/^EPASSI(?: (?:PAYMENTS|FINLAND|SUOMI|OY|OYJ|AB))*$/, "Epassi"],
   [/^SMARTUM(?: (?:FINLAND|SUOMI|OY|OYJ|AB))*$/, "Smartum"],
   [/^EDENRED(?: (?:FINLAND|SUOMI|OY|OYJ|AB))*$/, "Edenred"],
+  [/^TYKY$/, "Tyky"],
   [/^K-?SUPERMARKET/, "K-Supermarket"],
   [/^K-?CITYMARKET/, "K-Citymarket"],
   [/^K-?MARKET/, "K-Market"],

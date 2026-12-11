@@ -34,7 +34,10 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }
     case "payee_out":
     case "payee_in":
       return (
-        <CategoryChoices item={item} income={item.kind === "payee_in"} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(() => Promise.all((item.names ?? [item.merchant]).map((pattern) => api("/api/rules", { method: "POST", body: { field: "merchant_exact", pattern, category } }))))} />
+        <CategoryChoices item={item} income={item.kind === "payee_in"} categories={meta.categories} busy={busy} onPick={(category) => onAnswer(async () => {
+          // one after another: each write redoes the rows of the household
+          for (const pattern of item.names ?? [item.merchant]) await api("/api/rules", { method: "POST", body: { field: "merchant_exact", pattern, category } });
+        })} />
       );
     case "payer":
       return <Buttons choices={payerChoices(item)} busy={busy} label={named} onPick={(role) => onAnswer(() => payerCalls.say(item.key, role))} />;

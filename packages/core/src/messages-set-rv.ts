@@ -12,6 +12,7 @@ export const FI_SET_RV = {
   "set.rv.do_not_ask_about_this": "Älä kysy tästä enää",
   "set.rv.skip_ask_later": "Ohita",
   "set.rv.newest_of": "{shown} uusinta {total} tapahtumasta",
+  "set.rv.answer_covers_names": "Vastaus koskee myös nimiä: {names}.",
   "set.rv.hide_rows": "Piilota tapahtumat: {name}",
   "set.rv.show_rows": "Näytä tapahtumat: {name}",
   "set.rv.small_questions": "Pienet kysymykset ({n})",

@@ -142,6 +142,20 @@ describe("the review queue", () => {
     expect(await ids(t.admin)).not.toContain("payee_out:Happy Dog Trimmi West");
   });
 
+  it("a benefit wallet is asked once what the benefit is used for, and the answer takes its rows", async () => {
+    const t = await household();
+    const repo = t.s.finance(t.adminId);
+    await ingestTransactions(repo, "chk", MONTHS.flatMap((m) => [raw(`${m}-13`, -20, "PTL*EPASSI", "KORTTIOSTO"), raw(`${m}-14`, -20, "EDENRED FINLAND OY", "KORTTIOSTO")]), "csv");
+    await reprocess(repo, t.s.settings);
+    const items = (await queue(t.admin)).filter((i) => i.benefit);
+    expect(items.map((i) => i.id).sort()).toEqual(["payee_out:Edenred", "payee_out:Epassi"]);
+    expect(items[0]!.picks).toEqual(["restaurants", "fitness", "entertainment"]);
+    expect(items[0]!.guess).toBeUndefined();
+    expect((await t.admin.call("POST", "/api/rules", { field: "merchant_exact", pattern: "Epassi", category: "fitness" })).status).toBe(200);
+    expect(await ids(t.admin)).not.toContain("payee_out:Epassi");
+    expect(new Set((await repo.allTransactions()).filter((r) => r.merchant === "Epassi").map((r) => r.category))).toEqual(new Set(["fitness"]));
+  });
+
   it("a loan's payment to fill in is the bank's whole charge, also on an account the viewer counts at a part", async () => {
     const t = await household();
     const eero = await t.member("eero");

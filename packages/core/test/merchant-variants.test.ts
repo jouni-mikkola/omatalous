@@ -1,6 +1,8 @@
 /** One payee written differently by the bank is one merchant. Every name here is made up. */
 import { describe, expect, it } from "vitest";
 import { normalizeMerchant } from "../src/merchant.ts";
+import { categorize, compileRules } from "../src/categorize.ts";
+import { sameShop } from "../src/merchant-family.ts";
 import { mergeMerchantVariants } from "../src/merchant-variants.ts";
 
 const rowsOf = (...names: string[]) => names.map((merchant, i) => ({ id: `r${i}`, merchant }));
@@ -38,6 +40,42 @@ describe("mergeMerchantVariants", () => {
   });
 });
 
+describe("one shop written with a place, a company form or a store number (sameShop)", () => {
+  it.each([
+    ["Rusta Jyvaskyla", "Rusta Oy"],
+    ["Rusta Espoo 12", "Rusta"],
+    ["Gloria Jyvaskyl", "Gloria Jyvaskyla"],
+    ["Caffitella Vaaj", "Caffitella Sepp"],
+    ["Rusta Jyvaskyla Kel", "Rusta Espoo"],
+    ["Mallitalo Ab", "Mallitalo Iso Omena"],
+  ])("%s and %s are one shop", (a, b) => expect(sameShop(a, b)).toBe(true));
+
+  it.each([
+    ["Kahvila Ilo", "Kahvila Ilmari"],
+    ["Kauppa Espoo", "Kauppa Turku"],
+    ["Jyvaskylan Pet", "Jyvaskylan Meh"],
+    ["Pizzeria Mamma Mia", "Pizzeria Mamma Roma"],
+    ["Matti Virtanen", "Matti Virtanen Oy"],
+    ["Amazon Luxembourg", "Amazon Espoo"],
+    ["Mobilepay Rusta", "Mobilepay Rusta Oy"],
+    ["Karkkainen Matti", "Karkkainen Oy"],
+    ["Rusta Eats", "Rusta Oy"],
+  ])("%s and %s are two", (a, b) => expect(sameShop(a, b)).toBe(false));
+
+  it("a rule for one spelling reaches the others, but not a spelling with a rule of its own", () => {
+    const row = (merchant: string) => ({ merchant, counterparty: null, description: merchant, mcc: null, amountCents: -2000 });
+    const rules = compileRules([
+      { field: "merchant_exact", pattern: "Rusta Espoo", category: "shopping", priority: 5 },
+      { field: "merchant_exact", pattern: "Rusta Turku", category: "home", priority: 5 },
+    ]);
+    expect(categorize(row("Rusta Oy"), rules).category).toBe("shopping");
+    expect(categorize(row("Rusta Turku"), rules).category).toBe("home");
+    expect(categorize(row("Rusta Eats"), rules).category).not.toBe("shopping");
+    // the bare name is its own: an upgrade that joins spellings leaves it with the rows it chose it for
+    expect(categorize(row("Rusta"), rules).category).not.toBe("shopping");
+  });
+});
+
 describe("brands a card account writes with the town glued on", () => {
   it.each([
     [null, "Osto FIN JYVASKYLA MCDJYVASKYLAPALOKKA", "McDonald's"],
@@ -47,5 +85,6 @@ describe("brands a card account writes with the town glued on", () => {
     ["ToriIltalaukku/Juhlal", "260930002782 HELSINKI", "Tori"],
     ["Tori ASUS RT-AC2900 wi", "251019001269 HELSINKI", "Tori"],
     ["Tori Kebab", "Kortti 1234", "Tori Kebab"],
+    ["TYKY", "Kortti 1234", "Tyky"],
   ])("%s %s → %s", (counterparty, description, expected) => expect(normalizeMerchant(counterparty, description)).toBe(expected));
 });

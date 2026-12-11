@@ -10,6 +10,7 @@ export const EN_SET_RV: Record<keyof typeof FI_SET_RV, string> = {
   "set.rv.do_not_ask_about_this": "Do not ask about this again",
   "set.rv.skip_ask_later": "Skip",
   "set.rv.newest_of": "The newest {shown} of {total} transactions",
+  "set.rv.answer_covers_names": "The answer also covers the names: {names}.",
   "set.rv.hide_rows": "Hide transactions: {name}",
   "set.rv.show_rows": "Show transactions: {name}",
   "set.rv.small_questions": "Small questions ({n})",
