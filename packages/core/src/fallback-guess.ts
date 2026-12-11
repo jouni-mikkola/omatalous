@@ -30,6 +30,7 @@ import { daysBetween, weekdayOf } from "./dates.ts";
 import { ROUND_DEPOSIT_CENTS, ROUND_DEPOSITS } from "./gambling-services.ts";
 import { hasTerminalShape } from "./industry.ts";
 import { fold, isBenefitCard } from "./merchant.ts";
+import { isUnnamedMobilePay } from "./mobilepay.ts";
 import { isPersonName } from "./payer-role.ts";
 import { isSavingsAccountText } from "./wording.ts";
 import { partyKind } from "./party-kind.ts";
@@ -98,7 +99,7 @@ function gamblingEvidence(next: readonly Transaction[]): Set<string> {
   return new Set([...by].filter(([, s]) => s.named || s.round >= ROUND_DEPOSITS || (s.paid.size > 0 && s.back.some((cents) => !s.paid.has(cents)))).map(([merchant]) => merchant));
 }
 
-/** The payments to an intermediary that something else explains: the same sum came back from it (a refund), or a person repaid it with a text of what it was for (a shop's goods bought for them). */
+/** The payments to an intermediary that something else explains: the same sum came back from it (a refund), or a person (money in read as from people, matched to the payment as a return or not read at all; wallet text with no name aside) repaid it with a text of what it was for (a shop's goods bought for them). */
 function explainedPayments(next: readonly Transaction[]): Set<string> {
   const explained = new Set<string>();
   const moneyIn = next.filter((t) => t.amountCents > 0 && !t.isTransfer);
@@ -106,7 +107,7 @@ function explainedPayments(next: readonly Transaction[]): Set<string> {
     if (t.amountCents >= 0 || t.isTransfer || !isTopUpService(t)) continue;
     const date = t.purchaseDate ?? t.bookingDate;
     const days = (r: Transaction) => daysBetween(date, r.bookingDate);
-    const repaid = (r: Transaction) => days(r) >= 0 && days(r) <= REPAYMENT_DAYS && /\p{L}{3}/u.test(r.description ?? "") && !!r.counterparty?.trim() && isPersonName(r.counterparty);
+    const repaid = (r: Transaction) => days(r) >= 0 && days(r) <= REPAYMENT_DAYS && (isOpen(r) || r.category === "p2p_in" || r.categorySource === "match") && !isUnnamedMobilePay(r) && /\p{L}{3}/u.test(r.description ?? "") && !!r.counterparty?.trim() && isPersonName(r.counterparty);
     if (moneyIn.some((r) => r.amountCents === Math.abs(t.amountCents) && ((r.merchant === t.merchant) || repaid(r)))) explained.add(t.id);
   }
   return explained;
