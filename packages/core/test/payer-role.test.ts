@@ -500,7 +500,7 @@ describe("the questions about a payer", () => {
   it("keeps the question when the money out to the steady payer is a bill, or comes from before their payments", () => {
     const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
     const bill = fromVille(-600, "2026-10-12", { reference: "RF031214762430465852635" });
-    expect(payersOf(ask([anchor(), ...villeRows(), ...paid, bill], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
+    expect(payersOf(ask([anchor(), ...villeRows(), ...paid, bill], []))).toMatchObject([{ key: VILLE, proposal: "household" }]);
     const early = ["2026-01-10", "2026-02-10", "2026-03-10"].map((d) => fromVille(-80, d));
     expect(payersOf(ask([anchor(), ...villeRows(), ...early], []))).toMatchObject([{ key: VILLE }]);
   });

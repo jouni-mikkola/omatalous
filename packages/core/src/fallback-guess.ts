@@ -11,22 +11,26 @@
  *   - a benefit wallet (Epassi, Smartum): a lunch-sized payment on a weekday is lunch, any other is exercise; payments of
  *     one sum follow the wallet's other payments of that sum (lunch when most of them are, exercise when most are not,
  *     and on a tie each reads its own weekday);
- *   - a payment service whose payments are mostly top-ups of a gambling account (Zimpler, Paysafe), when the merchant is
- *     the service itself and not a shop it paid for: Rahapelit;
+ *   - a payment to an intermediary of gambling money (Zimpler, Paysafe), when the merchant is the service itself and not a
+ *     shop it paid for: Rahapelit only with gambling evidence from the household's own rows through that service (a row
+ *     filed as gambling, a payout back that is no refund of a payment, a series of round deposits), never from the name;
+ *     a payment a refund of the same sum came back for, or that a person repaid with a text of what it was for, is a purchase;
  *   - a payee that looks like a person: Maksut yksityishenkilöille;
  *   - a payee paid in a monthly run of equal sums by card or with no payee account: a subscription (rent or a premium paid
  *     between accounts is left to the bill detector);
  *   - a payment with a terminal shape or a card code, up to `CAFE_PURCHASE_CENTS`: a café or a kiosk;
  *   - any other payment: a purchase.
- * Money in: a person pays Maksut yksityishenkilöiltä; the bank's code of interest is interest; a top-up service pays
- * Rahapelit (a win) only when the household paid that service as gambling, else it stays a payout (a freelance or
- * marketplace payout comes through the same services); a company's payout that names a deposit is the household's own saving coming back (Siirto säästöön);
+ * Money in: a person pays Maksut yksityishenkilöiltä; the bank's code of interest is interest; an intermediary pays
+ * Rahapelit (a win) only with the same evidence, else it stays a payout (a freelance or marketplace payout comes
+ * through the same services); a company's payout that names a deposit is the household's own saving coming back (Siirto säästöön);
  * any other payer stays Muut tulot (a salary or a benefit looks like a company's payout; a refund is paired by its payee
  * before this step), marked as guessed so the income report still counts it as unknown.
  */
-import { weekdayOf } from "./dates.ts";
+import { daysBetween, weekdayOf } from "./dates.ts";
+import { ROUND_DEPOSIT_CENTS, ROUND_DEPOSITS } from "./gambling-services.ts";
 import { hasTerminalShape } from "./industry.ts";
 import { fold, isBenefitCard } from "./merchant.ts";
+import { isPersonName } from "./payer-role.ts";
 import { isSavingsAccountText } from "./wording.ts";
 import { partyKind } from "./party-kind.ts";
 import { monthlyRunRows } from "./returns.ts";
@@ -39,7 +43,10 @@ const INTEREST_CODE = /-INTR$/;
 /** Monday to Friday, as `weekdayOf` counts from Monday 0. */
 const WEEKDAY_END = 5;
 
-/** A payment service of top-ups of a gambling account, as the merchant: a shop the service paid for names itself instead. */
+/** The days after a payment within which a person's repayment of the same sum counts as its repayment. */
+const REPAYMENT_DAYS = 14;
+
+/** An intermediary of gambling money, as the merchant: a shop the service paid for names itself instead. */
 const isTopUpService = (t: Transaction): boolean => isGamblingTopUpService(fold(t.merchant));
 
 /** A payout that names a deposit; the bank wraps its text in lines, so a word may be cut in two. */
@@ -71,19 +78,53 @@ function walletSums(open: readonly Transaction[]): Map<string, string> {
   return new Map([...seen].filter(([, c]) => c.all >= 2 && c.lunch * 2 !== c.all).map(([key, c]) => [key, c.lunch * 2 > c.all ? "restaurants" : "fitness"]));
 }
 
-function outCategory(t: Transaction, run: ReadonlySet<string>, wallet: ReadonlyMap<string, string>): string {
+/**
+ * The intermediaries (by merchant) the household's own rows show carrying gambling: a row filed as gambling that no guess
+ * made, money back of a sum no payment was (a refund returns the sum paid), or a series of round deposits.
+ */
+function gamblingEvidence(next: readonly Transaction[]): Set<string> {
+  const by = new Map<string, { named: boolean; paid: Set<number>; round: number; back: number[] }>();
+  for (const t of next) {
+    if (t.isTransfer || !isTopUpService(t)) continue;
+    const seen = by.get(t.merchant) ?? { named: false, paid: new Set<number>(), round: 0, back: [] };
+    if (t.category === "gambling" && t.categorySource !== "fallback" && t.categorySource !== "match") seen.named = true;
+    if (t.amountCents > 0) seen.back.push(t.amountCents);
+    else {
+      seen.paid.add(-t.amountCents);
+      if (t.amountCents % ROUND_DEPOSIT_CENTS === 0) seen.round++;
+    }
+    by.set(t.merchant, seen);
+  }
+  return new Set([...by].filter(([, s]) => s.named || s.round >= ROUND_DEPOSITS || (s.paid.size > 0 && s.back.some((cents) => !s.paid.has(cents)))).map(([merchant]) => merchant));
+}
+
+/** The payments to an intermediary that something else explains: the same sum came back from it (a refund), or a person repaid it with a text of what it was for (a shop's goods bought for them). */
+function explainedPayments(next: readonly Transaction[]): Set<string> {
+  const explained = new Set<string>();
+  const moneyIn = next.filter((t) => t.amountCents > 0 && !t.isTransfer);
+  for (const t of next) {
+    if (t.amountCents >= 0 || t.isTransfer || !isTopUpService(t)) continue;
+    const date = t.purchaseDate ?? t.bookingDate;
+    const days = (r: Transaction) => daysBetween(date, r.bookingDate);
+    const repaid = (r: Transaction) => days(r) >= 0 && days(r) <= REPAYMENT_DAYS && /\p{L}{3}/u.test(r.description ?? "") && !!r.counterparty?.trim() && isPersonName(r.counterparty);
+    if (moneyIn.some((r) => r.amountCents === Math.abs(t.amountCents) && ((r.merchant === t.merchant) || repaid(r)))) explained.add(t.id);
+  }
+  return explained;
+}
+
+function outCategory(t: Transaction, run: ReadonlySet<string>, wallet: ReadonlyMap<string, string>, gambling: ReadonlySet<string>, explained: ReadonlySet<string>): string {
   const cents = -t.amountCents;
   if (isBenefitCard(t.merchant)) return cents > LUNCH_BENEFIT_MAX_CENTS ? "fitness" : (wallet.get(sumOf(t)) ?? (isLunchSized(t) ? "restaurants" : "fitness"));
-  if (isTopUpService(t)) return "gambling";
+  if (isTopUpService(t) && gambling.has(t.merchant) && !explained.has(t.id)) return "gambling";
   if (isPerson(t)) return "p2p";
   if (run.has(t.id) && (isCardPayment(t) || !t.counterpartyIban?.trim())) return "subscriptions";
   return isCardPayment(t) && cents <= CAFE_PURCHASE_CENTS ? "restaurants" : "shopping";
 }
 
-function inCategory(t: Transaction, paidAsGambling: ReadonlySet<string>): string {
+function inCategory(t: Transaction, gambling: ReadonlySet<string>): string {
   if (isPerson(t)) return "p2p_in";
   if (INTEREST_CODE.test(t.bankTxnCode ?? "")) return "investment_income";
-  if (isTopUpService(t) && paidAsGambling.has(t.merchant)) return "gambling";
+  if (isTopUpService(t) && gambling.has(t.merchant)) return "gambling";
   return t.counterparty?.trim() && namesDeposit(t) ? "savings" : "income";
 }
 
@@ -97,8 +138,8 @@ export function applyFallbackGuess(next: readonly Transaction[], skip: ReadonlyS
   if (!open.length) return false;
   const run = monthlyRunRows(open.filter((t) => t.amountCents < 0));
   const wallet = walletSums(open);
-  // the merchants of a top-up service the household paid as gambling, in the history or by this guess
-  const paidAsGambling = new Set(next.filter((t) => t.amountCents < 0 && !t.isTransfer && (t.category === "gambling" || (isOpen(t) && !skip.has(t.id) && isTopUpService(t)))).map((t) => t.merchant));
-  for (const t of open) Object.assign(t, { category: t.amountCents < 0 ? outCategory(t, run, wallet) : inCategory(t, paidAsGambling), categorySource: "fallback" });
+  const gambling = gamblingEvidence(next);
+  const explained = explainedPayments(next);
+  for (const t of open) Object.assign(t, { category: t.amountCents < 0 ? outCategory(t, run, wallet, gambling, explained) : inCategory(t, gambling), categorySource: "fallback" });
   return true;
 }

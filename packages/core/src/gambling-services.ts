@@ -16,8 +16,8 @@ import { words } from "./wording.ts";
 
 const SERVICES = PAYMENT_SERVICES.filter((s) => s.textMerchant).map((s) => ({ name: s.name, re: words(s.names.join("|"), true) }));
 
-const ROUND_DEPOSIT_CENTS = 500;
-const ROUND_DEPOSITS = 4;
+export const ROUND_DEPOSIT_CENTS = 500;
+export const ROUND_DEPOSITS = 4;
 
 /** The text-merchant service a row's payee names, else null. */
 const serviceOf = (t: Transaction): string | null => {

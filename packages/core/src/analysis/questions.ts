@@ -1,4 +1,4 @@
-import { dayNumber } from "../dates.ts";
+import { dayNumber, monthOf } from "../dates.ts";
 import { type LoanProposal, loanProposals } from "../loan-detect.ts";
 import { isUnknownMerchant } from "../merchant.ts";
 import { isUnnamedMobilePay } from "../mobilepay.ts";
@@ -9,7 +9,7 @@ import { shopBase } from "../merchant-family.ts";
 import { nameOf, samePerson, userNameOf } from "../person-names.ts";
 import { steadyBy } from "../returns.ts";
 import { proposalWeight } from "../shared.ts";
-import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS } from "../thresholds.ts";
+import { ASK_PAYEE_CENTS, ASK_PAYEE_PAYMENTS, HOUSEHOLD_MEMBER_MONTHS } from "../thresholds.ts";
 import { normalizeIban } from "../transfers.ts";
 import type { IsoDate, PayerInput, PayerRole, UserInputs } from "../types.ts";
 import { type AnalysisContext, type AnalysisTx, netSpend, spendRows } from "./context.ts";
@@ -179,9 +179,11 @@ const isOpenIncome = (t: AnalysisTx, netted: ReadonlySet<string>) =>
 /**
  * The role to propose for a payer, by its largest row of the window: pay or a benefit, a sale, the member's own money
  * (the row's name is the member's own and its IBAN is no account of the view, so it is no transfer pair), a steady
- * share of the common costs. Never a gift. A member of the household is no question: `applyPayerRoles` reads them as such.
+ * share of the common costs. Never a gift. A steady payer the household pays in months of its own is proposed as a member;
+ * the one who passes the member test (`householdMemberTest`) is read as one without a question, so this is the one who fails it.
  */
-function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>): PayerRole | null {
+function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>, ofHousehold: boolean): PayerRole | null {
+  if (ofHousehold) return "household";
   if (t.category === "salary" || t.category === "benefits") return "pay";
   if (t.category === "sales") return "sales";
   const iban = normalizeIban(t.counterpartyIban);
@@ -220,6 +222,12 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const ownIbans = new Set(ctx.accounts.map((a) => normalizeIban(a.iban)));
   const own = userNameOf(ctx.accounts);
   const coHolders = holdersOf(ctx.accounts).others;
+  // the months the household paid each person: a person paid in three months or more and steadily paying is proposed as one of the household
+  const monthsOut = new Map<string, Set<string>>();
+  for (const t of ctx.txs) {
+    const k = t.amountCents < 0 && !t.isTransfer ? payerKeyOf(t, ctx.pooled) : null;
+    if (k) monthsOut.set(k, (monthsOut.get(k) ?? new Set()).add(monthOf(t.bookingDate)));
+  }
   const items: PayerQuestion[] = [];
   const covered = new Set<string>();
   for (const [key, all] of byPayer) {
@@ -239,7 +247,8 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const offMedianCents = typical === undefined ? [] : open.filter((t) => isOffMedian(t.amountCents, typical)).map((t) => incomeAsAsked(t, ctx.netted));
     const named = all.every((t) => isPersonName(t.counterparty));
     const options = rolesOfPayer(isPerson, named);
-    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans);
+    const bothWays = typical !== undefined && [...(rawKeys.get(key) ?? [key])].some((k) => (monthsOut.get(k)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
+    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans, named && bothWays);
     items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents });
     for (const t of open) covered.add(t.merchant);
   }

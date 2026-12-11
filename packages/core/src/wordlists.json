@@ -605,7 +605,7 @@
       }
     },
     "GAMBLING_TOPUP_SERVICES": {
-      "about": "Payment services whose payments from a household are mostly top-ups of a gambling or gaming account. Only the guess for a payment to one that nothing else names reads them so.",
+      "about": "Payment services that stand between a household and a gambling or gaming account. Only the guess for a payment to one that nothing else names reads them, and only with gambling evidence in the household's own rows through that service.",
       "alternatives": [
         "ZIMPLER",
         "PAYSAFECARD",

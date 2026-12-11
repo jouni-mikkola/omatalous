@@ -262,12 +262,16 @@ is never changed.
 8. A row nothing recognised is filed as a guess of the evidence it has (`fallback-guess.ts`, source `fallback`), so no
    row stays in *Muut menot* or *Muut tulot*. Money out: a benefit wallet is lunch on a weekday up to the lunch size and
    exercise otherwise, and payments of one sum follow the wallet's other payments of that sum; a payment service of
-   gambling top-ups is *Rahapelit*; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
+   gambling money (Zimpler, Paysafe, Skrill) is an intermediary, a role and no merchant: its payment is *Rahapelit* only
+   with gambling evidence from the household's own rows through that service (a row filed as gambling, a payout back
+   that is no refund of a payment, a series of round deposits) and otherwise a purchase; a payment a refund of the same
+   sum came back for, or that a person repaid within two weeks with a text of what it was for, is a purchase and the
+   repayment takes its category; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
    equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
    detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up
    to the café size is a café or a kiosk; any other is a purchase. Money in: a person is *Maksut yksityishenkilöiltä*,
-   the bank's code of interest is interest, a top-up service pays *Rahapelit* only when the household paid that service as
-   gambling (else its payout is income), a company's payout that names a deposit is
+   the bank's code of interest is interest, an intermediary pays *Rahapelit* only with the same evidence (else its payout is
+   income), a company's payout that names a deposit is
    the household's own saving coming back (*Siirto säästöön*, the interest in it included), any other payer stays *Muut tulot* and counts as unknown income. The row
    counts as that category in every figure and is marked as a guess. It is no recognition: a transfer pair still takes
    it, a spending-rise alert leaves it out, and Tarkistettavat asks about it as about a row at the default. A refund
@@ -704,6 +708,10 @@ asked or under 95 % is classified. A question has one of five kinds:
   transfer, no spending, saving, income or borrowing. A steady person whose money out is rent, a bill or carries a
   reference, or whose payments name rent or maintenance (*vuokra*, *elatus*), is asked about, with *Kotitalouden jäsen*
   proposed: a tenant or a parent paying maintenance looks the same otherwise.
+
+The Poliisi list of licensed gambling operators (licences start 1.7.2027) and its payment-block list are not read: the
+licence list holds legal names that rarely match a statement text, and absence from it says nothing of a foreign
+operator. The evidence above comes from the household's own rows and the trade register's class (TOL 92).
 
 The questions come largest sum first (the window's sum; a loan's is twelve payments, or with no monthly figure what it owes at least or its latest payment, `proposalWeight`), ties by kind and name. The block lists five, or three when the inputs
 carry payer roles; `total` counts them all. A card bill is told in a line of its own (the issuers of the largest two), not as a question.
