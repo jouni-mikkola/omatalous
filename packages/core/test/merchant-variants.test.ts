@@ -71,6 +71,8 @@ describe("one shop written with a place, a company form or a store number (sameS
     expect(categorize(row("Rusta Oy"), rules).category).toBe("shopping");
     expect(categorize(row("Rusta Turku"), rules).category).toBe("home");
     expect(categorize(row("Rusta Eats"), rules).category).not.toBe("shopping");
+    // the bare name is its own: an upgrade that joins spellings leaves it with the rows it chose it for
+    expect(categorize(row("Rusta"), rules).category).not.toBe("shopping");
   });
 });
 

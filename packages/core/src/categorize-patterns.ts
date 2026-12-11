@@ -109,7 +109,7 @@ export function compilePattern(pattern: string): (text: string) => boolean {
 
 /**
  * A merchant_exact pattern: the whole merchant name, compared after fold(), and the same shop written with a place, a
- * company form or a store number after it (`shopBase`), unless that spelling has a rule of its own (`named`, the
+ * company form or a store number after it (`shopBase`; not its bare name), unless that spelling has a rule of its own (`named`, the
  * household's other merchant_exact names): an answer given to one spelling is never taken from it.
  */
 export function exactPattern(pattern: string, named: ReadonlySet<string> = new Set()): (text: string) => boolean {
@@ -118,7 +118,8 @@ export function exactPattern(pattern: string, named: ReadonlySet<string> = new S
   return (text) => {
     const spelled = text.trim().replace(/\s+/g, " ");
     if (name === "") return false;
-    // the base begins every spelling of the shop: the cheap test first
-    return spelled === name || (base !== null && spelled.startsWith(base) && !named.has(spelled) && shopBase(spelled) === base);
+    // the base begins every spelling of the shop: the cheap test first. The bare base is a name of its own, which an
+    // upgrade that joins spellings leaves with the rows it chose it for ("Veikkaus Oy" does not take "Veikkaus")
+    return spelled === name || (base !== null && spelled !== base && spelled.startsWith(base) && !named.has(spelled) && shopBase(spelled) === base);
   };
 }

@@ -128,15 +128,16 @@ interface Group {
 }
 
 /**
- * The key a payee is grouped by: a person written "First Last" or "Last First" is one payee, and so is a shop written
- * with a place, a company form or a store number after it (`shopBase`). Any other payee is its own name.
+ * The key a payee is grouped by: a shop written with a place, a company form or a store number after it (`shopBase`) is
+ * one payee, and so is a person written "First Last" or "Last First". Any other payee is its own name.
  */
 function payeeKey(merchant: string): string {
+  // a shop's name with a place after it is shaped like a person's: the shop is read first
+  const base = shopBase(merchant);
+  if (base !== null) return `shop:${base}`;
   const words = [...nameOf(merchant)];
   // letters, spaces and hyphens only, so numbered branches of a shop never join
-  if (words.length >= 2 && /^[\p{L}\s-]+$/u.test(merchant) && isPersonName(merchant)) return `name:${words.sort().join(" ")}`;
-  const base = shopBase(merchant);
-  return base === null ? merchant : `shop:${base}`;
+  return words.length >= 2 && /^[\p{L}\s-]+$/u.test(merchant) && isPersonName(merchant) ? `name:${words.sort().join(" ")}` : merchant;
 }
 
 /** The name a group is asked under: the one with the most money, the first alphabetically on a tie. */
