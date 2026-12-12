@@ -20,7 +20,7 @@ import { applyGamblingServices } from "./gambling-services.ts";
 import { applyMerchantKnowledge } from "./merchant-knowledge.ts";
 import { applyPayerConsistency } from "./payer-consistency.ts";
 import { applyPeopleGuess, peopleGuessReachesBeyond } from "./people-guess.ts";
-import { answeredWalletRows, applyPayerRoles, isPayerAnswered, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
+import { answeredWalletRows, applyPayerRoles, householdMoneyOf, isPayerAnswered, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
 import { matchReturns, monthlyRunRows, partyKey, returnClassOf, SHARE_WINDOW_DAYS, steadyParties } from "./returns.ts";
 import { mayBeTransferLeg } from "./pairing.ts";
 import { normalizeIban } from "./transfers.ts";
@@ -223,7 +223,7 @@ function* enrichSteps(
 
   // money that comes back (refund, repaid person, shared bill) cancels its payment; both rows stay out of transfer pairing
   const ownIbans = ownIbansOf(accounts, household);
-  const returns = matchReturns(next, ownIbans, new Set([...byUserRule, ...answeredWalletRows(next, payers)]), today);
+  const returns = matchReturns(next, ownIbans, new Set([...byUserRule, ...answeredWalletRows(next, payers)]), today, householdMoneyOf(next, payers, coHolderMoney(accounts)));
   yield;
   const { transfers, cardBills } = settleTransfers(next, accounts, new Set([...returns.keys(), ...returns.values()]), household);
   for (const t of next) {
@@ -350,7 +350,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     const { next, byUserRule } = step.value;
     applyCardBills(next, byUserRule, accounts);
     applyPayeeContracts(next, byUserRule);
-    return { next, byUserRule, returns: matchReturns(next, ownIbans, byUserRule, input.today) };
+    return { next, byUserRule, returns: matchReturns(next, ownIbans, byUserRule, input.today, householdMoneyOf(next, input.payers, coHolderMoney(accounts), history)) };
   };
   const finishWith = (staged: ReturnType<typeof run>, payeeLedgers: ReadonlySet<string>) => {
     // no row of the island pairs: the transfer stage adds nothing to it

@@ -2,7 +2,7 @@ import { getCategory } from "./categories.ts";
 import { closedContract, runsContract } from "./contract.ts";
 import { dayNumber, monthOf } from "./dates.ts";
 import { fold, UNKNOWN_MERCHANT } from "./merchant.ts";
-import { isUnnamedMobilePay, matchMobilePayShares, takesWalletShares } from "./mobilepay.ts";
+import { isUnnamedMobilePay, matchMobilePayShares, SHARE_DAYS, takesWalletShares } from "./mobilepay.ts";
 import { median } from "./stats.ts";
 import { normalizeIban } from "./transfers.ts";
 import type { IsoDate, Transaction } from "./types.ts";
@@ -53,7 +53,7 @@ const NOT_A_PURCHASE = new Set(["card_bill", "cash"]);
  * transfers between own accounts out. The result depends on the rows only,
  * not on their order.
  */
-export function matchReturns(txs: readonly ReturnInput[], ownIbans: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = new Set(), today?: IsoDate): Map<string, string> {
+export function matchReturns(txs: readonly ReturnInput[], ownIbans: ReadonlySet<string> = new Set(), locked: ReadonlySet<string> = new Set(), today?: IsoDate, householdMoney: ReadonlySet<string> = new Set()): Map<string, string> {
   const rows = sortedRows(txs);
   const regular = steadyParties(rows.filter((t) => t.amountCents > 0 && isNamed(t, ownIbans)));
 
@@ -76,7 +76,7 @@ export function matchReturns(txs: readonly ReturnInput[], ownIbans: ReadonlySet<
     if (t.amountCents <= 0 || !isNamed(t, ownIbans) || candidates.has(t.id) || t.categorySource === "match" || getCategory(t.category).kind === "expense") continue;
     if (!firstIncome.has(partyKey(t))) firstIncome.set(partyKey(t), orderOf(t));
   }
-  return pair(rows, incoming, ownIbans, today ?? latestDay(rows), firstIncome);
+  return pair(rows, incoming, ownIbans, today ?? latestDay(rows), firstIncome, householdMoney);
 }
 
 /**
@@ -148,12 +148,12 @@ export const isNamed = (t: Pick<Transaction, "merchant" | "counterpartyIban">, o
 const latestDay = (rows: readonly ReturnInput[]): IsoDate => rows.findLast((t) => t.status !== "pending")?.bookingDate ?? "0000-00-00";
 
 /** Finds the payment each incoming row cancels. `rows` are sorted by date and id. */
-function pair(rows: readonly ReturnInput[], incoming: readonly Incoming[], ownIbans: ReadonlySet<string>, today: IsoDate, firstIncome?: ReadonlyMap<string, string>): Map<string, string> {
+function pair(rows: readonly ReturnInput[], incoming: readonly Incoming[], ownIbans: ReadonlySet<string>, today: IsoDate, firstIncome?: ReadonlyMap<string, string>, householdMoney?: ReadonlySet<string>): Map<string, string> {
   if (!incoming.length) return new Map();
   const { purchases, list } = purchasesOf(rows, ownIbans);
   const contracts = contractsOf(rows, ownIbans);
   const matches = new Map<string, string>();
-  pairWalletShares(list, incoming, matches);
+  pairWalletShares(list, incoming, matches, householdMoney);
   pairSameParty(purchases, incoming, matches);
   const overCost = pairClosedContracts(contracts, incoming, today, matches);
   pairByPayee(purchases, contracts, incoming.filter((i) => !overCost.has(i.t.id)), firstIncome, matches);
@@ -177,19 +177,30 @@ function purchasesOf(rows: readonly ReturnInput[], ownIbans: ReadonlySet<string>
   return { purchases, list };
 }
 
-/** MobilePay shares of the household's own purchases (not bills, not people), before anything else reads the rows. */
-function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming[], matches: Map<string, string>): void {
+/**
+ * MobilePay shares of the household's own purchases (not bills, not people), before anything else reads the rows. A row
+ * no purchase explains, that equals to the cent what the household sent a person on the same account in the
+ * `SHARE_DAYS` days before, is that sum coming back (a round sum too: lending 20 and getting 20 back is no chance).
+ * Money paid to a member of the household is a transfer and is left to the payer roles (`householdMoney`: the ids of such rows).
+ */
+function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming[], matches: Map<string, string>, householdMoney?: ReadonlySet<string>): void {
   const wallet = incoming.filter((i) => i.wallet);
-  if (wallet.length) {
-    const byId = new Map(list.map((p) => [p.t.id, p]));
-    const shares = matchMobilePayShares(
-      list.filter((p) => takesWalletShares(p.t)).map((p) => ({ id: p.t.id, day: p.day, cents: -p.t.amountCents })),
-      wallet.map((i) => ({ id: i.t.id, day: i.day, cents: i.t.amountCents })),
-    );
-    for (const [id, purchaseId] of shares) {
-      matches.set(id, purchaseId);
-      byId.get(purchaseId)!.left -= wallet.find((i) => i.t.id === id)!.t.amountCents;
-    }
+  if (!wallet.length) return;
+  const byId = new Map(list.map((p) => [p.t.id, p]));
+  const shares = matchMobilePayShares(
+    list.filter((p) => takesWalletShares(p.t)).map((p) => ({ id: p.t.id, day: p.day, cents: -p.t.amountCents })),
+    wallet.map((i) => ({ id: i.t.id, day: i.day, cents: i.t.amountCents })),
+  );
+  for (const [id, purchaseId] of shares) {
+    matches.set(id, purchaseId);
+    byId.get(purchaseId)!.left -= wallet.find((i) => i.t.id === id)!.t.amountCents;
+  }
+  for (const inc of wallet) {
+    if (matches.has(inc.t.id)) continue;
+    const sent = list.findLast((p) => p.t.category === "p2p" && !householdMoney?.has(p.t.id) && p.t.accountId === inc.t.accountId && p.left === inc.t.amountCents && p.day <= inc.day && inc.day - p.day <= SHARE_DAYS);
+    if (!sent) continue;
+    sent.left = 0;
+    matches.set(inc.t.id, sent.t.id);
   }
 }
 
