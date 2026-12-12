@@ -37,7 +37,8 @@ export type { MerchantFilter } from "./finance/merchants.ts";
 export type { OwnRows } from "./finance/part-sql.ts";
 export type { TransactionFilter } from "./finance/transaction-list.ts";
 export { trimPartsStatement } from "./finance/loan-parts.ts";
-export { bankSignature, rowSignature, type StoredParty, searchText } from "./finance/transactions.ts";
+export { bankSignature, rowSignature, type StoredParty } from "./finance/transaction-signatures.ts";
+export { searchText } from "./finance/transactions.ts";
 
 export class FinanceRepo {
   private readonly accounts: AccountsRepo;
