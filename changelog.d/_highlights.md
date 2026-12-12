@@ -1,4 +1,0 @@
-- Payees that carry a business id on the bank row are looked up in the trade register by the id.
-- Leasing is an answer for a payment series, listed under the loans in Varat ja velat.
-- Tarkistettavat asks less: shop spellings are one question, money from people is read row by row.
-- Verovuosi counts income after tax and lists expense claims on their own line.
