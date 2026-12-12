@@ -200,7 +200,7 @@ describe("Täydennä lainat", () => {
     show([listOf([debtOf({ id: `proposal:${key}`, source: "proposal", name: "Svea Bank", key, kind: "consumer", placed: false, leaseLikely: true, monthlyCents: 4_600, latestCents: 4_600, lastDate: "2026-09-05" })])]);
     await within(openRow(0)).findByLabelText("Velkaa jäljellä (€)", {}, T);
     fireEvent.click(within(openRow(0)).getByRole("button", { name: /^Leasing/ }));
-    fireEvent.change(within(openRow(0)).getByLabelText("Päättyy"), { target: { value: "2027-03" } });
+    fireEvent.change(within(openRow(0)).getByLabelText("Viimeinen kuukausi"), { target: { value: "2027-03" } });
     fireEvent.click(within(openRow(0)).getByRole("button", { name: "Leasing" }));
     await waitFor(() => expect(seen.some((s) => s.path === "/api/marks")).toBe(true), T);
     expect(seen.find((s) => s.path === "/api/marks")!.body).toEqual({ subject: leaseSubject(key, "2027-03"), mark: "in_use" });

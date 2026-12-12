@@ -9,12 +9,11 @@ import { ChoiceButton, mark } from "./review-buttons.tsx";
  * ends, and saves the lease (core `leaseSubject`). Without a month the lease runs on. `suggested` marks the choice the rows' words point at.
  */
 export function LeaseChoice({ seriesKey, suggested, busy, onSend }: { seriesKey: string; suggested: boolean; busy: boolean; onSend: (send: () => Promise<string>) => void }) {
-  const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState("");
-  if (!open) {
+  const [month, setMonth] = useState<string | null>(null);
+  if (month === null) {
     return (
-      <ChoiceButton primary={suggested} busy={busy} onClick={() => setOpen(true)}>
-        <span>{t("set.rc.lease")}</span>
+      <ChoiceButton primary={suggested} busy={busy} onClick={() => setMonth("")}>
+        {t("set.rc.lease")}
       </ChoiceButton>
     );
   }
@@ -27,8 +26,8 @@ export function LeaseChoice({ seriesKey, suggested, busy, onSend }: { seriesKey:
       }}
     >
       <label className="review-plan-field">
-        <span>{t("set.rc.lease_ends")}</span>
-        <input type="month" value={month} disabled={busy} onChange={(e) => setMonth(e.target.value)} />
+        <span>{t("set.rc.last_month")}</span>
+        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
       </label>
       <Button className="review-choice" type="submit" disabled={busy}>
         {t("set.rc.lease")}

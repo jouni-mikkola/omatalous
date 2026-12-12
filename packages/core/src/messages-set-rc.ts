@@ -42,7 +42,6 @@ export const FI_SET_RC = {
   "set.rc.i_don_t_know": "En tiedä",
   "set.rc.not_a_loan": "Ei ole laina",
   "set.rc.lease": "Leasing",
-  "set.rc.lease_ends": "Päättyy",
   "set.rc.update_the_loan_payment": "Päivitä lainan kuukausierä",
   "set.rc.ask_for_a_refund": "Pyydän hyvityksen",
   "set.rc.the_charge_is_right": "Veloitus on oikein",
