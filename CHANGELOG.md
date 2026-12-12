@@ -3,6 +3,52 @@
 Update with `./scripts/update.sh`, go back with `./scripts/update.sh --rollback`. Database changes run on
 start, after a copy is taken.
 
+## 1.12.3
+
+- Payees that carry a business id on the bank row are looked up in the trade register by the id.
+- Leasing is an answer for a payment series, listed under the loans in Varat ja velat.
+- Tarkistettavat asks less: shop spellings are one question, money from people is read row by row.
+- Verovuosi counts income after tax and lists expense claims on their own line.
+
+Money and reports
+
+- A bank row that carries the payee's business id (Y-tunnus) is a business row, and its merchant is looked up in the trade register by the id instead of the name.
+- A shop written with a place, a company form or a store number after its name is one question in Tarkistettavat, and your answer for it covers the other spellings, also later ones.
+- A benefit wallet (Epassi, Smartum, Edenred, Tyky) is asked once what the benefit is used for.
+- A payment series that is a lease, such as glasses leased through a financier, can be answered Leasing in Tarkistettavat. It is no debt, its payments count under Laskut > Leasing ja jäsenyydet, and an optional end month stops its coming bills. The category Autoleasing is now called Leasing. The leases the household pays, or ended within the last year, are listed under the loans in Varat ja velat with their monthly sum and last month.
+- Money between you and another holder of your accounts is a transfer, with no question.
+- A steady payer you also pay in three months is a household member, unless it is rent, a bill or maintenance. Such a payer is asked about, with "Kotitalouden jäsen" proposed.
+- A payment to Zimpler, Paysafe, Skrill, Neteller or MuchBetter that names no shop is gambling only when your own rows show gambling through that service; otherwise it is a purchase.
+- A payment a person repaid with a text of what it was for is a purchase, not gambling.
+- Money from those services is gambling only with the same evidence.
+- A deposit payout from a company is your saving coming back, not income.
+- MobilePay money that names no sender and equals a payment to a person from the week before nets that payment instead of counting as income.
+- Salary, bank fees, interest and moves between own accounts are recognised when the bank writes them as one compound word (kuukausipalkka, pankkipalvelumaksu, tililuottokorko).
+- A pharmacy whose name the card text cuts short is health. Viva Wallet, Teya, Shopify, Nexi and Worldline no longer stand in for the shop. Cashback from a company is a reimbursement.
+- Money from a person is read row by row and Tarkistettavat no longer asks what a person's payments are. A payment that equals a shared purchase or an even share of it nets against that purchase, any other stays *Maksut yksityishenkilöiltä*.
+- A web shop paid through a payment service (Paytrail and others) is read as the shop, so its category and trade register class apply.
+- A card text with a foreign amount or a web address in place of the town is read as a card purchase.
+- Round deposits and an unlike payout through a pay-and-play service are gambling, also when no row names the casino.
+- Verovuosi says its earned income is what reached the accounts after tax, and lists the employer's travel and expense claims on their own line, "Kulukorvaukset (verottomat)", outside Ansiotulot.
+- A bonus row from an employer that pays you a salary counts as Muu palkka instead of income of an unknown type.
+- A cash deposit on a joint account is read as the money of the member whose card made it, or who took that sum out in cash within the 30 days before, so Kenen rahaa tämä oli? is asked less. When it is still asked, the card lists the rows and names a deposit as Käteispano.
+- The month a credit card was connected in counts in the year's totals: the card's bills before its first row and its rows after hold the money. Vuosi and Rahan käyttö say a running month is still in progress and name a month left out for missing data.
+- The cards of Vuosi each say one thing: Menot says what is in it, Erotus says income minus spending and what the credit changes, the repeated figure of the largest purchase is dropped, and the card of monthly payees is Toistuvat maksut as in Laskut.
+
+Fetching and importing
+
+- A notice of a fetch in progress updates on its own and goes when the fetch ends.
+
+Look
+
+- Sentences that only repeated figures already on the page are gone: the subscription total under Laskut, the legend under the fixed payments, the spending line under the money flow, and the row counts under the transactions list and filtered tables.
+- A lender row of Varat ja velat shows a chevron that tells it opens.
+- The Tilit card of Asetukset keeps its heading and the link to the balances apart.
+
+Upgrade
+
+- Migration 0040 adds a column for the id and the first start fills it from the stored rows.
+
 ## 1.12.2
 
 Money and reports
