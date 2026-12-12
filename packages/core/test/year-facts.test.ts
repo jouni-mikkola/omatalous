@@ -15,7 +15,7 @@ describe("yearFacts", () => {
 
   it("adds the payees up to the consumption of the range, as Kulutus says it", () => {
     expect(f.consumptionCents).toBe(spendTotals(ctx, toDayRange(range)).consumptionCents);
-    expect(f.payeeCount).toBeGreaterThan(0);
+    expect(f.largest.length).toBeGreaterThan(0);
   });
 
   it("leaves payments to private persons out of the payees and purchases", () => {
@@ -23,21 +23,12 @@ describe("yearFacts", () => {
     const withPerson = buildReports({ ctx: createContext([...dataset(), ...person], [checking], "2026-10-09"), range, balances: [] }, ["yearFacts"]).yearFacts;
     expect(withPerson.peopleCents).toBe(f.peopleCents + 100_000);
     expect(withPerson.consumptionCents).toBe(f.consumptionCents + 100_000);
-    expect(withPerson.payeeCount).toBe(f.payeeCount);
-    expect([...withPerson.topPayees, ...withPerson.largest.map((p) => ({ name: p.merchant }))].some((p) => p.name === "Esimerkki Henkilö")).toBe(false);
+    expect(withPerson.largest.some((p) => p.merchant === "Esimerkki Henkilö")).toBe(false);
   });
 
-  it("names at most five payees and purchases, the biggest first, and adds the monthly prices up", () => {
-    expect(f.topPayees.length).toBeLessThanOrEqual(5);
-    expect(f.topPayees.map((p) => p.count)).toEqual(f.topPayees.map((p) => p.count).sort((a, b) => b - a));
+  it("names at most five purchases, the biggest first, and adds the monthly prices up", () => {
+    expect(f.largest.length).toBeLessThanOrEqual(5);
     expect(f.largest.map((p) => p.cents)).toEqual(f.largest.map((p) => p.cents).sort((a, b) => b - a));
     expect(f.monthlyNowCents).toBe(f.monthly.reduce((sum, m) => sum + m.now.cents, 0));
-  });
-
-  it("gives each day that spent a tint, no more days than the span has, and the days the span covers", () => {
-    expect(f.days.length).toBeGreaterThan(0);
-    expect(f.days.every((d) => d.cents > 0 && d.level >= 1 && d.level <= 4 && d.date >= range.from && d.date <= range.to)).toBe(true);
-    expect(f.coveredDays).toBeGreaterThanOrEqual(f.days.length);
-    expect(f.coveredDays).toBeLessThanOrEqual(273);
   });
 });

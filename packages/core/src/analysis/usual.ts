@@ -137,16 +137,31 @@ export function paidCardBills(ctx: AnalysisContext, month: string): boolean {
   return ctx.txs.some((t) => t.category === "card_bill" && !t.isTransfer && t.day >= from && t.day <= to);
 }
 
-/** Is `label` incomplete only because accounts began in it, and are they cards paid by bills before or carry under `LEFT_OUT_SHARE` of the spending from `label` to before `month`? */
-function joinedSmall(ctx: AnalysisContext, label: string, month: string, rows?: RowBounds): boolean {
+/** The accounts that began inside `label` and the others with rows in it, when `label` is incomplete only because some accounts began in it and the others cover it; else null. */
+function joinedIn(ctx: AnalysisContext, label: string, rows?: RowBounds): { joined: Set<string>; others: string[] } | null {
   const here = accountsWithRows(ctx, label);
   const joined = new Set([...here].filter((id) => !accountCovers(ctx, [id], `${label}-01`)));
-  if (!joined.size || joined.size === here.size) return false;
+  if (!joined.size || joined.size === here.size) return null;
   const others = [...here].filter((id) => !joined.has(id));
-  if (!isCompleteMonth(ctx, label, others, rows)) return false;
-  // a card whose purchases were paid as card bills in the month before: the months before hold its spending
+  return isCompleteMonth(ctx, label, others, rows) ? { joined, others } : null;
+}
+
+/** Whether credit cards joined in `label` (a card whose purchases were paid as card bills in the month before): the month holds the card's money, as bills before its rows and rows after. */
+export function cardsJoinedOnly(ctx: AnalysisContext, label: string, rows?: RowBounds): boolean {
+  // an account with a hole in the month has no rows in it, so `joinedIn` does not see it
+  if (rowsMissing(ctx, label)) return false;
+  const found = joinedIn(ctx, label, rows);
+  if (!found) return false;
   const cards = new Set(ctx.accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
-  if ([...joined].every((id) => cards.has(id)) && paidCardBills(ctx, fromMonthIndex(monthIndex(label) - 1))) return true;
+  return [...found.joined].every((id) => cards.has(id)) && paidCardBills(ctx, fromMonthIndex(monthIndex(label) - 1));
+}
+
+/** Is `label` incomplete only because accounts began in it, and are they cards paid by bills before or carry under `LEFT_OUT_SHARE` of the spending from `label` to before `month`? */
+function joinedSmall(ctx: AnalysisContext, label: string, month: string, rows?: RowBounds): boolean {
+  const found = joinedIn(ctx, label, rows);
+  if (!found) return false;
+  if (cardsJoinedOnly(ctx, label, rows)) return true;
+  const { joined } = found;
   let all = 0;
   let theirs = 0;
   for (const t of bookedSpendSelect(ctx, { fromDay: dayNumber(`${label}-01`), toDay: dayNumber(monthEnd(fromMonthIndex(monthIndex(month) - 1))) }).counted) {

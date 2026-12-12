@@ -7,7 +7,9 @@
 import { describe, expect, it } from "vitest";
 import { createContext } from "../src/analysis/context.ts";
 import { planOf } from "../src/analysis/change-plan.ts";
-import { completeMonthsBefore, isCompleteMonth } from "../src/analysis/usual.ts";
+import { cardsJoinedOnly, completeMonthsBefore, isCompleteMonth } from "../src/analysis/usual.ts";
+import { monthIndex } from "../src/dates.ts";
+import { fullMonths } from "../src/reports/shared.ts";
 import { categoryReport } from "../src/reports/categories.ts";
 import type { Account, Transaction } from "../src/types.ts";
 import { series } from "./helpers.ts";
@@ -48,6 +50,35 @@ describe("a month with no row on an account in daily use", () => {
     const ctx = createContext(without(filler("acc-1", "2024-11-01"), "2026-02", "2026-07", "2026-08"), [A], today);
     expect(isCompleteMonth(ctx, "2026-08")).toBe(false);
     expect(completeMonthsBefore(ctx, "2026-10")).toEqual(["2026-03", "2026-04", "2026-05", "2026-06", "2026-09"]);
+  });
+});
+
+describe("the month a credit card joined in", () => {
+  // the card's rows begin on the 10th of September; the card bill of August was paid as a bill before them
+  const rows = (): Transaction[] => [
+    ...filler("acc-1", "2025-11-01"),
+    ...series("2026-08-20", 1, 1, -40000, { accountId: "acc-1", merchant: "Nordea Gold", category: "card_bill", categorySource: "rule" }),
+    ...series("2026-09-10", 2, 10, -1500, { accountId: "card-1", merchant: "Tokmanni", category: "shopping", categorySource: "rule" }),
+  ];
+
+  it("counts in the sums of the household, whose money is in bills before the card and in its rows after", () => {
+    const ctx = createContext(rows(), [A, C], today);
+    expect(isCompleteMonth(ctx, "2026-09")).toBe(false);
+    expect(cardsJoinedOnly(ctx, "2026-09")).toBe(true);
+    const span = { from: "2026-01-01", to: today };
+    expect(fullMonths(ctx, span, [monthIndex("2026-09")])).toEqual([monthIndex("2026-09")]);
+    // a category of the card's own account still has no September
+    expect(fullMonths(ctx, span, [monthIndex("2026-09")], new Set(["card-1"]))).toEqual([]);
+  });
+
+  it("is no joined month when the main account misses it and a savings account has rows", () => {
+    const ctx = createContext([...rows().filter((t) => !(t.accountId === "acc-1" && t.bookingDate.startsWith("2026-09"))), ...filler("acc-2", "2025-11-01", 100)], [A, B, C], today);
+    expect(cardsJoinedOnly(ctx, "2026-09")).toBe(false);
+  });
+
+  it("is no joined month when no card bill was paid before", () => {
+    const ctx = createContext(rows().filter((t) => t.category !== "card_bill"), [A, C], today);
+    expect(cardsJoinedOnly(ctx, "2026-09")).toBe(false);
   });
 });
 
