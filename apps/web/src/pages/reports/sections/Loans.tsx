@@ -11,8 +11,7 @@ import { date, money, monthLongIn, percent, plainNumber } from "../../../format.
 import { sameDebtTwice } from "../parts.tsx";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
 import { about, rateCell } from "../holdings/loan-row-text.tsx";
-import { type LenderRow, LenderRows } from "../holdings/LenderRows.tsx";
-import { LeaseRows } from "../holdings/LeaseRows.tsx";
+import type { LenderRow } from "../holdings/LenderRows.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
 import "../../../styles/loans.css";
@@ -22,6 +21,9 @@ const DebtPathTable = lazy(async () => ({ default: (await import("../../../chart
 // the plan, the what-if and the edit form load when the loans are shown or a loan's row is opened
 const LoanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).LoanDrill }));
 const PlanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).PlanDrill }));
+// the rows of unsaved lenders and of leases only some households have: fetched when there are any
+const LenderRows = lazy(async () => ({ default: (await import("../holdings/LenderRows.tsx")).LenderRows }));
+const LeaseRows = lazy(async () => ({ default: (await import("../holdings/LeaseRows.tsx")).LeaseRows }));
 const LoanChanges = lazy(async () => ({ default: (await import("../../../components/loans/LoanChanges.tsx")).LoanChanges }));
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
@@ -451,8 +453,12 @@ function Loans({ ctx }: SectionProps) {
         csv={false}
       />
       )}
-      <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} />
-      <LeaseRows leases={r.leases ?? []} />
+      {lenders.length > 0 || (r.leases?.length ?? 0) > 0 ? (
+        <Suspense fallback={null}>
+          {lenders.length > 0 ? <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} /> : null}
+          {(r.leases?.length ?? 0) > 0 ? <LeaseRows leases={r.leases ?? []} /> : null}
+        </Suspense>
+      ) : null}
     </ReportPanel>
   );
 }

@@ -69,6 +69,10 @@ beforeAll(async () => {
   await import("../src/components/loans/LoanChanges.tsx");
   await import("../src/charts/forms/DebtPath.tsx");
   opened("home", context(report([row()], { plan })));
+  // the lender and lease rows are lazy too: one render starts their load, so the tests' renders see them
+  html(loans, context(report([row()], { unsaved: [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, baseCents: 10_000, key: "out:a:Esimerkkirahoitus", kind: "car" as const, card: false }], leases: [{ payee: "Esimerkkileasing", monthlyCents: 5_000, endMonth: null }] })));
+  await import("../src/pages/reports/holdings/LenderRows.tsx");
+  await import("../src/pages/reports/holdings/LeaseRows.tsx");
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
 /** A connected card with 1 240 € used. */
