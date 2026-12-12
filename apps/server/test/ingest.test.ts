@@ -272,6 +272,24 @@ describe("a repeated external reference", () => {
     expect((await repo.transactionsOfAccount("chk")).map((r) => r.amountCents).sort()).toEqual([-350, 300]);
   });
 
+  it.each(["counterparty", "description"] as const)("reserves the one compatible card before a filled %s", async (field) => {
+    for (const status of ["pending", "booked"] as const) for (const externalId of [null, "shared"]) {
+      const { fetchBank, repo } = await withAccount();
+      const a = { ...part(3, "KORTTIOSTO", undefined, status), externalId };
+      const b = { ...a, [field]: null, payingCard: "1234" };
+      await fetchBank([a, b]);
+      const id = (await repo.transactionsOfAccount("chk")).find((r) => !r.payingCard)!.id;
+      await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+      const richer = [{ ...a, payingCard: "1234" }, { ...a, payingCard: "5678" }];
+      await fetchBank(richer);
+      expect(await fetchBank(richer.reverse())).toMatchObject({ inserted: 0, changed: 0 });
+      const rows = await repo.transactionsOfAccount("chk");
+      expect(rows).toHaveLength(2);
+      expect(rows.find((r) => r.id === id)?.payingCard).toBe("5678");
+      expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+    }
+  });
+
   it("keeps notes on their own purchase through a reversal, a single-row overlap and a correction", async () => {
     const { fetchBank, repo } = await withAccount();
     const [a, b] = [part(3, "A"), part(7, "B")];

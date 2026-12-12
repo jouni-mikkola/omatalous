@@ -3,7 +3,7 @@ import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-
 import { stableId } from "../platform/ids.ts";
 
 type Entry = { r: RawTransaction; id: string; bankReferenceKey?: string };
-type Group = { rows: Entry[]; saved: Map<string, StoredParty>; prefix: string };
+type Group = { rows: Entry[]; saved: Map<string, StoredParty>; accountId: string };
 
 /** Index by account and bank reference, including when a hold becomes a booking. Keep the existing row ids. */
 export const bankReferenceKey = (accountId: string, reference: string): string => stableId(JSON.stringify([accountId, reference]));
@@ -109,7 +109,7 @@ export function allocate<L, R>(
  * Reserve full matches before settling changed rows, even when only one of a pair is returned.
  * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
  */
-function assign({ rows, saved, prefix }: Group): void {
+function assign({ rows, saved, accountId }: Group): void {
   if (!saved.size) return;
   const available = new Map(saved);
   const repeated = rows.length > 1 || saved.size > 1;
@@ -161,49 +161,60 @@ function assign({ rows, saved, prefix }: Group): void {
     remaining = remaining.filter((entry) => !matched.has(entry));
   };
   match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, merchant: "" }));
-  // Consider all the evidence together before accepting a payment with one of its texts corrected.
-  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description]));
-  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.amountCents, t.reference]) : null);
-  // Filling a missing name or explanation must not turn a pair of purchases on different cards into four.
-  // Reserve changes of a nonempty description until we have considered a correction of the price.
-  match((t) => JSON.stringify([t.bookingDate, t.amountCents]), false, (entry, old) =>
-    entry.r.description && old.description && entry.r.description !== old.description ? -1 : scoreEntry(entry, old));
+  // Within a price consider all compatible details in one pass. Committing a name first can
+  // consume the only match of a row whose card was missing while another row lacked its name.
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents]), false, (entry, old) => {
+    const { description, reference } = entry.r;
+    if (description && old.description && description !== old.description && (!reference || reference !== old.reference)) return -1;
+    return scoreEntry(entry, old);
+  });
   // A corrected price sticks to its own unique reference or text before another purchase of the old price.
   match((t) => t.reference ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.reference]) : null, true);
   match((t) => t.description ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.counterparty, t.description]) : null, true);
   match((t) => t.counterparty ? JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]) : null, true);
   if (!repeated) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
   // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.
-  let number = 0;
+  const next = new Map<string, number>();
   for (const entry of remaining) {
+    const { r } = entry;
+    const base = r.externalId ? `x|${r.externalId}` : contentBase(r);
+    let number = next.get(base) ?? 0;
     do {
-      entry.id = stableId(prefix + number++);
+      entry.id = stableId(`${accountId}|${r.status}|${base}|${number++}`);
     } while (saved.has(entry.id));
+    next.set(base, number);
   }
 }
 
 /** Retrieve sparse occurrence numbers by their reference. An unchanged single booking needs no extra read. */
-export async function retainBankIds(repo: FinanceRepo, accountId: string, entries: Entry[], existing: StoredParty[], pending: StoredParty[], source: string): Promise<void> {
+export async function retainBankIds(repo: FinanceRepo, accountId: string, entries: Entry[], existing: StoredParty[], pending: StoredParty[], source: string, file: boolean): Promise<void> {
   const known = new Map([...existing, ...pending].map((s) => [s.id, s]));
   const groups = new Map<string, Group>();
+  // File layouts have their own twin rules. A bank response can fill a field that was part of
+  // a content-derived id: compare all the day's rows of that amount, then keep the original id.
+  const contentGroup = (t: Input) => file ? contentBase(t) : `c|${t.bookingDate}|${t.amountCents}`;
+  const claimed = new Set<string>();
   let hasContent = false;
   for (const entry of entries) {
     const { r } = entry;
     if (r.externalId) entry.bankReferenceKey = bankReferenceKey(accountId, r.externalId);
     else hasContent = true;
-    const base = r.externalId ? `x|${r.externalId}` : contentBase(r);
-    const groupKey = r.status + (entry.bankReferenceKey ?? base);
+    const groupKey = r.status + (entry.bankReferenceKey ?? contentGroup(r));
     let group = groups.get(groupKey);
-    if (!group) groups.set(groupKey, (group = { rows: [], saved: new Map(), prefix: `${accountId}|${r.status}|${base}|` }));
+    if (!group) groups.set(groupKey, (group = { rows: [], saved: new Map(), accountId }));
     group.rows.push(entry);
     // A restored row can predate the lookup key. Its existing occurrence number still counts.
     const old = known.get(entry.id);
-    if (old) group.saved.set(old.id, old);
+    if (old) {
+      group.saved.set(old.id, old);
+      claimed.add(old.id);
+    }
   }
   const include = (rows: StoredParty[], status: string) => {
     for (const old of rows) {
+      if (claimed.has(old.id)) continue;
       if (old.bankReferenceKey) groups.get(status + old.bankReferenceKey)?.saved.set(old.id, old);
-      else if (hasContent && old.source === source) groups.get(status + contentBase(old))?.saved.set(old.id, old);
+      else if (hasContent && old.source === source) groups.get(status + contentGroup(old))?.saved.set(old.id, old);
     }
   };
   include(existing, "booked");

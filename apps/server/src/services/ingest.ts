@@ -189,7 +189,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   }
 
   const stored = await repo.pendingRows(accountId);
-  await retainBankIds(repo, accountId, entries, existing, stored, source);
+  await retainBankIds(repo, accountId, entries, existing, stored, source, FILE_SOURCES.has(source));
   const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
   const existingIds = new Set(existingSignature.keys());
 
