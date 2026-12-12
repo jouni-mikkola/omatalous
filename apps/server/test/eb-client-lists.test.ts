@@ -1,4 +1,4 @@
-/** A bank answer whose list is not a list fails as a bad answer; a page without the key is an empty page. */
+/** Only an explicit list can confirm that a bank page is empty. */
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { EnableBankingClient, EnableBankingError, type KeptPages } from "../src/connectors/enable-banking/client.ts";
@@ -37,8 +37,22 @@ describe("transactions", () => {
       expect(err.status).toBe(502);
     });
   }
-  it("takes a page without the key as empty", async () => {
-    expect(await open(async () => json({})).transactions("u-1", "2024-01-01")).toEqual([]);
+  it("accepts an explicit empty page with or without a null cursor", async () => {
+    for (const body of [{ transactions: [] }, { transactions: [], continuation_key: null }]) {
+      expect(await open(async () => json(body)).transactions("u-1", "2024-01-01")).toEqual([]);
+    }
+  });
+  it("refuses a missing list, an empty body or a malformed cursor", async () => {
+    for (const body of [{}, null, ...[0, false, {}, " "].map((continuation_key) => ({ transactions: [], continuation_key }))]) {
+      await expect(open(async () => json(body)).transactions("u-1", "2024-01-01")).rejects.toMatchObject({ status: 502 });
+    }
+    await expect(open(async () => new Response("")).transactions("u-1", "2024-01-01")).rejects.toMatchObject({ status: 502 });
+  });
+  it("keeps the cursor out of the error when the second request fails", async () => {
+    const client = open(async (u) => String(u).includes("continuation_key") ? new Response("", { status: 503 }) : json({ transactions: [], continuation_key: "opaque" }));
+    const error = await client.transactions("u-1", "2024-01-01").catch((e) => e);
+    expect(error).toBeInstanceOf(EnableBankingError);
+    expect(error.message).not.toContain("opaque");
   });
   it("keeps the pages read when a later page has a bad list", async () => {
     const calls: string[] = [];
@@ -49,7 +63,7 @@ describe("transactions", () => {
       if (!key) return json({ transactions: [tx("a")], continuation_key: "k2" });
       if (bad) {
         bad = false;
-        return json({ transactions: "oops" });
+        return json({});
       }
       return json({ transactions: [tx("b")] });
     };
