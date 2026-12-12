@@ -12,8 +12,8 @@ export function LeaseRows({ leases }: { leases: readonly LeaseLine[] }) {
     <section className="loan-blank">
       <h4 className="kicker">{t("set.rc.lease")}</h4>
       <ul className="lender-rows">
-        {leases.map((l) => (
-          <li key={l.payee}>
+        {leases.map((l, i) => (
+          <li key={`${l.payee}:${i}`}>
             <span className="loan-read">
               <span className="lender-row-name">{l.payee}</span>
               <span className="lender-row-sum">{t("rpt.ln_per_month", { amount: money(l.monthlyCents) })}</span>

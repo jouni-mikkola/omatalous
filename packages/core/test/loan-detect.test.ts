@@ -311,14 +311,14 @@ describe("what the household already answered", () => {
     expect([...loanChargeEnds(ctx, { ...NO_INPUTS, marks }, TODAY, "2027-12-31").values()]).toEqual(["2027-03-31"]);
   });
   it("leaseLines lists a running lease and one that ended within the year, by category and not by lessor", () => {
-    const running = monthly(8, 620.41, { counterparty: "ARVAL", description: "213788575" });
+    const running = monthly(8, 412.5, { counterparty: "ARVAL", description: "1234" });
     const ended = monthly(8, 99, { counterparty: "AYVENS", description: "4421", ended: 3 });
     const stale = monthly(8, 50, { counterparty: "LEASEPLAN", description: "7788", ended: 20 });
     const rows = [...running, ...ended, ...stale];
     const changed = new Map(enrichTransactions(rows, [checking], []).map((t) => [t.id, t]));
     const ctx = createContext(rows.map((t) => changed.get(t.id) ?? t), [checking], TODAY);
     expect(leaseLines(ctx, NO_INPUTS, TODAY)).toEqual([
-      { payee: "Arval", monthlyCents: 62_041, endMonth: null },
+      { payee: "Arval", monthlyCents: 41_250, endMonth: null },
       { payee: "Ayvens", monthlyCents: 9_900, endMonth: "2026-07" },
     ]);
   });

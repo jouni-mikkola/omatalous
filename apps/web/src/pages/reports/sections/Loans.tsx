@@ -463,7 +463,7 @@ export const section: ReportSection = {
   reports: ["loans", "balances"],
   // balances is read for the running month only: whether the page tells the accounts less the debts
   ofToday: ["balances"],
-  // a household with no saved loan and no unsaved one sees what it saw: its connected debts are in Saldot
-  visible: (ctx) => listsLoans(ctx.data.loans),
+  // a household with no saved loan and no unsaved one sees what it saw (its connected debts are in Saldot), unless it pays a lease
+  visible: (ctx) => listsLoans(ctx.data.loans) || (ctx.data.loans.leases?.length ?? 0) > 0,
   Component: Loans,
 };
