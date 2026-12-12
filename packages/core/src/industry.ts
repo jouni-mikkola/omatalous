@@ -11,7 +11,8 @@ import { serviceNamed } from "./payment-services.ts";
 import { householdWords, mayBePerson, nameIn, payeeName, payeeText, TERMINAL_PREFIX } from "./payee-guard.ts";
 import { companyForms, hasBusinessWord, hasPayeeForm, isBusinessPaymentText, isPaymentMethodName, isPersonShaped, MOBILEPAY_WORDS, namesBusiness, PERSON_PAYMENT_PREFIX } from "./wording.ts";
 import { categoryForIndustry, type IndustryCodeSet } from "./industry-codes.ts";
-import { isGamblingIntermediary, isGamblingMcc, isGamblingOperator, isGamblingWord } from "./wording-gambling.ts";
+import { isGamblingIntermediary, isGamblingOperator, isGamblingWord } from "./wording-gambling.ts";
+import { keepsFromRegister } from "./register-guard.ts";
 import type { Account, Transaction } from "./types.ts";
 
 export { householdWords, namesHousehold } from "./payee-guard.ts";
@@ -185,7 +186,7 @@ export function shorterQuery(merchant: string): string | null {
 
 // ── which merchants to look up ───────────────────────────
 
-type BusinessRowFields = Pick<Transaction, "mcc" | "accountId" | "counterparty" | "counterpartyIban" | "description"> & {
+export type BusinessRowFields = Pick<Transaction, "mcc" | "accountId" | "counterparty" | "counterpartyIban" | "description" | "counterpartyBusinessId"> & {
   merchant?: string;
   /** The payment's reference number. A row built without the field says nothing either way, and is no invoice. */
   reference?: string | null;
@@ -309,6 +310,8 @@ export function isBusinessRow(t: BusinessRowFields, cards: ReadonlySet<string>, 
 /** Business evidence of a row other than an invoice. */
 function isPaidAsBusiness(t: BusinessRowFields, cards: ReadonlySet<string>, shops: ReadonlySet<string>, mobilePay: boolean): boolean {
   if (paysBareNameByWallet(t, mobilePay)) return false;
+  // the bank names the payee by a business id
+  if (t.counterpartyBusinessId && serviceOf(t.counterparty, t.description) === null) return true;
   if (namesShopBehindService(t)) return true;
   // a payee account means a transfer, also from a card account (credit moved to a person)
   if (!t.counterpartyIban && (t.mcc || cards.has(t.accountId) || hasTerminalShape(t))) return true;
@@ -338,16 +341,6 @@ export function isLookupName(merchant: string): boolean {
 }
 
 const isGamblingName = (folded: string) => isGamblingOperator(folded) || isGamblingWord(folded) || isGamblingIntermediary(folded);
-
-/**
- * A row whose merchant is never asked about: a sign of gambling (its code, or an operator or a word in its texts), or a
- * payee that is a payment service such as Trustly. The service is not the business, and the name it carries in the text
- * may be an operator's. A service named only in the message of a shop's own row is none.
- */
-const keepsFromRegister = (t: BusinessRowFields & { merchant: string }) =>
-  isGamblingMcc(t.mcc) ||
-  isGamblingIntermediary(fold(payeeText(t))) ||
-  [t.merchant, t.counterparty, t.description].some((s) => !!s && (isGamblingOperator(fold(s)) || isGamblingWord(fold(s))));
 
 /**
  * Merchants with spending that nothing else categorised (or only a guess of the lexicon's stems or the register), largest total

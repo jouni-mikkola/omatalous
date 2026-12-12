@@ -410,6 +410,9 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
   words (*Bostads Ab Exempel*), a school or an association (*Esimerkin koulu*) is no person: the rules after the people
   sort it. Money in with a pay word or the bank's pay code is pay, unless it comes from a co-holder or through
   MobilePay.
+- **A business id settles it.** A row whose bank gives the counterpart's business id (Y-tunnus, with a right check
+  digit) is a business row, and its merchant is looked up by the id, with no search of the name. The name must still be
+  one the register may be asked about (below), and two ids for one merchant count for none.
 - **A payee that may be a person is not asked about.** The trade register is public, so a payee goes there only when it
   may be no person (`mayBePerson` in `payee-guard.ts`). It may be one when its name has the shape of a person's, when
   it holds a word of a name the household has (the holders of its accounts as the bank gives them, its members' display

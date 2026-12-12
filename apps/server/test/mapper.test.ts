@@ -104,6 +104,20 @@ describe("the fields only some banks send", () => {
     expect(deposit).toMatchObject({ purchaseDate: "2026-09-28", balanceAfterCents: -1500, bankType: "ATM talletus", payingCard: "0042", bankTxnCode: "PMNT-CNTR-CDPT" });
   });
 
+  it("keeps the other party's business id when it is one, and no other id", () => {
+    const id = (identification: string, issuer?: string) => ({ identification, scheme_name: "COID", issuer });
+    // money out: the creditor's; a missing zero and a hyphen-less form are read as the id they are when the bank says Finnish
+    expect(mapTransaction({ ...base, creditor: { name: "A Oy", organisation_id: id("0112038-9") }, debtor: { organisation_id: id("2464491-9") } })!.counterpartyBusinessId).toBe("0112038-9");
+    expect(mapTransaction({ ...base, creditor: { organisation_id: id("1120389", "FI") } })!.counterpartyBusinessId).toBe("0112038-9");
+    expect(mapTransaction({ ...base, creditor: { organisation_id: id("01120389") } })!.counterpartyBusinessId).toBeNull();
+    expect(mapTransaction({ ...base, creditor: { organisation_id: id("01120389", "EE") } })!.counterpartyBusinessId).toBeNull();
+    // money in: the debtor's
+    expect(mapTransaction({ ...base, credit_debit_indicator: "CRDT", creditor: { organisation_id: id("0112038-9") }, debtor: { organisation_id: id("2464491-9") } })!.counterpartyBusinessId).toBe("2464491-9");
+    // a wrong check digit, an account number and a text are none
+    for (const bad of ["0112038-8", "FI2112345600000785", "not an id", ""]) expect(mapTransaction({ ...base, creditor: { organisation_id: id(bad) } })!.counterpartyBusinessId, bad).toBeNull();
+    expect(mapTransaction(base)!.counterpartyBusinessId).toBeNull();
+  });
+
   it("has none of them for a bank that sends none, and refuses what cannot be right", () => {
     expect(mapTransaction(base)).toMatchObject({ purchaseDate: null, balanceAfterCents: null, bankType: null, payingCard: null });
     const odd = mapTransaction({
