@@ -21,14 +21,15 @@ const row = (over: Partial<LoanRow> = {}): LoanRow =>
     id: "home", name: "Kodin laina", lender: "Esimerkkipankki", kind: "mortgage", accountType: null, linkedAccount: null,
     balance: { cents: 12_000_000, unknown: null }, balanceDate: day, rateBp: 325, reference: "euribor_12", repayment: "annuity",
     payment: { cents: 100_000, interestCents: 32_500, amortisationCents: 67_500, intervalMonths: 1, date: null, unknown: null },
-    interest: { cents: 380_000, unknown: null }, cost: null, payoff: { date: "2040-02-01", unknown: null, never: false }, scenarios: [],
+    interest: { cents: 380_000, unknown: null }, interestPaid: { year: { cents: null, unknown: "rate", from: day }, last12: { cents: null, unknown: "rate", from: day } },
+    cost: null, payoff: { date: "2040-02-01", unknown: null, never: false }, scenarios: [],
     ...over,
   }) as LoanRow;
 /** No loan the path can move forward: no chart. */
 const NO_PATH: NonNullable<LoansReport["path"]> = { days: [day], balanceCents: [0], interestCents: [0], tops: [0], payoff: null, moves: [] };
 const report = (rows: LoanRow[], over: Partial<LoansReport> = {}) => ({
   day, saved: rows.length, loans: rows, unsaved: [], total: { cents: 12_000_000, unknown: [] }, totalKnown: true, interest: { cents: 380_000, unknown: [] }, interestKnown: true,
-  withoutRate: 0, cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: NO_PATH, maybeTwice: [], overdraftTwice: [], ended: [], open: [], ...over,
+  withoutRate: 0, cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, quality: [], plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: NO_PATH, maybeTwice: [], overdraftTwice: [], ended: [], open: [], ...over,
 });
 const balanceData = {
   months: ["2026-09", "2026-10"], total: [100_000, 120_000], monthChange: [null, 20_000], missing: [], accountsLessDebt: [null, -11_880_000], cardDebt: [null, null], rowChanges: { from: "2026-07-13", byAccount: [] }, lowest: null, peak: null,
@@ -53,7 +54,7 @@ const withAccounts = (data: unknown, accounts: object[]): ReportContext => ({ ..
 /** The section as the words a reader meets: tags gone, one space between. */
 const words = (out: string) => out.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 /** The figures of the open drills: label and value of each, in order. */
-const figuresOf = (out: string) => [...out.matchAll(/<div><dt>([^<]*)<\/dt><dd[^>]*>([^<]*)/g)].map((m) => `${m[1]} ${m[2]}`);
+const figuresOf = (out: string) => [...out.replace(/<dl class="loan-figures loan-paid">.*?<\/dl>/g, "").matchAll(/<div><dt>([^<]*)<\/dt><dd[^>]*>([^<]*)/g)].map((m) => `${m[1]} ${m[2]}`);
 /** The names of the table's rows, in order. */
 const namesOf = (out: string) => [...out.matchAll(/<span class="loan-name">([^<]*)<\/span>/g)].map((m) => m[1]);
 /** The section with the drill of one debt open, as a reader who pressed its chevron (or followed a link to it) sees it. */
@@ -109,6 +110,20 @@ describe("Raportit: Lainat", () => {
     const out = html(loans, context(ahead));
     expect(words(out)).not.toContain("Velat yhteensä");
     expect(out).not.toContain("puuttuu");
+  });
+
+  it("tells each group of debts with what it owes and costs a year, a group with an unknown cost without the sum", () => {
+    const quality = [
+      { group: "dear", ids: ["a", "b"], balanceCents: 300_000, costCents: 45_000 },
+      { group: "wearing", ids: ["c"], balanceCents: 900_000, costCents: null },
+      { group: "cheap", ids: ["home"], balanceCents: 12_000_000, costCents: 380_000 },
+    ];
+    const out = words(html(loans, context(report([row()], { quality } as Partial<LoansReport>)))).replace(/[  ]/g, " ");
+    expect(out).toContain("Kallis velka (2)");
+    expect(out).toContain("3 000 €, korot ja kulut 450 € vuodessa");
+    expect(out).toContain("Kuluvaan omaisuuteen (1)");
+    expect(out).toContain("vuosikulu ei tiedossa");
+    expect(out).toContain("Ylin ryhmä kannattaa maksaa ensin.");
   });
 
   it("the cost has no column while no debt has one, with the one link to Tarkistettavat in the head, never the known part", () => {

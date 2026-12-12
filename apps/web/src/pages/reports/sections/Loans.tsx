@@ -97,6 +97,14 @@ function scenario(s: RateScenario): string | null {
   return figures.length ? t(s.shiftBp < 0 ? "rpt.ln_rate_down" : "rpt.ln_rate_up", { points, figures: figures.join(", ") }) : null;
 }
 
+/** The word of each group of `quality`. */
+const QUALITY_LABEL: Record<LoansReport["quality"][number]["group"], () => string> = {
+  dear: () => t("rpt.ln_quality_dear"),
+  wearing: () => t("rpt.ln_quality_wearing"),
+  cheap: () => t("rpt.ln_quality_cheap"),
+  unknown: () => t("rpt.ln_quality_unknown"),
+};
+
 /** A word under a loan's name unless it only repeats the name: "Asuntolaina" under the name "Asuntolaina". */
 const unlessName = (word: string, name: string) => (word.trim().toLowerCase() === name.trim().toLowerCase() ? null : word);
 
@@ -377,6 +385,20 @@ function Loans({ ctx }: SectionProps) {
             </div>
           )}
         </div>
+      )}
+      {/* what the debts cost and bought, the groups core's (`quality`), dearest first: which to pay first and which to leave to run */}
+      {r.loans.length > 0 && r.quality.length > 0 && (
+        <>
+          <h3 className="loan-plan-head">{t("rpt.ln_quality_head")}</h3>
+          <dl className="st-rows">
+            {r.quality.map((g) => (
+              <FigureRow key={g.group} label={`${QUALITY_LABEL[g.group]()} (${g.ids.length})`} bad={g.group === "dear"}>
+                {g.balanceCents === null ? DASH : g.costCents === null ? t("rpt.ln_quality_nocost", { balance: money(g.balanceCents, false) }) : t("rpt.ln_quality_row", { balance: money(g.balanceCents, false), cost: money(g.costCents, false) })}
+              </FigureRow>
+            ))}
+          </dl>
+          {r.quality.length > 1 && <p className="loan-wi-status">{t("rpt.ln_quality_first")}</p>}
+        </>
       )}
       {lines.length > 0 && (
         <ul className="loans-notes">

@@ -3638,6 +3638,18 @@
      "cents": 0,
      "unknown": null
     },
+    "interestPaid": {
+     "year": {
+      "cents": null,
+      "unknown": "repayment",
+      "from": "2026-10-09"
+     },
+     "last12": {
+      "cents": null,
+      "unknown": "repayment",
+      "from": "2026-10-09"
+     }
+    },
     "cost": null,
     "payoff": {
      "date": "2026-10-10",
@@ -3670,6 +3682,16 @@
   },
   "interestKnown": true,
   "withoutRate": 0,
+  "quality": [
+   {
+    "group": "dear",
+    "ids": [
+     "account:demo-5fdaaadecf9ef83ca8f355d3"
+    ],
+    "balanceCents": 285586,
+    "costCents": null
+   }
+  ],
   "cost12": {
    "cents": null,
    "interestCents": null,

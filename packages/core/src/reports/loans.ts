@@ -8,11 +8,13 @@
  * in a figure twice because no link says they are one (`maybeTwice` and `overdraftTwice` of `household-debts.ts`).
  */
 import { bufferCash } from "../analysis/buffer-cash.ts";
-import { monthIndex, monthOf } from "../dates.ts";
+import { addMonthsToDate, monthIndex, monthOf } from "../dates.ts";
 import { debtsOf } from "../analysis/card-settled.ts";
 import { type EndedCredit, paidOffCredits } from "../ended-credit.ts";
 import type { AnalysisContext } from "../analysis/context.ts";
 import { type DebtCost, debtCost } from "../debt-cost.ts";
+import { type InterestPaid, loanInterestPaid } from "../loan-interest-paid.ts";
+import { debtQuality, type QualityShare } from "../debt-quality.ts";
 import type { Debt } from "../debt-part.ts";
 import { type ConsolidationBasis, consolidationBasis, payoffPlan, type PayoffPlan } from "../debt-plan.ts";
 import { type DebtPath, debtPath } from "../loan-path.ts";
@@ -116,6 +118,8 @@ export interface LoanRow {
   payment: NextPayment;
   /** Interest of the 12 months after the day. */
   interest: LoanFigure;
+  /** The plan's interest paid since the start of the year and in the 12 months before the day (`loanInterestPaid`); each says from which day it counts. */
+  interestPaid: { year: InterestPaid; last12: InterestPaid };
   /**
    * What the debt costs (`debtCost`): Todellinen korko, its class, and Korot ja kulut 12 kk split into interest and fees.
    * Null when the debt owes nothing or is a card paid in full. A cost that is not known has no rate, class or 12 months
@@ -158,6 +162,8 @@ export interface LoansReport {
   interestKnown: boolean;
   /** Loans that `interest` leaves out for their rate (`loansWithoutRate`). */
   withoutRate: number;
+  /** The debts by what they cost and bought (`debtQuality`), dear first: what each group owes and costs a year. */
+  quality: QualityShare[];
   /** Korot ja kulut 12 kk: the sum of the rows' `cost.next12`, null while any debt that owes has none. */
   cost12: Cost12Total;
   /**
@@ -294,6 +300,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
       repayment: loan.repayment,
       payment: loanNextPayment(loan, day),
       interest: loanInterestNext12Months(loan, day),
+      interestPaid: { year: loanInterestPaid(loan, day, `${day.slice(0, 4)}-01-01`), last12: loanInterestPaid(loan, day, addMonthsToDate(day, -12)) },
       cost: costOf(loan),
       payoff: loanPayoffDate(loan),
       scenarios: moves ? RATE_SHIFTS_BP.map((shift) => loanRateScenario(loan, day, shift)).filter((s) => s.movedBp !== 0 && (s.paymentCents !== null || s.interestCents !== null)) : [],
@@ -324,6 +331,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     interest: debts.interest,
     interestKnown: debts.interestKnown,
     withoutRate: loansWithoutRate(debts.interest),
+    quality: debtQuality(loans),
     cost12,
     plan,
     planSteps,

@@ -2744,6 +2744,18 @@
      "cents": 0,
      "unknown": null
     },
+    "interestPaid": {
+     "year": {
+      "cents": null,
+      "unknown": "repayment",
+      "from": "2026-10-15"
+     },
+     "last12": {
+      "cents": null,
+      "unknown": "repayment",
+      "from": "2026-10-15"
+     }
+    },
     "cost": null,
     "payoff": {
      "date": "2026-11-10",
@@ -2776,6 +2788,16 @@
   },
   "interestKnown": true,
   "withoutRate": 0,
+  "quality": [
+   {
+    "group": "dear",
+    "ids": [
+     "account:card"
+    ],
+    "balanceCents": 63077,
+    "costCents": null
+   }
+  ],
   "cost12": {
    "cents": null,
    "interestCents": null,
