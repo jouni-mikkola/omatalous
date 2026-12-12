@@ -398,10 +398,10 @@ test("a member sees and changes only their own loans, and the page fits a phone"
     await expect(rowOf(page, "Auton laina")).toBeVisible();
     const car = await reported(context, "Auton laina");
     await expect(rowOf(page, "Auton laina")).toContainText(wholeEuros(car.balanceCents));
-    // the typed rate is kept; with no repayment the payments tell no yearly rate, and with no debt that has one the table has no rate column, never 0 or a rate
+    // the typed rate is kept and shown: with no repayment the payments tell no yearly rate, so the typed one is the cost
     expect(car.rateBp).toBe(525);
-    expect(car.rateMilli).toBeNull();
-    await expect(rateCellOf(page, "Auton laina")).toHaveCount(0);
+    expect(car.rateMilli).toBe(5250);
+    await expect(rateCellOf(page, "Auton laina")).toHaveText(/^5,25\s%/);
     await openLoan(page, "Auton laina");
     await expect(drillRate(page)).toHaveText(/^5,250\s%$/);
     expect(await overflow(page)).toBeLessThanOrEqual(1);
