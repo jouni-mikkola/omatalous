@@ -3318,8 +3318,6 @@
   ],
   "billsCents": 1905058,
   "perMonthCents": 158755,
-  "subscriptionsMonthlyCents": 21294,
-  "subscriptionsYearCents": 255528,
   "next": {
    "month": "2026-11",
    "billsCents": 144048,

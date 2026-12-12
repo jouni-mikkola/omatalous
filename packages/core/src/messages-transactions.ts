@@ -53,7 +53,6 @@ export const FI_TRANSACTIONS = {
   "tx.none_a": "Tapahtumia ei vielä ole.",
   "tx.none_b": "niin tapahtumat tulevat tähän.",
   "tx.more": "Näytä lisää",
-  "tx.shown": "Näet {shown} / {total} tapahtumaa.",
   "tx.cat_search": "Hae kategoriaa",
   "tx.categories": "Kategoriat",
   "tx.now": "nyt",

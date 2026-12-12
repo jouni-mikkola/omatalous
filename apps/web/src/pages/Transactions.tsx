@@ -416,7 +416,6 @@ function TransactionList({ meta, params, scope }: { meta: Meta; params: URLSearc
           </div>
           {data && ready && whole && data.total > items.length && (
             <p className="small muted tx-cut">
-              {t("tx.shown", { shown: count(items.length), total: count(data.total) })}{" "}
               <Button variant="link" onClick={() => setMoreRows({ key: filterKey, cap: rowCap + MAX_LIST_ROWS })}>
                 {t("tx.more")}
               </Button>

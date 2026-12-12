@@ -6,8 +6,6 @@
 .ex-crumbs a { color: var(--tone-fg2); }
 .ex-crumbs [aria-current] { color: var(--tone-fg); }
 .ex-category { text-decoration: none; }
-.ex-key { display: flex; align-items: center; gap: var(--sp-8); margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: var(--w-strong); color: var(--tone-fg2); }
-.ex-key i { inline-size: var(--sp-24); block-size: var(--sp-12); border: var(--stroke) solid var(--tone-fg2); border-block-end: 0; }
 .ex-payee { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 7rem; align-items: baseline; gap: var(--sp-16); padding: var(--sp-12) 0; color: inherit; text-decoration: none; }
 .ex-payee b { text-align: end; font-weight: var(--w-strong); white-space: nowrap; }
 .ex-payee .ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
