@@ -17,7 +17,7 @@ export const FI_SET_ADDON = {
   "set.addon.remove": "Poista lisäosa",
   "set.addon.removing": "Poistetaan…",
   "set.addon.remove_needs_password": "Kirjoita salasanasi, niin voit poistaa lisäosan.",
-  "set.addon.state_none": "Ei yhdistetty.",
+  "set.addon.state_none": "Pyydä lisäosaa tai syötä koodi.",
   "set.addon.state_connected": "Yhdistetty, versio {version}.",
   "set.addon.state_connected_named": "Yhdistetty: {label}, versio {version}.",
   "set.addon.state_no_code": "Käytössä, versio {version}. Koodia ei ole tallennettu, joten uusia versioita ei haeta.",

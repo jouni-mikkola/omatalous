@@ -29,16 +29,16 @@ The install takes under a minute. After it Omatalous is in the Start menu, and i
 - *Tuo tiliote* reads a file exported from your bank (CSV or camt.053). No registration is needed, and the file does
   not leave the computer.
 - *Ota pankkipalvelu käyttöön* connects the bank so that transactions arrive by themselves. It needs a free
-  registration at Enable Banking and takes 20 to 40 minutes: [Connecting a bank](ENABLE_BANKING.md).
+  registration at Enable Banking and takes about 15 minutes: [Connecting a bank](ENABLE_BANKING.md).
 
 A sign-in lasts a year from its last use. The bank's consent lasts at most 180 days, by the bank's rules;
-*Tarkistettavat* tells two weeks before it ends.
+*Tarkistettavat* tells 30 days before it ends.
 
 ## Other devices at home
 
 With *Let the other devices of the home network open Omatalous* on, a phone or another computer on the same network
 opens `http://<name of this computer>:8080`. If the name does not open (many phones cannot find a Windows computer by
-its name), use the computer's IP address instead: `http://192.168.x.x:8080`. The installer opens the port in Windows
+its name), use the computer's IP address instead: `http://192.168.x.x:8080`. If the shortcut uses another port, replace 8080 with that port on every device. The installer opens the port in Windows
 Firewall for private and domain networks only. The connection is plain http: use it at home, never on a public network.
 
 The app answers by its own address, by `localhost`, by an IP address and by the names on the `ALLOWED_HOSTS` line of

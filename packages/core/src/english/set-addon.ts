@@ -15,7 +15,7 @@ export const EN_SET_ADDON: Record<keyof typeof FI_SET_ADDON, string> = {
   "set.addon.remove": "Remove add-on",
   "set.addon.removing": "Removing…",
   "set.addon.remove_needs_password": "Type your password to remove the add-on.",
-  "set.addon.state_none": "Not connected.",
+  "set.addon.state_none": "Request the add-on or enter a code.",
   "set.addon.state_connected": "Connected, version {version}.",
   "set.addon.state_connected_named": "Connected: {label}, version {version}.",
   "set.addon.state_no_code": "In use, version {version}. No code is saved, so newer versions are not fetched.",

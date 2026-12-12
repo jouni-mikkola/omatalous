@@ -7,6 +7,13 @@ once.
 The app shows these steps in its setup after the first login, and later under
 *Asetukset > Pankit ja tilit > Pankkisovellus*, behind *Näytä ohje*. Do them on one computer in your home network.
 
+## Shared or personal
+
+An admin sets up the shared application once. Each member still signs in at their own bank and chooses the accounts
+to connect. To use a separate application instead, follow [A member’s own app](ADVANCED.md#a-members-own-app).
+The personal application uses the key file from Enable Banking and takes precedence over the shared one. Before
+changing applications, end the active connections that use the old one. Their transaction history stays.
+
 ## The steps
 
 1. Sign in to Enable Banking from the link in the setup. It sends a sign-in link to your email.
@@ -42,7 +49,7 @@ first month under *Tapahtumat* and change what is wrong.
 - Check under *Asetukset > Pankit ja tilit* that each credit card has the type *Luottokortti*. Paying the card bill
   from your current account then counts as a transfer, because the purchases are already counted on the card.
 - A connection lasts 180 days, or less when the bank's own limit is shorter. The page says when each one ends, and
-  Omatalous reminds you before it does. Renew with *Yhdistä uudelleen* on its row. The history stays.
+  *Tarkistettavat* lists it 30 days before expiry. Renew with *Yhdistä uudelleen* on its row. The history stays.
 - To add an account later, link it at Enable Banking with *Link accounts* first and then connect again with
   *Yhdistä pankki*.
 - If the browser does not come back to Omatalous after the bank login, copy the whole address from the address bar,

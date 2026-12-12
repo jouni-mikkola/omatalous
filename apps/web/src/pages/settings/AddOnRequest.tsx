@@ -1,5 +1,5 @@
 /**
- * The way to the add-on without a code (Asetukset > Lisäosa, docs/MODULES.md "Access by request").
+ * The way to the add-on without a code (Asetukset > Palvelin ja ylläpito > Lisäosa, docs/MODULES.md "Access by request").
  * Decision: whether the household asks for the add-on. One button makes the request; the text it shows is sent to the
  * add-on's supplier, and an approved install fetches the add-on itself.
  */
