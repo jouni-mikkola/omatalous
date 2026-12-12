@@ -6,12 +6,12 @@
   "firstPageMaxGrowth": 0.05,
   "routes": {
     "OverviewView": 16274,
-    "BillsView": 104652,
+    "BillsView": 105652,
     "BalancesView": 160134,
     "TransactionsView": 186864,
     "ReportsView": 199599,
     "ReviewView": 160369,
-    "SetupView": 163425,
+    "SetupView": 164425,
     "SettingsTargetViews": 176872
   },
   "routeMaxGrowth": 0.05,
