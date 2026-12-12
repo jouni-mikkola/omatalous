@@ -122,6 +122,9 @@ describe("shares that friends send back by MobilePay", () => {
     const rows = [sent("s1", "2026-09-03", 20), friend("a", "2026-09-05", 20)].map((t) => ({ ...t, category: t.amountCents < 0 ? "p2p" : "p2p_in", categorySource: "rule" as const }));
     expect(matchReturns(rows).size).toBe(1);
     expect(matchReturns(rows, new Set(), new Set(), undefined, new Set(["s1"])).size).toBe(0);
+    // a named payback of the same sum wins the payment over an unnamed row that came first
+    const named = tx({ id: "n", bookingDate: "2026-09-06", amountCents: eur(20), merchant: "Mobilepay Matti Meikalainen", counterparty: "MobilePay Matti Meikalainen", description: "MOBILEPAY", category: "p2p_in", categorySource: "rule" });
+    expect([...matchReturns([...rows, named]).keys()]).toEqual(["n"]);
   });
 
   it("two purchases the same day: the share goes to the one it divides", () => {

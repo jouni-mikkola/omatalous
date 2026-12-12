@@ -153,8 +153,9 @@ function pair(rows: readonly ReturnInput[], incoming: readonly Incoming[], ownIb
   const { purchases, list } = purchasesOf(rows, ownIbans);
   const contracts = contractsOf(rows, ownIbans);
   const matches = new Map<string, string>();
-  pairWalletShares(list, incoming, matches, householdMoney);
+  pairWalletShares(list, incoming, matches);
   pairSameParty(purchases, incoming, matches);
+  pairSentSums(list, incoming, matches, householdMoney);
   const overCost = pairClosedContracts(contracts, incoming, today, matches);
   pairByPayee(purchases, contracts, incoming.filter((i) => !overCost.has(i.t.id)), firstIncome, matches);
   pairBillShares(list, incoming, matches);
@@ -178,12 +179,10 @@ function purchasesOf(rows: readonly ReturnInput[], ownIbans: ReadonlySet<string>
 }
 
 /**
- * MobilePay shares of the household's own purchases (not bills, not people), before anything else reads the rows. A row
- * no purchase explains, that equals to the cent what the household sent a person on the same account in the
- * `SHARE_DAYS` days before, is that sum coming back (a round sum too: lending 20 and getting 20 back is no chance).
- * Money paid to a member of the household is a transfer and is left to the payer roles (`householdMoney`: the ids of such rows).
+ * MobilePay shares of the household's own purchases (not bills, not people), before anything else reads the rows.
+ * A row no purchase explains can still be a sum sent to a person coming back (`pairSentSums`).
  */
-function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming[], matches: Map<string, string>, householdMoney?: ReadonlySet<string>): void {
+function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming[], matches: Map<string, string>): void {
   const wallet = incoming.filter((i) => i.wallet);
   if (!wallet.length) return;
   const byId = new Map(list.map((p) => [p.t.id, p]));
@@ -195,8 +194,12 @@ function pairWalletShares(list: readonly Purchase[], incoming: readonly Incoming
     matches.set(id, purchaseId);
     byId.get(purchaseId)!.left -= wallet.find((i) => i.t.id === id)!.t.amountCents;
   }
-  for (const inc of wallet) {
-    if (matches.has(inc.t.id)) continue;
+}
+
+/** MobilePay money with no sender that no purchase explains and that equals to the cent what the household sent a person on the same account in the `SHARE_DAYS` days before is that sum coming back (a round sum too: lending 20 and getting 20 back is no chance). It runs after `pairSameParty`, so a named payback wins the payment. */
+function pairSentSums(list: readonly Purchase[], incoming: readonly Incoming[], matches: Map<string, string>, householdMoney?: ReadonlySet<string>): void {
+  for (const inc of incoming) {
+    if (!inc.wallet || matches.has(inc.t.id)) continue;
     const sent = list.findLast((p) => p.t.category === "p2p" && !householdMoney?.has(p.t.id) && p.t.accountId === inc.t.accountId && p.left === inc.t.amountCents && p.day <= inc.day && inc.day - p.day <= SHARE_DAYS);
     if (!sent) continue;
     sent.left = 0;

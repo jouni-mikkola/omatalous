@@ -705,7 +705,7 @@ asked or under 95 % is classified. A question has one of five kinds:
 - `payer`: only when the inputs carry payer roles. A payer that is steady (about the same sum in three months or more) or
   reaches `ASK_PAYEE_CENTS`, with no role yet; it takes the place of the payee questions about the same money. A role
   (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
-  about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
+  about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`) or it equals a payment to a person of the week before (`pairSentSums`).
   A person (a name with no company form) who pays steadily and whom the household pays in three months or more within
   the months of those payments, every payment a plain one to a person (no rent or bill category, no reference number),
   is read as *Kotitalouden jäsen* without a question (the household can answer otherwise); another holder of the user's
