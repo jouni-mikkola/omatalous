@@ -49,7 +49,10 @@ export const PERIOD_FREE_QUESTIONS: readonly string[] = ["yhteiset"];
 /** The presets the shell draws above a page: those of `periodsOf`, none for a page that draws its own switch or a question the period does not change. */
 export function shellPeriodsOf(page: string, today: string, question: string | null = null): readonly PeriodPreset[] {
   if (page === "reports" && question !== null && PERIOD_FREE_QUESTIONS.includes(question)) return [];
-  if (page === "reports" && question === "verovuosi") return REPORT_PERIODS.filter((p) => p.id === "year" || p.id === "last-year");
+  if (page === "reports" && question === "verovuosi") {
+    const year = Number(today.slice(0, 4));
+    return [{ id: "year", label: String(year) }, { id: "last-year", label: String(year - 1) }];
+  }
   return OWN_SWITCH.includes(page) ? [] : periodsOf(page, today);
 }
 
