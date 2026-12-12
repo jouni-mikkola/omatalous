@@ -311,7 +311,7 @@ export function isBusinessRow(t: BusinessRowFields, cards: ReadonlySet<string>, 
 function isPaidAsBusiness(t: BusinessRowFields, cards: ReadonlySet<string>, shops: ReadonlySet<string>, mobilePay: boolean): boolean {
   if (paysBareNameByWallet(t, mobilePay)) return false;
   // the bank names the payee by a business id
-  if (t.counterpartyBusinessId) return true;
+  if (t.counterpartyBusinessId && serviceOf(t.counterparty, t.description) === null) return true;
   if (namesShopBehindService(t)) return true;
   // a payee account means a transfer, also from a card account (credit moved to a person)
   if (!t.counterpartyIban && (t.mcc || cards.has(t.accountId) || hasTerminalShape(t))) return true;

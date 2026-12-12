@@ -45,7 +45,7 @@ export interface EbPartyAccount {
 /** `organisation_id` is the party's company id as the bank writes it: `identification` is a Finnish business id where a bank sends one. */
 interface EbParty {
   name?: string | null;
-  organisation_id?: { identification?: string | null; scheme_name?: string | null } | null;
+  organisation_id?: { identification?: string | null; scheme_name?: string | null; issuer?: string | null } | null;
 }
 
 export interface EbTransaction {

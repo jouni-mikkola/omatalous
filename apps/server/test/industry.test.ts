@@ -120,6 +120,19 @@ describe("industry lookup", () => {
     expect((await repo.allTransactions()).find((x) => x.merchant === "Esimerkkilakitus")).toMatchObject({ category: "home", categorySource: "industry", counterpartyBusinessId: "0112038-9" });
   });
 
+  it("fills the business id of a stored row from its bank payload when the upgrade runs", async () => {
+    const t = await setupApp({ INDUSTRY_LOOKUP: "true" });
+    const repo = t.s.finance(t.adminId);
+    await repo.upsertAccount({ id: "chk", connectionId: null, provider: "enablebanking", externalId: "u", identity: null, name: "Käyttötili", iban: "FI2112345600000785", currency: "EUR", type: "checking" });
+    const bankRow = (organisation_id: object) => ({ credit_debit_indicator: "DBIT", transaction_amount: { currency: "EUR", amount: "9.00" }, creditor: { name: "Pikku Puoti", organisation_id } });
+    await ingestTransactions(repo, "chk", [
+      raw("2026-10-02", -9, "PIKKU PUOTI", { externalId: "e1", raw: bankRow({ identification: "01120389", scheme_name: "COID", issuer: "FI" }) }),
+      raw("2026-10-03", -9, "MUU PUOTI", { externalId: "e2", raw: bankRow({ identification: "01120389", scheme_name: "COID" }) }),
+    ], "enablebanking");
+    await runUpgradeTasks(t.s, "0.8.7+ids");
+    expect((await repo.allTransactions()).map((x) => [x.counterparty, x.counterpartyBusinessId ?? null])).toEqual([["PIKKU PUOTI", "0112038-9"], ["MUU PUOTI", null]]);
+  });
+
   it("does not ask about a person paid twice in older imported rows that have no payee accounts", async () => {
     const { asked, fetchMock } = fakeRegister();
     const t = await setupApp({ INDUSTRY_LOOKUP: "true" }, fetchMock);
