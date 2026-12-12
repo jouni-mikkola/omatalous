@@ -25,7 +25,7 @@ $desktop = Join-Path $env:PUBLIC 'Desktop\Omatalous.lnk'
 function Fail($message) {
   Write-Host "windows-installer: $message"
   foreach ($dir in $logDir, (Join-Path $dataRoot 'logs')) {
-    if (Test-Path $dir) { Get-ChildItem $dir -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 | Where-Object { $_ -notmatch "#koodi=" } | Write-Host } }
+    if (Test-Path $dir) { Get-ChildItem $dir -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 | Where-Object { $_ -notmatch '#koodi=|[a-z0-9]{4}(-[a-z0-9]{4}){3}' } | Write-Host } }
   }
   exit 1
 }
@@ -113,6 +113,7 @@ Say "installed in $seconds s: version $($entry.DisplayVersion) answers on port $
 $link = Helper setup-link
 if ($link -notmatch "^http://localhost:$port/#koodi=([a-z0-9]{4}(-[a-z0-9]{4}){3})$") { Fail 'the setup link has the wrong form' }
 $body = @{ code = $Matches[1]; username = 'aino'; displayName = 'Aino'; password = 'laituri-kanootti-7421'; confirm = 'laituri-kanootti-7421' } | ConvertTo-Json
+if (Get-ChildItem "$dataRoot\logs" -File | Select-String -Pattern '[a-z0-9]{4}(-[a-z0-9]{4}){3}' -Quiet) { Fail 'a setup code reached the service log' }
 $made = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/setup" -Method Post -Body $body -ContentType 'application/json' -Headers (Page $port) -SkipHttpErrorCheck -TimeoutSec 20
 if ($made.StatusCode -ne 200) { Fail "the code of the setup link did not make the first user: $($made.StatusCode) $($made.Content)" }
 $link = Helper setup-link

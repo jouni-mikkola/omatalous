@@ -106,7 +106,8 @@ begin
     if Command <> 'setup-link' then Log('helper ' + Command + ': ' + Output.StdOut[I]);
     if Output.StdOut[I] <> '' then LastLine := Output.StdOut[I];
   end;
-  for I := 0 to GetArrayLength(Output.StdErr) - 1 do Log('helper ' + Command + ' (error): ' + Output.StdErr[I]);
+  if Command <> 'setup-link' then
+    for I := 0 to GetArrayLength(Output.StdErr) - 1 do Log('helper ' + Command + ' (error): ' + Output.StdErr[I]);
   if not Result then Log('helper ' + Command + ' ended with ' + IntToStr(Code));
 end;
 
@@ -140,9 +141,12 @@ begin
   { A Run entry logs its filename. The setup address contains a one-time code. }
   if CurStep = ssDone then
   begin
-    if (Link <> '') and (not WizardSilent) and OpenApp.Checked then
+    if (Link <> '') and (not WizardSilent) and OpenApp.Visible and OpenApp.Checked then
       if not ShellExecAsOriginalUser('open', Link, '', '', SW_SHOWNORMAL, ewNoWait, Code) then
-        MsgBox(CustomMessage('LinkFailed'), mbError, MB_OK);
+      begin
+        Failure := CustomMessage('LinkFailed');
+        MsgBox(Failure, mbError, MB_OK);
+      end;
     exit;
   end;
   if CurStep <> ssPostInstall then exit;
@@ -191,7 +195,7 @@ begin
   begin
     OpenApp.SetBounds(WizardForm.FinishedLabel.Left, WizardForm.FinishedLabel.Top +
       WizardForm.FinishedLabel.Height + ScaleY(12), WizardForm.FinishedLabel.Width, ScaleY(24));
-    OpenApp.Visible := Link <> '';
+    OpenApp.Visible := (Link <> '') and (not WizardForm.YesRadio.Visible);
   end;
 end;
 
