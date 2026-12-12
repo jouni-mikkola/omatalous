@@ -29,7 +29,7 @@ export function LeaseChoice({ seriesKey, suggested, busy, onSend }: { seriesKey:
         <span>{t("set.rc.last_month")}</span>
         <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
       </label>
-      <Button className="review-choice" type="submit" disabled={busy}>
+      <Button className="review-choice" type="submit" disabled={busy} aria-busy={busy || undefined}>
         {t("set.rc.lease")}
       </Button>
     </form>
