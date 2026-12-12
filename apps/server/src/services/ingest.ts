@@ -2,6 +2,7 @@ import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normal
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
+import { UpstreamError } from "../platform/errors.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -77,7 +78,7 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
  * and takes the user's category from it. A backfill of older days (`keepPending`) leaves the stored pending rows as
  * they are: its answer holds none, and would otherwise be taken for a sync in which they were all booked.
  */
-export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean } = {}): Promise<IngestResult> {
+export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean; protectPending?: boolean } = {}): Promise<IngestResult> {
   const booked = raws.filter((r) => r.status === "booked");
   const pending = raws.filter((r) => r.status === "pending");
   const result: IngestResult = { fetched: raws.length, inserted: 0, updated: 0, skipped: 0, replaced: 0, pending: 0, changed: 0 };
@@ -188,7 +189,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
           continue;
         }
         result.inserted++;
-        userCategory = replaceOldPending(entry);
+        if (!opts.keepPending) userCategory = replaceOldPending(entry);
       }
     } else {
       if (droppedPending.has(id)) {
@@ -234,6 +235,12 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     // a row stored already with the same bank fields is not written again (a sync re-reads ten days)
     if (r.status === "booked" && existingSignature.get(id) === rowSignature(row)) continue;
     rows.push(row);
+  }
+
+  // A refused row or unknown currency may be the booking of a hold. Never drop a member's choice
+  // on the strength of such an answer. Throw before the first write, including the foreign list.
+  if (opts.protectPending && !opts.keepPending && stored.some((p) => !takenStored.has(p.id) && (p.categorySource === "user" || p.note !== null))) {
+    throw new UpstreamError("An incomplete bank answer would remove a marked hold", "Emme voineet lukea pankin vastausta.");
   }
 
   // the pending rows of a sync replace the stored ones; when they are the same rows, nothing is replaced

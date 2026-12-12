@@ -228,8 +228,10 @@ async function pullAccount(pull: Pull, account: StoredAccount, fresh: boolean): 
   const split = splitByCurrency(await puller.transactions(target, { dateFrom, initial: longest }), accountKey(account));
   const note = skippedNote(split.skipped, account.name);
   if (note) summary.messages.push(note);
-  const r = await ingestTransactions(repo, account.id, split.euro, connector.id);
-  const refused: RefusedRows = { ...puller.refused?.(target), ...(r.skipped ? { twin: r.skipped } : {}) };
+  const unread = puller.refused?.(target);
+  const protectPending = Object.values(unread ?? {}).some(Boolean) || split.foreign.some((row) => row.currency === "XXX") || split.skipped.has("XXX");
+  const r = await ingestTransactions(repo, account.id, split.euro, connector.id, { protectPending });
+  const refused: RefusedRows = { ...unread, ...(r.skipped ? { twin: r.skipped } : {}) };
   if (JSON.stringify(refused) !== JSON.stringify(tally.refused[account.id] ?? {})) {
     tally.refused[account.id] = refused;
     tally.refusedChanged = true;
