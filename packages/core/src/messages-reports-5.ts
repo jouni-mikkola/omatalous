@@ -201,8 +201,6 @@ export const FI_REPORTS_5 = {
   "rpt.mf_total": "Rahaa yhteensä",
   "rpt.mf_months": "Kuukausi",
   "rpt.mf_whole_period": "Koko jakso",
-  "rpt.mf_spent": "Menot {sum}: kulutus ja velanhoito",
-  "rpt.mf_spent_savings": ", mukana säästöiltä maksetut {sum}",
   "rpt.sec_loans": "Lainat",
   "rpt.sec_pivot": "Menot kuukausittain",
   "rpt.sec_settlement": "Tasaus",

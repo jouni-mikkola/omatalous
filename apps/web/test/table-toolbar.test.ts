@@ -94,10 +94,10 @@ describe("the toolbar in a table", () => {
     expect(html).not.toContain("Lataa CSV");
   });
 
-  it("applies the view the page hands over: the chip leaves two rows, and the note says so", () => {
+  it("applies the view the page hands over: the chip leaves two rows", () => {
     const html = render({ view: { ...EMPTY_VIEW, chip: "up" }, onView: () => {} });
     expect(html).not.toContain("Auto");
-    expect(html).toContain("Näkyvissä 2 / 3 riviä.");
+    expect(html).not.toContain("Näkyvissä");
   });
 
   it("has no bar and no CSV link for a short table when no column asks for chips or grouping", () => {

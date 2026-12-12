@@ -51,7 +51,6 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "tx.none_a": "There are no transactions yet.",
   "tx.none_b": "and the transactions will appear here.",
   "tx.more": "Show more",
-  "tx.shown": "Showing {shown} / {total} transactions.",
   "tx.cat_search": "Search categories",
   "tx.categories": "Categories",
   "tx.now": "now",

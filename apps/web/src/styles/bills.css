@@ -30,7 +30,6 @@ dialog.bill-dialog .bill-form p { color: var(--text-2); }
 .rec-table tr.rt-group:has(.bill-month), .rec-table tr.rt-group:has(.bill-month) > * { background: none; }
 .rec-table tr.rt-group .bill-month { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); }
 .rec-table tr.rt-group > td { white-space: normal; }
-.bill-subscriptions { margin: var(--sp-12) 0 0; font-variant-numeric: tabular-nums; }
 
 /* the calendar's panel while the page loads (PanelSkeleton): its drawn height */
 .bills-wait { min-block-size: 65.1875rem; }

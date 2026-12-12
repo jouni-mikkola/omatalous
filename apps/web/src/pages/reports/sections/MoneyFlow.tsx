@@ -87,8 +87,6 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   // the cover is a line only when the credit drawn paid for less than it came to
   const cover = credit && shown.creditCoverCents < shown.creditCents;
   const unsplitCents = shown.uses.find((b) => b.id === "unsplit")?.cents ?? 0;
-  // Menot of Vuosi and Tulot ja menot count no money set aside, so the uses differ from them unless nothing was set aside
-  const spentLine = shown.spentCents > 0 && shown.spentCents !== shown.totalCents ? t("rpt.mf_spent", { sum: answerMoney(shown.spentCents) }) + (shown.fromSavingsCents > 0 ? t("rpt.mf_spent_savings", { sum: answerMoney(shown.fromSavingsCents) }) : "") : null;
   return (
     <div className="ms" id={section.id}>
       <section className="panel panel-sand ms-panel" aria-label={section.title}>
@@ -123,7 +121,6 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           <MoneyFlowSide name={t("rpt.mf_sources")} side={shown.sources} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
           <MoneyFlowSide name={t("rpt.mf_uses")} side={shown.uses} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
         </div>
-        {spentLine && <p className="muted small">{spentLine}</p>}
       </section>
       {shown.unsplitBy.length > 0 && <ChartWithTable chart={null} title={t("rpt.mf_unsplit_by")} rows={shown.unsplitBy.length} table={<UnsplitTable groups={shown.unsplitBy} />} />}
     </div>
