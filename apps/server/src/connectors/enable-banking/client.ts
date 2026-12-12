@@ -159,13 +159,15 @@ export class EnableBankingClient {
   }
 
   /** `userHeaders` are the Psu-* headers of a member who is present (psu.ts); they go out as given and are never logged. */
-  private async request<T>(method: string, path: string, body?: unknown, userHeaders?: Readonly<Record<string, string>>): Promise<T> {
+  private async request<T>(method: string, target: string, body?: unknown, userHeaders?: Readonly<Record<string, string>>): Promise<T> {
+    // A continuation key belongs to the bank session. Keep it out of every error path.
+    const path = target.split("?")[0]!;
     const headers = { ...userHeaders, Authorization: await this.authHeader(), "Content-Type": "application/json", Accept: "application/json" };
     const sent = body === undefined ? undefined : JSON.stringify(body);
     let res: Response;
     let text: string | null;
     try {
-      res = await this.fetchFn(`${this.baseUrl}${path}`, {
+      res = await this.fetchFn(`${this.baseUrl}${target}`, {
         method,
         headers,
         body: sent,
@@ -296,12 +298,15 @@ export class EnableBankingClient {
       try {
         const path = `/accounts/${encodeURIComponent(accountUid)}/transactions?${params}`;
         r = await this.request<EbTransactionsPage>("GET", path, undefined, userHeaders);
-        if (r.transactions !== undefined && !Array.isArray(r.transactions)) throw new EnableBankingError(502, "", path);
+        // A missing list or a malformed cursor must not advance the account's history window.
+        if (!Array.isArray(r?.transactions) || (r.continuation_key != null && (typeof r.continuation_key !== "string" || !r.continuation_key.trim()))) {
+          throw new EnableBankingError(502, "", "/accounts/.../transactions");
+        }
       } catch (err) {
         if (continuationKey) this.keep(resumeId, { out, next: continuationKey, page, refused: seen, at: Date.now() });
         throw err;
       }
-      for (const t of r.transactions ?? []) {
+      for (const t of r.transactions) {
         const mapped = mapTransaction(t, this.opts.timeZone);
         if (mapped) out.push(mapped);
         else {
