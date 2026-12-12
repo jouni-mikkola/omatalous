@@ -5,6 +5,7 @@
 import { addDays, type RawTransaction } from "@banking/core";
 import { describe, expect, it } from "vitest";
 import { mapTransaction } from "../src/connectors/enable-banking/mapper.ts";
+import { splitByCurrency } from "../src/connectors/foreign-split.ts";
 import { syncUser } from "../src/connectors/sync.ts";
 import { ingestTransactions } from "../src/services/ingest.ts";
 import { reprocess } from "../src/services/enrich.ts";
@@ -70,6 +71,58 @@ describe("overlapping fetch windows", () => {
     await fetchBank(same());
     await fetchBank(same());
     expect(await rows()).toHaveLength(2);
+  });
+});
+
+describe("a bank description read more clearly on the next fetch", () => {
+  const input = {
+    transaction_amount: { currency: "EUR", amount: "7.00" }, credit_debit_indicator: "DBIT" as const,
+    booking_date: "2026-10-08", status: "BOOK" as const,
+  };
+
+  it.each([
+    { extra: { remittance_information: "MARKET" }, old: "M A R K E T", now: "MARKET" },
+    { extra: { remittance_information: "MA\u200bRKET", note: "U  V" }, old: "M A R K E T U V", now: "MA RKET U V" },
+    { extra: { bank_transaction_code: { description: "ABC\u0000XYZ" } }, old: "ABC\u0000XYZ", now: "ABC XYZ" },
+  ])("keeps both equal purchases and the member's note when the text becomes $now", async ({ extra, old, now }) => {
+    const { fetchBank, repo } = await withAccount();
+    const before = raw("2026-10-08", -7, null, { description: old });
+    await fetchBank([before, before]);
+    const [first, second] = await repo.transactionsOfAccount("chk");
+    await repo.setUserCategory(first!.id, "groceries");
+    await repo.setNote(first!.id, "lounas", "2026-10-08T11:00:00Z");
+    const mapped = mapTransaction({ ...input, ...extra } as typeof input)!;
+    expect(mapped.description).toBe(now);
+    expect(await fetchBank([mapped, mapped])).toMatchObject({ inserted: 0, updated: 2, skipped: 0 });
+    const after = await repo.transactionsOfAccount("chk");
+    expect(after.map((r) => r.id).sort()).toEqual([first!.id, second!.id].sort());
+    expect(after.find((r) => r.id === first!.id)).toMatchObject({ category: "groceries", categorySource: "user", description: now });
+    expect((await repo.notesOf([first!.id])).get(first!.id)).toBe("lounas");
+    expect(await fetchBank([mapped, mapped])).toMatchObject({ inserted: 0, changed: 0 });
+  });
+
+  it("reuses the keys of foreign purchases even when their text is now readable", () => {
+    const row = { ...input, transaction_amount: { ...input.transaction_amount, currency: "USD" }, remittance_information: "MARKET" };
+    const mapped = mapTransaction(row as typeof input)!;
+    const old = { ...mapped, identityDescription: undefined, description: "M A R K E T" };
+    const before = splitByCurrency([old, old], "x").foreign;
+    const after = splitByCurrency([mapped, mapped], "x").foreign;
+    expect(after).toHaveLength(2);
+    expect(after.map((v) => v.rawKey)).toEqual(before.map((v) => v.rawKey));
+    expect(after[0]).toMatchObject({ amountMinor: -700, text: "MARKET" });
+  });
+
+  it("keeps choices on a pending row booked under the corrected description", async () => {
+    const { fetchBank, repo } = await withAccount();
+    await fetchBank([raw("2026-10-08", -7, null, { description: "M A R K E T", status: "pending" })]);
+    const [p] = await repo.transactionsOfAccount("chk");
+    await repo.setUserCategory(p!.id, "groceries");
+    await repo.setNote(p!.id, "lounas", "2026-10-08T11:00:00Z");
+    const t = { ...input, remittance_information: "MARKET" };
+    await fetchBank([mapTransaction(t as typeof input)!]);
+    const [booked] = await repo.transactionsOfAccount("chk");
+    expect(booked).toMatchObject({ status: "booked", description: "MARKET", category: "groceries" });
+    expect((await repo.notesOf([booked!.id])).get(booked!.id)).toBe("lounas");
   });
 });
 
@@ -316,6 +369,43 @@ describe("every fetched row is accounted for", () => {
 });
 
 describe("a fetch that fails or is cut short", () => {
+  it("never clears a pending note or category on a page with an unreadable pending payment", async () => {
+    const f = await connectedFeed();
+    const p = ebRow("p", "2026-10-08", "8.00", "DBIT", "KAHVILA", "PDNG");
+    f.feed.rows = [p];
+    await syncUser(f.s, f.adminId, "manual");
+    const [original] = await f.repo.transactionsOfAccount(f.chk.id);
+    await f.repo.setUserCategory(original!.id, "groceries");
+    await f.repo.setNote(original!.id, "lounas", "2026-10-08T11:00:00Z");
+    for (const bad of [{ transaction_amount: { amount: "8" } }, { transaction_amount: { amount: "8", currency: "" } }, { booking_date: "bad" }]) {
+      f.feed.rows = [{ ...p, ...bad }];
+      expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("partial");
+      expect(await f.repo.transactionsOfAccount(f.chk.id)).toMatchObject([{ id: original!.id, category: "groceries", status: "pending" }]);
+      expect((await f.repo.notesOf([original!.id])).get(original!.id)).toBe("lounas");
+    }
+    for (const bad of [
+      { status: "pdng" }, { status: " PDNG " }, { status: "BOOK", booking_date: "bad" },
+      { status: "BOOK", transaction_amount: { amount: "bad", currency: "EUR" } },
+      ...["EURO", "", "XXX"].map((currency) => ({ status: "BOOK", transaction_amount: { amount: "8.00", currency } })),
+    ]) {
+      f.feed.rows = [{ ...p, ...bad }];
+      expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("partial");
+      expect(await f.repo.transactionsOfAccount(f.chk.id)).toMatchObject([{ id: original!.id, category: "groceries", status: "pending" }]);
+      expect((await f.repo.notesOf([original!.id])).get(original!.id)).toBe("lounas");
+      expect(await f.repo.foreignRowsOf([accountKey(f.chk)])).toHaveLength(0);
+    }
+    const another = { ...ebRow("other", "2026-10-08", "8.00", "DBIT", "KAHVILA"), remittance_information: ["MUU OSTOS"], reference_number: "other" };
+    f.feed.rows = [{ ...p, status: "BOOK", transaction_amount: { amount: "8.00", currency: "EURO" } }, another];
+    expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("partial");
+    expect(await f.repo.transactionsOfAccount(f.chk.id)).toMatchObject([{ id: original!.id, category: "groceries", status: "pending" }]);
+    expect(await f.repo.foreignRowsOf([accountKey(f.chk)])).toHaveLength(0);
+    f.feed.rows = [{ ...p, status: "BOOK" }];
+    expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("ok");
+    const [booked] = await f.repo.transactionsOfAccount(f.chk.id);
+    expect(booked).toMatchObject({ category: "groceries", status: "booked" });
+    expect((await f.repo.notesOf([booked!.id])).get(booked!.id)).toBe("lounas");
+  });
+
   it("leaves the earlier rows, including pending ones, and the next fetch brings what was missed", async () => {
     const f = await connectedFeed();
     f.feed.rows = [ebRow("a", "2026-10-01", "10.00", "DBIT", "KAUPPA A"), ebRow("p", "2026-10-08", "8.50", "DBIT", "KAHVILA", "PDNG")];

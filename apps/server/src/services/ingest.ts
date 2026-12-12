@@ -2,6 +2,7 @@ import { addDays, daysBetween, fillEnvelopeMerchants, fold, isCardEnvelopeOnly, 
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
+import { UpstreamError } from "../platform/errors.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -28,6 +29,7 @@ interface Party {
   merchant: string;
   counterparty: string | null;
   description: string | null;
+  identityDescription?: string;
   /** Where the row came from: a file's message is told from a bank's description by this. */
   source?: string;
 }
@@ -45,6 +47,11 @@ const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"
  * names or whose message names it, whichever of the two was stored first.
  */
 function sameParty(a: Party, b: Party): boolean {
+  // A booked row can replace a pending row stored before a correction to the bank text reader.
+  if (a.counterparty === b.counterparty && (!a.source || !FILE_SOURCES.has(a.source)) && (!b.source || !FILE_SOURCES.has(b.source))) {
+    if (a.identityDescription && a.identityDescription === b.description) return true;
+    if (b.identityDescription && b.identityDescription === a.description) return true;
+  }
   if (a.merchant === UNKNOWN_MERCHANT || b.merchant === UNKNOWN_MERCHANT) return true;
   const ma = fold(a.merchant).trim();
   const mb = fold(b.merchant).trim();
@@ -71,7 +78,7 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
  * and takes the user's category from it. A backfill of older days (`keepPending`) leaves the stored pending rows as
  * they are: its answer holds none, and would otherwise be taken for a sync in which they were all booked.
  */
-export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean } = {}): Promise<IngestResult> {
+export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean; protectPending?: boolean } = {}): Promise<IngestResult> {
   const booked = raws.filter((r) => r.status === "booked");
   const pending = raws.filter((r) => r.status === "pending");
   const result: IngestResult = { fetched: raws.length, inserted: 0, updated: 0, skipped: 0, replaced: 0, pending: 0, changed: 0 };
@@ -96,11 +103,11 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     if (entries.length % 2000 === 1999) await yieldToLoop();
     const base = r.externalId
       ? `x|${r.externalId}`
-      : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.description ?? "")}`;
+      : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.identityDescription ?? r.description ?? "")}`;
     const occurrence = seenBase.get(base) ?? 0;
     seenBase.set(base, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
-    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
+    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, source } });
   }
 
   // An upgrade resolves spellings across the whole history and moves the member's rules with them.
@@ -216,7 +223,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
           continue;
         }
         result.inserted++;
-        userCategory = replaceOldPending(entry);
+        if (!opts.keepPending) userCategory = replaceOldPending(entry);
       }
     } else {
       if (droppedPending.has(id)) {
@@ -268,6 +275,14 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const bookedRows = rows.filter((r) => r.status === "booked");
   const pendingRows = opts.keepPending ? [] : rows.filter((r) => r.status === "pending");
   const storedPending = new Map(stored.map((p) => [p.id, p.signature]));
+  // A refused row or unknown currency may be the booking of a hold. Even an apparent match
+  // by amount and shop can be a second purchase. An unchanged, still open hold is safe.
+  if (opts.protectPending && !opts.keepPending) {
+    const kept = new Map(pendingRows.map((r) => [r.id, rowSignature(r)]));
+    if (stored.some((p) => (p.categorySource === "user" || p.note !== null) && kept.get(p.id) !== p.signature)) {
+      throw new UpstreamError("An incomplete bank answer would remove a marked hold", "Emme voineet lukea pankin vastausta.");
+    }
+  }
   const pendingChanged = !opts.keepPending && (pendingRows.length !== storedPending.size || pendingRows.some((r) => storedPending.get(r.id) !== rowSignature(r)));
   const writes = [...bookedRows, ...(pendingChanged ? pendingRows : [])];
   result.changed = writes.length + (pendingChanged ? storedPending.size : 0);
