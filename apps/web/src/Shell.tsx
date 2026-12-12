@@ -177,6 +177,14 @@ export function Shell() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [reloadMeta]);
 
+  // a line that is in progress: its figures are read again every few seconds while one is shown, and it goes when the work is done
+  const inProgress = meta.data?.attention.some((a) => a.progress === true) === true;
+  useEffect(() => {
+    if (!inProgress) return;
+    const timer = setInterval(() => document.visibilityState === "visible" && reloadMeta(), 4000);
+    return () => clearInterval(timer);
+  }, [inProgress, reloadMeta]);
+
   // the network is back, or the tab is: ask for the figures again, and the notice goes when the server answers
   useEffect(() => {
     if (!figuresFrom) return;
