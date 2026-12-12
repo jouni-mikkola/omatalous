@@ -280,6 +280,28 @@
         "KAUPUNGINKANSLIA"
       ]
     },
+    "FITNESS_VENUE_WORDS": {
+      "about": "Compound words for gyms and fitness centres.",
+      "alternatives": [
+        "KUNTO(?:SALIT?|KESKUS|KLUBI|MAAILMA)"
+      ]
+    },
+    "PARKING_SERVICE_WORDS": {
+      "about": "Parking services, including their mobile apps.",
+      "alternatives": [
+        "EASYPARK",
+        "APCOA",
+        "SCANDINAVIAN PARKING",
+        "PARKMAN",
+        "MOOVY",
+        "AIMO ?(?:PARK|APP)",
+        "EUROPARK",
+        "Q-PARK",
+        "P-HUB",
+        "PYSAKOINTI",
+        "PARKKI[A-Z]*"
+      ]
+    },
     "PARKING_FINE_WORDS": {
       "about": "A parking fine, a city's or a private parking company's: a cost of the car.",
       "alternatives": [
