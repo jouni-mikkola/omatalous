@@ -198,8 +198,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.mf_total": "All the money",
   "rpt.mf_months": "Month",
   "rpt.mf_whole_period": "Whole period",
-  "rpt.mf_spent": "Spending {sum}: consumption and debt service",
-  "rpt.mf_spent_savings": ", including {sum} paid from savings",
   "rpt.sec_loans": "Loans",
   "rpt.sec_pivot": "Spending by month",
   "rpt.sec_settlement": "Settlement",

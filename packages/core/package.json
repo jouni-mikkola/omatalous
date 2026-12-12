@@ -10,6 +10,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./register-ids": "./src/register-ids.ts",
     "./english": "./src/messages-en.ts",
     "./late": "./src/messages-late.ts"
   },

@@ -103,6 +103,12 @@ collection row is never split. An unknown part is never counted as 0. *Tulos* st
 The dashboard answer carries the three sums (`split`) and the cash flow report data carries them too, and no page
 shows them.
 
+The income of the tax-year sheet is what reached the accounts after withholding, not gross pay: the bank sees the net
+salary, so the sheet says so and computes no gross figure (that would need the tax card's withholding rate). Travel and
+expense claims the employer pays back (`expense_claim`: matkalasku, kilometrikorvaus, kokopäiväraha, osapäiväraha) are tax-free and no
+earned income: they have their own part, *Kulukorvaukset (verottomat)*, outside *Ansiotulot*. A row that a salary payer
+sends with bonus words (BONUS, PALKKIO, TULOSPALKKIO) and that no rule read as pay is *Muu palkka* (`incomeTypes`).
+
 The interest of the tax-year sheet (`taxYearReport`, Raportit > Verovuosi) is the interest of home and student loans
 alone: the interest rows that pay a saved home or student loan, and the interest part (the fee left out) of each row of
 the categories `mortgage` and `student_loan` that the same evidence splits (`debtRowParts`). A payment row that reaches
@@ -227,6 +233,7 @@ without saying how the difference was paid.
 | A charge of a telephone operator's web shop (the operator's name and *verkkokauppa* in the text) | spending ("Vaatteet ja ostokset") | a device costs more than a plan; the operator's invoices stay "Puhelin ja netti" |
 | A text that names an instalment, also as the end of a compound (*osamaksu*, *laiteosamaksu*) | debt ("Muut lainat ja luotot") | an operator's invoice with no such text stays "Puhelin ja netti": the bank rows do not show a device paid in parts inside a plan's invoice |
 | Cash withdrawal, also a row the bank types as a card payment ("Korttimaksu/Nosto") | spending ("Käteisnostot") | |
+| Money in at a deposit machine (a street address as the only text, no IBAN) | "Käteisnostot" too, so it nets the cash taken out and is never income | on a joint account the money trace tells whose it was from the card or a member's withdrawal before asking |
 | Refund from the tax office | income ("Veronpalautukset") | not a benefit, and not pay |
 | "Siirto tililtä" or "Siirto omalle tilille" with no other account to pair | transfer, not income and not saving | a savings account named in the text is saving, and a card's "luoton siirto omalle tilille" is credit drawn |
 | Bank fees | spending ("Pankkikulut") | |
@@ -410,6 +417,9 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
   words (*Bostads Ab Exempel*), a school or an association (*Esimerkin koulu*) is no person: the rules after the people
   sort it. Money in with a pay word or the bank's pay code is pay, unless it comes from a co-holder or through
   MobilePay.
+- **A business id settles it.** A row whose bank gives the counterpart's business id (Y-tunnus, with a right check
+  digit) is a business row, and its merchant is looked up by the id, with no search of the name. The name must still be
+  one the register may be asked about (below), and two ids for one merchant count for none.
 - **A payee that may be a person is not asked about.** The trade register is public, so a payee goes there only when it
   may be no person (`mayBePerson` in `payee-guard.ts`). It may be one when its name has the shape of a person's, when
   it holds a word of a name the household has (the holders of its accounts as the bank gives them, its members' display
@@ -525,7 +535,7 @@ a category you chose are never matched.
 | A contract ends with a refund | the payee is a company paid by an equal or varying monthly series of three payments or more (a lease, a loan, a phone, a gym), the refund comes up to 60 days after the series' last payment on the same account, the contract has ended (no payment by the expected day plus one and a half cadences, and 20 days past it) and no payment of the same run followed the refund, and it is no more than the contract cost altogether | the category of the contract's payments goes down by the refund, the latest payment first, whatever the 120 days (`closedContract` in `contract.ts`) |
 | A person pays back | same person on the same account, exactly the amount you sent them, up to 90 days later | *Maksut yksityishenkilöille* goes down |
 | Friends send their shares | the bill was paid to a business, and within 10 days one person sends the whole amount, or at least two different people send the same share and the bill divides into 2 to 8 such shares (cent rounding allowed) | the bill's category goes down by the shares |
-| MobilePay money in that names no sender | the household bought something (not a bill, cash or a person) 0 to 7 days before, and two rows at least together come to the purchase less one share (within 1 € for each payer). A row that comes later joins the purchase when it is about the purchase divided by 2 to 10 and the shares stay under the purchase. A lone row matches nothing: one sum that fits a purchase is a coincidence. The nearest purchase in time first, then the larger. Each row is decided from itself and the rows before it, so a later row moves no earlier match | the purchase's category goes down. What no purchase explains stays income and is asked once, as one group (`mobilepay.ts`). Answered as shares of shared purchases, a row is no income: it nets against the nearest such purchase in the 14 days before it, else against *Muut menot* |
+| MobilePay money in that names no sender | the household bought something (not a bill, cash or a person) 0 to 7 days before, and two rows at least together come to the purchase less one share (within 1 € for each payer). A row that comes later joins the purchase when it is about the purchase divided by 2 to 10 and the shares stay under the purchase. A lone row matches nothing: one sum that fits a purchase is a coincidence. A row no purchase explains that equals to the cent a payment to a person on the same account 0 to 7 days before (a round sum too, not a payment to a member of the household) is that sum coming back: the payment goes down by it, once. The nearest purchase in time first, then the larger. Each row is decided from itself and the rows before it, so a later row moves no earlier match | the purchase's category goes down. What no purchase explains stays income and is asked once, as one group (`mobilepay.ts`). Answered as shares of shared purchases, a row is no income: it nets against the nearest such purchase in the 14 days before it, else against *Muut menot* |
 
 A wrong match hides real income and a missed one only leaves a refund in the income, so each rule asks for
 more than a shop name or an amount:
@@ -550,6 +560,13 @@ more than a shop name or an amount:
   category, whatever the payee and the days. Any other money in on a spending category is income: *Hyvitykset*, or
   *Maksut yksityishenkilöiltä* from a person. A purchase that was paid back leaves the lists of merchants, habits and double
   charges by the amount that came back.
+- Money in from a person (a name with no company form) is read row by row and the app asks nothing about the person.
+  A person sends a gift one time and a share of a shared purchase another time, so one answer for all rows could not
+  fit. A row that equals a shared purchase of the household in the 14 days before it, or half of it, off by 50 cents at
+  most and never a sum in whole euros, nets against that purchase's category as an unnamed MobilePay share does (`isPaymentFor` in `mobilepay.ts`, applied in `applyPayerRoles`; a purchase in *Muut menot* or *Rahapelit* takes none). Any other row stays *Maksut
+  yksityishenkilöiltä*, income that is not earned, never *Muut tulot*. The person is asked about only when the rows read
+  as pay or sales, or as the member's own money or a member of the household, and an answer given for the payer decides
+  first. A category set by hand on a row stays.
 - Money from a person that nothing placed (*Maksut yksityishenkilöiltä*, a rule's row or a guess, and no answer) settles what you sent the
   same person in the same month (`netPersons` in `analysis/person-netting.ts`, after the refunds and the split guess).
   The row takes what is left of those payments and lowers *Maksut yksityishenkilöille* by that much, so the income and the
@@ -705,7 +722,7 @@ asked or under 95 % is classified. A question has one of five kinds:
 - `payer`: only when the inputs carry payer roles. A payer that is steady (about the same sum in three months or more) or
   reaches `ASK_PAYEE_CENTS`, with no role yet; it takes the place of the payee questions about the same money. A role
   (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
-  about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
+  about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`) or it equals a payment to a person of the week before (`pairSentSums`).
   A person (a name with no company form) who pays steadily and whom the household pays in three months or more within
   the months of those payments, every payment a plain one to a person (no rent or bill category, no reference number),
   is read as *Kotitalouden jäsen* without a question (the household can answer otherwise); another holder of the user's

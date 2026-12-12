@@ -2,7 +2,7 @@
  * Finnish trade register search (PRH / YTJ open data, no key needed):
  * https://avoindata.prh.fi/opendata-ytj-api/v3/companies?name=…
  *
- * Only a merchant name is sent. The answer is untrusted outside data: it
+ * Only a merchant name, or a business id the bank gave for the row, is sent. The answer is untrusted outside data: it
  * is size-limited and reduced to the few fields the app uses, each checked
  * for type and length, before anything else sees it.
  */
@@ -55,8 +55,17 @@ export interface SearchResult {
   complete: boolean;
 }
 
-export async function searchCompanies(fetchFn: typeof fetch, name: string, timeoutMs = 10_000): Promise<SearchResult> {
-  const url = `${PRH_SEARCH_URL}?${new URLSearchParams({ name })}`;
+export function searchCompanies(fetchFn: typeof fetch, name: string, timeoutMs = 10_000): Promise<SearchResult> {
+  return queryCompanies(fetchFn, { name }, timeoutMs);
+}
+
+/** The company of a business id (Y-tunnus): the id is sent, no name. The id must be one core `businessIdOf` accepted. */
+export function findCompanyById(fetchFn: typeof fetch, businessId: string, timeoutMs = 10_000): Promise<SearchResult> {
+  return queryCompanies(fetchFn, { businessId }, timeoutMs);
+}
+
+async function queryCompanies(fetchFn: typeof fetch, query: Record<string, string>, timeoutMs: number): Promise<SearchResult> {
+  const url = `${PRH_SEARCH_URL}?${new URLSearchParams(query)}`;
   let res: Response;
   try {
     // "manual": a redirect is not followed, so the name goes only to PRH; the 3xx then fails the ok check below

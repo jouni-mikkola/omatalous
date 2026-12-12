@@ -65,6 +65,7 @@ interface SplitItem extends Base {
   question: "in";
   key: string;
   label: string;
+  cash?: true;
 }
 
 /** `reason` is why the series is asked about: its price rose (`price`), it began lately (`since`) or it has run long with no answer. Absent from an older server, which sent only the last. */
@@ -307,7 +308,7 @@ export function nameOf(item: ReviewItem): string {
     case "loan_drift":
       return item.name;
     case "split":
-      return item.label;
+      return item.cash ? t("set.ri.cash_deposit_place", { place: item.label.replace(/^\d{5}\s+/, "") }) : item.label;
     case "mortgage":
       return t("set.ri.home_loan");
     case "balance":

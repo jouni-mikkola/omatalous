@@ -9,6 +9,7 @@ import { fold } from "./merchant.ts";
 import type { Owner, SourcePart, TraceRow } from "./money-trace.ts";
 import { isUserOwner, TRACE_PAIR_DAYS } from "./money-trace.ts";
 import { type Name, nameOf, samePerson } from "./person-names.ts";
+import { cashOwners, isCashDeposit } from "./money-trace-cash.ts";
 import { matchReturns } from "./returns.ts";
 import { pairsOf, transferAllocations } from "./pairing.ts";
 import { type PoolLeg, poolLegFinder } from "./pairing-legs.ts";
@@ -162,7 +163,12 @@ export function traceRows(joined: Joined, who: Payers): TraceRow[] {
 
   // movements between own accounts: the leg on another account of every row that has one
   const mine = booked.map((r) => ({ ...r.tx, id: UNSEEN + r.key, accountId: joined.accountId }));
-  const book: Book = { who, ibanOf, self, ownIbans };
+  const cash = cashOwners(
+    booked.filter((r) => isCashDeposit(r.tx)),
+    others,
+    (accountId) => who.alone.get(ibanOf.get(accountId) ?? ""),
+  );
+  const book: Book = { who, ibanOf, self, ownIbans, cash };
   const read = readRows(book, readable, ownLegs(mine, others, who.accounts), poolLegFinder({ pools: who.pools, ibanOf, self }, others, legOrder, TRACE_PAIR_DAYS));
   const paid = paidByPayee(booked);
 
@@ -184,6 +190,8 @@ interface Book {
   self: string | null;
   /** Every IBAN of the household. */
   ownIbans: ReadonlySet<string>;
+  /** The owner of each cash deposit the household's other accounts tell (`cashOwners`), by row key. */
+  cash: ReadonlyMap<string, Owner>;
 }
 
 type Source = TraceRow["from"];
@@ -262,10 +270,11 @@ function fromPool({ who, ibanOf }: Book, pooled: Transaction | undefined, other:
 }
 
 /** Where money in came from, in the order `readRows` names; `pooled` looks for its leg on another pool. */
-function cameFrom(book: Book, hint: { owner: Owner | undefined; poolIban: string | undefined; named: Owner | undefined }, pooled: () => Transaction | undefined): { from?: Source; group?: Owner } | undefined {
+function cameFrom(book: Book, hint: { owner: Owner | undefined; poolIban: string | undefined; named: Owner | undefined; cash: Owner | undefined }, pooled: () => Transaction | undefined): { from?: Source; group?: Owner } | undefined {
   if (hint.owner !== undefined) return { from: { owner: hint.owner, kind: "own" } };
   if (hint.poolIban !== undefined) return fromPool(book, pooled(), hint.poolIban);
   if (hint.named !== undefined) return { from: { owner: hint.named, kind: "payment" } };
+  if (hint.cash !== undefined) return { from: { owner: hint.cash, kind: "own" } };
   const leg = pooled();
   return leg ? fromPool(book, leg, undefined) : undefined;
 }
@@ -277,7 +286,8 @@ function readRows(book: Book, readable: readonly JoinedRow[], legOf: ReadonlyMap
   const outs = new Map<string, TraceRow["to"]>();
   const cardKeys = new Map<string, string>();
   // the order: an account one person uses alone, an IBAN that is another pool's (whatever name the row carries), a
-  // user's name (read only where the IBAN is no account of the household), and last the other leg on another pool
+  // user's name (read only where the IBAN is no account of the household), a cash deposit whose card or withdrawal tells
+  // the member, and last the other leg on another pool
   for (const r of readable) {
     const tx = r.tx;
     const isBooked = tx.status !== "pending";
@@ -296,7 +306,7 @@ function readRows(book: Book, readable: readonly JoinedRow[], legOf: ReadonlyMap
       continue;
     }
     if (tx.amountCents === 0) continue;
-    const seen = cameFrom(book, { owner, poolIban, named }, () => (isBooked ? poolLeg(tx, -1) : undefined));
+    const seen = cameFrom(book, { owner, poolIban, named, cash: book.cash.get(r.key) }, () => (isBooked ? poolLeg(tx, -1) : undefined));
     if (seen) classified.set(r.key, seen);
   }
   return { classified, outs, cardKeys };

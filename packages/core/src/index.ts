@@ -129,6 +129,7 @@ export { taxYearCsv } from "./sheet-csv.ts";
 export * from "./card-holder.ts";
 export * from "./money-trace.ts";
 export * from "./money-trace-answers.ts";
+export { isCashDeposit } from "./money-trace-cash.ts";
 export * from "./money-trace-rows.ts";
 export * from "./standing-cut.ts";
 export * from "./settlement.ts";

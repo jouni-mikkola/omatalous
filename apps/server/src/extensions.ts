@@ -79,9 +79,10 @@ export interface ServerExtension {
   /**
    * Its lines of now for the top of the page, one notice each with a link to a page of the app (`href` is `#/` and a route).
    * Only the front line: a question for Tarkistettavat is `reviewQuestions`. Each id is given the module's id in front.
+   * `progress` marks a line that is in progress: the page asks for the lines again every few seconds while one is shown.
    * A failure is logged and adds none.
    */
-  attention?(s: Services, user: { id: string; role: string }): Promise<{ id: string; text: string; href: `#/${string}` }[]>;
+  attention?(s: Services, user: { id: string; role: string }): Promise<{ id: string; text: string; href: `#/${string}`; progress?: boolean }[]>;
   /**
    * Its questions of now for the user, in Tarkistettavat after the app's own. A question goes when it is no longer returned
    * here. A failure is logged and adds none.
@@ -148,13 +149,13 @@ export async function extensionNotices(s: Services, user: { id: string; role: st
 const MAX_ATTENTION_TEXT = 300;
 
 /** The lines the modules put at the top of the page for the user. A failure is logged and adds none; a line with a link outside the app or no text is left out. */
-export async function extensionAttention(s: Services, user: { id: string; role: string }): Promise<{ id: string; text: string; href: string }[]> {
-  const out: { id: string; text: string; href: string }[] = [];
+export async function extensionAttention(s: Services, user: { id: string; role: string }): Promise<{ id: string; text: string; href: string; progress?: true }[]> {
+  const out: { id: string; text: string; href: string; progress?: true }[] = [];
   for (const e of EXTENSIONS) {
     if (!e.attention) continue;
     try {
       for (const a of await e.attention(s, user)) {
-        if (QUESTION_ID.test(a.id) && a.text.length > 0 && a.text.length <= MAX_ATTENTION_TEXT && APP_LINK.test(a.href)) out.push({ id: `${e.id}:${a.id}`, text: a.text, href: a.href });
+        if (QUESTION_ID.test(a.id) && a.text.length > 0 && a.text.length <= MAX_ATTENTION_TEXT && APP_LINK.test(a.href)) out.push({ id: `${e.id}:${a.id}`, text: a.text, href: a.href, ...(a.progress === true ? { progress: true as const } : {}) });
       }
     } catch (err) {
       console.error(`attention of ${e.id} failed:`, (err as Error).name);

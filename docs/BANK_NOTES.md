@@ -68,6 +68,13 @@ nulls and every reader works without them.
 - A card number on the account's own side (`scheme_name` `CPAN`) is the paying card. Its last four digits are kept
   (`paying_card`).
 
+A fifth field is the other party's business id (`organisation_id` of the creditor for money out, of the debtor for money
+in; migration 0040, `counterparty_business_id`). It is kept only when it has the shape and check digit of a Finnish
+business id. The form `NNNNNNN-C` is taken as it is; an id without the dash is taken only when the `issuer` or
+`scheme_name` of `organisation_id` says Finnish, since the codes of other countries pass the check by chance. A row paid
+through a payment service or a collection agency gives the service's id, which the register lookup does not read
+(docs/SECURITY.md, Trade register lookup).
+
 The running balance is a check of the rows (`packages/core/src/balance-chain.ts`). A bank does not say the order of a
 day's rows, so the check works on whole days: the balance a day opens with must be the balance the day before closed
 with. A day that opens with another sum has a row missing or twice before it. An account whose balances break on more

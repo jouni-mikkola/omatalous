@@ -2424,8 +2424,6 @@
   ],
   "billsCents": 2389577,
   "perMonthCents": 199131,
-  "subscriptionsMonthlyCents": 6088,
-  "subscriptionsYearCents": 73056,
   "next": {
    "month": "2026-11",
    "billsCents": 274377,
@@ -2900,6 +2898,7 @@
   "income": {
    "totalCents": 3344000,
    "earnedCents": 3344000,
+   "claimsCents": 0,
    "otherCents": 0,
    "types": [
     {

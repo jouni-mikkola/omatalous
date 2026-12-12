@@ -139,6 +139,7 @@ export class FinanceRepo {
   updateMerchants(changes: { id: string; merchant: string }[]) { return this.transactions.updateMerchants(changes); }
   fillBankCodes(source: string, path: string, codeOf: (field: unknown) => string | null) { return this.transactions.fillBankCodes(source, path, codeOf); }
   fillBankRowFields(...args: Parameters<TransactionsRepo["fillBankRowFields"]>) { return this.transactions.fillBankRowFields(...args); }
+  fillBusinessIds(...args: Parameters<TransactionsRepo["fillBusinessIds"]>) { return this.transactions.fillBusinessIds(...args); }
   refreshSearchText() { return this.transactions.refreshSearchText(); }
   writeSearchText(rows: readonly { id: string; merchant: string; counterparty: string | null; description: string | null; searchText: string | null }[]) {
     return this.transactions.writeSearchText(rows);
