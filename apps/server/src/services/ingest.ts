@@ -96,6 +96,19 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
   }
 
+  // An upgrade resolves spellings across the whole history and moves the member's rules with them.
+  // A short re-fetch sees only a slice of the votes. Keep the resolved name on unchanged bank text,
+  // both as a vote for new rows and as the key the member's existing rules and marks refer to.
+  const prior = new Map(existing.map((s) => [s.id, s]));
+  const resolved = new Map<string, string>();
+  for (const e of entries) {
+    const saved = prior.get(e.id);
+    if (!saved || saved.source !== source || saved.merchant === UNKNOWN_MERCHANT) continue;
+    if (saved.counterparty !== e.r.counterparty || (saved.description ?? "").trim().replace(/\s+/g, " ") !== (e.r.description ?? "").trim().replace(/\s+/g, " ")) continue;
+    resolved.set(e.id, saved.merchant);
+    e.party.merchant = saved.merchant;
+  }
+
   // a row of only a card's currency, country and city takes the merchant of the same card's row of the same sum
   const filled = fillEnvelopeMerchants([
     ...existing.map((e) => ({ ...e, accountId })),
@@ -105,7 +118,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   // a name that is the same merchant written differently (cut, reordered) takes the fuller name of the rows stored or imported
   const entryIds = new Set(entries.map((e) => e.id));
   const variants = mergeMerchantVariants([...existing.filter((e) => !entryIds.has(e.id)).map((e) => ({ id: e.id, merchant: e.merchant })), ...entries.map((e) => ({ id: e.id, merchant: e.party.merchant }))], await repo.merchantCounts());
-  for (const e of entries) e.party.merchant = variants.get(e.id) ?? e.party.merchant;
+  for (const e of entries) e.party.merchant = resolved.get(e.id) ?? variants.get(e.id) ?? e.party.merchant;
 
   // Rows stored for the same day and amount that this import does not name: a new row is a duplicate only if it is one
   // of them. Another source's rows qualify. So do rows of the same source from an earlier import, which the same
