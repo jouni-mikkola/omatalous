@@ -11,6 +11,7 @@ import { QuestionChart } from "../../charts/forms/parts.tsx";
 import { date, eurosText, money, monthYear, parseEuros, parseRate, percent, plainNumber } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { LOAN_TERMS_HASH } from "../../routes.ts";
+import { changesLoan } from "./labels.ts";
 import { t } from "../../text.ts";
 import type { LoansAnswer } from "../../types.ts";
 import "../../styles/loans.css";
@@ -18,7 +19,7 @@ import "../../styles/loans.css";
 const DebtPath = lazy(async () => ({ default: (await import("../../charts/forms/DebtPath.tsx")).DebtPath }));
 const DebtPathTable = lazy(async () => ({ default: (await import("../../charts/forms/DebtPath.tsx")).DebtPathTable }));
 
-/** What a loan's figures still wait for, with the way to the question that asks for it unless another member's loan (`linked` false): only its typist answers there. */
+/** What a loan's figures still wait for, with the way to the question that asks for it only for a loan the viewer typed (`linked`): a connected card's missing rate has its link in the head of the section, and another member's loan is answered by its typist alone. */
 function Missing({ field, linked = true }: { field: LoanUnknown | "fee"; linked?: boolean }) {
   return (
     <p className="loan-wi-status">
@@ -268,7 +269,7 @@ export function LoanDrill({ l, today, whatIf }: { l: LoanRow; today: string; wha
           ))}
         </dl>
       )}
-      {unknown !== null && (unknown === "fee" || !whatIf) && <Missing field={unknown} linked={!l.typedBy} />}
+      {unknown !== null && (unknown === "fee" || !whatIf) && <Missing field={unknown} linked={changesLoan(l)} />}
       {whatIf && <Body id={l.id} today={today} />}
     </div>
   );
