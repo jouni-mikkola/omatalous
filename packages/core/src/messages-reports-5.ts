@@ -51,8 +51,6 @@ export const FI_REPORTS_5 = {
   "rpt.ln_quality_wearing": "Kuluvaan omaisuuteen",
   "rpt.ln_quality_cheap": "Edullinen velka",
   "rpt.ln_quality_unknown": "Hinta selvittämättä",
-  "rpt.ln_quality_row": "{balance}, korot ja kulut {cost} vuodessa",
-  "rpt.ln_quality_nocost": "{balance}, vuosikulu ei tiedossa",
   "rpt.ln_quality_first": "Ylin ryhmä kannattaa maksaa ensin.",
   "rpt.ln_paid_year": "Korot tänä vuonna",
   "rpt.ln_paid_12": "Korot 12 kk takaperin",

@@ -120,9 +120,9 @@ describe("Raportit: Lainat", () => {
     ];
     const out = words(html(loans, context(report([row()], { quality } as Partial<LoansReport>)))).replace(/[  ]/g, " ");
     expect(out).toContain("Kallis velka (2)");
-    expect(out).toContain("3 000 €, korot ja kulut 450 € vuodessa");
-    expect(out).toContain("Kuluvaan omaisuuteen (1)");
-    expect(out).toContain("vuosikulu ei tiedossa");
+    expect(out).toContain("Kallis velka (2) 3 000 € Korot ja kulut 12 kk 450 €");
+    // the car loan's cost is not known: a dash, never a sum of the rest
+    expect(out).toContain("Kuluvaan omaisuuteen (1) 9 000 € Korot ja kulut 12 kk –");
     expect(out).toContain("Ylin ryhmä kannattaa maksaa ensin.");
   });
 

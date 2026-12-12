@@ -48,8 +48,6 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.ln_quality_wearing": "Bought something that wears out",
   "rpt.ln_quality_cheap": "Cheap debt",
   "rpt.ln_quality_unknown": "Cost not worked out",
-  "rpt.ln_quality_row": "{balance}, interest and fees {cost} a year",
-  "rpt.ln_quality_nocost": "{balance}, yearly cost not known",
   "rpt.ln_quality_first": "The top group is the one to pay first.",
   "rpt.ln_paid_year": "Interest this year",
   "rpt.ln_paid_12": "Interest, last 12 months",

@@ -392,9 +392,12 @@ function Loans({ ctx }: SectionProps) {
           <h3 className="loan-plan-head">{t("rpt.ln_quality_head")}</h3>
           <dl className="st-rows">
             {r.quality.map((g) => (
-              <FigureRow key={g.group} label={`${QUALITY_LABEL[g.group]()} (${g.ids.length})`} bad={g.group === "dear"}>
-                {g.balanceCents === null ? DASH : g.costCents === null ? t("rpt.ln_quality_nocost", { balance: money(g.balanceCents, false) }) : t("rpt.ln_quality_row", { balance: money(g.balanceCents, false), cost: money(g.costCents, false) })}
-              </FigureRow>
+              <Fragment key={g.group}>
+                <FigureRow label={`${QUALITY_LABEL[g.group]()} (${g.ids.length})`} bad={g.group === "dear"}>
+                  {g.balanceCents === null ? DASH : money(g.balanceCents, false)}
+                </FigureRow>
+                <FigureRow label={t("rpt.ln_cost12")}>{g.costCents === null ? DASH : money(g.costCents, false)}</FigureRow>
+              </Fragment>
             ))}
           </dl>
           {r.quality.length > 1 && <p className="loan-wi-status">{t("rpt.ln_quality_first")}</p>}
