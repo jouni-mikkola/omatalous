@@ -12,8 +12,10 @@ bundle by request or with an access code, and the trust root that decides which 
    instead. Keep the code private.
 3. After approval, press *Tarkista päivitys* or wait for the daily check. A downloaded version starts on the next
    server restart. If the card says the request is still waiting, check with the supplier before replacing it.
-4. Once the module is running, its card moves to *Asetukset > Lisäosa*. Check the running version there. The same
-   card reports a refused update and its reason. A member sees the tab only if the module offers a card to members.
+4. Once the module is running, its card moves to *Asetukset > Lisäosa*. Check the running version there. A member
+   sees the tab only if the module offers a card to members.
+5. If the version stays the same, check *Asetukset > Turvallisuus* for *Lisäosa hylätty*. A refused update can
+   leave the old version running. After a network failure, try *Tarkista päivitys* again when the connection is back.
 
 ## The code
 
