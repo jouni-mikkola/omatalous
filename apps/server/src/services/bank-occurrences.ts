@@ -32,6 +32,78 @@ export function compatibleEvidence(a: Evidence, b: Evidence): boolean {
     && (!a.counterpartyIban || !b.counterpartyIban || a.counterpartyIban === b.counterpartyIban);
 }
 
+function scoreEntry(entry: Entry, old: StoredParty): number {
+  const r = entry.r;
+  if (!compatibleEvidence(old, r) || Math.sign(old.amountCents) !== Math.sign(r.amountCents)) return -1;
+  const left = fold(old.counterparty ?? "").trim();
+  const right = fold(r.counterparty ?? "").trim();
+  // Generic card text and a price shared by different shops do not identify a payment.
+  if (left && right && left !== right && !left.startsWith(right + " ") && !right.startsWith(left + " ")
+    && (!old.reference || old.reference !== r.reference)) return -1;
+  return similarities(old, r);
+}
+
+/**
+ * An old row may lack the card while another lacks the purchase day. Filling both columns can make
+ * one incoming row fit either old one, but the other fit only one. Follow an alternating path to a
+ * free place rather than duplicate the second row. Identical old rows share their capacity and rank.
+ */
+export function allocate<L, R>(
+  rows: L[], groups: R[][], score: (left: L, right: R) => number, take: (left: L, right: R) => void, signature?: (entry: L) => string,
+): void {
+  if (!rows.length || !groups.length) return;
+  type Pool = { rows: R[]; taken: Set<L> };
+  type Choice = { pool: Pool; score: number };
+  const pools = groups.map((group) => ({ rows: group, taken: new Set<L>() }));
+  const choices = new Map<L, Choice[]>();
+  const bySignature = new Map<string, Choice[]>();
+  for (const entry of rows) {
+    const key = signature?.(entry);
+    let list = key === undefined ? undefined : bySignature.get(key);
+    if (!list) {
+      list = pools.flatMap((pool) => {
+        const rank = score(entry, pool.rows[0]!);
+        return rank < 0 ? [] : [{ pool, score: rank }];
+      }).sort((a, b) => b.score - a.score);
+      if (key !== undefined) bySignature.set(key, list);
+    }
+    if (list.length) choices.set(entry, list);
+  }
+  const assigned = new Map<L, Pool>();
+  let room = pools.reduce((n, pool) => n + pool.rows.length, 0);
+  const place = (first: L) => {
+    const queue = [first];
+    const via = new Map<Pool, L>();
+    for (const entry of queue) {
+      for (const { pool } of choices.get(entry)!) {
+        if (via.has(pool)) continue;
+        via.set(pool, entry);
+        if (pool.taken.size === pool.rows.length) {
+          for (const other of pool.taken) queue.push(other);
+          continue;
+        }
+        let next: Pool | undefined = pool;
+        while (next) {
+          const moved: L = via.get(next)!;
+          const previous = assigned.get(moved);
+          previous?.taken.delete(moved);
+          next.taken.add(moved);
+          assigned.set(moved, next);
+          next = previous;
+        }
+        room--;
+        return;
+      }
+    }
+  };
+  const ordered = [...choices].sort(([, a], [, b]) => a.length - b.length || b[0]!.score - a[0]!.score);
+  for (const [entry] of ordered) {
+    if (!room) break;
+    place(entry);
+  }
+  for (const [entry, pool] of assigned) take(entry, pool.rows.pop()!);
+}
+
 /**
  * Reserve full matches before settling changed rows, even when only one of a pair is returned.
  * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
@@ -63,52 +135,38 @@ function assign({ rows, saved, prefix }: Group): void {
   const match = (key: Key, once = false) => {
     if (!remaining.length || !available.size) return;
     const skip = once ? new Set([...unique(key, saved.values()), ...unique(key, rows.map((e) => e.r))]) : null;
-    // Collapse identical candidates so even a long list of identical purchases needs just one comparison per row.
-    const buckets = new Map<string, Map<string, StoredParty[]>>();
+    const buckets = new Map<string, { pools: Map<string, StoredParty[]>; entries: Entry[] }>();
     for (const old of available.values()) {
       const k = key(old);
       if (k === null || skip?.has(k)) continue;
-      const bucket = buckets.get(k) ?? new Map<string, StoredParty[]>();
-      const group = bucket.get(old.signature);
-      if (group) group.push(old);
-      else bucket.set(old.signature, [old]);
+      const bucket = buckets.get(k) ?? { pools: new Map<string, StoredParty[]>(), entries: [] };
+      const pool = bucket.pools.get(old.signature);
+      if (pool) pool.push(old);
+      else bucket.pools.set(old.signature, [old]);
       buckets.set(k, bucket);
     }
-    remaining = remaining.filter((entry) => {
+    for (const entry of remaining) {
       const k = key(entry.r);
-      const bucket = k === null ? undefined : buckets.get(k);
-      if (!bucket?.size) return true;
-      let best: StoredParty[] | undefined;
-      let high = -1;
-      for (const group of bucket.values()) {
-        const candidate = group.at(-1)!;
-        if (!compatibleEvidence(candidate, entry.r)) continue;
-        const score = similarities(candidate, entry.r);
-        if (score > high) {
-          best = group;
-          high = score;
-        }
-      }
-      if (!best) return true;
-      const old = best.pop()!;
-      if (!best.length) bucket.delete(old.signature);
-      entry.id = old.id;
-      available.delete(old.id);
-      return false;
-    });
+      if (k !== null) buckets.get(k)?.entries.push(entry);
+    }
+    const matched = new Set<Entry>();
+    for (const { entries, pools } of buckets.values()) {
+      allocate(entries, [...pools.values()], scoreEntry, (entry, old) => {
+        matched.add(entry);
+        entry.id = old.id;
+        available.delete(old.id);
+      }, (entry) => rowSignature({ ...entry.r, merchant: "" }));
+    }
+    remaining = remaining.filter((entry) => !matched.has(entry));
   };
   match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, merchant: "" }));
-  // A new merchant code, balance or bank detail does not change the price we saw last time.
-  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description, t.reference, t.counterpartyIban, t.payingCard]));
-  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.amountCents, t.reference, t.description]) : null);
-  match((t) => t.counterpartyIban ? JSON.stringify([t.bookingDate, t.amountCents, t.counterpartyIban, t.description]) : null);
-  match((t) => t.payingCard ? JSON.stringify([t.bookingDate, t.amountCents, t.payingCard, t.description]) : null);
+  // Consider all the evidence together before accepting a payment with one of its texts corrected.
   match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description]));
+  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.amountCents, t.reference]) : null);
   match((t) => t.description ? JSON.stringify([t.bookingDate, t.amountCents, t.description]) : null, true);
   // A corrected price sticks to its own unique reference or text before another purchase of the old price.
   match((t) => t.reference ? JSON.stringify([t.bookingDate, t.reference]) : null, true);
   match((t) => t.description ? JSON.stringify([t.bookingDate, t.counterparty, t.description]) : null, true);
-  // A date and a price alone cannot identify a purchase when the bank reuses its ids.
   match((t) => t.counterparty ? JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]) : null, true);
   if (!repeated) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
   // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.

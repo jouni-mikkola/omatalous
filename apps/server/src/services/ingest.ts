@@ -2,7 +2,7 @@ import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normal
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
-import { compatibleEvidence, contentBase, retainBankIds, similarities } from "./bank-occurrences.ts";
+import { allocate, compatibleEvidence, contentBase, retainBankIds, similarities } from "./bank-occurrences.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -64,49 +64,6 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
 type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string; storedBooking?: boolean };
 type Hold = Awaited<ReturnType<FinanceRepo["pendingRows"]>>[number];
 
-/** Resolve each side at most once, strongest evidence first. Retain one proposal per hold, not every possible pair. */
-function pairByAmount<T>(left: readonly T[], amount: (p: T) => number, right: Entry[], score: (p: T, e: Entry) => number, take: (p: T, e: Entry) => void): void {
-  if (!left.length || !right.length) return;
-  const buckets = new Map<number, Set<Entry>>();
-  for (const e of right) {
-    const cents = e.r.amountCents;
-    const bucket = buckets.get(cents);
-    if (bucket) bucket.add(e);
-    else buckets.set(cents, new Set([e]));
-  }
-  const proposals = new Map<number, { p: T; e: Entry }[]>();
-  const propose = (p: T, previous?: number) => {
-    let high = -1;
-    let choice: Entry | undefined;
-    for (const e of buckets.get(amount(p)) ?? []) {
-      const match = score(p, e);
-      if (match === previous) {
-        buckets.get(amount(p))!.delete(e);
-        take(p, e);
-        return;
-      }
-      if (match > high) {
-        high = match;
-        choice = e;
-      }
-    }
-    if (!choice) return;
-    const group = proposals.get(high) ?? [];
-    group.push({ p, e: choice });
-    proposals.set(high, group);
-  };
-  for (const p of left) propose(p);
-  while (proposals.size) {
-    const high = Math.max(...proposals.keys());
-    const batch = proposals.get(high)!;
-    proposals.delete(high);
-    for (const { p, e } of batch) {
-      if (buckets.get(amount(p))!.delete(e)) take(p, e);
-      else propose(p, high);
-    }
-  }
-}
-
 function evidence(p: StoredParty | RawTransaction, key: string | null | undefined, e: Entry): number {
   return ((key && key === e.bankReferenceKey ? 2 : 0) + Number(!!p.description && p.description === e.r.description)) * 1024 + similarities(p, e.r);
 }
@@ -138,7 +95,18 @@ function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T
     taken.add(p);
     taken.add(e);
   }
-  pairByAmount(left.filter((p) => !taken.has(p)), (p) => details(p).amountCents, right.filter((e) => !taken.has(e) && !e.storedBooking), score, take);
+  const byAmount = new Map<number, { holds: T[]; payments: Entry[][] }>();
+  for (const p of left) {
+    if (taken.has(p)) continue;
+    const amount = details(p).amountCents;
+    const group = byAmount.get(amount);
+    if (group) group.holds.push(p);
+    else byAmount.set(amount, { holds: [p], payments: [] });
+  }
+  for (const e of right) {
+    if (!taken.has(e) && !e.storedBooking) byAmount.get(e.r.amountCents)?.payments.push([e]);
+  }
+  for (const { holds, payments } of byAmount.values()) allocate(holds, payments, score, take);
 }
 
 /**

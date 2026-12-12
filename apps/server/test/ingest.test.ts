@@ -188,6 +188,68 @@ describe("a repeated external reference", () => {
     expect((await repo.notesOf([booking])).get(booking)).toBe(chosen ? "eväät" : "lounas");
   });
 
+  it.each(["booked", "pending"] as const)("assigns complementary new details together for %s rows even without bank ids", async (status) => {
+    for (const externalId of [null, "shared"]) {
+      for (const reverse of [false, true]) {
+        const { fetchBank, repo } = await withAccount();
+        const common = { ...part(3, "KORTTIOSTO", undefined, status), externalId };
+        const a = { ...common, purchaseDate: "2026-10-06" }, b = { ...common, payingCard: "1234" };
+        await fetchBank([a, b]);
+        const id = (await repo.transactionsOfAccount("chk")).find((r) => r.purchaseDate === a.purchaseDate)!.id;
+        await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+        await repo.setUserCategory(id, "groceries");
+        const richer = [{ ...a, payingCard: "1234" }, { ...b, purchaseDate: "2026-10-07" }];
+        await fetchBank(reverse ? richer.reverse() : richer);
+        expect(await fetchBank(richer.reverse())).toMatchObject({ inserted: 0, changed: 0 });
+        const rows = await repo.transactionsOfAccount("chk");
+        expect(rows).toHaveLength(2);
+        expect(rows.find((r) => r.id === id)).toMatchObject({ purchaseDate: a.purchaseDate, category: "groceries" });
+        expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+      }
+    }
+  });
+
+  it("a shared bank id cannot turn a debit into its refund or another shop's card payment", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "KORTTIOSTO"), reference: "r1" }, b = part(7, "B");
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.reference === "r1")!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    expect(await fetchBank([{ ...a, description: "HYVITYS", amountCents: 300 }])).toMatchObject({ inserted: 1 });
+    expect(await fetchBank([{ ...a, reference: null, counterparty: "TOINEN" }])).toMatchObject({ inserted: 1 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(4);
+    expect(rows.find((r) => r.id === id)).toMatchObject({ amountCents: -300, counterparty: a.counterparty });
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it.each([true, false])("settles both holds when complementary details arrive (same answer %s)", async (both) => {
+    for (const reverse of [true, false]) {
+      const { fetchBank, repo } = await withAccount();
+      const p = part(3, "KORTTIOSTO", undefined, "pending");
+      const a = { ...p, purchaseDate: "2026-10-06" }, b = { ...p, payingCard: "1234" };
+      const paid = { ...a, ...b, status: "booked" as const };
+      const answers = [paid, { ...paid, purchaseDate: "2026-10-07" }];
+      if (reverse) answers.reverse();
+      if (!both) {
+        await fetchBank([a, b]);
+        const id = (await repo.transactionsOfAccount("chk")).find((r) => r.purchaseDate === a.purchaseDate)!.id;
+        await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+        await repo.setUserCategory(id, "groceries");
+      }
+      const answer = both ? [a, b, ...answers] : answers;
+      expect(await fetchBank(answer)).toMatchObject({ pending: 0, inserted: 2 });
+      expect(await fetchBank(answer)).toMatchObject({ changed: 0 });
+      const rows = await repo.transactionsOfAccount("chk");
+      expect(rows).toHaveLength(2);
+      if (!both) {
+        const first = rows.find((r) => r.purchaseDate === a.purchaseDate)!;
+        expect(first.category).toBe("groceries");
+        expect((await repo.notesOf([first.id])).get(first.id)).toBe("lounas");
+      }
+    }
+  });
+
   it("keeps notes on their own purchase through a reversal, a single-row overlap and a correction", async () => {
     const { fetchBank, repo } = await withAccount();
     const [a, b] = [part(3, "A"), part(7, "B")];
