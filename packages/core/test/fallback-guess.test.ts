@@ -55,7 +55,8 @@ describe("the fallback guess", () => {
     expect(partial.r01?.[0]).toBe("shopping");
     const cashout = run([...deposits, row("win", "2026-06-10", 7_000, "Zimpler"), row("same", "2026-06-11", 2_000, "Zimpler")]);
     expect(["r01", "r02", "r03", "r04"].filter((id) => cashout[id]?.[0] === "gambling")).toHaveLength(3);
-    expect(run([...deposits, row("win", "2026-06-10", 5_000, "Zimpler")]).r01?.[0]).toBe("gambling");
+    const win = run([...deposits, row("win", "2026-06-10", 5_000, "Zimpler")]);
+    expect(["r01", "r02", "r03", "r04"].filter((id) => win[id]?.[0] === "gambling")).toHaveLength(4);
     const refunded = run([row("deposit", "2026-06-10", -2_000, "Skrill"), row("back", "2026-06-12", 2_000, "Skrill")]);
     expect(refunded.deposit?.[0]).toBe("shopping");
     const evidence = [...["1", "2", "3", "4"].map((d) => row(`d${d}`, `2026-05-0${d}`, -2_000, "Skrill")), row("win", "2026-05-12", 9_000, "Skrill")];
