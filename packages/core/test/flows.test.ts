@@ -789,3 +789,12 @@ describe("a payment service or resale site by the sum and the direction", () => 
     expect(byDesc("HUUTO.NET SALE").category).toBe("sales");
   });
 });
+
+describe("parking services and fitness venues", () => {
+  it("recognises app and venue wording without a merchant code and counts each purchase once", () => {
+    const labels = ["AIMOAPP TEST", "TEST PARKMAN", "TEST KUNTOKESKUS", "TEST KUNTOSALIT", "TEST KUNTOKLUBI"];
+    const { final, totals } = run(labels.map((label) => row("chk", "2026-03-04", -6, label, label)), [checking]);
+    expect(final.map((t) => t.category)).toEqual(["car", "car", "fitness", "fitness", "fitness"]);
+    expect(totals.consumptionCents).toBe(3000);
+  });
+});

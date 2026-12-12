@@ -47,12 +47,13 @@ function cutOf(a: readonly string[], aLength: number, b: readonly string[]): boo
  * in any order ("Mikkola Jouni Sakari" holds "Jouni Mikkola"); a name with a payment service's word in front ("Mobilepay
  * Matti Meikalainen") is another merchant than the person. A name with two fuller names that do not agree is left as it is.
  * `history`: the names of the household's stored rows outside `rows`, with their row counts, so a new row meets a name
- * written in another month.
+ * written in another month. `established`: names already in use before this fetch. Between equally full names, keep
+ * their word order even if the answer repeats the other spelling in a pending and a booked row.
  */
-export function mergeMerchantVariants(rows: readonly Named[], history: ReadonlyMap<string, number> = new Map()): Map<string, string> {
+export function mergeMerchantVariants(rows: readonly Named[], history: ReadonlyMap<string, number> = new Map(), established = history): Map<string, string> {
   const counts = new Map<string, number>();
   for (const r of rows) if (r.merchant !== UNKNOWN_MERCHANT) counts.set(r.merchant, (counts.get(r.merchant) ?? 0) + 1);
-  for (const [name, count] of history) if (name !== UNKNOWN_MERCHANT && !counts.has(name)) counts.set(name, count);
+  for (const [name, count] of history) if (name !== UNKNOWN_MERCHANT) counts.set(name, (counts.get(name) ?? 0) + count);
 
   // one spelling for the names of the same words
   const bySpelling = new Map<string, string[]>();
@@ -72,7 +73,7 @@ export function mergeMerchantVariants(rows: readonly Named[], history: ReadonlyM
   // fuller names: from the names that remain, A goes to the one B that holds it and outranks it
   const names = [...counts.keys()].filter((name) => !target.has(name));
   const info = new Map(names.map((name) => [name, { words: keyWords(name), person: isPersonShaped(fold(name)) && serviceOf(name, null) === null }]));
-  const rank = (name: string) => [info.get(name)!.words.length, name.length, counts.get(name)!] as const;
+  const rank = (name: string) => [info.get(name)!.words.length, name.length, Number(established.has(name)), counts.get(name)!] as const;
   const outranks = (b: string, a: string) => {
     const [rb, ra] = [rank(b), rank(a)];
     for (const [i, v] of rb.entries()) if (v !== ra[i]) return v > ra[i]!;

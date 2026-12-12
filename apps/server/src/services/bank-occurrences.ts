@@ -1,4 +1,4 @@
-import { fold, type RawTransaction } from "@banking/core";
+import { fold, isCardEnvelopeOnly, type RawTransaction } from "@banking/core";
 import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-repo.ts";
 import { stableId } from "../platform/ids.ts";
 
@@ -32,6 +32,14 @@ export function compatibleEvidence(a: Evidence, b: Evidence): boolean {
     && (!a.counterpartyIban || !b.counterpartyIban || a.counterpartyIban === b.counterpartyIban);
 }
 
+type Message = { description: string | null; identityDescription?: string; alternateDescription?: string };
+const previousText = (r: Message) => r.identityDescription ?? r.alternateDescription;
+
+export function sameBankText(a: Message, b: Message): boolean {
+  return !!a.description && !!b.description &&
+    (a.description === b.description || previousText(a) === b.description || previousText(b) === a.description);
+}
+
 function scoreEntry(entry: Entry, old: StoredParty): number {
   const r = entry.r;
   if (!compatibleEvidence(old, r) || Math.sign(old.amountCents) !== Math.sign(r.amountCents)) return -1;
@@ -41,7 +49,7 @@ function scoreEntry(entry: Entry, old: StoredParty): number {
   if (left && right && left !== right && !left.startsWith(right + " ") && !right.startsWith(left + " ")
     && left.split(/\s+/).sort().join(" ") !== right.split(/\s+/).sort().join(" ")
     && (!old.reference || old.reference !== r.reference)) return -1;
-  return similarities(old, r) * 4 + Number(left === right) * 2 + Number(old.description === r.description);
+  return similarities(old, r) * 4 + Number(left === right) * 2 + Number(sameBankText(old, r));
 }
 
 /**
@@ -156,21 +164,36 @@ function assign({ rows, saved, accountId }: Group): void {
         matched.add(entry);
         entry.id = old.id;
         available.delete(old.id);
-      }, (entry) => rowSignature({ ...entry.r, merchant: "" }));
+      }, (entry) => JSON.stringify([rowSignature({ ...entry.r, merchant: "" }), previousText(entry.r)]));
     }
     remaining = remaining.filter((entry) => !matched.has(entry));
   };
   match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, merchant: "" }));
+  if (remaining.some((entry) => previousText(entry.r))) {
+    match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, description: previousText(t) ?? t.description, merchant: "" }));
+  }
   // Within a price consider all compatible details in one pass. Committing a name first can
   // consume the only match of a row whose card was missing while another row lacked its name.
   match((t) => JSON.stringify([t.bookingDate, t.amountCents]), false, (entry, old) => {
     const { description, reference } = entry.r;
-    if (description && old.description && description !== old.description && (!reference || reference !== old.reference)) return -1;
+    // A single id at the same price and date can fill a bare card envelope in either field,
+    // or correct the only name the bank supplied. A contradictory payment detail rules it out.
+    if (!repeated && entry.r.externalId && compatibleEvidence(old, entry.r)
+      && ((!description && !old.description) || isCardEnvelopeOnly(old.counterparty, old.description))) return 0;
+    if (description && old.description && !sameBankText(old, entry.r) && (!reference || reference !== old.reference)) return -1;
     return scoreEntry(entry, old);
   });
   // A corrected price sticks to its own unique reference or text before another purchase of the old price.
   match((t) => t.reference ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.reference]) : null, true);
   match((t) => t.description ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.counterparty, t.description]) : null, true);
+  // The earlier mapper printed a string as individual characters. The bank may correct
+  // a price on the very fetch that fixes the text. Require the previous text to be unique too.
+  if (remaining.some((entry) => previousText(entry.r))) {
+    match((t) => {
+      const text = previousText(t) ?? t.description;
+      return text ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.counterparty, text]) : null;
+    }, true);
+  }
   match((t) => t.counterparty ? JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]) : null, true);
   if (!repeated) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
   // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.

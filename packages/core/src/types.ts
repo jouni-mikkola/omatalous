@@ -84,6 +84,10 @@ export interface RawTransaction {
   status: TransactionStatus;
   counterparty: string | null;
   counterpartyIban: string | null;
+  /** Original wording for the identity of a row without an id, when a reader improves its description. Never displayed. */
+  identityDescription?: string;
+  /** A former single-string reading of a bank list, for matching only. Does not determine a new row's id. */
+  alternateDescription?: string;
   description: string | null;
   reference: string | null;
   mcc: string | null;

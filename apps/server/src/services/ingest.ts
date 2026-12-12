@@ -1,8 +1,9 @@
-import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normalizeMerchant, type RawTransaction, UNKNOWN_MERCHANT } from "@banking/core";
+import { addDays, daysBetween, fillEnvelopeMerchants, fold, isCardEnvelopeOnly, mergeMerchantVariants, normalizeMerchant, type RawTransaction, REFUND_WINDOW_DAYS, UNKNOWN_MERCHANT } from "@banking/core";
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
-import { allocate, compatibleEvidence, contentBase, retainBankIds, similarities } from "./bank-occurrences.ts";
+import { UpstreamError } from "../platform/errors.ts";
+import { allocate, compatibleEvidence, contentBase, retainBankIds, sameBankText, similarities } from "./bank-occurrences.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -29,6 +30,8 @@ interface Party {
   merchant: string;
   counterparty: string | null;
   description: string | null;
+  identityDescription?: string;
+  alternateDescription?: string;
   /** Where the row came from: a file's message is told from a bank's description by this. */
   source?: string;
 }
@@ -46,6 +49,10 @@ const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"
  * names or whose message names it, whichever of the two was stored first.
  */
 function sameParty(a: Party, b: Party): boolean {
+  // A booked row can replace a pending row stored before a correction to the bank text reader.
+  if (a.counterparty === b.counterparty && (!a.source || !FILE_SOURCES.has(a.source)) && (!b.source || !FILE_SOURCES.has(b.source))) {
+    if (sameBankText(a, b)) return true;
+  }
   if (a.merchant === UNKNOWN_MERCHANT || b.merchant === UNKNOWN_MERCHANT) return true;
   const ma = fold(a.merchant).trim();
   const mb = fold(b.merchant).trim();
@@ -65,7 +72,7 @@ type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: s
 type Hold = Awaited<ReturnType<FinanceRepo["pendingRows"]>>[number];
 
 function evidence(p: StoredParty | RawTransaction, key: string | null | undefined, e: Entry): number {
-  return ((key && key === e.bankReferenceKey ? 2 : 0) + Number(!!p.description && p.description === e.r.description)) * 1024 + similarities(p, e.r);
+  return ((key && key === e.bankReferenceKey ? 2 : 0) + Number(sameBankText(p, e.r))) * 1024 + similarities(p, e.r);
 }
 
 type Payment = Hold | Entry;
@@ -76,7 +83,7 @@ const strongKey = (p: Payment) => {
 };
 
 /** A final debit can differ from its hold. A unique bank id AND payment reference can tie them even then. */
-function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T, e: Entry) => number, take: (p: T, e: Entry) => void): void {
+function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T, e: Entry, identified: boolean) => number, take: (p: T, e: Entry) => void): void {
   if (!left.length || !right.length) return;
   const single = <U extends Payment>(payments: U[]) => {
     const byKey = new Map<string, U | null>();
@@ -90,7 +97,7 @@ function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T
   const taken = new Set<Payment>();
   for (const [key, p] of single(left)) {
     const e = targets.get(key);
-    if (!p || !e || score(p, e) < 0) continue;
+    if (!p || !e || score(p, e, true) < 0) continue;
     take(p, e);
     taken.add(p);
     taken.add(e);
@@ -106,7 +113,7 @@ function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T
   for (const e of right) {
     if (!taken.has(e) && !e.storedBooking) byAmount.get(e.r.amountCents)?.payments.push([e]);
   }
-  for (const { holds, payments } of byAmount.values()) allocate(holds, payments, score, take);
+  for (const { holds, payments } of byAmount.values()) allocate(holds, payments, (p, e) => score(p, e, false), take);
 }
 
 /**
@@ -128,19 +135,19 @@ function settleHolds(stored: Hold[], incoming: Entry[], existing: Set<string>) {
   });
   const targets = incoming.filter((e) => !owners.has(e.id));
   // A backfill can already have stored the booking. Only explicit, unique references may claim it.
-  pairPayments(free, targets.map((e) => existing.has(e.id) ? { ...e, storedBooking: true } : e), (p, e) => {
+  pairPayments(free, targets.map((e) => existing.has(e.id) ? { ...e, storedBooking: true } : e), (p, e, identified) => {
     const gap = daysBetween(p.bookingDate, e.r.bookingDate);
-    if ((gap < 0 && e.r.status === "booked") || Math.abs(gap) > BOOKING_DELAY_DAYS || !compatibleEvidence(p, e.r) || !sameParty(p, e.party)) return -1;
+    if ((gap < 0 && e.r.status === "booked") || Math.abs(gap) > BOOKING_DELAY_DAYS || !compatibleEvidence(p, e.r) || (!identified && !sameParty(p, e.party))) return -1;
     const score = evidence(p, p.bankReferenceKey, e) + Number(fold(p.merchant) === fold(e.party.merchant));
     return (score * 2 + Number(e.r.status === "pending")) * (BOOKING_DELAY_DAYS + 1) - Math.abs(gap) + BOOKING_DELAY_DAYS;
   }, (p, e) => owners.set(e.id, p));
 
-  pairPayments(pending, bookings, (p, e) => {
+  pairPayments(pending, bookings, (p, e, identified) => {
     const days = daysBetween(p.r.bookingDate, e.r.bookingDate);
-    if (days < 0 || days > BOOKING_DELAY_DAYS || !compatibleEvidence(p.r, e.r) || !sameParty(p.party, e.party)) return -1;
+    if (days < 0 || days > BOOKING_DELAY_DAYS || !compatibleEvidence(p.r, e.r) || (!identified && !sameParty(p.party, e.party))) return -1;
     if (owners.has(p.id) && (owners.has(e.id) || (existing.has(e.id) && (!strongKey(p) || strongKey(p) !== strongKey(e))))) return -1;
     // If both are still listed, conflicting descriptions are evidence of two separate purchases.
-    if (p.r.description && e.r.description && p.r.description !== e.r.description && (!p.r.reference || p.r.reference !== e.r.reference)) return -1;
+    if (p.r.description && e.r.description && !sameBankText(p.r, e.r) && (!p.r.reference || p.r.reference !== e.r.reference)) return -1;
     const score = evidence(p.r, p.bankReferenceKey, e);
     return score * (BOOKING_DELAY_DAYS + 1) + BOOKING_DELAY_DAYS - days;
   }, (p, e) => {
@@ -165,12 +172,19 @@ function settleHolds(stored: Hold[], incoming: Entry[], existing: Set<string>) {
  * and takes the user's category from it. A backfill of older days (`keepPending`) leaves the stored pending rows as
  * they are: its answer holds none, and would otherwise be taken for a sync in which they were all booked.
  */
-export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean } = {}): Promise<IngestResult> {
+export async function ingestTransactions(repo: FinanceRepo, accountId: string, raws: readonly RawTransaction[], source: string, opts: { keepPending?: boolean; protectPending?: boolean } = {}): Promise<IngestResult> {
   const booked = raws.filter((r) => r.status === "booked");
   const pending = raws.filter((r) => r.status === "pending");
   const result: IngestResult = { fetched: raws.length, inserted: 0, updated: 0, skipped: 0, replaced: 0, pending: 0, changed: 0 };
 
-  const dates = booked.map((r) => r.bookingDate).sort();
+  // Bare card charges borrow a name from the same day. Refunds can refer to an earlier payment.
+  const dates = booked.map((r) => r.bookingDate);
+  for (const r of raws) {
+    if (!isCardEnvelopeOnly(r.counterparty, r.description)) continue;
+    if (r.status === "pending") dates.push(r.bookingDate);
+    if (r.amountCents > 0) dates.push(addDays(r.bookingDate, -REFUND_WINDOW_DAYS));
+  }
+  dates.sort();
   const existing = dates.length ? await repo.transactionKeys(accountId, dates[0]!, dates[dates.length - 1]!) : [];
   // ids first: the occurrence counter numbers identical rows in the order they came
   const seenBase = new Map<string, number>();
@@ -185,7 +199,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const occurrence = seenBase.get(counter) ?? 0;
     seenBase.set(counter, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
-    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
+    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, alternateDescription: r.alternateDescription, source } });
   }
 
   const stored = await repo.pendingRows(accountId);
@@ -193,22 +207,49 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
   const existingIds = new Set(existingSignature.keys());
 
+  // An upgrade resolves spellings across the whole history and moves the member's rules with them.
+  // A short re-fetch sees only a slice of the votes. Keep the resolved name on unchanged bank text,
+  // both as a vote for new rows and as the key the member's existing rules and marks refer to.
+  const prior = new Map([...existing, ...stored].map((s) => [s.id, s]));
+  const resolved = new Map<string, string>();
+  for (const e of entries) {
+    const saved = prior.get(e.id);
+    if (!saved || saved.source !== source || saved.merchant === UNKNOWN_MERCHANT) continue;
+    if (saved.counterparty !== e.r.counterparty || (saved.description ?? "").trim().replace(/\s+/g, " ") !== (e.r.description ?? "").trim().replace(/\s+/g, " ")) continue;
+    if (isCardEnvelopeOnly(e.r.counterparty, e.r.description)) continue;
+    resolved.set(e.id, saved.merchant);
+    e.party.merchant = saved.merchant;
+  }
+
   // a row of only a card's currency, country and city takes the merchant of the same card's row of the same sum
+  const importIds = new Set(entries.map((e) => e.id));
+  const otherStored = existing.filter((e) => !importIds.has(e.id));
   const filled = fillEnvelopeMerchants([
-    ...existing.map((e) => ({ ...e, accountId })),
+    ...otherStored.map((e) => ({ ...e, accountId })),
     ...entries.map((e) => ({ id: e.id, accountId, bookingDate: e.r.bookingDate, amountCents: e.r.amountCents, counterparty: e.r.counterparty, description: e.r.description, merchant: e.party.merchant })),
   ]);
-  for (const e of entries) e.party.merchant = filled.get(e.id) ?? e.party.merchant;
-  // a name that is the same merchant written differently (cut, reordered) takes the fuller name of the rows stored or imported
-  const entryIds = new Set(entries.map((e) => e.id));
-  const variants = mergeMerchantVariants([...existing.filter((e) => !entryIds.has(e.id)).map((e) => ({ id: e.id, merchant: e.merchant })), ...entries.map((e) => ({ id: e.id, merchant: e.party.merchant }))], await repo.merchantCounts());
-  for (const e of entries) e.party.merchant = variants.get(e.id) ?? e.party.merchant;
+  for (const e of entries) {
+    const donor = filled.get(e.id);
+    if (!donor) continue;
+    e.party.merchant = donor;
+  }
+
+  // Count each row once. The full history includes the rows of this window and its previous holds.
+  const established = await repo.merchantCounts();
+  const history = new Map(established);
+  for (const old of prior.values()) {
+    if (opts.keepPending && !existingIds.has(old.id)) continue;
+    const count = history.get(old.merchant) ?? 0;
+    if (count > 1) history.set(old.merchant, count - 1);
+    else history.delete(old.merchant);
+  }
+  const variants = mergeMerchantVariants([...otherStored, ...entries.map((e) => ({ id: e.id, merchant: e.party.merchant }))], history, established);
+  for (const e of entries) e.party.merchant = resolved.get(e.id) ?? variants.get(e.id) ?? e.party.merchant;
 
   // Rows stored for the same day and amount that this import does not name: a new row is a duplicate only if it is one
   // of them. Another source's rows qualify. So do rows of the same source from an earlier import, which the same
   // purchase reaches under another id when the file has another layout. A row with the bank's own id is never a twin of
   // a same-source row, because two ids are two payments.
-  const importIds = new Set(entries.map((e) => e.id));
   const others = new Map<string, StoredParty[]>();
   const earlier = new Map<string, StoredParty[]>();
   for (const e of existing) {
@@ -293,6 +334,14 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const bookedRows = rows.filter((r) => r.status === "booked");
   const pendingRows = opts.keepPending ? [] : rows.filter((r) => r.status === "pending");
   const storedPending = new Map(stored.map((p) => [p.id, p.signature]));
+  // A refused row or unknown currency may be the booking of a hold. Even an apparent match
+  // by amount and shop can be a second purchase. An unchanged, still open hold is safe.
+  if (opts.protectPending && !opts.keepPending) {
+    const kept = new Map(pendingRows.map((r) => [r.id, rowSignature(r)]));
+    if (stored.some((p) => (p.categorySource === "user" || p.note !== null) && kept.get(p.id) !== p.signature)) {
+      throw new UpstreamError("An incomplete bank answer would remove a marked hold", "Emme voineet lukea pankin vastausta.");
+    }
+  }
   const pendingChanged = !opts.keepPending && (pendingRows.length !== storedPending.size || pendingRows.some((r) => storedPending.get(r.id) !== rowSignature(r)));
   const writes = [...bookedRows, ...(pendingChanged ? pendingRows : [])];
   result.changed = writes.length + (pendingChanged ? storedPending.size : 0);

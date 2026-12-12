@@ -5,7 +5,7 @@ import { importPrivateKey, type SigningKey } from "../../security/rsa-key.ts";
 import { BANKS } from "./banks.ts";
 import { signJwt } from "./jwt.ts";
 import type { RefusedRows } from "../types.ts";
-import { mapTransaction, refusalOf } from "./mapper.ts";
+import { mapTransaction } from "./mapper.ts";
 import type { EbAccount, EbApplication, EbAspsp, EbBalance, EbSession, EbTransactionsPage } from "./types.ts";
 
 /** The bank's error code (like ASPSP_ERROR) when the body has one; the rest of the body may hold account data and stays out of logs. */
@@ -307,12 +307,14 @@ export class EnableBankingClient {
         throw err;
       }
       for (const t of r.transactions) {
-        const mapped = mapTransaction(t, this.opts.timeZone);
-        if (mapped) out.push(mapped);
-        else {
-          const reason = refusalOf(t, this.opts.timeZone)!;
+        const mapped = mapTransaction(t, this.opts.timeZone, (reason) => {
+          // A sync replaces pending rows wholesale. An incomplete list could erase the user's notes on them.
+          if (typeof t?.status !== "string" || !t.status.trim() || t.status === "PDNG" || reason === "currency") {
+            throw new EnableBankingError(502, "", "/accounts/.../transactions");
+          }
           seen[reason] = (seen[reason] ?? 0) + 1;
-        }
+        });
+        if (mapped) out.push(mapped);
       }
       continuationKey = r.continuation_key;
       if (!continuationKey) {

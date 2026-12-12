@@ -1,4 +1,4 @@
-import type { AccountType, RawTransaction } from "@banking/core";
+import { type AccountType, foreignCurrencyOf, type RawTransaction } from "@banking/core";
 import { businessIdOf } from "@banking/core/register-ids";
 import type { AccountDetails, BalanceReading, BankAccountFields, RefusalReason } from "../types.ts";
 import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./types.ts";
@@ -8,11 +8,24 @@ import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./type
  * not a plain decimal number: a made-up amount is worse than a missing row.
  */
 function amountToCents(amount: string): number | null {
+  if (typeof amount !== "string" && typeof amount !== "number") return null;
   const m = /^\s*([+-])?(\d{1,13})(?:[.,](\d+))?\s*$/.exec(String(amount));
   if (!m) return null;
   const fraction = (m[3] ?? "").padEnd(3, "0");
   const cents = Number(m[2]) * 100 + Number(fraction.slice(0, 2)) + (Number(fraction[2]) >= 5 ? 1 : 0);
   return m[1] === "-" ? -cents : cents;
+}
+
+// Only keep the last zone. A history fetch usually reads every row in the same one.
+let calendar: { zone: string; formatter: Intl.DateTimeFormat } | undefined;
+
+// These fields come straight from the wire. Keep valid identifiers exactly as sent.
+function identifier(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function textField(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 const PLAIN_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -29,7 +42,7 @@ function realDate(y: number, mo: number, d: number): boolean {
  * time without an offset is already local. Anything else is not a date.
  */
 function bankDate(value: string | null | undefined, timeZone = "Europe/Helsinki"): string | null {
-  const s = value?.trim();
+  const s = textField(value).trim();
   if (!s) return null;
   const plain = PLAIN_DATE.exec(s);
   if (plain) return realDate(Number(plain[1]), Number(plain[2]), Number(plain[3])) ? s : null;
@@ -42,7 +55,10 @@ function bankDate(value: string | null | undefined, timeZone = "Europe/Helsinki"
   const at = new Date(`${dt[1]}T${dt[2]!.length === 5 ? `${dt[2]}:00` : dt[2]}${offset.toUpperCase()}`);
   if (Number.isNaN(at.getTime())) return null;
   try {
-    return new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+    if (calendar?.zone !== timeZone) {
+      calendar = { zone: timeZone, formatter: new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }) };
+    }
+    return calendar.formatter.format(at);
   } catch {
     return dt[1]!;
   }
@@ -90,29 +106,36 @@ function finnishIban(bban: string): string | null {
  */
 function partyIban(account: EbPartyAccount | null | undefined): string | null {
   if (account?.iban) {
-    const iban = account.iban.replace(/\s+/g, "").toUpperCase();
+    const iban = textField(account.iban).replace(/\s+/g, "").toUpperCase();
     return validIban(iban) ? iban : null;
   }
-  const id = account?.other?.identification?.trim().toUpperCase();
+  const id = textField(account?.other?.identification).trim().toUpperCase();
   if (!id) return null;
   const compact = id.replace(/\s+/g, "");
   if (validIban(compact)) return compact;
-  const scheme = account?.other?.scheme_name?.trim().toUpperCase();
+  const scheme = textField(account?.other?.scheme_name).trim().toUpperCase();
   return !scheme || scheme === "BBAN" ? finnishIban(compact) : null;
 }
 
-/** The fields a row cannot be read without: its status, its first readable date and its amount, each null when missing. */
-function essentials(t: EbTransaction, timeZone?: string) {
-  const status = t.status === "BOOK" ? ("booked" as const) : t.status === "PDNG" ? ("pending" as const) : null;
-  // the first of the bank's dates that is a date, so one garbled field does not hide the row
-  const bookingDate = [t.booking_date, t.transaction_date, t.value_date].map((d) => bankDate(d, timeZone)).find((d) => d !== null) ?? null;
-  return { status, bookingDate, signed: amountToCents(t.transaction_amount?.amount) };
+// The bank's own direction decides. A sign on the amount counts only when the direction is missing.
+function outgoing(t: EbTransaction, signed: number | null): boolean {
+  return t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
 }
 
-/** Why `mapTransaction` refuses a row (the first reason that holds), or null for a row it reads. */
-export function refusalOf(t: EbTransaction, timeZone?: string): RefusalReason | null {
-  const { status, bookingDate, signed } = essentials(t, timeZone);
-  return !status ? "status" : signed === null ? "amount" : !bookingDate ? "date" : null;
+/** Read the three dates once. A garbled booking date may still leave a readable day on the row. */
+function essentials(t: EbTransaction, timeZone?: string) {
+  const status = t?.status === "BOOK" ? ("booked" as const) : t?.status === "PDNG" ? ("pending" as const) : null;
+  const purchased = bankDate(t?.transaction_date, timeZone);
+  const valueDate = bankDate(t?.value_date, timeZone);
+  const bookingDate = bankDate(t?.booking_date, timeZone) ?? purchased ?? valueDate;
+  const signed = amountToCents(t?.transaction_amount?.amount);
+  // An explicit but unrecognised code on a booking belongs to the separate unknown-currency list.
+  // A missing field or an unreadable hold could hide an existing reservation and its note.
+  const sent = t?.transaction_amount?.currency;
+  const code = foreignCurrencyOf(sent);
+  const currency = typeof sent === "string" && (status === "booked" || code !== "XXX") ? code : null;
+  const out = !!t && outgoing(t, signed);
+  return { status, bookingDate, purchased, valueDate, signed, currency, out };
 }
 
 const DESCRIPTION_MAX = 2000;
@@ -129,7 +152,7 @@ const UNWANTED = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
  * characters (whole characters, never half of one).
  */
 function cleanBankText(text: string, max: number): string {
-  const plain = text.trim();
+  const plain = textField(text).trim();
   if (!UNWANTED.test(plain) && plain.length <= max) return plain;
   const spaced = plain.replace(new RegExp(UNWANTED.source, "gu"), " ").replace(/\s+/g, " ").trim();
   return [...spaced].slice(0, max).join("").trim();
@@ -144,18 +167,23 @@ function cleanBankText(text: string, max: number): string {
  * used on that account). The upgrade reads the same fields from the stored payload of rows fetched before they were kept.
  */
 export function bankRowFields(t: EbTransaction, timeZone?: string): Required<Pick<RawTransaction, "purchaseDate" | "balanceAfterCents" | "bankType" | "payingCard">> {
-  const { bookingDate, signed } = essentials(t, timeZone);
-  const purchased = bankDate(t.transaction_date, timeZone);
+  return optionalFields(t, essentials(t, timeZone));
+}
+
+function optionalFields(t: EbTransaction, { purchased, bookingDate, currency, out }: ReturnType<typeof essentials>) {
   const before = purchased && bookingDate ? (Date.parse(bookingDate) - Date.parse(purchased)) / 86_400_000 : null;
   const balance = t.balance_after_transaction;
-  const balanceCurrency = balance?.currency?.trim().toUpperCase() || "XXX";
-  const rowCurrency = t.transaction_amount?.currency?.trim().toUpperCase();
-  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
+  const balanceCurrency = balance?.currency ?? "";
+  const code = typeof balanceCurrency === "string" ? balanceCurrency.trim().toUpperCase() || "XXX" : null;
+  const sameCurrency = code === "XXX" || (code !== null && code === currency);
   const sides = out ? [t.debtor_account, t.creditor_account] : [t.creditor_account, t.debtor_account];
-  const card = sides.map((side) => (side?.other?.scheme_name?.trim().toUpperCase() === "CPAN" ? /(\d{4})\s*$/.exec(side.other.identification ?? "")?.[1] : undefined)).find(Boolean);
+  const card = sides.map((side) => {
+    if (textField(side?.other?.scheme_name).trim().toUpperCase() !== "CPAN") return undefined;
+    return /(\d{4})\s*$/.exec(textField(side?.other?.identification))?.[1];
+  }).find(Boolean);
   return {
     purchaseDate: before !== null && before >= 0 && before <= PURCHASE_BEFORE_BOOKING_DAYS ? purchased : null,
-    balanceAfterCents: t.status === "BOOK" && balance && (balanceCurrency === "XXX" || balanceCurrency === rowCurrency) ? amountToCents(balance.amount) : null,
+    balanceAfterCents: t.status === "BOOK" && balance && sameCurrency ? amountToCents(balance.amount) : null,
     bankType: cleanBankText(t.bank_transaction_code?.description ?? "", BANK_TYPE_MAX) || null,
     payingCard: card ?? null,
   };
@@ -171,41 +199,58 @@ const FINNISH_ID = /(?<![A-Z])(?:FI|FIN|FINLAND|FINNISH|SUOMI|Y-?TUNNUS)(?![A-Z]
  * decides, as in `mapTransaction`; the upgrade reads the same field from stored payloads.
  */
 export function counterpartyBusinessId(t: EbTransaction): string | null {
-  const { signed } = essentials(t);
-  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
-  const id = (out ? t.creditor : t.debtor)?.organisation_id;
-  if (typeof id === "string") return businessIdOf(id);
-  return businessIdOf(id?.identification, FINNISH_ID.test(`${id?.issuer ?? ""} ${id?.scheme_name ?? ""}`));
+  return businessId(t, outgoing(t, amountToCents(t.transaction_amount?.amount)));
 }
 
-export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransaction | null {
-  const { status, bookingDate, signed } = essentials(t, timeZone);
-  if (!status || !bookingDate || signed === null) return null;
-  // the bank's own direction decides; a sign on the amount counts only when the direction is missing
-  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : signed < 0;
+function businessId(t: EbTransaction, out: boolean): string | null {
+  const id = (out ? t.creditor : t.debtor)?.organisation_id;
+  if (typeof id === "string") return businessIdOf(id);
+  return businessIdOf(textField(id?.identification), FINNISH_ID.test(`${textField(id?.issuer)} ${textField(id?.scheme_name)}`));
+}
+
+/** Older readers joined a single string one character at a time. Preserve that text for the row id alone. */
+function previousMessage(info: string, note: string | null | undefined): string {
+  const joined = [...info, note].filter((x): x is string => typeof x === "string" && !!x.trim()).join(" ");
+  return cleanBankText(joined, DESCRIPTION_MAX);
+}
+
+export function mapTransaction(t: EbTransaction, timeZone?: string, refuse?: (why: RefusalReason | "currency") => void): RawTransaction | null {
+  const fields = essentials(t, timeZone);
+  const { status, bookingDate, signed, currency, valueDate, out } = fields;
+  if (!status || !bookingDate || signed === null || !currency) {
+    refuse?.(!status ? "status" : !currency ? "currency" : signed === null ? "amount" : "date");
+    return null;
+  }
   const cents = Math.abs(signed);
   const party = out ? t.creditor : t.debtor;
   const partyAccount = out ? t.creditor_account : t.debtor_account;
-  const description = [...(t.remittance_information ?? []), t.note]
-    .filter((x): x is string => !!x?.trim())
+  const info: unknown = t.remittance_information;
+  const description = [...(Array.isArray(info) ? info : [info]), t.note]
+    .filter((x): x is string => typeof x === "string" && !!x.trim())
     .join(" ");
-  const mcc = t.merchant_category_code?.trim() ?? "";
+  const mcc = typeof t.merchant_category_code === "number" ? String(t.merchant_category_code) : textField(t.merchant_category_code).trim();
   const cleanDescription = cleanBankText(description, DESCRIPTION_MAX);
+  const fallback = textField(t.bank_transaction_code?.description);
+  const message = cleanDescription || cleanBankText(fallback, DESCRIPTION_MAX) || null;
+  const alternate = Array.isArray(info) && info.length === 1 && typeof info[0] === "string" ? previousMessage(info[0], t.note) : null;
+  const previous = (typeof info === "string" ? previousMessage(info, t.note) : cleanDescription) || fallback || null;
   return {
-    externalId: (t.entry_reference?.trim() ? t.entry_reference : t.transaction_id?.trim() ? t.transaction_id : null),
+    externalId: identifier(t.entry_reference) ?? identifier(t.transaction_id),
     bookingDate,
-    valueDate: bankDate(t.value_date, timeZone),
+    valueDate,
     amountCents: out ? -cents : cents,
-    currency: t.transaction_amount.currency.trim().toUpperCase(),
+    currency,
     status,
     counterparty: cleanBankText(party?.name ?? "", COUNTERPARTY_MAX) || null,
     counterpartyIban: partyIban(partyAccount),
-    description: cleanDescription || t.bank_transaction_code?.description || null,
-    reference: t.reference_number ?? null,
+    description: message,
+    ...(previous && previous !== message ? { identityDescription: previous } : {}),
+    ...(alternate && alternate !== message ? { alternateDescription: alternate } : {}),
+    reference: typeof t.reference_number === "string" ? t.reference_number : null,
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),
-    ...bankRowFields(t, timeZone),
-    counterpartyBusinessId: counterpartyBusinessId(t),
+    ...optionalFields(t, fields),
+    counterpartyBusinessId: businessId(t, out),
     raw: t,
   };
 }
