@@ -94,7 +94,7 @@ describe("Verovuoden rivit", () => {
   });
 
   it("shows an interest sum that is not known as unknown, never 0, also with no interest row", () => {
-    const unknown = { ...taxReport(true), interest: { cents: null, rows: [] }, loanPayments: [{ category: "mortgage", cents: 138_200, count: 1 }] };
+    const unknown: Tax = { ...taxReport(true), interest: { cents: null, rows: [] }, loanPayments: [{ category: "mortgage", cents: 138_200, count: 1 }] };
     const onlyUnknown = { ...unknown, refunds: { cents: 0, rows: [] }, residual: { cents: 0, rows: [] }, loanPayments: [], household: { cents: 0, rows: [] } };
     expect(hasTaxRows(onlyUnknown)).toBe(true);
     showTax(unknown);
