@@ -28,7 +28,7 @@ const taxReport = (partial: boolean): Tax =>
     interest: { cents: 0, rows: [] },
     loanPayments: [],
     household: { cents: -9000, rows: [row("r3", "Siivouspalvelu", -9000)] },
-  }) as unknown as Tax;
+  });
 
 const showTax = (r: Tax) => render(createElement(TaxYearSheet, { r, label: (id: string) => id }));
 
@@ -40,40 +40,62 @@ describe("Verovuoden rivit", () => {
     for (const name of ["Veronpalautukset", "Jäännösverot", "Rivit, jotka voivat liittyä kotitalousvähennykseen"]) expect(screen.getByRole("table", { name })).toBeTruthy();
   });
 
+  it("keeps an empty year visible without offering an empty download", () => {
+    const r = taxReport(false);
+    const empty = { rows: [], cents: 0 };
+    showTax({ ...r, refunds: empty, residual: empty, household: empty });
+    expect(screen.getByText(/Vuodelta 2025/)).toBeTruthy();
+    expect(screen.queryByText("Lataa CSV")).toBeNull();
+  });
+
+  it("compares income sources inside their own subtotal, with cents still readable", () => {
+    const income: Tax["income"] = {
+      totalCents: 40000, earnedCents: 40000, claimsCents: 0, otherCents: 0,
+      types: [
+        { type: "salary", label: "Palkka", group: "salary", earned: true, totalCents: 30000 },
+        { type: "other_pay", label: "Muu palkka", group: "extra_pay", earned: true, totalCents: 10000 },
+      ],
+    };
+    const { container } = showTax({ ...taxReport(true), income });
+    const bars = container.querySelectorAll<HTMLElement>(".rt-bar-track > span");
+    expect(Array.from(bars, (bar) => Number.parseFloat(bar.style.width))).toEqual([75, 25]);
+    expect(plain(container.textContent)).toContain("300,00 €");
+  });
+
   it("shows the earned income by source with its total and the other money in apart, as the printed sheet and the CSV carry it", () => {
-    const types = [
-      { type: "salary", label: "Palkka", group: "earned", earned: true, totalCents: 3_000_000 },
-      { type: "benefit", label: "Etuudet", group: "benefit", earned: false, totalCents: 120_050 },
+    const types: Tax["income"]["types"] = [
+      { type: "salary", label: "Palkka", group: "salary", earned: true, totalCents: 3_000_000 },
+      { type: "investment", label: "Osingot ja korot", group: "other", earned: false, totalCents: 120_050 },
       { type: "expense_claim", label: "Matka- ja kulukorvaukset", group: "not_earned", earned: false, totalCents: 20_000 },
     ];
-    const { container } = showTax({ ...taxReport(false), income: { totalCents: 3_140_050, earnedCents: 3_000_000, claimsCents: 20_000, otherCents: 120_050, types } } as unknown as Tax);
-    const table = screen.getByRole("table", { name: "Tilille tulleet ansiotulot lähteittäin" });
+    const { container } = showTax({ ...taxReport(false), income: { totalCents: 3_140_050, earnedCents: 3_000_000, claimsCents: 20_000, otherCents: 120_050, types } });
+    const table = screen.getByRole("table", { name: "Palkat, eläkkeet ja etuudet lähteittäin" });
     const text = plain(table.textContent);
     expect(text).toContain("Palkka");
     expect(text).toContain("30 000,00 €");
-    expect(text).not.toContain("Etuudet");
+    expect(text).not.toContain("Osingot ja korot");
     expect(text).toMatch(/Yhteensä\s*30 000,00 €/);
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     const other = plain(screen.getByRole("table", { name: "Muu raha sisään" }).textContent);
-    expect(other).toContain("Etuudet");
+    expect(other).toContain("Osingot ja korot");
     expect(other).toMatch(/Yhteensä\s*1 200,50 €/);
     expect(other).not.toContain("Matka-");
-    const claims = plain(screen.getByRole("table", { name: "Kulukorvaukset (verottomat)" }).textContent);
+    const claims = plain(screen.getByRole("table", { name: "Kulukorvaukset" }).textContent);
     expect(claims).toMatch(/Yhteensä\s*200,00 €/);
     expect(plain(container.querySelector(".hero-figure")?.textContent ?? "")).toContain("30 000");
   });
 
   it("names the days it covers in the caption, for a year in progress and a whole one", () => {
     const part = showTax(taxReport(true));
-    expect(plain(part.container.querySelector(".ms-label")!.textContent)).toBe("Tilille tulleet ansiotulot, verojen jälkeen 1.1.–11.11.2026");
+    expect(plain(part.container.querySelector(".ms-label")!.textContent)).toBe("Tilille maksetut palkat, eläkkeet ja etuudet 1.1.–11.11.2026");
     cleanup();
     const whole = showTax(taxReport(false));
-    expect(plain(whole.container.querySelector(".ms-label")!.textContent)).toBe("Tilille tulleet ansiotulot, verojen jälkeen 1.1.–31.12.2025");
+    expect(plain(whole.container.querySelector(".ms-label")!.textContent)).toBe("Tilille maksetut palkat, eläkkeet ja etuudet 1.1.–31.12.2025");
   });
 
   it("shows an interest sum that is not known as unknown, never 0, also with no interest row", () => {
-    const unknown = { ...taxReport(true), interest: { cents: null, rows: [] }, loanPayments: [{ category: "mortgage", cents: 138_200, count: 1 }] } as unknown as Tax;
-    const onlyUnknown = { ...unknown, refunds: { cents: 0, rows: [] }, residual: { cents: 0, rows: [] }, loanPayments: [], household: { cents: 0, rows: [] } } as unknown as Tax;
+    const unknown: Tax = { ...taxReport(true), interest: { cents: null, rows: [] }, loanPayments: [{ category: "mortgage", cents: 138_200, count: 1 }] };
+    const onlyUnknown = { ...unknown, refunds: { cents: 0, rows: [] }, residual: { cents: 0, rows: [] }, loanPayments: [], household: { cents: 0, rows: [] } };
     expect(hasTaxRows(onlyUnknown)).toBe(true);
     showTax(unknown);
     const text = plain(screen.getByRole("table", { name: "Lainojen ja luottojen korot" }).textContent);

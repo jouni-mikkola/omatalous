@@ -27,18 +27,22 @@ const rowColumns = (): Column<TaxRow>[] => [
 type TaxIncomeRow = TaxYearReport["income"]["types"][number];
 
 /** The income of the year by source, the sum the income report gives for each type; the sheet prints it with the rest. */
-const incomeColumns = (): Column<TaxIncomeRow>[] => [
+const incomeColumns = (scale: number): Column<TaxIncomeRow>[] => [
   { key: "name", label: t("sheet.name"), kind: "text", rowHead: true, cell: (r) => r.label },
-  { key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (r) => r.totalCents },
+  {
+    key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (r) => r.totalCents,
+    bar: scale > 0 ? { tone: "income", value: (r) => r.totalCents, max: scale } : undefined,
+  },
 ];
 
 /** One table of income types with its total; none when there are no types. */
 function IncomeRows({ caption, rows, totalCents }: { caption: string; rows: readonly TaxIncomeRow[]; totalCents: number }) {
   if (rows.length === 0) return null;
+  const scale = rows.length > 1 && rows.every((r) => r.totalCents >= 0) ? totalCents : 0;
   return (
     <>
       <h3 className="list-title sheet-part">{caption}</h3>
-      <Table<TaxIncomeRow> caption={caption} rows={rows} rowKey={(x) => x.type} columns={incomeColumns()} total={{ label: t("sheet.total"), cells: { amount: money(totalCents) } }} toolbar={false} />
+      <Table<TaxIncomeRow> caption={caption} rows={rows} rowKey={(x) => x.type} columns={incomeColumns(scale)} total={{ label: t("sheet.total"), cells: { amount: money(totalCents) } }} toolbar={false} />
     </>
   );
 }
@@ -60,6 +64,7 @@ export const hasTaxRows = (r: TaxYearReport): boolean =>
 
 /** The sheet of one year: a panel with the year's income, its range and Tulosta and Lataa CSV, and the tables under it on the page's own ground. */
 export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryId: string) => string }) {
+  if (!hasTaxRows(r)) return <div id={TAX_YEAR_ID}><Empty>{t("tax.empty", { year: r.year })}</Empty></div>;
   const say = (code: Parameters<typeof messageIn>[1], params?: Record<string, string | number>) => messageIn(language(), code, params as never);
   const earned = r.income.types.filter((x) => x.earned);
   const claims = r.income.types.filter((x) => x.type === "expense_claim");
@@ -117,8 +122,8 @@ export const section: ReportSection = {
   order: 140,
   page: "reports",
   reports: ["taxYear"],
-  // a year with nothing to check against the tax return has no card
-  visible: ({ data }) => hasTaxRows(data.taxYear),
+  // An empty January still needs a way to open the previous year.
+  visible: ({ data, address, meta }) => address?.get("q") === TAX_YEAR_ID || hasTaxRows(data.taxYear) || meta.accounts.length > 0,
   Component: TaxYear,
 };
 

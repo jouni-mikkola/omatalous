@@ -12,6 +12,14 @@ describe("periods belong to one page", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("offers only calendar years for the annual sheet, including a rolling bookmark in January", () => {
+    expect(shellPeriodsOf("reports", TODAY, "verovuosi").map((p) => p.id)).toEqual(["year", "last-year"]);
+    expect(shellPeriodsOf("reports", "2025-11-30", "verovuosi").map((p) => p.label)).toEqual(["2025", "2024"]);
+    const selected = (id: string | null) => periodFor("reports", id, "last-month", "verovuosi");
+    for (const id of [null, "3m", "6m", "12m", "year"]) expect(periodRange(selected(id), "2027-01-03")).toEqual({ from: "2027-01-01", to: "2027-01-03" });
+    expect(selected("last-year")).toBe("last-year");
+  });
+
   it("the ids of the two months stay, so that a bookmark holds, whatever the month is called", () => {
     for (const today of [TODAY, "2027-01-01"]) expect(periodsOf("overview", today).map((p) => p.id)).toEqual(["month", "last-month"]);
   });

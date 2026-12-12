@@ -13,6 +13,8 @@ import { PanelSkeleton } from "../../components/PanelSkeleton.tsx";
 import { PeriodSwitch } from "../../components/PeriodSwitch.tsx";
 import { useApi } from "../../hooks.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
+import { TAX_YEAR_ID } from "./sections/ids.ts";
+import { annualRange, requestedQuestion } from "./range.ts";
 import { reportContext } from "./context.ts";
 import { Frame } from "./Frame.tsx";
 import { REPORT_PAGES, reportPage, reportsOfPage, visiblePageSections } from "./registry.ts";
@@ -36,31 +38,32 @@ function ReportsSkeleton({ periodSwitch }: { periodSwitch?: ReactNode }) {
 /** The questions that have a section to show for this answer, in the order of the list. */
 const openQuestions = (ctx: ReportContext): QuestionId[] => REPORT_PAGES.filter((p) => visiblePageSections(ctx, p).length > 0).map((p) => p.id);
 
-/**
- * The question to open: the page that holds the anchored section, else the one `q` names when it has something to show,
- * else the first in the order of the list.
- */
 export function questionOf(open: readonly QuestionId[], asked: string | null, anchor: string | undefined): QuestionId {
-  const byAnchor = anchor ? REPORT_PAGES.find((p) => open.includes(p.id) && p.sections.some((s) => s.id === anchor))?.id : undefined;
-  return byAnchor ?? open.find((id) => id === asked) ?? open[0] ?? QUESTIONS[0];
+  const requested = requestedQuestion(asked, anchor);
+  return open.find((id) => id === requested) ?? open[0] ?? QUESTIONS[0];
 }
 
 type ReportsProps = { meta: Meta; range: ReportRange; scope: Scope; params?: URLSearchParams; anchor?: string; onQuestion?: (question: string | null) => void };
 
-/** Every page's reports are asked for at once, so a switch of report needs no new answer. */
+/** A switch of report within one range needs no new answer. */
 const reportsPath = (range: ReportRange, scope: Scope): string => `/api/reports${query({ ...range, scope, reports: [...new Set(REPORT_PAGES.flatMap(reportsOfPage))].join(",") })}`;
 
-export function More({ meta, range, scope, params, anchor, onQuestion }: ReportsProps) {
+export function More({ meta, range: selected, scope, params, anchor, onQuestion }: ReportsProps) {
+  const open = params ?? new URLSearchParams();
+  const annual = annualRange(open, anchor, meta);
+  const range = annual ?? selected;
   const { data, error, loading, reload } = useApi<ReportsData>(reportsPath(range, scope));
-    // an address names a section (#/reports?period=12m#kuukaudet from Yhteenveto): scroll to it once the sections are there
+  // an address names a section (#/reports?period=12m#kuukaudet from Yhteenveto): scroll to it once the sections are there
   const scrolledFor = useRef<string | null>(null);
   useEffect(() => {
     if (!anchor || !data || scrolledFor.current === anchor) return;
     scrolledFor.current = anchor;
     document.getElementById(anchor)?.scrollIntoView({ block: "start" });
   }, [anchor, data]);
-  const open = params ?? new URLSearchParams();
-  const ctx = data ? { ...reportContext(data, meta, range, scope, reload), compare: open.get("compare"), address: open } : null;
+  const address = new URLSearchParams(open);
+  const requested = requestedQuestion(open.get("q"), anchor);
+  if (requested) address.set("q", requested);
+  const ctx = data ? { ...reportContext(data, meta, range, scope, reload), compare: open.get("compare"), address } : null;
   const questions = ctx ? openQuestions(ctx) : [];
   const shown = ctx ? questionOf(questions, open.get("q"), anchor) : null;
   useEffect(() => {
@@ -69,18 +72,21 @@ export function More({ meta, range, scope, params, anchor, onQuestion }: Reports
   }, [shown, onQuestion]);
   // the switch stays while the first answer loads and when it fails, so the period can still be changed
   const periodSwitch = (question: string | null): ReactNode => {
-    const presets = shellPeriodsOf("reports", meta.today, question);
-    return presets.length > 0 ? <PeriodSwitch presets={presets} period={periodFor("reports", open.get("period"), meta.opening)} range={range} /> : undefined;
+    const presets = shellPeriodsOf("reports", meta.anchor, question);
+    if (!presets.length) return undefined;
+    const period = periodFor("reports", open.get("period"), meta.opening, question);
+    const tax = question === TAX_YEAR_ID;
+    return <PeriodSwitch presets={presets} period={period} range={tax && data ? data.taxYear.range : range} question={tax ? TAX_YEAR_ID : undefined} />;
   };
   if (error && !data) {
     return (
       <div className="stack">
-        {periodSwitch(open.get("q"))}
+        {periodSwitch(requested)}
         <ErrorCard message={error} onRetry={reload} />
       </div>
     );
   }
-  if (!ctx || !shown) return <ReportsSkeleton periodSwitch={periodSwitch(open.get("q"))} />;
+  if (!ctx || !shown) return <ReportsSkeleton periodSwitch={periodSwitch(requested)} />;
   const page = reportPage(shown);
   const sections = visiblePageSections(ctx, page);
 

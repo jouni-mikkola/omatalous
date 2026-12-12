@@ -46,6 +46,18 @@ describe("tax-year sheet", () => {
     expect(sheet.refunds.rows.map((x) => x.cents)).toEqual([74200]);
   });
 
+  it("keeps investment, sale and bonus payments outside pay, pensions and benefits on screen and in the file", () => {
+    const items = ["salary", "benefits", "investment_income", "sales", "bonus"].map((category, i) =>
+      tx({ bookingDate: "2026-03-10", amountCents: 10001 + i, category, merchant: "Example " + i }),
+    );
+    const own = createContext(items, [checking], today);
+    const annual = buildReports({ ctx: own, range, balances }, ["taxYear"]).taxYear;
+    expect(annual.income).toMatchObject({ earnedCents: 20003, otherCents: 30012, totalCents: 50015 });
+    const csv = taxYearCsv(annual, (code) => code, (c) => c);
+    expect(csv).toContain("tax.income;sheet.total;;200,03");
+    expect(csv).toContain("tax.other_income;sheet.total;;300,12");
+  });
+
   it("headlines earned income only and says when the data starts inside the year", () => {
     expect(sheet.income.earnedCents).toBe(sheet.income.types.filter((t) => t.earned).reduce((s, t) => s + t.totalCents, 0));
     expect(sheet.income.earnedCents).toBeLessThanOrEqual(sheet.income.totalCents);
