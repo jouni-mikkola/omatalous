@@ -148,6 +148,73 @@ describe("a repeated external reference", () => {
     expect(await fetchBank([b, a])).toMatchObject({ inserted: 0, updated: 2, changed: 0 });
   });
 
+  it("does not turn a partial update of a card payment into a price correction for another", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const [a, b] = [part(3, "KORTTIOSTO"), part(7, "KORTTIOSTO")];
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.amountCents === -700)!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await fetchBank([{ ...a, mcc: "1234", balanceAfterCents: 10000 }]);
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows.reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
+    expect(rows.find((r) => r.id === id)?.amountCents).toBe(-700);
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it.each(["reference", "counterpartyIban", "counterparty", "payingCard"])("recognises the same payments when the bank fills %s", async (field) => {
+    const { fetchBank, repo } = await withAccount();
+    const [a, b] = [part(3, "A"), part(7, "B")];
+    await fetchBank([a, b]);
+    const richer = [{ ...b, [field]: "ESIMERKKI B" }, { ...a, [field]: "ESIMERKKI A" }];
+    expect(await fetchBank(richer)).toMatchObject({ inserted: 0, updated: 2 });
+    expect(await fetchBank(richer.slice(0, 1))).toMatchObject({ inserted: 0, changed: 0 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.amountCents).sort()).toEqual([-300, -700]);
+  });
+
+  it.each(["booked", "pending"] as const)("reserves the still open hold before a %s purchase of the same price", async (status) => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "A", undefined, "pending"), reference: "ref-A" };
+    const b = { ...part(3, "B", undefined, status), externalId: "new", reference: "ref-B" };
+    await fetchBank([a]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await repo.setUserCategory(id, "groceries");
+    for (const result of [[b, a], [a, b]]) {
+      await fetchBank(result);
+      const rows = await repo.transactionsOfAccount("chk");
+      expect(rows).toHaveLength(2);
+      expect(rows.find((r) => r.id === id)).toMatchObject({ status: "pending", description: "A", category: "groceries" });
+      expect([...await repo.notesOf(rows.map((r) => r.id))]).toEqual([[id, "lounas"]]);
+    }
+  });
+
+  it.each([true, false])("distinguishes a pair of identical purchases on different cards (ids change %s)", async (change) => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "KORTTIOSTO", undefined, "pending"), payingCard: "1234" };
+    const b = { ...a, payingCard: "5678" };
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.payingCard === b.payingCard)!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    const result = [{ ...b, status: "booked" as const, externalId: change ? "newB" : b.externalId }, { ...a, externalId: change ? "newA" : a.externalId }];
+    await fetchBank(result);
+    expect(await fetchBank(result)).toMatchObject({ changed: 0 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(2);
+    const paid = rows.find((r) => r.status === "booked")!;
+    expect(paid.payingCard).toBe(b.payingCard);
+    expect([...await repo.notesOf(rows.map((r) => r.id))]).toEqual([[paid.id, "lounas"]]);
+  });
+
+  it("does not reintroduce a duplicate pending payment on replay", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const both = [part(3, "A", undefined, "pending"), part(3, "A")];
+    await fetchBank(both);
+    expect(await fetchBank(both)).toMatchObject({ changed: 0, pending: 0, replaced: 1 });
+    expect(await repo.transactionsOfAccount("chk")).toHaveLength(1);
+  });
+
   it("finds a later occurrence even if earlier numbers were skipped as file twins", async () => {
     const { fetchBank, repo, importCsv } = await withAccount();
     const a = part(3, "A"), b = part(7, "B"), c = part(9, "C");

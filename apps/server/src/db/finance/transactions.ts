@@ -26,6 +26,7 @@ export interface StoredParty {
   reference: string | null;
   counterpartyIban: string | null;
   bankReferenceKey: string | null;
+  payingCard: string | null;
   /** Comparison without derived merchant spelling. */
   readonly inputSignature: string;
   /** The bank-provided fields as `rowSignature` sums them up: equal to a fresh row's when nothing changed. */
@@ -95,7 +96,7 @@ const parsedJson = (text: string): unknown => {
   }
 };
 
-const partyOf = (r: Row) => ({ reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), bankReferenceKey: str(r.bank_reference_key), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
+const partyOf = (r: Row) => ({ payingCard: str(r.paying_card), reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), bankReferenceKey: str(r.bank_reference_key), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
 const storedParty = (r: Row): StoredParty => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r), get inputSignature() { return signatureOf({ ...r, merchant: "" }); } });
 
 /**

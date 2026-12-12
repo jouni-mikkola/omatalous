@@ -8,6 +8,14 @@ type Group = { rows: Entry[]; saved: Map<string, StoredParty>; prefix: string };
 /** Index by account and bank reference, including when a hold becomes a booking. Keep the existing row ids. */
 export const bankReferenceKey = (accountId: string, reference: string): string => stableId(JSON.stringify([accountId, reference]));
 
+type Evidence = Pick<RawTransaction, "payingCard" | "reference" | "counterpartyIban">;
+
+export function compatibleEvidence(a: Evidence, b: Evidence): boolean {
+  return (!a.payingCard || !b.payingCard || a.payingCard === b.payingCard)
+    && (!a.reference || !b.reference || a.reference === b.reference)
+    && (!a.counterpartyIban || !b.counterpartyIban || a.counterpartyIban === b.counterpartyIban);
+}
+
 /**
  * Reserve full matches before settling changed rows, even when only one of a pair is returned.
  * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
@@ -22,35 +30,56 @@ function assign({ rows, saved, prefix }: Group): void {
     available.delete(entry.id);
     return false;
   });
-  const match = (key: (t: StoredParty | RawTransaction) => string | null) => {
+  type Input = StoredParty | RawTransaction;
+  type Key = (t: Input) => string | null;
+  const unique = (key: Key, items: Iterable<Input>) => {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const t of items) {
+      const k = key(t);
+      if (k === null) continue;
+      if (seen.has(k)) repeated.add(k);
+      seen.add(k);
+    }
+    return repeated;
+  };
+  // Uniqueness is across the entire answer and saved group. A partial fetch must not turn a generic
+  // description shared by two purchases into evidence of a price correction for whichever was left.
+  const match = (key: Key, once = false) => {
     if (!remaining.length || !available.size) return;
-    const buckets = new Map<string, string[]>();
+    const skip = once ? new Set([...unique(key, saved.values()), ...unique(key, rows.map((e) => e.r))]) : null;
+    const buckets = new Map<string, StoredParty[]>();
     for (const old of available.values()) {
       const k = key(old);
-      if (k === null) continue;
+      if (k === null || skip?.has(k)) continue;
       const bucket = buckets.get(k);
-      if (bucket) bucket.push(old.id);
-      else buckets.set(k, [old.id]);
+      if (bucket) bucket.push(old);
+      else buckets.set(k, [old]);
     }
     remaining = remaining.filter((entry) => {
       const k = key(entry.r);
-      const id = k === null ? undefined : buckets.get(k)?.pop();
-      if (!id) return true;
-      entry.id = id;
-      available.delete(id);
+      const bucket = k === null ? undefined : buckets.get(k);
+      const old = bucket?.at(-1);
+      if (!old || !compatibleEvidence(old, entry.r)) return true;
+      bucket!.pop();
+      entry.id = old.id;
+      available.delete(old.id);
       return false;
     });
   };
   match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, merchant: "" }));
-  // A corrected price sticks to its own reference and text before another purchase of the old price.
-  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.counterparty, t.reference, t.counterpartyIban]) : null);
-  match((t) => t.description ? JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference, t.counterpartyIban]) : null);
-  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.reference, t.counterpartyIban]));
-  if (!repeated) {
-    // A single reference can have its amount or party corrected by the bank.
-    match((t) => JSON.stringify([t.bookingDate, t.amountCents]));
-    match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
-  }
+  // A new merchant code, balance or bank detail does not change the price we saw last time.
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description, t.reference, t.counterpartyIban, t.payingCard]));
+  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.amountCents, t.reference, t.description]) : null);
+  match((t) => t.payingCard ? JSON.stringify([t.bookingDate, t.amountCents, t.payingCard, t.description]) : null);
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description]));
+  match((t) => t.description ? JSON.stringify([t.bookingDate, t.amountCents, t.description]) : null, true);
+  // A corrected price sticks to its own unique reference or text before another purchase of the old price.
+  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.reference]) : null, true);
+  match((t) => t.description ? JSON.stringify([t.bookingDate, t.counterparty, t.description]) : null, true);
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]), true);
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents]), true);
+  if (!repeated) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
   // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.
   let number = 0;
   for (const entry of remaining) {
