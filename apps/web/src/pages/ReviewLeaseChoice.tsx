@@ -1,0 +1,37 @@
+import { leaseSubject } from "@banking/core";
+import { useState } from "react";
+import { Button } from "../components/ui/Button.tsx";
+import { t } from "../text.ts";
+import { ChoiceButton, mark } from "./review-buttons.tsx";
+
+/**
+ * "Leasing" on the card of a payment series that is no debt: it opens the one optional field, the month the lease
+ * ends, and saves the lease (core `leaseSubject`). Without a month the lease runs on. `suggested` marks the choice the rows' words point at.
+ */
+export function LeaseChoice({ seriesKey, suggested, busy, onSend }: { seriesKey: string; suggested: boolean; busy: boolean; onSend: (send: () => Promise<string>) => void }) {
+  const [month, setMonth] = useState<string | null>(null);
+  if (month === null) {
+    return (
+      <ChoiceButton primary={suggested} busy={busy} onClick={() => setMonth("")}>
+        {t("set.rc.lease")}
+      </ChoiceButton>
+    );
+  }
+  return (
+    <form
+      className="review-plan-row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSend(() => mark(leaseSubject(seriesKey, month || null), "in_use")().then(() => t("set.rc.lease")));
+      }}
+    >
+      <label className="review-plan-field">
+        <span>{t("set.rc.last_month")}</span>
+        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+      </label>
+      <Button className="review-choice" type="submit" disabled={busy} aria-busy={busy || undefined}>
+        {t("set.rc.lease")}
+      </Button>
+    </form>
+  );
+}

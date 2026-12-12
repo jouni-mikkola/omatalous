@@ -49,8 +49,9 @@ type PayeeItem = Base & Omit<PayeeAsked, "cents" | "rowIds"> & { picks: string[]
 type PayerItem = Base & Omit<PayerAsked, "cents" | "offMedianCents" | "rowIds">;
 
 /**
- * Money on a shared account nobody said whose it was (PUT /api/accounts/:id/answers). There is no guess: a split exists
- * only when a member said it, so the page offers the users, "Yhteistä" and "En tiedä" alike.
+ * Money on a shared account nobody said whose it was (PUT /api/accounts/:id/answers), asked only when the rows tell no
+ * member (core `cashOwners`, the IBAN and the name of the payer). A split exists only when a member said it, so the page
+ * offers the users, "Yhteistä" and "En tiedä" alike. `cash`: every row of the question is a deposit into a cash machine.
  */
 interface SplitItem extends Base {
   kind: "split";
@@ -60,6 +61,7 @@ interface SplitItem extends Base {
   key: string;
   /** The payer's name. */
   label: string;
+  cash?: true;
 }
 
 /**

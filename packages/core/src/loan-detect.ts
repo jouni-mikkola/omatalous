@@ -45,10 +45,11 @@ import { parseSeriesId, seriesId } from "./series-id.ts";
 import { STEADY_BAND, steadyBy } from "./returns.ts";
 import type { IsoDate, LoanKind, LoanReference, UserInputs } from "./types.ts";
 import { lenderInstalments, MIN_LOAN_CHARGES } from "./loan-lender-runs.ts";
+import { leasesOf } from "./lease.ts";
 import { names, notLoanKey } from "./loan-series-key.ts";
 import { hasLoanText, withoutSwedishTwin } from "./wording-lenders.ts";
 import { housingCharge } from "./wording-housing.ts";
-import { hasPayeeForm, isCarFinanceText, isCreditIssuerText, isHousingCompanyName, isInsuranceText, isLeaseText, isLenderName, isLoanText, isNamedLaina, isRent } from "./wording.ts";
+import { hasPayeeForm, isCarFinanceText, isCreditIssuerText, isHousingCompanyName, isInsuranceText, isLeaseHintText, isLeaseText, isLenderName, isLoanText, isNamedLaina, isRent } from "./wording.ts";
 
 /** A debt series that looks like a loan nobody saved. */
 export interface LoanProposal {
@@ -96,6 +97,8 @@ export interface LoanProposal {
    * kind among those three. Absent where the rows place a kind or suggest one.
    */
   kindUnknown?: true;
+  /** The payee's or the payment's words suggest a lease of goods (`isLeaseHintText`): the card offers Leasing first. Absent otherwise. */
+  leaseLikely?: true;
   /** The payment reference the payments share, null when the rows carry none. */
   reference: string | null;
   /**
@@ -231,7 +234,7 @@ function answeredPlan(inputs: UserInputs): (s: RecurringSeries, charges: Charges
  * answer (`housing.ts`). With `amountOnly` a key with no amount, which names every series of the payee, takes none.
  */
 export function takenSeries(inputs: UserInputs): (s: RecurringSeries, charges: Charges, amountOnly?: boolean) => boolean {
-  const keys = [...loansOf(inputs).map((loan) => loan.seriesKey), ...inputs.marks.filter((m) => m.mark === "dismissed").map((m) => notLoanKey(m.subject))].filter((key): key is string => !!key);
+  const keys = [...loansOf(inputs).map((loan) => loan.seriesKey), ...inputs.marks.filter((m) => m.mark === "dismissed").map((m) => notLoanKey(m.subject)), ...leasesOf(inputs.marks).map((lease) => lease.key)].filter((key): key is string => !!key);
   const withAmount = keys.filter((key) => typeof parseSeriesId(key)?.product === "number");
   const loanKeys = loansOf(inputs).flatMap((loan) => loan.seriesKey ?? []);
   return (s, charges, amountOnly = false) => {
@@ -375,6 +378,7 @@ export function loanProposals(ctx: Pick<AnalysisContext, "txs" | "recurring" | "
       kind: told ?? drawn ?? (home || rateHome ? "mortgage" : placing.kind),
       placed: told !== null || home || placing.placed || lender || plan,
       ...(kindUnknown ? { kindUnknown: true as const } : {}),
+      ...(isLeaseHintText(text) ? { leaseLikely: true as const } : {}),
       plan,
       planAnswer: plan ? planned(s, charges) : null,
       reference: references.size === 1 ? [...references][0]! : null,

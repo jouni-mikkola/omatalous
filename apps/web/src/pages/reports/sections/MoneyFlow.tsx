@@ -82,13 +82,14 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   };
   // the months the figures leave out, as Tulot ja menot and Vuosi say them
   const spending = ctx.data.spendingMonths;
-  const leftOut = spending ? spending.months.filter((m, i) => !spending.complete[i] && !r.months.some((x) => x.month === m)).map((m) => monthLong(m).replace(/ \d{4}$/, "")) : [];
+  const missing = spending ? spending.months.filter((m, i) => !spending.complete[i] && !r.months.some((x) => x.month === m)) : [];
+  const monthWord = (m: string) => monthLong(m).replace(/ \d{4}$/, "");
+  const leftOut = missing.filter((m) => m !== ctx.running).map(monthWord);
+  const inProgress = missing.filter((m) => m === ctx.running).map(monthWord);
   const credit = shown.creditCents > 0;
   // the cover is a line only when the credit drawn paid for less than it came to
   const cover = credit && shown.creditCoverCents < shown.creditCents;
   const unsplitCents = shown.uses.find((b) => b.id === "unsplit")?.cents ?? 0;
-  // Menot of Vuosi and Tulot ja menot count no money set aside, so the uses differ from them unless nothing was set aside
-  const spentLine = shown.spentCents > 0 && shown.spentCents !== shown.totalCents ? t("rpt.mf_spent", { sum: answerMoney(shown.spentCents) }) + (shown.fromSavingsCents > 0 ? t("rpt.mf_spent_savings", { sum: answerMoney(shown.fromSavingsCents) }) : "") : null;
   return (
     <div className="ms" id={section.id}>
       <section className="panel panel-sand ms-panel" aria-label={section.title}>
@@ -96,7 +97,9 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           <h2 className="finding">{section.title}</h2>
         </header>
         {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
-        {leftOut.length > 0 && <p className="muted small">{t("rpt.left_out", { months: leftOut.join(", ") })}</p>}
+        {(leftOut.length > 0 || inProgress.length > 0) && (
+          <p className="muted small">{[...(leftOut.length > 0 ? [t("rpt.left_out", { months: leftOut.join(", ") })] : []), ...inProgress.map((m) => t("story.running", { month: m.charAt(0).toUpperCase() + m.slice(1) }))].join(" ")}</p>
+        )}
         <div className="ms-readout">
           <div>
             <p className="kicker ms-label">{t("rpt.mf_total")}</p>
@@ -123,7 +126,6 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           <MoneyFlowSide name={t("rpt.mf_sources")} side={shown.sources} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
           <MoneyFlowSide name={t("rpt.mf_uses")} side={shown.uses} totalCents={shown.totalCents} href={href} tintOf={tintOf} />
         </div>
-        {spentLine && <p className="muted small">{spentLine}</p>}
       </section>
       {shown.unsplitBy.length > 0 && <ChartWithTable chart={null} title={t("rpt.mf_unsplit_by")} rows={shown.unsplitBy.length} table={<UnsplitTable groups={shown.unsplitBy} />} />}
     </div>

@@ -26,7 +26,7 @@ flowchart LR
   end
   browser -->|"http, home network only"| app
   app -->|"HTTPS: your transactions and balances, bank logos"| eb["Enable Banking API"]
-  app -.->|"HTTPS: business names only, can be turned off"| prh["PRH trade register"]
+  app -.->|"HTTPS: business names and business ids only, can be turned off"| prh["PRH trade register"]
   app -.->|"HTTPS: asks for the public price index, off until you turn it on"| stat["Statistics Finland"]
   helper -.->|"HTTPS: hourly version check, update when you press Päivitä"| gh["GitHub and ghcr.io<br/>signed releases"]
   browser -->|"bank login, every 180 days"| bank["Nordea login<br/>via Enable Banking"]
@@ -87,7 +87,7 @@ names that host only, `*.host` the host and its subdomains. The run allows the m
 | `api.enablebanking.com` | server | The bank connection: token, accounts, balances, transactions. Always. |
 | `*.enablebanking.com` | server | Bank logos, fetched once per bank (https only, no redirect). |
 | `jouni-mikkola.github.io` | browser | The return page after a bank login from an http address. Static, no scripts of others. |
-| `avoindata.prh.fi` | server | Trade register lookup of business names. Can be turned off. |
+| `avoindata.prh.fi` | server | Trade register lookup of business names and ids. Can be turned off. |
 | `reports.suomenpankki.fi` | server | The published euribor fixings, once a day. Can be turned off. |
 | `*.aktia.fi` | browser | Sign-in page of the bank, during the bank login. |
 | `*.alandsbanken.fi` | browser | Sign-in page of the bank, during the bank login. |
@@ -233,8 +233,12 @@ Merchants that nothing else categorises are searched in the Finnish trade regist
 YTJ, `https://avoindata.prh.fi/opendata-ytj-api/v3/companies?name=...`). The industry code of the company
 found gives the category. An unclear match is left alone.
 
-- Only the merchant name is sent. Amounts, dates, account numbers, reference numbers, messages and any row of money
-  coming in are never sent.
+- Only the merchant name is sent, or, for a merchant whose rows carry one, the business id (Y-tunnus) the bank gave
+  for the counterpart (`?businessId=...`, `askRegisterById`). The id is kept only when it has the shape and check digit
+  of a business id (core `businessIdOf`), so a personal id or an account number is never sent. A merchant asked by id
+  passes the same checks of its name (`isLookupName`, the household's names, no gambling row) and the id counts as
+  the evidence of a business. Two ids for one merchant send neither. Amounts, dates, account numbers, reference
+  numbers, messages and any row of money coming in are never sent.
 - Only for rows that show they are a business (core `isBusinessRow`): a card purchase (a merchant code, a card account
   or the text a card terminal leaves, on a row with no payee account number), a shop that was paid at least twice
   without a payee account and not by MobilePay (the rows of the removed CSV import, which old accounts still hold,

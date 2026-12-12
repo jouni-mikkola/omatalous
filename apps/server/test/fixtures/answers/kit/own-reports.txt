@@ -2424,8 +2424,6 @@
   ],
   "billsCents": 2389577,
   "perMonthCents": 199131,
-  "subscriptionsMonthlyCents": 6088,
-  "subscriptionsYearCents": 73056,
   "next": {
    "month": "2026-11",
    "billsCents": 274377,
@@ -2928,6 +2926,7 @@
   "income": {
    "totalCents": 3344000,
    "earnedCents": 3344000,
+   "claimsCents": 0,
    "otherCents": 0,
    "types": [
     {
@@ -5817,36 +5816,8 @@
  "yearFacts": {
   "from": "2026-10-01",
   "to": "2026-10-15",
-  "payeeCount": 14,
   "consumptionCents": 215374,
   "peopleCents": 0,
-  "topPayees": [
-   {
-    "name": "S-Market",
-    "count": 6,
-    "cents": 27319
-   },
-   {
-    "name": "Espresso House",
-    "count": 3,
-    "cents": 2118
-   },
-   {
-    "name": "Sato",
-    "count": 1,
-    "cents": 105000
-   },
-   {
-    "name": "Helsingin Kaupunki",
-    "count": 1,
-    "cents": 27990
-   },
-   {
-    "name": "If Vahinkovakuutus Oy",
-    "count": 1,
-    "cents": 14230
-   }
-  ],
   "largest": [
    {
     "merchant": "Sato",
@@ -5875,60 +5846,7 @@
    }
   ],
   "monthly": [],
-  "monthlyNowCents": 0,
-  "days": [
-   {
-    "date": "2026-10-01",
-    "cents": 4192,
-    "level": 1
-   },
-   {
-    "date": "2026-10-02",
-    "cents": 105813,
-    "level": 4
-   },
-   {
-    "date": "2026-10-03",
-    "cents": 9039,
-    "level": 2
-   },
-   {
-    "date": "2026-10-05",
-    "cents": 14230,
-    "level": 3
-   },
-   {
-    "date": "2026-10-06",
-    "cents": 8986,
-    "level": 2
-   },
-   {
-    "date": "2026-10-07",
-    "cents": 6029,
-    "level": 1
-   },
-   {
-    "date": "2026-10-08",
-    "cents": 32515,
-    "level": 4
-   },
-   {
-    "date": "2026-10-12",
-    "cents": 17036,
-    "level": 3
-   },
-   {
-    "date": "2026-10-13",
-    "cents": 12646,
-    "level": 3
-   },
-   {
-    "date": "2026-10-14",
-    "cents": 4888,
-    "level": 1
-   }
-  ],
-  "coveredDays": 15
+  "monthlyNowCents": 0
  },
  "fixedPayments": {
   "months": [

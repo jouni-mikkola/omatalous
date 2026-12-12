@@ -15,7 +15,7 @@ const TODAY = "2026-11-20";
 
 describe("a cost claim an employer pays back", () => {
   it("is told by its words in three languages, with the claim's days or number glued on", () => {
-    for (const text of ["MATKALASKU2025-07-12-2025-07-26Nro123456", "Matkalasku 12.-26.7.2025", "KULULASKU 4411", "Kilometrikorvaus 10/2026", "Matkakulut syyskuu", "RESERÄKNING 2026-03", "Kostnadsersättning", "Travel expenses 0915", "EXPENSE REPORT 77"]) expect(isExpenseClaimText(fold(text)), text).toBe(true);
+    for (const text of ["MATKALASKU2025-07-12-2025-07-26Nro123456", "Matkalasku 12.-26.7.2025", "KULULASKU 4411", "Kilometrikorvaus 10/2026", "Matkakulut syyskuu", "RESERÄKNING 2026-03", "Kostnadsersättning", "Travel expenses 0915", "EXPENSE REPORT 77", "Kokopäiväraha 3/2026", "OSAPAIVARAHA"]) expect(isExpenseClaimText(fold(text)), text).toBe(true);
     // a word that only holds one of them, pay, and a shop's refund are no claim
     for (const text of ["MATKALASKUTUS OY", "PALKKA 10/2026", "HYVITYS", "VAKUUTUSKORVAUS", "MATKAHUOLTO"]) expect(isExpenseClaimText(fold(text)), text).toBe(false);
   });
@@ -77,5 +77,7 @@ describe("a cost claim an employer pays back", () => {
     const tax = taxYearReport(ctx, year, incomeReport(ctx, taxYearDays(ctx, year)), NO_INPUTS);
     expect(tax.income.types.find((t) => t.type === "expense_claim")).toMatchObject({ earned: false, totalCents: 84250 });
     expect(tax.income.earnedCents).toBe(report.earnedCents);
+    expect(tax.income.claimsCents).toBe(84250);
+    expect(tax.income.otherCents).toBe(1500);
   });
 });

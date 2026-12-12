@@ -69,9 +69,6 @@ export function FixedPayments({ fixed, today }: { fixed: Fixed; today: string })
           </ul>
         </details>
       )}
-      <p className="fp-legend">
-        {t("fixed.legend")} · {monthLabel(fixed.months[0]!, true)}–{monthLabel(fixed.months.at(-1)!, true)}
-      </p>
     </section>
   );
 }

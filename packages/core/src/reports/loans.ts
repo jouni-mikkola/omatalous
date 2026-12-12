@@ -21,6 +21,7 @@ import { type DebtPath, debtPath } from "../loan-path.ts";
 import { typedRateBpOn } from "../loan-schedule.ts";
 import { type MaybeTwice, maybeTwice, overdraftTwice } from "../household-debts.ts";
 import { debtPayments, type UnsavedRow, unsavedDebts } from "../holdings.ts";
+import { type LeaseLine, leaseLines } from "../lease-lines.ts";
 import { endedCredits } from "../ended-credit.ts";
 import { openCardRows } from "../unconnected-cards.ts";
 import {
@@ -152,6 +153,8 @@ export interface LoansReport {
   loans: LoanRow[];
   /** The loans the rows show and the cards whose bills the rows show that nobody saved: no balance is known, so `total` holds none of them (`unsavedDebts`). */
   unsaved: readonly UnsavedRow[];
+  /** The leases the household pays or ended within a year (`leaseLines`): no debt, listed beside the loans. Left out with none. */
+  leases?: readonly LeaseLine[];
   /** The debts the page does not list and Tarkistettavat asks of (`OpenDebt`): the page names them and links there. */
   open: readonly OpenDebt[];
   /** What is owed in all (`householdDebts`). */
@@ -288,6 +291,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
   const accountOf = new Map(balances.map((b) => [b.id, b]));
   const sourceOf = new Map(debts.sources.map((s) => [s.loanId, s]));
   const unsaved = unsavedDebts(ctx, inputs);
+  const leases = leaseLines(ctx, inputs, day);
   // the same rows the front page and Tarkistettavat price each debt from, so a debt costs the same on every page
   const keys = debts.loans.flatMap((l) => l.seriesKey ?? []);
   // each debt's rows are filtered and its cost worked out once; the list, the plan and the offer's basis share it
@@ -340,6 +344,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     saved: loansOf(inputs).length,
     loans,
     unsaved: unsaved.rows,
+    ...(leases.length ? { leases } : {}),
     open: [
       ...openCardRows(ctx, inputs).gaps.map((g): OpenDebt => ({ kind: "gap", name: g.payee, cents: g.cents, date: g.cardId ? g.since : g.lastDate })),
       ...endedCredits(ctx, inputs).map((e): OpenDebt => ({ kind: "ended", name: e.payee, cents: null, date: e.lastDate })),

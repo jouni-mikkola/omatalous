@@ -22,7 +22,7 @@ const taxReport = (partial: boolean): Tax =>
     range: partial ? { from: "2026-01-01", to: "2026-11-11" } : { from: "2025-01-01", to: "2025-12-31" },
     partial,
     dataFrom: null,
-    income: { totalCents: 0, earnedCents: 0, otherCents: 0, types: [] },
+    income: { totalCents: 0, earnedCents: 0, claimsCents: 0, otherCents: 0, types: [] },
     refunds: { cents: 40000, rows: [row("r1", "Verotoimisto", 40000)] },
     residual: { cents: -12000, rows: [row("r2", "Verotoimisto", -12000)] },
     interest: { cents: 0, rows: [] },
@@ -44,9 +44,10 @@ describe("Verovuoden rivit", () => {
     const types = [
       { type: "salary", label: "Palkka", group: "earned", earned: true, totalCents: 3_000_000 },
       { type: "benefit", label: "Etuudet", group: "benefit", earned: false, totalCents: 120_050 },
+      { type: "expense_claim", label: "Matka- ja kulukorvaukset", group: "not_earned", earned: false, totalCents: 20_000 },
     ];
-    const { container } = showTax({ ...taxReport(false), income: { totalCents: 3_120_050, earnedCents: 3_000_000, otherCents: 120_050, types } } as unknown as Tax);
-    const table = screen.getByRole("table", { name: "Ansiotulot lähteittäin" });
+    const { container } = showTax({ ...taxReport(false), income: { totalCents: 3_140_050, earnedCents: 3_000_000, claimsCents: 20_000, otherCents: 120_050, types } } as unknown as Tax);
+    const table = screen.getByRole("table", { name: "Tilille tulleet ansiotulot lähteittäin" });
     const text = plain(table.textContent);
     expect(text).toContain("Palkka");
     expect(text).toContain("30 000,00 €");
@@ -56,15 +57,18 @@ describe("Verovuoden rivit", () => {
     const other = plain(screen.getByRole("table", { name: "Muu raha sisään" }).textContent);
     expect(other).toContain("Etuudet");
     expect(other).toMatch(/Yhteensä\s*1 200,50 €/);
+    expect(other).not.toContain("Matka-");
+    const claims = plain(screen.getByRole("table", { name: "Kulukorvaukset (verottomat)" }).textContent);
+    expect(claims).toMatch(/Yhteensä\s*200,00 €/);
     expect(plain(container.querySelector(".hero-figure")?.textContent ?? "")).toContain("30 000");
   });
 
   it("names the days it covers in the caption, for a year in progress and a whole one", () => {
     const part = showTax(taxReport(true));
-    expect(plain(part.container.querySelector(".ms-label")!.textContent)).toBe("Ansiotulot 1.1.–11.11.2026");
+    expect(plain(part.container.querySelector(".ms-label")!.textContent)).toBe("Tilille tulleet ansiotulot, verojen jälkeen 1.1.–11.11.2026");
     cleanup();
     const whole = showTax(taxReport(false));
-    expect(plain(whole.container.querySelector(".ms-label")!.textContent)).toBe("Ansiotulot 1.1.–31.12.2025");
+    expect(plain(whole.container.querySelector(".ms-label")!.textContent)).toBe("Tilille tulleet ansiotulot, verojen jälkeen 1.1.–31.12.2025");
   });
 
   it("shows an interest sum that is not known as unknown, never 0, also with no interest row", () => {

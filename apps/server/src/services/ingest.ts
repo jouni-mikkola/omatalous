@@ -222,6 +222,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       balanceAfterCents: r.balanceAfterCents ?? null,
       bankType: r.bankType ?? null,
       payingCard: r.payingCard ?? null,
+      counterpartyBusinessId: r.counterpartyBusinessId ?? null,
       raw: r.raw === undefined ? null : JSON.stringify(r.raw),
     };
     // a row stored already with the same bank fields is not written again (a sync re-reads ten days)

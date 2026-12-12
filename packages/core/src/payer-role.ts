@@ -10,7 +10,7 @@
 import { getCategory } from "./categories.ts";
 import { dayNumber, monthOf } from "./dates.ts";
 import { fold } from "./merchant.ts";
-import { isSharedPurchase, isUnnamedMobilePay, nearestPurchase } from "./mobilepay.ts";
+import { isPaymentFor, isSharedPurchase, isUnnamedMobilePay, nearestPurchase } from "./mobilepay.ts";
 import { nameOf, type Name, samePerson } from "./person-names.ts";
 import { steadyBy, STEADY_BAND } from "./returns.ts";
 import { normalizeIban } from "./transfers.ts";
@@ -394,6 +394,9 @@ const DECIDED = new Set(["transfer", "match"]);
  * MobilePay money that names no sender and is answered as shares of shared purchases (`cost_share`) is no income: it
  * nets against the category of the nearest household purchase in the 14 days before it, else against "other". Returns
  * those rows' purchase ids (null: none found), for the panel; the rows then read other rows, so the run is the full one.
+ * Money from a named person nobody answered for and who is no member is read row by row, with no question: a row that pays
+ * for a shared purchase of the 14 days before it, not one in Muut menot or Rahapelit (`isPaymentFor`), nets against that purchase's category and is listed in
+ * the result; any other row keeps its category (money from people).
  */
 export function applyPayerRoles(next: readonly Transaction[], locked: ReadonlySet<string>, payers: PayerInput | undefined, history?: PayerHistory, coHolder?: (t: Transaction) => boolean): Map<string, string | null> {
   const shares = new Map<string, string | null>();
@@ -404,16 +407,19 @@ export function applyPayerRoles(next: readonly Transaction[], locked: ReadonlySe
   for (const t of next) {
     if (locked.has(t.id) || DECIDED.has(t.categorySource) || t.isTransfer || t.category === "card_bill" || isRefund(t)) continue;
     const role = roleOf(t);
-    if (!role) continue;
-    if (role === "cost_share" && t.amountCents > 0 && isUnnamedMobilePay(t)) {
+    const ofPerson = !role && t.category === "p2p_in" && t.categorySource !== "user" && t.amountCents > 0 && !isUnnamedMobilePay(t) && nameOf(t.counterparty ?? "").size > 0 && isPersonName(t.counterparty);
+    if (!role && !ofPerson) continue;
+    if (ofPerson || (role === "cost_share" && t.amountCents > 0 && isUnnamedMobilePay(t))) {
       purchases ??= next
         .filter((p) => p.amountCents < 0 && !p.isTransfer && p.categorySource !== "transfer" && getCategory(p.category).kind === "expense" && isSharedPurchase(p.category))
         .map((p) => ({ id: p.id, day: dayNumber(p.bookingDate), cents: -p.amountCents, category: p.category }));
-      const purchase = nearestPurchase(purchases, { id: t.id, day: dayNumber(t.bookingDate), cents: t.amountCents });
+      const purchase = nearestPurchase(ofPerson ? purchases.filter((p) => p.category !== "other" && p.category !== "gambling" && isPaymentFor(t.amountCents, p.cents)) : purchases, { id: t.id, day: dayNumber(t.bookingDate), cents: t.amountCents });
+      if (ofPerson && !purchase) continue;
       Object.assign(t, { category: purchases.find((p) => p.id === purchase?.id)?.category ?? "other", categorySource: "payer", isTransfer: false });
       shares.set(t.id, purchase?.id ?? null);
       continue;
     }
+    if (!role) continue;
     if ((role === "cost_share" || role === "gift") && t.amountCents > 0) {
       const typical = steady.get(payerKeyOf(t, pooled) ?? "");
       if (typical !== undefined && isOffMedian(t.amountCents, typical)) continue;

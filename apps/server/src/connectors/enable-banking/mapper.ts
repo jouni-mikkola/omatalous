@@ -1,4 +1,5 @@
 import type { AccountType, RawTransaction } from "@banking/core";
+import { businessIdOf } from "@banking/core/register-ids";
 import type { AccountDetails, BalanceReading, BankAccountFields, RefusalReason } from "../types.ts";
 import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./types.ts";
 
@@ -160,6 +161,23 @@ export function bankRowFields(t: EbTransaction, timeZone?: string): Required<Pic
   };
 }
 
+/** The scheme or issuer of an `organisation_id` that says the id is Finnish. */
+const FINNISH_ID = /(?<![A-Z])(?:FI|FIN|FINLAND|FINNISH|SUOMI|Y-?TUNNUS)(?![A-Z])/i;
+
+/**
+ * The business id of the row's other party (the creditor of money out, the debtor of money in), when the bank sends one
+ * in `organisation_id` and it is a business id by shape and check digit (core `businessIdOf`; an id without a dash only when
+ * the scheme or issuer says Finnish). The bank's direction
+ * decides, as in `mapTransaction`; the upgrade reads the same field from stored payloads.
+ */
+export function counterpartyBusinessId(t: EbTransaction): string | null {
+  const { signed } = essentials(t);
+  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
+  const id = (out ? t.creditor : t.debtor)?.organisation_id;
+  if (typeof id === "string") return businessIdOf(id);
+  return businessIdOf(id?.identification, FINNISH_ID.test(`${id?.issuer ?? ""} ${id?.scheme_name ?? ""}`));
+}
+
 export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransaction | null {
   const { status, bookingDate, signed } = essentials(t, timeZone);
   if (!status || !bookingDate || signed === null) return null;
@@ -187,6 +205,7 @@ export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransact
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),
     ...bankRowFields(t, timeZone),
+    counterpartyBusinessId: counterpartyBusinessId(t),
     raw: t,
   };
 }

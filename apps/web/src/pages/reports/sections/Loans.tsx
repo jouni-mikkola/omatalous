@@ -12,6 +12,7 @@ import { sameDebtTwice } from "../parts.tsx";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
 import { about, rateCell } from "../holdings/loan-row-text.tsx";
 import { type LenderRow, LenderRows } from "../holdings/LenderRows.tsx";
+import { LeaseRows } from "../holdings/LeaseRows.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
 import "../../../styles/loans.css";
@@ -451,6 +452,7 @@ function Loans({ ctx }: SectionProps) {
       />
       )}
       <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} />
+      <LeaseRows leases={r.leases ?? []} />
     </ReportPanel>
   );
 }
@@ -466,7 +468,7 @@ export const section: ReportSection = {
   reports: ["loans", "balances"],
   // balances is read for the running month only: whether the page tells the accounts less the debts
   ofToday: ["balances"],
-  // a household with no saved loan and no unsaved one sees what it saw: its connected debts are in Saldot
-  visible: (ctx) => listsLoans(ctx.data.loans),
+  // a household with no saved loan and no unsaved one sees what it saw (its connected debts are in Saldot), unless it pays a lease
+  visible: (ctx) => listsLoans(ctx.data.loans) || (ctx.data.loans.leases?.length ?? 0) > 0,
   Component: Loans,
 };

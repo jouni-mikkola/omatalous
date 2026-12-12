@@ -473,24 +473,43 @@ describe("the questions about a payer", () => {
     return buildQuestions(createContext(enriched, accounts, today), range, { ...NO_INPUTS, marks, ...(roles ? { payers: { memberId: "1", roles } } : {}) });
   };
   const payersOf = (q: ReturnType<typeof ask>) => q.items.flatMap((i) => (i.kind === "payer" ? [i] : []));
+  /** The same rows with a bank text that reads as no money from people: income nothing recognised, which a person's payer is still asked about. */
+  const askUnread = (rows: Transaction[], ...rest: [PayerRoleRow[] | null, Account[]?, typeof NO_INPUTS.marks?]) => ask(rows.map((t) => (t.description === "MobilePay" ? { ...t, description: null } : t)), ...rest);
 
   it("asks nothing about payers when the inputs carry no roles, and keeps five questions", () => {
     const q = ask([anchor(), ...villeRows()], null);
     expect(payersOf(q)).toEqual([]);
   });
 
-  it("asks one question for a steady payer with the share of the common costs proposed", () => {
-    const q = payersOf(ask([anchor(), ...villeRows()], []));
+  it("asks nothing about a steady person's money from people: each row is read alone", () => {
+    expect(payersOf(ask([anchor(), ...villeRows()], []))).toEqual([]);
+    expect(settled([anchor(), ...villeRows()], []).slice(1).map((t) => [t.category, t.categorySource])).toEqual(Array(3).fill(["p2p_in", "rule"]));
+  });
+
+  it("reads each payment of a parent alone: a half of a shared purchase nets against it, the rest stays money from people, no question", () => {
+    const groceries = tx({ id: "buy-1", bookingDate: "2026-09-10", amountCents: -eur(80.4), merchant: "Prisma", category: "groceries", categorySource: "rule" });
+    const dinner = tx({ id: "buy-2", bookingDate: "2026-10-01", amountCents: -eur(62.5), merchant: "Ravintola Esimerkki", category: "restaurants", categorySource: "rule" });
+    const varied = Array.from({ length: 24 }, (_, i) => fromVille(12.34 + 17.77 * i, `2026-${String(5 + (i % 6)).padStart(2, "0")}-${String(2 + 6 * Math.floor(i / 6)).padStart(2, "0")}`, { id: `gift-${i}` }));
+    const halves = [fromVille(40.2, "2026-09-14", { id: "half-1" }), fromVille(31.25, "2026-10-06", { id: "half-2" })];
+    const rows = [anchor(), groceries, dinner, ...varied, ...halves];
+    const read = new Map(settled(rows, []).map((t) => [t.id, t]));
+    expect(halves.map((t) => [read.get(t.id)!.category, read.get(t.id)!.categorySource])).toEqual([["groceries", "payer"], ["restaurants", "payer"]]);
+    expect(varied.map((t) => read.get(t.id)!.category)).toEqual(Array(24).fill("p2p_in"));
+    expect(payersOf(ask(rows, []))).toEqual([]);
+  });
+
+  it("asks one question for a steady payer whose money reads as unknown income, with no role proposed", () => {
+    const q = payersOf(askUnread([anchor(), ...villeRows()], []));
     // the rows it counts go with it, for Tarkistettavat to show
     expect(q.map((i) => i.rowIds?.length)).toEqual([3]);
-    expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], steady: true, proposal: "cost_share", offMedianCents: [] }]);
+    expect(q.map(({ rowIds: _ids, ...rest }) => rest)).toEqual([{ kind: "payer", key: VILLE, merchant: "Ville Esimerkki", cents: eur(900), count: 3, lastDate: "2026-10-03", options: ["cost_share", "sales", "own_money", "household", "gift", "pay"], steady: true, proposal: null, offMedianCents: [] }]);
   });
 
   it("reads a household member from a person the household pays as steadily as they pay it without asking, and asks nothing of a holder of one of its accounts", () => {
     const paid = ["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => fromVille(-80, d));
     expect(payersOf(ask([anchor(), ...villeRows(), ...paid], []))).toEqual([]);
     expect(settled([anchor(), ...villeRows(), ...paid], []).slice(1).map((t) => t.category)).toEqual(Array(6).fill("transfer"));
-    expect(payersOf(ask([anchor(), ...villeRows()], []))).toMatchObject([{ key: VILLE, proposal: "cost_share" }]);
+    expect(payersOf(ask([anchor(), ...villeRows()], []))).toEqual([]);
     // the user's name is the one on most accounts, so a second account of their own names it
     const joint: Account = { ...checking, holder: "Matti Meikalainen, Ville Esimerkki" };
     const solo: Account = { ...checking, id: "acc-3", iban: "FI0000000000000003" };
@@ -533,26 +552,28 @@ describe("the questions about a payer", () => {
   });
 
   it("lists the rows off the usual sum, and does not ask about a payer that is neither steady nor large", () => {
-    expect(payersOf(ask([anchor(), ...villeRows(), fromVille(50, "2026-10-08")], []))[0]!.offMedianCents).toEqual([eur(50)]);
-    expect(payersOf(ask([anchor(), fromVille(50, "2026-10-08"), fromVille(40, "2026-09-08")], []))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows(), fromVille(50, "2026-10-08")], []))[0]!.offMedianCents).toEqual([eur(50)]);
+    expect(payersOf(askUnread([anchor(), fromVille(50, "2026-10-08"), fromVille(40, "2026-09-08")], []))).toEqual([]);
     // reaching the limit asks, with no proposal: not steady
-    const big = payersOf(ask([anchor(), fromVille(260, "2026-10-08"), fromVille(40, "2026-09-08")], []));
-    expect(big).toMatchObject([{ cents: eur(300), steady: false, proposal: null }]);
+    const big = payersOf(askUnread([anchor(), fromVille(260, "2026-10-08"), fromVille(40, "2026-09-08")], []));
+    // a person's money that is not steady is read row by row
+    expect(big).toEqual([]);
   });
 
   it("does not ask when the payer has an answer in either scope, and asks again for a member who has none", () => {
-    expect(payersOf(ask([anchor(), ...villeRows()], [member("1", VILLE, "gift")]))).toEqual([]);
-    expect(payersOf(ask([anchor(), ...villeRows()], [household(VILLE, "gift")]))).toEqual([]);
-    expect(payersOf(ask([anchor(), ...villeRows()], [member("2", VILLE, "gift")]))).toHaveLength(1);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [member("1", VILLE, "gift")]))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [household(VILLE, "gift")]))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [member("2", VILLE, "gift")]))).toHaveLength(1);
     // an answer by name for an IBAN row, and two names that disagree leave the question
-    expect(payersOf(ask([anchor(), ...villeRows()], [member("1", "name:ESIMERKKI VILLE", "gift")]))).toEqual([]);
-    expect(payersOf(ask([anchor(), ...villeRows()], [member("1", "name:ESIMERKKI VILLE", "gift"), member("1", "name:ESIMERKKI MATIAS VILLE", "sales")]))).toHaveLength(1);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [member("1", "name:ESIMERKKI VILLE", "gift")]))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [member("1", "name:ESIMERKKI VILLE", "gift"), member("1", "name:ESIMERKKI MATIAS VILLE", "sales")]))).toHaveLength(1);
   });
 
   it("is set aside by a dismissed mark of the payer or of its merchant", () => {
     const mark = (subject: string) => [{ subject: `question:payee:${subject}`, mark: "dismissed" as const, markedAt: "2026-10-01T10:00:00" }];
-    expect(payersOf(ask([anchor(), ...villeRows()], [], [checking], mark(VILLE)))).toEqual([]);
-    expect(payersOf(ask([anchor(), ...villeRows()], [], [checking], mark("Ville Esimerkki")))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [], [checking], []))).toHaveLength(1);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [], [checking], mark(VILLE)))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...villeRows()], [], [checking], mark("Ville Esimerkki")))).toEqual([]);
   });
 
   it("proposes own money for the member's own name at an IBAN that is no account of theirs, and nothing for initials", () => {
@@ -587,48 +608,49 @@ describe("the questions about a payer", () => {
     const company = (n: string, euros: number, date: string) => tx({ bookingDate: date, amountCents: eur(euros), merchant: n, counterparty: n, counterpartyIban: "FI7712345600000789" });
     const rows = [anchor(), ...["2026-08-10", "2026-09-10", "2026-10-10"].map((d) => company("Esimerkkitori Oy", 150, d))];
     expect(payersOf(ask(rows, []))[0]!.options).toEqual(["cost_share", "sales", "gift", "pay"]);
-    expect(payersOf(ask([anchor(), ...villeRows()], []))[0]!.options).toContain("own_money");
+    expect(payersOf(askUnread([anchor(), ...villeRows()], []))[0]!.options).toContain("own_money");
   });
 
   it("reads the usual sum from every row of the member, as the run does, not from the window", () => {
     // 300 in each of three months, but only the last 100 days are in the window: the old rows still make the sum usual
     const old = [fromVille(300, "2025-01-03"), fromVille(300, "2025-02-03"), fromVille(300, "2025-03-03"), fromVille(60, "2026-10-03", { description: "MobilePay" }), fromVille(60, "2026-10-04")];
-    const q = payersOf(ask([anchor(), ...old], []));
+    const q = payersOf(askUnread([anchor(), ...old], []));
     expect(q).toMatchObject([{ steady: true, offMedianCents: [eur(60), eur(60)] }]);
   });
 
-  it("asks once about a person whose rows name them by account number and by name, under one key", () => {
+  const SHOP = { counterparty: "Esimerkkitori Oy", merchant: "Esimerkkitori Oy" };
+
+  it("asks once about a payer whose rows name it by account number and by name, under one key", () => {
     const rows = [
-      fromVille(300, "2026-10-03", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki" }),
-      fromVille(300, "2026-10-10", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki" }),
-      fromVille(300, "2026-10-17", { counterparty: "Esimerkki Jarkko Matias", merchant: "Esimerkki Jarkko Matias", counterpartyIban: null }),
-      fromVille(300, "2026-10-24", { counterparty: "Esimerkki Jarkko Matias", merchant: "Esimerkki Jarkko Matias", counterpartyIban: null }),
+      fromVille(300, "2026-08-03", { ...SHOP, counterpartyIban: "FI7712345600000789" }),
+      fromVille(300, "2026-09-03", { ...SHOP, counterpartyIban: "FI7712345600000789" }),
+      fromVille(300, "2026-10-03", { ...SHOP, counterpartyIban: null }),
+      fromVille(300, "2026-10-24", { ...SHOP, counterpartyIban: null }),
     ];
     const q = payersOf(ask(rows, []));
-    expect(q.map((i) => [i.key, i.count, i.cents])).toEqual([["name:ESIMERKKI JARKKO MATIAS", 4, eur(1200)]]);
+    expect(q.map((i) => [i.key, i.count, i.cents])).toEqual([["name:ESIMERKKITORI OY", 4, eur(1200)]]);
   });
 
   it("reads a steady payer's usual sum across the account number and the name, and keeps a dismissal made under the account number", () => {
     const split = [
-      fromVille(30, "2026-08-03", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki" }),
-      fromVille(30, "2026-09-03", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki" }),
-      fromVille(30, "2026-10-03", { counterparty: "Esimerkki Jarkko Matias", merchant: "Esimerkki Jarkko Matias", counterpartyIban: null }),
+      fromVille(300, "2026-08-03", { ...SHOP, counterpartyIban: "FI7712345600000789" }),
+      fromVille(300, "2026-09-03", { ...SHOP, counterpartyIban: "FI7712345600000789" }),
+      fromVille(300, "2026-10-03", { ...SHOP, counterpartyIban: null }),
     ];
-    // 90,00 is under the asking sum: the question stands only because the three rows together are steady
-    expect(payersOf(ask([anchor(), ...split], [])).map((i) => [i.key, i.steady, i.proposal])).toEqual([["name:ESIMERKKI JARKKO MATIAS", true, "cost_share"]]);
-    const mark = [{ subject: `question:payee:${VILLE}`, mark: "dismissed" as const, markedAt: "2026-10-01T10:00:00" }];
-    expect(payersOf(ask([anchor(), ...split], [], [checking], mark))).toEqual([]);
+    expect(payersOf(askUnread([anchor(), ...split], [])).map((i) => [i.key, i.steady, i.proposal])).toEqual([["name:ESIMERKKITORI OY", true, null]]);
+    const mark = [{ subject: `question:payee:iban:FI7712345600000789`, mark: "dismissed" as const, markedAt: "2026-10-01T10:00:00" }];
+    expect(payersOf(askUnread([anchor(), ...split], [], [checking], mark))).toEqual([]);
     // near miss: a dismissal of another account number leaves the question
     const other = [{ ...mark[0]!, subject: "question:payee:iban:FI9900000000000003" }];
-    expect(payersOf(ask([anchor(), ...split], [], [checking], other))).toHaveLength(1);
+    expect(payersOf(askUnread([anchor(), ...split], [], [checking], other))).toHaveLength(1);
   });
 
   it("still asks about the rows an answer by account number does not reach", () => {
     const rows = [
-      fromVille(300, "2026-10-03", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki" }),
-      fromVille(300, "2026-10-17", { counterparty: "Jarkko Esimerkki", merchant: "Jarkko Esimerkki", counterpartyIban: null }),
+      fromVille(300, "2026-10-03", { counterparty: "Esimerkkitori Oy", merchant: "Esimerkkitori Oy", counterpartyIban: "FI7712345600000789" }),
+      fromVille(300, "2026-10-17", { counterparty: "Esimerkkitori Oy", merchant: "Esimerkkitori Oy", counterpartyIban: null }),
     ];
-    const q = payersOf(ask(rows, [household(VILLE, "gift")]));
+    const q = payersOf(askUnread(rows, [household("iban:FI7712345600000789", "gift")]));
     expect(q.map((i) => [i.count, i.cents])).toEqual([[1, eur(300)]]);
   });
 });

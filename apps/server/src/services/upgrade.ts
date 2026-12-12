@@ -14,7 +14,7 @@
 import { fillEnvelopeMerchants, isLookupName, mergeMerchantVariants, normalizeMerchant } from "@banking/core";
 import { atOrAbove } from "../db/migrate.ts";
 import type { FinanceRepo } from "../db/finance-repo.ts";
-import { bankRowFields, bankTxnCode } from "../connectors/enable-banking/mapper.ts";
+import { bankRowFields, bankTxnCode, counterpartyBusinessId } from "../connectors/enable-banking/mapper.ts";
 import type { EbTransaction } from "../connectors/enable-banking/types.ts";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
@@ -63,6 +63,14 @@ const ROW_FIELD_PATHS = {
   creditor_account: "$.creditor_account",
 } as const;
 
+/** The parts of a stored Enable Banking row that `counterpartyBusinessId` reads. */
+const BUSINESS_ID_PATHS = {
+  credit_debit_indicator: "$.credit_debit_indicator",
+  transaction_amount: "$.transaction_amount",
+  creditor: "$.creditor",
+  debtor: "$.debtor",
+} as const;
+
 /** The first release: a step that has no later floor. */
 const FROM_START = "0.1.0";
 
@@ -81,6 +89,13 @@ const DATA_STEPS: readonly DataStep[] = [
     name: "bankRowFields",
     floor: FROM_START,
     run: (repo, timeZone) => repo.fillBankRowFields(EB_SOURCE, ROW_FIELD_PATHS, (parts) => bankRowFields(parts as EbTransaction, timeZone)),
+  },
+  {
+    // The same for the counterpart's business id (migration 0040): a row fetched before it was stored has it in the
+    // payload, in the `organisation_id` of the creditor or the debtor.
+    name: "businessIds",
+    floor: FROM_START,
+    run: (repo) => repo.fillBusinessIds(EB_SOURCE, BUSINESS_ID_PATHS, (parts) => counterpartyBusinessId(parts as EbTransaction)),
   },
   {
     // A loan account stored at a plus, as an earlier version took the bank's word for it, is a debt of zero to the readers

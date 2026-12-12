@@ -76,7 +76,9 @@ The entry points; `pnpm where` finds the rest and `docs/ARCHITECTURE.md` has the
 - Only merchant names of business rows (core `isBusinessRow`) are sent to the trade register, and only if core
   `isLookupName` accepts them (never a name shaped like a person's) and `mayBePerson` does not refuse them (a word of a
   name the household has, an invoice alone as the only evidence of a business); `askRegister` is the one door and checks
-  the household's names again; never amounts, dates, account numbers or names of people.
+  the household's names again; never amounts, dates, account numbers or names of people. A merchant whose rows carry the
+  bank's business id is asked by that id alone through `askRegisterById`, which sends only an id that core `businessIdOf`
+  accepts (a dashless id only when the bank says it is Finnish) and applies the same name checks to the merchant.
 - The bank logo fetch (`connectors/enable-banking/logos.ts`) calls only an https address on `enablebanking.com` taken from
   the cached bank list, follows no redirect, reads at most 300 kB and serves the picture with its own CSP; the request
   names a registry bank id and nothing else.

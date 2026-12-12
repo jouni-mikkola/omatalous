@@ -110,6 +110,17 @@
         "ROVAKAIRA"
       ]
     },
+    "LEASE_HINT_WORDS": {
+      "about": "Words of a lease of goods paid to a financier (glasses), no loan. Folded text.",
+      "alternatives": [
+        "OPTIIKKA[A-Z]*",
+        "OPTIKKO[A-Z]*",
+        "OPTIKER[A-Z]*",
+        "OPTIC[A-Z]*",
+        "SILMALASI[A-Z]*",
+        "KUUKAUSIVUOKRA"
+      ]
+    },
     "DAYCARE_WORDS": {
       "about": "Words of day care and early education.",
       "alternatives": [

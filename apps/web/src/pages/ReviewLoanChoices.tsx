@@ -22,6 +22,7 @@ import { creditKindChoices } from "./review-items.ts";
 import type { LoanTermsDebt, LoanTermsListItem } from "./review-loan-items.ts";
 import { cardGapFacts, CardChoices } from "./ReviewCardChoices.tsx";
 import { EndedChoices } from "./ReviewEndedChoices.tsx";
+import { LeaseChoice } from "./ReviewLeaseChoice.tsx";
 import { PlanChoices } from "./ReviewPlanChoices.tsx";
 
 /** The line a saved loan's row closes into: what it owes, its rate now, its last instalment and the interest left, as core counts them. */
@@ -352,6 +353,7 @@ function ProposalRow({ debt, meta, answer, busy, onSend, onSaved, ownsAccount }:
       <span>{t("set.rc.not_a_loan")}</span>
     </ChoiceButton>
   );
+  const lease = <LeaseChoice seriesKey={debt.key ?? ""} suggested={debt.leaseLikely === true} busy={busy} onSend={onSend} />;
   return (
     <>
       {debt.kindUnknown && (
@@ -371,11 +373,13 @@ function ProposalRow({ debt, meta, answer, busy, onSend, onSaved, ownsAccount }:
       {kind === null ? (
         <div className="review-choices">
           {unknown}
+          {lease}
           {notLoan}
         </div>
       ) : (
         <FieldForm key={kind} form={rowsForm(debt, kind, meta, answer, ownsAccount)} field="balanceCents" label={t("set.rc.lt_left_now")} fixings={answer.fixings} busy={busy} onSave={async (body) => onSaved((await loanCalls.add(body)).loan)}>
           {unknown}
+          {lease}
           {notLoan}
         </FieldForm>
       )}

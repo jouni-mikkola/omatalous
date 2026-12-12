@@ -2,7 +2,7 @@ import type { AnalysisContext, AnalysisTx } from "../analysis/context.ts";
 import { monthKnown } from "../analysis/coverage.ts";
 import type { DateRange } from "../analysis/period.ts";
 import { themeWindow } from "../analysis/theme-window.ts";
-import { isCompleteMonth } from "../analysis/usual.ts";
+import { cardsJoinedOnly, isCompleteMonth } from "../analysis/usual.ts";
 import { fromMonthIndex, monthEnd, monthIndex } from "../dates.ts";
 import { DEFAULT_LANGUAGE, type Language } from "../locale.ts";
 import { BY_CATEGORY, fuelPurchases, themeName, themeOf, THEMES } from "../themes.ts";
@@ -78,7 +78,8 @@ export function fullMonths(ctx: MonthContext, range: DateRange, months: readonly
     const label = fromMonthIndex(m);
     const start = `${label}-01`;
     const end = monthEnd(label);
-    return start >= range.from && end <= range.to && isCompleteMonth(ctx, label, accounts);
+    // a month a credit card joined in is whole for the household: the bills before the card's rows and its rows after hold the money
+    return start >= range.from && end <= range.to && (isCompleteMonth(ctx, label, accounts) || (!accounts && cardsJoinedOnly(ctx, label)));
   });
 }
 

@@ -100,6 +100,15 @@ describe("income types", () => {
     expect([...types.values()].filter((t) => t === "salary")).toHaveLength(10);
   });
 
+  it("types a bonus row of a salary payer on another day as other pay, and the same words from a shop as no pay", () => {
+    const rows = monthly("2025-11", 11, 300000, salary("Yritys Oy"));
+    const bonus = tx({ merchant: "Yritys Oy", counterparty: "Yritys Oy", description: "BONUS 2025", category: "income", categorySource: "default", bookingDate: "2026-03-05", amountCents: 120000 });
+    const shop = tx({ merchant: "Kauppa Oy", counterparty: "Kauppa Oy", description: "BONUS 2025", category: "income", categorySource: "default", bookingDate: "2026-03-05", amountCents: 5000 });
+    const types = incomeTypes(ctxOf([...rows, bonus, shop], "2026-10-20").txs);
+    expect(types.get(bonus.id)).toBe("other_pay");
+    expect(types.get(shop.id)).toBe("unknown");
+  });
+
   it("knows Finnish banking days and learns a pay day moved back over a weekend", () => {
     expect(isBankingDay("2026-11-13")).toBe(true);
     expect(isBankingDay("2026-11-15")).toBe(false);

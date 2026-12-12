@@ -6,7 +6,7 @@ import { expectedBillRows } from "../analysis/forecast.ts";
 import { poolOf } from "../analysis/pool.ts";
 import { rareOccurrences, rareSeries, rareYearCounted } from "../analysis/rare-bills.ts";
 import { getCategory } from "../categories.ts";
-import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, missedOn, nextAmountCents, subscriptionsMonthlyCents } from "../commitments.ts";
+import { cancelledSubjects, expectedCharges, isBillSeries, isCancelled, isSubscription, missedOn, nextAmountCents } from "../commitments.ts";
 import { COST_KINDS, type CostKind, costKindOf } from "../cost-kinds.ts";
 import { addDays, addMonths, monthEnd, monthOf } from "../dates.ts";
 import { loanChargeEnds, nextAmountBasis, payingSeries } from "../loan-charge-ends.ts";
@@ -133,9 +133,6 @@ interface BillCalendar {
   billsCents: number;
   /** `billsCents` over the twelve months, rounded to a cent: what the bills take in an average month. */
   perMonthCents: number;
-  /** What the active subscriptions the household has not marked as ended cost in a month (`subscriptionsMonthlyCents`), and twelve times that. */
-  subscriptionsMonthlyCents: number;
-  subscriptionsYearCents: number;
   /** The month after today's, whose bills are all still to come, with the loan and card payments among them (`debtCents`). Null when it has no bills. */
   next: { month: string; billsCents: number; debtCents: number } | null;
   /** The month with the most bills still to pay, the first when two tie. Null when no month has bills. */
@@ -232,7 +229,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     }
     // a bill that a payment from another account settled is paid in the month it fell due
     for (const o of s.settled ?? []) if (o.due >= windowStart && o.due <= windowEnd && s.typicalAmountCents > 0) rows.push({ ...base, state: "paid", date: o.due, cents: s.typicalAmountCents });
-    const dates = projectDates(s, windowEnd).filter((d) => !s.overdue || d >= today);
+    // a lease with an end month has no bill after it
+    const dates = projectDates(s, windowEnd).filter((d) => (!s.overdue || d >= today) && d <= (ends.get(s.id) ?? d));
     if (!dates.length) continue;
     if (s.typicalAmountCents <= 0) {
       unknowns.push({ days: dates.map((d) => (d < today ? today : d)), open: false, kind: base.kind, onCard: paidElsewhere(s.id) });
@@ -394,7 +392,6 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     };
   });
   const billsCents = months.reduce((total, m) => total + m.billsCents, 0);
-  const subscriptionsCents = subscriptionsMonthlyCents(ctx.recurring, cancelled);
   const following = months[1]!;
   const dearest = months.reduce<BillMonth | null>((most, m) => (m.billsCents > (most?.billsCents ?? 0) ? m : most), null);
   return {
@@ -403,8 +400,6 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     months,
     billsCents,
     perMonthCents: Math.round(billsCents / YEAR_MONTHS),
-    subscriptionsMonthlyCents: subscriptionsCents,
-    subscriptionsYearCents: subscriptionsCents * 12,
     next: following.billsCents > 0 ? { month: following.month, billsCents: following.billsCents, debtCents: following.debtCents } : null,
     dearest: dearest ? { month: dearest.month, billsCents: dearest.billsCents } : null,
     ...rareYearCounted(occurrences, today, balances),

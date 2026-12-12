@@ -178,17 +178,17 @@ const isOpenIncome = (t: AnalysisTx, netted: ReadonlySet<string>) =>
 
 /**
  * The role to propose for a payer, by its largest row of the window: pay or a benefit, a sale, the member's own money
- * (the row's name is the member's own and its IBAN is no account of the view, so it is no transfer pair), a steady
- * share of the common costs. Never a gift. A steady payer the household pays in months of its own is proposed as a member;
+ * (the row's name is the member's own and its IBAN is no account of the view, so it is no transfer pair). Never a gift
+ * or a share of the common costs: money from a person is read row by row. A steady payer the household pays in months of its own is proposed as a member;
  * the one who passes the member test (`householdMemberTest`) is read as one without a question, so this is the one who fails it.
  */
-function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>, ofHousehold: boolean): PayerRole | null {
+function roleProposal(t: AnalysisTx, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>, ofHousehold: boolean): PayerRole | null {
   if (ofHousehold) return "household";
   if (t.category === "salary" || t.category === "benefits") return "pay";
   if (t.category === "sales") return "sales";
   const iban = normalizeIban(t.counterpartyIban);
   if (iban && !ownIbans.has(iban) && own && sameName(own, nameOf(t.counterparty ?? ""))) return "own_money";
-  return steady && t.category === "p2p_in" ? "cost_share" : null;
+  return null;
 }
 
 /**
@@ -248,7 +248,9 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
     const named = all.every((t) => isPersonName(t.counterparty));
     const options = rolesOfPayer(isPerson, named);
     const bothWays = typical !== undefined && [...(rawKeys.get(key) ?? [key])].some((k) => (monthsOut.get(k)?.size ?? 0) >= HOUSEHOLD_MEMBER_MONTHS);
-    const proposed = roleProposal(largest, typical !== undefined, own, ownIbans, named && bothWays);
+    const proposed = roleProposal(largest, own, ownIbans, named && bothWays);
+    // money from a person that reads as neither pay nor a sale is read row by row (`applyPayerRoles`): there is nothing to ask
+    if (!proposed && named && open.every((t) => isFromPeople(t, ctx.netted))) continue;
     items.push({ kind: "payer", key, merchant: largest.merchant, cents, count: open.length, rowIds: open.map((t) => t.id), lastDate, options, steady: typical !== undefined, proposal: proposed && options.includes(proposed) ? proposed : null, offMedianCents });
     for (const t of open) covered.add(t.merchant);
   }

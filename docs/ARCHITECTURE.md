@@ -144,7 +144,10 @@ flowchart LR
   repo rule 51 refuses a direct call of `categorize`.
 - Industry lookup (`services/industry.ts`, `providers/prh`): merchants nothing recognises, from business
   rows only and never under a name that may be a person's (`isLookupName`, `mayBePerson` in `payee-guard.ts`), are
-  searched by name in the Finnish trade register. `askRegister` is the one door to it. Core `industry.ts` picks the matching
+  searched by name in the Finnish trade register. `askRegister` is the one door to it. A merchant whose rows carry
+  the counterpart's business id (`transactions.counterparty_business_id`, from `organisation_id` of the bank row, kept only
+  when core `businessIdOf` accepts it) is searched by that id (`askRegisterById`, core `businessIdLookups`,
+  `matchBusinessId`), and a row with an id counts as a business row. The name search stays for a merchant the id does not find. Core `industry.ts` picks the matching
   company. Answers are kept per merchant name in `merchant_industry`, so a name is looked up once, and
   `merchant_industry_users` records which names each user's lookups asked about. A user gets answers only
   for those names. The category is worked out from the stored TOL code at every reprocess, so a change to
@@ -354,7 +357,7 @@ fetch from the same day. The other accounts go on.
 | `accounts` | type, IBAN, `identity` (the same real account seen by two users), balance, the bank's `name`; migration 0013 adds the user's own `custom_name`, the `holder`, a card's last four digits (`card_mask`) and `credit_limit_cents` |
 | `account_shares` | which account is shared with whom (read-only) |
 | `account_use` | who of the household uses a real account and at what weights, when the household has said it: the account's key (`accounts.identity`, else its id), the user (none for the holders who are no user of the instance, together), the weight and who said it. A joint account both partners linked is one key. An account with no row has its use worked out from the bank's holder names on every read and stored nowhere. A member's own view counts a joint account at the member's part (MONEY_FLOWS.md, *Joint accounts*) |
-| `transactions` | bank fields plus `merchant`, `category`, `category_source`, `is_transfer`, `search_text` (folded text for search, migration 0003), `bank_txn_code` (the bank's own code of the row, migration 0015), raw payload |
+| `transactions` | bank fields plus `merchant`, `category`, `category_source`, `is_transfer`, `search_text` (folded text for search, migration 0003), `bank_txn_code` (the bank's own code of the row, migration 0015), `counterparty_business_id` (migration 0040), raw payload |
 | `category_rules` | users' own rules, including the per-merchant rules from *Tapahtumat > Kauppiaat* |
 | `merchant_industry` | trade register answers per merchant name: business id, company, industry code and label. No user id |
 | `merchant_industry_users` | which merchant names each user's register lookups asked about |
