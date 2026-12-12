@@ -1,7 +1,6 @@
 import { leaseSubject } from "@banking/core";
 import { useState } from "react";
 import { Button } from "../components/ui/Button.tsx";
-import { monthYear } from "../format.ts";
 import { t } from "../text.ts";
 import { ChoiceButton, mark } from "./review-buttons.tsx";
 
@@ -24,14 +23,14 @@ export function LeaseChoice({ seriesKey, suggested, busy, onSend }: { seriesKey:
       className="review-plan-row"
       onSubmit={(e) => {
         e.preventDefault();
-        onSend(() => mark(leaseSubject(seriesKey, month || null), "in_use")().then(() => (month ? `${t("set.rc.lease")} · ${t("set.rc.lease_ends")} ${monthYear(`${month}-01`)}` : t("set.rc.lease"))));
+        onSend(() => mark(leaseSubject(seriesKey, month || null), "in_use")().then(() => t("set.rc.lease")));
       }}
     >
       <label className="review-plan-field">
         <span>{t("set.rc.lease_ends")}</span>
         <input type="month" value={month} disabled={busy} onChange={(e) => setMonth(e.target.value)} />
       </label>
-      <Button className="review-choice" type="submit" disabled={busy} aria-busy={busy || undefined}>
+      <Button className="review-choice" type="submit" disabled={busy}>
         {t("set.rc.lease")}
       </Button>
     </form>
