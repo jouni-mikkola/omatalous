@@ -49,6 +49,7 @@ export const PERIOD_FREE_QUESTIONS: readonly string[] = ["yhteiset"];
 /** The presets the shell draws above a page: those of `periodsOf`, none for a page that draws its own switch or a question the period does not change. */
 export function shellPeriodsOf(page: string, today: string, question: string | null = null): readonly PeriodPreset[] {
   if (page === "reports" && question !== null && PERIOD_FREE_QUESTIONS.includes(question)) return [];
+  if (page === "reports" && question === "verovuosi") return REPORT_PERIODS.filter((p) => p.id === "year" || p.id === "last-year");
   return OWN_SWITCH.includes(page) ? [] : periodsOf(page, today);
 }
 
@@ -61,7 +62,8 @@ export function pageOfPeriod(id: string): PeriodPage | null {
  * The preset a page shows for the address's `period`: that one when the page offers it, else the page's own default.
  * Yhteenveto's default is the server's (`Meta.opening`): the last month until the running month's pay has come.
  */
-export function periodFor(page: string, param: string | null, opening: "month" | "last-month" = "month"): string {
+export function periodFor(page: string, param: string | null, opening: "month" | "last-month" = "month", question: string | null = null): string {
+  if (page === "reports" && question === "verovuosi") return param === "last-year" ? param : "year";
   if (!hasSwitch(page)) return "month";
   return PAGES[page].ids.find((id) => id === param) ?? (page === "overview" ? opening : PAGES[page].fallback);
 }

@@ -51,7 +51,7 @@ export interface TaxYearReport {
   partial: boolean;
   /** The first day of the data when it starts after the first days of the year, so the rows of the start of the year are missing; null when the data covers the start. */
   dataFrom: IsoDate | null;
-  /** Income by source: the types of the income report over the same days, so the sums are that report's own. `earnedCents` is the part of the total whose types are earned income, `claimsCents` the travel and expense claims the employer paid back (tax-free, no income), `otherCents` the rest. */
+  /** Income by source: the types of the income report over the same days, so the sums are that report's own. `earnedCents` is the part of the total from pay, pensions and benefits, `claimsCents` the travel and expense claims the employer paid back, `otherCents` the rest. */
   income: { totalCents: number; earnedCents: number; claimsCents: number; otherCents: number; types: TaxIncomeRow[] };
   /** Veronpalautukset: the refund type of `income`, with its rows. */
   refunds: { cents: number; rows: TaxRow[] };
@@ -113,7 +113,8 @@ export function taxYearReport(ctx: AnalysisContext, range: DateRange, income: Ta
   const days = taxYearDays(ctx, range);
   const year = Number(days.from.slice(0, 4));
   // A refund is no income of the year: its rows are their own part, and the income total leaves them out.
-  const types = income.types.filter((t) => t.totalCents !== 0 && t.type !== "tax_refund").map((t): TaxIncomeRow => ({ type: t.type, label: t.label, group: t.group, earned: t.earned, totalCents: t.totalCents }));
+  // The cash-flow report also counts sales and investments in its income base. The annual sheet lists those separately.
+  const types = income.types.filter((t) => t.totalCents !== 0 && t.type !== "tax_refund").map((t): TaxIncomeRow => ({ type: t.type, label: t.label, group: t.group, earned: t.group === "salary" || t.group === "extra_pay" || t.group === "kela" || t.group === "fund" || t.group === "pension" || t.type === "benefit_other", totalCents: t.totalCents }));
   const { rows: dayRows, counted } = spendSelect(ctx, toDayRange(days));
   const pick = (category: string, also?: (t: AnalysisTx) => boolean): TaxRow[] => counted.filter((t) => t.category === category && (!also || also(t))).map((t) => rowOf(t, t.spend));
   const loanOf = savedLoanPaidBy(ctx, inputs);

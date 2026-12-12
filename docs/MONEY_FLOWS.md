@@ -116,10 +116,9 @@ collection row is never split. An unknown part is never counted as 0. *Tulos* st
 The dashboard answer carries the three sums (`split`) and the cash flow report data carries them too, and no page
 shows them.
 
-The income of the tax-year sheet is what reached the accounts after withholding, not gross pay: the bank sees the net
-salary, so the sheet says so and computes no gross figure (that would need the tax card's withholding rate). Travel and
-expense claims the employer pays back (`expense_claim`: matkalasku, kilometrikorvaus, kokopäiväraha, osapäiväraha) are tax-free and no
-earned income: they have their own part, *Kulukorvaukset (verottomat)*, outside *Ansiotulot*. A row that a salary payer
+The tax-year sheet totals the pay, pensions and benefits that reached the accounts. Sales, investments and other
+income stay in *Muu raha sisään*. Employer expense claims (`expense_claim`) have their own part, *Kulukorvaukset*.
+The bank rows alone cannot tell gross pay or whether a reimbursement is tax-free. A row that a salary payer
 sends with bonus words (BONUS, PALKKIO, TULOSPALKKIO) and that no rule read as pay is *Muu palkka* (`incomeTypes`).
 
 The interest of the tax-year sheet (`taxYearReport`, Raportit > Verovuosi) is the interest of home and student loans

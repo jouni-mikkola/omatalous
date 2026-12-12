@@ -57,7 +57,7 @@ export const EN_REPORTS_2: Record<keyof typeof FI_REPORTS_2, string> = {
   "income.group_other": "Other income",
   "income.group_not_earned": "Payments from individuals and refunds",
   "income.group_unknown": "Income without a category",
-  "income.kind_earned": "Earned income",
+  "income.kind_earned": "Pay, benefits and other proceeds",
   "income.shared": "Joint account",
   "income.own": "Own accounts",
   "income.pay_first": "first banking day of the month",

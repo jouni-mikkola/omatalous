@@ -70,7 +70,7 @@ export function More({ meta, range, scope, params, anchor, onQuestion }: Reports
   // the switch stays while the first answer loads and when it fails, so the period can still be changed
   const periodSwitch = (question: string | null): ReactNode => {
     const presets = shellPeriodsOf("reports", meta.today, question);
-    return presets.length > 0 ? <PeriodSwitch presets={presets} period={periodFor("reports", open.get("period"), meta.opening)} range={range} /> : undefined;
+    return presets.length > 0 ? <PeriodSwitch presets={presets} period={periodFor("reports", open.get("period"), meta.opening, question)} range={range} /> : undefined;
   };
   if (error && !data) {
     return (

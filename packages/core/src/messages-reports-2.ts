@@ -60,7 +60,7 @@ export const FI_REPORTS_2 = {
   "income.group_other": "Muut tulot",
   "income.group_not_earned": "Maksut yksityishenkilöiltä ja hyvitykset",
   "income.group_unknown": "Tulot ilman kategoriaa",
-  "income.kind_earned": "Ansiotulot",
+  "income.kind_earned": "Palkat, etuudet ja muut tuotot",
   "income.shared": "Yhteinen tili",
   "income.own": "Omat tilit",
   "income.pay_first": "kuun ensimmäinen pankkipäivä",
