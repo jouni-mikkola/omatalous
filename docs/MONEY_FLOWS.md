@@ -552,9 +552,8 @@ more than a shop name or an amount:
   charges by the amount that came back.
 - Money in from a person (a name with no company form) is read row by row and the app asks nothing about the person.
   A person sends a gift one time and a share of a shared purchase another time, so one answer for all rows could not
-  fit. A row that equals a shared purchase of the household in the 14 days before it, or an even share of it (half, a
-  third and so on, within a euro or a fifth of the share), nets against that purchase's category as an unnamed MobilePay
-  share does (`isPaymentFor` in `mobilepay.ts`, applied in `applyPayerRoles`). Any other row stays *Maksut
+  fit. A row that equals a shared purchase of the household in the 14 days before it, or half of it, off by 50 cents at
+  most and never a sum in whole euros, nets against that purchase's category as an unnamed MobilePay share does (`isPaymentFor` in `mobilepay.ts`, applied in `applyPayerRoles`; a purchase in *Muut menot* or *Rahapelit* takes none). Any other row stays *Maksut
   yksityishenkilöiltä*, income that is not earned, never *Muut tulot*. The person is asked about only when the rows read
   as pay or sales, or as the member's own money or a member of the household, and an answer given for the payer decides
   first. A category set by hand on a row stays.
