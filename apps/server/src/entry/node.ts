@@ -231,9 +231,12 @@ const announce = async (info: AddressInfo) => {
     console.warn("address is plain http: use HTTPS (Caddy) for anything beyond this machine");
   }
   const code = await ensureSetupCode(s, { renewExpired: true });
-  if (code) {
+  if (code && process.platform === "win32") {
+    // The installer opens the setup link. A service log must never hold this code.
+    console.log("No users yet. Run the Omatalous installer again to get a new setup link.");
+  } else if (code) {
     console.log(`\n  No users yet. Open ${settings.appBaseUrl} and create the admin with this setup code:\n\n      ${code}\n`);
-    console.log(process.platform === "win32" ? "  (Get a new link by running the Omatalous installer again)\n" : "  (Get a new code with: docker compose exec banking node dist/node.js setup-code)\n");
+    console.log("  (Get a new code with: docker compose exec banking node dist/node.js setup-code)\n");
   }
   // after a version change: re-derive merchant names and categories with the new rules
   track(

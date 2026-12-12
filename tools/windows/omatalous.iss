@@ -59,6 +59,8 @@ english.Starting=Starting Omatalous...
 finnish.Starting=Käynnistetään Omatalous...
 english.StartFailed=Omatalous was installed but did not start. The log is in the folder %1.
 finnish.StartFailed=Omatalous asennettiin, mutta se ei käynnistynyt. Loki on kansiossa %1.
+english.LinkFailed=Omatalous is installed. Run the installer again to get a new setup link. Your data will be kept.
+finnish.LinkFailed=Omatalous on asennettu. Saat uuden aloituslinkin suorittamalla asennusohjelman uudelleen. Tietosi säilyvät.
 english.OpenApp=Open Omatalous in the browser
 finnish.OpenApp=Avaa Omatalous selaimessa
 english.AskPurge=Remove the household's data too (accounts, transactions, settings)?%n%nNo keeps it in the folder %1, where a later install finds it.
@@ -76,15 +78,14 @@ Source: "{#Payload}\*"; DestDir: "{app}\versions\{#Version}"; Flags: recursesubd
 Name: "{autoprograms}\Omatalous"; Filename: "{app}\Omatalous.url"; IconFilename: "{app}\omatalous.ico"
 Name: "{autodesktop}\Omatalous"; Filename: "{app}\Omatalous.url"; IconFilename: "{app}\omatalous.ico"; Tasks: desktopicon
 
-[Run]
-Filename: "{code:SetupLink}"; Description: "{cm:OpenApp}"; Flags: postinstall shellexec nowait skipifsilent; Check: HasSetupLink
-
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
 [Code]
 var
   Link: String;
+  Failure: String;
+  OpenApp: TNewCheckBox;
   Purge: Boolean;
 
 function DataRoot: String;
@@ -102,10 +103,11 @@ begin
   Result := ExecAndCaptureOutput(Dir + '\node.exe', '"' + Dir + '\dist\win-helper.js" ' + Command, '', SW_HIDE, ewWaitUntilTerminated, Code, Output) and (Code = 0);
   for I := 0 to GetArrayLength(Output.StdOut) - 1 do
   begin
-    Log('helper ' + Command + ': ' + Output.StdOut[I]);
+    if Command <> 'setup-link' then Log('helper ' + Command + ': ' + Output.StdOut[I]);
     if Output.StdOut[I] <> '' then LastLine := Output.StdOut[I];
   end;
-  for I := 0 to GetArrayLength(Output.StdErr) - 1 do Log('helper ' + Command + ' (error): ' + Output.StdErr[I]);
+  if Command <> 'setup-link' then
+    for I := 0 to GetArrayLength(Output.StdErr) - 1 do Log('helper ' + Command + ' (error): ' + Output.StdErr[I]);
   if not Result then Log('helper ' + Command + ' ended with ' + IntToStr(Code));
 end;
 
@@ -134,28 +136,67 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Command, Line: String;
+  Code: Integer;
 begin
+  { A Run entry logs its filename. The setup address contains a one-time code. }
+  if CurStep = ssDone then
+  begin
+    if (Link <> '') and (not WizardSilent) and OpenApp.Visible and OpenApp.Checked then
+      if not ShellExecAsOriginalUser('open', Link, '', '', SW_SHOWNORMAL, ewNoWait, Code) then
+      begin
+        Failure := CustomMessage('LinkFailed');
+        MsgBox(Failure, mbError, MB_OK);
+      end;
+    exit;
+  end;
   if CurStep <> ssPostInstall then exit;
   Command := 'install';
   if WizardIsTaskSelected('lan') then Command := Command + ' --lan';
   WizardForm.StatusLabel.Caption := CustomMessage('Starting');
   if not Helper(ExpandConstant('{app}\versions\{#Version}'), Command, Line) then
   begin
-    SuppressibleMsgBox(FmtMessage(CustomMessage('StartFailed'), [DataRoot + '\logs']), mbError, MB_OK, IDOK);
+    Failure := FmtMessage(CustomMessage('StartFailed'), [DataRoot + '\logs']);
+    SuppressibleMsgBox(Failure, mbError, MB_OK, IDOK);
     exit;
   end;
   { the address to open: with the one-time code of the first user while there is none }
-  if Helper(ExpandConstant('{app}\versions\{#Version}'), 'setup-link', Line) and (Pos('http://localhost:', Line) = 1) then Link := Line;
+  if Helper(ExpandConstant('{app}\versions\{#Version}'), 'setup-link', Line) and (Pos('http://localhost:', Line) = 1) then
+    Link := Line
+  else
+  begin
+    Failure := CustomMessage('LinkFailed');
+    SuppressibleMsgBox(Failure, mbError, MB_OK, IDOK);
+  end;
 end;
 
-function HasSetupLink: Boolean;
+function GetCustomSetupExitCode: Integer;
 begin
-  Result := Link <> '';
+  if Failure <> '' then Result := 20 else Result := 0;
 end;
 
-function SetupLink(Param: String): String;
+procedure InitializeWizard;
 begin
-  Result := Link;
+  OpenApp := TNewCheckBox.Create(WizardForm);
+  OpenApp.Parent := WizardForm.FinishedPage;
+  OpenApp.Caption := CustomMessage('OpenApp');
+  OpenApp.Checked := True;
+  OpenApp.Visible := False;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID <> wpFinished then exit;
+  if Failure <> '' then
+  begin
+    WizardForm.FinishedHeadingLabel.Caption := 'Omatalous';
+    WizardForm.FinishedLabel.Caption := Failure;
+  end
+  else
+  begin
+    OpenApp.SetBounds(WizardForm.FinishedLabel.Left, WizardForm.FinishedLabel.Top +
+      WizardForm.FinishedLabel.Height + ScaleY(12), WizardForm.FinishedLabel.Width, ScaleY(24));
+    OpenApp.Visible := (Link <> '') and (not WizardForm.YesRadio.Visible);
+  end;
 end;
 
 function InitializeUninstall: Boolean;
