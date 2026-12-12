@@ -7,7 +7,7 @@ import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
 import { css } from "../../css.ts";
 import { type YearCardInput, yearCardsOf } from "../../extensions.ts";
-import { answerMoney, date, dateRange, monthLabel, monthLong, percent, shareText, signedMoney } from "../../format.ts";
+import { answerMoney, date, dateRange, monthLabel, monthLong, monthTitle, percent, shareText, signedMoney } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
@@ -140,7 +140,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, last: Cashflow["c
   const inProgress = running ? cashflow.months.filter((m) => !m.complete && m.month === meta.today.slice(0, 7)).map((m) => m.month) : [];
   // the first month after the months whose card purchases sit in card bills only: the categories are short of them before it
   const gapFrom = spending.cardGapMonths.length > 0 ? spending.months.find((m) => m > spending.cardGapMonths.at(-1)!) : undefined;
-  const notes = [leftOut.length > 0 ? t("story.without", { months: noMonths(leftOut).join(", ") }) : "", ...inProgress.map((m) => t("story.running", { month: noMonths([m])[0]! })), gapFrom ? t("story.card_gap", { date: date(`${gapFrom}-01`, meta.today) }) : ""].filter(Boolean);
+  const notes = [leftOut.length > 0 ? t("story.without", { months: noMonths(leftOut).join(", ") }) : "", ...inProgress.map((m) => t("story.running", { month: monthTitle(m).replace(/ \d{4}$/, "") })), gapFrom ? t("story.card_gap", { date: date(`${gapFrom}-01`, meta.today) }) : ""].filter(Boolean);
   const intro: CardOf = { id: "year", tone: "ink", kicker: t("story.year"), hero: year, line: [notes.length > 0 ? stop(span) : span, ...notes].join(" "), chart: switcher };
   const monthly = (cents: number) => Math.round(cents / totals.months);
 

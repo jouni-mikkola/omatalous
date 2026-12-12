@@ -71,6 +71,11 @@ describe("the month a credit card joined in", () => {
     expect(fullMonths(ctx, span, [monthIndex("2026-09")], new Set(["card-1"]))).toEqual([]);
   });
 
+  it("is no joined month when the main account misses it and a savings account has rows", () => {
+    const ctx = createContext([...rows().filter((t) => !(t.accountId === "acc-1" && t.bookingDate.startsWith("2026-09"))), ...filler("acc-2", "2025-11-01", 100)], [A, B, C], today);
+    expect(cardsJoinedOnly(ctx, "2026-09")).toBe(false);
+  });
+
   it("is no joined month when no card bill was paid before", () => {
     const ctx = createContext(rows().filter((t) => t.category !== "card_bill"), [A, C], today);
     expect(cardsJoinedOnly(ctx, "2026-09")).toBe(false);

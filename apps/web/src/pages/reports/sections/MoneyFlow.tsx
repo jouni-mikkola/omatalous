@@ -98,7 +98,7 @@ function MoneyFlowSection({ ctx }: SectionProps) {
         </header>
         {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
         {(leftOut.length > 0 || inProgress.length > 0) && (
-          <p className="muted small">{[...(leftOut.length > 0 ? [t("rpt.left_out", { months: leftOut.join(", ") })] : []), ...inProgress.map((m) => t("story.running", { month: m }))].join(" ")}</p>
+          <p className="muted small">{[...(leftOut.length > 0 ? [t("rpt.left_out", { months: leftOut.join(", ") })] : []), ...inProgress.map((m) => t("story.running", { month: m.charAt(0).toUpperCase() + m.slice(1) }))].join(" ")}</p>
         )}
         <div className="ms-readout">
           <div>

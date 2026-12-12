@@ -148,6 +148,8 @@ function joinedIn(ctx: AnalysisContext, label: string, rows?: RowBounds): { join
 
 /** Whether credit cards joined in `label` (a card whose purchases were paid as card bills in the month before): the month holds the card's money, as bills before its rows and rows after. */
 export function cardsJoinedOnly(ctx: AnalysisContext, label: string, rows?: RowBounds): boolean {
+  // an account with a hole in the month has no rows in it, so `joinedIn` does not see it
+  if (rowsMissing(ctx, label)) return false;
   const found = joinedIn(ctx, label, rows);
   if (!found) return false;
   const cards = new Set(ctx.accounts.filter((a) => a.type === "credit_card").map((a) => a.id));
