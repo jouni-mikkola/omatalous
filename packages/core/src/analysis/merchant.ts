@@ -42,7 +42,7 @@ interface MonthlyRun {
  * Whether the payee is paid once a month and has not stopped: the rows (oldest first) end in the month of `today` or the
  * one before, and the months back from the newest each hold exactly one purchase, at least `MONTHLY_PAYEE_MONTHS` of them. The
  * steps are the prices of that run, a new one wherever the amount changes. Null for any other payee. The year cards
- * (Kiinteät maksut) and the payee page read this one definition.
+ * (Toistuvat maksut) and the payee page read this one definition.
  */
 export function monthlyRun(rows: readonly PayeeRow[], today: IsoDate): MonthlyRun | null {
   const bought = rows.filter((r) => r.cents > 0);

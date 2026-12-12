@@ -82,7 +82,10 @@ function MoneyFlowSection({ ctx }: SectionProps) {
   };
   // the months the figures leave out, as Tulot ja menot and Vuosi say them
   const spending = ctx.data.spendingMonths;
-  const leftOut = spending ? spending.months.filter((m, i) => !spending.complete[i] && !r.months.some((x) => x.month === m)).map((m) => monthLong(m).replace(/ \d{4}$/, "")) : [];
+  const missing = spending ? spending.months.filter((m, i) => !spending.complete[i] && !r.months.some((x) => x.month === m)) : [];
+  const monthWord = (m: string) => monthLong(m).replace(/ \d{4}$/, "");
+  const leftOut = missing.filter((m) => m !== ctx.running).map(monthWord);
+  const inProgress = missing.filter((m) => m === ctx.running).map(monthWord);
   const credit = shown.creditCents > 0;
   // the cover is a line only when the credit drawn paid for less than it came to
   const cover = credit && shown.creditCoverCents < shown.creditCents;
@@ -96,7 +99,9 @@ function MoneyFlowSection({ ctx }: SectionProps) {
           <h2 className="finding">{section.title}</h2>
         </header>
         {r.months.length > 1 && <MoneyFlowMonths months={r.months.map((m) => m.month)} picked={month?.month ?? null} onPick={pick} />}
-        {leftOut.length > 0 && <p className="muted small">{t("rpt.left_out", { months: leftOut.join(", ") })}</p>}
+        {(leftOut.length > 0 || inProgress.length > 0) && (
+          <p className="muted small">{[...(leftOut.length > 0 ? [t("rpt.left_out", { months: leftOut.join(", ") })] : []), ...inProgress.map((m) => t("story.running", { month: m }))].join(" ")}</p>
+        )}
         <div className="ms-readout">
           <div>
             <p className="kicker ms-label">{t("rpt.mf_total")}</p>
