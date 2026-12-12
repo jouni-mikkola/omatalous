@@ -51,8 +51,8 @@ export interface TaxYearReport {
   partial: boolean;
   /** The first day of the data when it starts after the first days of the year, so the rows of the start of the year are missing; null when the data covers the start. */
   dataFrom: IsoDate | null;
-  /** Income by source: the types of the income report over the same days, so the sums are that report's own. `earnedCents` is the part of the total whose types are earned income, `otherCents` the rest. */
-  income: { totalCents: number; earnedCents: number; otherCents: number; types: TaxIncomeRow[] };
+  /** Income by source: the types of the income report over the same days, so the sums are that report's own. `earnedCents` is the part of the total whose types are earned income, `claimsCents` the travel and expense claims the employer paid back (tax-free, no income), `otherCents` the rest. */
+  income: { totalCents: number; earnedCents: number; claimsCents: number; otherCents: number; types: TaxIncomeRow[] };
   /** Veronpalautukset: the refund type of `income`, with its rows. */
   refunds: { cents: number; rows: TaxRow[] };
   /** Rows of the tax office that name residual tax. */
@@ -150,7 +150,7 @@ export function taxYearReport(ctx: AnalysisContext, range: DateRange, income: Ta
     range: days,
     partial: days.to < `${year}-12-31`,
     dataFrom: ctx.dataFrom !== null && daysBetween(days.from, ctx.dataFrom) > COVER_SLACK_DAYS ? ctx.dataFrom : null,
-    income: { totalCents: types.reduce((a, t) => a + t.totalCents, 0), earnedCents: types.filter((t) => t.earned).reduce((a, t) => a + t.totalCents, 0), otherCents: types.filter((t) => !t.earned).reduce((a, t) => a + t.totalCents, 0), types },
+    income: { totalCents: types.reduce((a, t) => a + t.totalCents, 0), earnedCents: types.filter((t) => t.earned).reduce((a, t) => a + t.totalCents, 0), claimsCents: types.filter((t) => t.type === "expense_claim").reduce((a, t) => a + t.totalCents, 0), otherCents: types.filter((t) => !t.earned && t.type !== "expense_claim").reduce((a, t) => a + t.totalCents, 0), types },
     refunds: { cents: income.types.find((t) => t.type === "tax_refund")?.totalCents ?? 0, rows: refundRows },
     residual: { cents: sum(residualRows), rows: residualRows },
     interest: { cents: interestKnown ? sum(interestRows) : null, rows: interestRows },

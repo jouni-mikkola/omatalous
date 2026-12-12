@@ -2900,6 +2900,7 @@
   "income": {
    "totalCents": 3344000,
    "earnedCents": 3344000,
+   "claimsCents": 0,
    "otherCents": 0,
    "types": [
     {

@@ -3780,7 +3780,8 @@
   "income": {
    "totalCents": 3615175,
    "earnedCents": 3555000,
-   "otherCents": 60175,
+   "claimsCents": 60175,
+   "otherCents": 0,
    "types": [
     {
      "type": "salary",

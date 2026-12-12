@@ -62,7 +62,8 @@ export const hasTaxRows = (r: TaxYearReport): boolean =>
 export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryId: string) => string }) {
   const say = (code: Parameters<typeof messageIn>[1], params?: Record<string, string | number>) => messageIn(language(), code, params as never);
   const earned = r.income.types.filter((x) => x.earned);
-  const other = r.income.types.filter((x) => !x.earned);
+  const claims = r.income.types.filter((x) => x.type === "expense_claim");
+  const other = r.income.types.filter((x) => !x.earned && x.type !== "expense_claim");
   return (
     <div className="ms tax" id={TAX_YEAR_ID} aria-labelledby={`${TAX_YEAR_ID}-h`} role="region">
       <section className="panel panel-lime ms-panel tax-strip">
@@ -80,6 +81,7 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
       </section>
       <div className="tax-tables">
         <IncomeRows caption={t("tax.income")} rows={earned} totalCents={r.income.earnedCents} />
+        <IncomeRows caption={t("tax.claims")} rows={claims} totalCents={r.income.claimsCents} />
         <IncomeRows caption={t("tax.other_income")} rows={other} totalCents={r.income.otherCents} />
         <Rows caption={t("tax.refunds")} rows={r.refunds.rows} />
         <Rows caption={t("tax.interest")} rows={r.interest.rows} total={{ label: t("sheet.total"), cents: r.interest.cents }} />
