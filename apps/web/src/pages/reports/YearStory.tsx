@@ -26,7 +26,7 @@ const LISTED = 6;
 const SWIPE = 48;
 /** The year before is offered when it has this many complete months. */
 const SWITCH_MONTHS = 3;
-/** A month's sum within this many cents of last year's is said to be about the same. */
+/** A month's sum within this many cents of last year's is not set against it. */
 const SAME_CENTS = 5000;
 
 interface Bar {
@@ -101,9 +101,8 @@ function Categories({ spending }: { spending: Spending }) {
 /** A month's sum of the year, set against last year's when that year has complete months enough; both are monthly means of complete months. */
 function perMonth(cents: number, lastCents: number | null): string {
   const sum = answerMoney(cents);
-  if (lastCents === null) return t("story.per_month", { sum });
-  const diff = cents - lastCents;
-  if (Math.abs(diff) < SAME_CENTS) return t("story.per_month_same", { sum });
+  const diff = lastCents === null ? 0 : cents - lastCents;
+  if (Math.abs(diff) < SAME_CENTS) return t("story.per_month", { sum });
   return t(diff > 0 ? "story.per_month_more" : "story.per_month_less", { sum, diff: answerMoney(Math.abs(diff)) });
 }
 
@@ -173,7 +172,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, last: Cashflow["c
     const line = t("story.debt_line", { start: dateRange(debt.from, debt.from, meta.today), from: answerMoney(debt.startCents), now: answerMoney(debt.nowCents) });
     cards.push({ id: "debt", tone: "sand", kicker: t("story.debt"), hero: signedMoney(debt.cents), bad: debt.cents > 0, line, chart: <Bars bars={debtMonths} name={t("story.months_of", { name: t("story.debt") })} /> });
   }
-  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.grossNetCents), bad: totals.grossNetCents < 0, line: totals.incomeCents <= 0 ? t("story.net_line") : t(totals.financedCents > 0 ? "story.net_share_credit" : "story.net_share", { share: percent(totals.grossSpendCents / totals.incomeCents), financed: answerMoney(totals.financedCents) }), chart: <Bars bars={bars((m) => m.grossNetCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
+  cards.push({ id: "net", tone: "ink", kicker: t("story.net"), hero: signedMoney(totals.grossNetCents), bad: totals.grossNetCents < 0, line: totals.incomeCents <= 0 ? "" : t(totals.financedCents > 0 ? "story.net_share_credit" : "story.net_share", { share: percent(totals.grossSpendCents / totals.incomeCents), financed: answerMoney(totals.financedCents) }), chart: <Bars bars={bars((m) => m.grossNetCents)} name={t("story.months_of", { name: t("story.net") })} signed /> });
   return cards;
 }
 
