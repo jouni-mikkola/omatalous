@@ -229,7 +229,9 @@ export const isBuildingWorkText = (folded: string) => BUILDING_WORK.test(folded)
 const CAR_FINANCIER_WORDS = alternation("CAR_FINANCIER_WORDS");
 
 // what a car row was for: street parking is the apps the permit comparison counts; finance is a financier or a loan that names the car
-const PARKING_WORDS = words(String.raw`EASYPARK|PARKMAN|MOOVY|AIMO|AIMO PARK|APCOA|EUROPARK|Q-PARK|P-HUB|SCANDINAVIAN PARKING|PYSAKOINTI|PARKKI[A-Z]*|${PARKING_FINE_WORDS}`);
+export const FITNESS_VENUE_WORDS = alternation("FITNESS_VENUE_WORDS");
+export const PARKING_SERVICE_WORDS = alternation("PARKING_SERVICE_WORDS");
+const PARKING_WORDS = words(String.raw`AIMO|${PARKING_SERVICE_WORDS}|${PARKING_FINE_WORDS}`);
 const CHARGING_WORDS = words(String.raw`K-LATAUS|VIRTA|PLUGIT|RECHARGE|IONITY|SUPERCHARGER|[A-Z]*LATAUS`);
 const INSPECTION_WORDS = words(String.raw`[A-Z-]*KATSASTUS[A-Z]*`);
 const SERVICE_WORDS = words(String.raw`RENGAS[A-Z]*|RENKAAT|AUTOHUOLTO|AUTOKORJAAMO|KORJAAMO|AUTOMAALAAMO|AUTOPALVELU|MEKONOMEN|EUROMASTER|VIANOR`);
