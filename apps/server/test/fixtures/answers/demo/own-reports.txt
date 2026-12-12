@@ -6724,36 +6724,8 @@
  "yearFacts": {
   "from": "2026-10-01",
   "to": "2026-10-09",
-  "payeeCount": 16,
   "consumptionCents": 173212,
   "peopleCents": 0,
-  "topPayees": [
-   {
-    "name": "Wolt",
-    "count": 3,
-    "cents": 10932
-   },
-   {
-    "name": "K-Market",
-    "count": 2,
-    "cents": 8244
-   },
-   {
-    "name": "Espresso House",
-    "count": 2,
-    "cents": 1201
-   },
-   {
-    "name": "Sato",
-    "count": 1,
-    "cents": 105000
-   },
-   {
-    "name": "If Vahinkovakuutus Oy",
-    "count": 1,
-    "cents": 14230
-   }
-  ],
   "largest": [
    {
     "merchant": "Sato",
@@ -6782,50 +6754,7 @@
    }
   ],
   "monthly": [],
-  "monthlyNowCents": 0,
-  "days": [
-   {
-    "date": "2026-10-01",
-    "cents": 12370,
-    "level": 3
-   },
-   {
-    "date": "2026-10-02",
-    "cents": 114049,
-    "level": 4
-   },
-   {
-    "date": "2026-10-03",
-    "cents": 4094,
-    "level": 2
-   },
-   {
-    "date": "2026-10-04",
-    "cents": 2311,
-    "level": 1
-   },
-   {
-    "date": "2026-10-05",
-    "cents": 23582,
-    "level": 4
-   },
-   {
-    "date": "2026-10-06",
-    "cents": 1785,
-    "level": 1
-   },
-   {
-    "date": "2026-10-07",
-    "cents": 5016,
-    "level": 2
-   },
-   {
-    "date": "2026-10-09",
-    "cents": 10005,
-    "level": 3
-   }
-  ],
-  "coveredDays": 9
+  "monthlyNowCents": 0
  },
  "fixedPayments": {
   "months": [
