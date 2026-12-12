@@ -432,6 +432,37 @@ describe("the name of a merchant resolved across a longer history", () => {
     }
   });
 
+  it("applies the earlier merchant rule to a new row when the short window has a tie", async () => {
+    const { fetchBank, repo, s } = await withAccount();
+    const payments = Array.from({ length: 7 }, (_, i) =>
+      raw(addDays("2026-10-01", i), -3, i < 5 ? "ESIMERKKI AINO AILA" : "AINO AILA ESIMERKKI", { externalId: String(i) }));
+    await fetchBank(payments);
+    const name = (await repo.transactionsOfAccount("chk"))[0]!.merchant;
+    await repo.setMerchantRule(name, "transfer");
+    const next = raw("2026-10-08", -3, "AINO AILA ESIMERKKI", { externalId: "new" });
+    await fetchBank([payments.at(-1)!, next]);
+    await reprocess(repo, s.settings);
+    expect((await repo.transactionsOfAccount("chk")).find((t) => t.bookingDate === next.bookingDate))
+      .toMatchObject({ merchant: name, category: "transfer", isTransfer: true });
+  });
+
+  it("updates a card envelope from fresh evidence, including a correction on its own row", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const envelope = raw("2026-10-04", -20, "USD USA SAN FRANCISCO", { externalId: "x" });
+    const paid = raw("2026-10-04", -20, "USD IRL DUBLIN EXAMPLECO", { externalId: "y" });
+    await fetchBank([envelope]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    const name = async () => (await repo.transactionsOfAccount("chk")).find((r) => r.id === id)!.merchant;
+    await fetchBank([envelope, paid]);
+    expect(await name()).toBe("Exampleco");
+    await fetchBank([envelope, { ...paid, counterparty: "USD IRL DUBLIN TESTKAUPPA" }]);
+    expect(await name()).toBe("Testkauppa");
+    await fetchBank([{ ...envelope, amountCents: -4000 }, { ...paid, externalId: "z", amountCents: -4000 }]);
+    expect(await name()).toBe("Exampleco");
+    await fetchBank([{ ...envelope, amountCents: -4000, counterparty: "USD IRL DUBLIN TESTKAUPPA" }]);
+    expect(await name()).toBe("Testkauppa");
+  });
+
   it("still reads a corrected counterparty and a newly supplied payment text", async () => {
     const { fetchBank, repo } = await withAccount();
     const row = raw("2026-10-02", -14, "KAUPPA A", { externalId: "id" });

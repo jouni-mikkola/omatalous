@@ -52,7 +52,7 @@ function cutOf(a: readonly string[], aLength: number, b: readonly string[]): boo
 export function mergeMerchantVariants(rows: readonly Named[], history: ReadonlyMap<string, number> = new Map()): Map<string, string> {
   const counts = new Map<string, number>();
   for (const r of rows) if (r.merchant !== UNKNOWN_MERCHANT) counts.set(r.merchant, (counts.get(r.merchant) ?? 0) + 1);
-  for (const [name, count] of history) if (name !== UNKNOWN_MERCHANT && !counts.has(name)) counts.set(name, count);
+  for (const [name, count] of history) if (name !== UNKNOWN_MERCHANT) counts.set(name, (counts.get(name) ?? 0) + count);
 
   // one spelling for the names of the same words
   const bySpelling = new Map<string, string[]>();
