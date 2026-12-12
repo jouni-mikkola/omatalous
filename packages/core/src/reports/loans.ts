@@ -40,7 +40,7 @@ import {
   type NextPayment,
   type RateScenario,
 } from "../loans.ts";
-import type { AccountType, BalanceInput, IsoDate, Loan, Part, UserInputs } from "../types.ts";
+import { type AccountType, type BalanceInput, type IsoDate, isRevolving, type Loan, type Part, type UserInputs } from "../types.ts";
 
 import { type DebtPaid, debtPaid } from "../analysis/debt-paid.ts";
 
@@ -357,7 +357,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     consolidation: cost12.cents === null ? null : consolidationBasis(debts.loans, day, costOf),
     payments,
     monthly: monthlyPayments(payments, unsaved),
-    monthlyUnknownNames: [...debts.loans.filter((l) => paymentUnknown(l, day)).map((l) => l.name), ...unsaved.rows.filter((u) => u.monthlyCents === null).map((u) => u.name)],
+    monthlyUnknownNames: [...debts.loans.filter((l) => paymentUnknown(l, day) && !isRevolving(l.kind)).map((l) => l.name), ...unsaved.rows.filter((u) => u.monthlyCents === null).map((u) => u.name)],
     path,
     maybeTwice: maybeTwice(balances, debts),
     overdraftTwice: overdraftTwice(balances, debts),
