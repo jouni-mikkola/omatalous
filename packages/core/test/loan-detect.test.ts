@@ -7,6 +7,10 @@ import { createContext } from "../src/analysis/context.ts";
 import { dismissedIds, marksBySubject, seriesMarkSubject } from "../src/analysis/subscription-alerts.ts";
 import { cancelledSubjects } from "../src/commitments.ts";
 import { addMonths } from "../src/dates.ts";
+import { applyLeases } from "../src/declared-loans.ts";
+import { leaseSubject, leasesOf, parseLeaseSubject } from "../src/lease.ts";
+import { leaseLines } from "../src/lease-lines.ts";
+import { loanChargeEnds } from "../src/loan-charge-ends.ts";
 import { loanProposals, notLoanKey, notLoanMark } from "../src/loan-detect.ts";
 import { normalizeMerchant } from "../src/merchant.ts";
 import { enrichTransactions } from "../src/pipeline.ts";
@@ -290,6 +294,34 @@ describe("what the household already answered", () => {
     expect(proposalsOf(carLoan(), { ...NO_INPUTS, loans: [savedLoan("out:chk:Toyota Finance Finland")] })).toEqual([]);
   });
 
+  it("a lease the household told of is no proposal, its rows are leasing, and an end month stops its bills", () => {
+    const rows = monthly(6, 46, { counterparty: "SVEA BANK AB", description: "OPTIIKKA 123" });
+    const [proposal] = proposalsOf(rows);
+    // the optician in the text makes Leasing the first choice
+    expect(proposal).toMatchObject({ leaseLikely: true });
+    const subject = leaseSubject(proposal!.key, "2027-03");
+    expect(parseLeaseSubject(subject)).toEqual({ key: proposal!.key, endMonth: "2027-03" });
+    expect(parseLeaseSubject(leaseSubject(proposal!.key, null))?.endMonth).toBeNull();
+    const marks = [{ subject, mark: "in_use" as const, markedAt: "2026-10-10T09:00:00" }];
+    expect(proposalsOf(rows, { ...NO_INPUTS, marks })).toEqual([]);
+    const next = rows.map((t) => ({ ...t }));
+    applyLeases(next, new Set(), leasesOf(marks).map((l) => l.key));
+    expect(new Set(next.map((t) => t.category))).toEqual(new Set(["leasing"]));
+    const ctx = createContext(next, [checking], TODAY);
+    expect([...loanChargeEnds(ctx, { ...NO_INPUTS, marks }, TODAY, "2027-12-31").values()]).toEqual(["2027-03-31"]);
+  });
+  it("leaseLines lists a running lease and one that ended within the year, by category and not by lessor", () => {
+    const running = monthly(8, 412.5, { counterparty: "ARVAL", description: "1234" });
+    const ended = monthly(8, 99, { counterparty: "AYVENS", description: "4421", ended: 3 });
+    const stale = monthly(8, 50, { counterparty: "LEASEPLAN", description: "7788", ended: 20 });
+    const rows = [...running, ...ended, ...stale];
+    const changed = new Map(enrichTransactions(rows, [checking], []).map((t) => [t.id, t]));
+    const ctx = createContext(rows.map((t) => changed.get(t.id) ?? t), [checking], TODAY);
+    expect(leaseLines(ctx, NO_INPUTS, TODAY)).toEqual([
+      { payee: "Arval", monthlyCents: 41_250, endMonth: null },
+      { payee: "Ayvens", monthlyCents: 9_900, endMonth: "2026-07" },
+    ]);
+  });
   it("a series marked as ended is not proposed", () => {
     const inputs: UserInputs = { ...NO_INPUTS, marks: [{ subject: "series:out:chk:Toyota Finance Finland#25000", mark: "cancelled", markedAt: "2026-10-10T09:00:00" }] };
     expect(proposalsOf(carLoan(), inputs)).toEqual([]);

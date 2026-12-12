@@ -13,7 +13,7 @@ export const isIndustryCodeSet = (v: unknown): v is IndustryCodeSet => v === "TO
 /**
  * What the register's class 77.11 gives: car rental AND car leasing share it, and the sum alone does not tell them
  * apart. Not a category of its own: the pipeline files the rows in a monthly run of equal sums (`monthlyRunRows`)
- * under Autoleasing, any other under travel (`hireCategory`), as it files a dealer's by the sum (`dealerCategory`).
+ * under Leasing, any other under travel (`hireCategory`), as it files a dealer's by the sum (`dealerCategory`).
  */
 export const CAR_HIRE = "car_hire";
 export const hireCategory = (steady: boolean) => (steady ? "leasing" : "travel");

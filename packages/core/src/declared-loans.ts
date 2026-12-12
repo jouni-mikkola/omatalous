@@ -158,6 +158,17 @@ export function applyDeclaredLenders(next: readonly Transaction[], locked: Reado
   }
 }
 
+/**
+ * Reads the rows of the series the household told are leases (`leaseKeys`, see lease.ts) as `leasing`, whatever the rules
+ * made of them. A row the household or the run settled stays. Changes `next` in place; no key, no change.
+ */
+export function applyLeases(next: readonly Transaction[], locked: ReadonlySet<string>, leaseKeys: readonly string[] | undefined): void {
+  if (!leaseKeys?.length) return;
+  for (const t of next) {
+    if (t.amountCents < 0 && !t.isTransfer && t.category !== "leasing" && !locked.has(t.id) && !SETTLED.has(t.categorySource) && leaseKeys.some((key) => paysSeries(key, t, leaseKeys))) Object.assign(t, { category: "leasing", categorySource: "rule" });
+  }
+}
+
 /** Reads the rows of the saved home loans' series as `mortgage` and of the saved car loans' as `car_loan`. Changes `next` in place; no such loan, no change. */
 export function applyDeclaredMortgages(next: readonly Transaction[], locked: ReadonlySet<string>, loans: readonly Loan[] | undefined): void {
   if (!loans?.length) return;

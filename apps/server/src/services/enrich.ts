@@ -1,4 +1,4 @@
-import { type CategoryRule, categoryForCompany, enrichIsland, enrichTransactionsPausing, fold, normalizeIban, shopBase, type Transaction } from "@banking/core";
+import { type CategoryRule, categoryForCompany, enrichIsland, enrichTransactionsPausing, fold, leasesOf, normalizeIban, shopBase, type Transaction } from "@banking/core";
 import type { FinanceRepo } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import type { SettingsRepo } from "../db/settings-repo.ts";
@@ -176,9 +176,9 @@ export async function industryMap(repo: FinanceRepo): Promise<Map<string, string
 export async function reprocessLocked(repo: FinanceRepo, settings: SettingsRepo, rows?: StoredTransaction[]): Promise<ReprocessResult> {
   // read before the rows are: an import that lands while this runs sets a new mark, and that one stays
   const mark = await repo.unprocessedMark();
-  const [txs, accounts, rules, industries, roles, household, loans] = await Promise.all([rows ?? repo.allTransactions(), repo.listAccounts(), repo.listRules(), industryMap(repo), repo.payerRoles(), householdIbans(settings, repo.userId), repo.listLoans()]);
+  const [txs, accounts, rules, industries, roles, household, loans, marks] = await Promise.all([rows ?? repo.allTransactions(), repo.listAccounts(), repo.listRules(), industryMap(repo), repo.payerRoles(), householdIbans(settings, repo.userId), repo.listLoans(), repo.listMarks()]);
   const before = new Map(txs.map((t) => [t.id, t.category]));
-  const changed = await enrichTransactionsPausing(txs, accounts, rules, industries, yieldToLoop, { memberId: repo.userId, roles }, clocks.get(settings)?.(), household, loans, true);
+  const changed = await enrichTransactionsPausing(txs, accounts, rules, industries, yieldToLoop, { memberId: repo.userId, roles }, clocks.get(settings)?.(), household, loans, true, leasesOf(marks).map((lease) => lease.key));
   // the version moves with the last piece of the rows: the analysis is built before the run or after it (AnalysisCache)
   await writeEnrichment(repo, changed);
   await afterHooks.get(settings)?.(repo.userId, new Set([repo.userId]));
@@ -223,7 +223,7 @@ export async function reprocessMerchantChange(repo: FinanceRepo, settings: Setti
       const shops = new Set(merchants.flatMap((m) => shopBase(m) ?? []));
       merchants = (await repo.merchantNames()).filter((m) => names.has(fold(m)) || shops.has(shopBase(m) ?? ""));
     }
-    const [rows, accounts, rules, industries, outsideMatches, roles, household, loans, outsideSums] = await Promise.all([
+    const [rows, accounts, rules, industries, outsideMatches, roles, household, loans, outsideSums, marks] = await Promise.all([
       repo.transactionsOfMerchants(merchants),
       repo.listAccounts(),
       repo.listRules(),
@@ -233,11 +233,12 @@ export async function reprocessMerchantChange(repo: FinanceRepo, settings: Setti
       householdIbans(settings, repo.userId),
       repo.listLoans(),
       repo.movedSumsOutside(merchants),
+      repo.listMarks(),
     ]);
     if (rows.length > ISLAND_MAX_ROWS) return reprocessLocked(repo, settings);
     // a payer's median reads rows of other merchants: their payer, sum and day, nothing more
     const payerRows = roles.length ? await repo.incomingPayerRows() : undefined;
-    const island = enrichIsland({ rows, before: change.before, accounts, rules, oldRules: change.oldRules, industries, outsideMatches, payers: { memberId: repo.userId, roles }, payerRows, today: clocks.get(settings)?.(), household, loans, outsideSums, guessOpen: true });
+    const island = enrichIsland({ rows, before: change.before, accounts, rules, oldRules: change.oldRules, industries, outsideMatches, payers: { memberId: repo.userId, roles }, payerRows, today: clocks.get(settings)?.(), household, loans, outsideSums, guessOpen: true, leaseKeys: leasesOf(marks).map((lease) => lease.key) });
     if (!island.ok) return reprocessLocked(repo, settings);
     await writeEnrichment(repo, island.changed);
     await afterHooks.get(settings)?.(repo.userId, new Set([repo.userId]));

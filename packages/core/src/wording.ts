@@ -278,6 +278,9 @@ const isCreditText = (folded: string) => CREDIT.test(folded);
 const LEASE = /LEASING/;
 /** A lease in a folded text (YKSITYISLEASING, HUOLTOLEASING): rent for a car, with no loan to pay off. */
 export const isLeaseText = (folded: string) => LEASE.test(folded);
+const LEASE_HINT = words(alternation("LEASE_HINT_WORDS"));
+/** A folded text that suggests a lease of goods (an optician's glasses, equipment) rather than a loan: Tarkistettavat offers Leasing first. */
+export const isLeaseHintText = (folded: string) => LEASE_HINT.test(folded);
 // a bond or a capital loan: there the household is the lender
 const BOND = /INDEKSILAINA|DEBENTUUR|PAAOMALAINA|JOUKKOLAINA|JOUKKOVELKAKIRJA|VAIHTOVELKAKIRJA|VALTIONLAINA|OBLIGAATIO/;
 /** A folded text that the words and lenders above do not make a loan: a lease, a bond or a capital loan. */

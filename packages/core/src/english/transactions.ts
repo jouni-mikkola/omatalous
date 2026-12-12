@@ -133,7 +133,7 @@ export const EN_TRANSACTIONS: Record<keyof typeof FI_TRANSACTIONS, string> = {
   "category.transport": "Public transport and taxis",
   "category.car": "Car, fuel and parking",
   "category.vehicle_purchase": "Vehicle purchase",
-  "category.leasing": "Car leasing",
+  "category.leasing": "Lease",
   "category.telecom": "Phone and internet",
   "category.subscriptions": "Subscriptions and streaming",
   "category.health": "Health and pharmacy",

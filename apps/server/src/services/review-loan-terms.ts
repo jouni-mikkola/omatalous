@@ -95,6 +95,8 @@ interface LoanTermsDebt {
   placed: boolean;
   /** A credit whose kind the rows do not tell (core `LoanProposal.kindUnknown`): `kind` is no guess, and the row asks card, credit line or consumer credit. Absent otherwise. */
   kindUnknown?: true;
+  /** The rows' words suggest a lease of goods (core `LoanProposal.leaseLikely`): Leasing is offered first. Absent otherwise. */
+  leaseLikely?: true;
   /** The member's part of a month of payments, null when no monthly payment is known. */
   monthlyCents: number | null;
   /** The latest payment as the bank took it, filled in as the payment; null when the rows tell no monthly one. */
@@ -266,7 +268,7 @@ function proposedDebts({ ctx, inputs, stamp }: OwnView): Listed[] {
       const savedCards = unlinkedCreditLoans(inputs).map((loan) => ({ id: loan.id, name: loan.name }));
       return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, kindUnknown: true, terms, savedCards })];
     }
-    return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, terms, ...(p.estimate ? { estimate: p.estimate } : {}) })];
+    return [debt({ ...common, id: `proposal:${p.key}`, source: "proposal", kind: p.kind, placed: p.placed, terms, ...(p.estimate ? { estimate: p.estimate } : {}), ...(p.leaseLikely ? { leaseLikely: true as const } : {}) })];
   });
 }
 
