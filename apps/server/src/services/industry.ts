@@ -63,7 +63,7 @@ export async function askRegister(fetchFn: typeof fetch, name: string, household
 }
 
 /** The same door for a merchant asked by the business id of its rows: the same checks of the name, and the id must be a business id. */
-export async function askRegisterById(fetchFn: typeof fetch, name: string, businessId: string, household: ReadonlySet<string>): Promise<SearchResult> {
+async function askRegisterById(fetchFn: typeof fetch, name: string, businessId: string, household: ReadonlySet<string>): Promise<SearchResult> {
   return isLookupName(name) && !namesHousehold(name, household) && businessIdOf(businessId) === businessId ? findCompanyById(fetchFn, businessId) : { companies: [], complete: true };
 }
 

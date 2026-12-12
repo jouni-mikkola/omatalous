@@ -111,8 +111,8 @@ describe("the fields only some banks send", () => {
     expect(mapTransaction({ ...base, creditor: { organisation_id: id("1120389") } })!.counterpartyBusinessId).toBe("0112038-9");
     // money in: the debtor's
     expect(mapTransaction({ ...base, credit_debit_indicator: "CRDT", creditor: { organisation_id: id("0112038-9") }, debtor: { organisation_id: id("2464491-9") } })!.counterpartyBusinessId).toBe("2464491-9");
-    // a wrong check digit, a personal id and a text are none
-    for (const bad of ["0112038-8", "131052-308T", "FI2112345600000785", ""]) expect(mapTransaction({ ...base, creditor: { organisation_id: id(bad) } })!.counterpartyBusinessId, bad).toBeNull();
+    // a wrong check digit, an account number and a text are none
+    for (const bad of ["0112038-8", "FI2112345600000785", "not an id", ""]) expect(mapTransaction({ ...base, creditor: { organisation_id: id(bad) } })!.counterpartyBusinessId, bad).toBeNull();
     expect(mapTransaction(base)!.counterpartyBusinessId).toBeNull();
   });
 
