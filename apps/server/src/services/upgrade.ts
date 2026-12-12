@@ -21,6 +21,7 @@ import { rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { yieldToLoop } from "../platform/yield.ts";
 import type { Services } from "./context.ts";
+import { bankReferenceKey } from "./bank-occurrences.ts";
 import { reprocessLocked, withUserLock } from "./enrich.ts";
 
 const BUILD_KEY = "app_build";
@@ -75,6 +76,11 @@ const BUSINESS_ID_PATHS = {
 const FROM_START = "0.1.0";
 
 const DATA_STEPS: readonly DataStep[] = [
+  {
+    name: "bankReferences",
+    floor: FROM_START,
+    run: (repo) => repo.fillBankReferences(EB_SOURCE, bankReferenceKey),
+  },
   {
     // A row fetched by a version that did not store the bank's own code (before migration 0015, or after a rollback
     // to such a version) has it in the payload. Every run reads the rows still without one, before the history is

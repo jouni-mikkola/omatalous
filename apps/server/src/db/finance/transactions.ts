@@ -25,6 +25,9 @@ export interface StoredParty {
   description: string | null;
   reference: string | null;
   counterpartyIban: string | null;
+  bankReferenceKey: string | null;
+  /** Comparison without derived merchant spelling. */
+  readonly inputSignature: string;
   /** The bank-provided fields as `rowSignature` sums them up: equal to a fresh row's when nothing changed. */
   signature: string;
 }
@@ -92,8 +95,8 @@ const parsedJson = (text: string): unknown => {
   }
 };
 
-const partyOf = (r: Row) => ({ reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
-const storedParty = (r: Row): StoredParty => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r) });
+const partyOf = (r: Row) => ({ reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), bankReferenceKey: str(r.bank_reference_key), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
+const storedParty = (r: Row): StoredParty => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r), get inputSignature() { return signatureOf({ ...r, merchant: "" }); } });
 
 /**
  * What the transaction search matches: merchant, counterparty and
@@ -165,20 +168,21 @@ export class TransactionsRepo {
   async transactionKeys(accountId: string, from: string, to: string): Promise<StoredParty[]> {
     return (
       await this.ctx.db.all<Row>(
-        `SELECT id, source, ${SIGNATURE_COLUMNS} FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND booking_date BETWEEN ? AND ?`,
+        `SELECT id, source, bank_reference_key, ${SIGNATURE_COLUMNS} FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND booking_date BETWEEN ? AND ?`,
         [this.ctx.userId, accountId, from, to],
       )
     ).map(storedParty);
   }
 
-  /** Known occurrence numbers that fell outside the date window. Only this member's own account. */
-  async bookedByIds(accountId: string, ids: string[]): Promise<StoredParty[]> {
+  /** Also find repeated bank references outside the overlap, or after occurrences skipped as file twins. */
+  async bookedByReferences(accountId: string, keys: string[]): Promise<StoredParty[]> {
     const found: StoredParty[] = [];
-    for (let i = 0; i < ids.length; i += HISTORY_PAGE) {
+    for (let i = 0; i < keys.length; i += HISTORY_PAGE) {
       const rows = await this.ctx.db.all<Row>(
-        `SELECT id, source, ${SIGNATURE_COLUMNS} FROM transactions
-         WHERE user_id = ? AND account_id = ? AND status = 'booked' AND id IN (SELECT value FROM json_each(?))`,
-        [this.ctx.userId, accountId, JSON.stringify(ids.slice(i, i + HISTORY_PAGE))],
+        `SELECT t.id AS id, t.source, t.bank_reference_key, ${SIGNATURE_COLUMNS}
+         FROM json_each(?) AS wanted CROSS JOIN transactions t ON t.bank_reference_key = wanted.value
+         WHERE t.user_id = ? AND t.account_id = ? AND t.status = 'booked'`,
+        [JSON.stringify(keys.slice(i, i + HISTORY_PAGE)), this.ctx.userId, accountId],
       );
       found.push(...rows.map(storedParty));
     }
@@ -206,7 +210,7 @@ export class TransactionsRepo {
   /** The account's pending rows: a booked row replaces one, and a category or note the user set on it moves along. */
   async pendingRows(accountId: string): Promise<(StoredParty & { category: string; categorySource: string; note: string | null; notedAt: string | null })[]> {
     const rows = await this.ctx.db.all<Row>(
-      `SELECT id, source, ${SIGNATURE_COLUMNS}, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'`,
+      `SELECT id, source, bank_reference_key, ${SIGNATURE_COLUMNS}, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'`,
       [this.ctx.userId, accountId],
     );
     return rows.map((r) => ({
@@ -216,6 +220,7 @@ export class TransactionsRepo {
       source: String(r.source),
       ...partyOf(r),
       signature: signatureOf(r),
+      get inputSignature() { return signatureOf({ ...r, merchant: "" }); },
       category: String(r.category),
       categorySource: String(r.category_source),
       note: r.note === null ? null : String(r.note),
@@ -229,18 +234,18 @@ export class TransactionsRepo {
    */
   upsertStatements(txs: Omit<StoredTransaction, "userId">[], importedAt: string): Statement[] {
     return txs.map((t) => ({
-      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at, bank_reference_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET booking_date = excluded.booking_date, value_date = excluded.value_date,
               amount_cents = excluded.amount_cents, status = excluded.status, counterparty = excluded.counterparty,
               counterparty_iban = excluded.counterparty_iban, description = excluded.description,
               reference = excluded.reference, mcc = excluded.mcc, bank_txn_code = excluded.bank_txn_code,
               merchant = excluded.merchant, purchase_date = excluded.purchase_date, balance_after_cents = excluded.balance_after_cents,
-              bank_type = excluded.bank_type, paying_card = excluded.paying_card, counterparty_business_id = excluded.counterparty_business_id, raw = excluded.raw, search_text = excluded.search_text
+              bank_type = excluded.bank_type, paying_card = excluded.paying_card, counterparty_business_id = excluded.counterparty_business_id, raw = excluded.raw, search_text = excluded.search_text, bank_reference_key = excluded.bank_reference_key
             WHERE transactions.user_id = excluded.user_id`,
       params: [
         t.id, this.ctx.userId, t.accountId, t.bookingDate, t.valueDate, t.amountCents, t.currency, t.status, t.counterparty,
         t.counterpartyIban, t.description, t.reference, t.mcc, t.bankTxnCode ?? null, t.merchant, t.category, t.categorySource,
-        t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null, t.raw, searchText(t), importedAt,
+        t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null, t.raw, searchText(t), importedAt, t.bankReferenceKey ?? null,
       ],
     }));
   }
@@ -396,6 +401,32 @@ export class TransactionsRepo {
       if (rows.length < HISTORY_PAGE) return filled;
       after = String(rows[rows.length - 1]!.id);
       await yieldToLoop();
+    }
+  }
+
+  /** Only the two possible bank identifiers are read, never the full response. */
+  async fillBankReferences(source: string, keyOf: (accountId: string, ref: string) => string): Promise<number> {
+    let after = "";
+    let filled = 0;
+    for (;;) {
+      const rows = await this.ctx.db.all<Row>(
+        `SELECT id, account_id,
+          CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END AS entry,
+          CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END AS txn
+         FROM transactions WHERE user_id = ? AND source = ? AND bank_reference_key IS NULL AND json_valid(raw)
+         AND id > ? ORDER BY id LIMIT ?`,
+        [this.ctx.userId, source, after, HISTORY_PAGE],
+      );
+      const writes: Statement[] = [];
+      for (const r of rows) {
+        const ref = [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim());
+        if (!ref) continue;
+        writes.push({ sql: "UPDATE transactions SET bank_reference_key = ? WHERE user_id = ? AND id = ? AND bank_reference_key IS NULL", params: [keyOf(String(r.account_id), ref), this.ctx.userId, String(r.id)] });
+      }
+      await this.batchInChunks(writes);
+      filled += writes.length;
+      if (rows.length < HISTORY_PAGE) return filled;
+      after = String(rows.at(-1)!.id);
     }
   }
 

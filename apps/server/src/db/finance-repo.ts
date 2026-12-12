@@ -124,7 +124,7 @@ export class FinanceRepo {
   allTransactionsWithSearchText() { return this.transactions.allTransactionsWithSearchText(); }
   getTransaction(id: string) { return this.transactions.getTransaction(id); }
   transactionsByIds(ids: readonly string[]) { return this.transactions.transactionsByIds(ids); }
-  bookedByIds(accountId: string, ids: string[]) { return this.transactions.bookedByIds(accountId, ids); }
+  bookedByReferences(accountId: string, ids: string[]) { return this.transactions.bookedByReferences(accountId, ids); }
   transactionKeys(accountId: string, from: string, to: string) { return this.transactions.transactionKeys(accountId, from, to); }
   latestBookingDate(accountId: string, source: string) { return this.transactions.latestBookingDate(accountId, source); }
   earliestBookingDate(accountId: string, source: string) { return this.transactions.earliestBookingDate(accountId, source); }
@@ -140,6 +140,7 @@ export class FinanceRepo {
   updateMerchants(changes: { id: string; merchant: string }[]) { return this.transactions.updateMerchants(changes); }
   fillBankCodes(source: string, path: string, codeOf: (field: unknown) => string | null) { return this.transactions.fillBankCodes(source, path, codeOf); }
   fillBankRowFields(...args: Parameters<TransactionsRepo["fillBankRowFields"]>) { return this.transactions.fillBankRowFields(...args); }
+  fillBankReferences(...args: Parameters<TransactionsRepo["fillBankReferences"]>) { return this.transactions.fillBankReferences(...args); }
   fillBusinessIds(...args: Parameters<TransactionsRepo["fillBusinessIds"]>) { return this.transactions.fillBusinessIds(...args); }
   refreshSearchText() { return this.transactions.refreshSearchText(); }
   writeSearchText(rows: readonly { id: string; merchant: string; counterparty: string | null; description: string | null; searchText: string | null }[]) {

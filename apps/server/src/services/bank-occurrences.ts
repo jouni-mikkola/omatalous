@@ -2,91 +2,99 @@ import type { RawTransaction } from "@banking/core";
 import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-repo.ts";
 import { stableId } from "../platform/ids.ts";
 
-type Entry = { r: RawTransaction; id: string };
-type Group = { rows: Entry[]; ids: string[]; prefix: string };
+type Entry = { r: RawTransaction; id: string; bankReferenceKey?: string };
+type Group = { rows: Entry[]; saved: Map<string, StoredParty>; prefix: string };
+
+/** Index by account and bank reference, including when a hold becomes a booking. Keep the existing row ids. */
+export const bankReferenceKey = (accountId: string, reference: string): string => stableId(JSON.stringify([accountId, reference]));
 
 /**
- * An external reference can occur more than once. Its occurrence numbers are persistent once assigned:
- * the member's notes and categories belong to the purchase, not to the order of the next answer.
- * Reserve exact matches before settling changed rows, even when only one of a pair is returned.
+ * Reserve full matches before settling changed rows, even when only one of a pair is returned.
+ * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
  */
-function assign(group: Group, known: Map<string, StoredParty>): void {
-  const available = new Map<string, StoredParty>();
-  for (const id of group.ids) {
-    const saved = known.get(id);
-    if (saved) available.set(id, saved);
-  }
-  if (!available.size) return;
-  let remaining = group.rows;
-  type Key = Pick<RawTransaction, "bookingDate" | "amountCents" | "counterparty" | "description" | "reference" | "counterpartyIban">;
-  const match = (key: (t: Key) => string) => {
+function assign({ rows, saved, prefix }: Group): void {
+  if (!saved.size) return;
+  const available = new Map(saved);
+  const repeated = rows.length > 1 || saved.size > 1;
+  let remaining = rows.filter((entry) => {
+    const current = available.get(entry.id);
+    if (!current || current.inputSignature !== rowSignature({ ...entry.r, merchant: "" })) return true;
+    available.delete(entry.id);
+    return false;
+  });
+  const match = (key: (t: StoredParty | RawTransaction) => string | null) => {
+    if (!remaining.length || !available.size) return;
     const buckets = new Map<string, string[]>();
-    for (const saved of available.values()) {
-      const k = key(saved);
+    for (const old of available.values()) {
+      const k = key(old);
+      if (k === null) continue;
       const bucket = buckets.get(k);
-      if (bucket) bucket.push(saved.id);
-      else buckets.set(k, [saved.id]);
+      if (bucket) bucket.push(old.id);
+      else buckets.set(k, [old.id]);
     }
-    for (const ids of buckets.values()) ids.reverse();
     remaining = remaining.filter((entry) => {
-      const id = buckets.get(key(entry.r))?.pop();
+      const k = key(entry.r);
+      const id = k === null ? undefined : buckets.get(k)?.pop();
       if (!id) return true;
       entry.id = id;
       available.delete(id);
       return false;
     });
   };
-  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description, t.reference, t.counterpartyIban]));
-  if (remaining.length) match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]));
-  if (remaining.length) match((t) => JSON.stringify([t.bookingDate, t.amountCents]));
-  if (remaining.length) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
-  // Changed purchases take the remaining numbers in their original order. New occurrences follow.
-  const free = [...available.keys(), ...group.ids.filter((id) => !known.has(id))];
-  for (const [i, entry] of remaining.entries()) entry.id = free[i]!;
+  match((t) => "inputSignature" in t ? t.inputSignature : rowSignature({ ...t, merchant: "" }));
+  // A corrected price sticks to its own reference and text before another purchase of the old price.
+  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.counterparty, t.reference, t.counterpartyIban]) : null);
+  match((t) => t.description ? JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference, t.counterpartyIban]) : null);
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.reference, t.counterpartyIban]));
+  if (!repeated) {
+    // A single reference can have its amount or party corrected by the bank.
+    match((t) => JSON.stringify([t.bookingDate, t.amountCents]));
+    match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
+  }
+  // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.
+  let number = 0;
+  for (const entry of remaining) {
+    do {
+      entry.id = stableId(prefix + number++);
+    } while (saved.has(entry.id));
+  }
 }
 
-/**
- * The date window may contain only a later occurrence. Look up the missing numbers by id, in batches, until
- * the first unused number. The common case (one unchanged row) costs no additional database read.
- */
+/** Retrieve sparse occurrence numbers by their reference. An unchanged single booking needs no extra read. */
 export async function retainBankIds(repo: FinanceRepo, accountId: string, entries: Entry[], existing: StoredParty[], pending: StoredParty[]): Promise<void> {
   const known = new Map([...existing, ...pending].map((s) => [s.id, s]));
   const groups = new Map<string, Group>();
   for (const entry of entries) {
-    const r = entry.r;
+    const { r } = entry;
     if (!r.externalId) continue;
-    const prefix = `${accountId}|${r.status}|x|${r.externalId}|`;
-    const group = groups.get(prefix);
-    if (group) group.rows.push(entry);
-    else groups.set(prefix, { rows: [entry], ids: [], prefix });
+    const key = entry.bankReferenceKey = bankReferenceKey(accountId, r.externalId);
+    const groupKey = r.status + key;
+    let group = groups.get(groupKey);
+    if (!group) groups.set(groupKey, (group = { rows: [], saved: new Map(), prefix: `${accountId}|${r.status}|x|${r.externalId}|` }));
+    group.rows.push(entry);
+    // A restored row can predate the lookup key. Its existing occurrence number still counts.
+    const old = known.get(entry.id);
+    if (old) group.saved.set(old.id, old);
   }
-  let todo: Group[] = [];
-  for (const group of groups.values()) {
-    const first = group.rows[0]!;
-    const saved = known.get(first.id);
-    if (group.rows.length === 1 && saved && saved.signature === rowSignature({ ...first.r, merchant: saved.merchant })) continue;
-    todo.push(group);
-  }
-  while (todo.length) {
-    const missing: string[] = [];
-    for (const g of todo) {
-      const end = g.ids.length ? g.ids.length * 2 : g.rows.length + 1;
-      for (let i = g.ids.length; i < end; i++) {
-        const id = stableId(g.prefix + i);
-        g.ids.push(id);
-        if (g.rows[0]!.r.status === "booked" && !known.has(id)) missing.push(id);
-      }
+  const include = (rows: StoredParty[], status: string) => {
+    for (const old of rows) {
+      if (old.bankReferenceKey) groups.get(status + old.bankReferenceKey)?.saved.set(old.id, old);
     }
-    if (missing.length) {
-      for (const saved of await repo.bookedByIds(accountId, missing)) {
-        known.set(saved.id, saved);
-        existing.push(saved);
-      }
-    }
-    todo = todo.filter((group) => {
-      if (known.has(group.ids.at(-1)!)) return true;
-      assign(group, known);
-      return false;
-    });
+  };
+  include(existing, "booked");
+  include(pending, "pending");
+  const outside: string[] = [];
+  for (const g of groups.values()) {
+    const first = g.rows[0]!;
+    if (first.r.status !== "booked") continue;
+    const old = g.saved.get(first.id);
+    if (g.rows.length === 1 && old && old.signature === rowSignature({ ...first.r, merchant: old.merchant })) continue;
+    outside.push(first.bankReferenceKey!);
   }
+  if (outside.length) {
+    const extra = (await repo.bookedByReferences(accountId, outside)).filter((r) => !known.has(r.id));
+    include(extra, "booked");
+    for (const row of extra) existing.push(row);
+  }
+  for (const group of groups.values()) assign(group);
 }

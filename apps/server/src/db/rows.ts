@@ -55,6 +55,8 @@ export interface Connection {
 }
 
 export interface StoredTransaction extends Transaction {
+  /** Internal lookup key supplied at ingest only. No account data or export needs it. */
+  bankReferenceKey?: string | null;
   userId: string;
   valueDate: string | null;
   reference: string | null;

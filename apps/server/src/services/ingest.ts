@@ -81,15 +81,16 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const existing = dates.length ? await repo.transactionKeys(accountId, dates[0]!, dates[dates.length - 1]!) : [];
   // ids first: the occurrence counter numbers identical rows in the order they came
   const seenBase = new Map<string, number>();
-  const entries: { r: RawTransaction; id: string; party: Party }[] = [];
+  const entries: { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string }[] = [];
   for (const r of [...booked, ...pending]) {
     // a first sync or a big CSV is tens of thousands of rows: give the event loop back now and then
     if (entries.length % 2000 === 1999) await yieldToLoop();
     const base = r.externalId
       ? `x|${r.externalId}`
       : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.description ?? "")}`;
-    const occurrence = seenBase.get(base) ?? 0;
-    seenBase.set(base, occurrence + 1);
+    const counter = r.externalId ? r.status + base : base;
+    const occurrence = seenBase.get(counter) ?? 0;
+    seenBase.set(counter, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
     entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
   }
@@ -131,7 +132,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const takenStored = new Set<string>();
   const droppedPending = new Set<string>();
   const pendingEntries = entries.filter((e) => e.r.status === "pending");
-  type Candidate = { id: string; r: RawTransaction; party: Party };
+  type Candidate = (typeof entries)[number];
   /** The note of a stored pending row that a row of this answer takes over, by the id of the row that takes it. */
   const carriedNotes = new Map<string, { note: string; notedAt: string }>();
   const carryNote = (id: string, from: { note: string | null; notedAt: string | null } | undefined) => {
@@ -143,24 +144,49 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       const days = daysBetween(p.bookingDate, e.r.bookingDate);
       return !takenStored.has(p.id) && (p.categorySource === "user" || p.note !== null) && p.amountCents === e.r.amountCents && days >= from && days <= to && sameParty(p, e.party);
     });
-  /**
-   * A new booked row replaces the pending row it is dated on or up to a week after: one in this answer
-   * (dropped) or one stored. Returns the user's category on that pending row. The sync replaces all stored
-   * pending rows, so a stored one only hands its category over, and a few days either way are allowed there.
-   */
+  // Prefer a bank reference, then a payment reference and text. A second purchase of the same
+  // amount must not claim a marked hold before the closer booking later in the same answer.
+  const holds = new Map<string, { id: string; r: Pick<RawTransaction, "amountCents" | "description" | "bookingDate" | "reference">; key?: string | null; party: Party; current: boolean }>();
+  for (const p of stored) holds.set(p.id, { id: p.id, r: p, key: p.bankReferenceKey, party: p, current: false });
+  for (const p of pendingEntries) holds.set(p.id, { id: p.id, r: p.r, key: p.bankReferenceKey, party: p.party, current: true });
+  const bookings = new Map<number, Candidate[]>();
+  if (holds.size && !opts.keepPending) {
+    for (const e of entries) {
+      if (e.r.status !== "booked" || existingIds.has(e.id)) continue;
+      const group = bookings.get(e.r.amountCents);
+      if (group) group.push(e);
+      else bookings.set(e.r.amountCents, [e]);
+    }
+  }
+  const replacements = new Map<string, { id: string; score: number }[]>();
+  for (const p of holds.values()) {
+    let best = -1;
+    let choices: Candidate[] = [];
+    for (const e of bookings.get(p.r.amountCents) ?? []) {
+      const days = daysBetween(p.r.bookingDate, e.r.bookingDate);
+      if (days < (p.current ? 0 : -BOOKING_DELAY_DAYS) || days > BOOKING_DELAY_DAYS || !sameParty(p.party, e.party)) continue;
+      const sameKey = p.key && p.key === e.bankReferenceKey;
+      const sameReference = p.r.reference && p.r.reference === e.r.reference;
+      const sameText = p.r.description && p.r.description === e.r.description;
+      const score = (sameKey ? 8 : 0) + (sameReference ? 4 : 0) + (sameText ? 2 : 0) + Number(fold(p.party.merchant) === fold(e.party.merchant));
+      if (score > best) {
+        best = score;
+        choices = [];
+      }
+      if (score === best) choices.push(e);
+    }
+    for (const choice of choices) {
+      const list = replacements.get(choice.id) ?? [];
+      list.push({ id: p.id, score: best });
+      replacements.set(choice.id, list);
+    }
+  }
   const replaceOldPending = (e: Candidate): string | null => {
-    const inAnswer = closest(
-      pendingEntries
-        .filter((p) => {
-          const days = daysBetween(p.r.bookingDate, e.r.bookingDate);
-          return !droppedPending.has(p.id) && p.r.amountCents === e.r.amountCents && days >= 0 && days <= BOOKING_DELAY_DAYS && sameParty(p.party, e.party);
-        })
-        .map((p) => ({ ...p.party, id: p.id })),
-      e.party,
-    );
-    if (inAnswer) droppedPending.add(inAnswer.id);
-    const sameRow = inAnswer ? stored.find((p) => p.id === inAnswer.id && !takenStored.has(p.id)) : undefined;
-    const row = sameRow ?? closest(storedLike(e, -BOOKING_DELAY_DAYS, BOOKING_DELAY_DAYS), e.party);
+    const choices = replacements.get(e.id)?.filter((p) => !takenStored.has(p.id) && !droppedPending.has(p.id));
+    if (!choices?.length) return null;
+    const best = choices.reduce((a, b) => b.score > a.score || (b.score === a.score && holds.get(b.id)!.current && !holds.get(a.id)!.current) ? b : a);
+    if (holds.get(best.id)!.current) droppedPending.add(best.id);
+    const row = stored.find((p) => p.id === best.id);
     if (row) takenStored.add(row.id);
     carryNote(e.id, row);
     return row?.categorySource === "user" ? row.category : null;
@@ -203,6 +229,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const row: Omit<StoredTransaction, "userId"> = {
       id,
       accountId,
+      bankReferenceKey: entry.bankReferenceKey,
       bookingDate: r.bookingDate,
       valueDate: r.valueDate,
       amountCents: r.amountCents,
