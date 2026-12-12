@@ -16,8 +16,6 @@
  * (Asetukset > Palvelin).
  */
 import {
-  businessIdLookups,
-  businessIdOf,
   categoryByTradeWord,
   categoryForCompany,
   formQuery,
@@ -25,11 +23,11 @@ import {
   industryCandidates,
   type IndustryMatch,
   isLookupName,
-  matchBusinessId,
   matchCompany,
   namesHousehold,
   shorterQuery,
 } from "@banking/core";
+import { businessIdLookups, businessIdOf, matchBusinessId } from "@banking/core/register-ids";
 import { findCompanyById, RegistryError, type SearchResult, searchCompanies } from "../providers/prh/client.ts";
 import type { Services } from "./context.ts";
 import { reprocess } from "./enrich.ts";
@@ -145,7 +143,7 @@ export async function lookupIndustries(s: Services, opts: { limit?: number; paus
         let match: IndustryMatch;
         try {
           const businessId = idOf.get(merchant);
-          match = businessId ? matchBusinessId(businessId, (await askRegisterById(fetchFn, merchant, businessId, household)).companies, { byName: categoryByTradeWord }) : await searchByName(merchant);
+          match = businessId ? matchBusinessId(businessId, (await askRegisterById(fetchFn, merchant, businessId, household)).companies, categoryByTradeWord) : await searchByName(merchant);
           // an id the register does not know leaves a name that is a candidate to the name search
           if (businessId && match.status === "none" && nameCandidates.has(merchant)) match = await searchByName(merchant);
         } catch (err) {

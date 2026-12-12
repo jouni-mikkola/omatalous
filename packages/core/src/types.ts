@@ -151,7 +151,7 @@ export interface Transaction {
   bankType?: string | null;
   /** The last four digits of the card that paid a row of an account. */
   payingCard?: string | null;
-  /** The counterpart's business id (Y-tunnus) as the bank gave it (`businessIdOf`); not loaded with the history, read by the register lookup alone. */
+  /** The counterpart's business id (Y-tunnus) as the bank gave it (`businessIdOf`, stored as `counterparty_business_id`): the row pays or is paid by a business. */
   counterpartyBusinessId?: string | null;
   /** The payment's reference number as the bank gave it: null or empty is a payment with none. A row built without the field (the kit, the demo) says nothing either way. */
   reference?: string | null;

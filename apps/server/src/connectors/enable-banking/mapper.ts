@@ -1,4 +1,5 @@
-import { type AccountType, businessIdOf, type RawTransaction } from "@banking/core";
+import type { AccountType, RawTransaction } from "@banking/core";
+import { businessIdOf } from "@banking/core/register-ids";
 import type { AccountDetails, BalanceReading, BankAccountFields, RefusalReason } from "../types.ts";
 import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./types.ts";
 

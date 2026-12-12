@@ -50,7 +50,6 @@ export * from "./categorize-patterns.ts";
 export * from "./categorize-own-rule.ts";
 export * from "./rule-key.ts";
 export * from "./industry.ts";
-export * from "./business-id.ts";
 export { householdWords, nameMayBePerson } from "./payee-guard.ts";
 export { type GuessCandidate, payeeGuesser } from "./payee-guess.ts";
 export { companyForms } from "./wording.ts";
