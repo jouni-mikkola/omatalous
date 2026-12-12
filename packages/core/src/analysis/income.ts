@@ -216,7 +216,10 @@ export function incomeTypes(txs: readonly AnalysisTx[]): Map<string, IncomeType>
   const out = new Map<string, IncomeType>();
   const income = txs.filter(isIncomeRow);
   for (const t of income) out.set(t.id, incomeTypeOf(t));
-  for (const rows of payersOf(income).values()) refinePay(rows, out);
+  const employers = payersOf(income);
+  for (const rows of employers.values()) refinePay(rows, out);
+  // an employer's own bonus row that no rule read as pay (no salary word, so a default row) is other pay, not income of an unknown type
+  for (const t of income) if ((out.get(t.id) === "unknown" || out.get(t.id) === "other_income") && employers.has(payerKey(t)) && OTHER_PAY_WORDS.test(textOf(t))) out.set(t.id, "other_pay");
   return out;
 }
 

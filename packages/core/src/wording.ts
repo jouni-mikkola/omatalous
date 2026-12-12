@@ -179,7 +179,7 @@ export const isRefundText = (folded: string) => REFUND_TEXT.test(folded);
  * A cost claim an employer pays back (a travel claim, an expense report) in a folded text, Finnish, Swedish and English,
  * as a regex alternation. Such a row is a reimbursement, and the income report holds it apart from the other refunds.
  */
-const EXPENSE_CLAIM_WORDS = String.raw`MATKALASKU|KULULASKU|KULUKORVAUS|MATKAKORVAUS|MATKAKULU[A-Z]*|KILOMETRIKORVAUS|RESERAKNING|RESEERSATTNING|KOSTNADSERSATTNING|TRAVEL EXPENSES?|TRAVEL CLAIM|EXPENSE CLAIM|EXPENSE REPORT`;
+const EXPENSE_CLAIM_WORDS = String.raw`MATKALASKU|KULULASKU|KULUKORVAUS|MATKAKORVAUS|MATKAKULU[A-Z]*|KILOMETRIKORVAUS|KOKOPAIVARAHA|OSAPAIVARAHA|ULKOMAANPAIVARAHA|RESERAKNING|RESEERSATTNING|KOSTNADSERSATTNING|TRAVEL EXPENSES?|TRAVEL CLAIM|EXPENSE CLAIM|EXPENSE REPORT`;
 // a payroll system glues the claim's days or number on: only a letter ends the word
 const EXPENSE_CLAIM_TEXT = words(EXPENSE_CLAIM_WORDS, true);
 export const isExpenseClaimText = (folded: string): boolean => EXPENSE_CLAIM_TEXT.test(folded);

@@ -15,7 +15,9 @@ export function taxYearCsv(r: TaxYearReport, say: Say, label: (category: string)
   lines.push([say("tax.intro", { year: r.year }), null, null, null]);
   for (const t of r.income.types.filter((x) => x.earned)) lines.push([say("tax.income"), t.label, null, euros(t.totalCents)]);
   lines.push([say("tax.income"), say("sheet.total"), null, euros(r.income.earnedCents)]);
-  const other = r.income.types.filter((x) => !x.earned);
+  const claims = r.income.types.filter((x) => x.type === "expense_claim");
+  for (const t of claims) lines.push([say("tax.claims"), t.label, null, euros(t.totalCents)]);
+  const other = r.income.types.filter((x) => !x.earned && x.type !== "expense_claim");
   for (const t of other) lines.push([say("tax.other_income"), t.label, null, euros(t.totalCents)]);
   if (other.length) lines.push([say("tax.other_income"), say("sheet.total"), null, euros(r.income.otherCents)]);
   part(say("tax.refunds"), r.refunds.rows);
