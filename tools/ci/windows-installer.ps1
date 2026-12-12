@@ -25,7 +25,7 @@ $desktop = Join-Path $env:PUBLIC 'Desktop\Omatalous.lnk'
 function Fail($message) {
   Write-Host "windows-installer: $message"
   foreach ($dir in $logDir, (Join-Path $dataRoot 'logs')) {
-    if (Test-Path $dir) { Get-ChildItem $dir -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 | Write-Host } }
+    if (Test-Path $dir) { Get-ChildItem $dir -File | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 | Where-Object { $_ -notmatch "#koodi=" } | Write-Host } }
   }
   exit 1
 }
@@ -78,8 +78,16 @@ $own = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notl
 if ((Test-Path $root) -or (Test-Path $dataRoot)) { Fail "there is an Omatalous on this computer already ($root or $dataRoot)" }
 Say "the installer is $([math]::Round((Get-Item $Setup).Length / 1MB, 1)) MB"
 
+# First make the settings path unusable. A failed helper must fail even a silent installation.
+$blocked = Join-Path $dataRoot 'omatalous.env'
+New-Item -ItemType Directory -Force $blocked | Out-Null
+$bad = Start-Process $Setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+if ($bad.ExitCode -ne 20) { Fail "a failed install returned $($bad.ExitCode)" }
+Remove-Item -LiteralPath $blocked
+
 # 1
 $seconds = Install 'first' @()
+if (Select-String -Path "$logDir\first.log" -SimpleMatch '#koodi=' -Quiet) { Fail 'the setup address reached the installer log' }
 $port = Port
 if (-not (Health "127.0.0.1:$port")) { Fail "/api/health does not answer on port $port" }
 $page = Invoke-WebRequest -Uri "http://localhost:$port/" -TimeoutSec 10
@@ -103,12 +111,12 @@ Say "installed in $seconds s: version $($entry.DisplayVersion) answers on port $
 
 # 2
 $link = Helper setup-link
-if ($link -notmatch "^http://localhost:$port/#koodi=([a-z0-9]{4}(-[a-z0-9]{4}){3})$") { Fail "the setup link is '$link'" }
+if ($link -notmatch "^http://localhost:$port/#koodi=([a-z0-9]{4}(-[a-z0-9]{4}){3})$") { Fail 'the setup link has the wrong form' }
 $body = @{ code = $Matches[1]; username = 'aino'; displayName = 'Aino'; password = 'laituri-kanootti-7421'; confirm = 'laituri-kanootti-7421' } | ConvertTo-Json
 $made = Invoke-WebRequest -Uri "http://localhost:$port/api/auth/setup" -Method Post -Body $body -ContentType 'application/json' -Headers (Page $port) -SkipHttpErrorCheck -TimeoutSec 20
 if ($made.StatusCode -ne 200) { Fail "the code of the setup link did not make the first user: $($made.StatusCode) $($made.Content)" }
 $link = Helper setup-link
-if ($link -ne "http://localhost:$port/") { Fail "with a user the link is '$link', not the plain address" }
+if ($link -ne "http://localhost:$port/") { Fail 'expected the plain address after setup' }
 Say 'the setup link carries a code that makes the first user, and is the plain address after that'
 
 # 3
