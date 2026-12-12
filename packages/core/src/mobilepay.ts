@@ -70,6 +70,15 @@ const isShareOf = (share: number, purchase: number): boolean => {
   return false;
 };
 
+/** How far a person's payment may be from the purchase or its half, in cents of the payment. */
+const PERSON_TOLERANCE = 50;
+
+/**
+ * Whether money in from a named person pays for a purchase of the household: the whole purchase or half of it, off by 50
+ * cents at most. A sum in whole euros meets a price by chance, so it counts only with cents.
+ */
+export const isPaymentFor = (share: number, purchase: number): boolean => share % 100 !== 0 && [1, 2].some((n) => Math.abs(share * n - purchase) <= PERSON_TOLERANCE * n);
+
 /** Whether `sum` is what the other payers pay together: the purchase less the household's own share, for some number of payers. */
 const isOthersTogether = (sum: number, purchase: number): boolean => {
   for (let n = MIN_PAYERS; n <= MAX_PAYERS; n++) if (Math.abs(sum * n - purchase * (n - 1)) <= SHARE_TOLERANCE * n) return true;

@@ -445,16 +445,16 @@ describe("money from a person", () => {
     const asked = (rows: readonly Transaction[]) =>
       buildQuestions(contextOf(rows), { from: "2026-10-01", to: TODAY }, { ...NO_INPUTS, payers: { memberId: "m", roles: [] } }).items.filter((i) => i.kind === "payer");
 
-    it("is asked for a payer whose money settled payments whole, at the sum that came in", () => {
+    it("is not asked for a person whose money settled payments whole: each row is read alone", () => {
       const rows = [to("2026-10-04", 400, MATTI), from("2026-10-11", 350, MATTI)];
       expect(contextOf(rows).netted.size).toBe(1);
-      expect(asked(rows)).toMatchObject([{ cents: 35_000, count: 1, options: expect.arrayContaining(["own_money"]) }]);
+      expect(asked(rows)).toEqual([]);
     });
 
-    it("is asked for a payer whose money settled payments in part, and for the rows that settled nothing", () => {
+    it("is not asked for a person whose money settled payments in part, nor for the rows that settled nothing", () => {
       const rows = [to("2026-10-04", 50, MATTI), from("2026-10-11", 350, MATTI), from("2026-11-02", 30, MATTI)];
       expect(contextOf(rows).netted.size).toBe(1);
-      expect(asked(rows)).toMatchObject([{ cents: 38_000, count: 2, options: expect.arrayContaining(["own_money"]) }]);
+      expect(asked(rows)).toEqual([]);
     });
   });
 

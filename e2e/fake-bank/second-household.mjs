@@ -126,7 +126,8 @@ export function secondHousehold(today) {
     add("chk", back, 22, -190, "Palvelumaksu", { name: "ESIMERKKIPANKKI OYJ" }, "fees");
     // money to a person now and then (a steady payee is a series, not a gift: the rules read it as before)
     if (back % 3 !== 1) add("chk", back, 12, -between(1200, 5000), "Pikasiirto", { name: "HEIKKINEN SAARA", iban: IBAN.sister }, "p2p");
-    if (back % 2 === 0) add("chk", back, 19, between(1500, 4500), "Pikasiirto", { name: "KOSKINEN JARI", iban: IBAN.friend }, "p2p_in");
+    // whole euros, which no purchase of the household is paid back by
+    if (back % 2 === 0) add("chk", back, 19, Math.round(between(1500, 4500) / 100) * 100, "Pikasiirto", { name: "KOSKINEN JARI", iban: IBAN.friend }, "p2p_in");
     if (back % 2 === 1) add("chk", back, 9, -between(6000, 12_000), "Automaattinosto", {}, "cash", { mcc: "6011" });
     if (back === 5) add("chk", back, 6, 41_000, "Veronpalautus", { name: "VEROHALLINTO" }, "tax_refund", { ref: "20261" });
     // debit card purchases on the checking account: the shop is the payee, the message says how it was paid
