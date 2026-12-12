@@ -25,6 +25,7 @@ export const FI_SET_RI = {
   "set.ri.credit_card": "Luottokortti",
   "set.ri.credit_kind_not_known": "Luotto, laji ei tiedossa",
   "set.ri.joint_account_account": "Yhteinen tili {account}",
+  "set.ri.cash_deposit_place": "Käteispano, {place}",
   "set.ri.subscription": "Tilaus",
   "set.ri.housing": "Asuminen",
   "set.ri.home_loan": "Asuntolaina",

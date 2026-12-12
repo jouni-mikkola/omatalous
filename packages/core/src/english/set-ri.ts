@@ -23,6 +23,7 @@ export const EN_SET_RI: Record<keyof typeof FI_SET_RI, string> = {
   "set.ri.credit_card": "Credit card",
   "set.ri.credit_kind_not_known": "Credit, kind not known",
   "set.ri.joint_account_account": "Joint account {account}",
+  "set.ri.cash_deposit_place": "Cash deposit, {place}",
   "set.ri.subscription": "Subscription",
   "set.ri.housing": "Housing",
   "set.ri.home_loan": "Mortgage",
