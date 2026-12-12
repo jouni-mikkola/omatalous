@@ -114,10 +114,10 @@ const explainsPayment = (r: Transaction): boolean => isRepayer(r) && r.categoryS
  */
 function explainedPayments(next: readonly Transaction[], skip: ReadonlySet<string>, returns: ReadonlyMap<string, string>): Set<string> {
   const byId = new Map(next.map((t) => [t.id, t]));
-  const refunded = new Set([...returns].filter(([back, paid]) => byId.get(back)?.amountCents === Math.abs(byId.get(paid)?.amountCents ?? Number.NaN)).map(([, paid]) => paid));
-  const explained = new Set<string>(refunded);
+  const explained = new Set<string>();
+  for (const [back, paid] of returns) if (byId.get(back)!.amountCents === Math.abs(byId.get(paid)!.amountCents)) explained.add(paid);
   const used = new Set<string>();
-  for (const t of next.filter((t) => t.amountCents < 0 && !t.isTransfer && isTopUpService(t) && !refunded.has(t.id))) {
+  for (const t of next.filter((t) => t.amountCents < 0 && !t.isTransfer && isTopUpService(t) && !explained.has(t.id))) {
     const date = t.purchaseDate ?? t.bookingDate;
     const repayment = next.find((r) => {
       const days = daysBetween(date, r.bookingDate);
