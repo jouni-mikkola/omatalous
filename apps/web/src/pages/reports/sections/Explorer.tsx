@@ -143,6 +143,12 @@ function Explorer({ ctx }: SectionProps) {
               onPart={(key) => setPart((was) => (was === key ? null : key))}
               label={t("rpt.ex_category_chart", { name: category.label })}
             />
+            {months.some((m) => (m.previous ?? 0) > 0) && (
+              <p className="ex-key" aria-hidden="true">
+                <i />
+                {t("rpt.ex_last_year_key")}
+              </p>
+            )}
           </>
         ) : (
           <MoneyFlowMonths months={sm.months} picked={ownMonth} whole={false} onPick={(m) => go({ m })} />

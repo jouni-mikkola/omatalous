@@ -134,6 +134,7 @@ export const FI_REPORTS_5 = {
   "rpt.page_explore": "Menojen erittely",
   "rpt.ex_category_chart": "{name} kuukausittain; valitse kuukausi",
   "rpt.ex_crumbs": "Missä olet",
+  "rpt.ex_last_year_key": "Sama kuukausi vuotta aiemmin",
   "rpt.ex_count_one": "{count} ostos",
   "rpt.ex_count_many": "{count} ostosta",
   "rpt.ex_refund_one": "{count} palautus",

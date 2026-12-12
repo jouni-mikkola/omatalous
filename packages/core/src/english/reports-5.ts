@@ -131,6 +131,7 @@ export const EN_REPORTS_5: Record<keyof typeof FI_REPORTS_5, string> = {
   "rpt.page_explore": "Spending breakdown",
   "rpt.ex_category_chart": "{name} by month; pick a month",
   "rpt.ex_crumbs": "Where you are",
+  "rpt.ex_last_year_key": "The same month a year earlier",
   "rpt.ex_count_one": "{count} purchase",
   "rpt.ex_count_many": "{count} purchases",
   "rpt.ex_refund_one": "{count} refund",
