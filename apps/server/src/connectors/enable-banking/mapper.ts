@@ -1,4 +1,4 @@
-import type { AccountType, RawTransaction } from "@banking/core";
+import { type AccountType, foreignCurrencyOf, type RawTransaction } from "@banking/core";
 import { businessIdOf } from "@banking/core/register-ids";
 import type { AccountDetails, BalanceReading, BankAccountFields, RefusalReason } from "../types.ts";
 import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./types.ts";
@@ -129,9 +129,13 @@ function essentials(t: EbTransaction, timeZone?: string) {
   const valueDate = bankDate(t?.value_date, timeZone);
   const bookingDate = bankDate(t?.booking_date, timeZone) ?? purchased ?? valueDate;
   const signed = amountToCents(t?.transaction_amount?.amount);
-  const currency = textField(t?.transaction_amount?.currency).trim().toUpperCase();
+  // An explicit but unrecognised code on a booking belongs to the separate unknown-currency list.
+  // A missing field or an unreadable hold could hide an existing reservation and its note.
+  const sent = t?.transaction_amount?.currency;
+  const code = foreignCurrencyOf(sent);
+  const currency = typeof sent === "string" && (status === "booked" || code !== "XXX") ? code : null;
   const out = !!t && outgoing(t, signed);
-  return { status, bookingDate, purchased, valueDate, signed, currency: /^[A-Z]{3}$/.test(currency) ? currency : null, out };
+  return { status, bookingDate, purchased, valueDate, signed, currency, out };
 }
 
 const DESCRIPTION_MAX = 2000;

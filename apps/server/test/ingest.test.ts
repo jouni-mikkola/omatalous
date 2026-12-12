@@ -377,7 +377,7 @@ describe("a fetch that fails or is cut short", () => {
     const [original] = await f.repo.transactionsOfAccount(f.chk.id);
     await f.repo.setUserCategory(original!.id, "groceries");
     await f.repo.setNote(original!.id, "lounas", "2026-10-08T11:00:00Z");
-    for (const bad of [{ transaction_amount: { amount: "8" } }, { booking_date: "bad" }]) {
+    for (const bad of [{ transaction_amount: { amount: "8" } }, { transaction_amount: { amount: "8", currency: "" } }, { booking_date: "bad" }]) {
       f.feed.rows = [{ ...p, ...bad }];
       expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("partial");
       expect(await f.repo.transactionsOfAccount(f.chk.id)).toMatchObject([{ id: original!.id, category: "groceries", status: "pending" }]);

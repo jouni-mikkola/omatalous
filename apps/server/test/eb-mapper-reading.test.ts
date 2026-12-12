@@ -54,7 +54,12 @@ describe("bank rows outside the advertised shape", () => {
     return why;
   };
   it("counts a row without an amount or its currency as unreadable", () => {
-    for (const currency of [null, 8, "", " ", "EU", "EUR1", undefined]) {
+    for (const currency of ["", " ", "EU", "EUR1", "XXX"]) {
+      const bad = { ...row, transaction_amount: { amount: "5", currency } };
+      expect(read(bad)?.currency).toBe("XXX");
+      expect(reason({ ...bad, status: "PDNG" })).toEqual(["currency"]);
+    }
+    for (const currency of [null, 8, undefined]) {
       const bad = { ...row, transaction_amount: { amount: "5", currency } } as typeof row;
       expect(read(bad)).toBeNull();
       expect(reason(bad)).toEqual(["currency"]);
