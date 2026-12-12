@@ -10,7 +10,7 @@ import { normalizeIban } from "./transfers.ts";
 import type { Transaction } from "./types.ts";
 
 /** How long before a deposit a withdrawal of the same cash may have been made. */
-export const CASH_DAYS = 30;
+const CASH_DAYS = 30;
 
 /** A booked cash deposit: money in categorised as cash that names no account. */
 export const isCashDeposit = (tx: Pick<Transaction, "amountCents" | "category" | "counterpartyIban">): boolean => tx.amountCents > 0 && tx.category === "cash" && !normalizeIban(tx.counterpartyIban);
