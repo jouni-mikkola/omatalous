@@ -77,6 +77,117 @@ describe("a repeated external reference", () => {
   const part = (euros: number, description: string, day = "2026-10-08", status: "booked" | "pending" = "booked") =>
     raw(day, -euros, "ESIMERKKI", { externalId: "shared", description, status });
 
+  it.each([
+    ["counterpartyIban", "X", "Y"], ["purchaseDate", "2026-10-06", "2026-10-07"],
+    ["counterpartyBusinessId", "a", "b"], ["balanceAfterCents", 900, 600], ["valueDate", "2026-10-07", "2026-10-08"],
+    ["mcc", "1111", "2222"], ["bankType", "a", "b"], ["bankTxnCode", "a", "b"],
+  ] as const)("uses the bank's %s when later information arrives", async (field, left, right) => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "KORTTIOSTO"), [field]: left }, b = { ...a, [field]: right };
+    await fetchBank([a, b]);
+    const old = await repo.transactionsOfAccount("chk");
+    const id = old.find((r) => r[field] === left)!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    for (const result of [[a, b], [b, a], [a]]) {
+      const updated = result.map((r) => ({ ...r, reference: r === a ? "r1" : "r2" }));
+      expect(await fetchBank(updated)).toMatchObject({ inserted: 0 });
+      const rows = await repo.transactionsOfAccount("chk");
+      expect(rows).toHaveLength(2);
+      expect(rows.find((r) => r.id === id)).toMatchObject({ [field]: left, reference: "r1" });
+      expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+    }
+  });
+
+  it("does not overwrite a different seller with the same day and price", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "A"), counterpartyBusinessId: "a" }, b = part(7, "B");
+    const c = { ...part(3, "C"), counterparty: "TOINEN", counterpartyBusinessId: "b" };
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.description === "A")!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await fetchBank([b, c]);
+    expect(await fetchBank([c])).toMatchObject({ inserted: 0, changed: 0 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows.reduce((n, r) => n + r.amountCents, 0)).toBe(-1300);
+    expect(rows.find((r) => r.id === id)?.description).toBe("A");
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it("keeps a card's choice when even the bank id is missing", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "A"), externalId: null, payingCard: "1234" }, b = { ...a, payingCard: "5678" };
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.payingCard === b.payingCard)!.id;
+    await repo.setUserCategory(id, "groceries");
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    for (const rows of [[b], [b, a], [a, b]]) expect(await fetchBank(rows)).toMatchObject({ changed: 0, inserted: 0 });
+    expect((await repo.transactionsOfAccount("chk")).find((r) => r.id === id)).toMatchObject({ payingCard: "5678", category: "groceries" });
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it.each([true, false])("an identified hold can settle at a different price (still listed %s)", async (both) => {
+    const { fetchBank, repo } = await withAccount();
+    const p = { ...part(3, "A", undefined, "pending"), reference: "r1", payingCard: "1234" };
+    const b = { ...p, status: "booked" as const, amountCents: -350 };
+    await fetchBank([p]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await repo.setUserCategory(id, "groceries");
+    const answer = both ? [p, b] : [b];
+    await fetchBank(answer);
+    expect(await fetchBank(answer)).toMatchObject({ changed: 0 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ amountCents: -350, status: "booked", category: "groceries" });
+    expect((await repo.notesOf([rows[0]!.id])).get(rows[0]!.id)).toBe("lounas");
+  });
+
+  it("two different purchase days cannot be the same payment", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const p = { ...part(3, "KORTTIOSTO", undefined, "pending"), payingCard: "1234", purchaseDate: "2026-10-07" };
+    const b = { ...p, status: "booked" as const, externalId: "b", purchaseDate: "2026-10-06" };
+    await fetchBank([p]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await fetchBank([p, b]);
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.id === id)?.status).toBe("pending");
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it("cannot move a hold's note onto a booking that predates it", async () => {
+    const { fetchBank, repo } = await withAccount();
+    await fetchBank([part(3, "A", undefined, "pending")]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await fetchBank([{ ...part(3, "B", "2026-10-03"), externalId: "b" }]);
+    const rows = await repo.transactionsOfAccount("chk");
+    expect((await repo.notesOf(rows.map((r) => r.id))).size).toBe(0);
+  });
+
+  it.each([false, true])("moves a hold's marks after backfill, respecting an existing choice (%s)", async (chosen) => {
+    const { fetchBank, repo } = await withAccount();
+    const p = { ...part(3, "A", undefined, "pending"), reference: "r1", payingCard: "1234" };
+    const b = { ...p, status: "booked" as const };
+    await fetchBank([p]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    await repo.setUserCategory(id, "groceries");
+    await ingestTransactions(repo, "chk", [b], "enablebanking", { keepPending: true });
+    const booking = (await repo.transactionsOfAccount("chk")).find((r) => r.status === "booked")!.id;
+    if (chosen) {
+      await repo.setNote(booking, "eväät", "2026-10-08T12:00:00Z");
+      await repo.setUserCategory(booking, "shopping");
+    }
+    await fetchBank([b]);
+    expect(await fetchBank([b])).toMatchObject({ changed: 0 });
+    const rows = await repo.transactionsOfAccount("chk");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "booked", category: chosen ? "shopping" : "groceries", categorySource: "user" });
+    expect((await repo.notesOf([booking])).get(booking)).toBe(chosen ? "eväät" : "lounas");
+  });
+
   it("keeps notes on their own purchase through a reversal, a single-row overlap and a correction", async () => {
     const { fetchBank, repo } = await withAccount();
     const [a, b] = [part(3, "A"), part(7, "B")];

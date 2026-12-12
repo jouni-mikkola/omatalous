@@ -27,6 +27,13 @@ export interface StoredParty {
   counterpartyIban: string | null;
   bankReferenceKey: string | null;
   payingCard: string | null;
+  purchaseDate: string | null;
+  counterpartyBusinessId: string | null;
+  valueDate: string | null;
+  mcc: string | null;
+  bankTxnCode: string | null;
+  bankType: string | null;
+  balanceAfterCents: number | null;
   /** Comparison without derived merchant spelling. */
   readonly inputSignature: string;
   /** The bank-provided fields as `rowSignature` sums them up: equal to a fresh row's when nothing changed. */
@@ -64,28 +71,27 @@ export function rowSignature(t: Parameters<typeof bankSignature>[0] & BankRowFie
   return `${bankSignature(t)}${JSON.stringify([t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null])}`;
 }
 
-/** The columns `signatureOf` reads. */
+/** The columns `fieldsOf` reads. */
 const SIGNATURE_COLUMNS = "booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, purchase_date, balance_after_cents, bank_type, paying_card, counterparty_business_id";
 
-const signatureOf = (r: Row) =>
-  rowSignature({
-    purchaseDate: str(r.purchase_date),
-    balanceAfterCents: r.balance_after_cents == null ? null : Number(r.balance_after_cents),
-    bankType: str(r.bank_type),
-    payingCard: str(r.paying_card),
-    counterpartyBusinessId: str(r.counterparty_business_id),
-    bookingDate: String(r.booking_date),
-    valueDate: str(r.value_date),
-    amountCents: Number(r.amount_cents),
-    status: String(r.status),
-    counterparty: str(r.counterparty),
-    counterpartyIban: str(r.counterparty_iban),
-    description: str(r.description),
-    reference: str(r.reference),
-    mcc: str(r.mcc),
-    bankTxnCode: str(r.bank_txn_code),
-    merchant: String(r.merchant),
-  });
+const fieldsOf = (r: Row) => ({
+  purchaseDate: str(r.purchase_date),
+  balanceAfterCents: r.balance_after_cents == null ? null : Number(r.balance_after_cents),
+  bankType: str(r.bank_type),
+  payingCard: str(r.paying_card),
+  counterpartyBusinessId: str(r.counterparty_business_id),
+  bookingDate: String(r.booking_date),
+  valueDate: str(r.value_date),
+  amountCents: Number(r.amount_cents),
+  status: String(r.status),
+  counterparty: str(r.counterparty),
+  counterpartyIban: str(r.counterparty_iban),
+  description: str(r.description),
+  reference: str(r.reference),
+  mcc: str(r.mcc),
+  bankTxnCode: str(r.bank_txn_code),
+  merchant: String(r.merchant),
+});
 
 /** An object or array SQLite's json_extract gave as text; a plain string that is no JSON gives null. */
 const parsedJson = (text: string): unknown => {
@@ -96,8 +102,14 @@ const parsedJson = (text: string): unknown => {
   }
 };
 
-const partyOf = (r: Row) => ({ payingCard: str(r.paying_card), reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), bankReferenceKey: str(r.bank_reference_key), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
-const storedParty = (r: Row): StoredParty => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r), get inputSignature() { return signatureOf({ ...r, merchant: "" }); } });
+const storedParty = (r: Row): StoredParty => {
+  const fields = fieldsOf(r);
+  return {
+    id: String(r.id), source: String(r.source), bankReferenceKey: str(r.bank_reference_key),
+    ...fields, signature: rowSignature(fields),
+    get inputSignature() { return rowSignature({ ...fields, merchant: "" }); },
+  };
+};
 
 /**
  * What the transaction search matches: merchant, counterparty and
@@ -215,18 +227,34 @@ export class TransactionsRepo {
       [this.ctx.userId, accountId],
     );
     return rows.map((r) => ({
-      id: String(r.id),
-      bookingDate: String(r.booking_date),
-      amountCents: Number(r.amount_cents),
-      source: String(r.source),
-      ...partyOf(r),
-      signature: signatureOf(r),
-      get inputSignature() { return signatureOf({ ...r, merchant: "" }); },
+      ...storedParty(r),
       category: String(r.category),
       categorySource: String(r.category_source),
       note: r.note === null ? null : String(r.note),
       notedAt: r.noted_at === null ? null : String(r.noted_at),
     }));
+  }
+
+  /** A booking may already exist after a history fetch that kept holds. Never replace a choice made on the booking. */
+  carryHoldStatements(hold: string, booked: string): Statement[] {
+    const params = [hold, this.ctx.userId, booked, this.ctx.userId];
+    return [
+      {
+        sql: `UPDATE transactions AS b SET category = p.category, category_source = 'user' FROM transactions AS p
+              WHERE p.id = ? AND p.user_id = ? AND b.id = ? AND b.user_id = ? AND b.account_id = p.account_id
+                AND p.status = 'pending' AND b.status = 'booked' AND p.category_source = 'user' AND b.category_source <> 'user'`,
+        params,
+      },
+      {
+        sql: `INSERT INTO transaction_notes (user_id, transaction_id, note, search_text, noted_at)
+              SELECT b.user_id, b.id, n.note, n.search_text, n.noted_at FROM transactions AS p
+              JOIN transaction_notes AS n ON n.transaction_id = p.id AND n.user_id = p.user_id
+              JOIN transactions AS b ON b.account_id = p.account_id
+              WHERE p.id = ? AND p.user_id = ? AND b.id = ? AND b.user_id = ? AND p.status = 'pending' AND b.status = 'booked'
+              ON CONFLICT (user_id, transaction_id) DO NOTHING`,
+        params,
+      },
+    ];
   }
 
   /**

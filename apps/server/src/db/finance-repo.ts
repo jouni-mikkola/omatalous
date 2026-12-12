@@ -146,6 +146,7 @@ export class FinanceRepo {
   writeSearchText(rows: readonly { id: string; merchant: string; counterparty: string | null; description: string | null; searchText: string | null }[]) {
     return this.transactions.writeSearchText(rows);
   }
+  carryHoldStatements(hold: string, booked: string) { return this.transactions.carryHoldStatements(hold, booked); }
   setUserCategory(id: string, category: string | null) { return this.transactions.setUserCategory(id, category); }
 
   // ── the transaction list and the export (finance/transaction-list.ts) ──

@@ -2,7 +2,7 @@ import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normal
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
-import { compatibleEvidence, retainBankIds } from "./bank-occurrences.ts";
+import { compatibleEvidence, contentBase, retainBankIds, similarities } from "./bank-occurrences.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -61,7 +61,7 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
   return candidates.find((c) => fold(c.merchant) === fold(party.merchant)) ?? candidates[0];
 }
 
-type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string };
+type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string; storedBooking?: boolean };
 type Hold = Awaited<ReturnType<FinanceRepo["pendingRows"]>>[number];
 
 /** Resolve each side at most once, strongest evidence first. Retain one proposal per hold, not every possible pair. */
@@ -107,12 +107,38 @@ function pairByAmount<T>(left: readonly T[], amount: (p: T) => number, right: En
   }
 }
 
-function evidence(p: Pick<RawTransaction, "reference" | "description" | "payingCard" | "counterpartyIban">, key: string | null | undefined, e: Entry): number {
-  return (key && key === e.bankReferenceKey ? 32 : 0)
-    + (p.reference && p.reference === e.r.reference ? 16 : 0)
-    + (p.payingCard && p.payingCard === e.r.payingCard ? 8 : 0)
-    + (p.description && p.description === e.r.description ? 4 : 0)
-    + (p.counterpartyIban && p.counterpartyIban === e.r.counterpartyIban ? 2 : 0);
+function evidence(p: StoredParty | RawTransaction, key: string | null | undefined, e: Entry): number {
+  return ((key && key === e.bankReferenceKey ? 2 : 0) + Number(!!p.description && p.description === e.r.description)) * 1024 + similarities(p, e.r);
+}
+
+type Payment = Hold | Entry;
+const details = (p: Payment) => "r" in p ? p.r : p;
+const strongKey = (p: Payment) => {
+  const { reference, amountCents } = details(p);
+  return p.bankReferenceKey && reference ? JSON.stringify([p.bankReferenceKey, reference, Math.sign(amountCents)]) : null;
+};
+
+/** A final debit can differ from its hold. A unique bank id AND payment reference can tie them even then. */
+function pairPayments<T extends Payment>(left: T[], right: Entry[], score: (p: T, e: Entry) => number, take: (p: T, e: Entry) => void): void {
+  if (!left.length || !right.length) return;
+  const single = <U extends Payment>(payments: U[]) => {
+    const byKey = new Map<string, U | null>();
+    for (const payment of payments) {
+      const key = strongKey(payment);
+      if (key) byKey.set(key, byKey.has(key) ? null : payment);
+    }
+    return byKey;
+  };
+  const targets = single(right);
+  const taken = new Set<Payment>();
+  for (const [key, p] of single(left)) {
+    const e = targets.get(key);
+    if (!p || !e || score(p, e) < 0) continue;
+    take(p, e);
+    taken.add(p);
+    taken.add(e);
+  }
+  pairByAmount(left.filter((p) => !taken.has(p)), (p) => details(p).amountCents, right.filter((e) => !taken.has(e) && !e.storedBooking), score, take);
 }
 
 /**
@@ -132,18 +158,19 @@ function settleHolds(stored: Hold[], incoming: Entry[], existing: Set<string>) {
     owners.set(e.id, p);
     return false;
   });
-  const targets = incoming.filter((e) => !owners.has(e.id) && !existing.has(e.id));
-  pairByAmount(free, (p) => p.amountCents, targets, (p, e) => {
-    const gap = Math.abs(daysBetween(p.bookingDate, e.r.bookingDate));
-    if (gap > BOOKING_DELAY_DAYS || !compatibleEvidence(p, e.r) || !sameParty(p, e.party)) return -1;
+  const targets = incoming.filter((e) => !owners.has(e.id));
+  // A backfill can already have stored the booking. Only explicit, unique references may claim it.
+  pairPayments(free, targets.map((e) => existing.has(e.id) ? { ...e, storedBooking: true } : e), (p, e) => {
+    const gap = daysBetween(p.bookingDate, e.r.bookingDate);
+    if ((gap < 0 && e.r.status === "booked") || Math.abs(gap) > BOOKING_DELAY_DAYS || !compatibleEvidence(p, e.r) || !sameParty(p, e.party)) return -1;
     const score = evidence(p, p.bankReferenceKey, e) + Number(fold(p.merchant) === fold(e.party.merchant));
-    return (score * 2 + Number(e.r.status === "pending")) * (BOOKING_DELAY_DAYS + 1) - gap + BOOKING_DELAY_DAYS;
+    return (score * 2 + Number(e.r.status === "pending")) * (BOOKING_DELAY_DAYS + 1) - Math.abs(gap) + BOOKING_DELAY_DAYS;
   }, (p, e) => owners.set(e.id, p));
 
-  pairByAmount(pending, (p) => p.r.amountCents, bookings, (p, e) => {
+  pairPayments(pending, bookings, (p, e) => {
     const days = daysBetween(p.r.bookingDate, e.r.bookingDate);
     if (days < 0 || days > BOOKING_DELAY_DAYS || !compatibleEvidence(p.r, e.r) || !sameParty(p.party, e.party)) return -1;
-    if (owners.has(p.id) && (owners.has(e.id) || existing.has(e.id))) return -1;
+    if (owners.has(p.id) && (owners.has(e.id) || (existing.has(e.id) && (!strongKey(p) || strongKey(p) !== strongKey(e))))) return -1;
     // If both are still listed, conflicting descriptions are evidence of two separate purchases.
     if (p.r.description && e.r.description && p.r.description !== e.r.description && (!p.r.reference || p.r.reference !== e.r.reference)) return -1;
     const score = evidence(p.r, p.bankReferenceKey, e);
@@ -185,8 +212,8 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     if (entries.length % 2000 === 1999) await yieldToLoop();
     const base = r.externalId
       ? `x|${r.externalId}`
-      : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.description ?? "")}`;
-    const counter = r.externalId ? r.status + base : base;
+      : contentBase(r);
+    const counter = r.status + base;
     const occurrence = seenBase.get(counter) ?? 0;
     seenBase.set(counter, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
@@ -194,7 +221,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   }
 
   const stored = await repo.pendingRows(accountId);
-  await retainBankIds(repo, accountId, entries, existing, stored);
+  await retainBankIds(repo, accountId, entries, existing, stored, source);
   const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
   const existingIds = new Set(existingSignature.keys());
 
@@ -234,7 +261,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       else {
         const key = `${e.r.bookingDate}|${e.r.amountCents}`;
         const candidates = [...(others.get(key) ?? []), ...(e.r.externalId ? [] : (earlier.get(key) ?? []))];
-        const twin = closest(candidates.filter((o) => !usedOthers.has(o.id) && sameParty(o, e.party)), e.party);
+        const twin = closest(candidates.filter((o) => !usedOthers.has(o.id) && compatibleEvidence(o, e.r) && sameParty(o, e.party)), e.party);
         if (twin) {
           usedOthers.add(twin.id);
           result.skipped++;
@@ -304,12 +331,15 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   if (!pendingChanged && !writes.length) return result;
 
   const at = new Date().toISOString();
-  const statements = [...(pendingChanged ? [repo.deletePendingStatement(accountId)] : []), ...repo.upsertStatements(writes, at)];
+  const carries = pendingChanged ? [...owners].flatMap(([id, p]) =>
+    existingIds.has(id) && (p.note || p.categorySource === "user") ? repo.carryHoldStatements(p.id, id) : [],
+  ) : [];
+  const statements = [...carries, ...(pendingChanged ? [repo.deletePendingStatement(accountId)] : []), ...repo.upsertStatements(writes, at)];
   // the delete above takes the notes of the pending rows with it: a note on a row that is replaced, or sent again, is
   // written on the row that takes over, after the rows are stored
   for (const row of writes) {
     const carried = owners.get(row.id);
-    if (carried?.note && carried.notedAt) statements.push(repo.putNoteStatement(row.id, carried.note, carried.notedAt));
+    if (!existingIds.has(row.id) && carried?.note && carried.notedAt) statements.push(repo.putNoteStatement(row.id, carried.note, carried.notedAt));
   }
   // reprocess runs next; if the process dies first the mark brings it back (services/enrich.ts, hourly tick)
   if (statements.length <= WRITE_CHUNK) {
