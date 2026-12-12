@@ -394,6 +394,11 @@ describe("a fetch that fails or is cut short", () => {
       expect((await f.repo.notesOf([original!.id])).get(original!.id)).toBe("lounas");
       expect(await f.repo.foreignRowsOf([accountKey(f.chk)])).toHaveLength(0);
     }
+    const another = { ...ebRow("other", "2026-10-08", "8.00", "DBIT", "KAHVILA"), remittance_information: ["MUU OSTOS"], reference_number: "other" };
+    f.feed.rows = [{ ...p, status: "BOOK", transaction_amount: { amount: "8.00", currency: "EURO" } }, another];
+    expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("partial");
+    expect(await f.repo.transactionsOfAccount(f.chk.id)).toMatchObject([{ id: original!.id, category: "groceries", status: "pending" }]);
+    expect(await f.repo.foreignRowsOf([accountKey(f.chk)])).toHaveLength(0);
     f.feed.rows = [{ ...p, status: "BOOK" }];
     expect((await syncUser(f.s, f.adminId, "manual")).status).toBe("ok");
     const [booked] = await f.repo.transactionsOfAccount(f.chk.id);

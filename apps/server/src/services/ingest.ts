@@ -237,16 +237,18 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     rows.push(row);
   }
 
-  // A refused row or unknown currency may be the booking of a hold. Never drop a member's choice
-  // on the strength of such an answer. Throw before the first write, including the foreign list.
-  if (opts.protectPending && !opts.keepPending && stored.some((p) => !takenStored.has(p.id) && (p.categorySource === "user" || p.note !== null))) {
-    throw new UpstreamError("An incomplete bank answer would remove a marked hold", "Emme voineet lukea pankin vastausta.");
-  }
-
   // the pending rows of a sync replace the stored ones; when they are the same rows, nothing is replaced
   const bookedRows = rows.filter((r) => r.status === "booked");
   const pendingRows = opts.keepPending ? [] : rows.filter((r) => r.status === "pending");
   const storedPending = new Map(stored.map((p) => [p.id, p.signature]));
+  // A refused row or unknown currency may be the booking of a hold. Even an apparent match
+  // by amount and shop can be a second purchase. An unchanged, still open hold is safe.
+  if (opts.protectPending && !opts.keepPending) {
+    const kept = new Map(pendingRows.map((r) => [r.id, rowSignature(r)]));
+    if (stored.some((p) => (p.categorySource === "user" || p.note !== null) && kept.get(p.id) !== p.signature)) {
+      throw new UpstreamError("An incomplete bank answer would remove a marked hold", "Emme voineet lukea pankin vastausta.");
+    }
+  }
   const pendingChanged = !opts.keepPending && (pendingRows.length !== storedPending.size || pendingRows.some((r) => storedPending.get(r.id) !== rowSignature(r)));
   const writes = [...bookedRows, ...(pendingChanged ? pendingRows : [])];
   result.changed = writes.length + (pendingChanged ? storedPending.size : 0);
