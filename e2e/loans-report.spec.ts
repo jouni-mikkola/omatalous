@@ -183,14 +183,15 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   expect(downInterest!).toBeLessThan(cost);
   expect(upInterest!).toBeGreaterThan(cost);
 
-  // the card's drill: the balance as told, the rate it lacks said in words, and no link
+  // the card's drill: the balance as told, the rate it lacks said in words, and the link to the question
   await section.getByRole("button", { name: "Kaupan kortti", exact: true }).click();
   // one drill is open at a time: the card's closed the mortgage's
   await expect(section.locator("tr.rt-detail")).toHaveCount(1);
   const cardDetail = plain(await section.locator("tr.rt-detail").innerText());
   expect(cardDetail).toContain(`Velkaa 1 240,00 € jäljellä ${Number(today.slice(8))}.${Number(today.slice(5, 7))}.`); // a day of the running year has no year (format.ts `date`)
   expect(cardDetail).toContain("Korko puuttuu");
-  await expect(section.locator("tr.rt-detail").getByRole("link")).toHaveCount(0);
+  // the one link leads to the loan question, where the missing field is asked
+  await expect(section.locator("tr.rt-detail").getByRole("link", { name: "Täydennä lainan tiedot" })).toHaveAttribute("href", "#/review?item=loan-terms");
   await expect(section.locator("tr.rt-detail .loan-scenario")).toHaveCount(0);
 
   expect(await overflow(page)).toBe(0);

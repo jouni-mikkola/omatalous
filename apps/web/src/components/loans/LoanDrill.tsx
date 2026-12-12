@@ -169,7 +169,7 @@ function Body({ id, today }: { id: string; today: string }) {
       </dl>
       <Rate loan={loan} day={from} />
       {/* a debt with no rate says so even where its plan lacks another field too, a card's payment among them */}
-      {loanRateLine(loan, from) === null && schedule.unknown !== "rate" && <Missing field="rate" />}
+      {loanRateLine(loan, from) === null && schedule.unknown !== "rate" && <Missing field="rate" linked={schedule.unknown === null} />}
       {schedule.unknown !== null && <Missing field={schedule.unknown} />}
       {path !== null && path.tops[0]! > 0 && (
         <QuestionChart
