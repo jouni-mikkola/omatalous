@@ -9,6 +9,7 @@ import { cancelledSubjects } from "../src/commitments.ts";
 import { addMonths } from "../src/dates.ts";
 import { applyLeases } from "../src/declared-loans.ts";
 import { leaseSubject, leasesOf, parseLeaseSubject } from "../src/lease.ts";
+import { leaseLines } from "../src/lease-lines.ts";
 import { loanChargeEnds } from "../src/loan-charge-ends.ts";
 import { loanProposals, notLoanKey, notLoanMark } from "../src/loan-detect.ts";
 import { normalizeMerchant } from "../src/merchant.ts";
@@ -308,6 +309,18 @@ describe("what the household already answered", () => {
     expect(new Set(next.map((t) => t.category))).toEqual(new Set(["leasing"]));
     const ctx = createContext(next, [checking], TODAY);
     expect([...loanChargeEnds(ctx, { ...NO_INPUTS, marks }, TODAY, "2027-12-31").values()]).toEqual(["2027-03-31"]);
+  });
+  it("leaseLines lists a running lease and one that ended within the year, by category and not by lessor", () => {
+    const running = monthly(8, 620.41, { counterparty: "ARVAL", description: "213788575" });
+    const ended = monthly(8, 99, { counterparty: "AYVENS", description: "4421", ended: 3 });
+    const stale = monthly(8, 50, { counterparty: "LEASEPLAN", description: "7788", ended: 20 });
+    const rows = [...running, ...ended, ...stale];
+    const changed = new Map(enrichTransactions(rows, [checking], []).map((t) => [t.id, t]));
+    const ctx = createContext(rows.map((t) => changed.get(t.id) ?? t), [checking], TODAY);
+    expect(leaseLines(ctx, NO_INPUTS, TODAY)).toEqual([
+      { payee: "Arval", monthlyCents: 62_041, endMonth: null },
+      { payee: "Ayvens", monthlyCents: 9_900, endMonth: "2026-07" },
+    ]);
   });
   it("a series marked as ended is not proposed", () => {
     const inputs: UserInputs = { ...NO_INPUTS, marks: [{ subject: "series:out:chk:Toyota Finance Finland#25000", mark: "cancelled", markedAt: "2026-10-10T09:00:00" }] };

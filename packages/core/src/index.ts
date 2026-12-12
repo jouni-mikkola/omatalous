@@ -76,6 +76,7 @@ export * from "./plan-answer.ts";
 export * from "./bill-answer.ts";
 export * from "./unresolved-answer.ts";
 export * from "./lease.ts";
+export * from "./lease-lines.ts";
 export * from "./loan-terms-answer.ts";
 export * from "./loan-terms-list.ts";
 export * from "./setup.ts";
