@@ -26,11 +26,14 @@ describe("the period switch of a report page", () => {
       expect(res.status).toBe(200);
       return Object.entries(res.body as Record<string, unknown>).filter(([k]) => !today.has(k as ReportId));
     };
-    // a page that follows the year of the period alone keeps its switch unjudged: the tax year is that of the period's end
+    // The annual sheet compares calendar years.
     const yearOnly: QuestionId[] = ["verovuosi"];
     const changing: string[] = [];
     for (const id of QUESTIONS) if (JSON.stringify(await ask(id, "3m")) !== JSON.stringify(await ask(id, "12m"))) changing.push(id);
     expect(QUESTIONS.filter((id) => !PERIOD_FREE_QUESTIONS.includes(id) && !yearOnly.includes(id))).toEqual(changing);
-    for (const id of yearOnly) expect(PERIOD_FREE_QUESTIONS, id).not.toContain(id);
+    for (const id of yearOnly) {
+      expect(PERIOD_FREE_QUESTIONS, id).not.toContain(id);
+      expect(await ask(id, "year")).not.toEqual(await ask(id, "last-year"));
+    }
   }, 60_000);
 });

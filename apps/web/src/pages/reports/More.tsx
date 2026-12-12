@@ -4,7 +4,7 @@
  * period (`period=12m`). An anchor in an old address (`#kuukaudet`) opens the page that holds that section.
  */
 import { t } from "../../text.ts";
-import { periodFor, shellPeriodsOf } from "../../period.ts";
+import { periodFor, periodRange, shellPeriodsOf } from "../../period.ts";
 import { QUESTIONS, type QuestionId } from "@banking/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import { query } from "../../api.ts";
@@ -13,6 +13,7 @@ import { PanelSkeleton } from "../../components/PanelSkeleton.tsx";
 import { PeriodSwitch } from "../../components/PeriodSwitch.tsx";
 import { useApi } from "../../hooks.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
+import { TAX_YEAR_ID } from "./sections/ids.ts";
 import { reportContext } from "./context.ts";
 import { Frame } from "./Frame.tsx";
 import { REPORT_PAGES, reportPage, reportsOfPage, visiblePageSections } from "./registry.ts";
@@ -47,19 +48,29 @@ export function questionOf(open: readonly QuestionId[], asked: string | null, an
 
 type ReportsProps = { meta: Meta; range: ReportRange; scope: Scope; params?: URLSearchParams; anchor?: string; onQuestion?: (question: string | null) => void };
 
-/** Every page's reports are asked for at once, so a switch of report needs no new answer. */
+/** The calendar year follows today, even when the last file import stops in an earlier year. */
+export function annualRange(open: URLSearchParams, anchor: string | undefined, today: string): ReportRange | null {
+  const section = anchor && REPORT_PAGES.find((p) => p.sections.some((s) => s.id === anchor));
+  if ((section ? section.id : open.get("q")) !== TAX_YEAR_ID) return null;
+  return periodRange(periodFor("reports", open.get("period"), "month", TAX_YEAR_ID), today);
+}
+
+/** A switch of report within one range needs no new answer. */
 const reportsPath = (range: ReportRange, scope: Scope): string => `/api/reports${query({ ...range, scope, reports: [...new Set(REPORT_PAGES.flatMap(reportsOfPage))].join(",") })}`;
 
-export function More({ meta, range, scope, params, anchor, onQuestion }: ReportsProps) {
+export function More({ meta, range: selected, scope, params, anchor, onQuestion }: ReportsProps) {
+  const open = new URLSearchParams(params);
+  const annual = annualRange(open, anchor, meta.today);
+  if (annual) open.set("q", TAX_YEAR_ID);
+  const range = annual ?? selected;
   const { data, error, loading, reload } = useApi<ReportsData>(reportsPath(range, scope));
-    // an address names a section (#/reports?period=12m#kuukaudet from Yhteenveto): scroll to it once the sections are there
+  // an address names a section (#/reports?period=12m#kuukaudet from Yhteenveto): scroll to it once the sections are there
   const scrolledFor = useRef<string | null>(null);
   useEffect(() => {
     if (!anchor || !data || scrolledFor.current === anchor) return;
     scrolledFor.current = anchor;
     document.getElementById(anchor)?.scrollIntoView({ block: "start" });
   }, [anchor, data]);
-  const open = params ?? new URLSearchParams();
   const ctx = data ? { ...reportContext(data, meta, range, scope, reload), compare: open.get("compare"), address: open } : null;
   const questions = ctx ? openQuestions(ctx) : [];
   const shown = ctx ? questionOf(questions, open.get("q"), anchor) : null;
@@ -70,7 +81,10 @@ export function More({ meta, range, scope, params, anchor, onQuestion }: Reports
   // the switch stays while the first answer loads and when it fails, so the period can still be changed
   const periodSwitch = (question: string | null): ReactNode => {
     const presets = shellPeriodsOf("reports", meta.today, question);
-    return presets.length > 0 ? <PeriodSwitch presets={presets} period={periodFor("reports", open.get("period"), meta.opening, question)} range={range} /> : undefined;
+    if (!presets.length) return undefined;
+    const period = periodFor("reports", open.get("period"), meta.opening, question);
+    const tax = question === TAX_YEAR_ID;
+    return <PeriodSwitch presets={presets} period={period} range={tax && data ? data.taxYear.range : range} question={tax ? TAX_YEAR_ID : undefined} />;
   };
   if (error && !data) {
     return (

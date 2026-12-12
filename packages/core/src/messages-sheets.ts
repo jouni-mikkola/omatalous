@@ -12,6 +12,7 @@ export const FI_SHEETS = {
   "sheet.date": "Päivä",
   "sheet.amount": "Summa",
   "sheet.total": "Yhteensä",
+  "tax.empty": "Vuodelta {year} ei ole tietoja tähän raporttiin.",
   "tax.title": "Verovuoden rivit",
   "tax.intro": "Vuoden {year} rivit tileiltäsi, jotka voivat liittyä veroilmoitukseen. Verohallinnon ohjeet kertovat, mitä voit vähentää.",
   "tax.income": "Palkat, eläkkeet ja etuudet lähteittäin",

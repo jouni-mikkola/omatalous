@@ -1,11 +1,19 @@
 import type { QuestionId } from "@banking/core";
 import { describe, expect, it } from "vitest";
 import "@banking/core/late";
-import { questionOf } from "../src/pages/reports/More.tsx";
+import { annualRange, questionOf } from "../src/pages/reports/More.tsx";
 import { reportHref } from "../src/pages/reports/Frame.tsx";
 import { REPORT_PAGES } from "../src/pages/reports/registry.ts";
 
 describe("the question Raportit opens", () => {
+  it("uses calendar years for annual links, including old anchors, even in January", () => {
+    const range = (search: string, anchor?: string) => annualRange(new URLSearchParams(search), anchor, "2027-01-03");
+    expect(range("q=verovuosi&period=3m")).toEqual({ from: "2027-01-01", to: "2027-01-03" });
+    expect(range("period=last-year", "verovuosi")).toEqual({ from: "2026-01-01", to: "2026-12-31" });
+    expect(range("q=tulot&period=12m", "verovuosi")).toEqual(range("q=verovuosi"));
+    expect(range("q=verovuosi", "tulot")).toBeNull();
+    expect(range("q=erittely&period=3m")).toBeNull();
+  });
   const all: QuestionId[] = ["tulot", "erittely"];
   it("a bare address opens the first report with something to show", () => {
     expect(questionOf(all, null, undefined)).toBe("tulot");

@@ -9,6 +9,7 @@ export const EN_SHEETS: Record<keyof typeof FI_SHEETS, string> = {
   "sheet.date": "Date",
   "sheet.amount": "Amount",
   "sheet.total": "Total",
+  "tax.empty": "No tax-year rows for {year}.",
   "tax.title": "Tax-year rows",
   "tax.intro": "Rows of the accounts for {year} that may relate to the tax return. The tax authority's guidance says what can be deducted.",
   "tax.income": "Pay, pensions and benefits by source",

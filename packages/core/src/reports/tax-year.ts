@@ -114,7 +114,13 @@ export function taxYearReport(ctx: AnalysisContext, range: DateRange, income: Ta
   const year = Number(days.from.slice(0, 4));
   // A refund is no income of the year: its rows are their own part, and the income total leaves them out.
   // The cash-flow report also counts sales and investments in its income base. The annual sheet lists those separately.
-  const types = income.types.filter((t) => t.totalCents !== 0 && t.type !== "tax_refund").map((t): TaxIncomeRow => ({ type: t.type, label: t.label, group: t.group, earned: t.group === "salary" || t.group === "extra_pay" || t.group === "kela" || t.group === "fund" || t.group === "pension" || t.type === "benefit_other", totalCents: t.totalCents }));
+  const types = income.types.filter((t) => t.totalCents !== 0 && t.type !== "tax_refund").map((t): TaxIncomeRow => ({
+    type: t.type,
+    label: t.label,
+    group: t.group,
+    earned: t.group === "salary" || t.group === "extra_pay" || t.group === "kela" || t.group === "fund" || t.group === "pension" || t.type === "benefit_other",
+    totalCents: t.totalCents,
+  }));
   const { rows: dayRows, counted } = spendSelect(ctx, toDayRange(days));
   const pick = (category: string, also?: (t: AnalysisTx) => boolean): TaxRow[] => counted.filter((t) => t.category === category && (!also || also(t))).map((t) => rowOf(t, t.spend));
   const loanOf = savedLoanPaidBy(ctx, inputs);
