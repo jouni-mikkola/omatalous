@@ -409,6 +409,85 @@ describe("the bank code of a fetched row", () => {
   });
 });
 
+describe("the name of a merchant resolved across a longer history", () => {
+  it("a short overlap with a different word order keeps the name, its rule and each row's own category", async () => {
+    const { fetchBank, repo, s } = await withAccount();
+    const payments = Array.from({ length: 7 }, (_, i) =>
+      raw(addDays("2026-10-01", i), -3, i < 5 ? "ESIMERKKI AINO AILA" : "AINO AILA ESIMERKKI", { externalId: String(i) }));
+    await fetchBank(payments);
+    const before = await repo.transactionsOfAccount("chk");
+    const name = before[0]!.merchant;
+    expect(new Set(before.map((t) => t.merchant)).size).toBe(1);
+    await repo.setMerchantRule(name, "shopping");
+    await repo.setUserCategory(before.at(-1)!.id, "pets");
+    await reprocess(repo, s.settings);
+    const snapshot = async () => (await repo.transactionsOfAccount("chk")).map((t) => [t.id, t.merchant, t.category, t.categorySource]);
+    const original = await snapshot();
+    expect(original.filter((r) => r[2] === "shopping")).toHaveLength(6);
+    expect(original.filter((r) => r[2] === "pets")).toHaveLength(1);
+    for (const window of [payments.slice(-3), payments.slice(-1), [...payments].reverse()]) {
+      expect(await fetchBank(window)).toMatchObject({ inserted: 0, changed: 0 });
+      await reprocess(repo, s.settings);
+      expect(await snapshot()).toEqual(original);
+    }
+  });
+
+  it("applies the earlier merchant rule to a new row when the short window has a tie", async () => {
+    const { fetchBank, repo, s } = await withAccount();
+    const payments = Array.from({ length: 7 }, (_, i) =>
+      raw(addDays("2026-10-01", i), -3, i < 5 ? "ESIMERKKI AINO AILA" : "AINO AILA ESIMERKKI", { externalId: String(i) }));
+    await fetchBank(payments);
+    const name = (await repo.transactionsOfAccount("chk"))[0]!.merchant;
+    await repo.setMerchantRule(name, "transfer");
+    const next = raw("2026-10-08", -3, "AINO AILA ESIMERKKI", { externalId: "new" });
+    await fetchBank([payments.at(-1)!, next]);
+    await reprocess(repo, s.settings);
+    expect((await repo.transactionsOfAccount("chk")).find((t) => t.bookingDate === next.bookingDate))
+      .toMatchObject({ merchant: name, category: "transfer", isTransfer: true });
+  });
+
+  it("keeps the established name when a new booking comes with its hold in the other word order", async () => {
+    const { fetchBank, repo, s } = await withAccount();
+    await fetchBank([raw("2026-10-01", -3, "ESIMERKKI AINO AILA", { externalId: "old" })]);
+    const name = (await repo.transactionsOfAccount("chk"))[0]!.merchant;
+    await repo.setMerchantRule(name, "transfer");
+    const paid = raw("2026-10-08", -3, "AINO AILA ESIMERKKI", { externalId: "new" });
+    expect(await fetchBank([paid, { ...paid, externalId: "hold", status: "pending" }])).toMatchObject({ replaced: 1 });
+    await reprocess(repo, s.settings);
+    expect((await repo.transactionsOfAccount("chk")).filter((r) => r.merchant === name && r.isTransfer)).toHaveLength(2);
+  });
+
+  it("updates a card envelope from fresh evidence, including a correction on its own row", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const envelope = raw("2026-10-04", -20, "USD USA SAN FRANCISCO", { externalId: "x" });
+    const paid = raw("2026-10-04", -20, "USD IRL DUBLIN EXAMPLECO", { externalId: "y" });
+    await fetchBank([envelope]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    const name = async () => (await repo.transactionsOfAccount("chk")).find((r) => r.id === id)!.merchant;
+    await fetchBank([envelope, paid]);
+    expect(await name()).toBe("Exampleco");
+    await fetchBank([envelope, { ...paid, counterparty: "USD IRL DUBLIN TESTKAUPPA" }]);
+    expect(await name()).toBe("Testkauppa");
+    await fetchBank([envelope, { ...paid, amountCents: -4000 }]);
+    expect(await name()).not.toBe("Testkauppa");
+    expect(await name()).not.toBe("Exampleco");
+    await fetchBank([{ ...envelope, amountCents: -4000 }, { ...paid, externalId: "z", amountCents: -4000 }]);
+    expect(await name()).toBe("Exampleco");
+    await fetchBank([{ ...envelope, amountCents: -4000, counterparty: "USD IRL DUBLIN TESTKAUPPA" }]);
+    expect(await name()).toBe("Testkauppa");
+  });
+
+  it("still reads a corrected counterparty and a newly supplied payment text", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const row = raw("2026-10-02", -14, "KAUPPA A", { externalId: "id" });
+    await fetchBank([row]);
+    await fetchBank([{ ...row, counterparty: "KAUPPA B" }]);
+    expect((await repo.transactionsOfAccount("chk"))[0]!.merchant).toBe("Kauppa B");
+    await fetchBank([{ ...row, counterparty: null, description: "KIOSKI" }]);
+    expect((await repo.transactionsOfAccount("chk"))[0]!.merchant).not.toBe("Kauppa B");
+  });
+});
+
 describe("rows in another currency", () => {
   const inCurrency = (currency: string, row: ReturnType<typeof ebRow>) => ({ ...row, transaction_amount: { currency, amount: row.transaction_amount.amount } });
 
