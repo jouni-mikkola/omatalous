@@ -101,6 +101,25 @@ describe("industry lookup", () => {
     expect(asked).toHaveLength(2);
   });
 
+  it("asks the register by the business id of a row and not by the name, and takes the id as the evidence of a business", async () => {
+    const queries: string[] = [];
+    const fetchMock = (async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      queries.push(url.search);
+      const companies = url.searchParams.get("businessId") === "0112038-9" ? [company("0112038-9", ["Esimerkki Saumaus Oy"], "43340", "TOIMI3")] : [];
+      return Response.json({ totalResults: companies.length, companies });
+    }) as typeof fetch;
+    const t = await setupApp({ INDUSTRY_LOOKUP: "true" }, fetchMock);
+    const repo = t.s.finance(t.adminId);
+    await repo.upsertAccount({ id: "chk", connectionId: null, provider: "enablebanking", externalId: "u", identity: null, name: "Käyttötili", iban: "FI2112345600000785", currency: "EUR", type: "checking" });
+    // a payee with an account and no reference number, whose name says nothing of a business: a transfer without the id
+    await ingestTransactions(repo, "chk", [raw("2026-10-02", -900, "ESIMERKKILAKITUS", { externalId: "e1", counterpartyIban: "FI4950009420028730", counterpartyBusinessId: "0112038-9" })], "enablebanking");
+    await reprocess(repo, t.s.settings);
+    expect(await lookupIndustries(t.s, { pauseMs: 0 })).toMatchObject({ looked: 1, categorised: 1 });
+    expect(queries).toEqual(["?businessId=0112038-9"]);
+    expect((await repo.allTransactions()).find((x) => x.merchant === "Esimerkkilakitus")).toMatchObject({ category: "home", categorySource: "industry", counterpartyBusinessId: "0112038-9" });
+  });
+
   it("does not ask about a person paid twice in older imported rows that have no payee accounts", async () => {
     const { asked, fetchMock } = fakeRegister();
     const t = await setupApp({ INDUSTRY_LOOKUP: "true" }, fetchMock);

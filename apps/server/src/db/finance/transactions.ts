@@ -47,7 +47,7 @@ export function bankSignature(t: {
   return JSON.stringify([t.bookingDate, t.valueDate, t.amountCents, t.status, t.counterparty, t.counterpartyIban, t.description, t.reference, t.mcc, t.merchant, t.bankTxnCode ?? null]);
 }
 
-type BankRowFields = { purchaseDate?: string | null; balanceAfterCents?: number | null; bankType?: string | null; payingCard?: string | null };
+type BankRowFields = { purchaseDate?: string | null; balanceAfterCents?: number | null; bankType?: string | null; payingCard?: string | null; counterpartyBusinessId?: string | null };
 
 /**
  * What ingestion compares a stored row with a fetched one on: `bankSignature` and the fields of migration 0039. They
@@ -55,11 +55,11 @@ type BankRowFields = { purchaseDate?: string | null; balanceAfterCents?: number 
  * exported before the fields were stored must still meet its rows.
  */
 export function rowSignature(t: Parameters<typeof bankSignature>[0] & BankRowFields): string {
-  return `${bankSignature(t)}${JSON.stringify([t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null])}`;
+  return `${bankSignature(t)}${JSON.stringify([t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null])}`;
 }
 
 /** The columns `signatureOf` reads. */
-const SIGNATURE_COLUMNS = "booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, purchase_date, balance_after_cents, bank_type, paying_card";
+const SIGNATURE_COLUMNS = "booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant, purchase_date, balance_after_cents, bank_type, paying_card, counterparty_business_id";
 
 const signatureOf = (r: Row) =>
   rowSignature({
@@ -67,6 +67,7 @@ const signatureOf = (r: Row) =>
     balanceAfterCents: r.balance_after_cents == null ? null : Number(r.balance_after_cents),
     bankType: str(r.bank_type),
     payingCard: str(r.paying_card),
+    counterpartyBusinessId: str(r.counterparty_business_id),
     bookingDate: String(r.booking_date),
     valueDate: str(r.value_date),
     amountCents: Number(r.amount_cents),
@@ -211,18 +212,18 @@ export class TransactionsRepo {
    */
   upsertStatements(txs: Omit<StoredTransaction, "userId">[], importedAt: string): Statement[] {
     return txs.map((t) => ({
-      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET booking_date = excluded.booking_date, value_date = excluded.value_date,
               amount_cents = excluded.amount_cents, status = excluded.status, counterparty = excluded.counterparty,
               counterparty_iban = excluded.counterparty_iban, description = excluded.description,
               reference = excluded.reference, mcc = excluded.mcc, bank_txn_code = excluded.bank_txn_code,
               merchant = excluded.merchant, purchase_date = excluded.purchase_date, balance_after_cents = excluded.balance_after_cents,
-              bank_type = excluded.bank_type, paying_card = excluded.paying_card, raw = excluded.raw, search_text = excluded.search_text
+              bank_type = excluded.bank_type, paying_card = excluded.paying_card, counterparty_business_id = excluded.counterparty_business_id, raw = excluded.raw, search_text = excluded.search_text
             WHERE transactions.user_id = excluded.user_id`,
       params: [
         t.id, this.ctx.userId, t.accountId, t.bookingDate, t.valueDate, t.amountCents, t.currency, t.status, t.counterparty,
         t.counterpartyIban, t.description, t.reference, t.mcc, t.bankTxnCode ?? null, t.merchant, t.category, t.categorySource,
-        t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.raw, searchText(t), importedAt,
+        t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null, t.raw, searchText(t), importedAt,
       ],
     }));
   }
@@ -372,6 +373,35 @@ export class TransactionsRepo {
           sql: "UPDATE transactions SET purchase_date = ?, balance_after_cents = ?, bank_type = ?, paying_card = ? WHERE id = ? AND user_id = ?",
           params: [f.purchaseDate ?? null, f.balanceAfterCents ?? null, f.bankType ?? null, f.payingCard ?? null, String(r.id), this.ctx.userId],
         });
+      }
+      await this.batchInChunks(writes);
+      filled += writes.length;
+      if (rows.length < HISTORY_PAGE) return filled;
+      after = String(rows[rows.length - 1]!.id);
+      await yieldToLoop();
+    }
+  }
+
+  /**
+   * Rows of one source fetched before `counterparty_business_id` was stored: fills it from the parts of the bank's stored
+   * payload that `paths` names (as `fillBankRowFields` reads them). Only a payload that mentions an `organisation_id` is
+   * read. A row whose payload gives no business id stays as it is. Returns how many rows got one.
+   */
+  async fillBusinessIds(source: string, paths: Readonly<Record<string, string>>, idOf: (parts: unknown) => string | null): Promise<number> {
+    const names = Object.keys(paths);
+    const parts = `json_object(${names.map((name) => `'${name}', json_extract(raw, ?)`).join(", ")})`;
+    let filled = 0;
+    let after = "";
+    for (;;) {
+      const rows = await this.ctx.db.all<Row>(
+        `SELECT id, CASE WHEN json_valid(raw) THEN ${parts} END AS parts FROM transactions
+         WHERE user_id = ? AND source = ? AND counterparty_business_id IS NULL AND raw LIKE '%organisation_id%' AND id > ? ORDER BY id LIMIT ?`,
+        [...names.map((name) => paths[name]!), this.ctx.userId, source, after, HISTORY_PAGE],
+      );
+      const writes: Statement[] = [];
+      for (const r of rows) {
+        const id = r.parts == null ? null : idOf(parsedJson(String(r.parts)));
+        if (id) writes.push({ sql: "UPDATE transactions SET counterparty_business_id = ? WHERE id = ? AND user_id = ?", params: [id, String(r.id), this.ctx.userId] });
       }
       await this.batchInChunks(writes);
       filled += writes.length;

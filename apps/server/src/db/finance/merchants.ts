@@ -180,10 +180,10 @@ export class MerchantsRepo {
   }
 
   private async spendingFiledBy(sources: readonly ("default" | "fallback" | "industry" | "guess")[]): Promise<
-    (Pick<Transaction, "accountId" | "amountCents" | "isTransfer" | "categorySource" | "merchant" | "mcc" | "counterparty" | "counterpartyIban" | "description" | "source"> & { reference: string | null })[]
+    (Pick<Transaction, "accountId" | "amountCents" | "isTransfer" | "categorySource" | "merchant" | "mcc" | "counterparty" | "counterpartyIban" | "description" | "source" | "counterpartyBusinessId"> & { reference: string | null })[]
   > {
     const rows = await this.ctx.db.all<Row>(
-      `SELECT account_id, source, category_source, amount_cents, merchant, mcc, counterparty, counterparty_iban, description, reference FROM transactions
+      `SELECT account_id, source, category_source, amount_cents, merchant, mcc, counterparty, counterparty_iban, description, reference, counterparty_business_id FROM transactions
        WHERE user_id = ? AND category_source IN (${sources.map(() => "?").join(", ")}) AND amount_cents < 0 AND is_transfer = 0`,
       [this.ctx.userId, ...sources],
     );
@@ -199,6 +199,7 @@ export class MerchantsRepo {
       counterpartyIban: r.counterparty_iban === null ? null : String(r.counterparty_iban),
       description: r.description === null ? null : String(r.description),
       reference: r.reference === null ? null : String(r.reference),
+      counterpartyBusinessId: r.counterparty_business_id === null ? null : String(r.counterparty_business_id),
     }));
   }
 

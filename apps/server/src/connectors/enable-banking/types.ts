@@ -42,14 +42,20 @@ export interface EbPartyAccount {
   other?: { identification?: string | null; scheme_name?: string | null } | null;
 }
 
+/** `organisation_id` is the party's company id as the bank writes it: `identification` is a Finnish business id where a bank sends one. */
+export interface EbParty {
+  name?: string | null;
+  organisation_id?: { identification?: string | null; scheme_name?: string | null } | null;
+}
+
 export interface EbTransaction {
   entry_reference?: string | null;
   transaction_id?: string | null;
   merchant_category_code?: string | null;
   transaction_amount: EbAmount;
-  creditor?: { name?: string | null } | null;
+  creditor?: EbParty | null;
   creditor_account?: EbPartyAccount | null;
-  debtor?: { name?: string | null } | null;
+  debtor?: EbParty | null;
   debtor_account?: EbPartyAccount | null;
   /** ISO 20022: `code` and `sub_code` hold the domain, family and sub-family codes, split as the bank likes. */
   bank_transaction_code?: { description?: string | null; code?: string | null; sub_code?: string | null } | null;

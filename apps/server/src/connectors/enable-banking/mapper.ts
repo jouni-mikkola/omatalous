@@ -1,4 +1,4 @@
-import type { AccountType, RawTransaction } from "@banking/core";
+import { type AccountType, businessIdOf, type RawTransaction } from "@banking/core";
 import type { AccountDetails, BalanceReading, BankAccountFields, RefusalReason } from "../types.ts";
 import type { EbAccount, EbBalance, EbPartyAccount, EbTransaction } from "./types.ts";
 
@@ -160,6 +160,18 @@ export function bankRowFields(t: EbTransaction, timeZone?: string): Required<Pic
   };
 }
 
+/**
+ * The business id of the row's other party (the creditor of money out, the debtor of money in), when the bank sends one
+ * in `organisation_id` and it is a business id by shape and check digit (core `businessIdOf`). The bank's direction
+ * decides, as in `mapTransaction`; the upgrade reads the same field from stored payloads.
+ */
+export function counterpartyBusinessId(t: EbTransaction): string | null {
+  const { signed } = essentials(t);
+  const out = t.credit_debit_indicator === "DBIT" ? true : t.credit_debit_indicator === "CRDT" ? false : (signed ?? 0) < 0;
+  const id = (out ? t.creditor : t.debtor)?.organisation_id;
+  return businessIdOf(typeof id === "string" ? id : id?.identification);
+}
+
 export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransaction | null {
   const { status, bookingDate, signed } = essentials(t, timeZone);
   if (!status || !bookingDate || signed === null) return null;
@@ -187,6 +199,7 @@ export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransact
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),
     ...bankRowFields(t, timeZone),
+    counterpartyBusinessId: counterpartyBusinessId(t),
     raw: t,
   };
 }

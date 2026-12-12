@@ -97,6 +97,8 @@ export interface RawTransaction {
   bankType?: string | null;
   /** The last four digits of the card that paid, when the row of an account names the card. */
   payingCard?: string | null;
+  /** The payee's (or payer's) business id (Y-tunnus) as the bank gave it, when it has the shape and check digit of one (`businessIdOf`). */
+  counterpartyBusinessId?: string | null;
   raw?: unknown;
 }
 
@@ -149,6 +151,8 @@ export interface Transaction {
   bankType?: string | null;
   /** The last four digits of the card that paid a row of an account. */
   payingCard?: string | null;
+  /** The counterpart's business id (Y-tunnus) as the bank gave it (`businessIdOf`); not loaded with the history, read by the register lookup alone. */
+  counterpartyBusinessId?: string | null;
   /** The payment's reference number as the bank gave it: null or empty is a payment with none. A row built without the field (the kit, the demo) says nothing either way. */
   reference?: string | null;
   merchant: string;

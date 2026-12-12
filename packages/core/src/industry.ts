@@ -8,7 +8,7 @@
  */
 import { fold, isPlaceName, serviceOf, UNKNOWN_MERCHANT } from "./merchant.ts";
 import { serviceNamed } from "./payment-services.ts";
-import { householdWords, mayBePerson, nameIn, payeeName, payeeText, TERMINAL_PREFIX } from "./payee-guard.ts";
+import { householdWords, mayBePerson, namesHousehold, nameIn, payeeName, payeeText, TERMINAL_PREFIX } from "./payee-guard.ts";
 import { companyForms, hasBusinessWord, hasPayeeForm, isBusinessPaymentText, isPaymentMethodName, isPersonShaped, MOBILEPAY_WORDS, namesBusiness, PERSON_PAYMENT_PREFIX } from "./wording.ts";
 import { categoryForIndustry, type IndustryCodeSet } from "./industry-codes.ts";
 import { isGamblingIntermediary, isGamblingMcc, isGamblingOperator, isGamblingWord } from "./wording-gambling.ts";
@@ -150,6 +150,18 @@ export function matchCompany(merchant: string, companies: readonly RegistryCompa
 }
 
 /**
+ * The answer for a merchant whose rows carry a business id: the company of that id among `companies`, found by the id
+ * and not by its name. The category comes from its industry, else from its names as `matchCompany` takes it (`byName`).
+ */
+export function matchBusinessId(businessId: string, companies: readonly RegistryCompany[], opts: Pick<MatchOptions, "byName"> = {}): IndustryMatch {
+  const company = companies.find((c) => c.businessId === businessId);
+  if (!company) return NONE;
+  const industry = company.industry;
+  const category = (industry ? categoryForIndustry(industry.code, industry.codeSet) : null) ?? company.names.map((n) => opts.byName?.(n) ?? null).find((c) => c !== null) ?? null;
+  return { status: "found", businessId, companyName: company.names[0] ?? null, code: industry?.code ?? null, codeSet: industry?.codeSet ?? null, label: industry?.label ?? null, category };
+}
+
+/**
  * The merchant with a company form for a second question to the register, when the plain one drowns the company in
  * namesakes ("Ayvens" → "Ayvens Oy"). Null when the name has a form already or is no name to ask about.
  */
@@ -185,7 +197,7 @@ export function shorterQuery(merchant: string): string | null {
 
 // ── which merchants to look up ───────────────────────────
 
-type BusinessRowFields = Pick<Transaction, "mcc" | "accountId" | "counterparty" | "counterpartyIban" | "description"> & {
+type BusinessRowFields = Pick<Transaction, "mcc" | "accountId" | "counterparty" | "counterpartyIban" | "description" | "counterpartyBusinessId"> & {
   merchant?: string;
   /** The payment's reference number. A row built without the field says nothing either way, and is no invoice. */
   reference?: string | null;
@@ -309,6 +321,8 @@ export function isBusinessRow(t: BusinessRowFields, cards: ReadonlySet<string>, 
 /** Business evidence of a row other than an invoice. */
 function isPaidAsBusiness(t: BusinessRowFields, cards: ReadonlySet<string>, shops: ReadonlySet<string>, mobilePay: boolean): boolean {
   if (paysBareNameByWallet(t, mobilePay)) return false;
+  // the bank names the payee by a business id
+  if (t.counterpartyBusinessId) return true;
   if (namesShopBehindService(t)) return true;
   // a payee account means a transfer, also from a card account (credit moved to a person)
   if (!t.counterpartyIban && (t.mcc || cards.has(t.accountId) || hasTerminalShape(t))) return true;
@@ -384,4 +398,25 @@ export function industryCandidates(
     .filter(([merchant]) => !ruledOut.has(merchant))
     .sort((a, b) => b[1] - a[1])
     .map(([merchant]) => merchant);
+}
+
+/**
+ * Merchants of the same rows as `industryCandidates` reads whose rows carry the counterpart's business id, each with
+ * that id: the register is asked for the id, and the id itself is the evidence that the payee is a business. The merchant must
+ * still be a name `isLookupName` takes (so the answer is stored under a name the register cache keeps), no word of the
+ * household's own names, and no row of it a gambling or payment-service row. A merchant whose rows carry two ids is left out.
+ */
+export function businessIdLookups(
+  txs: readonly (BusinessRowFields & Pick<Transaction, "amountCents" | "isTransfer" | "categorySource" | "merchant">)[],
+  household: ReadonlySet<string> = NO_NAMES,
+): Map<string, string> {
+  const ids = new Map<string, string | null>();
+  for (const t of txs) {
+    if (t.amountCents >= 0 || t.isTransfer || !(t.categorySource === "default" || t.categorySource === "industry" || t.categorySource === "guess")) continue;
+    if (!isLookupName(t.merchant)) continue;
+    // a row that keeps its merchant from the register rules the merchant out; a row with no id says nothing
+    if (keepsFromRegister(t)) ids.set(t.merchant, null);
+    else if (t.counterpartyBusinessId) ids.set(t.merchant, ids.get(t.merchant) === undefined || ids.get(t.merchant) === t.counterpartyBusinessId ? t.counterpartyBusinessId : null);
+  }
+  return new Map([...ids].filter((e): e is [string, string] => e[1] !== null && !namesHousehold(e[0], household)));
 }

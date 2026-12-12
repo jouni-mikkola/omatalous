@@ -11,9 +11,13 @@
  * company form or a business word in the name. A person's name never goes,
  * and neither does a name with a word of the household's own names (the
  * holders of its accounts, its members' display names): every string sent
- * passes askRegister. Admins can turn the lookup off (Asetukset > Palvelin).
+ * passes askRegister. A merchant whose rows carry the business id the bank sent (core businessIdLookups) is asked by
+ * that id instead, through askRegisterById, which makes the same checks of the name. Admins can turn the lookup off
+ * (Asetukset > Palvelin).
  */
 import {
+  businessIdLookups,
+  businessIdOf,
   categoryByTradeWord,
   categoryForCompany,
   formQuery,
@@ -21,11 +25,12 @@ import {
   industryCandidates,
   type IndustryMatch,
   isLookupName,
+  matchBusinessId,
   matchCompany,
   namesHousehold,
   shorterQuery,
 } from "@banking/core";
-import { RegistryError, type SearchResult, searchCompanies } from "../providers/prh/client.ts";
+import { findCompanyById, RegistryError, type SearchResult, searchCompanies } from "../providers/prh/client.ts";
 import type { Services } from "./context.ts";
 import { reprocess } from "./enrich.ts";
 
@@ -57,6 +62,11 @@ export async function askRegister(fetchFn: typeof fetch, name: string, household
   return isLookupName(name) && !namesHousehold(name, household) ? searchCompanies(fetchFn, name) : { companies: [], complete: true };
 }
 
+/** The same door for a merchant asked by the business id of its rows: the same checks of the name, and the id must be a business id. */
+export async function askRegisterById(fetchFn: typeof fetch, name: string, businessId: string, household: ReadonlySet<string>): Promise<SearchResult> {
+  return isLookupName(name) && !namesHousehold(name, household) && businessIdOf(businessId) === businessId ? findCompanyById(fetchFn, businessId) : { companies: [], complete: true };
+}
+
 /**
  * One batch of names. With `deferred` the users whose rows now have a category are added to the set and not
  * processed here: a caller that runs several batches processes each user once at the end (drainLookups).
@@ -76,13 +86,24 @@ export async function lookupIndustries(s: Services, opts: { limit?: number; paus
     const perUser = new Map<string, string[]>();
     const fresh = new Map<string, string[]>();
     const members = [];
-    for (const user of await s.users.list()) members.push({ user, accounts: await s.finance(user.id).listAccounts() });
+    for (const user of await s.users.list()) members.push({ user, accounts: await s.finance(user.id).listAccounts(), rows: await s.finance(user.id).registerLookupRows() });
     // the household's own names, the same for every member's rows: a partner's name is a payee on the other's account.
     // Every person the instance knows counts, the settlement members with no login (a child) too.
     const others = (await s.agreements.members()).map((member) => member.name);
     const household = householdWords([...members.flatMap(({ user, accounts }) => [user.displayName, ...accounts.map((account) => account.holder)]), ...others]);
-    for (const { user, accounts } of members) {
-      const names = industryCandidates(await s.finance(user.id).registerLookupRows(), accounts, household);
+    // a merchant's business id, the same for every member's rows: two ids for one name leave the name to the name search
+    const idOf = new Map<string, string | null>();
+    const idsOfUser = new Map<string, Map<string, string>>();
+    for (const { user, rows } of members) {
+      const ids = businessIdLookups(rows, household);
+      idsOfUser.set(user.id, ids);
+      for (const [merchant, id] of ids) idOf.set(merchant, idOf.has(merchant) && idOf.get(merchant) !== id ? null : id);
+    }
+    const nameCandidates = new Set<string>();
+    for (const { user, accounts, rows } of members) {
+      const candidates = industryCandidates(rows, accounts, household);
+      for (const name of candidates) nameCandidates.add(name);
+      const names = [...new Set([...[...idsOfUser.get(user.id)!.keys()].filter((m) => idOf.get(m)), ...candidates])];
       perUser.set(user.id, names);
       fresh.set(user.id, await s.industry.recordRequests(user.id, names));
     }
@@ -102,24 +123,31 @@ export async function lookupIndustries(s: Services, opts: { limit?: number; paus
 
     const categorised = new Set<string>();
     try {
+      const searchByName = async (merchant: string): Promise<IndustryMatch> => {
+        let found = await askRegister(fetchFn, merchant, household);
+        // a short name is found inside dozens of others: ask again with the company form, whose hits hold the company itself
+        const withForm = found.companies.length > MANY_HITS && matchCompany(merchant, found.companies, { exactOnly: true }).status === "none" ? formQuery(merchant) : null;
+        if (withForm) {
+          if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
+          const second = await askRegister(fetchFn, withForm, household);
+          const ids = new Set(found.companies.map((c) => c.businessId));
+          found = { companies: [...found.companies, ...second.companies.filter((c) => !ids.has(c.businessId))], complete: found.complete && second.complete };
+        }
+        // one page of a long hit list may miss the right company: then only an exact name counts
+        let match = matchCompany(merchant, found.companies, { exactOnly: !found.complete, byName: categoryByTradeWord });
+        const shorter = match.status === "none" ? shorterQuery(merchant) : null;
+        if (shorter) match = matchCompany(shorter, (await askRegister(fetchFn, shorter, household)).companies, { exactOnly: true, byName: categoryByTradeWord });
+        return match;
+      };
       let failures = 0;
       for (const [i, merchant] of due.entries()) {
         if (i > 0 && pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
         let match: IndustryMatch;
         try {
-          let found = await askRegister(fetchFn, merchant, household);
-          // a short name is found inside dozens of others: ask again with the company form, whose hits hold the company itself
-          const withForm = found.companies.length > MANY_HITS && matchCompany(merchant, found.companies, { exactOnly: true }).status === "none" ? formQuery(merchant) : null;
-          if (withForm) {
-            if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
-            const second = await askRegister(fetchFn, withForm, household);
-            const ids = new Set(found.companies.map((c) => c.businessId));
-            found = { companies: [...found.companies, ...second.companies.filter((c) => !ids.has(c.businessId))], complete: found.complete && second.complete };
-          }
-          // one page of a long hit list may miss the right company: then only an exact name counts
-          match = matchCompany(merchant, found.companies, { exactOnly: !found.complete, byName: categoryByTradeWord });
-          const shorter = match.status === "none" ? shorterQuery(merchant) : null;
-          if (shorter) match = matchCompany(shorter, (await askRegister(fetchFn, shorter, household)).companies, { exactOnly: true, byName: categoryByTradeWord });
+          const businessId = idOf.get(merchant);
+          match = businessId ? matchBusinessId(businessId, (await askRegisterById(fetchFn, merchant, businessId, household)).companies, { byName: categoryByTradeWord }) : await searchByName(merchant);
+          // an id the register does not know leaves a name that is a candidate to the name search
+          if (businessId && match.status === "none" && nameCandidates.has(merchant)) match = await searchByName(merchant);
         } catch (err) {
           // the register unreachable, a 5xx or a 429 says nothing about the name: no error row, so it is due again at the next call
           // (told by the RegistryError text; client.ts has no status field)
