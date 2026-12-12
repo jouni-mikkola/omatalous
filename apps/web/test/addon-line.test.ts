@@ -4,7 +4,7 @@ import { extensionPages, type WebExtension } from "../src/extensions.ts";
 
 describe("the status line of the Lisäosa card", () => {
   it("says where the add-on stands in Finnish, and never the server's English reason", () => {
-    expect(addOnLine({ state: "none" })).toBe("Ei yhdistetty.");
+    expect(addOnLine({ state: "none" })).toBe("Pyydä lisäosaa tai syötä koodi.");
     expect(addOnLine({ state: "connected", id: "example", version: "1.2.0", label: "Esimerkki" })).toBe("Yhdistetty: Esimerkki, versio 1.2.0.");
     expect(addOnLine({ state: "connected", id: "example", version: "1.2.0" })).toBe("Yhdistetty, versio 1.2.0.");
     // a module that runs with no code saved: its version, and why no newer one comes

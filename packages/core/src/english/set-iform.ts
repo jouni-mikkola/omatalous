@@ -14,5 +14,5 @@ export const EN_SET_IFORM: Record<keyof typeof FI_SET_IFORM, string> = {
   "set.iform.fetches_per_day": "Fetches per day",
   "set.iform.fetch_limit": "The bank allows about 4 fetches a day.",
   "set.iform.look_up_industry": "Look up the industry of an unknown merchant in the trade register",
-  "set.iform.only_the_merchant_name": "Only the merchant's name is sent to the register.",
+  "set.iform.only_the_merchant_name": "The register is queried by business ID or merchant name.",
 };

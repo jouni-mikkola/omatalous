@@ -2,12 +2,18 @@
 
 An install can run one add-on module (lisäosa) that is built and released outside this repository. The public app
 knows nothing of what a module does. It holds the generic hooks a module plugs into, a loader that fetches a signed
-bundle when the owner has entered a code, and the trust root that decides which bundles may run.
+bundle by request or with an access code, and the trust root that decides which bundles may run.
 
-Without a code the app has no module, loads nothing, makes no request for one and shows only the empty field in
-Asetukset > Palvelin ja ylläpito > Lisäosa. Once a module is loaded, Asetukset has a tab of its own, Lisäosa, after the
-six: the module's own card first, then the card of the code, its version and its state (admin only), which leaves
-Palvelin ja ylläpito. A member sees the tab only when the module has a card.
+## First use
+
+1. As an admin, open *Asetukset > Palvelin ja ylläpito* and expand *Lisäosa*. Until you request access or enter a
+   code the app makes no request for a module.
+2. Press *Pyydä lisäosaa* and send the displayed request to the supplier. If you already have a code, enter it
+   instead. Keep the code private.
+3. After approval, press *Tarkista päivitys* or wait for the daily check. A downloaded version starts on the next
+   server restart. If the card says the request is still waiting, check with the supplier before replacing it.
+4. Once the module is running, its card moves to *Asetukset > Lisäosa*. Check the running version there. The same
+   card reports a refused update and its reason. A member sees the tab only if the module offers a card to members.
 
 ## The code
 
@@ -29,7 +35,7 @@ admin can set or remove it.
 
 ## Access by request
 
-An install with no code can ask for the module. Asetukset > Lisäosa has a button, Pyydä lisäosaa (`POST /api/modules/request`,
+An install with no code can ask for the module. Asetukset > Palvelin ja ylläpito > Lisäosa has a button, Pyydä lisäosaa (`POST /api/modules/request`,
 admin, once). The install makes an X25519 key pair, keeps the private half sealed with the app secret (settings key
 `instance_module_request`, AAD `instance:module-request`, re-sealed by the secret rotation) and shows the request
 `omr1.<base64url of {"key": <public key>, "label"?: <household name>}>`, which holds no secret. The admin sends it to the

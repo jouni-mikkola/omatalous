@@ -82,7 +82,9 @@ those on the *Varat ja velat* page with *Lisää laina*, with the figures from y
 ## After the install
 
 - Updates show up in *Asetukset > Palvelin ja ylläpito*. Nothing updates before you press *Päivitä*.
-- The app makes no backups of your data: you back up the data folder yourself.
+- For a personal export, choose *Vie kaikki tiedot* in *Asetukset > Vienti ja tuonti* and keep the file somewhere safe.
+  For a full backup, [copy both Docker volumes](ADVANCED.md#your-own-backup) to another disk. The export leaves out
+  the bank credentials. The app's own safety copies stay on the same disk.
 - Lost the address? Run `./scripts/install.sh` again in the `omatalous` folder. It keeps the settings and data and
   prints the address.
 - To use the app away from home, a VPN is the safest. [Advanced setups](ADVANCED.md#away-from-home) has the choices.
