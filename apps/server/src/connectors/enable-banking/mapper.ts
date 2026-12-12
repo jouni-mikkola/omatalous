@@ -206,14 +206,8 @@ function businessId(t: EbTransaction, out: boolean): string | null {
 
 /** Older readers joined a single string one character at a time. Preserve that text for the row id alone. */
 function previousMessage(info: string, note: string | null | undefined): string {
-  const part: string[] = [];
-  for (const char of info) {
-    if (!char.trim() || UNWANTED.test(char)) continue;
-    part.push(char);
-    if (part.length > DESCRIPTION_MAX) break;
-  }
-  if (typeof note === "string" && note.trim()) part.push(note);
-  return cleanBankText(part.join(" "), DESCRIPTION_MAX);
+  const joined = [...info, note].filter((x): x is string => typeof x === "string" && !!x.trim()).join(" ");
+  return cleanBankText(joined, DESCRIPTION_MAX);
 }
 
 export function mapTransaction(t: EbTransaction, timeZone?: string, refuse?: (why: RefusalReason | "currency") => void): RawTransaction | null {

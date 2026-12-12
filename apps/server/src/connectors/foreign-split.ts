@@ -41,7 +41,7 @@ export function splitByCurrency(raws: readonly RawTransaction[], accountKey: str
       skip(currency);
       continue;
     }
-    const base = r.externalId ? `x|${r.externalId}` : `c|${r.bookingDate}|${amount.minor}|${currency}|${fold(r.counterparty ?? "")}|${fold(r.description ?? "")}`;
+    const base = r.externalId ? `x|${r.externalId}` : `c|${r.bookingDate}|${amount.minor}|${currency}|${fold(r.counterparty ?? "")}|${fold(r.identityDescription ?? r.description ?? "")}`;
     const occurrence = seen.get(base) ?? 0;
     seen.set(base, occurrence + 1);
     out.foreign.push({

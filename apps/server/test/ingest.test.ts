@@ -5,6 +5,7 @@
 import { addDays, type RawTransaction } from "@banking/core";
 import { describe, expect, it } from "vitest";
 import { mapTransaction } from "../src/connectors/enable-banking/mapper.ts";
+import { splitByCurrency } from "../src/connectors/foreign-split.ts";
 import { syncUser } from "../src/connectors/sync.ts";
 import { ingestTransactions } from "../src/services/ingest.ts";
 import { reprocess } from "../src/services/enrich.ts";
@@ -81,6 +82,7 @@ describe("a bank description read more clearly on the next fetch", () => {
 
   it.each([
     { extra: { remittance_information: "MARKET" }, old: "M A R K E T", now: "MARKET" },
+    { extra: { remittance_information: "MA\u200bRKET", note: "U  V" }, old: "M A R K E T U V", now: "MA RKET U V" },
     { extra: { bank_transaction_code: { description: "ABC\u0000XYZ" } }, old: "ABC\u0000XYZ", now: "ABC XYZ" },
   ])("keeps both equal purchases and the member's note when the text becomes $now", async ({ extra, old, now }) => {
     const { fetchBank, repo } = await withAccount();
@@ -97,6 +99,17 @@ describe("a bank description read more clearly on the next fetch", () => {
     expect(after.find((r) => r.id === first!.id)).toMatchObject({ category: "groceries", categorySource: "user", description: now });
     expect((await repo.notesOf([first!.id])).get(first!.id)).toBe("lounas");
     expect(await fetchBank([mapped, mapped])).toMatchObject({ inserted: 0, changed: 0 });
+  });
+
+  it("reuses the keys of foreign purchases even when their text is now readable", () => {
+    const row = { ...input, transaction_amount: { ...input.transaction_amount, currency: "USD" }, remittance_information: "MARKET" };
+    const mapped = mapTransaction(row as typeof input)!;
+    const old = { ...mapped, identityDescription: undefined, description: "M A R K E T" };
+    const before = splitByCurrency([old, old], "x").foreign;
+    const after = splitByCurrency([mapped, mapped], "x").foreign;
+    expect(after).toHaveLength(2);
+    expect(after.map((v) => v.rawKey)).toEqual(before.map((v) => v.rawKey));
+    expect(after[0]).toMatchObject({ amountMinor: -700, text: "MARKET" });
   });
 
   it("keeps choices on a pending row booked under the corrected description", async () => {
