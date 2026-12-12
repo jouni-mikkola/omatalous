@@ -73,6 +73,58 @@ describe("overlapping fetch windows", () => {
   });
 });
 
+describe("a repeated external reference", () => {
+  const part = (euros: number, description: string, day = "2026-10-08", status: "booked" | "pending" = "booked") =>
+    raw(day, -euros, "ESIMERKKI", { externalId: "shared", description, status });
+
+  it("keeps notes on their own purchase through a reversal, a single-row overlap and a correction", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const [a, b] = [part(3, "A"), part(7, "B")];
+    await fetchBank([a, b]);
+    const original = await repo.transactionsOfAccount("chk");
+    const id = original.find((r) => r.description === "B")!.id;
+    await repo.setUserCategory(id, "groceries");
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    for (const rows of [[b, a], [b], [a], [b, a]]) {
+      expect(await fetchBank(rows)).toMatchObject({ inserted: 0, changed: 0 });
+    }
+    expect(await fetchBank([part(9, "C"), part(8, "B"), a])).toMatchObject({ inserted: 1, updated: 2 });
+    const after = await repo.transactionsOfAccount("chk");
+    expect(after).toHaveLength(3);
+    expect(after.find((r) => r.id === id)).toMatchObject({ amountCents: -800, description: "B", category: "groceries", categorySource: "user" });
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+
+  it("reserves old numbers before assigning a new purchase, including equal amounts", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const a = part(3, "A"), b = part(3, "B"), c = part(3, "C");
+    await fetchBank([a]);
+    const [first] = await repo.transactionsOfAccount("chk");
+    await fetchBank([b, a, c]);
+    expect(await fetchBank([c, b, a])).toMatchObject({ inserted: 0, updated: 3, changed: 0 });
+    expect((await repo.transactionsOfAccount("chk")).find((r) => r.id === first!.id)?.description).toBe("A");
+  });
+
+  it("a narrow date window can return only the later occurrence", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const rows = Array.from({ length: 10 }, (_, i) => part(i + 1, "A", addDays("2026-10-01", i)));
+    await fetchBank(rows);
+    expect(await fetchBank(rows.slice(-1))).toMatchObject({ inserted: 0, updated: 1, changed: 0 });
+    expect(await fetchBank([...rows].reverse())).toMatchObject({ inserted: 0, updated: 10, changed: 0 });
+    expect((await repo.transactionsOfAccount("chk")).map((t) => t.amountCents).sort((a, b) => b - a)).toEqual(rows.map((t) => t.amountCents));
+  });
+
+  it("keeps repeated holds attached to their own notes", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const a = part(3, "A", undefined, "pending"), b = part(4, "B", undefined, "pending");
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.amountCents === -300)!.id;
+    await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+    expect(await fetchBank([b, a])).toMatchObject({ changed: 0, pending: 2 });
+    expect((await repo.notesOf([id])).get(id)).toBe("lounas");
+  });
+});
+
 describe("a pending row that gets booked", () => {
   const pending = (date = "2026-10-08", extra: Partial<RawTransaction> = {}) => raw(date, -8.5, "ESPRESSO HOUSE", { status: "pending", description: "KORTTIOSTO", ...extra });
 

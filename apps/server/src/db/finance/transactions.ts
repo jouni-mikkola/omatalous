@@ -23,6 +23,8 @@ export interface StoredParty {
   merchant: string;
   counterparty: string | null;
   description: string | null;
+  reference: string | null;
+  counterpartyIban: string | null;
   /** The bank-provided fields as `rowSignature` sums them up: equal to a fresh row's when nothing changed. */
   signature: string;
 }
@@ -90,7 +92,8 @@ const parsedJson = (text: string): unknown => {
   }
 };
 
-const partyOf = (r: Row) => ({ merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
+const partyOf = (r: Row) => ({ reference: str(r.reference), counterpartyIban: str(r.counterparty_iban), merchant: String(r.merchant), counterparty: str(r.counterparty), description: str(r.description) });
+const storedParty = (r: Row): StoredParty => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r) });
 
 /**
  * What the transaction search matches: merchant, counterparty and
@@ -165,7 +168,21 @@ export class TransactionsRepo {
         `SELECT id, source, ${SIGNATURE_COLUMNS} FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND booking_date BETWEEN ? AND ?`,
         [this.ctx.userId, accountId, from, to],
       )
-    ).map((r) => ({ id: String(r.id), bookingDate: String(r.booking_date), amountCents: Number(r.amount_cents), source: String(r.source), ...partyOf(r), signature: signatureOf(r) }));
+    ).map(storedParty);
+  }
+
+  /** Known occurrence numbers that fell outside the date window. Only this member's own account. */
+  async bookedByIds(accountId: string, ids: string[]): Promise<StoredParty[]> {
+    const found: StoredParty[] = [];
+    for (let i = 0; i < ids.length; i += HISTORY_PAGE) {
+      const rows = await this.ctx.db.all<Row>(
+        `SELECT id, source, ${SIGNATURE_COLUMNS} FROM transactions
+         WHERE user_id = ? AND account_id = ? AND status = 'booked' AND id IN (SELECT value FROM json_each(?))`,
+        [this.ctx.userId, accountId, JSON.stringify(ids.slice(i, i + HISTORY_PAGE))],
+      );
+      found.push(...rows.map(storedParty));
+    }
+    return found;
   }
 
   /** Latest booked date from one source: CSV rows imported into a bank account must not move the bank's sync window. */

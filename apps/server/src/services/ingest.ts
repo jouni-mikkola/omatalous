@@ -2,6 +2,7 @@ import { daysBetween, fillEnvelopeMerchants, fold, mergeMerchantVariants, normal
 import { type FinanceRepo, rowSignature, type StoredParty, WRITE_CHUNK } from "../db/finance-repo.ts";
 import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
+import { retainBankIds } from "./bank-occurrences.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -78,9 +79,6 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
 
   const dates = booked.map((r) => r.bookingDate).sort();
   const existing = dates.length ? await repo.transactionKeys(accountId, dates[0]!, dates[dates.length - 1]!) : [];
-  const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
-  const existingIds = new Set(existingSignature.keys());
-
   // ids first: the occurrence counter numbers identical rows in the order they came
   const seenBase = new Map<string, number>();
   const entries: { r: RawTransaction; id: string; party: Party }[] = [];
@@ -95,6 +93,11 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
     entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
   }
+
+  const stored = await repo.pendingRows(accountId);
+  await retainBankIds(repo, accountId, entries, existing, stored);
+  const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
+  const existingIds = new Set(existingSignature.keys());
 
   // a row of only a card's currency, country and city takes the merchant of the same card's row of the same sum
   const filled = fillEnvelopeMerchants([
@@ -125,7 +128,6 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   const usedOthers = new Set<string>();
 
   // pending rows that a booked row replaces: those in this answer, and those already stored
-  const stored = await repo.pendingRows(accountId);
   const takenStored = new Set<string>();
   const droppedPending = new Set<string>();
   const pendingEntries = entries.filter((e) => e.r.status === "pending");
