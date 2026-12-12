@@ -2803,6 +2803,12 @@
    "interestCents": null,
    "feeCents": null
   },
+  "cost12Known": {
+   "cents": null,
+   "missing": [
+    "Nordea Bank Abp"
+   ]
+  },
   "plan": null,
   "planSteps": [],
   "consolidation": null,

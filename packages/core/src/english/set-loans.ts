@@ -32,6 +32,7 @@ export const EN_SET_LOANS: Record<keyof typeof FI_SET_LOANS, string> = {
   "set.loans.f_granted": "Loan amount",
   "set.loans.f_limit": "Credit limit",
   "set.loans.f_rate": "Rate",
+  "set.loans.f_rate_total": "Total rate (reference rate + margin), e.g. 3.18 %",
   "set.loans.f_reference": "Reference rate",
   "set.loans.f_margin": "Margin",
   "set.loans.f_review": "Rate review date",

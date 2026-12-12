@@ -198,6 +198,11 @@ describe("a saved loan linked to a connected account is one debt", () => {
     expect(given.total.cents).toBeLessThan(80_000);
   });
 
+  it("names no saved credit beside an account that owes five times as much: they cannot be one debt", () => {
+    const small = loan({ id: "small", name: "Joustoluotto", kind: "credit_line", balanceCents: 2_000 });
+    expect(run([small], [checking, card]).loans.maybeTwice).toEqual([]);
+  });
+
   it("two saved loans that name one account: the first in saved order takes it and the other counts as typed", () => {
     // the ids run against the saved order, so the order decides and not the id
     const first = loan({ id: "z-first", name: "Kortti A", kind: "card", balanceCents: 50_000, rateBp: 1500, accountId: "card" });
@@ -271,8 +276,8 @@ describe("the Lainat report and Saldot with a link", () => {
 
   it("a linked pair is in neither list of debts that may be there twice, and loans with no link stay in them", () => {
     const line = loan({ id: "line", name: "Joustoluotto", kind: "credit_line", balanceCents: 30_000 });
-    // no link: the card stands beside both saved revolving credits, the loan account beside every saved loan that is no card
-    const beside = { loans: [{ id: "home", name: "Kodin laina" }, { id: "line", name: "Joustoluotto" }], accounts: [{ id: "loan-acc", name: "Asuntolaina" }] };
+    // no link: the card stands beside both saved revolving credits, the loan account beside every saved loan that is no card and owes about as much (a 300 € line is no mortgage)
+    const beside = { loans: [{ id: "home", name: "Kodin laina" }], accounts: [{ id: "loan-acc", name: "Asuntolaina" }] };
     expect(run([home, typedCard, line], accounts).loans.maybeTwice).toEqual([{ loans: [{ id: "typed", name: "Oma kortti" }, { id: "line", name: "Joustoluotto" }], accounts: [{ id: "card", name: "Kortti" }] }, beside]);
     // the card linked: neither it nor its account is named, and the loan account's pair stays as it was
     const linked = run([home, linkedCard, line], accounts).loans;

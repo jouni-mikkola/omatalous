@@ -127,7 +127,7 @@ describe("Täydennä lainat", () => {
     fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei" }));
     // the rate is the one field of a card not paid in full
     expect(screen.queryAllByLabelText(/^Marginaali|^Viitekorko|^Luottoraja/)).toHaveLength(0);
-    fireEvent.change(within(openRow(0)).getByLabelText("Korko (%)"), { target: { value: "15" } });
+    fireEvent.change(within(openRow(0)).getByLabelText("Korko yhteensä (viitekorko + marginaali), esim. 3,18 %"), { target: { value: "15" } });
     fireEvent.click(within(openRow(0)).getByRole("button", { name: "Tallenna" }));
     await waitFor(() => expect(seen.some((s) => s.method === "PUT" && s.path === "/api/loans/loan-9")).toBe(true), T);
     expect(seen.find((s) => s.method === "PUT")!.body).toMatchObject({ kind: "card", accountId: "card-2", rateBp: 1_500 });

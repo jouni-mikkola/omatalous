@@ -3697,6 +3697,12 @@
    "interestCents": null,
    "feeCents": null
   },
+  "cost12Known": {
+   "cents": null,
+   "missing": [
+    "Nordea Rahoitus Suomi Oy"
+   ]
+  },
   "plan": null,
   "planSteps": [],
   "consolidation": null,

@@ -15,7 +15,7 @@ import type { AnalysisContext } from "../analysis/context.ts";
 import { type DebtCost, debtCost } from "../debt-cost.ts";
 import { type InterestPaid, loanInterestPaid } from "../loan-interest-paid.ts";
 import { debtQuality, type QualityShare } from "../debt-quality.ts";
-import type { Debt } from "../debt-part.ts";
+import { type Debt, partly } from "../debt-part.ts";
 import { type ConsolidationBasis, consolidationBasis, payoffPlan, type PayoffPlan } from "../debt-plan.ts";
 import { type DebtPath, debtPath } from "../loan-path.ts";
 import { typedRateBpOn } from "../loan-schedule.ts";
@@ -100,6 +100,8 @@ export interface LoanRow {
    * is that part of the debt's own. Left out, the debt is all the viewer's, as every debt is in the household's view.
    */
   part?: Part;
+  /** The whole debt's balance on the day, where `part` is below the whole: the row says how much of it is the viewer's. Left out otherwise. */
+  wholeBalanceCents?: number;
   /** Owed on the day. With `unknown` set it is the balance as stated, which no plan moved forward. */
   balance: LoanFigure;
   /**
@@ -167,6 +169,11 @@ export interface LoansReport {
   /** Korot ja kulut 12 kk: the sum of the rows' `cost.next12`, null while any debt that owes has none. */
   cost12: Cost12Total;
   /**
+   * What of `cost12` is known: the sum of the debts that have a cost (null when none has one) and the names of the debts that owe and have none,
+   * the unsaved ones too. The page tells the sum and says what it leaves out.
+   */
+  cost12Known: { cents: number | null; missing: string[] };
+  /**
    * The way out of debt on the debts' own payments, the payment of each ended debt rolled into the dearest next, with
    * the Puskuri buffer filled first (`payoffPlan` at no extra money). Null while `cost12` is, so never a debt-free
    * date of a part of the debts.
@@ -206,6 +213,15 @@ interface Cost12Total {
   cents: number | null;
   interestCents: number | null;
   feeCents: number | null;
+}
+
+/** The 12-month cost of the debts that have one, and the names of those that owe and have none. */
+function cost12KnownOf(rows: readonly LoanRow[], unsaved: readonly UnsavedRow[]): LoansReport["cost12Known"] {
+  const priced = rows.flatMap((r) => (r.cost?.next12 ? [r.cost.next12.cents] : []));
+  return {
+    cents: priced.length > 0 ? priced.reduce((sum, cents) => sum + cents, 0) : null,
+    missing: [...rows.filter((r) => r.cost !== null && r.cost.next12 === null).map((r) => r.name), ...unsaved.map((u) => u.name)],
+  };
 }
 
 /** The classes from the dearest to the cheapest. */
@@ -283,6 +299,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     const source = sourceOf.get(loan.id);
     const account = source ? accountOf.get(source.accountId) : undefined;
     const part = debts.parts.get(loan.id);
+    const whole = loanBalanceOn(partly(loan)?.whole ?? loan, day).cents;
     return {
       id: loan.id,
       name: loan.name,
@@ -292,6 +309,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
       linkedAccount: source?.linked && account ? { id: account.id, name: account.name } : null,
       ...(loan.typedBy ? { typedBy: loan.typedBy } : {}),
       ...(part ? { part } : {}),
+      ...(part && whole !== null ? { wholeBalanceCents: whole } : {}),
       balance,
       balanceDate: loan.balanceDate,
       ...(loan.trackedFrom ? { trackedFrom: loan.trackedFrom } : {}),
@@ -333,6 +351,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     withoutRate: loansWithoutRate(debts.interest),
     quality: debtQuality(loans),
     cost12,
+    cost12Known: cost12KnownOf(loans, unsaved.rows),
     plan,
     planSteps,
     consolidation: cost12.cents === null ? null : consolidationBasis(debts.loans, day, costOf),

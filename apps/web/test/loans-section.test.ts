@@ -29,7 +29,7 @@ const row = (over: Partial<LoanRow> = {}): LoanRow =>
 const NO_PATH: NonNullable<LoansReport["path"]> = { days: [day], balanceCents: [0], interestCents: [0], tops: [0], payoff: null, moves: [] };
 const report = (rows: LoanRow[], over: Partial<LoansReport> = {}) => ({
   day, saved: rows.length, loans: rows, unsaved: [], total: { cents: 12_000_000, unknown: [] }, totalKnown: true, interest: { cents: 380_000, unknown: [] }, interestKnown: true,
-  withoutRate: 0, cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, quality: [], plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: NO_PATH, maybeTwice: [], overdraftTwice: [], ended: [], open: [], ...over,
+  withoutRate: 0, cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, cost12Known: { cents: 380_000, missing: [] }, quality: [], plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: NO_PATH, maybeTwice: [], overdraftTwice: [], ended: [], open: [], ...over,
 });
 const balanceData = {
   months: ["2026-09", "2026-10"], total: [100_000, 120_000], monthChange: [null, 20_000], missing: [], accountsLessDebt: [null, -11_880_000], cardDebt: [null, null], rowChanges: { from: "2026-07-13", byAccount: [] }, lowest: null, peak: null,
@@ -98,8 +98,9 @@ describe("Raportit: Lainat", () => {
     const cost = (rateMilli: number, costClass: "cheap" | "dear" | "very_dear", cents: number) => ({ rateMilli, costClass, next12: { cents, interestCents: cents, feeCents: 0 }, leftCents: cents, feePerPaymentCents: 0, unknown: null });
     const out = words(html(loans, context(report([row({ id: "a", name: "Kallis laina", balance: { cents: 500_000, unknown: null }, cost: cost(9_400, "dear", 40_000) }), row({ id: "b", name: "Halpa laina", cost: cost(3_300, "cheap", 380_000) }), row({ id: "c", name: "Kortti", cost: cost(31_000, "very_dear", 90_000) })]))));
     expect(out).toContain("Velka Velkaa jäljellä Todellinen korko Korot ja kulut 12 kk");
-    expect(out).toMatch(/Kallis laina .*5 000 € 9,40 % Kallis 400 €/);
-    expect(out).toContain("3,30 % 3 800 €");
+    // the typed rate stands under a figure that reads differently
+    expect(out).toMatch(/Kallis laina .*5 000 € 9,40 % Kallis korko 3,25 % 400 €/);
+    expect(out).toContain("3,30 % korko 3,25 % 3 800 €");
     expect(out).toContain("Erittäin kallis");
     // a cheap debt carries no word, and no other word is told
     expect(out).not.toMatch(/Edullinen|Maksuton|korkea korko/);
@@ -298,9 +299,10 @@ describe("Raportit: Lainat", () => {
   it("adds the payments the unsaved rows tell to the payments of a month, and counts the debts that tell none", () => {
     const unsaved = [{ debtId: "proposal:a", name: "Esimerkkirahoitus", monthlyCents: 10_000, card: false }, { debtId: "proposal:b", name: "Esimerkkierä", monthlyCents: null, card: false }];
     const known = { monthlyCents: 0, counted: 0, unknown: 1, bullets: 0 };
-    // 1 382,24 € known and one debt with no figure: the sum and its count, never the sum alone or a dash
-    const some = html(loans, context(report([row()], { unsaved, payments: known, monthly: { cents: 138_224, unknown: 2 } })));
-    expect(some).toContain(`${tile("Kuukausierät", "vähintään 1 382 €")}`);
+    // 1 382,24 € known and two debts with no figure: the sum as it is, and the names of the debts it leaves out
+    const some = html(loans, context(report([row()], { unsaved, payments: known, monthly: { cents: 138_224, unknown: 2 }, monthlyUnknownNames: ["Esimerkkierä", "Toinen laina"] })));
+    expect(some).toContain(`${tile("Kuukausierät", "1 382 €")}`);
+    expect(some).toContain("Kuukausierä puuttuu: Esimerkkierä ja Toinen laina.");
     // every debt tells its payment: the sum alone
     expect(html(loans, context(report([row()], { monthly: { cents: 138_224, unknown: 0 } })))).toContain(`${tile("Kuukausierät", "1 382 €")}`);
     // none known: a dash

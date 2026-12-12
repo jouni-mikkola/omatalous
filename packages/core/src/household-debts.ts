@@ -258,8 +258,19 @@ export function maybeTwice(balances: readonly BalanceInput[], debts: HouseholdDe
   const unlinked = new Set(debts.sources.filter((s) => !s.linked).map((s) => s.accountId));
   return pairs(balances, (b) => {
     if (!unlinked.has(b.id)) return [];
-    return saved.filter((loan) => (b.type === "credit_card" ? isRevolving(loan.kind) : loan.kind !== "card"));
+    return saved.filter((loan) => (b.type === "credit_card" ? isRevolving(loan.kind) : loan.kind !== "card") && couldBeSameDebt(loanBalanceOn(loan, debts.day).cents, b.balanceCents));
   });
+}
+
+/**
+ * Whether what a saved loan owes and what an account shows can be one debt: a balance typed some time ago or a card's
+ * monthly use is not the same figure, but one under a fifth of the other is another debt (20 € beside 8 000 €). Unknown
+ * where either figure is, which keeps the warning.
+ */
+function couldBeSameDebt(loanCents: number | null, accountCents: number | null): boolean {
+  if (loanCents === null || accountCents === null) return true;
+  const owed = Math.abs(accountCents);
+  return Math.min(loanCents, owed) * 5 >= Math.max(loanCents, owed);
 }
 
 /**

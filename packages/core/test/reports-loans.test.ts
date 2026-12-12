@@ -167,7 +167,7 @@ describe("a debt that may be in the total twice", () => {
     expect(r.loans.maybeTwice).toEqual([{ loans: [{ id: "home", name: "Asuntolaina" }], accounts: [{ id: "loan-acc", name: "Asuntolaina" }] }]);
   });
 
-  it("names every saved loan that is no card beside the loan account, every saved card and credit line beside the card, and none that owes nothing", () => {
+  it("names every saved loan that is no card and owes about as much beside the loan account, every saved card and credit line beside the card, and none that owes nothing", () => {
     const car = loan({ id: "car", name: "Autolaina", kind: "car", balanceCents: 800000 });
     const typedCard = loan({ id: "typed", name: "kortti", kind: "card", balanceCents: 50000 });
     const otherCard = loan({ id: "other", name: "Toinen kortti", kind: "card", balanceCents: 50000 });
@@ -175,7 +175,8 @@ describe("a debt that may be in the total twice", () => {
     const paidCard = loan({ id: "paid-card", name: "Kortti", kind: "card", balanceCents: 0 });
     expect(run([home, car, typedCard, otherCard, paid, paidCard], connected).loans.maybeTwice).toEqual([
       { loans: [{ id: "typed", name: "kortti" }, { id: "other", name: "Toinen kortti" }], accounts: [{ id: "card", name: "Kortti" }] },
-      { loans: [{ id: "home", name: "Asuntolaina" }, { id: "car", name: "Autolaina" }], accounts: [{ id: "loan-acc", name: "Asuntolaina" }] },
+      // the car loan owes far less than the loan account: another debt
+      { loans: [{ id: "home", name: "Asuntolaina" }], accounts: [{ id: "loan-acc", name: "Asuntolaina" }] },
     ]);
     // a loan account in credit owes nothing, and a checking account's overdraft is no loan account
     expect(run([home], [[checking, -5000], [loanAccount, 100]]).loans.maybeTwice).toEqual([]);
