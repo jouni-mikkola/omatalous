@@ -250,6 +250,28 @@ describe("a repeated external reference", () => {
     }
   });
 
+  it.each(["counterparty", "description"] as const)("fills a missing %s across a repeated price on two cards", async (field) => {
+    const { fetchBank, repo } = await withAccount();
+    const a = { ...part(3, "KORTTIOSTO"), payingCard: "1234", [field]: null };
+    const b = { ...a, payingCard: "5678" };
+    await fetchBank([a, b]);
+    const id = (await repo.transactionsOfAccount("chk")).find((r) => r.payingCard === b.payingCard)!.id;
+    const updated = [{ ...b, [field]: "MARKET B" }, { ...a, [field]: "MARKET A" }];
+    expect(await fetchBank(updated)).toMatchObject({ inserted: 0, updated: 2 });
+    expect(await fetchBank(updated.slice(0, 1))).toMatchObject({ changed: 0 });
+    expect(await fetchBank([{ ...b, [field]: field === "counterparty" ? "B MARKET" : "MARKET B" }])).toMatchObject({ inserted: 0 });
+    expect((await repo.transactionsOfAccount("chk")).find((r) => r.id === id)?.payingCard).toBe("5678");
+  });
+
+  it("can still correct a debit when the refund has the same reference", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const debit = { ...part(3, "A"), reference: "ref" };
+    const credit = { ...debit, amountCents: 300 };
+    await fetchBank([debit, credit]);
+    expect(await fetchBank([credit, { ...debit, amountCents: -350 }])).toMatchObject({ inserted: 0 });
+    expect((await repo.transactionsOfAccount("chk")).map((r) => r.amountCents).sort()).toEqual([-350, 300]);
+  });
+
   it("keeps notes on their own purchase through a reversal, a single-row overlap and a correction", async () => {
     const { fetchBank, repo } = await withAccount();
     const [a, b] = [part(3, "A"), part(7, "B")];

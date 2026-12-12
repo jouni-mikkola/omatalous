@@ -39,8 +39,9 @@ function scoreEntry(entry: Entry, old: StoredParty): number {
   const right = fold(r.counterparty ?? "").trim();
   // Generic card text and a price shared by different shops do not identify a payment.
   if (left && right && left !== right && !left.startsWith(right + " ") && !right.startsWith(left + " ")
+    && left.split(/\s+/).sort().join(" ") !== right.split(/\s+/).sort().join(" ")
     && (!old.reference || old.reference !== r.reference)) return -1;
-  return similarities(old, r);
+  return similarities(old, r) * 4 + Number(left === right) * 2 + Number(old.description === r.description);
 }
 
 /**
@@ -132,7 +133,7 @@ function assign({ rows, saved, prefix }: Group): void {
   };
   // Uniqueness is across the entire answer and saved group. A partial fetch must not turn a generic
   // description shared by two purchases into evidence of a price correction for whichever was left.
-  const match = (key: Key, once = false) => {
+  const match = (key: Key, once = false, compare = scoreEntry) => {
     if (!remaining.length || !available.size) return;
     const skip = once ? new Set([...unique(key, saved.values()), ...unique(key, rows.map((e) => e.r))]) : null;
     const buckets = new Map<string, { pools: Map<string, StoredParty[]>; entries: Entry[] }>();
@@ -151,7 +152,7 @@ function assign({ rows, saved, prefix }: Group): void {
     }
     const matched = new Set<Entry>();
     for (const { entries, pools } of buckets.values()) {
-      allocate(entries, [...pools.values()], scoreEntry, (entry, old) => {
+      allocate(entries, [...pools.values()], compare, (entry, old) => {
         matched.add(entry);
         entry.id = old.id;
         available.delete(old.id);
@@ -163,10 +164,13 @@ function assign({ rows, saved, prefix }: Group): void {
   // Consider all the evidence together before accepting a payment with one of its texts corrected.
   match((t) => JSON.stringify([t.bookingDate, t.amountCents, t.counterparty, t.description]));
   match((t) => t.reference ? JSON.stringify([t.bookingDate, t.amountCents, t.reference]) : null);
-  match((t) => t.description ? JSON.stringify([t.bookingDate, t.amountCents, t.description]) : null, true);
+  // Filling a missing name or explanation must not turn a pair of purchases on different cards into four.
+  // Reserve changes of a nonempty description until we have considered a correction of the price.
+  match((t) => JSON.stringify([t.bookingDate, t.amountCents]), false, (entry, old) =>
+    entry.r.description && old.description && entry.r.description !== old.description ? -1 : scoreEntry(entry, old));
   // A corrected price sticks to its own unique reference or text before another purchase of the old price.
-  match((t) => t.reference ? JSON.stringify([t.bookingDate, t.reference]) : null, true);
-  match((t) => t.description ? JSON.stringify([t.bookingDate, t.counterparty, t.description]) : null, true);
+  match((t) => t.reference ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.reference]) : null, true);
+  match((t) => t.description ? JSON.stringify([t.bookingDate, Math.sign(t.amountCents), t.counterparty, t.description]) : null, true);
   match((t) => t.counterparty ? JSON.stringify([t.bookingDate, t.amountCents, t.counterparty]) : null, true);
   if (!repeated) match((t) => JSON.stringify([t.bookingDate, t.counterparty, t.description, t.reference]));
   // An unmatched saved purchase may be on another day or missing from this answer. Never spend its id.
