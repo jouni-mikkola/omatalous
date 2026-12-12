@@ -227,6 +227,7 @@ without saying how the difference was paid.
 | A charge of a telephone operator's web shop (the operator's name and *verkkokauppa* in the text) | spending ("Vaatteet ja ostokset") | a device costs more than a plan; the operator's invoices stay "Puhelin ja netti" |
 | A text that names an instalment, also as the end of a compound (*osamaksu*, *laiteosamaksu*) | debt ("Muut lainat ja luotot") | an operator's invoice with no such text stays "Puhelin ja netti": the bank rows do not show a device paid in parts inside a plan's invoice |
 | Cash withdrawal, also a row the bank types as a card payment ("Korttimaksu/Nosto") | spending ("Käteisnostot") | |
+| Money in at a deposit machine (a street address as the only text, no IBAN) | "Käteisnostot" too, so it nets the cash taken out and is never income | on a joint account the money trace tells whose it was from the card or a member's withdrawal before asking |
 | Refund from the tax office | income ("Veronpalautukset") | not a benefit, and not pay |
 | "Siirto tililtä" or "Siirto omalle tilille" with no other account to pair | transfer, not income and not saving | a savings account named in the text is saving, and a card's "luoton siirto omalle tilille" is credit drawn |
 | Bank fees | spending ("Pankkikulut") | |
