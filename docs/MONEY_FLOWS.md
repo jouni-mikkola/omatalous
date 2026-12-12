@@ -265,7 +265,7 @@ is never changed.
    gambling money (Zimpler, Paysafe, Skrill) is an intermediary, a role and no merchant: its payment is *Rahapelit* only
    with gambling evidence from the household's own rows through that service (a row filed as gambling, or a series of
    round deposits with a payout that is no refund of a payment) and otherwise a purchase; a payment the refund pairing
-   paired with money back, or that a person repaid (one repayment, one payment) within two weeks with a text that names
+   paired with money back of the same sum, or that a person repaid (one repayment, one payment) within two weeks with a text that names
    no gambling, is a purchase and the repayment takes its category; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
    equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
    detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up

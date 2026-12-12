@@ -262,7 +262,7 @@ function* enrichSteps(
   applyDeclaredMortgages(next, locked, loans);
   applyDeclaredCards(next, locked, loans);
   // last: what nothing recognised is filed as a guess, and a refund takes the category of the purchase it came back from
-  if (guessOpen && applyFallbackGuess(next, new Set([...byUserRule, ...returns.keys(), ...passed.keys(), ...passed.values()]), new Set(returns.values()))) applyReturns(next, returns);
+  if (guessOpen && applyFallbackGuess(next, new Set([...byUserRule, ...returns.keys(), ...passed.keys(), ...passed.values()]), returns)) applyReturns(next, returns);
   return changedRows(next, txs);
 }
 
@@ -367,7 +367,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     applyDeclaredLenders(next, locked, input.loans);
     applyDeclaredMortgages(next, locked, input.loans);
     applyDeclaredCards(next, locked, input.loans);
-    if (input.guessOpen && applyFallbackGuess(next, new Set([...staged.byUserRule, ...staged.returns.keys()]), new Set(staged.returns.values()))) applyReturns(next, staged.returns);
+    if (input.guessOpen && applyFallbackGuess(next, new Set([...staged.byUserRule, ...staged.returns.keys()]), staged.returns)) applyReturns(next, staged.returns);
     return next;
   };
   // Whether a ledger (an account's rows of one source) carries payee accounts is known from the island's rows as far
