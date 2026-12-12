@@ -1,19 +1,17 @@
 // Decision: which debt to pay down first, and whether the payments hold when the reference rate moves
 import { belowWhole, cardLimitCents, inCostOrder, type LoanRow, type LoansReport, type MaybeTwice, type RateScenario } from "@banking/core";
 import { Fragment, lazy, type ReactNode, Suspense } from "react";
-import { changesLoan, hasWhatIf, intervalLabel, KIND_LABEL, referenceName } from "../../../components/loans/labels.ts";
+import { changesLoan, hasWhatIf, intervalLabel, referenceName } from "../../../components/loans/labels.ts";
 import { type Column, Table } from "../../../components/table/Table.tsx";
 import { Figure } from "../../../components/Figure.tsx";
 import { FigurePanel } from "../../../components/FigurePanel.tsx";
 import { FigureRow } from "../holdings/FigureRow.tsx";
 import { QuestionChart, ReportPanel } from "../../../charts/forms/parts.tsx";
-import { ACCOUNT_TYPE_LABEL, date, money, monthLongIn, percent, plainNumber } from "../../../format.ts";
+import { date, money, monthLongIn, percent, plainNumber } from "../../../format.ts";
 import { sameDebtTwice } from "../parts.tsx";
-import { typedByText } from "../../../part.ts";
 import { LOAN_TERMS_HASH, loanEditHash, loanHash, LOANS_REPORT_ANCHOR } from "../../../routes.ts";
-import { dearWord } from "../holdings/holding-rows.ts";
-import { type LenderRow, LenderRows } from "../holdings/LenderRows.tsx";
-import { LeaseRows } from "../holdings/LeaseRows.tsx";
+import { about, rateCell } from "../holdings/loan-row-text.tsx";
+import type { LenderRow } from "../holdings/LenderRows.tsx";
 import type { ReportSection, SectionProps } from "../types.ts";
 import "../../../styles/statement.css";
 import "../../../styles/loans.css";
@@ -23,6 +21,9 @@ const DebtPathTable = lazy(async () => ({ default: (await import("../../../chart
 // the plan, the what-if and the edit form load when the loans are shown or a loan's row is opened
 const LoanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).LoanDrill }));
 const PlanDrill = lazy(async () => ({ default: (await import("../../../components/loans/LoanDrill.tsx")).PlanDrill }));
+// the rows of unsaved lenders and of leases only some households have: fetched when there are any
+const LenderRows = lazy(async () => ({ default: (await import("../holdings/LenderRows.tsx")).LenderRows }));
+const LeaseRows = lazy(async () => ({ default: (await import("../holdings/LeaseRows.tsx")).LeaseRows }));
 const LoanChanges = lazy(async () => ({ default: (await import("../../../components/loans/LoanChanges.tsx")).LoanChanges }));
 import { Notice } from "../../../components/ui/Notice.tsx";
 import { figureName, t, tn } from "../../../text.ts";
@@ -98,19 +99,13 @@ function scenario(s: RateScenario): string | null {
   return figures.length ? t(s.shiftBp < 0 ? "rpt.ln_rate_down" : "rpt.ln_rate_up", { points, figures: figures.join(", ") }) : null;
 }
 
-/** A word under a loan's name unless it only repeats the name: "Asuntolaina" under the name "Asuntolaina". */
-const unlessName = (word: string, name: string) => (word.trim().toLowerCase() === name.trim().toLowerCase() ? null : word);
-
-/** What a debt's row says under its name: what kind of debt it is, the lender, and whose it is. */
-function about(l: LoanRow): string {
-  const card = l.accountType === "credit_card";
-  const kind = l.accountType
-    ? card
-      ? null
-      : [t("rpt.ln_connected"), unlessName(ACCOUNT_TYPE_LABEL[l.accountType] ?? l.accountType, l.name)].filter(Boolean).join(" · ")
-    : [unlessName(KIND_LABEL[l.kind], l.name), l.lender].filter(Boolean).join(" · ");
-  return [kind, typedByText(l.typedBy)].filter(Boolean).join(" · ");
-}
+/** The word of each group of `quality`. */
+const QUALITY_LABEL: Record<LoansReport["quality"][number]["group"], () => string> = {
+  dear: () => t("rpt.ln_quality_dear"),
+  wearing: () => t("rpt.ln_quality_wearing"),
+  cheap: () => t("rpt.ln_quality_cheap"),
+  unknown: () => t("rpt.ln_quality_unknown"),
+};
 
 /**
  * What the row of a debt does not show: the balance as told, the payment and its parts, the last payment unless the
@@ -146,19 +141,6 @@ function LoanFacts({ l, limitCents, whatIf }: { l: LoanRow; limitCents: number |
 type Entry = { id: string; loan: LoanRow; unsaved?: undefined } | { id: string; unsaved: LoansReport["unsaved"][number]; loan?: undefined };
 
 const Unknown = ({ children = DASH }: { children?: ReactNode }) => <span className="loan-unknown">{children}</span>;
-
-/** Core's rate of the debt, the plan's own, fees in, and the class word of a dear debt: a debt core cannot cost is said to be unknown, never shown as 0 %. */
-function rateCell(l: LoanRow) {
-  const rateMilli = l.cost?.rateMilli ?? null;
-  if (rateMilli === null) return <Unknown>{t("bills.after_unknown")}</Unknown>;
-  const word = dearWord(l.cost?.costClass ?? null);
-  return (
-    <>
-      {percent(rateMilli / 100_000, 2)}
-      {word && <strong className="loan-class">{word}</strong>}
-    </>
-  );
-}
 
 /** A debt with no balance keeps its row in the table of the debts and says so in the value cell. */
 const hasBalance = (e: Entry): boolean => e.loan !== undefined && e.loan.balance.cents !== null;
@@ -304,15 +286,18 @@ function Loans({ ctx }: SectionProps) {
   // Only bullets owe: there is no payment to add up, and a zero would hide the interest they pay
   const monthly =
     m.cents !== null
-      ? m.unknown > 0
-        ? t("rpt.ln_payments_atleast", { amount: money(m.cents, false) })
-        : money(m.cents, false)
+      ? money(m.cents, false)
       : m.unknown > 0
         ? DASH
         : r.payments.bullets > 0
           ? t("rpt.ln_no_payments")
           : money(0, false);
   const lines = notes(r, less, new Set(ctx.meta.accounts.map((a) => a.id)));
+  // what the two sums leave out, by name: a sum of what is known, never a floor and never a dash for the part that is told
+  const lacking = [
+    ...(r.monthlyUnknownNames.length > 0 ? [t("rpt.ln_payment_missing", { names: listed(r.monthlyUnknownNames, and()) })] : []),
+    ...(r.loans.length > 0 && r.cost12Known.missing.length > 0 ? [t("rpt.ln_cost_missing", { names: listed(r.cost12Known.missing, and()) })] : []),
+  ];
   // the limit of a connected card is the account's own: a card at a part shows the viewer's part of what is used, and no limit beside it
   const limitOf = (l: LoanRow) => (l.accountType === "credit_card" && !belowWhole(l.part) ? cardLimitCents(ctx.meta.accounts.find((a) => `account:${a.id}` === l.id)?.creditLimitCents) : null);
   // the server's order, dearest first: the web never sorts the debts
@@ -368,7 +353,7 @@ function Loans({ ctx }: SectionProps) {
           {r.loans.length > 0 && costs && (
             <div>
               <div className="k">{t("rpt.ln_cost12")}</div>
-              <div className="v">{r.cost12.cents === null ? <Unknown /> : <Figure text={money(r.cost12.cents, false)} size="m" />}</div>
+              <div className="v">{r.cost12Known.cents === null ? <Unknown /> : <Figure text={money(r.cost12Known.cents, false)} size="m" />}</div>
             </div>
           )}
           {r.loans.length > 0 && !showsHead(b) && (
@@ -378,6 +363,28 @@ function Loans({ ctx }: SectionProps) {
             </div>
           )}
         </div>
+      )}
+      {lacking.map((line) => (
+        <p key={line} className="loan-wi-status">
+          {line}
+        </p>
+      ))}
+      {/* what the debts cost and bought, the groups core's (`quality`), dearest first: which to pay first and which to leave to run */}
+      {r.loans.length > 0 && r.quality.length > 0 && (
+        <>
+          <h3 className="loan-plan-head">{t("rpt.ln_quality_head")}</h3>
+          <dl className="st-rows">
+            {r.quality.map((g) => (
+              <Fragment key={g.group}>
+                <FigureRow label={`${QUALITY_LABEL[g.group]()} (${g.ids.length})`} bad={g.group === "dear"}>
+                  {g.balanceCents === null ? DASH : money(g.balanceCents, false)}
+                </FigureRow>
+                <FigureRow label={t("rpt.ln_cost12")}>{g.costCents === null ? DASH : money(g.costCents, false)}</FigureRow>
+              </Fragment>
+            ))}
+          </dl>
+          {r.quality.length > 1 && <p className="loan-wi-status">{t("rpt.ln_quality_first")}</p>}
+        </>
       )}
       {lines.length > 0 && (
         <ul className="loans-notes">
@@ -446,8 +453,12 @@ function Loans({ ctx }: SectionProps) {
         csv={false}
       />
       )}
-      <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} />
-      <LeaseRows leases={r.leases ?? []} />
+      {lenders.length > 0 || (r.leases?.length ?? 0) > 0 ? (
+        <Suspense fallback={null}>
+          {lenders.length > 0 ? <LenderRows lenders={lenders} today={ctx.meta.today} onSaved={() => ctx.reload?.()} /> : null}
+          {(r.leases?.length ?? 0) > 0 ? <LeaseRows leases={r.leases ?? []} /> : null}
+        </Suspense>
+      ) : null}
     </ReportPanel>
   );
 }

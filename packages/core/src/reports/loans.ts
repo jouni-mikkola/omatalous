@@ -8,12 +8,14 @@
  * in a figure twice because no link says they are one (`maybeTwice` and `overdraftTwice` of `household-debts.ts`).
  */
 import { bufferCash } from "../analysis/buffer-cash.ts";
-import { monthIndex, monthOf } from "../dates.ts";
+import { addMonthsToDate, monthIndex, monthOf } from "../dates.ts";
 import { debtsOf } from "../analysis/card-settled.ts";
 import { type EndedCredit, paidOffCredits } from "../ended-credit.ts";
 import type { AnalysisContext } from "../analysis/context.ts";
 import { type DebtCost, debtCost } from "../debt-cost.ts";
-import type { Debt } from "../debt-part.ts";
+import { type InterestPaid, loanInterestPaid } from "../loan-interest-paid.ts";
+import { debtQuality, type QualityShare } from "../debt-quality.ts";
+import { type Debt, partly } from "../debt-part.ts";
 import { type ConsolidationBasis, consolidationBasis, payoffPlan, type PayoffPlan } from "../debt-plan.ts";
 import { type DebtPath, debtPath } from "../loan-path.ts";
 import { typedRateBpOn } from "../loan-schedule.ts";
@@ -39,7 +41,7 @@ import {
   type NextPayment,
   type RateScenario,
 } from "../loans.ts";
-import type { AccountType, BalanceInput, IsoDate, Loan, Part, UserInputs } from "../types.ts";
+import { type AccountType, type BalanceInput, type IsoDate, isRevolving, type Loan, type Part, type UserInputs } from "../types.ts";
 
 import { type DebtPaid, debtPaid } from "../analysis/debt-paid.ts";
 
@@ -99,6 +101,8 @@ export interface LoanRow {
    * is that part of the debt's own. Left out, the debt is all the viewer's, as every debt is in the household's view.
    */
   part?: Part;
+  /** The whole debt's balance on the day, where `part` is below the whole: the row says how much of it is the viewer's. Left out otherwise. */
+  wholeBalanceCents?: number;
   /** Owed on the day. With `unknown` set it is the balance as stated, which no plan moved forward. */
   balance: LoanFigure;
   /**
@@ -117,6 +121,8 @@ export interface LoanRow {
   payment: NextPayment;
   /** Interest of the 12 months after the day. */
   interest: LoanFigure;
+  /** The plan's interest paid since the start of the year and in the 12 months before the day (`loanInterestPaid`); each says from which day it counts. */
+  interestPaid: { year: InterestPaid; last12: InterestPaid };
   /**
    * What the debt costs (`debtCost`): Todellinen korko, its class, and Korot ja kulut 12 kk split into interest and fees.
    * Null when the debt owes nothing or is a card paid in full. A cost that is not known has no rate, class or 12 months
@@ -161,8 +167,15 @@ export interface LoansReport {
   interestKnown: boolean;
   /** Loans that `interest` leaves out for their rate (`loansWithoutRate`). */
   withoutRate: number;
+  /** The debts by what they cost and bought (`debtQuality`), dear first: what each group owes and costs a year. */
+  quality: QualityShare[];
   /** Korot ja kulut 12 kk: the sum of the rows' `cost.next12`, null while any debt that owes has none. */
   cost12: Cost12Total;
+  /**
+   * What of `cost12` is known: the sum of the debts that have a cost (null when none has one) and the names of the debts that owe and have none,
+   * the unsaved ones too. The page tells the sum and says what it leaves out.
+   */
+  cost12Known: { cents: number | null; missing: string[] };
   /**
    * The way out of debt on the debts' own payments, the payment of each ended debt rolled into the dearest next, with
    * the Puskuri buffer filled first (`payoffPlan` at no extra money). Null while `cost12` is, so never a debt-free
@@ -203,6 +216,15 @@ interface Cost12Total {
   cents: number | null;
   interestCents: number | null;
   feeCents: number | null;
+}
+
+/** The 12-month cost of the debts that have one, and the names of those that owe and have none. */
+function cost12KnownOf(rows: readonly LoanRow[], unsaved: readonly UnsavedRow[]): LoansReport["cost12Known"] {
+  const priced = rows.flatMap((r) => (r.cost?.next12 ? [r.cost.next12.cents] : []));
+  return {
+    cents: priced.length > 0 ? priced.reduce((sum, cents) => sum + cents, 0) : null,
+    missing: [...rows.filter((r) => r.cost !== null && r.cost.next12 === null).map((r) => r.name), ...unsaved.map((u) => u.name)],
+  };
 }
 
 /** The classes from the dearest to the cheapest. */
@@ -281,6 +303,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     const source = sourceOf.get(loan.id);
     const account = source ? accountOf.get(source.accountId) : undefined;
     const part = debts.parts.get(loan.id);
+    const whole = loanBalanceOn(partly(loan)?.whole ?? loan, day).cents;
     return {
       id: loan.id,
       name: loan.name,
@@ -290,6 +313,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
       linkedAccount: source?.linked && account ? { id: account.id, name: account.name } : null,
       ...(loan.typedBy ? { typedBy: loan.typedBy } : {}),
       ...(part ? { part } : {}),
+      ...(part && whole !== null ? { wholeBalanceCents: whole } : {}),
       balance,
       balanceDate: loan.balanceDate,
       ...(loan.trackedFrom ? { trackedFrom: loan.trackedFrom } : {}),
@@ -298,6 +322,7 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
       repayment: loan.repayment,
       payment: loanNextPayment(loan, day),
       interest: loanInterestNext12Months(loan, day),
+      interestPaid: { year: loanInterestPaid(loan, day, `${day.slice(0, 4)}-01-01`), last12: loanInterestPaid(loan, day, addMonthsToDate(day, -12)) },
       cost: costOf(loan),
       payoff: loanPayoffDate(loan),
       scenarios: moves ? RATE_SHIFTS_BP.map((shift) => loanRateScenario(loan, day, shift)).filter((s) => s.movedBp !== 0 && (s.paymentCents !== null || s.interestCents !== null)) : [],
@@ -329,13 +354,15 @@ export function loansReport(ctx: AnalysisContext, balances: readonly BalanceInpu
     interest: debts.interest,
     interestKnown: debts.interestKnown,
     withoutRate: loansWithoutRate(debts.interest),
+    quality: debtQuality(loans),
     cost12,
+    cost12Known: cost12KnownOf(loans, unsaved.rows),
     plan,
     planSteps,
     consolidation: cost12.cents === null ? null : consolidationBasis(debts.loans, day, costOf),
     payments,
     monthly: monthlyPayments(payments, unsaved),
-    monthlyUnknownNames: [...debts.loans.filter((l) => paymentUnknown(l, day)).map((l) => l.name), ...unsaved.rows.filter((u) => u.monthlyCents === null).map((u) => u.name)],
+    monthlyUnknownNames: [...debts.loans.filter((l) => paymentUnknown(l, day) && !isRevolving(l.kind)).map((l) => l.name), ...unsaved.rows.filter((u) => u.monthlyCents === null).map((u) => u.name)],
     path,
     maybeTwice: maybeTwice(balances, debts),
     overdraftTwice: overdraftTwice(balances, debts),

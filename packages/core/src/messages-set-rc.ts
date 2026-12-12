@@ -49,7 +49,7 @@ export const FI_SET_RC = {
   "set.rc.lt_due_day": "eräpäivä {day}.",
   "set.rc.lt_kind": "Laji",
   "set.rc.lt_left_now": "Velkaa jäljellä (€)",
-  "set.rc.lt_rate_if_known": "Korko (%), jos tiedät",
+  "set.rc.lt_rate_if_known": "Korko yhteensä (viitekorko + marginaali), esim. 3,18 %",
   "set.rc.lt_card_in_full": "Maksetaanko kortti kokonaan joka kuukausi?",
   "set.rc.lt_yes": "Kyllä",
   "set.rc.lt_no": "Ei",

@@ -34,6 +34,7 @@ export const FI_SET_LOANS = {
   "set.loans.f_granted": "Lainan määrä",
   "set.loans.f_limit": "Luottoraja",
   "set.loans.f_rate": "Korko",
+  "set.loans.f_rate_total": "Korko yhteensä (viitekorko + marginaali), esim. 3,18 %",
   "set.loans.f_reference": "Viitekorko",
   "set.loans.f_margin": "Marginaali",
   "set.loans.f_review": "Koron tarkistuspäivä",

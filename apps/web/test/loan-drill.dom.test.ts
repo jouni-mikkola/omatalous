@@ -31,16 +31,19 @@ const ANNUITY = loan({ rateBp: 1200, repayment: "annuity", paymentCents: 8885, e
 
 beforeEach(() => queryClient.clear());
 
+/** What a row says of the interest paid when the plan cannot tell. */
+const NO_PAID = { year: { cents: null, unknown: "rate", from: START }, last12: { cents: null, unknown: "rate", from: START } };
+
 const flat = (s: string | null | undefined) => (s ?? "").replace(/[  ]/g, " ");
 
 async function open(l: Loan, today = START, fixings: object = {}) {
   stubApi({ "GET /api/loans": { loans: [l], fixings } });
-  render(createElement(LoanDrill, { l: { id: l.id, cost: null } as LoanRow, today, whatIf: true }));
+  render(createElement(LoanDrill, { l: { id: l.id, cost: null, interestPaid: NO_PAID } as unknown as LoanRow, today, whatIf: true }));
   await screen.findByText("Jäljellä");
 }
-const figures = () => [...document.querySelectorAll(".loan-figures > div")].map((d) => `${flat(d.querySelector("dt")?.textContent)} ${flat(d.querySelector("dd")?.textContent)}`);
+const figures = () => [...document.querySelectorAll(".loan-figures:not(.loan-paid):not(.loan-extra) > div")].map((d) => `${flat(d.querySelector("dt")?.textContent)} ${flat(d.querySelector("dd")?.textContent)}`);
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const result = () => flat(screen.getByRole("status").textContent);
+const result = () => flat(document.querySelector(".loan-wi-result")?.textContent);
 
 describe("the drill of a loan", () => {
   it("shows what is left of an equal principal loan and its rate, and no answer before an input is typed", async () => {
@@ -149,7 +152,7 @@ describe("the drill of a loan", () => {
   });
 
   it("splits the next 12 months into interest and fees, and tells nothing of a split the rows do not give", () => {
-    const row = (next12: object | null, unknown: string | null = null) => ({ id: "account:c1", cost: { next12, unknown } }) as unknown as LoanRow;
+    const row = (next12: object | null, unknown: string | null = null) => ({ id: "account:c1", cost: { next12, unknown }, interestPaid: NO_PAID }) as unknown as LoanRow;
     const { unmount } = render(createElement(LoanDrill, { l: row({ cents: 24_000, interestCents: 20_000, feeCents: 4_000 }), today: START, whatIf: false }));
     expect(figures()).toEqual(["Korot 12 kk 200 €", "Kulut 12 kk 40 €"]);
     unmount();
@@ -157,13 +160,28 @@ describe("the drill of a loan", () => {
     expect(figures()).toEqual([]);
   });
 
+  it("tells the interest paid with its start day, the 50 and 100 euro lines, and the way to the question for a missing field", async () => {
+    const paid = { year: { cents: 1_500, unknown: null, from: START }, last12: { cents: null, unknown: "rate", from: START } };
+    stubApi({ "GET /api/loans": { loans: [EQUAL], fixings: {} } });
+    render(createElement(LoanDrill, { l: { id: EQUAL.id, cost: null, interestPaid: paid } as unknown as LoanRow, today: START, whatIf: true }));
+    await screen.findByText("Jäljellä");
+    expect([...document.querySelectorAll(".loan-paid > div")].map((d) => flat(d.textContent))).toEqual(["Korot tänä vuonna15,00 €alkaen 15.1.", "Korot 12 kk takaperin–"]);
+    // 350 € of principal: 6 + 4,25 + 2,50 + 0,75 = 13,50 € of interest, still ending in May; 400 €: 6 + 4 + 2 = 12 € and April
+    expect([...document.querySelectorAll(".loan-extra > div")].map((d) => flat(d.textContent))).toEqual(["+50 € kuussaPäättyy 5/2026 · korkoja 2 € vähemmän", "+100 € kuussaPäättyy 4/2026 (1 kk aiemmin) · korkoja 3 € vähemmän"]);
+  });
+
+  it("links a missing field to the question that asks for it", async () => {
+    await open(loan({ kind: "credit_line", rateBp: 1800 }));
+    expect(screen.getAllByRole("link", { name: "Täydennä lainan tiedot" })[0]!.getAttribute("href")).toBe("#/review?item=loan-terms");
+  });
+
   it("says what a debt without a cost waits for, where the what-if cannot", () => {
-    render(createElement(LoanDrill, { l: { id: "account:c1", cost: { next12: null, unknown: "rate" } } as unknown as LoanRow, today: START, whatIf: false }));
+    render(createElement(LoanDrill, { l: { id: "account:c1", cost: { next12: null, unknown: "rate" }, interestPaid: NO_PAID } as unknown as LoanRow, today: START, whatIf: false }));
     expect(screen.getByText("Korko puuttuu")).toBeTruthy();
   });
 
   it("names the fee a 0 % plan waits for, never a gap in general", () => {
-    render(createElement(LoanDrill, { l: { id: "account:c1", cost: { next12: null, unknown: "fee" } } as unknown as LoanRow, today: START, whatIf: false }));
+    render(createElement(LoanDrill, { l: { id: "account:c1", cost: { next12: null, unknown: "fee" }, interestPaid: NO_PAID } as unknown as LoanRow, today: START, whatIf: false }));
     expect(screen.getByText("Kulu erää kohden puuttuu.")).toBeTruthy();
     expect(screen.queryByText("Lainan tiedoissa on aukko.")).toBeNull();
   });
@@ -264,7 +282,7 @@ const theirs = (over: Partial<LoanRow> = {}): LoanRow =>
     id: "theirs", name: "Kodin laina", lender: "Esimerkkipankki", kind: "mortgage", accountType: null, linkedAccount: null, typedBy: "Aino",
     balance: { cents: 12_000_000, unknown: null }, balanceDate: DAY, rateBp: 325, reference: "euribor_12", repayment: "annuity",
     payment: { cents: 100_000, interestCents: 32_500, amortisationCents: 67_500, intervalMonths: 1, date: null, unknown: null },
-    interest: { cents: 380_000, unknown: null }, cost: null, payoff: { date: "2040-02-01", unknown: null, never: false }, scenarios: [], ...over,
+    interest: { cents: 380_000, unknown: null }, interestPaid: NO_PAID, cost: null, payoff: { date: "2040-02-01", unknown: null, never: false }, scenarios: [], ...over,
   }) as LoanRow;
 
 /** Lainat with the drill of the one row open, as a reader who pressed its chevron sees it. */
@@ -272,7 +290,7 @@ function openDrill(row: LoanRow) {
   const data = {
     loans: {
       day: DAY, saved: 1, loans: [row], unsaved: [], total: { cents: 12_000_000, unknown: [] }, totalKnown: true, interest: { cents: 380_000, unknown: [] }, interestKnown: true, withoutRate: 0,
-      cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: null, maybeTwice: [], overdraftTwice: [], ended: [],
+      cost12: { cents: 380_000, interestCents: 380_000, feeCents: 0 }, cost12Known: { cents: 380_000, missing: [] }, quality: [], plan: null, consolidation: null, payments: { monthlyCents: 100_000, counted: 1, unknown: 0, bullets: 0 }, monthly: { cents: 100_000, unknown: 0 }, monthlyUnknownNames: [], path: null, maybeTwice: [], overdraftTwice: [], ended: [],
     },
     balances: { months: ["2026-10"], total: [0], monthChange: [null], missing: [], accountsLessDebt: [null], lowest: null, peak: null, accounts: [], holdings: { accounts: [], cards: [], loans: [], debtCents: 0, unsavedLoans: null, netCents: null } },
   };
@@ -286,7 +304,7 @@ const valueWords = (dd: Element | null) =>
   [...(dd?.childNodes ?? [])].flatMap((n) => (n instanceof Element && n.classList.contains("loan-parts") ? [...n.children].map((p) => flat(p.textContent && `${p.querySelector("dt")?.textContent} ${p.querySelector("dd")?.textContent}`)) : [flat(n.textContent)]));
 
 /** The open drill's figures: label and value of each, in order. */
-const drillFigures = () => [...document.querySelectorAll(".rt-detail .loan-figures > div")].map((d) => [flat(d.querySelector("dt")?.textContent), ...valueWords(d.querySelector("dd"))].join(" "));
+const drillFigures = () => [...document.querySelectorAll(".rt-detail .loan-figures:not(.loan-paid) > div")].map((d) => [flat(d.querySelector("dt")?.textContent), ...valueWords(d.querySelector("dd"))].join(" "));
 
 describe("the open drill of a debt in Lainat", () => {
   it("tells a payment with no interval without one, and never with the word null", () => {

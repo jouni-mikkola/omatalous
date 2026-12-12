@@ -111,6 +111,11 @@ describe("debtCost", () => {
     expect(debtCost(card, START)).toMatchObject({ rateMilli: null, costClass: null, next12: null });
   });
 
+  it("prices a credit line with a typed rate and no payment by its rate alone", () => {
+    const line = plan({ kind: "credit_line", repayment: null, intervalMonths: null, paymentCents: null, endDate: null, rateBp: 1500, balanceCents: 834_900, limitCents: 1_000_000 });
+    expect(debtCost(line, START)).toMatchObject({ rateMilli: 15_000, costClass: "very_dear", next12: { cents: 125_235, feeCents: 0 }, unknown: null });
+  });
+
   it("prices a loan with no rate from the payments of its series, with no rate assumed", () => {
     const rowsOnly = plan({ rateBp: null, seriesKey: "series-1" });
     expect(debtCost(rowsOnly, START, paid(5_395))).toMatchObject({ rateMilli: 15_247, costClass: "very_dear", next12: { cents: 4_740, interestCents: null, feeCents: null }, leftCents: 4_740, feePerPaymentCents: null });

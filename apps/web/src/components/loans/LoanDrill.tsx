@@ -5,13 +5,46 @@
  * `loanWhatIf`, `loanRateLine`, `consolidationCost`, the report's `plan`) on the saved loan and the published fixings;
  * nothing is worked out here.
  */
-import { consolidationCost, type Loan, loanBalanceOn, loanPaymentAfter, loanRateLine, type LoanRow, loanSchedule, type LoansReport, loansOf, loanWhatIf, type LoanUnknown, NO_INPUTS, THRESHOLDS } from "@banking/core";
-import { useId, useMemo, useState } from "react";
+import { consolidationCost, debtPath, type InterestPaid, type Loan, loanBalanceOn, loanPaymentAfter, loanRateLine, type LoanRow, loanSchedule, type LoansReport, loansOf, loanWhatIf, type LoanUnknown, NO_INPUTS, THRESHOLDS } from "@banking/core";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
+import { QuestionChart } from "../../charts/forms/parts.tsx";
 import { date, eurosText, money, monthYear, parseEuros, parseRate, percent, plainNumber } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
+import { LOAN_TERMS_HASH } from "../../routes.ts";
+import { changesLoan } from "./labels.ts";
 import { t } from "../../text.ts";
 import type { LoansAnswer } from "../../types.ts";
 import "../../styles/loans.css";
+
+const DebtPath = lazy(async () => ({ default: (await import("../../charts/forms/DebtPath.tsx")).DebtPath }));
+const DebtPathTable = lazy(async () => ({ default: (await import("../../charts/forms/DebtPath.tsx")).DebtPathTable }));
+
+/** What a loan's figures still wait for, with the way to the question that asks for it only for a loan the viewer typed (`linked`): a connected card's missing rate has its link in the head of the section, and another member's loan is answered by its typist alone. */
+function Missing({ field, linked = true }: { field: LoanUnknown | "fee"; linked?: boolean }) {
+  return (
+    <p className="loan-wi-status">
+      {missing(field)}
+      {linked && (
+        <>
+          {" "}
+          <a href={LOAN_TERMS_HASH}>{t("rpt.ln_complete")}</a>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** The more a month of the quick lines under a loan's what-if, in cents. */
+const EXTRA_STEPS_CENTS = [5_000, 10_000] as const;
+
+/** The end and the interest saved of a shorter plan, as the line says it. */
+function shorterLine(shorter: { endDate: string; monthsSooner: number; interestSavedCents: number }): string {
+  const { endDate, monthsSooner, interestSavedCents } = shorter;
+  return [
+    monthsSooner === 0 ? t("rpt.ln_wi_ends", { month: monthYear(endDate) }) : t("rpt.ln_wi_ends_by", { month: monthYear(endDate), span: t(monthsSooner > 0 ? "rpt.ln_wi_sooner" : "rpt.ln_wi_later", { span: span(Math.abs(monthsSooner)) }) }),
+    ...(interestSavedCents === 0 ? [] : [t(interestSavedCents > 0 ? "rpt.ln_wi_saves" : "rpt.ln_wi_costs", { amount: money(Math.abs(interestSavedCents), false) })]),
+  ].join(" · ");
+}
 
 /** A payment typed above ten times the plan's is a slip of the finger. */
 const MAX_PAYMENT_TIMES = 10;
@@ -97,13 +130,7 @@ function Body({ id, today }: { id: string; today: string }) {
   if (shown && change !== null) {
     const what = loanWhatIf(loan, from, change);
     if (what !== null) {
-      const { endDate, monthsSooner, interestSavedCents } = what.shorter;
-      const parts = [
-        monthsSooner === 0 ? t("rpt.ln_wi_ends", { month: monthYear(endDate) }) : t("rpt.ln_wi_ends_by", { month: monthYear(endDate), span: t(monthsSooner > 0 ? "rpt.ln_wi_sooner" : "rpt.ln_wi_later", { span: span(Math.abs(monthsSooner)) }) }),
-        ...(interestSavedCents === 0 ? [] : [t(interestSavedCents > 0 ? "rpt.ln_wi_saves" : "rpt.ln_wi_costs", { amount: money(Math.abs(interestSavedCents), false) })]),
-        ...(what.lower === null ? [] : [t("rpt.ln_wi_lower", { payment: paymentText(what.lower.cents, months) })]),
-      ];
-      result = parts.join(" · ");
+      result = [shorterLine(what.shorter), ...(what.lower === null ? [] : [t("rpt.ln_wi_lower", { payment: paymentText(what.lower.cents, months) })])].join(" · ");
     } else if (extraCents !== null && owed !== null && extraCents >= owed && summary !== null && summary.interestLeftCents !== null) {
       // the whole balance paid at once: it ends this month and the interest to come is what it saves
       result = [t("rpt.ln_wi_ends", { month: monthYear(from) }), t("rpt.ln_wi_saves", { amount: money(summary.interestLeftCents, false) })].join(" · ");
@@ -114,6 +141,16 @@ function Body({ id, today }: { id: string; today: string }) {
     }
   }
 
+  // what 50 and 100 euros more a month change: the same what-if as the field, for a loan that has a payment to raise
+  const quick =
+    shown && current !== null && loan.repayment !== "bullet"
+      ? EXTRA_STEPS_CENTS.flatMap((extra) => {
+          const what = loanWhatIf(loan, from, { paymentCents: current + extra });
+          return what === null ? [] : [{ extra, line: shorterLine(what.shorter) }];
+        })
+      : [];
+  // the loan alone from today to its last payment, with no move of the rate
+  const path = shown ? debtPath([loan], from) : null;
   const figures: [label: string, value: string | null][] = [
     [t("rpt.ln_wi_left"), owed === null ? null : money(owed)],
     [t("rpt.ln_wi_payments_left"), summary === null ? null : plainNumber(summary.paymentsLeft)],
@@ -132,8 +169,36 @@ function Body({ id, today }: { id: string; today: string }) {
       </dl>
       <Rate loan={loan} day={from} />
       {/* a debt with no rate says so even where its plan lacks another field too, a card's payment among them */}
-      {loanRateLine(loan, from) === null && schedule.unknown !== "rate" && <p className="loan-wi-status">{missing("rate")}</p>}
-      {schedule.unknown !== null && <p className="loan-wi-status">{missing(schedule.unknown)}</p>}
+      {loanRateLine(loan, from) === null && schedule.unknown !== "rate" && <Missing field="rate" linked={schedule.unknown === null} />}
+      {schedule.unknown !== null && <Missing field={schedule.unknown} />}
+      {path !== null && path.tops[0]! > 0 && (
+        <QuestionChart
+          id={`lainat-polku-${id}`}
+          question={t("rpt.ln_path_one")}
+          table={
+            <Suspense fallback={null}>
+              <DebtPathTable path={path} />
+            </Suspense>
+          }
+        >
+          <Suspense fallback={null}>
+            <DebtPath path={path} />
+          </Suspense>
+        </QuestionChart>
+      )}
+      {quick.length > 0 && (
+        <>
+          <h4 className="loan-plan-head">{t("rpt.ln_extra_head")}</h4>
+          <dl className="loan-figures loan-extra">
+            {quick.map((q) => (
+              <div key={q.extra}>
+                <dt>{t("rpt.ln_extra_row", { amount: money(q.extra, false) })}</dt>
+                <dd>{q.line}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
       {shown && (
         <div className="loan-fields">
           {current !== null && (
@@ -177,8 +242,23 @@ export function LoanDrill({ l, today, whatIf }: { l: LoanRow; today: string; wha
   const next = l.cost?.next12 ?? null;
   const parts: [label: string, cents: number][] = next === null || next.interestCents === null || next.feeCents === null ? [] : [[t("rpt.ln_cost12_interest"), next.interestCents], [t("rpt.ln_cost12_fees"), next.feeCents]];
   const unknown = l.cost?.unknown ?? null;
+  const paid: [label: string, figure: InterestPaid][] = [
+    [t("rpt.ln_paid_year"), l.interestPaid.year],
+    [t("rpt.ln_paid_12"), l.interestPaid.last12],
+  ];
   return (
     <div className="loan-wi">
+      <dl className="loan-figures loan-paid">
+        {paid.map(([label, figure]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className={figure.cents === null ? "unknown" : undefined}>
+              {figure.cents === null ? "–" : money(figure.cents)}
+              {figure.cents !== null && <small>{t("rpt.ln_paid_from", { date: date(figure.from) })}</small>}
+            </dd>
+          </div>
+        ))}
+      </dl>
       {parts.length > 0 && (
         <dl className="loan-figures loan-wi-cost">
           {parts.map(([label, cents]) => (
@@ -189,7 +269,7 @@ export function LoanDrill({ l, today, whatIf }: { l: LoanRow; today: string; wha
           ))}
         </dl>
       )}
-      {unknown !== null && (unknown === "fee" || !whatIf) && <p className="loan-wi-status">{missing(unknown)}</p>}
+      {unknown !== null && (unknown === "fee" || !whatIf) && <Missing field={unknown} linked={changesLoan(l)} />}
       {whatIf && <Body id={l.id} today={today} />}
     </div>
   );

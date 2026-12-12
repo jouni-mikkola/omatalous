@@ -13,7 +13,7 @@
 import { addMonthsToDate, daysBetween, monthsBetween } from "./dates.ts";
 import { centsOf, type Debt, partly } from "./debt-part.ts";
 import { dueDates, endOf, intervalOf } from "./loan-plan.ts";
-import { loanSchedule, type ScheduleRow } from "./loan-schedule.ts";
+import { loanSchedule, rateMilliAt, type ScheduleRow } from "./loan-schedule.ts";
 import { loanBalanceOn, loanInterestNext12Months, type LoanUnknown } from "./loans.ts";
 import { median } from "./stats.ts";
 import { THRESHOLDS } from "./thresholds.ts";
@@ -139,6 +139,25 @@ function measuredFee(due: readonly ScheduleRow[], rows: readonly SeriesPayment[]
 const unknownCost = (unknown: DebtCostUnknown): DebtCost => ({ rateMilli: null, costClass: null, next12: null, leftCents: null, feePerPaymentCents: null, unknown });
 
 /**
+ * A debt with a typed rate and no plan to price (a card or credit line has no payment to type, a loan lacks its end): the
+ * typed rate is its cost and its interest the year's cost, with no fee and no later payments to add. A saved rate always
+ * has a cost to show. Null without a rate.
+ */
+function rateOnlyCost(loan: Loan, day: IsoDate): DebtCost | null {
+  if (loan.rateBp === null) return null;
+  const rateMilli = rateMilliAt(loan.ratePath, loan.rateBp, day);
+  const interestCents = loanInterestNext12Months(loan, day).cents;
+  return {
+    rateMilli,
+    costClass: classOf(rateMilli, interestCents ?? 1),
+    next12: interestCents === null ? null : { cents: interestCents, interestCents, feeCents: 0 },
+    leftCents: null,
+    feePerPaymentCents: null,
+    unknown: null,
+  };
+}
+
+/**
  * Source 1, the plan: the payments of `loanSchedule` after the day, each with its interest, repayment and fee. The fee is
  * the one a document stated, else the one the household typed (`paymentFeeCents`, 0 among them), else the one the rows
  * measure. A plan at 0 % with none of them has a cost nothing tells (`fee`);
@@ -146,8 +165,7 @@ const unknownCost = (unknown: DebtCostUnknown): DebtCost => ({ rateMilli: null, 
  */
 function planCost(loan: Loan, day: IsoDate, owedCents: number, rows: readonly SeriesPayment[]): DebtCost {
   const schedule = loanSchedule(loan, day);
-  if (schedule.unknown !== null) return unknownCost(schedule.unknown);
-  if (schedule.summary === null) return unknownCost(schedule.never ? "payment" : "end_date");
+  if (schedule.unknown !== null || schedule.summary === null) return rateOnlyCost(loan, day) ?? unknownCost(schedule.unknown ?? (schedule.never ? "payment" : "end_date"));
   const first = schedule.rows[0]!;
   const stated = loan.paymentParts?.length ? first.feeCents : (loan.paymentFeeCents ?? null);
   const interestFree = schedule.rows.every((r) => r.interestCents === 0);

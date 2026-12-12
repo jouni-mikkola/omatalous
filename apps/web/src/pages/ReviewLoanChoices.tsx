@@ -8,9 +8,8 @@
 import { type Fixings, type Loan, type LoanKind, loanTermsDismissible, loanTermsResult, loanUnknownSubject, planSubject } from "@banking/core";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { api, loanCalls } from "../api.ts";
-import { UNIT } from "../components/loans/LoanEditor.tsx";
 import { formOfCard, formOfLoan, formOfProposal, type LoanBody, type LoanForm, readForm } from "../components/loans/form.ts";
-import { FIELD_LABEL, KIND_LABEL } from "../components/loans/labels.ts";
+import { KIND_LABEL } from "../components/loans/labels.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { Notice } from "../components/ui/Notice.tsx";
 import { date, money, monthYear, percent } from "../format.ts";
@@ -299,7 +298,7 @@ function CardRow({ debt, meta, answer, busy, onSend, onSaved }: RowProps) {
     });
   if (asking) {
     return (
-      <FieldForm form={initial} field="rateBp" label={`${FIELD_LABEL.rateBp} (${UNIT.rateBp})`} fixings={answer.fixings} busy={busy} onSave={async (body) => onSaved((await save(body)).loan)}>
+      <FieldForm form={initial} field="rateBp" label={t("set.loans.f_rate_total")} fixings={answer.fixings} busy={busy} onSave={async (body) => onSaved((await save(body)).loan)}>
         <ChoiceButton busy={busy} onClick={() => setAsking(false)}>
           <span>{t("set.rc.cancel")}</span>
         </ChoiceButton>

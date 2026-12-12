@@ -138,12 +138,12 @@ test("Lainat lists each debt in one table, says what it does not know and what a
 
   // the totals: the payments of a month, the mortgage's and the unsaved loan's, and the card that tells none; the debts and their cost are the foot of the table
   const tiles = await texts(page, "#lainat .kv > div");
-  expect(tiles[0]).toBe("Kuukausierät vähintään 1 289 €");
+  expect(tiles[0]).toBe("Kuukausierät 1 289 €");
   // and no path of the debts is drawn while a debt that owes cannot be projected, and no plan is told while a debt lacks its terms
   await expect(section.locator("#lainat-polku")).toHaveCount(0);
   await expect(section.locator(".loan-plan")).toHaveCount(0);
   await expect(section.locator(".loans-notes")).toHaveCount(0);
-  // no line says which payment is not known: the tile says at least, and its panel lists each debt's payment
+  // the debts without a payment are named in a line of their own, and the panel of the tile lists each debt's payment
   await expect(section.getByText(/(?<!saldo )ei tiedossa/)).toHaveCount(0);
   // the accounts less the debts are told only for a range that reaches today (apps/web/test/loans-section.test.ts
   // reads their texts), and nothing on the page calls a figure net worth
@@ -155,7 +155,7 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   await expect(rows).toHaveCount(2);
   // the chevron that opens a row's drill is the first character of its line
   const rowLine = async (i: number) => plain(await rows.nth(i).innerText()).replace(/^› /, "");
-  expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % [\d ]+ €$/);
+  expect(await rowLine(0)).toMatch(/^Kodin laina Asuntolaina · Esimerkkipankki 120 000 € \d,\d\d % (korko \d,\d\d % )?[\d ]+ €$/);
   // the card owes and has no rate: said to be unknown and a dash in the cost it lacks, never a zero
   expect(await rowLine(1)).toMatch(/^Kaupan kortti.*1 240 € Ei tiedossa –$/);
   await expect(section.locator(".loan-blank")).not.toContainText("saldo ei tiedossa");
@@ -183,14 +183,15 @@ test("Lainat lists each debt in one table, says what it does not know and what a
   expect(downInterest!).toBeLessThan(cost);
   expect(upInterest!).toBeGreaterThan(cost);
 
-  // the card's drill: the balance as told, the rate it lacks said in words, and no link
+  // the card's drill: the balance as told, the rate it lacks said in words, and the link to the question
   await section.getByRole("button", { name: "Kaupan kortti", exact: true }).click();
   // one drill is open at a time: the card's closed the mortgage's
   await expect(section.locator("tr.rt-detail")).toHaveCount(1);
   const cardDetail = plain(await section.locator("tr.rt-detail").innerText());
   expect(cardDetail).toContain(`Velkaa 1 240,00 € jäljellä ${Number(today.slice(8))}.${Number(today.slice(5, 7))}.`); // a day of the running year has no year (format.ts `date`)
   expect(cardDetail).toContain("Korko puuttuu");
-  await expect(section.locator("tr.rt-detail").getByRole("link")).toHaveCount(0);
+  // the one link leads to the loan question, where the missing field is asked
+  await expect(section.locator("tr.rt-detail").getByRole("link", { name: "Täydennä lainan tiedot" })).toHaveAttribute("href", "#/review?item=loan-terms");
   await expect(section.locator("tr.rt-detail .loan-scenario")).toHaveCount(0);
 
   expect(await overflow(page)).toBe(0);

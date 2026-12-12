@@ -8,6 +8,7 @@ import { overflow, watch } from "./helpers.ts";
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const FETCH = { "X-Requested-With": "fetch" };
 const PASSWORD = "laina-testin-salasana-1";
+const RATE_LABEL = "Korko yhteensä (viitekorko + marginaali), esim. 3,18 %";
 
 test.describe.configure({ mode: "serial" });
 
@@ -135,11 +136,11 @@ test("a loan is typed into the form, a missing kind holds Tallenna back, and the
   await form.getByLabel("Lainaa jäljellä (€)").fill("120 000,00");
   await form.getByLabel("Saldon päivä", { exact: true }).fill(loan.balanceDate);
   await form.getByLabel("Lainan määrä (€)").fill("150 000,00");
-  await form.getByLabel("Korko (%)").fill("3,39");
+  await form.getByLabel(RATE_LABEL).fill("3,39");
   await form.getByLabel("Viitekorko", { exact: true }).selectOption("euribor_12");
   await form.getByLabel("Marginaali (%)").fill("0,65");
   // a euribor with no review day keeps the typed rate: the fixing in force is not known without it
-  await expect(form.getByLabel("Korko (%)")).toHaveValue("3,39");
+  await expect(form.getByLabel(RATE_LABEL)).toHaveValue("3,39");
   await expect(form.locator(".loan-rate-now")).toHaveCount(0);
   await form.getByLabel("Miten erä muuttuu", { exact: true }).selectOption("annuity");
   await form.getByLabel("Lyhennysväli", { exact: true }).selectOption("1");
@@ -182,7 +183,7 @@ test("a loan is typed into the form, a missing kind holds Tallenna back, and the
   await expect(rateCellOf(page, "Asuntolaina, Esimerkkipankki Oyj")).toHaveText(/^3,44\s%/);
   await openLoan(page, "Asuntolaina, Esimerkkipankki Oyj");
   await expect(drillRate(page)).toHaveText(/^3,390\s%/);
-  const typedFigures = { Lainanantaja: "Esimerkkipankki Oyj", "Lainaa jäljellä (€)": "120 000,00", "Korko (%)": "3,39", "Kuukausierä (€)": "689,20", "Viimeinen eräpäivä": loan.endDate };
+  const typedFigures = { Lainanantaja: "Esimerkkipankki Oyj", "Lainaa jäljellä (€)": "120 000,00", [RATE_LABEL]: "3,39", "Kuukausierä (€)": "689,20", "Viimeinen eräpäivä": loan.endDate };
   await expectSaved(page, "Asuntolaina, Esimerkkipankki Oyj", typedFigures);
 
   // it is in the database, not only on the page
@@ -220,9 +221,9 @@ test("a saved loan is edited in a dialog and removed after a question", async ({
   const { fixings } = (await (await context.request.get("/api/loans", RESEND)).json()) as { fixings: Record<string, [string, number][]> };
   const balanceDate = `${(await today(context)).slice(0, 8)}01`;
   const rateBp = rateOn(fixings, balanceDate, 65);
-  await expect(dialog.getByLabel("Korko (%)")).toBeVisible();
+  await expect(dialog.getByLabel(RATE_LABEL)).toBeVisible();
   await dialog.getByLabel("Koron tarkistuspäivä", { exact: true }).fill(nextYear(balanceDate));
-  await expect(dialog.getByLabel("Korko (%)")).toHaveCount(0);
+  await expect(dialog.getByLabel(RATE_LABEL)).toHaveCount(0);
   await expect(dialog.locator(".loan-rate-now")).toHaveText(new RegExp(`^Korko nyt ${percentText(rateBp)}$`));
   await dialog.getByRole("button", { name: "Tallenna" }).click();
   await expect(dialog).toHaveCount(0);
@@ -263,7 +264,7 @@ test("the day the rate is reviewed is typed in the form and kept, a fixed rate h
   await form.getByLabel("Laji").selectOption("mortgage");
   await form.getByLabel("Nimi").fill("Kotilaina");
   await form.getByLabel("Lainaa jäljellä (€)").fill("120 000");
-  await form.getByLabel("Korko (%)").fill("3,39");
+  await form.getByLabel(RATE_LABEL).fill("3,39");
   await form.getByLabel("Marginaali (%)").fill("0,65");
   const day = form.getByLabel("Koron tarkistuspäivä", { exact: true });
   // no reference rate named yet: the field is there, right after the margin
@@ -341,7 +342,7 @@ test("on a phone a loan on a euribor is typed with its margin alone, the form sh
   await expect(review).toHaveAttribute("type", "date");
   await review.fill(reviewDay);
   expect(await review.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(form.getByLabel("Korko (%)")).toHaveCount(0);
+  await expect(form.getByLabel(RATE_LABEL)).toHaveCount(0);
   const margin = form.getByLabel("Marginaali (%)");
   await margin.fill("0,65");
   await expect(form.locator(".loan-rate-now")).toHaveText(new RegExp(`^Korko nyt ${rate.source}$`));
@@ -390,24 +391,24 @@ test("a member sees and changes only their own loans, and the page fits a phone"
     await form.getByLabel("Laji").selectOption("car");
     await form.getByLabel("Nimi").fill("Auton laina");
     await form.getByLabel("Lainaa jäljellä (€)").fill("9 800,50");
-    await form.getByLabel("Korko (%)").fill("5,25");
+    await form.getByLabel(RATE_LABEL).fill("5,25");
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     await form.getByRole("button", { name: "Tallenna" }).click();
     await said(page, "Laina tallennettu");
     await expect(rowOf(page, "Auton laina")).toBeVisible();
     const car = await reported(context, "Auton laina");
     await expect(rowOf(page, "Auton laina")).toContainText(wholeEuros(car.balanceCents));
-    // the typed rate is kept; with no repayment the payments tell no yearly rate, and with no debt that has one the table has no rate column, never 0 or a rate
+    // the typed rate is kept and shown: with no repayment the payments tell no yearly rate, so the typed one is the cost
     expect(car.rateBp).toBe(525);
-    expect(car.rateMilli).toBeNull();
-    await expect(rateCellOf(page, "Auton laina")).toHaveCount(0);
+    expect(car.rateMilli).toBe(5250);
+    await expect(rateCellOf(page, "Auton laina")).toHaveText(/^5,25\s%/);
     await openLoan(page, "Auton laina");
     await expect(drillRate(page)).toHaveText(/^5,250\s%$/);
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     // the phone shows the balance and the rate in the loan's editor
     const dialog = await editLoan(page, "Auton laina");
     await expect(dialog.getByLabel("Lainaa jäljellä (€)")).toHaveValue("9 800,50");
-    await expect(dialog.getByLabel("Korko (%)")).toHaveValue("5,25");
+    await expect(dialog.getByLabel(RATE_LABEL)).toHaveValue("5,25");
     expect(await overflow(page)).toBeLessThanOrEqual(1);
     await dialog.getByRole("button", { name: "Peruuta" }).click();
 
