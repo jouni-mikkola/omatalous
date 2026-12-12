@@ -4,6 +4,7 @@
  */
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { payerKeyOf } from "@banking/core";
 import { setupApp, waitFor } from "./helpers.ts";
 import { mockBank } from "./mock-bank.ts";
 
@@ -308,7 +309,8 @@ describe("data versions", () => {
     await step("DELETE /api/rules/:id", () => admin.call("DELETE", `/api/rules/${ruleId}`), true);
     await step("PUT /api/merchants/category", () => admin.call("PUT", "/api/merchants/category", { merchant: tx.merchant, category: "restaurants" }), true);
     await step("DELETE /api/merchants/rule", () => admin.call("DELETE", "/api/merchants/rule", { merchant: tx.merchant }), true);
-    const payer = (await admin.call("GET", "/api/dashboard")).body.questions.items.find((q: { kind: string }) => q.kind === "payer");
+    // a person the household pays and is paid by is read as a member without a question, so the payer is a row's own
+    const payer = { key: payerKeyOf((await admin.call("GET", "/api/transactions?limit=200")).body.items.find((t: { amountCents: number; counterparty: string | null }) => t.amountCents > 0 && t.counterparty)) };
     await step("PUT /api/payer-roles", () => admin.call("PUT", "/api/payer-roles", { key: payer.key, role: "gift" }), true);
     await step("PUT /api/payer-roles", () => admin.call("PUT", "/api/payer-roles", { key: payer.key, role: null }), true);
     await step("PATCH /api/accounts/:id", () => admin.call("PATCH", `/api/accounts/${accountId}`, { name: "Käyttötili" }), true);

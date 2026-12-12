@@ -604,6 +604,31 @@
         "EUTELLER": "euteller.com, bank payment"
       }
     },
+    "GAMBLING_TOPUP_SERVICES": {
+      "about": "Payment services that stand between a household and a gambling or gaming account. Only the guess for a payment to one that nothing else names reads them, and only with gambling evidence in the household's own rows through that service.",
+      "alternatives": [
+        "ZIMPLER",
+        "PAYSAFECARD",
+        "PAYSAFE",
+        "SKRILL",
+        "NETELLER",
+        "MUCHBETTER"
+      ],
+      "sources": {
+        "ZIMPLER": "zimpler.com, Pay N Play deposits and payouts",
+        "PAYSAFECARD": "paysafecard.com, prepaid vouchers",
+        "PAYSAFE": "paysafe.com, the company behind Paysafecard, Skrill and Neteller",
+        "SKRILL": "skrill.com, e-wallet",
+        "NETELLER": "neteller.com, e-wallet",
+        "MUCHBETTER": "muchbetter.com, e-wallet"
+      }
+    },
+    "MAINTENANCE_PAYMENT_WORDS": {
+      "about": "A text that says a payment is child or spousal maintenance. A person who pays it is no member of the household by their steady money alone.",
+      "alternatives": [
+        "ELATUS[A-Z]*"
+      ]
+    },
     "CAR_PLACE_WORDS": {
       "about": "A parking place, garage or car shelter: a row of its own in Asuminen, never a home's rent.",
       "alternatives": [

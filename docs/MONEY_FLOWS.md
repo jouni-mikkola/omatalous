@@ -210,14 +210,14 @@ without saying how the difference was paid.
 | Union or unemployment fund fee | spending ("Jäsenmaksut") | |
 | An invoice with a reference number to an account that another row names a lender for (the shop's name on a purchase paid in instalments, the finance company's on the later invoices) | debt ("Muut lainat ja luotot") | one contract is one payee: the account's holder is the lender whatever the bank calls the payee that month. A payment with no reference and a shop's own account stay the shop's |
 | A sum from someone outside the household and the same sum out to another party (a bill a friend pays through the household, a sale paid on, a purchase a relative pays back the same day) | neither income nor spending ("Välitetyt maksut", group Siirrot), both rows | see *Money that passes through* |
-| Another holder of a joint account moving money out of it to an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no spending of the user's. A payment with a reference is a bill. Money she pays in stays money from a person: whose money it was is the account's use and the question "Kenen rahaa?" to say |
+| Another holder of a joint account moving money out of it to an account of their own, with no reference number | transfer, on the joint account | her own money: no saving and no spending of the user's. A payment with a reference is a bill. Money she pays in is a transfer too (see *People*) |
 | A top-up of a benefit wallet (Epassi, Smartum, Edenred, Tyky) | spending ("Muut menot") under the wallet's one name, never a bill or a series | what was bought with the balance is not in the bank's rows. Tarkistettavat asks once per wallet what the benefit is used for (lunch, sport, culture or another category); the answer is the wallet's merchant rule and takes the rows to come |
 | Money in from a payment service that also carries gambling money (Trustly, Zimpler), with no gambling row from it | the category of the household's own payments to the service, no income | the household's own money coming back; with a gambling row from the service it is "Rahapelit". A friend's wallet share is not set against "Rahapelit" by itself: a stake put in together is asked about |
 | Rent received from a tenant | income ("Muut tulot") | a sender who pays about the same amount in three or more months is regular income |
 | Refund from a shop | spending goes down in the category of the purchase when the shop was paid in the 120 days before and the refund is not larger than what is left of those payments; otherwise it is income ("Hyvitykset") | a refund cancels a purchase, see *Money that comes back* |
 | MobilePay to or from a person | spending / income ("Maksut yksityishenkilöille", "Maksut yksityishenkilöiltä") | names like Elisa or Helen are people here, not companies |
 | Transfer to a person's account with no payment reference | spending ("Maksut yksityishenkilöille") | a gift or a share, not a sole trader's invoice. Money in is not read this way. See *People* |
-| Money from another holder of your account (a partner), also when the bank calls it an own transfer | income that is not earned ("Maksut yksityishenkilöiltä") | it is her money, not your pay and not your saving. When the partner's account is one a member of the household connected (its IBAN is known), it is a transfer instead. See *People* |
+| Money from another holder of your account (a partner), also when the bank calls it an own transfer | transfer, the other holder being a member of the household | it is her money, not your pay and not your saving. See *People* |
 | A limited company with a word of lending in its name that no list knows | paid: debt (finance, credit, loan, bank). Money in: borrowing, for finance, credit or loan only | a bank also pays pay and bonuses. See *Lenders* |
 | Money out to the bank of a connected account, by its plain name | not debt by the name alone | a paper statement or a card bill paid by reference with sums that vary is no instalment: the same sum paid month after month under one reference is (see *Lenders*). The bank's finance company is a lender like any other |
 | MobilePay to a business (name ends or starts with Oy, Ky, ry and the like, or holds a trade word such as a pizzeria) | spending in the business's category | a company form or a trade word in the payee name rules out a person, with the app's name in front of it or without |
@@ -261,15 +261,27 @@ is never changed.
    its category and is never asked about (ADR 0051).
 8. A row nothing recognised is filed as a guess of the evidence it has (`fallback-guess.ts`, source `fallback`), so no
    row stays in *Muut menot* or *Muut tulot*. Money out: a benefit wallet is lunch on a weekday up to the lunch size and
-   exercise otherwise; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
+   exercise otherwise, and payments of one sum follow the wallet's other payments of that sum; a payment service of
+   gambling money (Zimpler, Paysafe, Skrill) is an intermediary, a role and no merchant: its payment is *Rahapelit* only
+   with gambling evidence from the household's own rows through that service (a row filed as gambling, or a series of
+   round deposits with a payout that is no refund of a payment) and otherwise a purchase; a payment the refund pairing
+   paired with money back of the same sum, or that a person repaid (one repayment, one payment) within two weeks with a text that names
+   no gambling, is a purchase and the repayment takes its category; a payee shaped like a person is *Maksut yksityishenkilöille*; a payee paid in a monthly run of
    equal sums, paid by card or with no payee account, is a subscription (a payment between accounts is left to the bill
    detector, which reads a guessed purchase or café as unrecognised); a payment with a terminal shape or a card code up
    to the café size is a café or a kiosk; any other is a purchase. Money in: a person is *Maksut yksityishenkilöiltä*,
-   the bank's code of interest is interest, any other payer stays *Muut tulot* and counts as unknown income. The row
+   the bank's code of interest is interest, an intermediary pays *Rahapelit* only with the same evidence (else its payout is
+   income), a company's payout that names a deposit is
+   the household's own saving coming back (*Siirto säästöön*, the interest in it included), any other payer stays *Muut tulot* and counts as unknown income. The row
    counts as that category in every figure and is marked as a guess. It is no recognition: a transfer pair still takes
    it, a spending-rise alert leaves it out, and Tarkistettavat asks about it as about a row at the default. A refund
    paired to a guessed purchase takes its category and is a matched row. A rule of the household and a household answer
    win over it.
+
+The Poliisi list of licensed gambling operators (licences start 1.7.2027) and its payment-block list are not read: the
+licence list holds legal names that rarely match a statement text, and absence from it says nothing of a foreign
+operator. The evidence above comes from the household's own rows. The trade register's class (TOL 92) applies to a
+merchant that names itself, never to a payment that names only an intermediary.
 
 A payment out on a category of spending that you split is read as its parts: one row per part with the part's amount and
 its category, in the date, merchant and account of the bank's row. The parts add up to the row, so the flows of the
@@ -368,9 +380,11 @@ is often a shop's brand too (Elisa, Helen, Silja), so a person is told before th
 - **Same person.** Two names are one person when every word of the shorter one is in the longer, and it has two words
   at least: "Meikalainen Matti Juhani" is "Matti Meikalainen". A payee with a company form is a company, also when it
   is named after a holder.
-- **An own transfer, and money from a co-holder.** Money in from another holder of any of your accounts is money from a
-  person (*Maksut yksityishenkilöiltä*, income that is not earned), whatever the text says, and also when the bank calls it an
-  own transfer. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
+- **An own transfer, and money from a co-holder.** Another holder of any of your accounts is a member of the household:
+  money in from them, whatever the text says and also when the bank calls it an own transfer, and money out to them, by
+  a transfer or by MobilePay, is a transfer (the `household` payer role applied without a question,
+  `coHolderMoney`), no income and no spending. The one exception is a payment with a reference number out, which is a bill
+  they are paid for. Her *vuokra* is not your rent income and her *lainan lyhennys* is not borrowing. An own transfer in
   from you, or from a sender the row does not name, stays your saving. An own transfer out stays your saving; out of a joint
   account to its other holder it is that holder's own move, a transfer. Where the co-holder's account is one that another member of the household connected, the
   money between the two is a transfer in both members' views: a member's categorisation reads the IBANs of the other
@@ -692,10 +706,13 @@ asked or under 95 % is classified. A question has one of five kinds:
   reaches `ASK_PAYEE_CENTS`, with no role yet; it takes the place of the payee questions about the same money. A role
   (`PAYER_ROLES`) rewrites every row of the payer, the past ones too. MobilePay money with no sender is never asked
   about: the row names nobody, so it stays money from people unless a purchase it shares is found (`matchMobilePayShares`).
-  A person (a name with no company form) whom the household pays in three months or more, and who pays steadily, is
-  asked with *Kotitalouden jäsen* proposed (the household decides); another holder of the user's accounts is not asked. That role is the one that acts on money out too: every row to and
-  from the person is a transfer, no spending, saving, income or borrowing. A steady person who pays with no reference
-  is asked the same way, never settled by a rule, since a tenant paying rent with an empty text looks the same.
+  A person (a name with no company form) who pays steadily and whom the household pays in three months or more within
+  the months of those payments, every payment a plain one to a person (no rent or bill category, no reference number),
+  is read as *Kotitalouden jäsen* without a question (the household can answer otherwise); another holder of the user's
+  accounts is not asked. That role is the one that acts on money out too: every row to and from the person is a
+  transfer, no spending, saving, income or borrowing. A steady person whose money out is rent, a bill or carries a
+  reference, or whose payments name rent or maintenance (*vuokra*, *elatus*), is asked about, with *Kotitalouden jäsen*
+  proposed: a tenant or a parent paying maintenance looks the same otherwise.
 
 The questions come largest sum first (the window's sum; a loan's is twelve payments, or with no monthly figure what it owes at least or its latest payment, `proposalWeight`), ties by kind and name. The block lists five, or three when the inputs
 carry payer roles; `total` counts them all. A card bill is told in a line of its own (the issuers of the largest two), not as a question.

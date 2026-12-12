@@ -29,13 +29,50 @@ describe("the fallback guess", () => {
   it("reads a benefit wallet's sum and weekday, a person by a payment between accounts, and money in by its payer", () => {
     const by = run([
       row("lunch", "2026-06-03", -2_000, "Epassi"),
+      row("lunch2", "2026-06-04", -2_000, "Epassi"),
       row("weekend", "2026-06-06", -2_000, "Epassi"),
+      row("gym", "2026-06-06", -2_500, "Epassi"),
+      row("topup", "2026-06-08", -2_000, "Zimpler"),
       row("person", "2026-06-10", -4_000, "Maija Esimerkki", { counterpartyIban: IBAN }),
       row("from-person", "2026-06-11", 5_500, "Pekka Esimerkki", { counterpartyIban: IBAN }),
       row("from-firm", "2026-06-12", 8_000, "Vrentex Palvelut", { counterpartyIban: IBAN }),
       row("interest", "2026-06-13", 3, "Esimerkki Pankki", { bankTxnCode: "MCOP-INTR" }),
     ]);
-    expect(by).toMatchObject({ lunch: ["restaurants", "fallback"], weekend: ["fitness", "fallback"], person: ["p2p", "fallback"], "from-person": ["p2p_in", "fallback"], "from-firm": ["income", "fallback"], interest: ["investment_income", "fallback"] });
+    expect(by).toMatchObject({ lunch: ["restaurants", "fallback"], weekend: ["restaurants", "fallback"], gym: ["fitness", "fallback"], topup: ["shopping", "fallback"], person: ["p2p", "fallback"], "from-person": ["p2p_in", "fallback"], "from-firm": ["income", "fallback"], interest: ["investment_income", "fallback"] });
+  });
+
+  it("files an intermediary's payments as gambling only with gambling evidence of its own rows, and its payout only with the same", () => {
+    const alone = run([row("payout", "2026-06-12", 5_000, "Skrill", { counterpartyIban: IBAN })]);
+    expect(alone.payout).toEqual(["income", "fallback"]);
+    const paid = run([row("payout", "2026-06-12", 9_000, "Skrill"), row("deposit", "2026-06-10", -2_000, "Skrill"), ...["01", "02", "03"].map((d) => row(`more${d}`, `2026-06-${d}`, -1_000, "Skrill"))]);
+    expect(paid).toMatchObject({ deposit: ["gambling", "fallback"], payout: ["gambling", "fallback"] });
+    const named = run([row("deposit", "2026-06-10", -2_000, "Zimpler"), row("casino", "2026-06-11", -3_000, "Zimpler", { category: "gambling", categorySource: "user" })]);
+    expect(named.deposit?.[0]).toBe("gambling");
+    const deposits = ["01", "02", "03", "04"].map((d) => row(`r${d}`, `2026-06-${d}`, -2_000, "Zimpler"));
+    expect(run(deposits).r01?.[0]).toBe("shopping");
+    expect(run([...deposits, row("win", "2026-06-10", 7_000, "Zimpler")]).r01?.[0]).toBe("gambling");
+    const partial = run([...deposits.slice(0, 3), row("part", "2026-06-08", 1_500, "Zimpler")]);
+    expect(partial.r01?.[0]).toBe("shopping");
+    const cashout = run([...deposits, row("win", "2026-06-10", 7_000, "Zimpler"), row("same", "2026-06-11", 2_000, "Zimpler")]);
+    expect(["r01", "r02", "r03", "r04"].filter((id) => cashout[id]?.[0] === "gambling")).toHaveLength(3);
+    const win = run([...deposits, row("win", "2026-06-10", 5_000, "Zimpler")]);
+    expect(["r01", "r02", "r03", "r04"].filter((id) => win[id]?.[0] === "gambling")).toHaveLength(4);
+    const refunded = run([row("deposit", "2026-06-10", -2_000, "Skrill"), row("back", "2026-06-12", 2_000, "Skrill")]);
+    expect(refunded.deposit?.[0]).toBe("shopping");
+    const evidence = [...["1", "2", "3", "4"].map((d) => row(`d${d}`, `2026-05-0${d}`, -2_000, "Skrill")), row("win", "2026-05-12", 9_000, "Skrill")];
+    const repaid = run([...evidence, row("item", "2026-06-10", -4_500, "Skrill"), row("friend", "2026-06-12", 4_500, "Pekka Esimerkki", { counterpartyIban: IBAN, description: "Zorblax tilaus" })]);
+    expect(repaid).toMatchObject({ item: ["shopping", "fallback"] });
+    const betting = run([...evidence, row("item", "2026-06-10", -4_500, "Skrill"), row("friend", "2026-06-12", 4_500, "Pekka Esimerkki", { counterpartyIban: IBAN, description: "pokeri" })]);
+    expect(betting.item?.[0]).toBe("gambling");
+    const shop = run([row("shop", "2026-06-12", -3_500, "Kukkakauppa Ilo", { counterparty: "Zimpler", description: "KUKKAKAUPPA ILO VERKKOMAKSU" })]);
+    expect(shop.shop?.[0]).not.toBe("gambling");
+    const tie = run([row("mon", "2026-06-01", -1_000, "Epassi"), row("sat", "2026-06-06", -1_000, "Epassi")]);
+    expect(tie).toMatchObject({ mon: ["restaurants", "fallback"], sat: ["fitness", "fallback"] });
+  });
+
+  it("files a company's payout that names a deposit as saved money coming back", () => {
+    const by = run([row("payout", "2026-06-12", 180_000, "Esimerkki Pankki AS", { counterpartyIban: IBAN, description: "Talle\ntus" }), row("other", "2026-06-13", 8_000, "Vrentex Palvelut", { counterpartyIban: IBAN })]);
+    expect(by).toMatchObject({ payout: ["savings", "fallback"], other: ["income", "fallback"] });
   });
 
   it("files a small payment between accounts and a monthly run between accounts as purchases, not as a café or a subscription", () => {

@@ -93,6 +93,31 @@ function isCoHolder(input: CategorizeInput, holders: Holders): boolean {
   return !samePerson(name, holders.user) && holders.others.some((other) => samePerson(name, other));
 }
 
+/** The wallet company as the bank prints it as the payer ("VIPPS MOBILEPAY AS"), the person being in the text. */
+const WALLET_WORDS = new RegExp(String.raw`\b(?:${MOBILEPAY_WORDS})\b|\bAS\b`, "g");
+const isWalletCompany = (payee: string): boolean => !/[A-Z0-9]/.test(payee.replace(WALLET_WORDS, ""));
+
+/**
+ * Whether a row is money between the user and another holder of their accounts, by transfer or MobilePay: money between
+ * members of the household. The person is named by the payee, behind a card's MobilePay prefix, or in the text where the
+ * wallet company is the payer. Money out with a reference number is a bill she is paid for, not her own move.
+ */
+export function coHolderMoney(accounts: readonly Account[]): (t: CategorizeInput) => boolean {
+  const holders = holdersOf(accounts);
+  return (t) => {
+    if (!holders.user) return false;
+    const payee = payeeOf(t);
+    const viaCard = SHOP_PREFIX.test(payee);
+    const byText = isWalletCompany(payee) && WALLET_PREFIX.test(fold(t.description ?? "").trim());
+    if (!byText && (hasPayeeForm(payee) || !t.counterparty)) return false;
+    const named = (byText ? fold(t.description ?? "").trim() : payee).replace(SHOP_PREFIX, "").replace(WALLET_PREFIX, "");
+    const name = nameOf(named);
+    if (samePerson(name, holders.user) || !holders.others.some((other) => samePerson(name, other))) return false;
+    if (viaCard || byText) return true;
+    return noCard(t) && (t.amountCents > 0 || !t.reference?.trim());
+  };
+}
+
 /**
  * The rules about people. `namedLikeBusiness`, `shopMcc` and `namesShopOrService` are the category rules' own knowledge
  * of shops.

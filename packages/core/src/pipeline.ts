@@ -7,7 +7,7 @@ import { type CategorizeResult, compileRules } from "./categorize.ts";
 import { categorizeInDirection } from "./categorize-direction.ts";
 import { dealerCategory } from "./wording-car.ts";
 import { lenderEvidence } from "./categorize-bank-rows.ts";
-import { holderOfAccountTest, holdersOf, isUserName, noCard } from "./categorize-people.ts";
+import { coHolderMoney, holderOfAccountTest, holdersOf, isUserName, noCard } from "./categorize-people.ts";
 import { businessMerchants, CAR_HIRE, hireCategory, isBusinessRow, isMobilePay, ledgerOf, ledgersWithPayeeAccounts } from "./industry.ts";
 import { lexiconCategory } from "./lexicon.ts";
 import { SHARE_DAYS, takesWalletShares } from "./mobilepay.ts";
@@ -15,12 +15,12 @@ import { applyPassThrough, matchPassThrough, type MovedSum, passThroughReachesBe
 import { applyPayeeContracts, contractsReachBeyond } from "./payee-contract.ts";
 import { UNKNOWN_MERCHANT } from "./merchant.ts";
 import { dayNumber } from "./dates.ts";
-import { applyFallbackGuess } from "./fallback-guess.ts";
+import { applyFallbackGuess, readsOtherPayees } from "./fallback-guess.ts";
 import { applyGamblingServices } from "./gambling-services.ts";
 import { applyMerchantKnowledge } from "./merchant-knowledge.ts";
 import { applyPayerConsistency } from "./payer-consistency.ts";
 import { applyPeopleGuess, peopleGuessReachesBeyond } from "./people-guess.ts";
-import { answeredWalletRows, applyPayerRoles, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
+import { answeredWalletRows, applyPayerRoles, isPayerAnswered, payerHistoryOf, WALLET_PAYER_KEY } from "./payer-role.ts";
 import { matchReturns, monthlyRunRows, partyKey, returnClassOf, SHARE_WINDOW_DAYS, steadyParties } from "./returns.ts";
 import { mayBeTransferLeg } from "./pairing.ts";
 import { normalizeIban } from "./transfers.ts";
@@ -255,14 +255,14 @@ function* enrichSteps(
   const locked = new Set([...byUserRule, ...returns.keys(), ...returns.values(), ...passed.keys(), ...passed.values()]);
   applyPayerConsistency(next, locked);
   // a person paid back whole is one pair: the payment stays with its return, whatever role the person has
-  applyPayerRoles(next, locked, payers);
+  applyPayerRoles(next, locked, payers, undefined, coHolderMoney(accounts));
   applyPeopleGuess(next, locked);
   applyGamblingServices(next, locked);
   applyDeclaredLenders(next, locked, loans);
   applyDeclaredMortgages(next, locked, loans);
   applyDeclaredCards(next, locked, loans);
   // last: what nothing recognised is filed as a guess, and a refund takes the category of the purchase it came back from
-  if (guessOpen && applyFallbackGuess(next, new Set([...byUserRule, ...returns.keys(), ...passed.keys(), ...passed.values()]))) applyReturns(next, returns);
+  if (guessOpen && applyFallbackGuess(next, new Set([...byUserRule, ...returns.keys(), ...passed.keys(), ...passed.values()]), returns)) applyReturns(next, returns);
   return changedRows(next, txs);
 }
 
@@ -326,8 +326,9 @@ export type IslandResult = { ok: true; changed: Transaction[] } | { ok: false; r
  *   merchant's roles stay inside the island;
  * - money that passes through (pass-through.ts) and a lender's account under another payee name (payee-contract.ts) read
  *   other merchants: a row either moved is not reproduced here, and an island whose rows change what they offer either ends in the full run;
- * - a payment to a person is filed by whether that person has sent money (people-guess.ts), which the island does not
- *   see: an island with such a row ends in the full run;
+ * - a person's money is filed by whether that person has sent money (people-guess.ts) and is a member of the household by
+ *   their steady money in and the months paid to them (payer-role.ts), which the island does not see: an island with
+ *   such a row ends in the full run;
  * - the old inputs run through the same steps must give the stored rows back, which also catches a stored state that
  *   an earlier version derived differently.
  */
@@ -336,6 +337,8 @@ export function enrichIsland(input: IslandInput): IslandResult {
   // MobilePay money answered as shares of purchases reads the rows of other merchants: its purchase
   if (input.payers?.roles.some((r) => r.role === "cost_share" && r.counterpartyKey === WALLET_PAYER_KEY)) return { ok: false, reason: "answered MobilePay shares read the purchases of other merchants" };
   if (input.payers?.roles.length && !input.payerRows) return { ok: false, reason: "payer roles read the payer's rows outside the merchant" };
+  // the guess of an intermediary's payment reads a person's repayment, a row of another payee
+  if (input.guessOpen && readsOtherPayees(rows)) return { ok: false, reason: "the guess of an intermediary's payment reads other payees' rows" };
   const history = input.payerRows && input.payers?.roles.length ? payerHistoryOf(input.payerRows) : undefined;
   if (rows.some((t) => t.categorySource === "transfer")) return { ok: false, reason: "a row of the merchant is paired as a transfer" };
   const ownIbans = ownIbansOf(accounts, input.household);
@@ -359,12 +362,12 @@ export function enrichIsland(input: IslandInput): IslandResult {
     // as in the full run: the member's rules and both rows of every return are the roles' to leave
     const locked = new Set([...staged.byUserRule, ...staged.returns.keys(), ...staged.returns.values()]);
     applyPayerConsistency(next, locked);
-    applyPayerRoles(next, locked, input.payers, history);
+    applyPayerRoles(next, locked, input.payers, history, coHolderMoney(accounts));
     applyGamblingServices(next, locked);
     applyDeclaredLenders(next, locked, input.loans);
     applyDeclaredMortgages(next, locked, input.loans);
     applyDeclaredCards(next, locked, input.loans);
-    if (input.guessOpen && applyFallbackGuess(next, new Set([...staged.byUserRule, ...staged.returns.keys()]))) applyReturns(next, staged.returns);
+    if (input.guessOpen && applyFallbackGuess(next, new Set([...staged.byUserRule, ...staged.returns.keys()]), staged.returns)) applyReturns(next, staged.returns);
     return next;
   };
   // Whether a ledger (an account's rows of one source) carries payee accounts is known from the island's rows as far
@@ -420,7 +423,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
   if (!next) return { ok: false, reason: "industry shops depend on payee accounts outside the merchant" };
   if (passThroughReachesBeyond({ rows: old.next, settled: old.byUserRule }, { rows: now.next, settled: now.byUserRule }, ownIbans, input.outsideSums ?? [])) return { ok: false, reason: "a row began or stopped being one that money may pass through" };
   if (contractsReachBeyond({ rows: old.next, settled: old.byUserRule }, { rows: now.next, settled: now.byUserRule })) return { ok: false, reason: "a lender's account is read from the invoices of other payee names" };
-  if (peopleGuessReachesBeyond(oldFinal, next)) return { ok: false, reason: "a payment to a person is read with that person's money in, outside the merchant" };
+  if (peopleGuessReachesBeyond(oldFinal, next, (t) => isPayerAnswered(t, input.payers))) return { ok: false, reason: "a person's money is read with their other rows, outside the merchant" };
   const changed = changedRows(next, rows);
   if (input.outsideMatches.length) {
     for (const [i, t] of next.entries()) {

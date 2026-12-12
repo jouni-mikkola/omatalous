@@ -179,7 +179,8 @@ const isOpenIncome = (t: AnalysisTx, netted: ReadonlySet<string>) =>
 /**
  * The role to propose for a payer, by its largest row of the window: pay or a benefit, a sale, the member's own money
  * (the row's name is the member's own and its IBAN is no account of the view, so it is no transfer pair), a steady
- * share of the common costs. Never a gift.
+ * share of the common costs. Never a gift. A steady payer the household pays in months of its own is proposed as a member;
+ * the one who passes the member test (`householdMemberTest`) is read as one without a question, so this is the one who fails it.
  */
 function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof userNameOf>, ownIbans: ReadonlySet<string | null>, ofHousehold: boolean): PayerRole | null {
   if (ofHousehold) return "household";
@@ -194,9 +195,8 @@ function roleProposal(t: AnalysisTx, steady: boolean, own: ReturnType<typeof use
  * One question per payer that no role answers and that is steady or reaches `ASK_PAYEE_CENTS`; `covered`: the merchants
  * whose own question they take over. Wallet money that names no sender (`WALLET_PAYER_KEY`) is never asked about: the row
  * holds nothing to check an answer against, so it stays money from people. Nor is another holder of one of the accounts
- * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money stays money
- * from a person until a rule or a row says otherwise. A person who is paid as steadily as they pay is proposed as a member
- * of the household (`household`): the household says, and a yes moves their money both ways out of spending and income.
+ * (`holdersOf`): the bank names that person as one of the household, so who they are is known and their money is a transfer
+ * (`coHolderMoney`).
  */
 function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payers: PayerInput, dismissed: ReadonlySet<string>): { items: PayerQuestion[]; covered: Set<string> } {
   const money = rows.filter((t) => t.amountCents > 0);
@@ -222,7 +222,7 @@ function payerQuestions(ctx: AnalysisContext, rows: readonly AnalysisTx[], payer
   const ownIbans = new Set(ctx.accounts.map((a) => normalizeIban(a.iban)));
   const own = userNameOf(ctx.accounts);
   const coHolders = holdersOf(ctx.accounts).others;
-  // the months the household paid each person: a person paid in three months or more and steadily paying is one of the household
+  // the months the household paid each person: a person paid in three months or more and steadily paying is proposed as one of the household
   const monthsOut = new Map<string, Set<string>>();
   for (const t of ctx.txs) {
     const k = t.amountCents < 0 && !t.isTransfer ? payerKeyOf(t, ctx.pooled) : null;

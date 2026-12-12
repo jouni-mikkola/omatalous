@@ -13,12 +13,14 @@ interface Answer {
   role: PayerRole;
   options: PayerRole[];
   count: number;
+  /** Read from the rows, not answered: a member of the household. Changing it stores the answer; there is nothing to take back. */
+  automatic?: true;
 }
 
 /**
  * Maksajat: the member's own answers to "Mitä nämä ovat?", where the other standing rules are. An answer can be changed
  * here (stored at once, the past months move with it) or taken back with Palauta ehdotus, which asks about the payer
- * again. Nothing is drawn while the member has answered none.
+ * again. The payers the rows show to be members of the household are listed too, to be changed. Nothing is drawn while there are none.
  */
 export function PayerAnswers() {
   const { data, error: loadError, reload } = useApi<{ answers: Answer[] }>("/api/payer-roles");
@@ -66,9 +68,11 @@ export function PayerAnswers() {
                     </option>
                   ))}
                 </select>
-                <Button variant="link" disabled={pending !== null} aria-busy={pending === a.key || undefined} aria-label={t("payers.undo_of", { name: a.name })} onClick={() => void send(a.key, null)}>
-                  {t("payers.undo")}
-                </Button>
+                {!a.automatic && (
+                  <Button variant="link" disabled={pending !== null} aria-busy={pending === a.key || undefined} aria-label={t("payers.undo_of", { name: a.name })} onClick={() => void send(a.key, null)}>
+                    {t("payers.undo")}
+                  </Button>
+                )}
               </span>
             </li>
           ))}

@@ -31,6 +31,9 @@ const WORDS = alternatives("GAMBLING_WORDS");
  */
 const INTERMEDIARIES = alternatives("GAMBLING_INTERMEDIARIES");
 
+/** The services of those whose payments are mostly top-ups of a gambling or gaming account: the guess for a payment to one that nothing else names. */
+const TOPUP_SERVICES = alternatives("GAMBLING_TOPUP_SERVICES");
+
 /** Merchant codes of gambling (ISO 18245): lotteries and government-owned ones, horse and dog racing, betting and casino chips. */
 export const GAMBLING_MCC: readonly number[] = GAMBLING_MCC_CODES;
 
@@ -38,6 +41,7 @@ export const GAMBLING_MCC: readonly number[] = GAMBLING_MCC_CODES;
 const OPERATOR = words([...LICENSED, ...OFFSHORE].join("|"), true);
 const WORD = words(WORDS.join("|"), true);
 const INTERMEDIARY = words(INTERMEDIARIES.join("|"), true);
+const TOPUP_SERVICE = words(TOPUP_SERVICES.join("|"), true);
 
 /** An operator or a word of gambling in a folded text: the pattern the merchant rules of categorize.ts test a message with. */
 export const GAMBLING_NAME = new RegExp(`${OPERATOR.source}|${WORD.source}`);
@@ -50,6 +54,9 @@ export const isGamblingWord = (folded: string) => WORD.test(folded);
 
 /** A folded name of a payment service that carries gambling money. Never evidence by itself. */
 export const isGamblingIntermediary = (folded: string) => INTERMEDIARY.test(folded);
+
+/** A folded payee that is a service whose payments are mostly top-ups of a gambling account. */
+export const isGamblingTopUpService = (folded: string) => TOPUP_SERVICE.test(folded);
 
 /** Whether a merchant code is one of gambling. */
 export const isGamblingMcc = (mcc: string | null | undefined) => !!mcc && /^\d+$/.test(mcc) && GAMBLING_MCC.includes(Number.parseInt(mcc, 10));

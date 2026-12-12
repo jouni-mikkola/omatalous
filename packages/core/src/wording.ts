@@ -64,6 +64,10 @@ const BESIDE_RENT = new RegExp(String.raw`(?<![A-Z])(?:(?:${CAR_PLACE_WORDS}) ?(
 /** A home's rent in a folded payee or payment text: a landlord or the word for rent. A car place joined to it ("Vuokra ja autopaikka") is on the rent's bill. */
 export const isRent = (folded: string): boolean => RENT.test(folded) && !NOT_RENT.test(folded.replace(BESIDE_RENT, " "));
 
+const MAINTENANCE_PAYMENT = new RegExp(`(?<![A-Z])(?:${alternation("MAINTENANCE_PAYMENT_WORDS")})(?![A-Z])`);
+/** A folded payment text that says the payment is child or spousal maintenance. */
+export const isMaintenanceText = (folded: string): boolean => MAINTENANCE_PAYMENT.test(folded);
+
 // ── lists the analysis and Optimoi read, each behind a named predicate (ADR 0008) ──
 // A predicate keeps the matching its reader had (whole words, a substring, a whole name). Where a rule of
 // categorize.ts reads the same list, it interpolates the same constant.

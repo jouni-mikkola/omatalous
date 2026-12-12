@@ -738,7 +738,7 @@
     ]
    }
   },
-  "bufferMonths": 3.697801455118184
+  "bufferMonths": 3.711291468949714
  },
  "upcoming": {
   "from": "2026-10-09",
@@ -3778,9 +3778,9 @@
   "partial": true,
   "dataFrom": null,
   "income": {
-   "totalCents": 3622759,
+   "totalCents": 3615175,
    "earnedCents": 3555000,
-   "otherCents": 67759,
+   "otherCents": 60175,
    "types": [
     {
      "type": "salary",
@@ -3788,13 +3788,6 @@
      "group": "salary",
      "earned": true,
      "totalCents": 3555000
-    },
-    {
-     "type": "persons",
-     "label": "Maksut yksityishenkilöiltä",
-     "group": "not_earned",
-     "earned": false,
-     "totalCents": 7584
     },
     {
      "type": "expense_claim",
@@ -4889,7 +4882,7 @@
    202112
   ],
   "previousTotals": [
-   355601
+   352225
   ],
   "totalCents": 202112,
   "fromSavings": [
