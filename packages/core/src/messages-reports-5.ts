@@ -281,7 +281,7 @@ export const FI_REPORTS_5 = {
   "story.per_month_more": "Kuukaudessa {sum}, {diff} enemmän kuin viime vuonna.",
   "story.per_month_less": "Kuukaudessa {sum}, {diff} vähemmän kuin viime vuonna.",
   "story.per_month_same": "Kuukaudessa {sum}, suunnilleen kuten viime vuonna.",
-  "story.category_line": "Tähän meni {share} kulutuksesta.",
+  "story.category_line": "Tähän meni {share} menoista.",
   "story.net_line": "Tulot miinus menot.",
   "story.net_share": "Menoihin meni {share} tuloista.",
   "story.net_share_credit": "Menoihin meni {share} tuloista, lainalla ostettua oli {financed}.",

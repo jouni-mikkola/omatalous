@@ -7,7 +7,7 @@ import { HeroFigure } from "../../components/HeroFigure.tsx";
 import { Segmented } from "../../components/ui/Segmented.tsx";
 import { css } from "../../css.ts";
 import { type YearCardInput, yearCardsOf } from "../../extensions.ts";
-import { answerMoney, date, dateRange, monthLabel, monthLong, percent, signedMoney } from "../../format.ts";
+import { answerMoney, date, dateRange, monthLabel, monthLong, percent, shareText, signedMoney } from "../../format.ts";
 import { useApi } from "../../hooks.ts";
 import { t } from "../../text.ts";
 import type { Meta, ReportsData, Scope } from "../../types.ts";
@@ -150,9 +150,9 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, last: Cashflow["c
       const cents = pick(m);
       return cents === null ? [] : [{ month: m.month, cents, partial: !m.complete }];
     });
-  const eaten = consumption(spending);
-  const top = eaten[0];
-  const eatenCents = eaten.reduce((sum, c) => sum + c.totalCents, 0);
+  const top = consumption(spending)[0];
+  // the share is the answer's own printed share of the spending, so it says what Rahan käyttö says
+  const topShare = spending.shares.leading.find((c) => c.category === top?.category)?.shareUnits;
   const debt = balances.owedChange;
   const debtMonths = debtBars(balances, meta.today);
   const cards: CardOf[] = [
@@ -160,7 +160,7 @@ function cardsOf(year: string, meta: Meta, cashflow: Cashflow, last: Cashflow["c
     { id: "income", tone: "sand", kicker: t("story.income"), hero: answerMoney(totals.incomeCents), line: perMonth(totals.averageIncomeCents, last && last.averageIncomeCents), chart: <Bars bars={bars((m) => m.incomeCents)} name={t("story.months_of", { name: t("story.income") })} /> },
     { id: "spend", tone: "teal", kicker: t("story.spent"), hero: answerMoney(totals.grossSpendCents), line: perMonth(monthly(totals.grossSpendCents), last && Math.round(last.grossSpendCents / last.months)), chart: <Bars bars={bars((m) => m.grossSpendCents)} name={t("story.months_of", { name: t("story.spent") })} /> },
   ];
-  if (top) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.category_line", { share: percent(top.totalCents / eatenCents) }), chart: <Categories spending={spending} /> });
+  if (top && topShare !== undefined) cards.push({ id: "where", tone: "lime", kicker: top.label, hero: answerMoney(top.totalCents), line: t("story.category_line", { share: shareText(topShare) }), chart: <Categories spending={spending} /> });
   const biggest = facts.largest[0];
   // one figure is on one card: a purchase that is the whole of the largest category is already the card before
   if (biggest && biggest.cents !== top?.totalCents && facts.consumptionCents > 0) {
