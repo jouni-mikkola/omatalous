@@ -7,7 +7,7 @@
   "routes": {
     "OverviewView": 16274,
     "BillsView": 104652,
-    "BalancesView": 158229,
+    "BalancesView": 160134,
     "TransactionsView": 186864,
     "ReportsView": 199599,
     "ReviewView": 160369,
