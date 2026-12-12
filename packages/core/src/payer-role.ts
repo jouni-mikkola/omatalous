@@ -322,6 +322,17 @@ function resolver<R extends RoleRow>(roles: readonly PayerRoleRow[], memberId: s
 }
 
 /**
+ * The ids of the rows that are money between members of the household, which `applyPayerRoles` reads as a transfer: its
+ * payer is answered or shown as a member (`householdMemberTest`), or it is a co-holder's money (`coHolder`). `rows` are
+ * the rows about to be paired.
+ */
+export function householdMoneyOf(rows: readonly Transaction[], payers: PayerInput | undefined, coHolder: (t: Transaction) => boolean, history?: PayerHistory): Set<string> {
+  if (!payers) return new Set();
+  const roleOf = resolver(payers.roles, payers.memberId, householdMemberTest(rows, (history ?? payerHistoryOf(rows)).pooled), coHolder);
+  return new Set(rows.filter((t) => roleOf(t) === "household").map((t) => t.id));
+}
+
+/**
  * The role that applies to a row in `memberId`'s view, or null. A row whose category the user set by hand has none, and
  * so has money out: a role acts on money in only, but `household`, which acts on both.
  */

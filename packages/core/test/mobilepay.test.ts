@@ -114,6 +114,19 @@ describe("shares that friends send back by MobilePay", () => {
     expect(incomeOf(final)).toBe(5000);
   });
 
+  it("a sum sent to a person comes back as the same sum within a week: it nets the payment, round or not, once", () => {
+    const sent = (id: string, date: string, euros: number) => tx({ id, bookingDate: date, amountCents: -eur(euros), merchant: "Mobilepay Matti Meikalainen", counterparty: "MobilePay Matti Meikalainen", description: "MOBILEPAY" });
+    const final = run([sent("s1", "2026-09-03", 20), sent("s2", "2026-09-10", 25), friend("a", "2026-09-05", 20), friend("b", "2026-09-06", 20), friend("c", "2026-09-20", 25)]);
+    expect(Object.fromEntries(final.filter((t) => t.amountCents > 0).map((t) => [t.id, t.categorySource === "match" ? t.category : "open"]))).toEqual({ a: "p2p", b: "open", c: "open" });
+    // a payment to a member of the household is a transfer, not a sum to net
+    const rows = [sent("s1", "2026-09-03", 20), friend("a", "2026-09-05", 20)].map((t) => ({ ...t, category: t.amountCents < 0 ? "p2p" : "p2p_in", categorySource: "rule" as const }));
+    expect(matchReturns(rows).size).toBe(1);
+    expect(matchReturns(rows, new Set(), new Set(), undefined, new Set(["s1"])).size).toBe(0);
+    // a named payback of the same sum wins the payment over an unnamed row that came first
+    const named = tx({ id: "n", bookingDate: "2026-09-06", amountCents: eur(20), merchant: "Mobilepay Matti Meikalainen", counterparty: "MobilePay Matti Meikalainen", description: "MOBILEPAY", category: "p2p_in", categorySource: "rule" });
+    expect([...matchReturns([...rows, named]).keys()]).toEqual(["n"]);
+  });
+
   it("two purchases the same day: the share goes to the one it divides", () => {
     const rows = [dinner("big", "2026-09-03", 100), tx({ id: "shop", bookingDate: "2026-09-03", amountCents: -4000, merchant: "Prisma", counterparty: "PRISMA", description: "KORTTIOSTO" }), friend("a", "2026-09-04", 25), friend("b", "2026-09-04", 25)];
     const final = run(rows);
