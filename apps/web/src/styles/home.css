@@ -64,7 +64,7 @@
   /* Keep the two switches inside the panel even when the time stamp and the card label need a second line. */
   .timeline { padding-inline: min(var(--pad), 4vw); }
   .tl-switches { justify-content: flex-start; }
-  .tl-head .segmented button { min-inline-size: 0; overflow-wrap: anywhere; padding-inline: min(var(--sp-12), 2vw); }
+  .tl-head .segmented button { min-inline-size: var(--tap-min); overflow-wrap: anywhere; padding-inline: min(var(--sp-12), 2vw); }
   /* the day's rows go under the line, so the chart is not pushed down by a reserved gap and does not move under a finger */
   .tl-readout { display: contents; }
   .tl-rows { order: 3; align-content: start; min-block-size: 0; }
