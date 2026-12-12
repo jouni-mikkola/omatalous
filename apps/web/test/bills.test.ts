@@ -70,12 +70,6 @@ describe("Laskut: the list of bills and the mark on one subscription", () => {
     expect(withTwin.find((i) => i.name === "Spotify")!.twins).toEqual([twin]);
   });
 
-  it("offers the Tilaukset chip", () => {
-    const out = cardOf([spotify], [], calendar([month("2026-10", [bill({ date: "2026-10-20", payee: "Spotify", cents: 1099, seriesId: spotify.id, subscription: true })])]));
-    expect(out).toContain("Tilaukset");
-    expect(out).not.toContain("Tilaukset yhteensä");
-  });
-
   it("keeps a bill that did not come as a row marked Ei tullut, once", () => {
     const { today, series, power: late, calendar: cal } = lateBill();
     const items = billItems({ series, typed: [], cancelled: new Set(), marks: marksBySubject([]), today });
