@@ -1,10 +1,11 @@
 /** Marks on subscriptions, alerts, proposed loans and the questions the first page asks of the signed-in user. Own rows only. */
-import { type MarkKind, MORTGAGE_QUESTION, parseSetupSubject, notLoanKey, parseBillDueSubject, parseCreditPaidSubject, parseLoanKindSubject, parseLoanTermsSubject, parseLoanUnknownSubject, parsePlanSubject, parseUnresolvedSubject, QUESTION_PAYEE, seriesOfMarkSubject } from "@banking/core";
+import { type MarkKind, MORTGAGE_QUESTION, parseLeaseSubject, parseSetupSubject, notLoanKey, parseBillDueSubject, parseCreditPaidSubject, parseLoanKindSubject, parseLoanTermsSubject, parseLoanUnknownSubject, parsePlanSubject, parseUnresolvedSubject, QUESTION_PAYEE, seriesOfMarkSubject } from "@banking/core";
 import { Hono } from "hono";
 import { isoIn } from "../platform/config.ts";
 import { UserError } from "../platform/errors.ts";
 import { strictObject } from "../platform/validate.ts";
 import type { AppEnv, Services } from "../services/context.ts";
+import { reprocess } from "../services/enrich.ts";
 import { NOT_RECURRING, wrongBillKey } from "../services/wrong-bills.ts";
 import { body } from "./shared.ts";
 
@@ -47,7 +48,7 @@ function parseSubject(value: unknown): string {
   // a bill that is no recurring bill is named by the key of its series too
   if (form === "not-recurring" && wrongBillKey(value) === null) throw new UserError("Virheellinen kohde.");
   // the other question the first page asks (a payee is taken above)
-  if (form === "question" && value !== MORTGAGE_QUESTION && parseLoanKindSubject(value) === null && parsePlanSubject(value) === null && parseBillDueSubject(value) === null && parseUnresolvedSubject(value) === null && parseLoanTermsSubject(value) === null && parseLoanUnknownSubject(value) === null && parseCreditPaidSubject(value) === null && parseSetupSubject(value) === null) throw new UserError("Virheellinen kohde.");
+  if (form === "question" && value !== MORTGAGE_QUESTION && parseLoanKindSubject(value) === null && parsePlanSubject(value) === null && parseBillDueSubject(value) === null && parseLeaseSubject(value) === null && parseUnresolvedSubject(value) === null && parseLoanTermsSubject(value) === null && parseLoanUnknownSubject(value) === null && parseCreditPaidSubject(value) === null && parseSetupSubject(value) === null) throw new UserError("Virheellinen kohde.");
   return value;
 }
 
@@ -86,7 +87,7 @@ export function marksRoutes(s: Services) {
       // a saved loan's missing term, or a question of Aloitus, is set aside or taken back, nothing else
       if (mark !== null && mark !== "dismissed" && (parseLoanTermsSubject(subject) !== null || parseSetupSubject(subject) !== null)) throw new UserError("Virheellinen merkintä.");
       // what a loan is, is told or taken back, nothing else
-      if (mark !== null && mark !== "in_use" && (parseLoanKindSubject(subject) !== null || parsePlanSubject(subject) !== null || parseLoanUnknownSubject(subject) !== null || parseBillDueSubject(subject) !== null || parseCreditPaidSubject(subject) !== null)) throw new UserError("Virheellinen merkintä.");
+      if (mark !== null && mark !== "in_use" && (parseLoanKindSubject(subject) !== null || parseLeaseSubject(subject) !== null || parsePlanSubject(subject) !== null || parseLoanUnknownSubject(subject) !== null || parseBillDueSubject(subject) !== null || parseCreditPaidSubject(subject) !== null)) throw new UserError("Virheellinen merkintä.");
     }
     if (mark === null) {
       // taking a mark away is one subject at a time
@@ -99,6 +100,8 @@ export function marksRoutes(s: Services) {
       // local to the instance: the alerts compare the day of a mark with booking dates. One transaction: a notice is dismissed for every card or for none
       await repo.setMarks(subjects, mark, isoIn(s.instance.current.timezone, s.now()));
     }
+    // the rows of a lease's series are `leasing`, so a lease told or taken back categorises again
+    if (subjects.some((subject) => parseLeaseSubject(subject) !== null)) await reprocess(repo, s.settings);
     return c.json({ marks: await repo.listMarks() });
   });
 

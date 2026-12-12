@@ -136,7 +136,7 @@ export const FI_TRANSACTIONS = {
   "category.transport": "Joukkoliikenne ja taksit",
   "category.car": "Auto, polttoaine ja pysäköinti",
   "category.vehicle_purchase": "Auton osto",
-  "category.leasing": "Autoleasing",
+  "category.leasing": "Leasing",
   "category.telecom": "Puhelin ja netti",
   "category.subscriptions": "Tilaukset ja suoratoisto",
   "category.health": "Terveys ja apteekki",

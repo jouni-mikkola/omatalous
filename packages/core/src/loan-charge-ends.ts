@@ -4,7 +4,8 @@
  */
 import { type AnalysisContext, standingById } from "./analysis/context.ts";
 import { isBillSeries, type NextAmountBasis } from "./commitments.ts";
-import { fitsPayment, takenSeries } from "./loan-detect.ts";
+import { leaseLastDay, leasesOf } from "./lease.ts";
+import { fitsPayment, notLoanMark, takenSeries } from "./loan-detect.ts";
 import { loanNextPayment, loansOf, typedBill } from "./loans.ts";
 import type { RecurringSeries } from "./recurring.ts";
 import { type IsoDate, isRevolving, type Loan, type UserInputs } from "./types.ts";
@@ -51,7 +52,7 @@ function instalmentsOf(ctx: AnalysisContext, inputs: UserInputs, today: IsoDate)
   return out;
 }
 
-/** The last charge day of each series that pays a loan, by series id, for the loans that have one up to `until`. */
+/** The last charge day of each series that pays a loan, by series id, for the loans that have one up to `until`, and of each lease with an end month. */
 export function loanChargeEnds(ctx: AnalysisContext, inputs: UserInputs, today: IsoDate, until: IsoDate): Map<string, IsoDate> {
   const loans = loansOf(inputs);
   const ends = new Map<string, IsoDate>();
@@ -59,6 +60,12 @@ export function loanChargeEnds(ctx: AnalysisContext, inputs: UserInputs, today: 
     const loan = loans.find((l) => l.id === loanId);
     const last = loan ? loanLastChargeDay(loan, today, until) : null;
     if (last !== null) ends.set(s.id, last);
+  }
+  const byId = standingById(ctx);
+  for (const { key, endMonth } of leasesOf(inputs.marks)) {
+    if (endMonth === null) continue;
+    const named = takenSeries({ marks: [{ ...notLoanMark({ key }), markedAt: "" }], expectedBills: [] });
+    for (const s of ctx.recurring) if (s.active && named(s, s.transactionIds.flatMap((id) => byId.get(id) ?? []))) ends.set(s.id, leaseLastDay(endMonth));
   }
   return ends;
 }

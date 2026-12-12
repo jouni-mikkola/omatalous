@@ -232,7 +232,8 @@ export function billCalendar(ctx: AnalysisContext, inputs: UserInputs = NO_INPUT
     }
     // a bill that a payment from another account settled is paid in the month it fell due
     for (const o of s.settled ?? []) if (o.due >= windowStart && o.due <= windowEnd && s.typicalAmountCents > 0) rows.push({ ...base, state: "paid", date: o.due, cents: s.typicalAmountCents });
-    const dates = projectDates(s, windowEnd).filter((d) => !s.overdue || d >= today);
+    // a lease with an end month has no bill after it
+    const dates = projectDates(s, windowEnd).filter((d) => (!s.overdue || d >= today) && d <= (ends.get(s.id) ?? d));
     if (!dates.length) continue;
     if (s.typicalAmountCents <= 0) {
       unknowns.push({ days: dates.map((d) => (d < today ? today : d)), open: false, kind: base.kind, onCard: paidElsewhere(s.id) });

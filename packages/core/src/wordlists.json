@@ -110,6 +110,18 @@
         "ROVAKAIRA"
       ]
     },
+    "LEASE_HINT_WORDS": {
+      "about": "Payee or payment text of a lease of goods paid to a financier, no loan: the optician's glasses and a lease of equipment. Folded text. LEASING itself is read apart (isLeaseText).",
+      "alternatives": [
+        "OPTIIKKA[A-Z]*",
+        "OPTIKKO[A-Z]*",
+        "OPTIKER[A-Z]*",
+        "OPTIC[A-Z]*",
+        "SILMALASI[A-Z]*",
+        "KUUKAUSIVUOKRA",
+        "LAITEVUOKRA"
+      ]
+    },
     "DAYCARE_WORDS": {
       "about": "Words of day care and early education.",
       "alternatives": [

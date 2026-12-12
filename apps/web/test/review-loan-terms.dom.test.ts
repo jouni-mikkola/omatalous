@@ -4,7 +4,7 @@
  * month) and closes into its result line once saved; the queue is read again so the totals are the server's, and
  * Seuraava moves on after the last row. Made-up lenders, cards and sums.
  */
-import { type Loan, loanUnknownSubject, notLoanMark } from "@banking/core";
+import { type Loan, leaseSubject, loanUnknownSubject, notLoanMark } from "@banking/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -191,6 +191,19 @@ describe("Täydennä lainat", () => {
     fireEvent.click(within(openRow(0)).getByRole("button", { name: "Ei ole laina" }));
     await waitFor(() => expect(seen.filter((s) => s.path === "/api/marks")).toHaveLength(2), T);
     expect(seen.filter((s) => s.path === "/api/marks")[1]!.body).toEqual(notLoanMark({ key: "i" }));
+  });
+
+  it("Leasing asks the month the lease ends and answers through a lease mark", async () => {
+    queryClient.clear();
+    const seen = stubApi({ "GET /api/loans": { loans: [], fixings: {} }, "PUT /api/marks": {} });
+    const key = "out:chk:Svea Bank#4600";
+    show([listOf([debtOf({ id: `proposal:${key}`, source: "proposal", name: "Svea Bank", key, kind: "consumer", placed: false, leaseLikely: true, monthlyCents: 4_600, latestCents: 4_600, lastDate: "2026-09-05" })])]);
+    await within(openRow(0)).findByLabelText("Velkaa jäljellä (€)", {}, T);
+    fireEvent.click(within(openRow(0)).getByRole("button", { name: /^Leasing/ }));
+    fireEvent.change(within(openRow(0)).getByLabelText("Päättyy"), { target: { value: "2027-03" } });
+    fireEvent.click(within(openRow(0)).getByRole("button", { name: "Leasing" }));
+    await waitFor(() => expect(seen.some((s) => s.path === "/api/marks")).toBe(true), T);
+    expect(seen.find((s) => s.path === "/api/marks")!.body).toEqual({ subject: leaseSubject(key, "2027-03"), mark: "in_use" });
   });
 
   it("gives the one connected loan account with no loan to a proposed loan only when no other row could take it", async () => {

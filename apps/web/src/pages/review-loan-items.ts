@@ -24,6 +24,8 @@ export interface LoanTermsDebt {
   placed: boolean;
   /** A credit whose kind the rows do not tell: the row asks card, credit line or consumer credit, with no guess. */
   kindUnknown?: true;
+  /** The rows' words suggest a lease of goods (core `LoanProposal.leaseLikely`): Leasing is offered first. */
+  leaseLikely?: true;
   /** A month of payments, null when the rows tell no monthly payment. */
   monthlyCents: number | null;
   /** The latest payment as the bank took it, null when the rows tell no monthly one. */

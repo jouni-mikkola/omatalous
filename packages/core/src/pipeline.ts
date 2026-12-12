@@ -1,4 +1,4 @@
-import { applyDeclaredCards, applyDeclaredLenders, applyDeclaredMortgages } from "./declared-loans.ts";
+import { applyDeclaredCards, applyDeclaredLenders, applyDeclaredMortgages, applyLeases } from "./declared-loans.ts";
 import { loanPaymentAccounts } from "./loan-payment.ts";
 import { getCategory } from "./categories.ts";
 import { applyCardBills } from "./card-bills.ts";
@@ -38,6 +38,7 @@ import type { Account, CategoryRule, IsoDate, Loan, PayerInput, Transaction } fr
  * move the rows of the payers they name (`applyPayerRoles`). `household` holds the IBANs of the accounts of the
  * household's other members: money to or from one of them is a transfer in every view, though the rows of the
  * other account are not among these. `loans` are the member's saved loans: the rows of a series a home loan is linked to are the mortgage, those of a card's the card's bills.
+ * `leaseKeys` are the series the household told are leases: their rows are `leasing`.
  * `guessOpen` files the rows nothing recognised as guesses (`applyFallbackGuess`), the last step; the server's runs say yes.
  */
 export function enrichTransactions(
@@ -50,8 +51,9 @@ export function enrichTransactions(
   household?: ReadonlySet<string>,
   loans?: readonly Loan[],
   guessOpen = false,
+  leaseKeys?: readonly string[],
 ): Transaction[] {
-  const steps = enrichSteps(txs, accounts, userRules, industries, payers, today, household, loans, guessOpen);
+  const steps = enrichSteps(txs, accounts, userRules, industries, payers, today, household, loans, guessOpen, leaseKeys);
   let step = steps.next();
   while (!step.done) step = steps.next();
   return step.value;
@@ -72,8 +74,9 @@ export async function enrichTransactionsPausing(
   household?: ReadonlySet<string>,
   loans?: readonly Loan[],
   guessOpen = false,
+  leaseKeys?: readonly string[],
 ): Promise<Transaction[]> {
-  const steps = enrichSteps(txs, accounts, userRules, industries, payers, today, household, loans, guessOpen);
+  const steps = enrichSteps(txs, accounts, userRules, industries, payers, today, household, loans, guessOpen, leaseKeys);
   let step = steps.next();
   while (!step.done) {
     await pause();
@@ -213,6 +216,7 @@ function* enrichSteps(
   household?: ReadonlySet<string>,
   loans?: readonly Loan[],
   guessOpen = false,
+  leaseKeys?: readonly string[],
 ): Generator<void, Transaction[], void> {
   const { next, byUserRule } = yield* classify(txs, userRules, accounts);
   yield;
@@ -261,6 +265,7 @@ function* enrichSteps(
   applyDeclaredLenders(next, locked, loans);
   applyDeclaredMortgages(next, locked, loans);
   applyDeclaredCards(next, locked, loans);
+  applyLeases(next, locked, leaseKeys);
   // last: what nothing recognised is filed as a guess, and a refund takes the category of the purchase it came back from
   if (guessOpen && applyFallbackGuess(next, new Set([...byUserRule, ...returns.keys(), ...passed.keys(), ...passed.values()]), returns)) applyReturns(next, returns);
   return changedRows(next, txs);
@@ -302,6 +307,8 @@ export interface IslandInput {
   payerRows?: readonly Pick<Transaction, "counterparty" | "counterpartyIban" | "description" | "amountCents" | "bookingDate">[];
   /** As `enrichTransactions`: the rows nothing recognised are filed as guesses. */
   guessOpen?: boolean;
+  /** The series keys the household told are leases (lease.ts). */
+  leaseKeys?: readonly string[];
 }
 
 export type IslandResult = { ok: true; changed: Transaction[] } | { ok: false; reason: string };
@@ -367,6 +374,7 @@ export function enrichIsland(input: IslandInput): IslandResult {
     applyDeclaredLenders(next, locked, input.loans);
     applyDeclaredMortgages(next, locked, input.loans);
     applyDeclaredCards(next, locked, input.loans);
+    applyLeases(next, locked, input.leaseKeys);
     if (input.guessOpen && applyFallbackGuess(next, new Set([...staged.byUserRule, ...staged.returns.keys()]), staged.returns)) applyReturns(next, staged.returns);
     return next;
   };
