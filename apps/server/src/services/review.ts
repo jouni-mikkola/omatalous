@@ -3,7 +3,7 @@
  * keeps its own answer route (rules, payer roles, marks, loans, account answers); this only gathers and orders, so an
  * answer given here changes what the old card's answer changed.
  */
-import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isBenefitCard, isOwnMoneyService, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
+import { addDays, type AnalysisContext, type AnalysisTx, billCents, billDueSubject, buildHousing, buildQuestions, cancelledSubjects, countingMark, dueConsents, getCategory, type HouseholdMember, householdWords, isCancelled, isBenefitCard, isCashDeposit, isOwnMoneyService, isUnknownMerchant, marksBySubject, memberOfRow, missedOn, netSpend, newCharges, openPriceRises, payeeGuesser, payerRoleOf, type RecurringSeries, seriesMarkSubject, type UserInputs } from "@banking/core";
 import type { User } from "../db/rows.ts";
 import { extensionQuestions } from "../extensions.ts";
 import { connectionView } from "./accounts.ts";
@@ -38,6 +38,8 @@ const CAN_BE_SMALL: ReadonlySet<string> = new Set(["payee_out", "payee_in", "pay
 
 /** The rows an item sends at most: the card shows three and opens the rest. */
 const ROWS = 24;
+/** What a row of money put into a cash machine is called: the merchant of such a row is the machine's, "Käteisnosto". */
+const CASH_DEPOSIT_NAME = "Käteispano";
 
 export interface Review {
   items: ReviewItem[];
@@ -106,7 +108,7 @@ function usedMost(txs: readonly Pick<AnalysisTx, "bookingDate" | "status" | "isT
 }
 
 // the questions of a split go to the member who linked the account, as Asetukset > Tilit shows them
-const splits: Source = async (s, userId, { reads }) => {
+const splits: Source = async (s, userId, { reads, ctx }) => {
   // the viewer's accounts as the view read them: the uses and traces of those and of the shared ones, of which only the own are asked of
   const { own: accounts, traces } = await visibleTo(s, userId, reads);
   const items: Sourced[] = [];
@@ -117,7 +119,13 @@ const splits: Source = async (s, userId, { reads }) => {
     for (const q of t.questions) {
       // the opening is never asked: it is everyone's until a member says otherwise (core `withOpeningDefault`)
       const label = q.kind === "in" ? t.labels.get(q.key) : undefined;
-      if (label) items.push({ kind: "split", id: `split:${a.id}:in:${q.key}`, cents: q.openCents, accountId: a.id, accountName: a.name, question: "in", key: q.key, label });
+      if (!label) continue;
+      // the rows the question stands for, so the card shows what came in and when
+      const rowIds = t.raw.rows.filter((r) => r.cents > 0 && r.parts.some((p) => p.owner === q.key)).flatMap((r) => r.ids);
+      const byId = memoOn(ctx, "review:rows-by-id", null, () => new Map(ctx.txs.map((x) => [x.id, x])));
+      const seen = rowIds.flatMap((id) => byId.get(id) ?? []);
+      const cash = seen.length > 0 && seen.every(isCashDeposit);
+      items.push({ kind: "split", id: `split:${a.id}:in:${q.key}`, cents: q.openCents, accountId: a.id, accountName: a.name, question: "in", key: q.key, label, ...(cash ? { cash: true as const } : {}), rowIds });
     }
   }
   return items;
@@ -338,7 +346,7 @@ export async function reviewQueue(s: Services, viewer: User): Promise<Review> {
       const small = CAN_BE_SMALL.has(item.kind) && item.cents > 0 && item.cents < SMALL_QUESTION_CENTS;
       if (!rowIds) return small ? { ...item, small: true } : item;
       const rows = rowIds.flatMap((id) => byId.get(id) ?? []).sort((a, b) => (a.bookingDate < b.bookingDate ? 1 : a.bookingDate > b.bookingDate ? -1 : 0));
-      return { ...item, ...(small && { small: true as const }), rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: t.merchant, text: t.description || t.counterparty || "" })) };
+      return { ...item, ...(small && { small: true as const }), rowCount: rows.length, rows: rows.slice(0, ROWS).map((t) => ({ id: t.id, date: t.bookingDate, cents: whole ? billCents(t) : t.amountCents, name: isCashDeposit(t) ? CASH_DEPOSIT_NAME : t.merchant, text: t.description || t.counterparty || "" })) };
     })
     .sort((a, b) => last(a) - last(b) || first(b) - first(a) || b.cents - a.cents || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { items };

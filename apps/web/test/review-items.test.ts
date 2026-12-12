@@ -91,6 +91,11 @@ describe("the choices", () => {
     expect([eyebrow(split), nameOf(split), questionOf(split)]).toEqual(["Yhteinen tili Yhteistili", "Esimerkki Ville", "Kenen rahaa tämä oli?"]);
   });
 
+  it("name a split of cash deposits by the machine's place", () => {
+    const split: ReviewItem = { kind: "split", id: "split:a:in:g:text:00100 esimerkkitie 1 helsinki", cents: 72_000, accountId: "a", accountName: "Yhteistili", question: "in", key: "g:text:00100 esimerkkitie 1 helsinki", label: "00100 ESIMERKKITIE 1 HELSINKI", cash: true };
+    expect(nameOf(split)).toBe("Käteispano, ESIMERKKITIE 1 HELSINKI");
+  });
+
   it("say a subscription's month and year", () => {
     const sub: ReviewItem = { kind: "subscription", id: "s", cents: 15_588, seriesId: "out:chk:Max", subject: "series:out:chk:Max#1299", merchant: "Max", monthlyCents: 1299, lastDate: "2026-10-08" };
     const f = figureOf(sub);

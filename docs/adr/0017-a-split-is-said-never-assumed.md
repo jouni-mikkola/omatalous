@@ -39,6 +39,13 @@ The opening, the money on the account before its first row, counts as Yhteistä 
 is not asked. That default is dated on the opening day, so it is no word for a closed month. An answer stored by a
 version that asked the opening replaces the default whole, so that household settles every month as before.
 
+Before the trace asks, the rows tell what they can. Money in from an account one member uses alone, a payment under a
+member's name and a cash deposit into a machine are that member's money. A deposit is read from the card it was made
+with, when that card pays from the account of exactly one member, and otherwise from a cash withdrawal of exactly one
+member within 30 days before it that is at least its sum (`cashOwners`, a withdrawal covering one deposit). Two
+members who fit, or none, leave the deposit unknown and the question stands. The card of the question shows its rows:
+date, the bank's text and the sum, and the title of a cash deposit reads *Käteispano, place*.
+
 Only the latest answer to a key is stored. When En tiedä replaces an answer, the first answer's day is lost, and a month
 closed under it moves back to unknown through a correction.
 
