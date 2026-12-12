@@ -60,7 +60,7 @@ describe("bank rows outside the advertised shape", () => {
       expect(reason({ ...bad, status: "PDNG" })).toEqual(["currency"]);
     }
     for (const currency of [null, 8, undefined]) {
-      const bad = { ...row, transaction_amount: { amount: "5", currency } } as typeof row;
+      const bad = { ...row, transaction_amount: { amount: "5", currency } };
       expect(read(bad)).toBeNull();
       expect(reason(bad)).toEqual(["currency"]);
     }
