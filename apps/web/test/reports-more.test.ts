@@ -1,7 +1,8 @@
 import type { QuestionId } from "@banking/core";
 import { describe, expect, it } from "vitest";
 import "@banking/core/late";
-import { annualRange, questionOf } from "../src/pages/reports/More.tsx";
+import { annualRange } from "../src/pages/reports/range.ts";
+import { questionOf } from "../src/pages/reports/More.tsx";
 import { reportHref } from "../src/pages/reports/Frame.tsx";
 import { REPORT_PAGES } from "../src/pages/reports/registry.ts";
 
