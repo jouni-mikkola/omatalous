@@ -550,6 +550,14 @@ more than a shop name or an amount:
   category, whatever the payee and the days. Any other money in on a spending category is income: *Hyvitykset*, or
   *Maksut yksityishenkilöiltä* from a person. A purchase that was paid back leaves the lists of merchants, habits and double
   charges by the amount that came back.
+- Money in from a person (a name with no company form) is read row by row and the app asks nothing about the person.
+  A person sends a gift one time and a share of a shared purchase another time, so one answer for all rows could not
+  fit. A row that equals a shared purchase of the household in the 14 days before it, or an even share of it (half, a
+  third and so on, within a euro or a fifth of the share), nets against that purchase's category as an unnamed MobilePay
+  share does (`isPaymentFor` in `mobilepay.ts`, applied in `applyPayerRoles`). Any other row stays *Maksut
+  yksityishenkilöiltä*, income that is not earned, never *Muut tulot*. The person is asked about only when the rows read
+  as pay or sales, or as the member's own money or a member of the household, and an answer given for the payer decides
+  first. A category set by hand on a row stays.
 - Money from a person that nothing placed (*Maksut yksityishenkilöiltä*, a rule's row or a guess, and no answer) settles what you sent the
   same person in the same month (`netPersons` in `analysis/person-netting.ts`, after the refunds and the split guess).
   The row takes what is left of those payments and lowers *Maksut yksityishenkilöille* by that much, so the income and the

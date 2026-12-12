@@ -70,6 +70,12 @@ const isShareOf = (share: number, purchase: number): boolean => {
   return false;
 };
 
+/**
+ * Whether money in from a named person pays for a purchase of the household: the whole purchase within a euro (a round
+ * sum meets a round price by chance, so it counts only with cents) or an even share of it (`isShareOf`).
+ */
+export const isPaymentFor = (share: number, purchase: number): boolean => (share % 100 !== 0 && Math.abs(share - purchase) <= SHARE_TOLERANCE) || isShareOf(share, purchase);
+
 /** Whether `sum` is what the other payers pay together: the purchase less the household's own share, for some number of payers. */
 const isOthersTogether = (sum: number, purchase: number): boolean => {
   for (let n = MIN_PAYERS; n <= MAX_PAYERS; n++) if (Math.abs(sum * n - purchase * (n - 1)) <= SHARE_TOLERANCE * n) return true;
