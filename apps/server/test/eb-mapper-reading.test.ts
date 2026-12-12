@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refusalOf, accountHolder, accountName, bankAccountFields, creditLimitCents, mapTransaction, pickBalance } from "../src/connectors/enable-banking/mapper.ts";
+import { accountHolder, accountName, bankAccountFields, creditLimitCents, mapTransaction, pickBalance } from "../src/connectors/enable-banking/mapper.ts";
 
 const bal = (balance_type: string, amount: string) => ({ balance_amount: { currency: "EUR", amount }, balance_type });
 const row = { transaction_amount: { currency: "EUR", amount: "5.00" }, credit_debit_indicator: "DBIT" as const, status: "BOOK" as const, booking_date: "2026-09-30" };
@@ -48,15 +48,20 @@ describe("account text with a control or zero-width character", () => {
 
 describe("bank rows outside the advertised shape", () => {
   const read = (input: unknown) => mapTransaction(input as typeof row);
+  const reason = (input: unknown) => {
+    const why: string[] = [];
+    mapTransaction(input as typeof row, undefined, (r) => why.push(r));
+    return why;
+  };
   it("counts a row without an amount or its currency as unreadable", () => {
     for (const currency of [null, 8, "", " ", "EU", "EUR1", undefined]) {
       const bad = { ...row, transaction_amount: { amount: "5", currency } } as typeof row;
       expect(read(bad)).toBeNull();
-      expect(refusalOf(bad)).toBe("amount");
+      expect(reason(bad)).toEqual(["currency"]);
     }
     expect(read({ ...row, transaction_amount: { amount: ["5"], currency: "EUR" } })).toBeNull();
     expect(read(null)).toBeNull();
-    expect(refusalOf(null as unknown as typeof row)).toBe("status");
+    expect(reason(null)).toEqual(["status"]);
   });
 
   it("keeps a single message together, reads four numeric digits and ignores malformed optional fields", () => {

@@ -134,12 +134,6 @@ function essentials(t: EbTransaction, timeZone?: string) {
   return { status, bookingDate, purchased, valueDate, signed, currency: /^[A-Z]{3}$/.test(currency) ? currency : null, out };
 }
 
-/** Why `mapTransaction` refuses a row (the first reason that holds), or null for a row it reads. */
-export function refusalOf(t: EbTransaction, timeZone?: string): RefusalReason | null {
-  const { status, bookingDate, signed, currency } = essentials(t, timeZone);
-  return !status ? "status" : signed === null || !currency ? "amount" : !bookingDate ? "date" : null;
-}
-
 const DESCRIPTION_MAX = 2000;
 const COUNTERPARTY_MAX = 500;
 const BANK_TYPE_MAX = 60;
@@ -210,19 +204,37 @@ function businessId(t: EbTransaction, out: boolean): string | null {
   return businessIdOf(textField(id?.identification), FINNISH_ID.test(`${textField(id?.issuer)} ${textField(id?.scheme_name)}`));
 }
 
-export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransaction | null {
+/** Older readers joined a single string one character at a time. Preserve that text for the row id alone. */
+function previousMessage(info: string, note: string | null | undefined): string {
+  const part: string[] = [];
+  for (const char of info) {
+    if (!char.trim() || UNWANTED.test(char)) continue;
+    part.push(char);
+    if (part.length > DESCRIPTION_MAX) break;
+  }
+  if (typeof note === "string" && note.trim()) part.push(note);
+  return cleanBankText(part.join(" "), DESCRIPTION_MAX);
+}
+
+export function mapTransaction(t: EbTransaction, timeZone?: string, refuse?: (why: RefusalReason | "currency") => void): RawTransaction | null {
   const fields = essentials(t, timeZone);
   const { status, bookingDate, signed, currency, valueDate, out } = fields;
-  if (!status || !bookingDate || signed === null || !currency) return null;
+  if (!status || !bookingDate || signed === null || !currency) {
+    refuse?.(!status ? "status" : !currency ? "currency" : signed === null ? "amount" : "date");
+    return null;
+  }
   const cents = Math.abs(signed);
   const party = out ? t.creditor : t.debtor;
   const partyAccount = out ? t.creditor_account : t.debtor_account;
-  const info = t.remittance_information;
+  const info: unknown = t.remittance_information;
   const description = [...(Array.isArray(info) ? info : [info]), t.note]
     .filter((x): x is string => typeof x === "string" && !!x.trim())
     .join(" ");
   const mcc = typeof t.merchant_category_code === "number" ? String(t.merchant_category_code) : textField(t.merchant_category_code).trim();
   const cleanDescription = cleanBankText(description, DESCRIPTION_MAX);
+  const fallback = textField(t.bank_transaction_code?.description);
+  const message = cleanDescription || cleanBankText(fallback, DESCRIPTION_MAX) || null;
+  const previous = (typeof info === "string" ? previousMessage(info, t.note) : cleanDescription) || fallback || null;
   return {
     externalId: identifier(t.entry_reference) ?? identifier(t.transaction_id),
     bookingDate,
@@ -232,7 +244,8 @@ export function mapTransaction(t: EbTransaction, timeZone?: string): RawTransact
     status,
     counterparty: cleanBankText(party?.name ?? "", COUNTERPARTY_MAX) || null,
     counterpartyIban: partyIban(partyAccount),
-    description: cleanDescription || cleanBankText(t.bank_transaction_code?.description ?? "", DESCRIPTION_MAX) || null,
+    description: message,
+    ...(previous && previous !== message ? { identityDescription: previous } : {}),
     reference: typeof t.reference_number === "string" ? t.reference_number : null,
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),

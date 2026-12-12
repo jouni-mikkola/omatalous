@@ -28,6 +28,7 @@ interface Party {
   merchant: string;
   counterparty: string | null;
   description: string | null;
+  identityDescription?: string;
   /** Where the row came from: a file's message is told from a bank's description by this. */
   source?: string;
 }
@@ -45,6 +46,11 @@ const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"
  * names or whose message names it, whichever of the two was stored first.
  */
 function sameParty(a: Party, b: Party): boolean {
+  // A booked row can replace a pending row stored before a correction to the bank text reader.
+  if (a.counterparty === b.counterparty && (!a.source || !FILE_SOURCES.has(a.source)) && (!b.source || !FILE_SOURCES.has(b.source))) {
+    if (a.identityDescription && a.identityDescription === b.description) return true;
+    if (b.identityDescription && b.identityDescription === a.description) return true;
+  }
   if (a.merchant === UNKNOWN_MERCHANT || b.merchant === UNKNOWN_MERCHANT) return true;
   const ma = fold(a.merchant).trim();
   const mb = fold(b.merchant).trim();
@@ -89,11 +95,11 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     if (entries.length % 2000 === 1999) await yieldToLoop();
     const base = r.externalId
       ? `x|${r.externalId}`
-      : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.description ?? "")}`;
+      : `c|${r.bookingDate}|${r.amountCents}|${fold(r.counterparty ?? "")}|${fold(r.identityDescription ?? r.description ?? "")}`;
     const occurrence = seenBase.get(base) ?? 0;
     seenBase.set(base, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
-    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, source } });
+    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, source } });
   }
 
   // a row of only a card's currency, country and city takes the merchant of the same card's row of the same sum
