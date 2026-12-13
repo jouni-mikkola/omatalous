@@ -22,6 +22,7 @@ export interface OwnAccount {
 export interface OwnTransaction extends StoredParty {
   origin: string | null;
   original: string;
+  first: string;
   bankId: string | null;
   accountId: string;
   status: string;
@@ -74,7 +75,7 @@ export class ImportRepo {
   async transactionsOf(userId: string, accountIds: readonly string[]): Promise<OwnTransaction[]> {
     const rows = await this.db.all<Record<string, string | number | null>>(
       `SELECT id, account_id, source, ${SIGNATURE_COLUMNS},
-         import_account_id, import_account_hint, import_payment_id, bank_reference_key,
+         import_account_id, import_account_hint, import_payment_id, import_first_id, bank_reference_key,
          CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
            CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END END AS entry,
          CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
@@ -87,6 +88,7 @@ export class ImportRepo {
       status: String(r.status),
       origin: ((r.import_account_id ?? r.import_account_hint) as string | null) ?? null,
       original: String(r.import_payment_id ?? r.id),
+      first: String(r.import_first_id ?? r.import_payment_id ?? r.id),
       bankId: [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim()) ?? null,
     }));
   }

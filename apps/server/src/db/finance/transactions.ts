@@ -5,6 +5,7 @@
  * merchants.ts.
  */
 import { fold, type Transaction } from "@banking/core";
+import { stableId } from "../../platform/ids.ts";
 import { yieldToLoop } from "../../platform/yield.ts";
 import { type Row, type StoredTransaction, str, TX_COLUMNS, TX_COLUMNS_LIGHT, toTransaction } from "../rows.ts";
 import { bumpUserDataVersionStatement, NEEDS_REPROCESS } from "../settings-repo.ts";
@@ -169,12 +170,12 @@ export class TransactionsRepo {
   /** The account's pending rows: a booked row replaces one, and a category or note the user set on it moves along. */
   async pendingRows(accountId: string): Promise<(StoredParty & { importOrigin: StoredTransaction["importOrigin"]; category: string; categorySource: string; note: string | null; notedAt: string | null })[]> {
     const rows = await this.ctx.db.all<Row>(
-      `SELECT id, source, bank_reference_key, ${SIGNATURE_COLUMNS}, import_account_id, import_payment_id, import_ordinal, import_account_hint, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'`,
+      `SELECT id, source, bank_reference_key, ${SIGNATURE_COLUMNS}, import_account_id, import_payment_id, import_ordinal, import_first_id, import_account_hint, category, category_source, n.note, n.noted_at FROM transactions LEFT JOIN transaction_notes n ON n.transaction_id = transactions.id AND n.user_id = transactions.user_id WHERE transactions.user_id = ? AND account_id = ? AND status = 'pending'`,
       [this.ctx.userId, accountId],
     );
     return rows.map((r) => ({
       ...storedParty(r),
-      importOrigin: { account: str(r.import_account_id), payment: str(r.import_payment_id), ordinal: r.import_ordinal == null ? null : Number(r.import_ordinal), hint: str(r.import_account_hint) },
+      importOrigin: { account: str(r.import_account_id), payment: str(r.import_payment_id), first: str(r.import_first_id), ordinal: r.import_ordinal == null ? null : Number(r.import_ordinal), hint: str(r.import_account_hint) },
       category: String(r.category),
       categorySource: String(r.category_source),
       note: r.note === null ? null : String(r.note),
@@ -210,7 +211,7 @@ export class TransactionsRepo {
    */
   upsertStatements(txs: Omit<StoredTransaction, "userId">[], importedAt: string): Statement[] {
     return txs.map((t) => ({
-      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at, bank_reference_key, import_account_id, import_payment_id, import_account_hint, import_ordinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO transactions (${TX_COLUMNS}, search_text, imported_at, bank_reference_key, import_account_id, import_payment_id, import_account_hint, import_ordinal, import_first_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET booking_date = excluded.booking_date, value_date = excluded.value_date,
               amount_cents = excluded.amount_cents, status = excluded.status, counterparty = excluded.counterparty,
               counterparty_iban = excluded.counterparty_iban, description = excluded.description,
@@ -224,6 +225,7 @@ export class TransactionsRepo {
         t.isTransfer ? 1 : 0, t.source, t.purchaseDate ?? null, t.balanceAfterCents ?? null, t.bankType ?? null, t.payingCard ?? null, t.counterpartyBusinessId ?? null, t.raw, searchText(t), importedAt, t.bankReferenceKey ?? null,
         t.importOrigin ? t.importOrigin.account : t.bankReferenceKey ? t.accountId : null, t.importOrigin?.payment ?? null, t.importOrigin?.hint ?? null,
         t.importOrigin ? t.importOrigin.ordinal : t.bankReferenceKey ? t.bankOrdinal ?? null : null,
+        t.importOrigin ? t.importOrigin.first : t.bankFirstId ?? null,
       ],
     }));
   }
@@ -388,10 +390,10 @@ export class TransactionsRepo {
     let filled = 0;
     for (;;) {
       const rows = await this.ctx.db.all<Row>(
-        `SELECT id, account_id,
+        `SELECT id, account_id, status, import_account_id, import_payment_id,
           CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END AS entry,
           CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END AS txn
-         FROM transactions WHERE user_id = ? AND source = ? AND bank_reference_key IS NULL AND json_valid(raw)
+         FROM transactions WHERE user_id = ? AND source = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL) AND json_valid(raw)
          AND id > ? ORDER BY id LIMIT ?`,
         [this.ctx.userId, source, after, HISTORY_PAGE],
       );
@@ -399,7 +401,12 @@ export class TransactionsRepo {
       for (const r of rows) {
         const ref = [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim());
         if (!ref) continue;
-        writes.push({ sql: "UPDATE transactions SET bank_reference_key = ?, import_account_id = coalesce(import_account_id, account_id) WHERE user_id = ? AND id = ? AND bank_reference_key IS NULL", params: [keyOf(String(r.account_id), ref), this.ctx.userId, String(r.id)] });
+        const first = stableId([r.import_account_id ?? r.account_id, r.status, "x", ref, 0].join("|"));
+        writes.push({
+          sql: `UPDATE transactions SET bank_reference_key = ?, import_account_id = coalesce(import_account_id, account_id),
+                import_first_id = coalesce(import_first_id, ?) WHERE user_id = ? AND id = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL)`,
+          params: [keyOf(String(r.account_id), ref), first === (r.import_payment_id ?? r.id) ? null : first, this.ctx.userId, String(r.id)],
+        });
       }
       await this.batchInChunks(writes);
       filled += writes.length;

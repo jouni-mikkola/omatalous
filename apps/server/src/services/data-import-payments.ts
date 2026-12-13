@@ -60,8 +60,9 @@ function include(scope: Scope, old: OwnTransaction): void {
     // Until the first bank fetch there is no reference index. If a local id
     // collides, its original account can still tell us which rows to compare.
     if (old.origin && !FILE_SOURCES.has(old.source)) {
-      let group = scope.transferred.get(old.origin);
-      if (!group) scope.transferred.set(old.origin, (group = { saved: new Map(), rows: [], bankId: null }));
+      const series = originalKey(old.origin, old.first);
+      let group = scope.transferred.get(series);
+      if (!group) scope.transferred.set(series, (group = { saved: new Map(), rows: [], bankId: null }));
       group.saved.set(old.id, old);
       scope.originals.set(originalKey(old.origin, old.original), group);
     }
@@ -72,6 +73,7 @@ function include(scope: Scope, old: OwnTransaction): void {
   series.saved.set(old.id, old);
   if (old.bankId && bankReferenceKey(old.accountId, old.bankId) === key) series.bankId = old.bankId;
   scope.originals.set(originalKey(old.origin ?? old.accountId, old.original), series);
+  scope.originals.set(originalKey(old.origin ?? old.accountId, old.first), series);
 }
 
 /**
@@ -129,7 +131,9 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
       for (const { row } of rows) {
         const fid = String(row.id);
         const old = scope.byId.get(fid);
-        let group = scope.originals.get(originalKey(origin, original)) ?? (old?.bankReferenceKey ? scope.series.get(old.bankReferenceKey) : undefined);
+        const first = originalKey(origin, String(row.import_first_id ?? original));
+        let group = scope.transferred.get(first) ?? scope.originals.get(first) ?? scope.originals.get(originalKey(origin, original))
+          ?? (old?.bankReferenceKey ? scope.series.get(old.bankReferenceKey) : undefined);
         if (!group && (row.import_ordinal || scope.copies)) {
           const r = fields(row);
           const groups = new Set<Series>();

@@ -230,6 +230,52 @@ describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (a
     }
   });
 
+  it("uses every sparse copy as evidence on the first fetch", async () => {
+    const t = await receiving(account, []);
+    const twins = [payment("x", { amountCents: -100 }), payment("y", { amountCents: -200 })];
+    for (const purchase of [buyA, buyB]) {
+      const a = await withAccount();
+      await a.importCsv(twins.map((r) => ({ ...r, externalId: null, raw: undefined })));
+      expect((await a.fetchBank([...twins, purchase])).skipped).toBe(2);
+      await importFile(t.admin, await exportOf(a.admin));
+    }
+    expect(await t.rows()).toHaveLength(4);
+    expect((await t.fetch([buyB])).inserted).toBe(0);
+    expect((await t.fetch([buyA, buyB])).inserted).toBe(0);
+    const now = await t.rows();
+    expect(now).toHaveLength(4);
+    expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1300);
+  });
+
+  it("does not claim another series with the same visible fields", async () => {
+    const a = await withAccount();
+    const b = await withAccount();
+    const t = await receiving(account, []);
+    const other = { ...buyB, externalId: "another", raw: { entry_reference: "another" } };
+    await a.fetchBank([buyA, other]);
+    await b.fetchBank([buyB]);
+    for (const source of [a, b]) await importFile(t.admin, await exportOf(source.admin));
+    expect(await t.rows()).toHaveLength(3);
+    expect((await t.fetch([buyB])).inserted).toBe(0);
+    expect((await t.fetch([buyB, other, buyA])).inserted).toBe(0);
+    expect((await t.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1700);
+  });
+
+  it("accepts an earlier payment added in the second file", async () => {
+    const a = await withAccount();
+    const b = await withAccount();
+    const t = await receiving(account, []);
+    await a.fetchBank([buyB]);
+    await b.fetchBank([buyA, buyB]);
+    const files = [await exportOf(a.admin), await exportOf(b.admin)];
+    for (let pass = 0; pass < 2; pass++) {
+      for (const file of files) await importFile(t.admin, file);
+      expect(await t.rows()).toHaveLength(2);
+      expect((await t.fetch([buyB, buyA])).inserted).toBe(0);
+    }
+    expect((await t.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
+  });
+
   it.each(["separate", "reversed", "subset"])("uses the evidence across two files before linking the bank (%s)", async (mode) => {
     const a = await withAccount();
     const b = await withAccount();

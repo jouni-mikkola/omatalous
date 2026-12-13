@@ -6,7 +6,7 @@ import { bankReferenceKey } from "./bank-occurrences.ts";
 
 type Old = Awaited<ReturnType<FinanceRepo["unindexedPayments"]>>["rows"][number];
 type Series = { externalId: string; key: string; count: number; cues: Set<string> };
-type Origin = { account: string; status: string; ids: Map<string, Old>; aliases: Map<string, string[]> };
+type Origin = { account: string; status: string; ids: Map<string, Old[]> };
 
 // Only older exports lack a surviving hold's position. Never search an unbounded
 // range of hashes on their behalf. New positions are tested directly, whatever their size.
@@ -42,14 +42,12 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     const account = row.origin ?? row.hint ?? accountId;
     const tag = JSON.stringify([row.status, account]);
     let origin = origins.get(tag);
-    if (!origin) origins.set(tag, (origin = { account, status: row.status, ids: new Map(), aliases: new Map() }));
+    if (!origin) origins.set(tag, (origin = { account, status: row.status, ids: new Map() }));
     // Two files may each carry a different first purchase of a reused reference.
     // Once the bank verifies the series, include all rows that had this original id.
-    if (origin.ids.has(row.original)) {
-      let others = origin.aliases.get(row.original);
-      if (!others) origin.aliases.set(row.original, (others = []));
-      others.push(row.id);
-    } else origin.ids.set(row.original, row);
+    const copies = origin.ids.get(row.original);
+    if (copies) copies.push(row);
+    else origin.ids.set(row.original, [row]);
     reserved.add(row.id);
     if (!row.origin) legacy.add(row.id);
   }
@@ -68,20 +66,21 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     // The booked response can be the first evidence of a restored hold. Test its
     // pending id too, so a change of price can still carry the member's choices.
     const unmatched = new Map<string, number>();
-    for (const old of origin.ids.values()) {
+    for (const copies of origin.ids.values()) for (const old of copies) {
       for (const cue of bookingEvidence(old.day, old.amount, old.reference, old.description)) unmatched.set(cue, (unmatched.get(cue) ?? 0) + 1);
     }
     const step = (entry: Series, ordinal: number) => {
       const original = stableId(`${origin.account}|${origin.status}|x|${entry.externalId}|${ordinal}`);
-      const row = origin.ids.get(original);
-      if (!row) return false;
-      keys.set(row.id, entry.key);
-      for (const id of origin.aliases.get(original) ?? []) keys.set(id, entry.key);
+      const copies = origin.ids.get(original);
+      if (!copies) return false;
       origin.ids.delete(original);
-      for (const cue of bookingEvidence(row.day, row.amount, row.reference, row.description)) {
-        const left = unmatched.get(cue)! - 1;
-        if (left) unmatched.set(cue, left);
-        else unmatched.delete(cue);
+      for (const row of copies) {
+        keys.set(row.id, entry.key);
+        for (const cue of bookingEvidence(row.day, row.amount, row.reference, row.description)) {
+          const left = unmatched.get(cue)! - 1;
+          if (left) unmatched.set(cue, left);
+          else unmatched.delete(cue);
+        }
       }
       return true;
     };
@@ -102,7 +101,7 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     // selects positions to try, never a row to update without a full id match.
     const positions = new Map<string, Set<number>>();
     const legacyHolds = new Set<string>();
-    for (const row of origin.ids.values()) {
+    for (const copies of origin.ids.values()) for (const row of copies) {
       const cues = bookingEvidence(row.day, row.amount, row.reference, row.description);
       if (origin.status === "pending" && row.reference) {
         const ref = holdReference(row.amount, row.reference);

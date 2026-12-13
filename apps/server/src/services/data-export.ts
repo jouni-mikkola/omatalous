@@ -14,6 +14,7 @@ const withSignature = (r: Row, userId: string) => ({
   ...r,
   // Only the owner needs the local ids. A missing origin in an older file is not proof of the current id.
   import_account_id: r.user_id === userId && r.import_account_id ? r.import_account_id : undefined,
+  import_first_id: r.user_id === userId && r.import_account_id && r.import_first_id ? r.import_first_id : undefined,
   import_ordinal: r.user_id === userId && r.import_account_id && r.import_ordinal ? r.import_ordinal : undefined,
   import_payment_id: r.user_id === userId && r.import_payment_id && r.import_payment_id !== r.id ? r.import_payment_id : undefined,
   signature: bankSignature({

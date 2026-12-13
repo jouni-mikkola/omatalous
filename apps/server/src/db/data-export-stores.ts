@@ -134,7 +134,7 @@ const STORES: readonly ExportStore[] = [
     table: "transactions",
     allow: [
       "id", "user_id", "account_id", "booking_date", "value_date", "amount_cents", "currency", "status", "counterparty", "counterparty_iban", "description", "reference", "mcc", "merchant",
-      "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code", "purchase_date", "balance_after_cents", "bank_type", "paying_card", "import_account_id", "import_payment_id", "import_ordinal",
+      "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code", "purchase_date", "balance_after_cents", "bank_type", "paying_card", "import_account_id", "import_payment_id", "import_ordinal", "import_first_id",
     ],
     owner: true,
     rows: inView,
