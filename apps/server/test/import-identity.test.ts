@@ -205,3 +205,51 @@ describe.each(["chk", "linked"])("overlapping history with reused bank keys, acc
     }
   });
 });
+
+describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (account) => {
+  it.each([false, true])("preserves a payment after two file twins, older file %s", async (legacy) => {
+    const a = await withAccount();
+    const c = payment("c", { amountCents: -900 });
+    await a.importCsv([buyA, buyB].map((r) => ({ ...r, externalId: null, raw: undefined })));
+    expect((await a.fetchBank([buyA, buyB, c])).skipped).toBe(2);
+    const fid = stableId("chk|booked|x|shared|2");
+    await a.repo.setNote(fid, "note c", "2026-10-09T10:00:00Z");
+    const file = await exportOf(a.admin);
+    if (legacy) for (const row of file.transactions) {
+      delete row.import_account_id;
+      delete row.import_ordinal;
+    }
+    const t = await receiving(account, [{ ...c, amountCents: -950 }]);
+    const old = (await t.rows())[0]!.id;
+    for (let pass = 0; pass < 2; pass++) {
+      await importFile(t.admin, file);
+      const now = await t.rows();
+      expect(now).toHaveLength(3);
+      expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1950);
+      expect((await t.repo.notesOf([old])).get(old)).toBe("note c");
+    }
+  });
+
+  it.each(["separate", "reversed", "subset"])("uses the evidence across two files before linking the bank (%s)", async (mode) => {
+    const a = await withAccount();
+    const b = await withAccount();
+    const t = await receiving(account, []);
+    await a.fetchBank(mode === "separate" ? [buyA] : [buyA, buyB]);
+    await b.fetchBank(mode === "reversed" ? [buyB, buyA] : [buyB]);
+    await b.repo.setNote(stableId("chk|booked|x|shared|0"), "note b", "2026-10-09T10:00:00Z");
+    const files = [await exportOf(a.admin), await exportOf(b.admin)];
+    const verify = async () => {
+      const now = await t.rows();
+      expect(now).toHaveLength(2);
+      expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
+      const second = now.find((r) => r.reference === "b")!;
+      expect([...(await t.repo.notesOf(now.map((r) => r.id))).entries()]).toEqual([[second.id, "note b"]]);
+    };
+    for (let pass = 0; pass < 2; pass++) {
+      for (const file of files) await importFile(t.admin, file);
+      await verify();
+      if (pass) expect((await t.fetch([buyB, buyA])).inserted).toBe(0);
+    }
+    await verify();
+  });
+});

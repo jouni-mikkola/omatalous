@@ -6,6 +6,7 @@ import { stableId } from "../platform/ids.ts";
 import { yieldToLoop } from "../platform/yield.ts";
 import { assignBankIds, bankReferenceKey, compatibleEvidence, contentBase } from "./bank-occurrences.ts";
 import type { Row } from "./data-import-session.ts";
+import { bookingEvidence } from "./restored-payments.ts";
 import { FILE_SOURCES } from "./ingest.ts";
 
 type Incoming = { row: Row; account: string };
@@ -15,6 +16,8 @@ type Series = { saved: Map<string, OwnTransaction>; rows: Entry[]; bankId: strin
 type Scope = {
   byId: Map<string, OwnTransaction>;
   series: Map<string, Series>;
+  transferred: Map<string, Series>;
+  copies: number;
   originals: Map<string, Series>;
   candidates: Map<string, Map<string, Incoming[]>>;
   byContent: Map<string, Set<OwnTransaction>>;
@@ -53,7 +56,17 @@ function include(scope: Scope, old: OwnTransaction): void {
     else index.set(signature, new Set([old]));
   }
   const key = old.bankReferenceKey;
-  if (!key) return;
+  if (!key) {
+    // Until the first bank fetch there is no reference index. If a local id
+    // collides, its original account can still tell us which rows to compare.
+    if (old.origin && !FILE_SOURCES.has(old.source)) {
+      let group = scope.transferred.get(old.origin);
+      if (!group) scope.transferred.set(old.origin, (group = { saved: new Map(), rows: [], bankId: null }));
+      group.saved.set(old.id, old);
+      scope.originals.set(originalKey(old.origin, old.original), group);
+    }
+    return;
+  }
   let series = scope.series.get(key);
   if (!series) scope.series.set(key, (series = { saved: new Map(), rows: [], bankId: null }));
   series.saved.set(old.id, old);
@@ -94,6 +107,21 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
     }
   }
 
+  // Imported file twins can leave holes in the original numbering. A price
+  // correction or a changed message need not have the same complete signature.
+  // Limit probing by the earlier file rows and the same cues as a bank fetch.
+  const possible = new Map<string, Set<Series>>();
+  const sparse = [...scope.candidates.values()].some((wanted) => wanted.size && (scope.copies || [...wanted.values()].some((rows) => rows.some(({ row }) => row.import_ordinal))));
+  if (sparse) for (const series of scope.series.values()) {
+    if (!series.bankId) continue;
+    for (const old of series.saved.values()) {
+      for (const cue of bookingEvidence(old.bookingDate, old.amountCents, old.reference, old.description)) {
+        const groups = possible.get(cue);
+        if (groups) groups.add(series);
+        else possible.set(cue, new Set([series]));
+      }
+    }
+  }
   // An earlier transfer may have no raw response. Match its original id, or
   // check a sparse position against the reference of the known payment.
   for (const [origin, wanted] of scope.candidates) {
@@ -102,17 +130,24 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
         const fid = String(row.id);
         const old = scope.byId.get(fid);
         let group = scope.originals.get(originalKey(origin, original)) ?? (old?.bankReferenceKey ? scope.series.get(old.bankReferenceKey) : undefined);
-        if (!group && row.import_ordinal) {
-          const position = Number(row.import_ordinal);
-          for (const candidate of scope.byContent.get(bankSignature(fields(row))) ?? []) {
-            if (++work % 2000 === 0) await yieldToLoop();
-            const key = candidate.bankReferenceKey;
-            if (!key) continue;
-            const possible = scope.series.get(key)!;
-            if (!possible.bankId || paymentId(origin, candidate.status, possible.bankId, position) !== original) continue;
-            verified.set(fid, { key, origin, position });
-            group = possible;
-            break;
+        if (!group && (row.import_ordinal || scope.copies)) {
+          const r = fields(row);
+          const groups = new Set<Series>();
+          for (const cue of bookingEvidence(r.bookingDate, r.amountCents, r.reference, r.description)) {
+            for (const candidate of possible.get(cue) ?? []) groups.add(candidate);
+          }
+          for (const candidate of groups) {
+            const start = Number(row.import_ordinal ?? 1);
+            const end = row.import_ordinal ? start : scope.copies + candidate.saved.size;
+            for (let n = start; n <= end; n++) {
+              if (++work % 2000 === 0) await yieldToLoop();
+              if (paymentId(origin, r.status, candidate.bankId!, n) !== original) continue;
+              const key = candidate.saved.values().next().value!.bankReferenceKey!;
+              verified.set(fid, { key, origin, position: n });
+              group = candidate;
+              break;
+            }
+            if (group) break;
           }
         }
         if (group) group.rows.push({ id: fid, fid, r: { ...fields(row), externalId: group.bankId } });
@@ -121,7 +156,7 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
   }
 
   const reserved = new Set<string>();
-  for (const { saved, rows } of scope.series.values()) {
+  for (const { saved, rows } of [...scope.series.values(), ...scope.transferred.values()]) {
     if (!rows.length) continue;
     if (++work % 2000 === 0) await yieldToLoop();
     assignBankIds({ saved, rows, accountId: saved.values().next().value!.accountId }, reserved);
@@ -145,7 +180,7 @@ export async function overlappingPayments(candidates: Incoming[], local: OwnTran
     if (++work % 5000 === 0) await yieldToLoop();
     const key = scopeKey(old.accountId, old.status);
     let scope = scopes.get(key);
-    if (!scope) scopes.set(key, (scope = { byId: new Map(), series: new Map(), originals: new Map(), candidates: new Map(), byContent: new Map(), noReference: new Map() }));
+    if (!scope) scopes.set(key, (scope = { byId: new Map(), series: new Map(), copies: 0, transferred: new Map(), originals: new Map(), candidates: new Map(), byContent: new Map(), noReference: new Map() }));
     include(scope, old);
   }
   const pending = new Map<string, { row: Row; origin: string | null; scope: Scope }>();
@@ -157,7 +192,10 @@ export async function overlappingPayments(candidates: Incoming[], local: OwnTran
     if (!scope || pending.has(fid)) continue;
     const origin = originOf(row);
     pending.set(fid, { row, origin, scope });
-    if (!origin) continue;
+    if (!origin) {
+      if (FILE_SOURCES.has(String(row.source))) scope.copies++;
+      continue;
+    }
     const payment = String(row.import_payment_id ?? fid);
     let wanted = scope.candidates.get(origin);
     if (!wanted) scope.candidates.set(origin, (wanted = new Map()));
@@ -170,7 +208,7 @@ export async function overlappingPayments(candidates: Incoming[], local: OwnTran
   // Local ids of manual rows and earlier transfers survive edits to the data.
   for (const [fid, { scope }] of pending) {
     const old = scope.byId.get(fid);
-    if (overlap.has(fid) || verified.has(fid) || !old || used.has(fid) || old.bankReferenceKey) continue;
+    if (overlap.has(fid) || verified.has(fid) || !old || used.has(fid) || old.bankReferenceKey || old.origin) continue;
     overlap.set(fid, fid);
     used.add(fid);
   }
