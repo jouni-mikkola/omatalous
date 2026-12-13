@@ -18,7 +18,12 @@ export interface OwnAccount {
   type: string;
 }
 
-interface OwnTransaction {
+export interface OwnTransaction {
+  origin: string | null;
+  original: string;
+  ordinal: number | null;
+  bankId: string | null;
+  bankKey: string | null;
   id: string;
   accountId: string;
   bookingDate: string;
@@ -80,13 +85,23 @@ export class ImportRepo {
   /** The user's own transactions on these accounts, with the fields the bank signature is made of. */
   async transactionsOf(userId: string, accountIds: readonly string[]): Promise<OwnTransaction[]> {
     const rows = await this.db.all<Record<string, string | number | null>>(
-      `SELECT id, account_id, booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant
+      `SELECT id, account_id, booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant,
+         import_account_id, import_payment_id, import_ordinal, bank_reference_key,
+         CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
+           CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END END AS entry,
+         CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
+           CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END END AS txn
        FROM transactions WHERE user_id = ? AND account_id IN (SELECT value FROM json_each(?))`,
       [userId, JSON.stringify(accountIds)],
     );
     return rows.map((r) => ({
       id: String(r.id),
       accountId: String(r.account_id),
+      origin: (r.import_account_id as string | null) ?? null,
+      original: String(r.import_payment_id ?? r.id),
+      ordinal: r.import_ordinal == null ? null : Number(r.import_ordinal),
+      bankId: [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim()) ?? null,
+      bankKey: (r.bank_reference_key as string | null) ?? null,
       bookingDate: String(r.booking_date),
       valueDate: (r.value_date as string | null) ?? null,
       amountCents: Number(r.amount_cents),

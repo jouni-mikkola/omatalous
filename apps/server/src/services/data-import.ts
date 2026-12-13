@@ -8,7 +8,8 @@
 import { FILE_SOURCES } from "./ingest.ts";
 import { type ClosedMonth, getCategory, normalizeIban, PAYER_ROLES } from "@banking/core";
 import { type OwnAccount, ImportRepo, type IdTable } from "../db/import-repo.ts";
-import { bankSignature, searchText, trimPartsStatement } from "../db/finance-repo.ts";
+import { overlappingPayments } from "./data-import-payments.ts";
+import { searchText, trimPartsStatement } from "../db/finance-repo.ts";
 import { randomToken } from "../platform/ids.ts";
 import { UserError } from "../platform/errors.ts";
 import { yieldToLoop } from "../platform/yield.ts";
@@ -189,16 +190,10 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
   }
   const byId = await repo.present("transactions", ["user_id", "id"], candidates.map((c) => [me.id, String(c.row.id)]));
   const idsTaken = await repo.taken("transactions", candidates.filter((c) => !byId.has(JSON.stringify([me.id, String(c.row.id)]))).map((c) => String(c.row.id)));
-  const pool = new Map<string, string[]>();
-  const signatureOf = (r: { bookingDate: string; valueDate: string | null; amountCents: number; status: string; counterparty: string | null; counterpartyIban: string | null; description: string | null; reference: string | null; mcc: string | null; bankTxnCode: string | null; merchant: string }) => bankSignature(r);
   const poolAccounts = [...new Set(candidates.map((c) => c.account))].filter((a) => !createdAccounts.has(a));
-  if (poolAccounts.length) {
-    for (const t of await repo.transactionsOf(me.id, poolAccounts)) {
-      if (byId.has(JSON.stringify([me.id, t.id]))) continue;
-      const k = `${t.accountId}|${signatureOf(t)}`;
-      pool.set(k, [...(pool.get(k) ?? []), t.id]);
-    }
-  }
+  const local = poolAccounts.length ? await repo.transactionsOf(me.id, poolAccounts) : [];
+  const exists = (id: string) => byId.has(JSON.stringify([me.id, id]));
+  const overlap = await overlappingPayments(candidates, local, exists);
   let n = 0;
   for (const { row, account } of candidates) {
     if (++n % 5000 === 0) await yieldToLoop();
@@ -212,10 +207,9 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
       tally("transactions").exists++;
       continue;
     }
-    const sig = `${account}|${signatureOf({ bookingDate: String(row.booking_date), valueDate: row.value_date as string | null, amountCents: Number(row.amount_cents), status: String(row.status), counterparty: row.counterparty as string | null, counterpartyIban: row.counterparty_iban as string | null, description: row.description as string | null, reference: row.reference as string | null, mcc: row.mcc as string | null, bankTxnCode: row.bank_txn_code as string | null, merchant: String(row.merchant) })}`;
-    const same = pool.get(sig);
-    if (same?.length) {
-      txMap.set(fid, same.shift()!);
+    const same = overlap.get(fid);
+    if (same) {
+      txMap.set(fid, same);
       tally("transactions").exists++;
       continue;
     }
