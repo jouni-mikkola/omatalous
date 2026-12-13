@@ -230,6 +230,9 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
         category: known ? row.category! : "other", category_source: known ? row.category_source! : "default", is_transfer: row.is_transfer!, source: row.source!, raw: null,
         imported_at: row.imported_at!, search_text: searchText({ merchant: String(row.merchant), counterparty: row.counterparty as string | null, description: row.description as string | null }),
         bank_txn_code: row.bank_txn_code!,
+        // A bank can return the same account under a new local id. The payment's original
+        // seed remains valid even when another member already occupies either id here.
+        import_account_id: row.import_account_id ?? row.account_id!, import_payment_id: row.import_payment_id ?? (id === fid ? null : fid),
         purchase_date: row.purchase_date ?? null, balance_after_cents: row.balance_after_cents ?? null, bank_type: row.bank_type ?? null, paying_card: row.paying_card ?? null,
       }),
     );

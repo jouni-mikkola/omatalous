@@ -100,6 +100,37 @@ export class TransactionsRepo {
     ).map(storedParty);
   }
 
+  /** A personal export has neither raw responses nor the reference index. Read only the
+   * original id inputs of those payments, including occurrences outside the date window. */
+  async unindexedPayments(accountId: string, source: string) {
+    const rows = await this.ctx.db.all<Row>(
+      `SELECT id, import_account_id, import_payment_id, status, booking_date FROM transactions
+       WHERE user_id = ? AND account_id = ? AND source = ? AND raw IS NULL AND bank_reference_key IS NULL`,
+      [this.ctx.userId, accountId, source],
+    );
+    // File twins skipped before an import may leave holes in the occurrence numbers.
+    const other = rows.length ? await this.ctx.db.first<Row>(
+      "SELECT count(*) AS n FROM transactions WHERE user_id = ? AND account_id = ? AND status = 'booked' AND source <> ?",
+      [this.ctx.userId, accountId, source],
+    ) : null;
+    return {
+      skipped: Number(other?.n ?? 0),
+      rows: rows.map((r) => ({
+        id: String(r.id), original: String(r.import_payment_id ?? r.id), origin: str(r.import_account_id),
+        status: String(r.status), day: String(r.booking_date),
+      })),
+    };
+  }
+
+  /** Rebuilding a local lookup changes no payment fields, ingestion time or user choices. */
+  async recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, string>): Promise<void> {
+    await this.batchInChunks([...keys].map(([id, key]) => ({
+      sql: `UPDATE transactions SET bank_reference_key = ?
+            WHERE id = ? AND user_id = ? AND account_id = ? AND source = ? AND raw IS NULL AND bank_reference_key IS NULL`,
+      params: [key, id, this.ctx.userId, accountId, source],
+    })));
+  }
+
   /** Also find repeated bank references outside the overlap, or after occurrences skipped as file twins. */
   async bookedByReferences(accountId: string, keys: string[]): Promise<StoredParty[]> {
     const found: StoredParty[] = [];

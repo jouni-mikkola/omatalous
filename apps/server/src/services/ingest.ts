@@ -4,6 +4,7 @@ import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
 import { UpstreamError } from "../platform/errors.ts";
 import { allocate, compatibleEvidence, contentBase, retainBankIds, sameBankText, similarities } from "./bank-occurrences.ts";
+import { matchRestoredCopies, recoverImportedPayments } from "./restored-payments.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -185,6 +186,8 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     if (r.amountCents > 0) dates.push(addDays(r.bookingDate, -REFUND_WINDOW_DAYS));
   }
   dates.sort();
+  const file = FILE_SOURCES.has(source);
+  const { reserved, legacy } = file ? { reserved: new Set<string>(), legacy: new Set<string>() } : await recoverImportedPayments(repo, accountId, source, raws);
   const existing = dates.length ? await repo.transactionKeys(accountId, dates[0]!, dates[dates.length - 1]!) : [];
   // ids first: the occurrence counter numbers identical rows in the order they came
   const seenBase = new Map<string, number>();
@@ -203,7 +206,8 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
   }
 
   const stored = await repo.pendingRows(accountId);
-  await retainBankIds(repo, accountId, entries, existing, stored, source, FILE_SOURCES.has(source));
+  await retainBankIds(repo, accountId, entries, existing, stored, source, file, reserved);
+  if (legacy.size) await matchRestoredCopies(repo, accountId, source, entries, existing, stored, legacy);
   const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
   const existingIds = new Set(existingSignature.keys());
 
