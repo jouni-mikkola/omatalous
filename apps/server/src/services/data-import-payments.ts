@@ -109,6 +109,30 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
     }
   }
 
+  // An older transfer could identify each payment but not the series. A
+  // newer file supplies the missing connection, even if it is in reverse
+  // order. Join only groups tied by both the original account and local id.
+  for (const [origin, wanted] of scope.candidates) {
+    for (const [original, rows] of wanted) {
+      const previousKey = originalKey(origin, original);
+      const old = scope.transferred.get(previousKey);
+      if (!old) continue;
+      const first = rows.find(({ row }) => row.import_first_id)?.row.import_first_id;
+      if (!first || first === original) continue;
+      const nextKey = originalKey(origin, String(first));
+      const next = scope.transferred.get(nextKey) ?? scope.originals.get(nextKey);
+      scope.transferred.delete(previousKey);
+      if (!next) {
+        scope.transferred.set(nextKey, old);
+        continue;
+      }
+      for (const [id, saved] of old.saved) {
+        next.saved.set(id, saved);
+        scope.originals.set(originalKey(origin, saved.original), next);
+      }
+    }
+  }
+
   // Imported file twins can leave holes in the original numbering. A price
   // correction or a changed message need not have the same complete signature.
   // Limit probing by the earlier file rows and the same cues as a bank fetch.

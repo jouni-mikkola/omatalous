@@ -262,6 +262,41 @@ describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (a
     expect((await t.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1700);
   });
 
+  it.each([false, true])("uses a newer file to connect an older file's separate positions (reverse %s)", async (reverse) => {
+    const source = await withAccount();
+    await source.fetchBank([buyA, buyB]);
+    const old = await exportOf(source.admin);
+    for (const row of old.transactions) {
+      delete row.import_account_id;
+      delete row.import_first_id;
+      delete row.import_ordinal;
+    }
+    const recent = await withAccount();
+    await recent.fetchBank(reverse ? [buyB, buyA] : [buyA, buyB]);
+    const target = await receiving(account, []);
+    await importFile(target.admin, old);
+    await importFile(target.admin, await exportOf(recent.admin));
+    expect(await target.rows()).toHaveLength(2);
+    expect((await target.fetch([buyB, buyA])).inserted).toBe(0);
+    expect((await target.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
+  });
+
+  it("limits the missing positions, not the length of a legacy series", async () => {
+    const all = Array.from({ length: 135 }, (_, n) => payment(String(n), { amountCents: -100 - n }));
+    const source = await withAccount();
+    await source.fetchBank(all);
+    await source.db.run("UPDATE transactions SET bank_reference_key = NULL, import_account_id = NULL, import_ordinal = NULL, import_first_id = NULL");
+    expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(all.length);
+    expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(0);
+    const partial = await withAccount();
+    await partial.fetchBank(all.slice(-1));
+    const target = await receiving(account, []);
+    await importFile(target.admin, await exportOf(partial.admin));
+    await importFile(target.admin, await exportOf(source.admin));
+    expect(await target.rows()).toHaveLength(all.length);
+    expect((await target.fetch(all.toReversed())).inserted).toBe(0);
+  });
+
   it.each([false, true])("never certifies the current account from a content match on upgrade (legacy columns %s)", async (noHistory) => {
     const source = await withAccount();
     await source.fetchBank([buyA, buyB]);
