@@ -650,7 +650,13 @@
   "otherCount": 5,
   "otherCents": 20975,
   "otherShare": 0.10377909278024065,
-  "totalCents": 202112
+  "totalCents": 202112,
+  "comparison": {
+   "from": "2026-09-01",
+   "to": "2026-09-09",
+   "adjusted": false,
+   "changeCents": -21865
+  }
  },
  "holdings": {
   "accounts": [
@@ -2791,7 +2797,12 @@
     375517,
     393652
    ],
-   "beforePay": true
+   "beforePay": true,
+   "paymentsCents": 293197,
+   "everydayCents": 65637,
+   "incomingCents": 0,
+   "missingIncome": false,
+   "negativeOn": null
   },
   "cardLow": {
    "date": "2026-10-22",
@@ -2801,7 +2812,12 @@
     375517,
     393652
    ],
-   "beforePay": true
+   "beforePay": true,
+   "paymentsCents": 7611,
+   "everydayCents": 65637,
+   "incomingCents": 0,
+   "missingIncome": false,
+   "negativeOn": null
   }
  },
  "questions": {

@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { cents, FRONT_MAX_HEIGHT, overflow, OVERVIEW_HERO, plain, watch } from "./helpers.ts";
 
-// Yhteenveto is one picture and little else: the balance line with its readout, four figures and Tulossa.
+// Yhteenveto is one picture and little else: the balance line with its readout, the monthly figures and Tulossa.
 // The demo household of the administrator (e2e/run.mjs made it) has pay, rent and everyday spending, so every figure is
 // there. Core's tests hold the figures (packages/core/test/home.test.ts); this spec holds what a household sees of them:
 // each figure is the one the server gives, the blocks are the ones of the page, and the page does not move when it has loaded.
@@ -48,9 +48,46 @@ for (const width of [390, 1440] as const) {
     await page.mouse.move(0, 0);
     await expect(page.locator(".tl-label")).toContainText("tänään");
     // the figures: the month's spending and income, the cards and the lowest day before the pay are fields of the answer
-    const figure = async (key: string) => cents(await page.locator(`.numbers [data-figure=${key}] .fig`).innerText());
-    expect(Math.abs((await figure("spend")) - front.month.spendCents)).toBeLessThan(100);
-    expect(Math.abs((await figure("low")) - timeline.low.cents)).toBeLessThan(100);
+    const figure = async (key: string) => cents(await page.locator(`[data-figure=${key}] .fig`).innerText());
+    expect(await figure("spend")).toBe(front.month.spendCents);
+    expect(await figure("income")).toBe(front.month.incomeCents);
+    expect(await figure("difference")).toBe(front.month.differenceCents);
+    expect((await figure("income")) - (await figure("spend"))).toBe(await figure("difference"));
+    const low = timeline.low;
+    expect(today.cents + low.incomingCents - low.paymentsCents - low.everydayCents).toBe(low.cents);
+    await expect(page.locator(".numbers [data-figure=low]")).toHaveCount(0);
+    const point = page.locator(".tl-point[data-figure=low]");
+    if (low.date !== today.date) {
+      expect(Math.abs((await figure("low")) - low.cents)).toBeLessThan(100);
+      await point.click();
+      await expect(point).toHaveAttribute("aria-pressed", "true");
+      expect(Math.abs(cents(await page.locator(".tl-balance .fig").innerText()) - low.cents)).toBeLessThan(100);
+      const parts = page.locator(".tl-strip i");
+      const a = (await parts.nth(0).boundingBox())!.width;
+      const b = (await parts.nth(1).boundingBox())!.width;
+      expect(a / (a + b)).toBeCloseTo(low.paymentsCents / (low.paymentsCents + low.everydayCents), 3);
+      await point.click();
+      await expect(page.locator(".tl-label")).toContainText("tänään");
+      await expect(parts).toHaveCount(0);
+    } else await expect(point).toHaveCount(0);
+    const top = dashboard.top.rows.slice(0, 5);
+    const items = page.locator(".front-spend button:not(.spend-all)");
+    expect(top.length).toBeGreaterThan(0);
+    await expect(items).toHaveCount(top.length);
+    for (const [i, row] of top.entries()) {
+      const item = items.nth(i);
+      await expect(item).toContainText(row.label);
+      await expect(item).toHaveAttribute("aria-haspopup", "dialog");
+      expect(cents(await item.locator("b").innerText())).toBe(row.cents);
+      const bar = item.locator(".num-track");
+      expect((await bar.locator("i").boundingBox())!.width / (await bar.boundingBox())!.width).toBeCloseTo(row.barShare, 3);
+    }
+    if (dashboard.top.comparison) {
+      expect(cents(await page.locator(".spend-all .spend-change").innerText())).toBe(dashboard.top.comparison.changeCents);
+      await page.locator(".front-spend summary").click();
+      await expect(page.locator(".front-spend details span").first()).toBeVisible();
+      await page.locator(".front-spend summary").click();
+    }
     // Tulossa lists the next five payments of the answer, the pay as a row
     expect(front.upcoming.rows.length, "the demo household has coming payments").toBeGreaterThan(0);
     await expect(page.locator(".home-coming-rows li")).toHaveCount(Math.min(5, front.upcoming.rows.length));
@@ -62,6 +99,37 @@ for (const width of [390, 1440] as const) {
     expect(await overflow(page)).toBe(0);
     // the one look and the one view: no Väljä/Tiivis and no Kaavio/Taulukko to choose
     for (const name of ["Väljä", "Tiivis", "Kaavio", "Taulukko"]) await expect(page.getByRole("radio", { name }).or(page.getByRole("tab", { name })).or(page.getByRole("button", { name, exact: true }))).toHaveCount(0);
+    for (const [opener, key, expected] of [
+      [page.locator("[data-figure=income]"), "income", front.month.incomeCents],
+      [page.locator("[data-figure=spend]"), "spend", front.month.spendCents],
+      [page.locator(".spend-all"), "categories", dashboard.top.totalCents],
+      [items.first(), "categories", top[0].cents],
+    ] as const) {
+      const loaded = page.waitForResponse((response) => response.url().includes("/api/dashboard/entries?"));
+      await opener.click();
+      const response = await loaded;
+      const params = new URL(response.url()).searchParams;
+      expect(params.get("figure")).toBe(key);
+      expect(params.get("from")).toBe(dashboard.range.from);
+      expect(params.get("to")).toBe(dashboard.range.to);
+      const detail = await response.json();
+      expect(detail.rows.reduce((sum: number, x: { cents: number }) => sum + x.cents, 0)).toBe(expected);
+      const dialog = page.getByRole("dialog");
+      if (detail.rows.length) await expect(dialog.getByRole("table").first()).toBeVisible();
+      else await expect(dialog).toContainText("Näillä rajauksilla ei ole tapahtumia.");
+      expect(cents(await dialog.locator(".entry-total b").innerText())).toBe(expected);
+      expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      if (params.get("category") !== null) {
+        expect(params.get("category")).toBe(top[0].category);
+        await dialog.getByRole("link").click();
+      } else {
+        await page.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
+        if (width > 600) await expect(opener).toBeFocused();
+      }
+    }
+    await expect(page).toHaveURL(/#\/transactions\?/);
+    await expect(page.locator(".page-grid.front")).toHaveCount(0);
     expect(seen.problems).toEqual([]);
     await context.close();
   });
@@ -90,5 +158,34 @@ test("with the answer 3 s late the page keeps its place: its height changes less
   await expect(page.locator(OVERVIEW_HERO)).toBeVisible();
   const after = await heightOf(page);
   expect(Math.abs(after - before) / after, `the page was ${before} px high loading and ${after} px loaded`).toBeLessThan(MAX_JUMP);
+  await context.close();
+});
+
+test("a shortfall of less than one euro keeps its sign and cents", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true });
+  await context.route(/\/api\/dashboard(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const last = data.timeline.days.at(-1);
+    last.cents = -1;
+    last.rangeCents = null;
+    Object.assign(data.timeline.low, { cents: -1, date: last.date, negativeOn: last.date, paymentsCents: 320001 });
+    await route.fulfill({ response, json: data });
+  });
+  const page = await open(context);
+  const low = page.locator(".tl-point[data-figure=low]");
+  await expect(low.locator(".fig")).toContainText("−0,01");
+  await low.click();
+  await expect(page.locator(".tl-balance .fig")).toContainText("−0,01");
+  await expect(page.locator(".tl-payments b")).toContainText("3 200,01");
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await page.locator("[data-figure=spend]").click();
+  const amount = page.locator(".home-entries [data-rt=main]");
+  await expect(amount.first()).toBeVisible();
+  expect(await amount.evaluateAll((cells) => cells.every((cell) => {
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    return text.getClientRects().length === 1 && cell.scrollWidth <= cell.clientWidth + 1;
+  }))).toBe(true);
   await context.close();
 });

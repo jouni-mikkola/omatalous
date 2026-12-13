@@ -61,6 +61,13 @@ export interface BalanceTimeline {
 type TimelineLow = Pick<TimelineDay, "date" | "cents" | "withCardCents" | "rangeCents"> & {
   /** A pay is expected on the line and this low comes before it. */
   beforePay: boolean;
+  /** From the current level through this low, including rows due today. Exclude bills already reserved in the card view. */
+  paymentsCents: number;
+  everydayCents: number;
+  incomingCents: number;
+  missingIncome: boolean;
+  /** First negative day in this view. */
+  negativeOn: IsoDate | null;
 };
 
 interface DayRows {
@@ -188,7 +195,26 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   function lowest(field: "cents" | "withCardCents"): TimelineLow | null {
     if (ahead.some((d) => d[field] === null)) return null;
     const low = ahead.reduce((a, b) => b[field]! < a[field]! ? b : a);
-    return { date: low.date, cents: low.cents, withCardCents: low.withCardCents, rangeCents: low.rangeCents, beforePay: end >= 0 && low !== days[end] };
+    // The full list includes rows folded into "more" on a busy day.
+    let incomingCents = 0;
+    let payments = 0;
+    let missingIncome = false;
+    for (const move of coming) {
+      if (dayNumber(move.date) < today || move.date > low.date) continue;
+      if (move.cents === null) missingIncome = true;
+      else if (move.cents > 0) incomingCents += move.cents;
+      else payments -= move.cents;
+    }
+    const start = days[past.length - 1]!;
+    const everydayCents = start.cents + incomingCents - payments - low.cents;
+    // On the card line only the amount above the debt changes the balance:
+    // account outflow less the reduction in the reserved debt.
+    const paymentsCents = start[field]! + incomingCents - everydayCents - low[field]!;
+    return {
+      date: low.date, cents: low.cents, withCardCents: low.withCardCents, rangeCents: low.rangeCents,
+      beforePay: end >= 0 && low !== days[end], paymentsCents, everydayCents, incomingCents, missingIncome,
+      negativeOn: ahead.find((d) => d[field]! < 0)?.date ?? null,
+    };
   }
   return { days: drawn, low: lowest("cents"), cardLow: lowest("withCardCents") };
 }

@@ -8,6 +8,7 @@
  * Made-up household only.
  */
 import { describe, expect, it } from "vitest";
+import { dashboardEntries } from "../src/analysis/dashboard-entries.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { buildReports } from "../src/reports/index.ts";
@@ -73,6 +74,20 @@ describe("the Menot of the first page, with a loan paid from savings every month
 
   it("holds the loan in no figure under Menot: the tile, bars, usual line, pace, its usual", () => {
     expect(menotOf(withLoan)).toEqual(menotOf(without));
+  });
+
+  it("keeps a payment from savings in the category total and its change on either side", () => {
+    const before = tx({ bookingDate: "2026-09-09", amountCents: -40000, accountId: savings.id, category: "mortgage" });
+    const current = tx({ bookingDate: "2026-10-09", amountCents: -10000, accountId: checking.id, category: "mortgage" });
+    const ctx = createContext([...household(false), before, current], [checking, savings], today);
+    const d = buildDashboard(ctx, range);
+    expect(d.top.totalCents).toBe(46000);
+    expect(d.top.comparison?.changeCents).toBe(-32500);
+    expect(d.front!.month.spendChange!.cents).toBe(7500);
+    const previous = { from: "2026-09-01", to: "2026-09-12" };
+    expect(dashboardEntries(ctx, previous, "categories").totalCents).toBe(78500);
+    expect(dashboardEntries(ctx, previous, "spend").totalCents).toBe(38500);
+    expect(dashboardEntries(ctx, previous, "categories", "mortgage").totalCents).toBe(40000);
   });
 
   it("leaves the loan in the categories of Raportit, so the two households do differ there", () => {

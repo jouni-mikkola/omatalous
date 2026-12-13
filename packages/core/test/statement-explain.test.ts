@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dashboardEntries } from "../src/analysis/dashboard-entries.ts";
 import { applyUse, partOf } from "../src/account-use.ts";
 import { type AnalysisContext, createContext, loweredRows, spendRows } from "../src/analysis/context.ts";
 import { missingCardPurchases } from "../src/analysis/card-bills.ts";
@@ -37,6 +38,8 @@ describe("a card statement explains one bill", () => {
     const ctx = build([bill()], [statement(caseA())]);
     expect(ctx.statements.get("bill")).toEqual({ read: true });
     expect(billSpend(ctx)).toBe(12850);
+    const march = { from: "2026-03-01", to: "2026-03-31" };
+    expect(dashboardEntries(ctx, march, "categories", "card_bill")).toMatchObject({ totalCents: 12850, rows: [{ date: "2026-03-10", cents: 12850 }] });
     expect(spendOf(ctx, "groceries", "2026-02")).toBe(6150);
     expect(spendOf(ctx, "car", "2026-02")).toBe(8000);
     expect(spendOf(ctx, "shopping", "2026-02")).toBe(15000);

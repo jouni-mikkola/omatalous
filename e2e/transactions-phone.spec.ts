@@ -333,6 +333,9 @@ test("1280 px: the bar is one line, the histogram is the dark panel and the sums
   const sums = (await strip.locator(".tx-sums").boundingBox())!;
   expect(sums.y, "the sums under the histogram").toBeGreaterThanOrEqual(hist.y + hist.height - 1);
   expect(cells.length, "the sums are cells of the panel").toBeGreaterThan(1);
+  expect(new Set(cells.map((cell) => Math.round(cell.y))).size, "the four totals share a row").toBe(1);
+  const plot = (await strip.locator(".tx-hist-plot").first().boundingBox())!;
+  expect(plot.width, "the chart spans the panel").toBeGreaterThan(hist.width * 0.8);
   // the bar is one line: the search, the period and Suodata share a bottom edge
   const bottoms = await page.locator(".tx-search, .tx-period, .tx-filter-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));
   expect(Math.max(...bottoms) - Math.min(...bottoms), `bottom edges ${bottoms.join(", ")}`).toBeLessThanOrEqual(1);
@@ -428,5 +431,37 @@ test("1280 px: a search being typed takes one place in the history, however many
   await page.goBack();
   await expect(page).toHaveURL(/#\/transactions\?period=all$/);
   expect(seen.problems).toEqual([]);
+  await context.close();
+});
+
+test("the enlarged month keeps every change inside its column and the controls inside their switch", async ({ browser }) => {
+  const context = await signedIn(browser, 601, 900);
+  const page = await context.newPage();
+  await page.route("**/api/auth/state", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if (json.user) json.user.language = "en";
+    await route.fulfill({ response, json });
+  });
+  await page.route(/\/api\/transactions\?/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.against = { inCents: 1_234_567, outCents: 1_234_567, leftCents: -1_234_567, netCents: -1_234_567 };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/#/transactions");
+  await expect(page.locator(".tx-totals-kv .pill").first()).toBeVisible();
+  await expect(page.locator(".tx-hist .segmented").first()).toContainText("Income");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const width of [601, 640, 320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await overflow(page), `document at ${width}`).toBeLessThanOrEqual(0);
+    const outside = await page.locator(".tx-totals-kv .pill, .tx-hist .segmented button").evaluateAll((els) => els.filter((el) => {
+      const row = el.parentElement!.getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      return bounds.left < row.left - 1 || bounds.right > row.right + 1 || el.scrollWidth > el.clientWidth + 1;
+    }).map((el) => el.textContent));
+    expect(outside, `at ${width}`).toEqual([]);
+  }
   await context.close();
 });

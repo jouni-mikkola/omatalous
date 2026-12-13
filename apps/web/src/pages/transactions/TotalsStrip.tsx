@@ -182,7 +182,7 @@ export function TotalsStrip({ totals, income, today, onPick, rows = [] }: { tota
       <div className="tx-sums">
         {!known && <p className="tx-totals-meta">{t("tx.updating")}</p>}
         {known && (
-          <dl className="numbers tx-totals-kv">
+          <dl className="tx-totals-kv">
             {figures.map((f) => (
               <div key={f.name}>
                 <dd className={f.income ? "tx-in" : undefined}>
