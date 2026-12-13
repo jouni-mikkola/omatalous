@@ -163,6 +163,7 @@ Table `transactions`, one object per row.
 | `import_account_id` | optional string | local account id used to recognise a payment, only for the owner when known |
 | `import_payment_id` | optional string | original local payment id, only for the owner when it changed on a transfer |
 | `import_ordinal` | optional integer | original position of a repeated payment after the first, only for the owner when known |
+| `import_first_id` | optional string | first local payment id in a repeated series, only for the owner when known |
 | `signature` | string | the text a fetch matches the row on, see "What is not in the file" |
 | `owner_username` | string or null | the `username` of the owner (`user_id`) |
 
@@ -631,9 +632,11 @@ Nothing is updated or deleted: a row with a key the table has is kept as it is a
   dry run counts such an account as if no other user existed.
 - A category the user set (`category_source` `user`) is never changed by the processing that follows the commit; a row
   the rules decide may be re-categorised, as when a rule is added in the app.
-- Transactions: by id, then by the bank signature a fetch matches on (account and `signature`, recomputed from the
-  fields, the file's `signature` is never trusted): each stored row is used once, so two equal rows of the file are two
-  rows. A new row keeps its id unless the table has it, gets no `raw`, and an unknown category becomes `other`. The parts
+- Transactions are matched by id first. For a payment with a known origin, the original local ids take precedence
+  over equal amounts and descriptions. When the account id changed, a bank reference already held here can verify
+  the local payment id. No bank identifier is added to the file. Where no such evidence is available, a match uses
+  the account and the signature recomputed from the fields. Each stored row can match only one incoming row.
+  A new row keeps its id unless the table has it, gets no `raw`, and an unknown category becomes `other`. The parts
   of a transaction that was here already are kept as they are.
 - The other stores by the key in the "Stores" tables: `rules` by (`field`, `pattern`), `householdMembers` by `name`,
   `loans` and `expectedBills` by id, `transactionParts` by (transaction, `seq`: a part follows its transaction to the id the row gets here), `loanPaymentParts` by (loan, `due_date`: a part follows its loan to the id the loan

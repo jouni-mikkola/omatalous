@@ -3,6 +3,7 @@
  * one transaction that adds the rest. Nothing here updates or deletes: a row is added with INSERT OR IGNORE, so a row that
  * appeared since the plan was made is kept as it is.
  */
+import { SIGNATURE_COLUMNS, type StoredParty, storedParty } from "./finance-repo.ts";
 import type { Db, SqlValue, Statement } from "./types.ts";
 
 /** Tables whose rows have an opaque id column `id` (the owner column is `user_id` where there is one). */
@@ -18,20 +19,13 @@ export interface OwnAccount {
   type: string;
 }
 
-interface OwnTransaction {
-  id: string;
+export interface OwnTransaction extends StoredParty {
+  origin: string | null;
+  original: string;
+  first: string;
+  bankId: string | null;
   accountId: string;
-  bookingDate: string;
-  valueDate: string | null;
-  amountCents: number;
   status: string;
-  counterparty: string | null;
-  counterpartyIban: string | null;
-  description: string | null;
-  reference: string | null;
-  mcc: string | null;
-  bankTxnCode: string | null;
-  merchant: string;
 }
 
 export class ImportRepo {
@@ -80,24 +74,22 @@ export class ImportRepo {
   /** The user's own transactions on these accounts, with the fields the bank signature is made of. */
   async transactionsOf(userId: string, accountIds: readonly string[]): Promise<OwnTransaction[]> {
     const rows = await this.db.all<Record<string, string | number | null>>(
-      `SELECT id, account_id, booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant
+      `SELECT id, account_id, source, ${SIGNATURE_COLUMNS},
+         import_account_id, import_account_hint, import_payment_id, import_first_id, bank_reference_key,
+         CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
+           CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END END AS entry,
+         CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
+           CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END END AS txn
        FROM transactions WHERE user_id = ? AND account_id IN (SELECT value FROM json_each(?))`,
       [userId, JSON.stringify(accountIds)],
     );
-    return rows.map((r) => ({
-      id: String(r.id),
+    return rows.map((r) => Object.assign(storedParty(r), {
       accountId: String(r.account_id),
-      bookingDate: String(r.booking_date),
-      valueDate: (r.value_date as string | null) ?? null,
-      amountCents: Number(r.amount_cents),
       status: String(r.status),
-      counterparty: (r.counterparty as string | null) ?? null,
-      counterpartyIban: (r.counterparty_iban as string | null) ?? null,
-      description: (r.description as string | null) ?? null,
-      reference: (r.reference as string | null) ?? null,
-      mcc: (r.mcc as string | null) ?? null,
-      bankTxnCode: (r.bank_txn_code as string | null) ?? null,
-      merchant: String(r.merchant),
+      origin: ((r.import_account_id ?? r.import_account_hint) as string | null) ?? null,
+      original: String(r.import_payment_id ?? r.id),
+      first: String(r.import_first_id ?? r.import_payment_id ?? r.id),
+      bankId: [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim()) ?? null,
     }));
   }
 

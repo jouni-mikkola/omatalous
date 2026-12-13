@@ -281,7 +281,7 @@ describe("the file holds what the user who asks sees, no more", () => {
     await addAccount(setup.db, "a-own", setup.adminId, "Aino tili");
     await addRow(setup.db, "a-row", setup.adminId, "a-own", "AINO-MERCHANT");
     expect(await setup.s.household.share(kaisa.id, "k-shared", setup.adminId)).toBe(true);
-    await setup.db.run("UPDATE transactions SET import_account_id = 'old-private-account', import_payment_id = 'old-private-row', import_ordinal = 72 WHERE id = 'k-shared-row'");
+    await setup.db.run("UPDATE transactions SET import_account_id = 'old-private-account', import_payment_id = 'old-private-row', import_ordinal = 72, import_first_id = 'old-private-first' WHERE id = 'k-shared-row'");
 
     const file = await fileOf(setup);
     expect(file.accounts.map((a: { id: string; owner_username: string }) => [a.id, a.owner_username]).sort()).toEqual([["a-own", "aino"], ["k-shared", "kaisa"]]);
@@ -364,7 +364,7 @@ describe("what the file holds is decided table by table", () => {
         table: "transactions",
         written: [
           "id", "user_id", "account_id", "booking_date", "value_date", "amount_cents", "currency", "status", "counterparty", "counterparty_iban", "description", "reference", "mcc", "merchant",
-          "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code", "purchase_date", "balance_after_cents", "bank_type", "paying_card", "import_account_id", "import_payment_id", "import_ordinal",
+          "category", "category_source", "is_transfer", "source", "imported_at", "bank_txn_code", "purchase_date", "balance_after_cents", "bank_type", "paying_card", "import_account_id", "import_payment_id", "import_ordinal", "import_first_id",
         ],
         // The reference lookup is derived locally from bank data and stays with the raw payload.
         kept: ["raw", "search_text", "counterparty_business_id", "bank_reference_key", "import_account_hint"],

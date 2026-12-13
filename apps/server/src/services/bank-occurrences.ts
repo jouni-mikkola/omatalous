@@ -117,7 +117,7 @@ export function allocate<L, R>(
  * Reserve full matches before settling changed rows, even when only one of a pair is returned.
  * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
  */
-function assign({ rows, saved, accountId }: Group, reserved: Set<string>): void {
+export function assignBankIds({ rows, saved, accountId }: Group, reserved: Set<string>): void {
   if (!saved.size) return;
   const available = new Map(saved);
   const repeated = rows.length > 1 || saved.size > 1;
@@ -256,5 +256,5 @@ export async function retainBankIds(repo: FinanceRepo, accountId: string, entrie
     include(extra, "booked");
     for (const row of extra) existing.push(row);
   }
-  for (const group of groups.values()) assign(group, reserved);
+  for (const group of groups.values()) assignBankIds(group, reserved);
 }
