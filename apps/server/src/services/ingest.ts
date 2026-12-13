@@ -4,6 +4,7 @@ import type { StoredTransaction } from "../db/rows.ts";
 import { yieldToLoop } from "../platform/yield.ts";
 import { UpstreamError } from "../platform/errors.ts";
 import { allocate, compatibleEvidence, contentBase, retainBankIds, sameBankText, similarities } from "./bank-occurrences.ts";
+import { matchRestoredCopies, recoverImportedPayments } from "./restored-payments.ts";
 import { stableId } from "../platform/ids.ts";
 
 export interface IngestResult {
@@ -37,7 +38,7 @@ interface Party {
 }
 
 /** Sources whose description is a message read from a file the user imported, not text the bank gave. */
-const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"]);
+export const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"]);
 
 /**
  * Whether two rows with the same day and amount can be one payment that reached us twice, as a bank row and a
@@ -68,7 +69,7 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
   return candidates.find((c) => fold(c.merchant) === fold(party.merchant)) ?? candidates[0];
 }
 
-type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string; storedBooking?: boolean };
+type Entry = { r: RawTransaction; id: string; party: Party; bankOrdinal?: number; bankReferenceKey?: string; storedBooking?: boolean };
 type Hold = Awaited<ReturnType<FinanceRepo["pendingRows"]>>[number];
 
 function evidence(p: StoredParty | RawTransaction, key: string | null | undefined, e: Entry): number {
@@ -185,6 +186,8 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     if (r.amountCents > 0) dates.push(addDays(r.bookingDate, -REFUND_WINDOW_DAYS));
   }
   dates.sort();
+  const file = FILE_SOURCES.has(source);
+  const { reserved, legacy } = file ? { reserved: new Set<string>(), legacy: new Set<string>() } : await recoverImportedPayments(repo, accountId, source, raws);
   const existing = dates.length ? await repo.transactionKeys(accountId, dates[0]!, dates[dates.length - 1]!) : [];
   // ids first: the occurrence counter numbers identical rows in the order they came
   const seenBase = new Map<string, number>();
@@ -199,11 +202,12 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const occurrence = seenBase.get(counter) ?? 0;
     seenBase.set(counter, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
-    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, alternateDescription: r.alternateDescription, source } });
+    entries.push({ r, id, bankOrdinal: occurrence, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, alternateDescription: r.alternateDescription, source } });
   }
 
   const stored = await repo.pendingRows(accountId);
-  await retainBankIds(repo, accountId, entries, existing, stored, source, FILE_SOURCES.has(source));
+  await retainBankIds(repo, accountId, entries, existing, stored, source, file, reserved);
+  if (legacy.size) await matchRestoredCopies(repo, accountId, source, entries, existing, stored, legacy);
   const existingSignature = new Map(existing.map((e) => [e.id, e.signature]));
   const existingIds = new Set(existingSignature.keys());
 
@@ -301,6 +305,8 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       id,
       accountId,
       bankReferenceKey: entry.bankReferenceKey,
+      bankOrdinal: entry.bankOrdinal,
+      ...(old?.id === id && old.importOrigin && { importOrigin: old.importOrigin }),
       bookingDate: r.bookingDate,
       valueDate: r.valueDate,
       amountCents: r.amountCents,

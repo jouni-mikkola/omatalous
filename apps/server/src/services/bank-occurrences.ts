@@ -2,7 +2,7 @@ import { fold, isCardEnvelopeOnly, type RawTransaction } from "@banking/core";
 import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-repo.ts";
 import { stableId } from "../platform/ids.ts";
 
-type Entry = { r: RawTransaction; id: string; bankReferenceKey?: string };
+type Entry = { r: RawTransaction; id: string; bankOrdinal?: number; bankReferenceKey?: string };
 type Group = { rows: Entry[]; saved: Map<string, StoredParty>; accountId: string };
 
 /** Index by account and bank reference, including when a hold becomes a booking. Keep the existing row ids. */
@@ -117,7 +117,7 @@ export function allocate<L, R>(
  * Reserve full matches before settling changed rows, even when only one of a pair is returned.
  * Merchant is derived and can change on an upgrade. It is not part of the bank's evidence.
  */
-function assign({ rows, saved, accountId }: Group): void {
+function assign({ rows, saved, accountId }: Group, reserved: Set<string>): void {
   if (!saved.size) return;
   const available = new Map(saved);
   const repeated = rows.length > 1 || saved.size > 1;
@@ -204,13 +204,14 @@ function assign({ rows, saved, accountId }: Group): void {
     let number = next.get(base) ?? 0;
     do {
       entry.id = stableId(`${accountId}|${r.status}|${base}|${number++}`);
-    } while (saved.has(entry.id));
+    } while (saved.has(entry.id) || reserved.has(entry.id));
+    entry.bankOrdinal = number - 1;
     next.set(base, number);
   }
 }
 
 /** Retrieve sparse occurrence numbers by their reference. An unchanged single booking needs no extra read. */
-export async function retainBankIds(repo: FinanceRepo, accountId: string, entries: Entry[], existing: StoredParty[], pending: StoredParty[], source: string, file: boolean): Promise<void> {
+export async function retainBankIds(repo: FinanceRepo, accountId: string, entries: Entry[], existing: StoredParty[], pending: StoredParty[], source: string, file: boolean, reserved: Set<string>): Promise<void> {
   const known = new Map([...existing, ...pending].map((s) => [s.id, s]));
   const groups = new Map<string, Group>();
   // File layouts have their own twin rules. A bank response can fill a field that was part of
@@ -255,5 +256,5 @@ export async function retainBankIds(repo: FinanceRepo, accountId: string, entrie
     include(extra, "booked");
     for (const row of extra) existing.push(row);
   }
-  for (const group of groups.values()) assign(group);
+  for (const group of groups.values()) assign(group, reserved);
 }

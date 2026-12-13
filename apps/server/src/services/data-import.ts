@@ -5,6 +5,7 @@
  * until proved otherwise: every value is checked as it is staged, every reference must point inside the file or to a row
  * the user has here, and nothing is ever updated or deleted. No user, password, session, second factor or token is made.
  */
+import { FILE_SOURCES } from "./ingest.ts";
 import { type ClosedMonth, getCategory, normalizeIban, PAYER_ROLES } from "@banking/core";
 import { type OwnAccount, ImportRepo, type IdTable } from "../db/import-repo.ts";
 import { bankSignature, searchText, trimPartsStatement } from "../db/finance-repo.ts";
@@ -219,6 +220,7 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
       continue;
     }
     const id = idsTaken.has(fid) ? randomToken() : fid;
+    const bank = !FILE_SOURCES.has(String(row.source)) && row.source !== "demo";
     txMap.set(fid, id);
     newTx.add(id);
     // a category this release does not know is left to the processing that follows
@@ -230,6 +232,12 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
         category: known ? row.category! : "other", category_source: known ? row.category_source! : "default", is_transfer: row.is_transfer!, source: row.source!, raw: null,
         imported_at: row.imported_at!, search_text: searchText({ merchant: String(row.merchant), counterparty: row.counterparty as string | null, description: row.description as string | null }),
         bank_txn_code: row.bank_txn_code!,
+        // A bank can return the same account under a new local id. The payment's original
+        // seed remains valid even when another member already occupies either id here.
+        import_ordinal: bank && row.import_account_id ? row.import_ordinal ?? null : null,
+        import_account_id: bank ? (row.import_account_id ?? null) : null,
+        import_account_hint: bank && !row.import_account_id ? row.account_id! : null,
+        import_payment_id: bank ? (row.import_payment_id ?? (id === fid ? null : fid)) : null,
         purchase_date: row.purchase_date ?? null, balance_after_cents: row.balance_after_cents ?? null, bank_type: row.bank_type ?? null, paying_card: row.paying_card ?? null,
       }),
     );

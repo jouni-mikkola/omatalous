@@ -125,6 +125,8 @@ export class FinanceRepo {
   allTransactionsWithSearchText() { return this.transactions.allTransactionsWithSearchText(); }
   getTransaction(id: string) { return this.transactions.getTransaction(id); }
   transactionsByIds(ids: readonly string[]) { return this.transactions.transactionsByIds(ids); }
+  unindexedPayments(accountId: string, source: string) { return this.transactions.unindexedPayments(accountId, source); }
+  recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, string>, verified: boolean) { return this.transactions.recoverReferences(accountId, source, keys, verified); }
   bookedByReferences(accountId: string, ids: string[]) { return this.transactions.bookedByReferences(accountId, ids); }
   transactionKeys(accountId: string, from: string, to: string) { return this.transactions.transactionKeys(accountId, from, to); }
   latestBookingDate(accountId: string, source: string) { return this.transactions.latestBookingDate(accountId, source); }

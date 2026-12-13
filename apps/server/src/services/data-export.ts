@@ -10,8 +10,12 @@ import { EXPORT_FORMAT, EXPORT_VERSION, exportStores, leftOut, storeColumns, sto
 type Row = Record<string, string | number | null>;
 
 /** The bank's signature of a stored row, the one a later fetch matches on; the file's reader need not know how it is made. */
-const withSignature = (r: Row) => ({
+const withSignature = (r: Row, userId: string) => ({
   ...r,
+  // Only the owner needs the local ids. A missing origin in an older file is not proof of the current id.
+  import_account_id: r.user_id === userId && r.import_account_id ? r.import_account_id : undefined,
+  import_ordinal: r.user_id === userId && r.import_account_id && r.import_ordinal ? r.import_ordinal : undefined,
+  import_payment_id: r.user_id === userId && r.import_payment_id && r.import_payment_id !== r.id ? r.import_payment_id : undefined,
   signature: bankSignature({
     bookingDate: String(r.booking_date),
     valueDate: (r.value_date as string | null) ?? null,
@@ -57,7 +61,7 @@ export async function exportEverything(s: Services, user: { id: string; role: st
   const head = { format: EXPORT_FORMAT, version: EXPORT_VERSION, exportedAt: s.now().toISOString(), appVersion, exportedBy: user.username, notExported };
   const pieces = [JSON.stringify(head).slice(0, -1)];
   for (const [i, store] of stores.entries()) {
-    const out = store.key === "transactions" ? (rows[i] as Row[]).map(withSignature) : rows[i]!;
+    const out = store.key === "transactions" ? (rows[i] as Row[]).map((r) => withSignature(r, user.id)) : rows[i]!;
     pieces.push(`,${JSON.stringify(store.key)}:[${out.map((r) => `\n${JSON.stringify(r)}`).join(",")}${out.length ? "\n" : ""}]`);
     await yieldToLoop();
   }
