@@ -232,6 +232,7 @@ export function mapTransaction(t: EbTransaction, timeZone?: string, refuse?: (wh
   const cleanDescription = cleanBankText(description, DESCRIPTION_MAX);
   const fallback = textField(t.bank_transaction_code?.description);
   const message = cleanDescription || cleanBankText(fallback, DESCRIPTION_MAX) || null;
+  const alternate = Array.isArray(info) && info.length === 1 && typeof info[0] === "string" ? previousMessage(info[0], t.note) : null;
   const previous = (typeof info === "string" ? previousMessage(info, t.note) : cleanDescription) || fallback || null;
   return {
     externalId: identifier(t.entry_reference) ?? identifier(t.transaction_id),
@@ -244,6 +245,7 @@ export function mapTransaction(t: EbTransaction, timeZone?: string, refuse?: (wh
     counterpartyIban: partyIban(partyAccount),
     description: message,
     ...(previous && previous !== message ? { identityDescription: previous } : {}),
+    ...(alternate && alternate !== message ? { alternateDescription: alternate } : {}),
     reference: typeof t.reference_number === "string" ? t.reference_number : null,
     mcc: /^\d{4}$/.test(mcc) ? mcc : null,
     bankTxnCode: bankTxnCode(t.bank_transaction_code),

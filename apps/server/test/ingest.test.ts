@@ -7,36 +7,10 @@ import { describe, expect, it } from "vitest";
 import { mapTransaction } from "../src/connectors/enable-banking/mapper.ts";
 import { splitByCurrency } from "../src/connectors/foreign-split.ts";
 import { syncUser } from "../src/connectors/sync.ts";
-import { ingestTransactions } from "../src/services/ingest.ts";
 import { reprocess } from "../src/services/enrich.ts";
 import { accountKey } from "../src/db/household-repo.ts";
-import { setupApp } from "./helpers.ts";
+import { raw, withAccount } from "./ingest-kit.ts";
 import { connectedFeed, ebRow } from "./feed-bank.ts";
-
-const raw = (bookingDate: string, euros: number, counterparty: string | null, extra: Partial<RawTransaction> = {}): RawTransaction => ({
-  externalId: null,
-  bookingDate,
-  valueDate: null,
-  amountCents: Math.round(euros * 100),
-  currency: "EUR",
-  status: "booked",
-  counterparty,
-  counterpartyIban: null,
-  description: null,
-  reference: null,
-  mcc: null,
-  ...extra,
-});
-
-async function withAccount() {
-  const t = await setupApp();
-  const repo = t.s.finance(t.adminId);
-  await repo.upsertAccount({ id: "chk", connectionId: null, provider: "enablebanking", externalId: "u", identity: null, name: "Käyttötili", iban: "FI2112345600000785", currency: "EUR", type: "checking" });
-  const rows = async () => (await repo.transactionsOfAccount("chk")).map((r) => `${r.bookingDate} ${r.status} ${r.amountCents} ${r.merchant} ${r.source}`);
-  const fetchBank = (rawRows: RawTransaction[]) => ingestTransactions(repo, "chk", rawRows, "enablebanking");
-  const importCsv = (rawRows: RawTransaction[]) => ingestTransactions(repo, "chk", rawRows, "csv");
-  return { ...t, repo, rows, fetchBank, importCsv };
-}
 
 describe("overlapping fetch windows", () => {
   it.each([
@@ -99,6 +73,76 @@ describe("a bank description read more clearly on the next fetch", () => {
     expect(after.find((r) => r.id === first!.id)).toMatchObject({ category: "groceries", categorySource: "user", description: now });
     expect((await repo.notesOf([first!.id])).get(first!.id)).toBe("lounas");
     expect(await fetchBank([mapped, mapped])).toMatchObject({ inserted: 0, changed: 0 });
+  });
+
+  it.each([["booked", "booked"], ["pending", "pending"], ["pending", "booked"]] as const)(
+    "matches a reversed pair by the old spelling when a string becomes a list (%s to %s)", async (from, to) => {
+      for (const asList of [true, false]) {
+        for (const externalId of [null, "x"]) {
+          const { fetchBank, repo } = await withAccount();
+          const fields = { status: from, externalId, reference: "shared" };
+          const old = (i: number) => raw("2026-10-08", -7, "KAUPPA", { ...fields, description: `M A R K E T ${i}` });
+          await fetchBank([old(0), old(1)]);
+          const id = (await repo.transactionsOfAccount("chk")).find((r) => r.description === old(0).description)!.id;
+          await repo.setUserCategory(id, "groceries");
+          await repo.setNote(id, "lounas", "2026-10-08T11:00:00Z");
+          const now = (i: number) => {
+            const text = `MARKET${i}`;
+            const data = { ...input, remittance_information: asList ? [text] : text };
+            return { ...mapTransaction(data as typeof input)!, ...fields, counterparty: "KAUPPA", status: to };
+          };
+          expect(await fetchBank([now(1), now(0)])).toMatchObject({ inserted: from === "pending" && to === "booked" ? 2 : 0 });
+          const after = await repo.transactionsOfAccount("chk");
+          expect(after).toHaveLength(2);
+          const chosen = after.find((r) => r.description === "MARKET0")!;
+          expect(chosen.category).toBe("groceries");
+          expect((await repo.notesOf([chosen.id])).get(chosen.id)).toBe("lounas");
+          expect(await fetchBank([now(0), now(1)])).toMatchObject({ changed: 0 });
+        }
+      }
+    },
+  );
+
+  it.each([
+    { title: "MARKET OY", message: "M A R K E T O Y", note: undefined },
+    { title: "ABC", message: "A B C", note: undefined },
+    { title: "AB C", message: "A B C SELITE", note: "SELITE" },
+  ])("recognises a list after a string field even when the name is $title", async ({ title, message, note }) => {
+    for (const externalId of [null, "x"]) {
+      for (const status of ["pending", "booked"] as const) {
+        const { fetchBank, repo } = await withAccount();
+        await fetchBank([raw("2026-10-08", -7, null, { description: message, externalId, status })]);
+        const [old] = await repo.transactionsOfAccount("chk");
+        await repo.setUserCategory(old!.id, "groceries");
+        const data = { ...input, remittance_information: [title], note };
+        const mapped = { ...mapTransaction(data)!, externalId };
+        expect(mapped.identityDescription).toBeUndefined();
+        expect(await fetchBank([mapped])).toMatchObject({ inserted: status === "pending" ? 1 : 0 });
+        const after = await repo.transactionsOfAccount("chk");
+        expect(after).toMatchObject([{ description: note ? `${title} ${note}` : title, category: "groceries" }]);
+        expect(await fetchBank([mapped])).toMatchObject({ changed: 0 });
+      }
+    }
+  });
+
+  it("accepts delayed shop evidence when the bare card text is in the description", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const card = raw("2026-10-08", -7, null, { externalId: "x", description: "USD USA SAN FRANCISCO" });
+    await fetchBank([card]);
+    expect(await fetchBank([{ ...card, description: "USD IRL DUBLIN TESTKAUPPA" }])).toMatchObject({ inserted: 0, updated: 1 });
+    expect(await repo.transactionsOfAccount("chk")).toMatchObject([{ merchant: "Testkauppa" }]);
+  });
+
+  it("updates the original purchase when the bank corrects the amount on the first fetch with clearer text", async () => {
+    const { fetchBank, repo } = await withAccount();
+    const old = raw("2026-10-08", -3, null, { externalId: "x", description: "M A R K E T" });
+    await fetchBank([old]);
+    const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
+    const updated = { ...input, remittance_information: "MARKET" };
+    const mapped = { ...mapTransaction(updated as typeof input)!, externalId: "x" };
+    expect(await fetchBank([mapped])).toMatchObject({ inserted: 0, updated: 1 });
+    expect(await repo.transactionsOfAccount("chk")).toMatchObject([{ id, description: "MARKET", amountCents: -700 }]);
+    expect(await fetchBank([mapped])).toMatchObject({ changed: 0 });
   });
 
   it("reuses the keys of foreign purchases even when their text is now readable", () => {
@@ -550,7 +594,8 @@ describe("the name of a merchant resolved across a longer history", () => {
   it("updates a card envelope from fresh evidence, including a correction on its own row", async () => {
     const { fetchBank, repo } = await withAccount();
     const envelope = raw("2026-10-04", -20, "USD USA SAN FRANCISCO", { externalId: "x" });
-    const paid = raw("2026-10-04", -20, "USD IRL DUBLIN EXAMPLECO", { externalId: "y" });
+    // The correction below changes both seller and amount. A payment reference identifies it.
+    const paid = raw("2026-10-04", -20, "USD IRL DUBLIN EXAMPLECO", { externalId: "y", reference: "payment" });
     await fetchBank([envelope]);
     const id = (await repo.transactionsOfAccount("chk"))[0]!.id;
     const name = async () => (await repo.transactionsOfAccount("chk")).find((r) => r.id === id)!.merchant;
