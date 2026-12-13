@@ -2620,6 +2620,16 @@
     211970
    ],
    "beforePay": true
+  },
+  "cardLow": {
+   "date": "2026-10-22",
+   "cents": 206846,
+   "withCardCents": 143769,
+   "rangeCents": [
+    205432,
+    211970
+   ],
+   "beforePay": true
   }
  },
  "questions": {

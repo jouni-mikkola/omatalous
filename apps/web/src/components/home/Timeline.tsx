@@ -28,7 +28,7 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard }: { tim
   const hasCard = all.find((d) => d.date === end)?.withCardCents != null;
   const shown = all.slice(first);
   const days = withCard && hasCard ? shown.flatMap((d) => (d.withCardCents === null ? [] : [{ ...d, cents: d.withCardCents, rangeCents: d.rangeCents && (d.rangeCents.map((c) => c + d.withCardCents! - d.cents) as [number, number]) }])) : shown;
-  const low = timeline.low;
+  const low = withCard && hasCard ? timeline.cardLow : timeline.low;
   const lowAt = low ? days.findIndex((d) => d.date === low.date) : -1;
   const lowCents = low && (withCard && hasCard ? low.withCardCents : low.cents);
   const todayAt = days.findIndex((d) => d.date === end);

@@ -76,6 +76,41 @@ describe("front", () => {
     expect(days[quiet - 1]!.cents - days[quiet]!.cents).toBe(data.ahead!.everydayPerDayCents);
   });
 
+  it("looks at the whole drawn line, including a bill or unknown pay on payday", () => {
+    const chart = (pay: number | null, bill: number) => buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(200_000)], [], [
+      { date: addDays(TODAY, 3), name: "Pay", cents: pay, source: "income", category: "salary" },
+      { date: addDays(TODAY, 3), name: "Bill", cents: -bill, source: "bill", category: "housing" },
+      { date: addDays(TODAY, 4), name: "Bill", cents: -900_000, source: "bill", category: "housing" },
+    ], 1000, "2026-11-30")!;
+    expect(chart(300_000, 559_000).low).toMatchObject({ date: addDays(TODAY, 3), cents: -62_000, beforePay: false });
+    expect(chart(null, 200_000).low).toMatchObject({ date: addDays(TODAY, 3), cents: -3000, beforePay: false });
+  });
+
+  it("does not look beyond tomorrow's pay when a bill is due today", () => {
+    const moves = [
+      { date: TODAY, name: "Bill", cents: -1000, source: "bill", category: "housing" },
+      { date: addDays(TODAY, 1), name: "Pay", cents: 10000, source: "income", category: "salary" },
+      { date: addDays(TODAY, 2), name: "Bill", cents: -500000, source: "bill", category: "housing" },
+    ];
+    const chart = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(200_000)], [], moves, 2500, "2026-11-30")!;
+    expect(chart.days.at(-1)!.date).toBe(addDays(TODAY, 1));
+    expect(chart.low).toMatchObject({ date: chart.days.at(-1)!.date, cents: 206500, beforePay: false });
+  });
+
+  it("settles only the named card, once, and marks each line on its own day", () => {
+    const cards = ["a", "b"].map((id): BalanceInput => ({ ...bal(-4000), id, type: "credit_card" }));
+    const move = { date: TODAY, name: "Card", cents: -1000, source: "expected", category: "transfer", cardId: "a" };
+    const chart = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(10000)], cards, [
+      move,
+      { ...move, date: addDays(TODAY, 1), cardId: "unknown" },
+      { ...move, date: addDays(TODAY, 2), cents: -5000 },
+      { date: addDays(TODAY, 2), name: "Other", cents: 4000, source: "income", category: "reimbursements" },
+    ], 0, "2026-11-30")!;
+    expect(chart.days.find((d) => d.date === TODAY)).toMatchObject({ cents: 10000, withCardCents: 2000 });
+    expect(chart.low).toMatchObject({ date: addDays(TODAY, 2), cents: 7000, withCardCents: 3000 });
+    expect(chart.cardLow).toMatchObject({ date: addDays(TODAY, 1), cents: 8000, withCardCents: 1000 });
+  });
+
   it("names the lowest day from today on, and the same day less the cards' debt", () => {
     const card: BalanceInput = { id: "card", name: "Esimerkki Kortti", type: "credit_card", balanceCents: -150_000, ownerName: null, balanceAt: `${TODAY}T06:00:00Z` };
     const ctx = createContext(rows, [own], TODAY);
