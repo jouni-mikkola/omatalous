@@ -94,3 +94,32 @@ test("the top pages, 390 px with a finger and text at 200 %: nothing scrolls sid
   expect(problems).toEqual([]);
   await context.close();
 });
+
+test("a long paid-off loan name and the end date have room of their own at twice the text size", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.route(/\/api\/reports\?/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if (json.loans) {
+      json.loans.ended = ["Esimerkin pitkä nimi laskulle", "Esimerkkiluottorahoituspalveluyhtiö"].map((payee, i) => ({ key: `ended-${i}`, payee, lastDate: "2022-01-21" }));
+    }
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/#/balances");
+  const rows = page.locator(".balance-rows:not(.balance-open) .st-row");
+  await expect(rows).toHaveCount(2);
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await rows.evaluateAll((entries) => entries.every((el) => {
+      const label = el.querySelector<HTMLElement>(".st-name")!;
+      const end = el.querySelector<HTMLElement>(".st-num")!;
+      const a = label.getBoundingClientRect();
+      const b = end.getBoundingClientRect();
+      return label.scrollWidth <= label.clientWidth + 1 && end.scrollWidth <= end.clientWidth + 1 &&
+        b.right <= innerWidth && (a.right <= b.left || a.bottom <= b.top);
+    })), `${width} px`).toBe(true);
+  }
+  await context.close();
+});
