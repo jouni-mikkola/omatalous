@@ -2,7 +2,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from "@pla
 import { join } from "node:path";
 import { FRONT_PHONE_MAX_HEIGHT, overflow, OVERVIEW_HERO, watch } from "./helpers.ts";
 
-// Yhteenveto on a phone, at 320, 360 and 390 px wide: the balance panel, the four figures and Tulossa under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than FRONT_PHONE_MAX_HEIGHT.
+// Yhteenveto on a phone, at 320, 360 and 390 px wide: the balance panel, the actual month, the largest outlays and Tulossa under each other. Nothing scrolls sideways, no text is cut, every control that is tapped is 44 px high and wide, and the page is no taller than FRONT_PHONE_MAX_HEIGHT.
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 
 async function open(context: BrowserContext): Promise<Page> {
@@ -46,9 +46,9 @@ for (const width of [320, 360, 390]) {
       bottom = box.y + box.height;
     }
     expect(await overflow(page), `the page scrolls sideways: ${(await sticking(page, width)).join("; ")}`).toBe(0);
-    expect(await cut(page.locator(".timeline .fig, .tl-label, .numbers .fig, .numbers dt")), "text cut").toEqual([]);
+    expect(await cut(page.locator(".timeline .fig, .tl-label, .numbers .fig, .numbers a, .numbers button, .front-spend button")), "text cut").toEqual([]);
     // the first screen holds the balance and the line: the picture is most of it
-    for (const part of await page.locator(".timeline .hero-figure, .timeline-chart").all()) {
+    for (const part of await page.locator(".timeline .hero-figure, .timeline-chart, .timeline .numbers").all()) {
       const box = (await part.boundingBox())!;
       expect(box.y + box.height, "the balance and its line are on the first screen").toBeLessThanOrEqual(800);
     }

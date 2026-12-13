@@ -1,51 +1,79 @@
-// Decision: what has the month cost and brought so far, what the cards owe and how low the money goes before the pay
-import { Figure } from "../Figure.tsx";
-import { answerMoney, dayMonth, money, monthLong } from "../../format.ts";
+// Decision: how much came in and went out over the same days and what made the difference
+import type { DashboardFigure } from "@banking/core";
+import { css } from "../../css.ts";
+import { dateRange, rowMoney } from "../../format.ts";
 import { t } from "../../text.ts";
 import type { DashboardData } from "../../types.ts";
+import { Figure } from "../Figure.tsx";
 
-/**
- * Yhteenveto's four figures under the line, each a field of the answer; a figure the answer does not have is left out. The low point follows the line's switch.
- * Spending carries its change from the same days of the month before (`front.month.spendChange`), the chip Tapahtumat shows, with the base named under the label.
- */
-export function Numbers({ data, withCard }: { data: DashboardData; withCard: boolean }) {
-  const month = monthLong(data.range.to.slice(0, 7)).replace(/ \d{4}$/, "");
-  const front = data.front;
-  const low = withCard && data.timeline?.cardLow ? data.timeline.cardLow : data.timeline?.low;
-  // the low day is a range after today, shifted by the cards' debt as the line is
-  const shift = withCard && low?.withCardCents != null ? low.withCardCents - low.cents : 0;
-  const lowRange = low?.rangeCents && low.rangeCents[0] !== low.rangeCents[1] ? t("home.tl_range", { from: answerMoney(low.rangeCents[0] + shift), to: answerMoney(low.rangeCents[1] + shift) }) : null;
-  const change = front?.month.spendChange;
-  const base = change && change.cents !== 0 ? t(change.whole ? "home.num_spend_base_whole" : "home.num_spend_base", { month: monthLong(change.month).replace(/ \d{4}$/, "") }) : undefined;
-  const figures: { key: string; label: string; cents: number | null | undefined; note?: string; changeCents?: number }[] = [
-    { key: "spend", label: t("home.num_spend", { month }), cents: front?.month.spendCents, note: base, changeCents: base ? change!.cents : undefined },
-    { key: "income", label: t("home.num_income", { month }), cents: front?.month.incomeCents },
+export type Selection = { figure: DashboardFigure; label: string; cents: number; category?: string };
+type Props = { data: DashboardData; today: string; open: (selection: Selection) => void };
+const signed = (cents: number) => (cents > 0 ? "+" : "") + rowMoney(cents);
+
+/** Both bars start at zero and use one scale. A negative total (e.g. returns) keeps its sign and has no bar. */
+export function Numbers({ data, today, open }: Props) {
+  const m = data.front?.month;
+  const scale = Math.max(1, m?.incomeCents ?? 0, m?.spendCents ?? 0);
+  const rows = [
+    { key: "income", label: t("home.months_income"), cents: m?.incomeCents },
+    { key: "spend", label: t(m?.spendCents === data.top.totalCents ? "home.months_spend" : "home.fig_spent"), cents: m?.spendCents },
+    { key: "difference", label: t("home.num_difference"), cents: m?.differenceCents },
     { key: "cards", label: t("home.num_cards"), cents: data.holdings.cardsCents },
-    { key: "low", label: t(low?.beforePay === false ? "home.num_low_any" : "home.num_low"), cents: withCard && low?.withCardCents != null ? low.withCardCents : low?.cents, note: low ? [dayMonth(low.date), lowRange].filter(Boolean).join(" · ") : undefined },
-  ];
+  ] as const;
   return (
-    <dl className="numbers">
-      {figures.flatMap((f) =>
-        f.cents === null || f.cents === undefined ? [] : [
-          <div key={f.key} data-figure={f.key}>
-            <dd>
-              <Figure text={answerMoney(f.cents)} size="l" />
-              {/* the marks of DeltaChip written here: the first page does not load the chip's module for one figure */}
-              {f.changeCents !== undefined && (
-                <span className={`pill pill-${f.changeCents > 0 ? "bad" : "good"}`}>
-                  <span aria-hidden="true">{f.changeCents > 0 ? "▲" : "▼"}</span>
-                  <span className="sr-only">{f.changeCents > 0 ? "+" : "−"}</span>
-                  {money(Math.abs(f.changeCents), false)}
-                </span>
-              )}
-            </dd>
-            <dt>
-              {f.label}
-              {f.note && <small>{f.note}</small>}
-            </dt>
-          </div>,
-        ],
-      )}
-    </dl>
+    <section className="numbers">
+      {m && <h3>{dateRange(data.range.from, data.range.to, today)}</h3>}
+      {rows.map(({ key, cents, label }, i) => {
+        if (cents == null) return null;
+        const figure = (
+          <>
+            <span>{label}</span>
+            <Figure text={key === "difference" ? signed(cents) : rowMoney(cents)} size="m" />
+            {i < 2 && <span className="num-track" aria-hidden="true"><i ref={css({ "inline-size": Math.max(0, cents) / scale * 100 + "%" })} /></span>}
+          </>
+        );
+        if (key === "cards") return <a key={key} href="#/balances" data-figure={key}>{figure}</a>;
+        if (key === "difference") return <div key={key} data-figure={key}>{figure}</div>;
+        return <button key={key} type="button" aria-haspopup="dialog" data-figure={key} onClick={() => open({ figure: key, cents, label })}>{figure}</button>;
+      })}
+    </section>
+  );
+}
+
+/** Use the comparison of the categories, which can include a loan paid from savings in either period. */
+export function Spending({ data, today, open }: Props) {
+  const { comparison, totalCents } = data.top;
+  const rows = data.top.rows.slice(0, 5);
+  if (!rows.length) return null;
+  const label = t("home.all_spend");
+  return (
+    <section className="front-spend">
+      <header>
+        <h2 className="list-title">{t("home.largest")}</h2>
+        {comparison && (
+          <details>
+            <summary>{t("home.change")}</summary>
+            <span>{t("home.num_spend_base", { dates: dateRange(comparison.from, comparison.to, today) })}</span>
+            {comparison.adjusted && <span>{t("home.fixed_matched")}</span>}
+          </details>
+        )}
+      </header>
+      {rows.map((r) => (
+        <button key={r.category} type="button" aria-haspopup="dialog" onClick={() => open({ figure: "categories", label: r.label, cents: r.cents, category: r.category })}>
+          <span>{r.label}</span>
+          <b>{rowMoney(r.cents)}</b>
+          {comparison && <span className="spend-change">{r.changeCents == null ? "–" : signed(r.changeCents)}</span>}
+          <span className="num-track" aria-hidden="true">
+            <i ref={css({ "inline-size": r.barShare * 100 + "%" })} />
+          </span>
+          {r.previousCents != null && comparison && <span className="sr-only">{t("home.previous", { amount: rowMoney(r.previousCents) })}</span>}
+        </button>
+      ))}
+      <button type="button" className="spend-all" aria-haspopup="dialog" onClick={() => open({ figure: "categories", label, cents: totalCents })}>
+        <span>{label}</span>
+        <b>{rowMoney(totalCents)}</b>
+        {comparison && <span className="spend-change">{signed(comparison.changeCents)}</span>}
+      </button>
+    </section>
   );
 }

@@ -48,6 +48,7 @@ describe("the window: a card's bill", () => {
     expect(data.ahead!.everydayPerDayCents).toBe(3000);
     const line = data.timeline!;
     expect(line.days.at(-1)).toMatchObject({ date: "2026-11-19", cents: 4000, withCardCents: 4000 });
+    expect(line.cardLow).toMatchObject({ withCardCents: 4000, paymentsCents: 0, everydayCents: 90000, negativeOn: null });
     expect(line.days.filter((d) => d.forecast).every((d) => d.withCardCents! > 0)).toBe(true);
   });
 

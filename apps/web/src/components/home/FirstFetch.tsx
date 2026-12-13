@@ -1,3 +1,4 @@
+import "../../styles/home.css";
 import { FirstFetchStatus } from "../FirstFetchStatus.tsx";
 import { firstFetchFailed, useLookAgain, waitsForFirstFetch } from "../../first-fetch.ts";
 import type { Meta } from "../../types.ts";

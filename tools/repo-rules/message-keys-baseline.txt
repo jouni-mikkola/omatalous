@@ -14,7 +14,6 @@ bills.card_charges
 bills.window_bills
 bills.none_30
 ui.payee
-ui.amount
 rep.and
 rep.prev_month
 rep.prev_period

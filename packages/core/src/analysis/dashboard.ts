@@ -12,6 +12,7 @@ import { type AheadData, aheadBasis } from "./ahead.ts";
 import { AHEAD_DAYS } from "../thresholds.ts";
 import { type BalanceTimeline, buildBalanceTimeline } from "./balance-timeline.ts";
 import { type AnalysisContext, type AnalysisTx, spendRows, spendTotals } from "./context.ts";
+import { spendFigureCents } from "./counted.ts";
 import { comparableWith } from "./coverage.ts";
 import { fixedSeriesAt } from "./fixed-share.ts";
 import { type MatchedPrevious, matchPrevious } from "./matched-fixed.ts";
@@ -54,7 +55,10 @@ export interface DashboardData {
   /** The days to the next payday, or 30 days when `ahead.reason` says there is none to wait for: pay days, bills and the three figures. null when the selected period does not include today. */
   ahead: AheadData | null;
   /** Nyt: the largest categories of the period as bars, each against the same days of the period before (`topCategories`). */
-  top: TopCategories;
+  top: TopCategories & {
+    /** All spending including payments from savings, on the categories' own comparison basis. */
+    comparison: { from: IsoDate; to: IsoDate; adjusted: boolean; changeCents: number } | null;
+  };
   /** What the household has and owes today: the accounts, the cards with their limit and the loans. The same answer as `BalanceReport.holdings`. */
   holdings: Holdings;
   /** The tiles' figures no other field gives: the month's income against the usual, and the month's change of `holdings.netCents`. */
@@ -150,6 +154,13 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
   const pace = monthPace(ctx, monthOf(running ? ctx.today : range.to), ctx.today < range.to ? ctx.today : range.to, matched);
   const tints = categoryTints(ctx);
   const top = topCategories(categories, comparable, lang, tints);
+  // Include categories seen only in the earlier period. A change of accounts
+  // can leave individual bars comparable while the whole is not.
+  const comparison = compared && !compared.leftOut ? {
+    from: previousFrom, to: previousTo,
+    adjusted: !!matched && (matched.dropped.size > 0 || matched.added.size > 0),
+    changeCents: top.totalCents - spendFigureCents(matchedBefore),
+  } : null;
   const front = buildFront(ctx, ahead, overview, pace, ended ? monthOf(range.to) : null);
   const counted = basis ? balances.filter((b) => basis.checking.some((c) => c.id === b.id)) : [];
   // Tulossa's 30 days, then what the second payday period adds (its rows beyond them and its pay, which Tulossa leaves out), so the line reaches the pay after the next one
@@ -172,7 +183,7 @@ export function buildDashboard(ctx: AnalysisContext, range: DateRange, accountBa
     categories,
     pace,
     ahead,
-    top,
+    top: { ...top, comparison },
     holdings: buildHoldings(ctx, balances, inputs, scopeProposals),
     overview,
     front,

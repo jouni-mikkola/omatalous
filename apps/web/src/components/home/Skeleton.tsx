@@ -9,9 +9,7 @@ export function HomeSkeleton() {
       <section className="panel panel-ink timeline sk-timeline" aria-hidden="true">
         <span className="sk-bar sk-line" />
         <span className="sk-bar sk-chart" />
-      </section>
-      <section className="numbers" aria-hidden="true">
-        <span className="sk-bar sk-line" />
+        <div className="numbers"><span className="sk-bar sk-line" /></div>
       </section>
       <section className="home-coming" aria-hidden="true">
         <span className="sk-bar sk-rows" />

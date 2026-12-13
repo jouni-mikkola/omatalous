@@ -1,5 +1,5 @@
 /** Dashboard, reports, transactions, recurring, rules, accounts and sharing for the signed-in user. */
-import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, ownAccountsElsewhere, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
+import { accountDigits, ACCOUNT_TYPES, type AccountType, billPayWay, cashAhead, standingById, type DashboardAnswer, dashboardEntries, ownAccountsElsewhere, type ReconcileVerdict, buildReports, fromDayNumber, isKnownCategory, patternProblem, type RuleField, openingMonth, periodAnchor } from "@banking/core";
 import { Hono } from "hono";
 import { parseScope, proposalsFor, requestInputs, sharedInView } from "../services/analysis.ts";
 import { usesWithTraces } from "../services/visible-accounts.ts";
@@ -178,6 +178,19 @@ export function financeRoutes(s: Services) {
     const verdict = (id: string): ReconcileVerdict => word[reconciled.get(id)?.status ?? "unknown"] ?? "unknown";
     const answer: DashboardAnswer = { ...dashboard, holdings: { ...dashboard.holdings, accounts: dashboard.holdings.accounts.map((a) => ({ ...a, reconcile: verdict(a.id) })), cards: dashboard.holdings.cards.map((c) => ({ ...c, reconcile: verdict(c.id) })) }, settlement: await runningSettlement(s, userId) };
     return c.json(answer);
+  });
+
+  // The selected figure of one month, with the same account scope as the dashboard.
+  app.get("/dashboard/entries", async (c) => {
+    const range = parseRange(c, s.today());
+    if (range.from.slice(0, 7) !== range.to.slice(0, 7)) throw UserError.of("check.date_range");
+    const figure = c.req.query("figure");
+    const category = c.req.query("category");
+    if (figure !== "income" && figure !== "spend" && figure !== "categories") throw UserError.of("check.field_bad");
+    if (category !== undefined && (figure !== "categories" || !isKnownCategory(category))) throw UserError.of("rule.unknown_category");
+    const member = c.get("user");
+    const { ctx } = await s.analysis.get(s, member.id, parseScope(c.req.query("scope")));
+    return c.json(dashboardEntries(ctx, range, figure, category, member.language));
   });
 
   app.get("/reports", async (c) => {

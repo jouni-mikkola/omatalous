@@ -1,37 +1,35 @@
-/* Yhteenveto: one picture and little else. The dark panel holds the balance line with a fixed readout of the day under it,
-   then four figures and the next five payments on the page's own ground, hairline rows and no boxes. The loading frame uses
-   the same classes, so nothing moves when the answer lands. */
+/* Yhteenveto: the account line and actual month share the first screen. The largest changes and the next payments open the detail. */
 
 @layer pages {
-.front { row-gap: var(--sp-48); overflow-x: clip; }
+.front { row-gap: var(--sp-24); }
 .front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8) var(--sp-16); }
 .front-head .front-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
 .front-head .sync-stamp { margin: 0; }
 
 /* the dark panel: the title and the switch, the readout, the line */
-.timeline { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); padding-block-end: var(--sp-16); }
+.timeline { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16) var(--sp-32); padding-block-end: var(--sp-16); }
 .tl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
 .tl-head > div { min-inline-size: 0; }
-.tl-head .segmented { max-inline-size: 100%; flex: none; flex-wrap: nowrap; }
-.tl-switches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-8); }
+.tl-switches .segmented { max-inline-size: 100%; flex: none; flex-wrap: nowrap; }
+.tl-switches { display: flex; min-inline-size: 0; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-8); }
 .tl-head .finding { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
 .tl-head .sync-stamp { color: var(--tone-fg2); white-space: normal; overflow-wrap: anywhere; }
 .timeline .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .timeline .segmented button { color: var(--tone-fg2); }
 .timeline .segmented button:hover { color: var(--tone-fg); }
 .timeline .segmented button[aria-pressed="true"] { background: var(--tone-hi); color: var(--panel-ink); box-shadow: none; }
-.tl-readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: var(--sp-16) var(--sp-32); align-items: end; }
+.tl-readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: var(--sp-16); align-items: end; }
 .tl-balance { min-inline-size: 0; }
-.tl-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
+.tl-label { overflow-wrap: anywhere; hyphens: auto; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
 .tl-balance .hero-figure { margin: var(--sp-4) 0 0; }
 /* four lines are kept for the day's rows, so the line below does not move as the pointer crosses days */
-.tl-rows { display: grid; align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(4 * var(--lh-body) + 3 * var(--sp-4)); }
-.tl-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
-.tl-rows li > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tl-rows b { flex: none; color: var(--tone-fg); font-weight: var(--w-strong); }
+.tl-rows { display: grid; min-inline-size: 0; grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; min-block-size: calc(4 * var(--lh-body) + 3 * var(--sp-4)); }
+.tl-rows li { display: flex; flex-wrap: wrap; min-inline-size: 0; justify-content: space-between; gap: var(--sp-4) var(--sp-8); color: var(--tone-fg2); }
+.tl-rows li > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.tl-rows b { margin-inline-start: auto; overflow-wrap: anywhere; white-space: normal; color: var(--tone-fg); font-weight: var(--w-strong); }
 .tl-rows .is-in b { color: var(--tone-hi); }
 
-.timeline-chart { touch-action: pan-y; min-width: 0; contain: inline-size; }
+.timeline-chart { position: relative; touch-action: pan-y; min-width: 0; contain: inline-size; }
 .timeline-chart svg { display: block; overflow: visible; outline-offset: var(--sp-4); }
 .timeline-chart .tl-grid { stroke: var(--tone-lo); stroke-width: var(--hairline); opacity: 0.55; }
 .timeline-chart .tl-axis { stroke: var(--tone-lo); stroke-width: var(--hairline); }
@@ -52,7 +50,7 @@
 .timeline-chart .tl-bill { fill: var(--tone-bad); }
 .timeline-chart .tl-zero { stroke: var(--tone-bad); stroke-width: var(--hairline); }
 .timeline-chart .tl-low { fill: var(--tone-bg); stroke: var(--tone-fg); stroke-width: var(--stroke-l); }
-.timeline-chart .tl-low-name { fill: var(--tone-fg); }
+.tl-measure { position: absolute; visibility: hidden; white-space: nowrap; inline-size: max-content; }
 .timeline-chart .tl-rule { stroke: var(--tone-fg2); stroke-width: var(--hairline); }
 .timeline-chart .tl-halo { fill: color-mix(in oklch, var(--tone-hi) 28%, transparent); }
 .timeline-chart .tl-dot { fill: var(--tone-fg); stroke: var(--tone-hi); stroke-width: var(--stroke); }
@@ -60,33 +58,86 @@
 @media (prefers-reduced-motion: no-preference) {
   .timeline-chart .tl-pick circle { transition: cx var(--t-open) var(--ease-out), cy var(--t-open) var(--ease-out); }
 }
+/* The first risk and the amount at the low are points on the same line.
+   The two lengths compare outgoings through that day only. */
+.tl-outlook { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-16) var(--sp-32); border-block-start: var(--hairline) solid var(--tone-lo); padding-block-start: var(--sp-16); }
+.tl-points { display: flex; flex-wrap: wrap; gap: var(--sp-12) var(--sp-32); }
+.tl-point { display: grid; align-content: center; justify-items: start; gap: var(--sp-4); min-block-size: var(--tap-min); min-inline-size: var(--tap-min); padding: 0; border: 0; background: none; color: var(--tone-fg); text-align: start; cursor: pointer; }
+.tl-point > span:first-child, .tl-key { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--tone-fg2); }
+.tl-point[data-figure] > span:first-child::after { content: " ⌄"; }
+.tl-point[aria-expanded="true"] > span:first-child::after { content: " ⌃"; }
+.tl-point:hover > span:first-child, .tl-point[aria-pressed="true"] > span:first-child { text-decoration: underline; text-underline-offset: var(--sp-4); }
+.tl-point strong { font-size: var(--fs-fig-m); line-height: var(--lh-fig-m); letter-spacing: var(--track-fig); font-variant-numeric: tabular-nums; }
+.tl-point.is-bad .fig, .tl-point.is-bad .fig-unit { color: var(--tone-bad); }
+.tl-split { flex: 1 1 19rem; min-inline-size: 0; display: grid; gap: var(--sp-8); }
+.tl-strip { display: flex; overflow: hidden; block-size: var(--sp-8); border-radius: var(--radius); }
+.tl-strip i:first-child, .tl-payments::before { background: var(--tone-hi); }
+.tl-strip i:last-child, .tl-everyday::before { background: var(--tone-fg2); }
+.tl-key { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4) var(--sp-12); }
+.tl-key > span { display: inline-flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
+.tl-key b { color: var(--tone-fg); font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.tl-payments::before, .tl-everyday::before { content: ""; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; }
 @media (max-width: 640px) {
   /* Keep the two switches inside the panel even when the time stamp and the card label need a second line. */
-  .timeline { padding-inline: min(var(--pad), 4vw); }
-  .tl-switches { justify-content: flex-start; }
-  .tl-head .segmented button { min-inline-size: var(--tap-min); overflow-wrap: anywhere; padding-inline: min(var(--sp-12), 2vw); }
+  .timeline { padding-inline: min(var(--pad), 4vw); row-gap: var(--sp-12); }
+  .tl-switches .segmented button { min-inline-size: var(--tap-min); overflow-wrap: anywhere; padding-inline: min(var(--sp-12), 2vw); }
   /* the day's rows go under the line, so the chart is not pushed down by a reserved gap and does not move under a finger */
   .tl-readout { display: contents; }
   .tl-rows { order: 3; align-content: start; min-block-size: 0; }
   .tl-rows:empty { display: none; }
   .timeline-chart { order: 2; }
+  .tl-outlook { order: 4; }
+  .tl-points { flex: 1 1 100%; justify-content: space-between; }
+
 }
 
-/* the four figures */
-.numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-16); margin: 0; }
-.numbers > div { display: grid; gap: var(--sp-4); align-content: start; min-inline-size: 0; }
-/* a figure and the chip of its change on one line, the chip under it where the tile is narrow */
-.numbers dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); margin: 0; }
-.numbers dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
-.numbers dt small { display: block; font-size: inherit; }
-@media (max-width: 640px) { .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
+/* Keep the month in view above the chart on a phone and alongside it on a wide screen. */
+.numbers { display: grid; align-content: center; min-inline-size: 0; }
+.numbers h3 { margin: 0; font-size: var(--fs-body); font-weight: var(--w-strong); }
+.numbers button, .front-spend button { background: none; font: inherit; border: 0; text-align: start; cursor: pointer; inline-size: 100%; padding-inline: 0; }
+.numbers [data-figure], .front-spend button { align-items: center; column-gap: var(--sp-8); padding-block: var(--sp-8); min-block-size: var(--tap-min); color: inherit; text-decoration: none; }
+.numbers :is(a, button) > span:first-child::after, .front-spend button > span:first-child::after { content: " ›"; font-weight: var(--w-strong); }
+.numbers :is(a, button):hover > :first-child, .front-spend button:hover > :first-child { text-decoration: underline; }
+.numbers [data-figure="cards"] { border-block-start: var(--hairline) solid var(--tone-lo, var(--grid)); }
+.numbers [data-figure="cards"] .fig { font-size: var(--fs-body); }
+.num-track { display: block; grid-column: 1 / -1; position: relative; block-size: var(--sp-8); border-radius: var(--radius); background: var(--tone-lo, var(--grid)); margin-block-start: var(--sp-4); }
+.num-track i { display: block; block-size: 100%; background: var(--tone-fg2, var(--series-1)); border-radius: inherit; }
+[data-figure="income"] .num-track i { background: var(--tone-hi, var(--good)); }
+@media (min-width: 1080px) {
+  .timeline { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  .tl-head { grid-area: 1 / 1; }
+  .tl-switches { grid-area: 1 / 2; align-self: start; }
+  .tl-readout { grid-area: 2 / 1; }
+  .timeline-chart { grid-area: 3 / 1; }
+  .tl-outlook { grid-area: 4 / 1 / 5 / -1; }
+  .tl-outlook .tl-points { gap: var(--sp-48); }
+  .tl-outlook .tl-point { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-12); min-block-size: var(--tap-min); }
+  .timeline .numbers { grid-area: 2 / 2 / 4; padding-inline-start: var(--sp-24); border-inline-start: var(--hairline) solid var(--tone-lo); gap: var(--sp-16); }
+  .numbers h3 { font-size: var(--fs-fig-m); }
+  .numbers .fig-m { --fs-fig-l-fit: min(var(--fs-fig-l), 14cqi); font-size: var(--fs-fig-l-fit); }
+}
+@media (max-width: 1079px) {
+  .tl-head > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--sp-12); inline-size: 100%; }
+  .numbers [data-figure] { padding-block: var(--sp-4); }
+  .tl-switches { justify-content: space-between; }
+}
+.front-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--sp-32); align-items: start; }
+.front-spend { min-inline-size: 0; }
+.front-spend header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8); }
+.front-spend summary { cursor: pointer; min-block-size: var(--tap-min); color: var(--text-2); }
+.front-spend details[open] { flex: 1 1 100%; }
+.front-spend details span { display: block; }
+.front-spend button { display: grid; grid-template-columns: minmax(0, 1fr) auto; font-variant-numeric: tabular-nums; }
+.front-spend button:has(.spend-change) { grid-template-columns: minmax(0, 1fr) auto minmax(5rem, max-content); }
+.front-spend .spend-change { text-align: end; color: var(--text-2); }
+.front-spend .spend-all { margin-block-start: var(--sp-8); border-block-start: var(--hairline) solid var(--grid); }
+.front-spend button > :first-child { overflow-wrap: anywhere; }
 /* Tulossa: a hairline row for each payment, the sums at the right */
 .home-coming { display: grid; gap: var(--sp-8); min-inline-size: 0; max-inline-size: var(--measure-list); }
 /* one grid for the list, so the date column is as wide as its longest date (one with a year) and no date wraps */
 .home-coming-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; margin: 0; padding: 0; list-style: none; border-block-start: var(--hairline) solid var(--grid); }
 .home-coming-rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: var(--sp-16); padding-block: var(--sp-12); border-block-end: var(--hairline) solid var(--grid); }
-.home-coming-rows li > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-coming-rows li > span { min-inline-size: 0; overflow-wrap: anywhere; }
 .home-coming-rows time { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-coming-rows b { font-weight: var(--w-strong); white-space: nowrap; }
 .home-coming-rows .is-pay b { color: var(--good); }
@@ -99,6 +150,31 @@
   .home-coming-rows b { grid-area: sum; }
 }
 .home-coming-all { justify-self: end; font-size: var(--fs-small); font-weight: var(--w-strong); }
+
+/* Keep money legible when the panel narrows or text is enlarged. */
+.tl-balance, .front-spend, .numbers, .home-coming { container-type: inline-size; }
+.tl-balance .fig-hero { --fs-hero-fit: min(var(--fs-hero), 19cqi); font-size: var(--fs-hero-fit); }
+.tl-balance .fig-hero .fig-unit { --fs-hero-unit-fit: min(var(--fs-hero-unit), 8cqi); font-size: var(--fs-hero-unit-fit); }
+.numbers [data-figure] { display: flex; flex-wrap: wrap; gap: 0 var(--sp-8); justify-content: space-between; }
+.numbers .num-track { inline-size: 100%; }
+.numbers .fig { margin-inline-start: auto; }
+@media (max-width: 1079px) { .numbers .fig-m { --fs-fig-m-fit: min(var(--fs-fig-m), 14cqi); font-size: var(--fs-fig-m-fit); } }
+.numbers .fig .fig-unit, .numbers .fig .fig-dec { --fs-dec-fit: min(var(--fs-dec), 7cqi); font-size: var(--fs-dec-fit); }
+@container (max-width: 22rem) {
+  .front-spend button:has(.spend-change) { grid-template-columns: minmax(0, 1fr) auto; }
+  .front-spend .spend-change { grid-column: 2; }
+}
+@container (max-width: 18rem) {
+  .front-spend button > :first-child { grid-column: 1 / -1; }
+  .front-spend button:has(.spend-change) { grid-template-columns: minmax(0, 1fr); }
+  .front-spend .spend-change { grid-column: 1; }
+  .front-spend button b { text-align: end; overflow-wrap: anywhere; }
+  .home-coming-rows { grid-template-columns: minmax(0, 1fr); }
+  .home-coming-rows li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "date" "sum"; gap: var(--sp-4); }
+  .home-coming-rows li > span { grid-area: name; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .home-coming-rows time { grid-area: date; }
+  .home-coming-rows b { grid-area: sum; white-space: normal; }
+}
 
 /* the dots and marks of the category and payee cells */
 .home-dot { display: inline-block; flex: none; inline-size: var(--sp-8); block-size: var(--sp-8); margin-inline-end: var(--sp-8); border-radius: 50%; background: var(--series-rest); }

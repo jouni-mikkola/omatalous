@@ -64,12 +64,12 @@ test("the top pages, 390 px with a finger and text at 200 %: nothing scrolls sid
     // the body is 16 px at the default size: at 200 % the rem tokens have doubled it
     expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize)), id).toBeCloseTo(32, 1);
     if (id === "overview") {
-      const head = page.locator(".tl-head");
+      const head = page.locator(".timeline:not([aria-hidden])");
       await expect(head).toBeVisible();
       // A long update time can push the last button partly out of the panel even when its centre still takes a tap.
       expect(await head.evaluate((el) => {
-        const panel = el.parentElement!.getBoundingClientRect();
-        return Array.from(el.querySelectorAll("button, .sync-stamp")).every((node) => {
+        const panel = el.getBoundingClientRect();
+        return Array.from(el.querySelectorAll("button, .sync-stamp, .tl-label, .numbers a")).every((node) => {
           const box = node.getBoundingClientRect();
           return box.left >= panel.left && box.right <= panel.right && node.scrollWidth <= node.clientWidth + 1;
         });

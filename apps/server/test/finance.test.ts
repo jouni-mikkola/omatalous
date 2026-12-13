@@ -6,6 +6,29 @@ import { todayIn } from "../src/platform/config.ts";
 import { requestInputs, type ScopeAccount } from "../src/services/analysis.ts";
 
 describe("dashboard and reports on demo data", () => {
+  it("opens each figure on its counted rows, without identifiers or bank fields", async () => {
+    const { admin } = await setupApp();
+    await admin.call("POST", "/api/demo");
+    const span = "from=2026-09-01&to=2026-09-30";
+    const d = (await admin.call("GET", `/api/dashboard?${span}`)).body;
+    const picked = d.top.rows[0];
+    const entries = (query: string) => admin.call("GET", `/api/dashboard/entries?${span}&${query}`);
+    for (const [q, cents] of [
+      ["figure=income", d.totals.incomeCents],
+      ["figure=spend", d.totals.expenseCents],
+      ["figure=categories", d.top.totalCents],
+      [`figure=categories&category=${picked.category}`, picked.cents],
+    ] as const) {
+      const { status, body } = await entries(q);
+      expect(status).toBe(200);
+      expect(body.totalCents).toBe(cents);
+      expect(body.rows.reduce((sum: number, x: { cents: number }) => sum + x.cents, 0)).toBe(cents);
+      expect(Object.keys(body.rows[0]).sort()).toEqual(["cents", "date", "label", "name"]);
+    }
+    for (const bad of ["figure=no", "figure=categories&category=no", "figure=spend&category=housing"]) expect((await entries(bad)).status).toBe(400);
+    expect((await admin.call("GET", "/api/dashboard/entries?from=2026-08-31&to=2026-09-30&figure=income")).status).toBe(400);
+  });
+
   it("counts every money flow once: Gold bill, financing, savings, investments, credit draw", async () => {
     const { admin } = await setupApp();
     const seeded = await admin.call("POST", "/api/demo");
@@ -219,6 +242,10 @@ describe("isolation between household members", () => {
     const own = await eero.call("GET", "/api/dashboard?from=2026-09-01&to=2026-09-30");
     const household = await eero.call("GET", "/api/dashboard?from=2026-09-01&to=2026-09-30&scope=household");
     expect(household.body.totals.incomeCents).toBeGreaterThan(own.body.totals.incomeCents);
+    for (const [scope, view] of [["own", own], ["household", household]] as const) {
+      const detail = await eero.call("GET", `/api/dashboard/entries?from=2026-09-01&to=2026-09-30&figure=income&scope=${scope}`);
+      expect(detail.body.totalCents).toBe(view.body.totals.incomeCents);
+    }
 
     const shared = (await eero.call("GET", `/api/transactions?scope=household&accountId=${checking.id}&limit=1`)).body.items[0];
     expect(shared.own).toBe(false);

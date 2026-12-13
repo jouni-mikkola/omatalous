@@ -116,6 +116,7 @@ export { newCharges } from "./analysis/new-charges.ts";
 export { type MerchantPage, merchantPage } from "./analysis/merchant.ts";
 
 export * from "./analysis/dashboard.ts";
+export * from "./analysis/dashboard-entries.ts";
 export { categoryTints } from "./analysis/category-totals.ts";
 export * from "./analysis/spending-goal.ts";
 export { GOAL_CATEGORIES } from "./analysis/category-goals.ts";

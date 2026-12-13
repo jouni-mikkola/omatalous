@@ -56,6 +56,7 @@ describe("the same-day comparison of a running month", () => {
     const d = october("2026-10-16", household(false));
     // 1.–16.9.: the rent and the groceries; the insurance of the 16th is a payment this month has not booked yet
     expect(lines(d)).toEqual({ menot: 115_000, categories: 115_000 });
+    expect(d.top.comparison).toEqual({ from: "2026-09-01", to: "2026-09-16", adjusted: true, changeCents: 2000 });
   });
 
   it("adds the payment the month before books later when this month booked it earlier, in both lines", () => {

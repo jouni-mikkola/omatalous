@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dashboardEntries } from "../src/analysis/dashboard-entries.ts";
 import { createContext } from "../src/analysis/context.ts";
 import { buildBalanceTimeline } from "../src/analysis/balance-timeline.ts";
 import { comingList } from "../src/analysis/coming.ts";
@@ -44,6 +45,15 @@ describe("front", () => {
     expect(month.incomeCents).toBe(data.overview.income.cents);
     expect(month.spendCents).toBe(data.overview.months.at(-1)!.spendCents);
     expect(month.differenceCents).toBe(month.incomeCents! - month.spendCents!);
+  });
+
+  it("keeps a positive purchase-category entry without a matching payment in the income detail", () => {
+    const credit = tx({ accountId: own.id, bookingDate: TODAY, amountCents: 15000, merchant: "Other", category: "shopping" });
+    const ctx = createContext([...rows, credit], [own], TODAY);
+    const detail = dashboardEntries(ctx, RANGE, "income");
+    expect(detail.totalCents).toBe(315000);
+    expect(detail.totalCents).toBe(buildDashboard(ctx, RANGE, [bal(200_000)]).front!.month.incomeCents);
+    expect(detail.rows.map((r) => r.cents)).toEqual([15000, 300000]);
   });
 
   it("sets the month's spending against the same days of the month before", () => {
@@ -108,7 +118,40 @@ describe("front", () => {
     ], 0, "2026-11-30")!;
     expect(chart.days.find((d) => d.date === TODAY)).toMatchObject({ cents: 10000, withCardCents: 2000 });
     expect(chart.low).toMatchObject({ date: addDays(TODAY, 2), cents: 7000, withCardCents: 3000 });
-    expect(chart.cardLow).toMatchObject({ date: addDays(TODAY, 1), cents: 8000, withCardCents: 1000 });
+    expect(chart.cardLow).toMatchObject({ date: addDays(TODAY, 1), cents: 8000, withCardCents: 1000, paymentsCents: 1000, everydayCents: 0 });
+  });
+
+  it("accounts for today, each folded row and both first negative dates through the low", () => {
+    const card: BalanceInput = { ...bal(-4000), id: "card", type: "credit_card" };
+    const expense = { date: addDays(TODAY, 2), name: "Bill", cents: -1000, source: "bill", category: "housing" };
+    const moves = [
+      { ...expense, date: addDays(TODAY, -1), cents: -99999 },
+      { ...expense, date: TODAY, cents: -3000 },
+      ...Array.from({ length: 7 }, () => expense),
+      { ...expense, cents: 1500, source: "income", category: "reimbursements" },
+      { ...expense, cents: null, source: "income", category: "reimbursements" },
+      { ...expense, date: addDays(TODAY, 5), cents: 40000, source: "income", category: "salary" },
+    ];
+    const chart = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(10000)], [card], moves, 1000, "2026-11-30")!;
+    expect(chart.low).toMatchObject({
+      date: addDays(TODAY, 4), cents: -2500, withCardCents: -6500, beforePay: true,
+      paymentsCents: 10000, everydayCents: 4000, incomingCents: 1500, missingIncome: true,
+      negativeOn: addDays(TODAY, 2),
+    });
+    const quiet = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(10000)], [card], [], 1000, "2026-11-30")!;
+    expect(quiet.low).toMatchObject({ negativeOn: addDays(TODAY, 11) });
+    expect(quiet.cardLow).toMatchObject({ negativeOn: addDays(TODAY, 7) });
+  });
+
+  it("uses the first negative date of the selected line through payday", () => {
+    const card: BalanceInput = { ...bal(-4000), id: "card", type: "credit_card" };
+    const payday = addDays(TODAY, 3);
+    const chart = buildBalanceTimeline(createContext(rows, [own], TODAY), [bal(10000)], [card], [
+      { date: payday, name: "Pay", cents: null, source: "income", category: "salary" },
+      { date: payday, name: "Bill", cents: -6000, source: "bill", category: "housing" },
+    ], 1000, "2026-11-30")!;
+    expect(chart.low).toMatchObject({ date: payday, cents: 1000, negativeOn: null, missingIncome: true });
+    expect(chart.cardLow).toMatchObject({ date: payday, withCardCents: -3000, negativeOn: payday, missingIncome: true });
   });
 
   it("names the lowest day from today on, and the same day less the cards' debt", () => {
