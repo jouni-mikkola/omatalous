@@ -2527,7 +2527,7 @@
    {
     "date": "2026-10-10",
     "cents": 450983,
-    "withCardCents": 165397,
+    "withCardCents": 450983,
     "forecast": true,
     "rangeCents": [
      450424,
@@ -2549,7 +2549,7 @@
    {
     "date": "2026-10-11",
     "cents": 445934,
-    "withCardCents": 160348,
+    "withCardCents": 445934,
     "forecast": true,
     "rangeCents": [
      444816,
@@ -2566,7 +2566,7 @@
    {
     "date": "2026-10-12",
     "cents": 440885,
-    "withCardCents": 155299,
+    "withCardCents": 440885,
     "forecast": true,
     "rangeCents": [
      439208,
@@ -2583,7 +2583,7 @@
    {
     "date": "2026-10-13",
     "cents": 435836,
-    "withCardCents": 150250,
+    "withCardCents": 435836,
     "forecast": true,
     "rangeCents": [
      433600,
@@ -2600,7 +2600,7 @@
    {
     "date": "2026-10-14",
     "cents": 430787,
-    "withCardCents": 145201,
+    "withCardCents": 430787,
     "forecast": true,
     "rangeCents": [
      427992,
@@ -2617,7 +2617,7 @@
    {
     "date": "2026-10-15",
     "cents": 421117,
-    "withCardCents": 135531,
+    "withCardCents": 421117,
     "forecast": true,
     "rangeCents": [
      417763,
@@ -2639,7 +2639,7 @@
    {
     "date": "2026-10-16",
     "cents": 416068,
-    "withCardCents": 130482,
+    "withCardCents": 416068,
     "forecast": true,
     "rangeCents": [
      412155,
@@ -2656,7 +2656,7 @@
    {
     "date": "2026-10-17",
     "cents": 411019,
-    "withCardCents": 125433,
+    "withCardCents": 411019,
     "forecast": true,
     "rangeCents": [
      406547,
@@ -2673,7 +2673,7 @@
    {
     "date": "2026-10-18",
     "cents": 405970,
-    "withCardCents": 120384,
+    "withCardCents": 405970,
     "forecast": true,
     "rangeCents": [
      400939,
@@ -2690,7 +2690,7 @@
    {
     "date": "2026-10-19",
     "cents": 400921,
-    "withCardCents": 115335,
+    "withCardCents": 400921,
     "forecast": true,
     "rangeCents": [
      395331,
@@ -2707,7 +2707,7 @@
    {
     "date": "2026-10-20",
     "cents": 392882,
-    "withCardCents": 107296,
+    "withCardCents": 392882,
     "forecast": true,
     "rangeCents": [
      386733,
@@ -2729,7 +2729,7 @@
    {
     "date": "2026-10-21",
     "cents": 387833,
-    "withCardCents": 102247,
+    "withCardCents": 387833,
     "forecast": true,
     "rangeCents": [
      381125,
@@ -2746,7 +2746,7 @@
    {
     "date": "2026-10-22",
     "cents": 382784,
-    "withCardCents": 97198,
+    "withCardCents": 382784,
     "forecast": true,
     "rangeCents": [
      375517,
@@ -2763,7 +2763,7 @@
    {
     "date": "2026-10-23",
     "cents": 772735,
-    "withCardCents": 487149,
+    "withCardCents": 772735,
     "forecast": true,
     "rangeCents": [
      764909,
@@ -2786,7 +2786,17 @@
   "low": {
    "date": "2026-10-22",
    "cents": 382784,
-   "withCardCents": 97198,
+   "withCardCents": 382784,
+   "rangeCents": [
+    375517,
+    393652
+   ],
+   "beforePay": true
+  },
+  "cardLow": {
+   "date": "2026-10-22",
+   "cents": 382784,
+   "withCardCents": 382784,
    "rangeCents": [
     375517,
     393652

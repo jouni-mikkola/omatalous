@@ -11,7 +11,7 @@ import type { DashboardData } from "../../types.ts";
 export function Numbers({ data, withCard }: { data: DashboardData; withCard: boolean }) {
   const month = monthLong(data.range.to.slice(0, 7)).replace(/ \d{4}$/, "");
   const front = data.front;
-  const low = data.timeline?.low;
+  const low = withCard && data.timeline?.cardLow ? data.timeline.cardLow : data.timeline?.low;
   // the low day is a range after today, shifted by the cards' debt as the line is
   const shift = withCard && low?.withCardCents != null ? low.withCardCents - low.cents : 0;
   const lowRange = low?.rangeCents && low.rangeCents[0] !== low.rangeCents[1] ? t("home.tl_range", { from: answerMoney(low.rangeCents[0] + shift), to: answerMoney(low.rangeCents[1] + shift) }) : null;

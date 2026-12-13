@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildDashboard } from "../src/analysis/dashboard.ts";
 import { cashAhead } from "../src/analysis/ahead.ts";
 import { cardsInFlight } from "../src/analysis/ahead-moves.ts";
 import { balanceWalk } from "../src/analysis/balance-walk.ts";
@@ -39,6 +40,17 @@ const ninths = (until: IsoDate): IsoDate[] => ["03", "04", "05", "06", "07", "08
 const statements = (until: IsoDate, daily: number): Transaction[] => ninths(until).slice(1).flatMap((d, i) => move(d, daysBetween(ninths(until)[i]!, d) * daily));
 
 describe("the window: a card's bill", () => {
+  it("counts a full bill only once in the balance less card debt", () => {
+    const today = "2026-10-20";
+    const ctx = createContext([...days(today, 1000), ...statements(today, 1000)], [own, card], today);
+    const data = buildDashboard(ctx, { from: "2026-10-01", to: today }, [bal(own, 105_000, today), bal(card, -11_000, today)]);
+    expect(data.front!.upcoming.rows).toContainEqual(expect.objectContaining({ source: "card", cardId: card.id, date: "2026-11-09", cents: -11_000 }));
+    expect(data.ahead!.everydayPerDayCents).toBe(3000);
+    const line = data.timeline!;
+    expect(line.days.at(-1)).toMatchObject({ date: "2026-11-19", cents: 4000, withCardCents: 4000 });
+    expect(line.days.filter((d) => d.forecast).every((d) => d.withCardCents! > 0)).toBe(true);
+  });
+
   it("a card paid as it goes, many times a month, has no bill: its purchases are everyday spending", () => {
     const today = "2026-10-12";
     // 25 euros a day on the card, paid from the own account every third or fourth day

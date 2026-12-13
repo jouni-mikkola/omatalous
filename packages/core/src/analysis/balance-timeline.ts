@@ -1,4 +1,4 @@
-// Decision: what the checking accounts held each day of the last 90 days and what they will hold until the pay after the next one, with the pays and bills as marks
+// Decision: what the checking accounts held each day of the last 90 days and what they will hold through the next pay, with the pays and bills as marks
 import { dayNumber, fromDayNumber } from "../dates.ts";
 import type { BalanceInput, IsoDate } from "../types.ts";
 import { balanceWalk } from "./balance-walk.ts";
@@ -14,6 +14,8 @@ export interface ComingMove {
   cents: number | null;
   source: string;
   category: string | null;
+  /** Only a payment to this specific connected card can reduce its debt. */
+  cardId?: string;
 }
 
 interface TimelineRow {
@@ -26,7 +28,7 @@ interface TimelineDay {
   date: IsoDate;
   /** The balance at the end of the day: walked back from the banks' balances in the past; today's is the banks' balance as it is, and the days after are expected, with the rows still due today in them. */
   cents: number;
-  /** The same day less what the credit cards owe: walked from the cards' balances in the past, today's debt held on the days after. null where a card's balance is not known yet, and on every day without a card. */
+  /** The same day less what the credit cards owe: walked from the cards' balances in the past, then reduced as each bill is paid. null where a card's balance is not known yet, and on every day without a card. */
   withCardCents: number | null;
   /** After today: the balance is an expectation. */
   forecast: boolean;
@@ -46,13 +48,20 @@ interface TimelineDay {
  * The checking accounts' balance as one line a day: the banks' balances walked back over the booked rows (`balanceWalk`)
  * and, after today, the same start moved by the coming rows on their dates and the everyday spending of a day (the one rate
  * of the running month, `AheadData.everydayPerDayCents`, without one-offs and fixed bills, which stand on their own dates). `days` runs oldest first
- * from the first day every account's balance is known (at most 90 days back) to `until`, the pay after the next one.
+ * from the first day every account's balance is known (at most 90 days back) to the next pay or the end of the forecast.
  */
 export interface BalanceTimeline {
   days: TimelineDay[];
-  /** The lowest day from today (from tomorrow when a row is due today) to the day before the next pay (the earliest of equal ones) and the same day less the cards' debt (null without a card). `beforePay` is false when no pay is expected on the line or the next one is the first day looked at: the low is then of the whole line. null on a line that ends at the newest row and has no days ahead. */
-  low: { date: IsoDate; cents: number; withCardCents: number | null; rangeCents: [number, number] | null; beforePay: boolean } | null;
+  /** The earliest low through the last day drawn, starting tomorrow when a row is still due today. */
+  low: TimelineLow | null;
+  /** The same search on the balance after card debt. A payment can put the two lows on different days. */
+  cardLow: TimelineLow | null;
 }
+
+type TimelineLow = Pick<TimelineDay, "date" | "cents" | "withCardCents" | "rangeCents"> & {
+  /** A pay is expected on the line and this low comes before it. */
+  beforePay: boolean;
+};
 
 interface DayRows {
   rows: TimelineRow[];
@@ -96,13 +105,16 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   if (past.length < 2) return null;
 
   const cardWalks = cards.map((b) => balanceWalk(ctx, b));
+  // Walk the actual debt separately for each card. An overpayment on one
+  // cannot settle another and a payment made today affects only the forecast.
+  const paid = new Map<string, number>();
   const owedOn = (day: number): number | null => {
     if (cardWalks.length === 0) return null;
     let owed = 0;
-    for (const w of cardWalks) {
+    for (const [i, w] of cardWalks.entries()) {
       const cents = w?.at(Math.min(day, today)) ?? null;
       if (cents === null) return null;
-      owed += Math.max(0, -cents);
+      owed += Math.max(0, -cents - (paid.get(cards[i]!.id) ?? 0));
     }
     return owed;
   };
@@ -133,9 +145,11 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     if (isEarnedIncome(t)) entry.pay = true;
     else if (ctx.fixedIds.has(t.id)) entry.bill = true;
   }
+  const bills = new Map<number, { card: string; cents: number }[]>();
   for (const r of coming) {
     const day = dayNumber(r.date);
     if (day < today || day > last) continue;
+    if (r.cardId && r.cents !== null && r.cents < 0) bills.set(day, [...(bills.get(day) ?? []), { card: r.cardId, cents: -r.cents }]);
     const entry = dayOf(day);
     // a row due today is not booked: today's list holds booked rows only (the level below takes the due ones), the day keeps its marks
     if (day > today) entry.rows.push({ name: r.name, cents: r.cents });
@@ -146,11 +160,16 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
   const days: TimelineDay[] = past.map(({ day, cents }) => ({ date: fromDayNumber(day), cents, withCardCents: less(cents, day), forecast: false, rangeCents: null, ...flagsOf(rowsOf.get(day)) }));
   // a row due today and not booked yet (a pay, a bill) is not in the bank's balance: today's point is that balance, the days after hold the row
   const dueToday = coming.filter((r) => dayNumber(r.date) === today).reduce((total, r) => total + (r.cents ?? 0), 0);
+  function settle(day: number) {
+    for (const bill of bills.get(day) ?? []) paid.set(bill.card, (paid.get(bill.card) ?? 0) + bill.cents);
+  }
+  settle(today);
   let level = past.at(-1)!.cents + dueToday;
   // the same walk at the high and at the low end of the everyday spending: what the line may be, not what it will be
   let worst = level;
   let best = level;
   for (let day = today + 1; day <= last; day++) {
+    settle(day);
     const entry = rowsOf.get(day);
     const rows = entry?.rows.reduce((total, r) => total + (r.cents ?? 0), 0) ?? 0;
     level += rows - everydayPerDayCents;
@@ -159,16 +178,17 @@ export function buildBalanceTimeline(ctx: AnalysisContext, counted: readonly Bal
     const rangeCents: [number, number] | null = everydayRange ? [Math.min(Math.round(worst), Math.round(level)), Math.max(Math.round(best), Math.round(level))] : null;
     days.push({ date: fromDayNumber(day), cents: Math.round(level), withCardCents: less(Math.round(level), day), forecast: true, rangeCents, ...flagsOf(entry) });
   }
-  if (endsAt) return { days, low: null };
-  // today's point is the balance before the rows due today are booked, so with one due (the pay) the low is looked for from tomorrow
+  if (endsAt) return { days, low: null, cardLow: null };
+  // Today's point is the bank balance, before any outstanding payments.
+  // Stop at the next pay, including bills and unknown income on that day.
   const from = coming.some((r) => dayNumber(r.date) === today) ? today + 1 : today;
-  const ahead = days.filter((d) => dayNumber(d.date) >= from);
-  // the pay that comes next, not the one after it: the low is the lowest day before it
-  const nextPay = days.find((d) => d.forecast && d.pay && dayNumber(d.date) > today)?.date;
-  const before = nextPay ? ahead.filter((d) => d.date < nextPay) : [];
-  const scope = before.length ? before : ahead;
-  const low = scope.reduce((lowest, d) => (d.cents < lowest.cents ? d : lowest));
-  // nothing past the next pay is drawn: its size, its day and the spending after it are not known well enough to be a line
-  const end = nextPay ? days.findIndex((d) => d.date === nextPay) : -1;
-  return { days: end >= 0 ? days.slice(0, end + 1) : days, low: { date: low.date, cents: low.cents, withCardCents: low.withCardCents, rangeCents: low.rangeCents, beforePay: before.length > 0 } };
+  const end = days.findIndex((d) => d.forecast && d.pay);
+  const drawn = end >= 0 ? days.slice(0, end + 1) : days;
+  const ahead = drawn.filter((d) => dayNumber(d.date) >= from);
+  function lowest(field: "cents" | "withCardCents"): TimelineLow | null {
+    if (ahead.some((d) => d[field] === null)) return null;
+    const low = ahead.reduce((a, b) => b[field]! < a[field]! ? b : a);
+    return { date: low.date, cents: low.cents, withCardCents: low.withCardCents, rangeCents: low.rangeCents, beforePay: end >= 0 && low !== days[end] };
+  }
+  return { days: drawn, low: lowest("cents"), cardLow: lowest("withCardCents") };
 }
