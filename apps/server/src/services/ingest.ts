@@ -69,7 +69,7 @@ function closest<T extends Party>(candidates: readonly T[], party: Party): T | u
   return candidates.find((c) => fold(c.merchant) === fold(party.merchant)) ?? candidates[0];
 }
 
-type Entry = { r: RawTransaction; id: string; party: Party; bankReferenceKey?: string; storedBooking?: boolean };
+type Entry = { r: RawTransaction; id: string; party: Party; bankOrdinal?: number; bankReferenceKey?: string; storedBooking?: boolean };
 type Hold = Awaited<ReturnType<FinanceRepo["pendingRows"]>>[number];
 
 function evidence(p: StoredParty | RawTransaction, key: string | null | undefined, e: Entry): number {
@@ -202,7 +202,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
     const occurrence = seenBase.get(counter) ?? 0;
     seenBase.set(counter, occurrence + 1);
     const id = stableId(`${accountId}|${r.status}|${base}|${occurrence}`);
-    entries.push({ r, id, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, alternateDescription: r.alternateDescription, source } });
+    entries.push({ r, id, bankOrdinal: occurrence, party: { merchant: normalizeMerchant(r.counterparty, r.description), counterparty: r.counterparty, description: r.description, identityDescription: r.identityDescription, alternateDescription: r.alternateDescription, source } });
   }
 
   const stored = await repo.pendingRows(accountId);
@@ -305,6 +305,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       id,
       accountId,
       bankReferenceKey: entry.bankReferenceKey,
+      bankOrdinal: entry.bankOrdinal,
       ...(old?.id === id && old.importOrigin && { importOrigin: old.importOrigin }),
       bookingDate: r.bookingDate,
       valueDate: r.valueDate,

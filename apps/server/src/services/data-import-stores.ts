@@ -131,7 +131,7 @@ const IMPORT_STORES: readonly ImportStore[] = [
       counterparty: maybe(bankText()), counterparty_iban: maybe(text(40, 0)), description: maybe(bankText()), reference: maybe(bankText()), mcc: maybe(text(10, 0)),
       merchant: bankText(), category: text(60), category_source: oneOf(CATEGORY_SOURCES), is_transfer: flag, source: word, imported_at: at,
       bank_txn_code: maybe(text(40, 0)),
-      import_account_id: maybe(id), import_payment_id: maybe(id),
+      import_account_id: maybe(id), import_payment_id: maybe(id), import_ordinal: maybe(whole(0, Number.MAX_SAFE_INTEGER)),
       purchase_date: maybe(day), balance_after_cents: maybe(cents), bank_type: maybe(text(60, 0)), paying_card: maybe(text(4, 4, /^\d{4}$/)),
     },
     extra: ["owner_username", "signature"],

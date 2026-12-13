@@ -2,7 +2,7 @@ import { fold, isCardEnvelopeOnly, type RawTransaction } from "@banking/core";
 import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-repo.ts";
 import { stableId } from "../platform/ids.ts";
 
-type Entry = { r: RawTransaction; id: string; bankReferenceKey?: string };
+type Entry = { r: RawTransaction; id: string; bankOrdinal?: number; bankReferenceKey?: string };
 type Group = { rows: Entry[]; saved: Map<string, StoredParty>; accountId: string };
 
 /** Index by account and bank reference, including when a hold becomes a booking. Keep the existing row ids. */
@@ -205,6 +205,7 @@ function assign({ rows, saved, accountId }: Group, reserved: Set<string>): void 
     do {
       entry.id = stableId(`${accountId}|${r.status}|${base}|${number++}`);
     } while (saved.has(entry.id) || reserved.has(entry.id));
+    entry.bankOrdinal = number - 1;
     next.set(base, number);
   }
 }

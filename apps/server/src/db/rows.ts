@@ -58,7 +58,8 @@ export interface StoredTransaction extends Transaction {
   /** Internal lookup key supplied at ingest only. No account data or export needs it. */
   bankReferenceKey?: string | null;
   /** A pending payment that keeps its id through a refresh keeps the inputs that generated it. */
-  importOrigin?: { account: string | null; payment: string | null; hint: string | null };
+  importOrigin?: { account: string | null; payment: string | null; hint: string | null; ordinal: number | null };
+  bankOrdinal?: number;
   userId: string;
   valueDate: string | null;
   reference: string | null;

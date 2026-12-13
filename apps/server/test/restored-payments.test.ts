@@ -91,6 +91,48 @@ describe.each(["same", "before", "after"] as const)("a restored account, bank li
     expect((await t.rows())[0]).toMatchObject({ category: "groceries", categorySource: "user" });
   });
 
+  it.each(["settled", "gone", "older", "backfill", "many"])("keeps a sparse hold when an earlier occurrence is %s", async (mode) => {
+    const a = await withAccount();
+    const held = { ...payments[1]!, status: "pending" as const };
+    const position = mode === "many" ? 160 : 1;
+    const earlier = Array.from({ length: position }, (_, i) => ({ ...part(i + 3, "a" + i), status: "pending" as const }));
+    if (mode === "settled" || mode === "backfill") {
+      await a.fetchBank([part(3, "a0"), ...earlier, held]);
+    } else {
+      await a.fetchBank([...earlier, held]);
+      await a.fetchBank([held]);
+    }
+    const hold = (await a.repo.pendingRows("chk"))[0]!;
+    expect(hold.reference).toBe("b");
+    await a.repo.setUserCategory(hold.id, "groceries");
+    await a.repo.setNote(hold.id, "hold", "2026-10-08T11:00:00Z");
+    const file = await exportOf(a.admin);
+    const saved = file.transactions.find((r: { id: string }) => r.id === hold.id);
+    expect(saved.import_ordinal).toBe(position);
+    if (mode === "older") {
+      delete saved.import_ordinal;
+      delete saved.import_account_id;
+    }
+    const b = await setupApp();
+    const repo = b.s.finance(b.adminId);
+    if (order === "before") await repo.upsertAccount(account);
+    await importFile(b.admin, file);
+    if (order === "after") {
+      await repo.upsertAccount(account);
+      await foldCsvAccounts(repo);
+    }
+    const id = order === "same" ? "chk" : account.id;
+    const final = [part(7.5, "b", "2026-10-09")];
+    if (mode === "backfill") await ingestTransactions(repo, id, final, "enablebanking", { keepPending: true });
+    await ingestTransactions(repo, id, final, "enablebanking");
+    expect(await repo.pendingRows(id)).toHaveLength(0);
+    const now = await repo.transactionsOfAccount(id);
+    expect(now).toHaveLength(file.transactions.length);
+    const chosen = now.find((r) => r.reference === "b")!;
+    expect(chosen).toMatchObject({ amountCents: -750, category: "groceries", categorySource: "user" });
+    expect((await repo.notesOf([chosen.id])).get(chosen.id)).toBe("hold");
+  });
+
   it.each([
     { price: 900, initial: "c", final: { reference: "c" } },
     { price: 950, initial: "c", final: { reference: "c" } },

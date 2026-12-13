@@ -234,6 +234,7 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
         bank_txn_code: row.bank_txn_code!,
         // A bank can return the same account under a new local id. The payment's original
         // seed remains valid even when another member already occupies either id here.
+        import_ordinal: bank && row.import_account_id ? row.import_ordinal ?? null : null,
         import_account_id: bank ? (row.import_account_id ?? null) : null,
         import_account_hint: bank && !row.import_account_id ? row.account_id! : null,
         import_payment_id: bank ? (row.import_payment_id ?? (id === fid ? null : fid)) : null,
