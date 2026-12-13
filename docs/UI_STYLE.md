@@ -95,11 +95,9 @@ every other rule of this file, and a text that fails one is removed, not reworde
   tiedoston itse*. When a figure cannot be made, its place is empty or holds one short status with a link to what mends
   it. A wait and a failure are still said, as Tone and Sentences below tell.
 - A date the page already shows is not said again, and no line tells when the page was updated (*Päivitetty tänään*,
-  *Tänään 12.11.*). The one exception is Yhteenveto, whose quiet line at the foot of the answer card tells when the oldest bank
-  account was fetched (*Päivitetty 13.10. klo 14.20*). It is not drawn on another page, and not while a notice already
-  tells that time. The time of each fetch is in Asetukset > Pankit ja tilit. Old data is one notice at most: *Pankkitiedot
-  ovat vanhoja* with Hae nyt, or the account and its age (*Tilin Käyttö tiedot ovat 8 päivää vanhoja*) with Yhdistä
-  uudelleen. A consent notice of the same connection speaks for its accounts, so the second notice is not drawn.
+  *Tänään 12.11.*). In Yhteenveto, *Pankit* opens the time of each account's last complete update. Old data adds
+  one notice, with the account and its age. Offer *Hae nyt* for a late update or *Yhdistä uudelleen* for a broken
+  connection only to its holder. A consent notice of the same connection speaks for its accounts.
 - A status is at most three words: *Voimassa 9.4.2027 asti*, *Ei käytössä*, *Täsmää*.
 - An empty part is one line of at most five words (*Ei lainoja*), or it is not drawn. No *juuri nyt*. A line that names
   what the reader has not done yet and offers the act may keep *vielä*.

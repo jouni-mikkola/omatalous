@@ -8,12 +8,12 @@ import { HomeSkeleton } from "../components/home/Skeleton.tsx";
 import { ErrorCard } from "../components/ErrorCard.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { useApi } from "../hooks.ts";
-import { freshnessNotice, stampText } from "../open-sync.ts";
 import { periodRange } from "../period.ts";
 import type { DashboardData, Meta, Scope } from "../types.ts";
 import "../styles/home.css";
 import { t } from "../text.ts";
 
+const BankUpdates = lazy(() => import("../components/home/BankUpdates.tsx"));
 const Entries = lazy(() => import("../components/home/Entries.tsx"));
 const FirstFetch = lazy(async () => ({ default: (await import("../components/home/FirstFetch.tsx")).FirstFetch }));
 const FirstRun = lazy(async () => ({ default: (await import("./FirstRun.tsx")).FirstRun }));
@@ -37,6 +37,7 @@ export function Overview({
   // the line and the low figure follow one switch: the balance, or the balance less the cards' debt
   const [selected, select] = useState<{ key: string; value: Selection } | null>(null);
   const [withCard, setWithCard] = useState(false);
+  const [showBanks, setShowBanks] = useState(false);
   const hasData = meta.accounts.length > 0 || (scope === "household" && meta.sharedAccounts.length > 0);
   // no request while there are no accounts: the first one after demo data or a sync is a fresh fetch
   const now = useApi<DashboardData>(hasData ? `/api/dashboard${query({ ...periodRange("month", meta.anchor), scope })}` : null, true);
@@ -67,18 +68,20 @@ export function Overview({
   const key = scope + data.range.from + data.range.to;
   const figures = { data, today: meta.today, open: (value: Selection) => select({ key, value }) };
   const month = <Numbers {...figures} />;
-  const opened = new Date();
-  // the quiet line of the heading while the figures are current: an old-data warning of the frame tells the same time instead
-  const stamp = freshnessNotice(meta.freshness, null, opened)?.kind === "late" ? null : stampText(meta.freshness, opened);
+  const banks = meta.freshness && (
+    <button className="front-banks" type="button" aria-haspopup="dialog" onClick={() => setShowBanks(true)}>
+      {t("sync.banks")}<span aria-hidden="true"> ›</span>
+    </button>
+  );
   return (
     <div className={`page-grid front${now.loading ? " loading" : ""}`}>
       {status}
       {data.timeline ? (
-        <Timeline key={scope} timeline={data.timeline} today={meta.today} stamp={stamp} withCard={withCard} onWithCard={setWithCard}>{month}</Timeline>
+        <Timeline key={scope} timeline={data.timeline} today={meta.today} banks={banks} withCard={withCard} onWithCard={setWithCard}>{month}</Timeline>
       ) : (
         <div className="front-head">
           <h2 className="front-title">{t("nav.overview")}</h2>
-          {stamp && <p className="sync-stamp">{stamp}</p>}
+          {banks}
         </div>
       )}
       {!data.timeline && month}
@@ -86,6 +89,11 @@ export function Overview({
         <Spending {...figures} />
         <Coming data={data} today={meta.today} />
       </div>
+      {showBanks && meta.freshness && (
+        <Suspense fallback={<p role="status">{t("load.loading")}</p>}>
+          <BankUpdates freshness={meta.freshness} today={meta.today} close={() => setShowBanks(false)} />
+        </Suspense>
+      )}
       {selected?.key === key && (
         <Suspense fallback={<p role="status">{t("load.loading")}</p>}>
           <Entries selection={selected.value} scope={scope} range={data.range} today={meta.today} close={() => select(null)} />

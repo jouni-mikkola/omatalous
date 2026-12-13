@@ -284,12 +284,14 @@ describe("a link to one item", () => {
 });
 
 describe("old bank data", () => {
-  const item: ReviewItem = { kind: "fetch", id: "fetch:a1", cents: 0, accountName: "Käyttötili", at: "2026-09-20T05:00:00Z", ageMs: 3 * 86_400_000, bankAsks: false };
+  const item: ReviewItem = { kind: "fetch", id: "fetch:a1", cents: 0, accountName: "Käyttötili", at: "2026-09-20T05:00:00Z", ageMs: 3 * 86_400_000, shared: false, bankAsks: false };
   it("names the way out when the bank asks the person", () => {
-    expect(figureOf({ ...item, bankAsks: true }).line).toContain("Yhdistä uudelleen");
+    expect(questionOf({ ...item, bankAsks: true })).toBe("Vahvista tilin käyttö pankissasi.");
+    expect(questionOf({ ...item, shared: true })).toBe("Pyydä tilin jakajaa tarkistamaan pankkiyhteys.");
   });
-  it("is asked with the account and its age", () => {
+  it("shows the account and one exact update time", () => {
     expect(questionOf(item)).toBe("Pankkitiedot ovat vanhoja.");
-    expect(figureOf(item).line).toContain("Tilin Käyttötili tiedot ovat 3 päivää vanhoja.");
+    expect(nameOf(item)).toBe("Käyttötili");
+    expect(figureOf(item).line).toMatch(/^Päivitetty 20[.]9[.].*klo 8[.]00$/);
   });
 });

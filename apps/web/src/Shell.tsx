@@ -222,7 +222,7 @@ export function Shell() {
   const foot = footText(openSync, now);
   const consents = consentNotices(m.connections, m.accounts);
   // one notice for old data (it leaves out an account a consent notice speaks for)
-  const oldNotice = freshnessNotice(m.freshness, openSync, now);
+  const oldNotice = freshnessNotice(m.freshness, openSync);
   // the fetch failed twice in a row; an old-data notice already says the fetch failed or the figures are old
   const failingSync = !oldNotice && connectionHealth(m.lastRuns).length > 0;
   // first-run setup for the admin: address, schedule and the shared bank app
@@ -401,11 +401,11 @@ export function Shell() {
         {/* the dev server never serves a module's files, so a page of it has none to fail to load */}
         {import.meta.env.PROD && addOnLoadFailed() && <Notice tone="warning">{t("shell.addon_failed")}</Notice>}
         {oldNotice && (
-          <Notice tone="warning">
+          <Notice tone="warning" title={oldNotice.name}>
             {oldNotice.text}{" "}
             {oldNotice.kind === "action" ? (
               <a href={CONNECT_BANK_HASH}>{t("shell.reconnect")}</a>
-            ) : oldNotice.limited ? null : (
+            ) : oldNotice.kind === "shared" || oldNotice.limited ? null : (
               <Button variant="link" disabled={fetching} onClick={() => void fetchNow()}>
                 {fetching ? t("set.conn.fetching") : t("set.conn.fetch_now")}
               </Button>

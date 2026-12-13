@@ -23,7 +23,7 @@ const SPAN_DAYS: Record<Span, number> = { "1": 30, "2": 60, "3": 90 };
  * pointer, a touch or the arrow keys otherwise. The switch picks how far back the line starts. With `withCard` the line is the
  * balance less the cards' debt, from the first day every card's balance is known. The lowest day ahead is the one marked dot.
  */
-export function Timeline({ timeline, today, stamp, withCard, onWithCard, children }: { children: ReactNode; timeline: NonNullable<DashboardData["timeline"]>; today: string; stamp: string | null; withCard: boolean; onWithCard: (on: boolean) => void }) {
+export function Timeline({ timeline, today, banks, withCard, onWithCard, children }: { children: ReactNode; timeline: NonNullable<DashboardData["timeline"]>; today: string; banks: ReactNode; withCard: boolean; onWithCard: (on: boolean) => void }) {
   const [span, setSpan] = useState<Span>("2");
   const [at, setAt] = useState<number | null>(null);
   const all = timeline.days;
@@ -54,10 +54,8 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard, childre
   return (
     <section className="panel panel-ink timeline" aria-label={t("nav.overview")}>
       <header className="tl-head">
-        <div>
-          <h2 className="finding">{t("nav.overview")}</h2>
-          {stamp && <p className="sync-stamp">{stamp}</p>}
-        </div>
+        <h2 className="finding">{t("nav.overview")}</h2>
+        {banks}
       </header>
       <div className="tl-readout">
         <div className="tl-balance">

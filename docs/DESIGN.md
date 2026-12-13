@@ -140,10 +140,9 @@ token fails, move the colour and leave the test.
   place in every panel. A status of one line may stand under the name (`.card-sub`).
 - Empty line (`.empty`, `Empty` with no title): one line in the secondary colour at the height of a row, so a panel keeps
   its height when its first row comes. A part with nothing to show and nothing to do is not drawn.
-- Sync stamp (`.sync-stamp`): one quiet line at the foot of the answer panel of Yhteenveto, when the oldest bank account
-  was last fetched; not drawn while a notice tells that time. Old data adds one notice (late: with Hae nyt; action: with
-  Yhdistä uudelleen), never more than one, and the action question of Tarkistettavat comes from the same data
-  (`GET /api/review`).
+- Bank updates: the *Pankit* button in Yhteenveto opens an account table with the time of each update, oldest
+  first. The frame and Tarkistettavat ask only the holder to fetch or reconnect. Other members see which shared
+  account needs attention.
 - Foot (`.sheet-foot`): drawn only while a fetch runs or is held back, one sentence in the secondary text colour under a
   hairline. The app's name, licence and links are in Asetukset > Turvallisuus, not on every page.
 - Key figures: a row of panels, one figure each. The first figure of a page may use the display size.
