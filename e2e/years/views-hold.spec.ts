@@ -134,7 +134,7 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
   const { context, page } = await phone(browser);
   // the household has no bank to fail: the queue's answer gets the item of two failed fetches on the way, as open-sync.spec.ts
   // changes the answer of its route. Everything else of the answer is the server's own.
-  const at = new Date(Date.now() - 3_600_000).toISOString();
+  const at = "2024-05-08T09:34:00.000Z";
   await page.route("**/api/review", async (route) => {
     const answer = await route.fetch();
     const queue = await answer.json();
@@ -153,7 +153,7 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
     await openFetch(round);
     await expect(item, round).toBeVisible({ timeout: 20_000 });
     await expect(item.locator(".review-q"), round).toContainText("Kaksi viimeisintä pankkihakua epäonnistui.");
-    await expect(item.locator(".review-line"), round).toContainText("eikä tuonut tapahtumia.");
+    await expect(item.locator(".review-line"), round).toHaveText("Viimeisin yritys 8.5.2024 klo 12.34");
     await expect(item.getByRole("link", { name: "Katso tiedot" }), round).toBeVisible();
   }
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -163,6 +163,7 @@ test(`a failed fetch stays as an item of Tarkistettavat at ${WIDTH} px, over a r
   await expect(item.locator(".review-q", { hasText: "Kaksi viimeisintä pankkihakua epäonnistui." })).toHaveCount(0);
   await page.reload();
   await openFetch("after Ohita");
+  await expect(item.locator(".review-line")).toHaveText("Viimeisin yritys 8.5.2024 klo 12.34");
   await expect(item.locator(".review-q")).toContainText("Kaksi viimeisintä pankkihakua epäonnistui.", { timeout: 20_000 });
   await context.close();
 });
