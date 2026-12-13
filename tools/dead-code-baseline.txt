@@ -63,7 +63,6 @@ apps/web/src/components/EmptyStart.tsx firstRunSteps
 apps/web/src/components/Estimate.tsx approxText
 apps/web/src/components/MerchantAvatar.tsx initialsOf
 apps/web/src/components/bills/RecurringDrill.tsx MarkAction
-apps/web/src/components/home/FirstFetch.tsx fetchLines
 apps/web/src/components/loans/picture-size.ts sizeOfHeader
 apps/web/src/components/loans/read-source.ts MAX_PIXELS
 apps/web/src/components/loans/read-source.ts PLAIN_CORE
