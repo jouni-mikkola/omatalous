@@ -10,14 +10,19 @@
 /* the figure and the lines beside it wrap under each other when the room is short, as it is at enlarged text */
 .bc-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-16) var(--sp-32); align-items: end; }
 .bc-readout > div { flex: 1 1 auto; min-inline-size: 0; }
-.bc-readout > .bc-rows { flex: 1 1 16rem; max-inline-size: 20rem; }
+.bc-readout > .bc-totals { flex: 1 1 16rem; max-inline-size: 20rem; }
+.bc-progress { display: flex; margin-block-start: var(--sp-12); block-size: var(--sp-8); border-radius: var(--radius); overflow: hidden; }
+.bc-progress i { flex-basis: 0; }
+.bc-progress :first-child, .bc-rows li:first-child:not(:only-child) span::before { background: var(--tone-hi); }
+.bc-progress :last-child, .bc-rows li:last-child:not(:only-child) span::before { background: var(--tone-fg2); }
+.bc-rows:has(+ .bc-progress) span::before { content: ""; display: inline-block; inline-size: var(--sp-8); block-size: var(--sp-8); border-radius: 50%; margin-inline-end: var(--sp-8); }
 .bc-label { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--tone-fg2); }
 .bc-readout .hero-figure { margin: var(--sp-4) 0 0; }
 .bc-rows { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
 .bc-rows li { display: flex; justify-content: space-between; gap: var(--sp-16); color: var(--tone-fg2); }
 .bc-rows b { flex: none; color: var(--tone-fg); font-weight: var(--w-strong); }
 @media (max-width: 640px) {
-  .bc-readout { --fs-hero-fit: min(var(--fs-hero), 20vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 8vw); }
+  .bc-readout { --fs-hero-fit: min(var(--fs-hero), 16vw); --fs-hero-unit-fit: min(var(--fs-hero-unit), 6vw); }
   .bc-readout .fig-hero { font-size: var(--fs-hero-fit); }
   .bc-readout .fig-hero .fig-unit, .bc-readout .fig-hero .fig-dec { font-size: var(--fs-hero-unit-fit); }
 }

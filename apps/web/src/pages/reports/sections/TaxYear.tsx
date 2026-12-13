@@ -18,10 +18,14 @@ import { TAX_YEAR_ID } from "./ids.ts";
 type TaxYearReport = ReportsData["taxYear"];
 
 /** The rows are checked against the return to the cent, so they print cents: whole euros here would round one row differently than the income table does, which rounds its sources together. */
-const rowColumns = (): Column<TaxRow>[] => [
+const rowScale = (rows: readonly { cents: number }[]) =>
+  rows.length > 1 && rows.every((r) => r.cents >= 0) ? rows.reduce((max, r) => Math.max(max, r.cents), 0) : 0;
+
+const rowColumns = (scale: number): Column<TaxRow>[] => [
   { key: "name", label: t("sheet.name"), kind: "text", rowHead: true, cell: (r) => r.name },
   { key: "date", label: t("sheet.date"), kind: "date", cell: (r) => date(r.date) },
-  { key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (r) => r.cents },
+  { key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (r) => r.cents,
+    bar: scale > 0 ? { max: scale, value: (r) => r.cents, tone: "neutral" } : undefined },
 ];
 
 type TaxIncomeRow = TaxYearReport["income"]["types"][number];
@@ -53,7 +57,7 @@ function Rows({ caption, rows, total }: { caption: string; rows: readonly TaxRow
   return (
     <>
       <h3 className="list-title sheet-part">{caption}</h3>
-      <Table<TaxRow> caption={caption} rows={rows} rowKey={(r) => r.id} columns={rowColumns()} total={total && { label: total.label, cells: { amount: total.cents === null ? "–" : money(total.cents) } }} toolbar={false} />
+      <Table<TaxRow> caption={caption} rows={rows} rowKey={(r) => r.id} columns={rowColumns(rowScale(rows))} total={total && { label: total.label, cells: { amount: total.cents === null ? "–" : money(total.cents) } }} toolbar={false} />
     </>
   );
 }
@@ -66,6 +70,7 @@ export const hasTaxRows = (r: TaxYearReport): boolean =>
 export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryId: string) => string }) {
   if (!hasTaxRows(r)) return <div id={TAX_YEAR_ID}><Empty>{t("tax.empty", { year: r.year })}</Empty></div>;
   const say = (code: Parameters<typeof messageIn>[1], params?: Record<string, string | number>) => messageIn(language(), code, params as never);
+  const loanScale = rowScale(r.loanPayments);
   const earned = r.income.types.filter((x) => x.earned);
   const claims = r.income.types.filter((x) => x.type === "expense_claim");
   const other = r.income.types.filter((x) => !x.earned && x.type !== "expense_claim");
@@ -100,7 +105,8 @@ export function TaxYearSheet({ r, label }: { r: TaxYearReport; label: (categoryI
               columns={[
                 { key: "category", label: t("tax.category"), kind: "text", rowHead: true, cell: (p) => label(p.category) },
                 { key: "count", label: t("tax.count"), kind: "count", cell: (p) => String(p.count) },
-                { key: "amount", label: t("sheet.amount"), kind: "money", main: true, cents: (p) => p.cents },
+                { key: "amount", label: t("sheet.amount"), kind: "money", main: true, precision: "cents", cents: (p) => p.cents,
+                  bar: loanScale > 0 ? { max: loanScale, value: (p) => p.cents, tone: "debt" } : undefined },
               ]}
               toolbar={false}
             />

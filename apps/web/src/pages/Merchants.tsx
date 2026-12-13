@@ -130,6 +130,9 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
   const err = error ?? loadError;
   const categoryOf = (id: string) => meta.categories.find((c) => c.id === id);
   const categoryLabel = (id: string) => categoryOf(id)?.label ?? id;
+  // Use one scale across every page. Incoming-only merchants keep their plus sign.
+  const amount = (m: MerchantItem) => m.totalCents || m.inCents;
+  const scale = (items ?? []).reduce((max, m) => Math.max(max, amount(m)), 0);
   const columns: Column<MerchantItem>[] = [
     {
       key: "merchant",
@@ -192,7 +195,8 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
       label: t("mer.total"),
       kind: "money",
       main: true,
-      sort: (m) => m.totalCents || m.inCents,
+      sort: amount,
+      bar: scale > 0 ? { max: scale, value: amount, color: (m) => m.totalCents ? "var(--role-spending)" : "var(--role-income)" } : undefined,
       cell: (m) => (m.totalCents || !m.inCents ? money(m.totalCents, false) : `+${money(m.inCents, false)}`),
     },
     {
@@ -246,7 +250,7 @@ export function Merchants({ meta, params, scope }: { meta: Meta; params: URLSear
             )
           }
           drillLabel={(m) => t("mer.open", { merchant: m.merchant })}
-          page={50}
+          page={15}
           className="merchant-table"
           columns={columns}
         />

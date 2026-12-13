@@ -2,6 +2,7 @@
 import { isPayCategory } from "@banking/core";
 import { type ReactNode, useState } from "react";
 import { BillGrid, billDelta, type GridBill } from "../../charts/BillGrid.tsx";
+import { css } from "../../css.ts";
 import { MonthBars } from "../../charts/MonthBars.tsx";
 import { answerMoney, dayHeading, monthLong, rowMoney } from "../../format.ts";
 import { t } from "../../text.ts";
@@ -13,9 +14,6 @@ const STATE_TEXT = { paid: "bills.total_paid", known: "bills.status_known", esti
 
 /** The bills and loan payments of a month as the grid draws them: the ones a card or another account pays are in no sum, so not here. */
 const isBlock = (r: CalBill): boolean => (r.kind === "bill" || r.kind === "loan") && !r.onCard;
-
-/** A sum in whole euros as the page shows it (`answerMoney`): the headline adds the rows as they read, so 725 and 915 make 1 640. */
-const wholeEuros = (cents: number): number => Math.round(cents / 100) * 100;
 
 /**
  * Laskut's panel: one month of the twelve as a calendar, the twelve months as bars under it to pick from, and over it the month's
@@ -31,7 +29,7 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
   const picked = blocks.find((b) => b.key === pickedKey) ?? null;
   const sums = picked?.row.seriesId ? (history.get(picked.row.seriesId) ?? []).filter((v): v is number => v !== null).slice(-3) : [];
   const change = picked?.row.diffCents === undefined ? null : billDelta(picked.row.diffCents);
-  const headline = month === calendar.months[0] ? wholeEuros(month.paidCents) + wholeEuros(month.billsCents) : month.wholeBillsCents;
+  const running = month === calendar.months[0];
   const pick = (key: string | null) => {
     setPickedKey(key);
     onPick(blocks.find((b) => b.key === key)?.row.seriesId ?? null);
@@ -45,20 +43,28 @@ export function BillCalendar({ calendar, history, today, action, onPick }: { cal
       <div className="bc-readout">
         <div>
           <p className="kicker bc-label">{t("bills.hero_kicker", { month: monthLong(month.month) })}</p>
-          <HeroFigure text={answerMoney(headline)} />
+          <HeroFigure text={rowMoney(month.wholeBillsCents)} />
         </div>
-        <ul className="bc-rows">
-          {month === calendar.months[0] && (
+        <div className="bc-totals">
+          <ul className="bc-rows">
+            {running && (
+              <li>
+                <span>{t("bills.total_paid")}</span>
+                <b className="num">{rowMoney(month.paidCents)}</b>
+              </li>
+            )}
             <li>
-              <span>{t("bills.total_paid")}</span>
-              <b className="num">{answerMoney(month.paidCents)}</b>
+              <span>{t("bills.total_coming")}</span>
+              <b className="num">{rowMoney(month.billsCents)}</b>
             </li>
+          </ul>
+          {running && month.wholeBillsCents > 0 && (
+            <div className="bc-progress" aria-hidden="true">
+              <i ref={css({ "flex-grow": month.paidCents })} />
+              <i ref={css({ "flex-grow": month.billsCents })} />
+            </div>
           )}
-          <li>
-            <span>{t("bills.total_coming")}</span>
-            <b className="num">{answerMoney(month.billsCents)}</b>
-          </li>
-        </ul>
+        </div>
       </div>
       <BillGrid key={month.month} month={month.month} bills={blocks} payDays={payDays} today={today} pickedKey={picked?.key ?? null} onPick={pick} />
       <p className="bc-pick" aria-live="polite">
