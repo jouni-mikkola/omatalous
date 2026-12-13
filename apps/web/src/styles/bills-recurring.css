@@ -3,6 +3,7 @@
 @layer pages {
 /* the list stands on the page's ground with no card: the room of the card's edge is kept, so the opening buttons stay off the screen's edge */
 .rec-card { padding-inline: var(--sp-16); }
+.rec-card .list-title { overflow-wrap: anywhere; hyphens: auto; }
 .rec-table .tc-mark { max-inline-size: 100%; min-inline-size: 0; }
 .rec-table .tc-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); min-inline-size: 0; white-space: normal; }
 .rec-name { font-weight: var(--w-strong); overflow-wrap: anywhere; }

@@ -26,6 +26,14 @@ for (const { width, scale } of [{ width: 390, scale: 100 }, { width: 390, scale:
     }
     expect(await rows.count(), "rows").toBeGreaterThan(5);
 
+    const fits = await page.locator(".bc-readout").evaluate((el) => {
+      const area = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll(".fig, li, b")).every((row) => {
+        const rect = row.getBoundingClientRect();
+        return rect.left >= area.left - 1 && rect.right <= area.right + 1 && row.scrollWidth <= row.clientWidth + 1;
+      });
+    });
+    expect(fits, "every monthly amount fits the readout").toBe(true);
     const edge = await page.locator("#laskut-taulukko, .bc-panel").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().width > 0).map((el) => {
         const box = el.getBoundingClientRect();
