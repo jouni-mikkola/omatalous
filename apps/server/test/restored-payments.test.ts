@@ -91,10 +91,18 @@ describe.each(["same", "before", "after"] as const)("a restored account, bank li
     expect((await t.rows())[0]).toMatchObject({ category: "groceries", categorySource: "user" });
   });
 
-  it.each([900, 950])("keeps a sparse occurrence after two file twins, final price %i", async (price) => {
+  it.each([
+    { price: 900, initial: "c", final: { reference: "c" } },
+    { price: 950, initial: "c", final: { reference: "c" } },
+    { price: 950, initial: null, final: { reference: "c" } },
+    { price: 950, initial: "c", final: { reference: null } },
+    { price: 950, initial: null, final: { reference: null, description: "Purchase", identityDescription: "Osto c" } },
+    { price: 950, initial: "c", final: { reference: null, description: "Purchase", alternateDescription: "Osto c" } },
+  ])("keeps a sparse occurrence after two file twins, $initial to $final at $price", async ({ price, initial, final }) => {
+    const third = { ...payments[2]!, reference: initial };
     const a = await withAccount();
     await a.importCsv(payments.slice(0, 2).map((r) => ({ ...r, externalId: null })));
-    expect(await a.fetchBank(payments)).toMatchObject({ skipped: 2, inserted: 1 });
+    expect(await a.fetchBank([...payments.slice(0, 2), third])).toMatchObject({ skipped: 2, inserted: 1 });
     const file = await exportOf(a.admin);
     const b = await setupApp();
     const repo = b.s.finance(b.adminId);
@@ -107,7 +115,7 @@ describe.each(["same", "before", "after"] as const)("a restored account, bank li
     const id = order === "same" ? "chk" : account.id;
     const before = await repo.transactionsOfAccount(id);
     expect(before).toHaveLength(3);
-    const result = await ingestTransactions(repo, id, [{ ...payments[2]!, amountCents: -price }], "enablebanking");
+    const result = await ingestTransactions(repo, id, [{ ...third, ...final, amountCents: -price }], "enablebanking");
     expect(result.inserted).toBe(0);
     const now = await repo.transactionsOfAccount(id);
     expect(now.map((r) => r.id)).toEqual(before.map((r) => r.id));

@@ -10,10 +10,12 @@ type Origin = { account: string; status: string; ids: Map<string, Old> };
 
 // A sparse match needs the same amount, a reference or a text supporting a corrected
 // price on the same day. These only bound the search. An id must still match in full.
-function evidence(day: string, amount: number, ref: string | null, text: string | null): string[] {
+function evidence(day: string, amount: number, ref: string | null, text: string | null, previous?: string): string[] {
   const keys = [day + "|amount|" + amount];
   if (ref) keys.push(day + "|ref|" + ref);
-  else keys.push(day + "|text|" + (text ?? ""));
+  // A correction may also supply or drop the reference, or update the message format.
+  if (text || !ref) keys.push(day + "|text|" + (text ?? ""));
+  if (previous && previous !== text) keys.push(day + "|text|" + previous);
   return keys;
 }
 
@@ -45,7 +47,7 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     let entry = series.get(r.externalId);
     if (!entry) series.set(r.externalId, (entry = { externalId: r.externalId, key: bankReferenceKey(accountId, r.externalId), count: 0, cues: new Set() }));
     entry.count++;
-    for (const cue of evidence(r.bookingDate, r.amountCents, r.reference, r.description)) entry.cues.add(cue);
+    for (const cue of evidence(r.bookingDate, r.amountCents, r.reference, r.description, r.identityDescription ?? r.alternateDescription)) entry.cues.add(cue);
   }
   const keys = new Map<string, string>();
   let work = 0;
