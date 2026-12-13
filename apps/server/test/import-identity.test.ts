@@ -281,12 +281,12 @@ describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (a
     expect((await target.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
   });
 
-  it("limits the missing positions, not the length of a legacy series", async () => {
+  it.each([false, true])("limits gaps instead of the length of a legacy series, resumed %s", async (resumed) => {
     const all = Array.from({ length: 135 }, (_, n) => payment(String(n), { amountCents: -100 - n }));
     const source = await withAccount();
     await source.fetchBank(all);
-    await source.db.run("UPDATE transactions SET bank_reference_key = NULL, import_account_id = NULL, import_ordinal = NULL, import_first_id = NULL");
-    expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(all.length);
+    await source.db.run("UPDATE transactions SET bank_reference_key = NULL, import_account_id = NULL, import_ordinal = NULL, import_first_id = NULL WHERE import_ordinal >= ?", [resumed ? all.length - 1 : 0]);
+    expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(resumed ? 1 : all.length);
     expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(0);
     const partial = await withAccount();
     await partial.fetchBank(all.slice(-1));

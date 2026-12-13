@@ -63,16 +63,32 @@ export async function fillBankReferences(
     after = String(rows.at(-1)!.id);
     await yieldToLoop();
   }
+  if (!pending.size) return filled;
+  // A past run may have committed only the beginning of a series. Its
+  // verified positions do not consume the allowance for missing positions.
+  const known = new Map<string, Set<number>>();
+  for (const { first } of pending.values()) known.set(first, new Set());
+  const done = await ctx.db.all<Row>(
+    `SELECT import_first_id, import_ordinal FROM transactions
+     WHERE user_id = ? AND source = ? AND import_ordinal > 0
+       AND import_first_id IN (SELECT value FROM json_each(?))`,
+    [ctx.userId, source, JSON.stringify([...known.keys()])],
+  );
+  for (const row of done) known.get(String(row.import_first_id))!.add(Number(row.import_ordinal));
   const writes: Statement[] = [];
   let work = 0;
   for (const [seed, series] of pending) {
     // Only gaps cost a probe. There is no upper limit on genuine repeats.
+    const earlier = known.get(series.first)!;
     let gaps = 128;
     for (let n = 1; series.rows.size && gaps; n++) {
       if (++work % 2000 === 0) await yieldToLoop();
       const original = stableId(seed + n);
       const copies = series.rows.get(original);
-      if (!copies) { gaps--; continue; }
+      if (!copies) {
+        if (!earlier.has(n)) gaps--;
+        continue;
+      }
       series.rows.delete(original);
       for (const row of copies) writes.push(update(row, series.account, series.first, n));
     }
