@@ -10,6 +10,9 @@ import type { DashboardData } from "../../types.ts";
 import { HeroFigure } from "../HeroFigure.tsx";
 import { Segmented } from "../ui/Segmented.tsx";
 
+// A forecast is approximate, but even a cent below zero is a shortfall.
+const balanceText = (cents: number) => cents !== 0 && Math.abs(cents) < 100 ? rowMoney(cents) : answerMoney(cents);
+
 type Span = "1" | "2" | "3";
 /** The days back each choice of the switch shows. */
 const SPAN_DAYS: Record<Span, number> = { "1": 30, "2": 60, "3": 90 };
@@ -42,7 +45,7 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard, childre
   const key = day.date === today ? "home.tl_label_today" : day.forecast ? "home.tl_label_future" : "home.tl_label_past";
   const label = t(card && !day.forecast ? "home.tl_label_card" : key, { date: dayHeading(day.date, today) });
   // after today a day is a range, so its figure says the two ends beside it
-  const rangeText = (range: [number, number] | null) => (range && range[0] !== range[1] ? t("home.tl_range", { from: answerMoney(range[0]), to: answerMoney(range[1]) }) : null);
+  const rangeText = (range: [number, number] | null) => (range && range[0] !== range[1] ? t("home.tl_range", { from: balanceText(range[0]), to: balanceText(range[1]) }) : null);
   const dayRange = day.forecast ? rangeText(day.rangeCents) : null;
   const pickDate = (date: string) => {
     const index = days.findIndex((d) => d.date === date);
@@ -59,7 +62,7 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard, childre
       <div className="tl-readout">
         <div className="tl-balance">
           <p className="kicker tl-label">{label}</p>
-          <HeroFigure text={answerMoney(day.cents)} bad={day.cents < 0} />
+          <HeroFigure text={balanceText(day.cents)} bad={day.cents < 0} />
           {dayRange && <p className="tl-range-text">{dayRange}</p>}
         </div>
         <ul className="tl-rows">
@@ -119,7 +122,7 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard, childre
             )}
             <button type="button" data-figure="low" className={lowCents < 0 ? "tl-point is-bad" : "tl-point"} aria-expanded={day.date === low.date} aria-pressed={day.date === low.date} onClick={() => pickDate(low.date)}>
               <span>{t(lowCents < 0 && negative === low.date ? "home.tl_negative_date" : "home.tl_low_date", { date: dayMonth(low.date) })}</span>
-              <Figure text={answerMoney(lowCents)} size="m" />
+              <Figure text={balanceText(lowCents)} size="m" />
               {low.missingIncome && <span>{t("home.tl_missing")}</span>}
             </button>
           </div>
@@ -130,15 +133,15 @@ export function Timeline({ timeline, today, stamp, withCard, onWithCard, childre
                 <i ref={css({ "flex-grow": low.everydayCents })} />
               </div>
               <div className="tl-key">
-                {low.paymentsCents > 0 && <span className="tl-payments">{t(card ? "home.tl_unreserved" : "home.tl_payments")} <b>{answerMoney(low.paymentsCents)}</b></span>}
-                {low.everydayCents > 0 && <span className="tl-everyday">{t("home.tl_everyday")} <b>{answerMoney(low.everydayCents)}</b></span>}
-                {low.incomingCents > 0 && <span>{t("home.tl_incoming")} <b>+{answerMoney(low.incomingCents)}</b></span>}
+                {low.paymentsCents > 0 && <span className="tl-payments">{t(card ? "home.tl_unreserved" : "home.tl_payments")} <b>{rowMoney(low.paymentsCents)}</b></span>}
+                {low.everydayCents > 0 && <span className="tl-everyday">{t("home.tl_everyday")} <b>{rowMoney(low.everydayCents)}</b></span>}
+                {low.incomingCents > 0 && <span>{t("home.tl_incoming")} <b>+{rowMoney(low.incomingCents)}</b></span>}
               </div>
             </div>
           )}
         </div>
       )}
-      <LiveReadout text={`${label} ${answerMoney(day.cents)}`} />
+      <LiveReadout text={`${label} ${balanceText(day.cents)}`} />
     </section>
   );
 }

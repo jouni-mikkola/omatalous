@@ -160,3 +160,32 @@ test("with the answer 3 s late the page keeps its place: its height changes less
   expect(Math.abs(after - before) / after, `the page was ${before} px high loading and ${after} px loaded`).toBeLessThan(MAX_JUMP);
   await context.close();
 });
+
+test("a shortfall of less than one euro keeps its sign and cents", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true });
+  await context.route(/\/api\/dashboard(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const last = data.timeline.days.at(-1);
+    last.cents = -1;
+    last.rangeCents = null;
+    Object.assign(data.timeline.low, { cents: -1, date: last.date, negativeOn: last.date, paymentsCents: 320001 });
+    await route.fulfill({ response, json: data });
+  });
+  const page = await open(context);
+  const low = page.locator(".tl-point[data-figure=low]");
+  await expect(low.locator(".fig")).toContainText("−0,01");
+  await low.click();
+  await expect(page.locator(".tl-balance .fig")).toContainText("−0,01");
+  await expect(page.locator(".tl-payments b")).toContainText("3 200,01");
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await page.locator("[data-figure=spend]").click();
+  const amount = page.locator(".home-entries [data-rt=main]");
+  await expect(amount.first()).toBeVisible();
+  expect(await amount.evaluateAll((cells) => cells.every((cell) => {
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    return text.getClientRects().length === 1 && cell.scrollWidth <= cell.clientWidth + 1;
+  }))).toBe(true);
+  await context.close();
+});

@@ -10,9 +10,15 @@ dialog.home-entries::backdrop { background: var(--backdrop); }
 .entry-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-8); color: var(--text-2); font-weight: var(--w-regular); }
 .entry-label time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @container (max-width: 16rem) {
-  .home-entries .rt-wrap .rt tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .home-entries .rt-wrap .rt tbody td[data-rt="main"] { grid-row: auto; grid-column: 1; text-align: end; white-space: normal; }
-  .home-entries .rt-wrap .rt tbody th { min-inline-size: 0; overflow-wrap: anywhere; }
+  /* A single column through the table and all its rows. Leave the headers
+     available to screen readers without reserving space beside the amounts. */
+  .home-entries .rt-wrap .rt, .home-entries .rt-wrap .rt tbody, .home-entries .rt-wrap .rt tbody :is(td, th) { display: block; inline-size: 100%; }
+  .home-entries .rt-wrap .rt thead { position: absolute; inline-size: var(--hairline); block-size: var(--hairline); overflow: hidden; clip-path: inset(50%); }
+  .home-entries .rt-wrap .rt tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--sp-12); border-block-end: var(--hairline) solid var(--grid); }
+  .home-entries .rt-wrap .rt tbody :is(td, th) { min-inline-size: 0; padding: 0; border: 0; }
+  .home-entries .rt-wrap .rt tbody td[data-rt="main"] { grid-row: auto; grid-column: 1; text-align: end; white-space: nowrap; }
+  .home-entries .rt-wrap .rt tbody th { overflow-wrap: anywhere; }
+  .home-entries .rt-wrap .rt tbody td[data-rt="main"], .entry-total b { --fs-sum-fit: min(var(--fs-body), 12cqi); font-size: var(--fs-sum-fit); }
 }
 .entry-link { display: inline-flex; align-items: center; min-block-size: var(--tap-min); margin-block-start: var(--sp-12); }
 }
