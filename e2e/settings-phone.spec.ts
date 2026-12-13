@@ -38,6 +38,13 @@ for (const scale of [100, 200]) {
       // the body is 16 px at the default size: the rem tokens follow the root
       expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize))).toBeCloseTo((16 * scale) / 100, 1);
       await checkText(page, id);
+      if (id === "server" && scale === 200) {
+        await page.setViewportSize({ width: 320, height: 900 });
+        expect(await page.locator(".setup-form > label.check > span").evaluateAll((spans) =>
+          spans.length > 0 && spans.every((span) => span.getBoundingClientRect().right <= 320 && span.scrollWidth <= span.clientWidth + 1),
+        )).toBe(true);
+        await page.setViewportSize({ width: 390, height: 900 });
+      }
       problems.push(...(await auditTables(page, 390, true)).map((p) => `${id}: ${p}`));
     }
     expect(problems).toEqual([]);
@@ -166,5 +173,46 @@ test("transaction names and the merchant sort menu fit after changing the text s
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
   }
+  await context.close();
+});
+
+test("six navigation labels and icons fit the bar at intermediate text sizes", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 320, height: 900 }, bypassCSP: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/#/overview");
+  await expect(page.locator(".nav a").first()).toBeVisible();
+  await page.addStyleTag({ content: "html { font-size: 150%; }" });
+  // A sixth link can be present. Use the longer English labels without changing the saved language.
+  expect(await page.locator(".nav").evaluate((nav) => {
+    const labels = ["Overview", "Transactions", "Bills", "Assets", "Reports", "Examples"];
+    while (nav.children.length < labels.length) nav.append(nav.firstElementChild!.cloneNode(true));
+    const links = Array.from(nav.querySelectorAll("a"));
+    links.forEach((link, index) => {
+      link.removeAttribute("data-short");
+      link.querySelector(".nav-label")!.textContent = labels[index]!;
+    });
+    const bar = nav.getBoundingClientRect();
+    return links.every((link) => Array.from(link.children).every((child) => {
+      const rect = child.getBoundingClientRect();
+      return !rect.width || (rect.top >= bar.top - 1 && rect.bottom <= bar.bottom + 1);
+    }));
+  })).toBe(true);
+  await context.close();
+});
+
+test("a registry tag leaves space for the payee at twice the text size", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 900 }, bypassCSP: true });
+  const page = await context.newPage();
+  await page.route(/\/api\/transactions\?/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    Object.assign(json.items[0], { amountCents: -1_234_567 });
+    Object.assign(json.items[1], { amountCents: -2580, categorySource: "industry", industry: { companyName: "Esimerkki Oy" } });
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/#/transactions?period=all");
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  const line = page.locator(".tx-line").filter({ has: page.locator('.tx-tag[title="Esimerkki Oy"]') });
+  await expect(line.locator(".tx-name")).toBeVisible();
   await context.close();
 });

@@ -112,6 +112,10 @@
   @container (max-width: 18rem) {
     .nav a { padding-inline: var(--ring); word-break: break-all; text-wrap: balance; }
   }
+  /* A long label can need three lines while the icon still shares the bar. */
+  @container (max-width: 18rem) and (height < 88px) {
+    .nav a { line-height: 1.05; }
+  }
   /* Two rows when each has room for a full touch target and the names need more space. */
   @container (max-width: 22rem) and (height >= 88px) {
     .nav a { grid-row: 1; height: calc(var(--tabbar-h) / 2); line-height: 1.1; }
