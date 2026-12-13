@@ -3,7 +3,7 @@
  * one transaction that adds the rest. Nothing here updates or deletes: a row is added with INSERT OR IGNORE, so a row that
  * appeared since the plan was made is kept as it is.
  */
-import { SIGNATURE_COLUMNS, type StoredParty, storedParty } from "./finance/transaction-signatures.ts";
+import { SIGNATURE_COLUMNS, type StoredParty, storedParty } from "./finance-repo.ts";
 import type { Db, SqlValue, Statement } from "./types.ts";
 
 /** Tables whose rows have an opaque id column `id` (the owner column is `user_id` where there is one). */
