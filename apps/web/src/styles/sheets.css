@@ -1,6 +1,6 @@
 /* The tax-year sheet of Raportit > Tulot ja menot: the print look. Printing hides the page but the sheet that asked (components/SheetActions.tsx marks it). */
 @layer pages {
-.tax .finding, .tax .kicker { overflow-wrap: anywhere; hyphens: auto; }
+.tax .finding, .tax .kicker, .tax .sheet-part { overflow-wrap: anywhere; hyphens: auto; }
 .sheet-part { margin-block: var(--sp-24) var(--sp-8); }
 @media print {
   html.printing-sheet body * { visibility: hidden; }
@@ -16,6 +16,9 @@
 /* the tax year's panel is one row: the name and the figure at the left, the two links at the right; a note under it takes the whole row */
 @layer pages {
 .tax-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-8) var(--sp-16); }
+.tax-strip > div:first-child { min-inline-size: 0; container-type: inline-size; }
+.tax-strip .fig-hero { --fs-hero-fit: min(var(--fs-hero), 15cqi); font-size: var(--fs-hero-fit); }
+.tax-strip .fig-hero .fig-unit, .tax-strip .fig-hero .fig-dec { --fs-hero-unit-fit: min(var(--fs-hero-unit), 6cqi); font-size: var(--fs-hero-unit-fit); }
 .tax-strip > .notice { grid-column: 1 / -1; }
 .tax-actions { display: inline-flex; align-items: center; gap: var(--sp-8); margin-inline-start: auto; }
 @media (max-width: 640px) {
