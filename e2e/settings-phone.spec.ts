@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { join } from "node:path";
 import { auditTables } from "./table-audit.ts";
 
@@ -9,6 +9,18 @@ import { auditTables } from "./table-audit.ts";
 const STATE = join(process.env.E2E_DIR ?? ".", "admin-state.json");
 const PAGES = ["members", "security", "server"];
 const TOP = ["overview", "transactions", "bills", "balances", "reports", "review"];
+
+// Even inside a panel that fits, a fixed line height can draw two lines on top of each other.
+async function checkText(page: Page, id: string) {
+  const cramped = await page.locator("main p, main .st-row, main .rt-kv, main .qc-a, main .badge, main .tc-delta, .nav-count").evaluateAll((nodes) =>
+    nodes.filter((node) => {
+      if (!node.getClientRects().length) return false;
+      const style = getComputedStyle(node);
+      return parseFloat(style.lineHeight) < parseFloat(style.fontSize);
+    }).map((node) => [node.nodeName, node.className]),
+  );
+  expect(cramped, id).toEqual([]);
+}
 
 for (const scale of [100, 200]) {
   test(`Asetukset, 390 px with a finger and text at ${scale} %: nothing scrolls sideways and every target is 44 px`, async ({ browser }) => {
@@ -25,6 +37,7 @@ for (const scale of [100, 200]) {
       await page.addStyleTag({ content: `html { font-size: ${scale}%; }` });
       // the body is 16 px at the default size: the rem tokens follow the root
       expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize))).toBeCloseTo((16 * scale) / 100, 1);
+      await checkText(page, id);
       problems.push(...(await auditTables(page, 390, true)).map((p) => `${id}: ${p}`));
     }
     expect(problems).toEqual([]);
@@ -75,6 +88,7 @@ test("the top pages, 390 px with a finger and text at 200 %: nothing scrolls sid
         });
       })).toBe(true);
     }
+    await checkText(page, id);
     problems.push(...(await auditTables(page, 390, true)).map((p) => `${id}: ${p}`));
   }
   expect(problems).toEqual([]);

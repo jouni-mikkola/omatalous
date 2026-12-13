@@ -13,7 +13,7 @@
 .auth-language select { min-height: var(--tap-floor); padding: 0 var(--sp-4); border-color: transparent; background: transparent; color: var(--text-2); font-size: var(--fs-small); }
 .auth-language select:hover { border-color: var(--control-edge-hover); }
 .auth-foot { margin: 0; color: var(--on-hero-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.auth-title { font-size: var(--fs-fig-m); line-height: 28px; margin: 0 0 4px; font-weight: 600; letter-spacing: 0; text-align: center; }
+.auth-title { font-size: var(--fs-fig-m); line-height: var(--lh-h2); margin: 0 0 4px; font-weight: 600; letter-spacing: 0; text-align: center; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: var(--sp-16); }
 .auth-form label { display: flex; flex-direction: column; gap: 4px; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; }
 .auth-form input { min-height: 44px; font-size: var(--fs-input); padding: 0 8px; font-weight: 400; color: var(--text); }

@@ -105,7 +105,7 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
 .rt-bar-track[data-tone="debt"] > span { background: var(--role-debt); }
 .rt-bar-track[data-tone="neutral"] > span { background: var(--role-neutral); }
 /* the change: text tokens carry the sign and the euros, the tinted ground and the arrow carry the tone */
-.tc-delta { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: 20px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.tc-delta { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: var(--radius-pill); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .rt-delta-arrow { font-size: var(--fs-small); }
 .rt-delta-bad { background: var(--bad-bg); }
 .rt-delta-bad .rt-delta-arrow { color: var(--bad); }
@@ -185,7 +185,7 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
 .rt-wrap[data-block] .rt tr[data-series-open] td.rt-series { display: flex; }
 
 /* a list of facts about one thing (KeyValue): the name at the left, the value at the right */
-.rt-kv { margin: 0; font-size: var(--fs-body); line-height: 20px; }
+.rt-kv { margin: 0; font-size: var(--fs-body); line-height: var(--lh-small); }
 .rt-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
 .rt-kv > div:last-child { border-bottom: 0; }
 .rt-kv dt { flex: none; color: var(--text-2); }

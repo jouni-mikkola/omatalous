@@ -9,7 +9,7 @@
 /* a phone: the answer takes the whole width, the switch goes under it */
 @media (max-width: 599px) { .qc-head { flex-direction: column; gap: 8px; } }
 .qc-q { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; color: var(--text); margin: 0; }
-.qc-a { font-size: var(--fs-body); line-height: 20px; color: var(--text-2); margin: 2px 0 0; max-width: 62ch; }
+.qc-a { font-size: var(--fs-body); line-height: var(--lh-small); color: var(--text-2); margin: 2px 0 0; max-width: 62ch; }
 .qc-a strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
 
 .qc-rule { border: 0; border-top: 1px solid var(--grid); margin: 24px 0; }
