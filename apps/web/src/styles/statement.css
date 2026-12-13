@@ -9,7 +9,7 @@
 /* a list or a dl of rows */
 .st-rows { margin: 0; padding: 0; list-style: none; }
 /* a row is 32 px: 7 px above and below a line of 18 px; name left, figure right, a line under the name when there is one */
-.st-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding: var(--cell-y) 0; border-bottom: 1px solid var(--grid); font-size: var(--fs-body); line-height: 18px; }
+.st-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; padding: var(--cell-y) 0; border-bottom: 1px solid var(--grid); font-size: var(--fs-body); line-height: 1.125rem; }
 .st-rows > .st-row:last-child { border-bottom: 0; }
 /* a name is cut, never wrapped; the whole name goes in `title` */
 .st-name { flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

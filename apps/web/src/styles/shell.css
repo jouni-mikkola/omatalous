@@ -46,7 +46,7 @@
 
 /* Tarkistettavat in the header: the word and the count of open questions when there are any, the same count the page shows */
 .review-link { gap: 8px; }
-.nav-count { box-sizing: border-box; min-inline-size: 20px; padding: 0 8px; border-radius: var(--radius-pill); border: 1px solid var(--on-ink); color: var(--on-ink); font-size: var(--fs-label); line-height: 18px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.nav-count { box-sizing: border-box; min-inline-size: 20px; padding: 0 8px; border-radius: var(--radius-pill); border: 1px solid var(--on-ink); color: var(--on-ink); font-size: var(--fs-label); line-height: 1.125rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 
 .topbar .segmented { background: var(--ink-2); border-color: transparent; flex: none; white-space: nowrap; }
 .topbar .segmented button { white-space: nowrap; padding: 0 8px; }
@@ -96,19 +96,32 @@
   .topbar-in:has(.scope-toggle) .brand { display: none; }
   .brand-word { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); }
   .scope-toggle { margin-left: 0; }
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  .nav { display: grid; grid-auto-flow: column dense; grid-auto-columns: minmax(var(--tap-min), auto); container-type: size; position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom); background: var(--surface); box-shadow: inset 0 var(--hairline) 0 var(--border); }
   .nav :focus-visible { outline-color: var(--accent); }
   /* the tabs (five, and a module's page after them) sized by their words, none under a finger's width */
   /* a word breaks only where the tabs no longer fit their width, as with text at 200 % */
   /* the icon above the word; the open page has a 2 px accent mark at the top edge and the accent for its colour */
-  .nav a { flex: 1 1 auto; flex-direction: column; gap: var(--sp-4); min-inline-size: var(--tap-min); height: var(--tabbar-h); justify-content: center; padding: 0 var(--sp-4); color: var(--text-2); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; overflow-wrap: anywhere; }
+  .nav a { flex-direction: column; gap: var(--sp-4); min-inline-size: var(--tap-min); height: var(--tabbar-h); justify-content: center; padding: 0 var(--sp-4); color: var(--text-2); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; overflow-wrap: anywhere; }
   .nav a:hover { background: none; color: var(--text); }
   .nav a[aria-current="page"] { background: none; color: var(--accent); box-shadow: inset 0 var(--ring) 0 var(--accent); }
   .nav-icon { display: block; flex: none; width: var(--avatar-s); height: var(--avatar-s); }
   /* a tab with a short label (Varat for Varat ja velat) shows it in the bar, where six tabs must fit; the link's text and name stay whole */
   .nav a[data-short] .nav-label { display: none; }
   .nav a[data-short]::after { content: attr(data-short); }
+  @container (max-width: 18rem) {
+    .nav a { padding-inline: var(--ring); word-break: break-all; text-wrap: balance; }
+  }
+  /* A long label can need three lines while the icon still shares the bar. */
+  @container (max-width: 18rem) and (height < 88px) {
+    .nav a { line-height: 1.05; }
+  }
+  /* Two rows when each has room for a full touch target and the names need more space. */
+  @container (max-width: 22rem) and (height >= 88px) {
+    .nav a { grid-row: 1; height: calc(var(--tabbar-h) / 2); line-height: 1.1; }
+    .nav a:nth-child(n + 4) { grid-row: 2; }
+    .nav a .nav-icon { display: none; }
+  }
   .app, #root > [role="status"] { padding: 0 max(var(--sp-12), env(safe-area-inset-right)) calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)) max(var(--sp-12), env(safe-area-inset-left)); }
 }
 

@@ -4,7 +4,9 @@
 @layer pages {
 /* the ended credits, as rows of the statement look; a label is told whole */
 .balance-rows { max-inline-size: 48ch; margin-bottom: var(--sp-12); }
-.balance-rows .st-name { overflow: visible; white-space: normal; }
+/* Let the date wrap onto its own line before a narrow label is reduced to a few letters. */
+.balance-rows .st-name { flex-basis: 11rem; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.balance-rows .st-num { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 /* the open debts: the name, and what is known of the debt under it in the quiet ink, wrapped inside the card (a figure that stays on one line ran past a phone's edge) */
 .balance-open .st-num { flex: 1 1 100%; text-align: left; white-space: normal; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-small); }
 /* what the last change of a loan did, one line under the head */

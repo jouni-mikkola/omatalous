@@ -19,7 +19,7 @@ html {
 :root { --cell-y: calc((var(--row-h) - var(--lh-body)) / 2); /* the padding above and below a line of a row: the row stays on the step */
   font-family: var(--font-body); font-stretch: var(--stretch); font-feature-settings: "kern", "calt"; }
 body { background: var(--page); color: var(--text); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-regular); -webkit-font-smoothing: antialiased; }
-p { line-height: 20px; }
+p { line-height: var(--lh-small); }
 h1, h2, h3 { letter-spacing: -0.01em; }
 button, input, select { font: inherit; color: inherit; }
 a { color: var(--accent-ink); }
@@ -172,7 +172,7 @@ td.better { color: var(--good); }
 @media (pointer: coarse) { .st-row:has(a, button) { padding-top: 12px; padding-bottom: 12px; } }
 
 
-.badge { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface); color: var(--text-2); font-size: var(--fs-small); line-height: 18px; white-space: nowrap; }
+.badge { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface); color: var(--text-2); font-size: var(--fs-small); line-height: 1.125rem; white-space: nowrap; }
 .badge.flush { margin-left: 0; }
 .badge.warn { background: var(--warn-bg); color: var(--text); }
 .badge.good { background: var(--good-bg); color: var(--text); }
@@ -220,7 +220,7 @@ a.btn.btn-primary:not(.btn-link) { color: var(--on-fill); }
 .card.empty > .empty-art { order: -1; }
 /* the line drawing of an empty page or list: quiet, never louder than its sentence */
 .empty-art { display: block; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-block-end: var(--sp-8); }
-.card.empty p { margin: 0; max-width: 44ch; font-size: var(--fs-body); line-height: 20px; color: var(--text-2); }
+.card.empty p { margin: 0; max-width: 44ch; font-size: var(--fs-body); line-height: var(--lh-small); color: var(--text-2); }
 .card.empty .form-row { justify-content: center; }
 /* the first run's steps in their order: a number in a ring, a tick once done, the next one in full ink and a heavier ring */
 .empty-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--sp-8); text-align: left; font-size: var(--fs-body); color: var(--text-2); }
