@@ -114,6 +114,29 @@ describe.each(["same", "before", "after"] as const)("a restored account, bank li
     expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toEqual(-1000 - price);
   });
 
+  it.each([0, 1, 2])("uses consecutive narrow windows when file twin %i left a hole", async (twin) => {
+    const data = [part(3, "a", "2026-10-03"), part(7, "b", "2026-10-07"), part(9, "c")];
+    const a = await withAccount();
+    await a.importCsv([{ ...data[twin]!, externalId: null }]);
+    expect(await a.fetchBank(data)).toMatchObject({ skipped: 1, inserted: 2 });
+    const file = await exportOf(a.admin);
+    const b = await setupApp();
+    const repo = b.s.finance(b.adminId);
+    if (order === "before") await repo.upsertAccount(account);
+    await importFile(b.admin, file);
+    if (order === "after") {
+      await repo.upsertAccount(account);
+      await foldCsvAccounts(repo);
+    }
+    const id = order === "same" ? "chk" : account.id;
+    for (const r of data.filter((_, n) => n !== twin)) {
+      expect(await ingestTransactions(repo, id, [r], "enablebanking")).toMatchObject({ inserted: 0 });
+    }
+    const now = await repo.transactionsOfAccount(id);
+    expect(now).toHaveLength(3);
+    expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toEqual(-1900);
+  });
+
   it("keeps a second restore after the local account id changed", async () => {
     const t = await restore(order);
     await t.fetch(payments);
@@ -124,6 +147,35 @@ describe.each(["same", "before", "after"] as const)("a restored account, bank li
     const result = await ingestTransactions(repo, "another", payments.toReversed(), "enablebanking");
     expect(result).toMatchObject({ inserted: 0, updated: 3 });
     expect(await repo.transactionsOfAccount("another")).toHaveLength(3);
+  });
+
+  it("preserves evidence when an unrelated pending change rewrites a transferred hold", async () => {
+    const held = { ...payments[1]!, status: "pending" as const };
+    const t = await restore(order, [held]);
+    await t.repo.setUserCategory(String(t.expected[0]![0]), "groceries");
+    const another = { ...part(4, "d"), externalId: "another" };
+    await t.fetch([held, { ...another, status: "pending" }]);
+    const b = await setupApp();
+    const repo = b.s.finance(b.adminId);
+    await repo.upsertAccount({ ...account, id: "again" });
+    await importFile(b.admin, await exportOf(t.admin));
+    await ingestTransactions(repo, "again", [part(7.5, "b", "2026-10-09"), another], "enablebanking");
+    const now = await repo.transactionsOfAccount("again");
+    expect(now).toHaveLength(2);
+    const chosen = now.find((r) => r.reference === "b")!;
+    expect(chosen).toMatchObject({ amountCents: -750, category: "groceries", categorySource: "user" });
+    expect((await repo.notesOf([chosen.id])).get(chosen.id)).toBe("note b");
+  });
+
+  it("does not turn a missing origin in an earlier transfer into a verified one", async () => {
+    const t = await restore(order);
+    await t.db.run("UPDATE transactions SET import_account_id = NULL, import_payment_id = NULL");
+    const b = await setupApp();
+    const repo = b.s.finance(b.adminId);
+    await repo.upsertAccount({ ...account, id: "new" });
+    await importFile(b.admin, await exportOf(t.admin));
+    expect(await ingestTransactions(repo, "new", payments, "enablebanking")).toMatchObject({ inserted: 0 });
+    expect(await repo.transactionsOfAccount("new")).toHaveLength(3);
   });
 
   it("reconciles an older imported history lacking the original id columns", async () => {

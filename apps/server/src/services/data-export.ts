@@ -12,8 +12,8 @@ type Row = Record<string, string | number | null>;
 /** The bank's signature of a stored row, the one a later fetch matches on; the file's reader need not know how it is made. */
 const withSignature = (r: Row, userId: string) => ({
   ...r,
-  // Only an owner who has moved the payment needs the original local ids on another transfer.
-  import_account_id: r.user_id === userId && r.import_account_id && r.import_account_id !== r.account_id ? r.import_account_id : undefined,
+  // Only the owner needs the local ids. A missing origin in an older file is not proof of the current id.
+  import_account_id: r.user_id === userId && r.import_account_id ? r.import_account_id : undefined,
   import_payment_id: r.user_id === userId && r.import_payment_id && r.import_payment_id !== r.id ? r.import_payment_id : undefined,
   signature: bankSignature({
     bookingDate: String(r.booking_date),

@@ -38,7 +38,7 @@ interface Party {
 }
 
 /** Sources whose description is a message read from a file the user imported, not text the bank gave. */
-const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"]);
+export const FILE_SOURCES: ReadonlySet<string> = new Set(["csv", "cardfile", "bankfile"]);
 
 /**
  * Whether two rows with the same day and amount can be one payment that reached us twice, as a bank row and a
@@ -305,6 +305,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       id,
       accountId,
       bankReferenceKey: entry.bankReferenceKey,
+      ...(old?.id === id && old.importOrigin && { importOrigin: old.importOrigin }),
       bookingDate: r.bookingDate,
       valueDate: r.valueDate,
       amountCents: r.amountCents,

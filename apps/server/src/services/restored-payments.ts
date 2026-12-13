@@ -5,8 +5,17 @@ import { yieldToLoop } from "../platform/yield.ts";
 import { bankReferenceKey } from "./bank-occurrences.ts";
 
 type Old = Awaited<ReturnType<FinanceRepo["unindexedPayments"]>>["rows"][number];
-type Series = { externalId: string; key: string; count: number; days: Set<string> };
+type Series = { externalId: string; key: string; count: number; cues: Set<string> };
 type Origin = { account: string; status: string; ids: Map<string, Old> };
+
+// A sparse match needs the same amount, a reference or a text supporting a corrected
+// price on the same day. These only bound the search. An id must still match in full.
+function evidence(day: string, amount: number, ref: string | null, text: string | null): string[] {
+  const keys = [day + "|amount|" + amount];
+  if (ref) keys.push(day + "|ref|" + ref);
+  else keys.push(day + "|text|" + (text ?? ""));
+  return keys;
+}
 
 /**
  * An export has the payment id but no raw bank data. Verify the id by applying the same
@@ -22,7 +31,7 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
   if (!previous.length) return { reserved, legacy };
   const origins = new Map<string, Origin>();
   for (const row of previous) {
-    const account = row.origin ?? accountId;
+    const account = row.origin ?? row.hint ?? accountId;
     const tag = JSON.stringify([row.status, account]);
     let origin = origins.get(tag);
     if (!origin) origins.set(tag, (origin = { account, status: row.status, ids: new Map() }));
@@ -34,9 +43,9 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
   for (const r of raws) {
     if (!r.externalId) continue;
     let entry = series.get(r.externalId);
-    if (!entry) series.set(r.externalId, (entry = { externalId: r.externalId, key: bankReferenceKey(accountId, r.externalId), count: 0, days: new Set() }));
+    if (!entry) series.set(r.externalId, (entry = { externalId: r.externalId, key: bankReferenceKey(accountId, r.externalId), count: 0, cues: new Set() }));
     entry.count++;
-    entry.days.add(r.bookingDate);
+    for (const cue of evidence(r.bookingDate, r.amountCents, r.reference, r.description)) entry.cues.add(cue);
   }
   const keys = new Map<string, string>();
   let work = 0;
@@ -44,16 +53,20 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     // The booked response can be the first evidence of a restored hold. Test its
     // pending id too, so a change of price can still carry the member's choices.
     const unmatched = new Map<string, number>();
-    for (const old of origin.ids.values()) unmatched.set(old.day, (unmatched.get(old.day) ?? 0) + 1);
+    for (const old of origin.ids.values()) {
+      for (const cue of evidence(old.day, old.amount, old.reference, old.description)) unmatched.set(cue, (unmatched.get(cue) ?? 0) + 1);
+    }
     const step = (entry: Series, ordinal: number) => {
       const original = stableId(`${origin.account}|${origin.status}|x|${entry.externalId}|${ordinal}`);
       const row = origin.ids.get(original);
       if (!row) return false;
       keys.set(row.id, entry.key);
       origin.ids.delete(original);
-      const left = unmatched.get(row.day)! - 1;
-      if (left) unmatched.set(row.day, left);
-      else unmatched.delete(row.day);
+      for (const cue of evidence(row.day, row.amount, row.reference, row.description)) {
+        const left = unmatched.get(cue)! - 1;
+        if (left) unmatched.set(cue, left);
+        else unmatched.delete(cue);
+      }
       return true;
     };
     const holes = new Map<Series, number>();
@@ -65,22 +78,31 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
         if (++work % 2000 === 0) await yieldToLoop();
         if (!step(entry, ordinal++) && ordinal >= entry.count) break;
       }
-      if (skipped && origin.status === "booked") holes.set(entry, ordinal);
+      if (origin.status === "booked") holes.set(entry, ordinal);
     }
-    // Probe holes only when a missing booking is still on a day in this answer.
-    // The first pass has already taken care of ordinary, even very large, imports.
-    for (const [entry, start] of holes) {
+    // A previous narrow fetch may already have indexed individual occurrences between
+    // file twins. Those numbers still belong to this series and are not missing positions.
+    if (!origin.ids.size) continue;
+    const relevant = [...holes].filter(([entry]) => [...entry.cues].some((c) => unmatched.has(c)));
+    if (!relevant.length) continue;
+    const indexed = new Map<string, number>();
+    for (const old of await repo.bookedByReferences(accountId, relevant.map(([entry]) => entry.key))) {
+      if (old.bankReferenceKey) indexed.set(old.bankReferenceKey, (indexed.get(old.bankReferenceKey) ?? 0) + 1);
+    }
+    for (const [entry, start] of relevant) {
       if (!origin.ids.size) break;
-      let misses = 0;
+      if (![...entry.cues].some((c) => unmatched.has(c))) continue;
+      let misses = skipped + (indexed.get(entry.key) ?? 0);
       let ordinal = start;
-      while (misses < skipped && [...entry.days].some((d) => unmatched.has(d))) {
+      // Finish the series even when its first match was the only day in the narrow answer.
+      while (misses && origin.ids.size) {
         if (++work % 2000 === 0) await yieldToLoop();
-        if (!step(entry, ordinal++)) misses++;
+        if (!step(entry, ordinal++)) misses--;
       }
     }
   }
   if (keys.size) {
-    await repo.recoverReferences(accountId, source, keys);
+    await repo.recoverReferences(accountId, source, keys, true);
     for (const id of keys.keys()) {
       reserved.delete(id);
       legacy.delete(id);
@@ -128,5 +150,5 @@ export async function matchRestoredCopies(
     copy.bankReferenceKey = entry.bankReferenceKey;
     keys.set(copy.id, entry.bankReferenceKey);
   }
-  if (keys.size) await repo.recoverReferences(accountId, source, keys);
+  if (keys.size) await repo.recoverReferences(accountId, source, keys, false);
 }

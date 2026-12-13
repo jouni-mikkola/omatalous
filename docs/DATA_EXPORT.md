@@ -160,7 +160,7 @@ Table `transactions`, one object per row.
 | `balance_after_cents` | integer or null | the account's balance after the row, from a bank that keeps a running balance |
 | `bank_type` | string or null | the bank's own words for the kind of row |
 | `paying_card` | string or null | the last four digits of the card that paid a row of an account |
-| `import_account_id` | optional string | original local account id, only for the owner when it changed on a transfer |
+| `import_account_id` | optional string | local account id used to recognise a payment, only for the owner when known |
 | `import_payment_id` | optional string | original local payment id, only for the owner when it changed on a transfer |
 | `signature` | string | the text a fetch matches the row on, see "What is not in the file" |
 | `owner_username` | string or null | the `username` of the owner (`user_id`) |
