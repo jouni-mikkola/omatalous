@@ -333,6 +333,9 @@ test("1280 px: the bar is one line, the histogram is the dark panel and the sums
   const sums = (await strip.locator(".tx-sums").boundingBox())!;
   expect(sums.y, "the sums under the histogram").toBeGreaterThanOrEqual(hist.y + hist.height - 1);
   expect(cells.length, "the sums are cells of the panel").toBeGreaterThan(1);
+  expect(new Set(cells.map((cell) => Math.round(cell.y))).size, "the four totals share a row").toBe(1);
+  const plot = (await strip.locator(".tx-hist-plot").first().boundingBox())!;
+  expect(plot.width, "the chart spans the panel").toBeGreaterThan(hist.width * 0.8);
   // the bar is one line: the search, the period and Suodata share a bottom edge
   const bottoms = await page.locator(".tx-search, .tx-period, .tx-filter-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom)));
   expect(Math.max(...bottoms) - Math.min(...bottoms), `bottom edges ${bottoms.join(", ")}`).toBeLessThanOrEqual(1);

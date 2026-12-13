@@ -105,12 +105,19 @@ button.tx-chip[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .tx-sums { display: flex; flex-direction: column; gap: var(--sp-12); min-width: 0; }
 .tx-totals-meta { display: flex; flex-wrap: wrap; gap: 0 var(--sp-8); margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); text-transform: uppercase; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .tx-no-match { margin: var(--sp-8) 0 0; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); }
-.tx-totals-kv dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); }
+/* Independent of the single column beside the balance on the overview. Fit the signed amount to its own cell. */
+.tx-totals-kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-24) var(--sp-16); margin: 0; }
+.tx-totals-kv > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); align-content: start; min-inline-size: 0; container-type: inline-size; }
+.tx-totals-kv dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); overflow-wrap: anywhere; }
+.tx-totals-kv .fig-l { --fs-fig-l-fit: min(var(--fs-fig-l), 14cqi); font-size: var(--fs-fig-l-fit); }
+.tx-totals-kv .fig-unit, .tx-totals-kv .fig-dec { --fs-dec-fit: min(var(--fs-dec), 7cqi); font-size: var(--fs-dec-fit); }
+.tx-totals-kv dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); }
 .tx-totals-kv .tx-in { color: var(--good); }
 
 /* the picture: the panel is the shared dark one (home.css); the bars are its lit colour, the one under the pointer full */
 .tx-hist { margin: 0; min-width: 0; }
 .tx-hist .tl-head { align-items: center; }
+.tx-hist .tl-head .segmented { max-inline-size: 100%; flex: none; flex-wrap: nowrap; }
 .tx-hist .tl-head .tl-label { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--w-strong); }
 .tx-hist-plot { position: relative; block-size: 12rem; }
 .tx-hist-plot svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; cursor: pointer; touch-action: pan-y pinch-zoom; user-select: none; }

@@ -104,10 +104,10 @@
 .num-track i { display: block; block-size: 100%; background: var(--tone-fg2, var(--series-1)); border-radius: inherit; }
 [data-figure="income"] .num-track i { background: var(--tone-hi, var(--good)); }
 @media (min-width: 1080px) {
-  .timeline { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
-  .tl-head { grid-area: 1 / 1; }
+  .front .timeline { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  .front .tl-head { grid-area: 1 / 1; }
   .tl-switches { grid-area: 1 / 2; align-self: start; }
-  .tl-readout { grid-area: 2 / 1; }
+  .front .tl-readout { grid-area: 2 / 1; }
   .timeline-chart { grid-area: 3 / 1; }
   .tl-outlook { grid-area: 4 / 1 / 5 / -1; }
   .tl-outlook .tl-points { gap: var(--sp-48); }
@@ -117,7 +117,7 @@
   .numbers .fig-m { --fs-fig-l-fit: min(var(--fs-fig-l), 14cqi); font-size: var(--fs-fig-l-fit); }
 }
 @media (max-width: 1079px) {
-  .tl-head > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--sp-12); inline-size: 100%; }
+  .front .tl-head > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--sp-12); inline-size: 100%; }
   .numbers [data-figure] { padding-block: var(--sp-4); }
   .tl-switches { justify-content: space-between; }
 }
