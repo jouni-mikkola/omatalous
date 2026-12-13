@@ -102,6 +102,7 @@ export const EN_OVERVIEW: Record<keyof typeof FI_OVERVIEW, string> = {
   "sync.check": "Check connection",
   "sync.delayed": "Update delayed",
   "sync.shared_late": "Updates to the shared account are delayed.",
+  "sync.shared_check": "Owner can update",
   "sync.shared_request": "Ask the person who shared this account to check the bank connection.",
   "sync.confirm": "Confirm access with your bank.",
   "sync.action": "Last updated {age} ago.",

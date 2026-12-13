@@ -22,7 +22,7 @@ export default function BankUpdates({ freshness, today, close }: { freshness: Ba
         <>
           {a.name}
           {a.shared && <span className="entry-label">{t("sync.shared")}</span>}
-          {a.state !== "current" && <span className="entry-label">{t(a.state === "late" ? "sync.delayed" : a.shared ? "sync.shared_request" : "sync.check")}</span>}
+          {a.state !== "current" && <span className="entry-label">{t(a.state === "late" ? "sync.delayed" : a.shared ? "sync.shared_check" : "sync.check")}</span>}
         </>
       ),
     },

@@ -4,6 +4,8 @@ dialog.home-entries { container-type: inline-size; max-inline-size: 100%; inline
 dialog.home-entries::backdrop { background: var(--backdrop); }
 .home-entries header, .entry-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8); padding-block: var(--sp-12); }
 .home-entries header { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface); border-block-end: var(--hairline) solid var(--grid); }
+/* Only the dialog header stays at the top. Sticky column headings would cover its close button. */
+.home-entries .rt thead :is(th, td) { position: static; }
 .home-entries h2 { margin: 0; font-size: var(--fs-fig-m); }
 .home-entries button { margin-inline-start: auto; }
 .entry-total b { margin-inline-start: auto; font-size: var(--fs-fig-m); }

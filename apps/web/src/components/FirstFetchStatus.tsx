@@ -1,6 +1,7 @@
 import { rowsSoFar } from "../first-fetch.ts";
 import { t, tn } from "../text.ts";
 import type { SyncRun } from "../types.ts";
+import "../styles/first-fetch-status.css";
 
 /** The number of rows is known, their final total is not. Keep the progress indeterminate. */
 export function FirstFetchStatus({ lastSync }: { lastSync: Pick<SyncRun, "status" | "fetched"> | null | undefined }) {

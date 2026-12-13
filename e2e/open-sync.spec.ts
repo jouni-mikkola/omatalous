@@ -137,7 +137,8 @@ test("old data is one notice with the account and its age, and a consent notice 
     const response = await route.fetch();
     const body = await response.json();
     const account = { id: "mock-account", name: "Käyttötili", shared, covered, state: "action", lastSyncedAt, ageMs: 8 * 86_400_000 };
-    await route.fulfill({ response, json: { ...body, freshness: { state: "action", ageMs: account.ageMs, gapMs: 12 * 3600_000, oldest: account, accounts: [account] } } });
+    const accounts = shared ? Array.from({ length: 16 }, (_, i) => ({ ...account, id: `mock-${i}`, name: i ? `Tili ${i}` : account.name })) : [account];
+    await route.fulfill({ response, json: { ...body, freshness: { state: "action", ageMs: account.ageMs, gapMs: 12 * 3600_000, oldest: accounts[0], accounts } } });
   });
   await page.goto("/#/overview");
   const old = page.locator(".notice", { hasText: "vanhoja" });
@@ -166,9 +167,18 @@ test("old data is one notice with the account and its age, and a consent notice 
   await expect(warning.locator("strong")).toHaveText("Käyttötili");
   await expect(warning.locator("button, a")).toHaveCount(0);
   await banks.click();
-  await expect(updates.getByText("Jaettu sinulle")).toBeVisible();
+  await expect(updates.getByText("Jaettu sinulle")).toHaveCount(16);
+  await expect(updates.getByText("Jakaja voi päivittää")).toHaveCount(16);
   await expect(updates.getByRole("link")).toHaveCount(0);
   expect(await updates.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await updates.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  const close = updates.getByRole("button", { name: "Sulje" });
+  await expect.poll(() => close.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  })).toBe(true);
+  await close.click();
+  await expect(banks).toBeFocused();
   await context.close();
 });
 

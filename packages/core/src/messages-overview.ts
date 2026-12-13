@@ -105,6 +105,7 @@ export const FI_OVERVIEW = {
   "sync.check": "Tarkista yhteys",
   "sync.delayed": "Päivitys viivästyy",
   "sync.shared_late": "Jaetun tilin päivitys viivästyy.",
+  "sync.shared_check": "Jakaja voi päivittää",
   "sync.shared_request": "Pyydä tilin jakajaa tarkistamaan pankkiyhteys.",
   "sync.confirm": "Vahvista tilin käyttö pankissasi.",
   "sync.action": "Tiedot ovat {age} vanhoja.",

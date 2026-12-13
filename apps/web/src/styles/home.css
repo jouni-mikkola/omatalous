@@ -186,9 +186,7 @@
 
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }
-.first-fetch-rows, .first-fetch-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); overflow-wrap: anywhere; }
-.first-fetch-rows progress { inline-size: min(100%, 7rem); accent-color: var(--accent); }
-.first-fetch-rows strong { font-variant-numeric: tabular-nums; }
+.first-fetch-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); overflow-wrap: anywhere; }
 .first-fetch-list { margin: var(--sp-8) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); font-size: var(--fs-body); color: var(--text); }
 
 /* the loading frame: the same blocks, grey bars where the text will stand */
