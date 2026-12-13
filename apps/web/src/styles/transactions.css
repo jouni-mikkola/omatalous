@@ -32,12 +32,12 @@
 .tx-pop-search { width: 100%; margin-bottom: var(--sp-8); }
 .tx-pop-note { margin: var(--sp-8) var(--sp-4) 0; padding-top: var(--sp-8); border-top: 1px solid var(--grid); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 
-.tx-catlist { max-height: 20rem; overflow-y: auto; overscroll-behavior: contain; }
+.tx-catlist { white-space: normal; overflow-wrap: anywhere; max-height: 20rem; overflow-y: auto; overscroll-behavior: contain; }
 .tx-catgroup { padding: var(--sp-8) var(--sp-8) var(--sp-4); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); letter-spacing: var(--track-name); color: var(--text-2); }
 .tx-catopt { display: flex; align-items: center; gap: var(--sp-8); min-height: var(--control-h); padding: 0 var(--sp-8); border-radius: var(--radius-s); font-size: var(--fs-body); cursor: pointer; }
 .tx-catopt.on { background: var(--row-hover); }
 .tx-catopt[aria-selected="true"] { font-weight: var(--w-strong); }
-.tx-catopt-now { margin-left: auto; font-size: var(--fs-small); font-weight: var(--w-regular); color: var(--text-2); }
+.tx-catopt-now { margin-left: auto; flex: none; font-size: var(--fs-small); font-weight: var(--w-regular); color: var(--text-2); }
 .tx-catnone { padding: var(--sp-12) var(--sp-8); color: var(--text-2); font-size: var(--fs-body); }
 
 .tx-acctlist { margin: 0; padding: 0; list-style: none; }

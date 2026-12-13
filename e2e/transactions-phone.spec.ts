@@ -465,3 +465,25 @@ test("the enlarged month keeps every change inside its column and the controls i
   }
   await context.close();
 });
+
+test("large text: the category list and selected marker fit without horizontal scrolling", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/#/transactions?period=all");
+  const row = page.locator(DATA_ROW).filter({ hasNotText: /Omat siirrot|Luottokortin lasku|Luotonnostot/ }).nth(3);
+  const merchant = (await row.locator(".tx-name").innerText()).trim();
+  const before = (await row.locator(".tx-category .tx-cat-name").innerText()).trim();
+  await row.locator(".rt-drill").click();
+  await openCategoryPicker(page, merchant, before);
+  const list = page.locator(".tx-catlist");
+  await expect(list.locator(".tx-catopt-now")).toBeVisible();
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => list.evaluate((el) => {
+      const area = el.getBoundingClientRect();
+      return area.left >= 0 && area.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1;
+    })).toBe(true);
+  }
+  await context.close();
+});
