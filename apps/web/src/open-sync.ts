@@ -25,16 +25,11 @@ const stamp = (iso: string, now: Date): string => dateTime(iso, localDay(now.toI
 const HOUR_MS = 3600_000;
 
 /** "alle tunnin" and "tunnin" for the first hour (an account whose fetch was refused is old at any age), "14 tuntia" up to two days, then whole days. */
-export function ageText(ageMs: number): string {
+function ageText(ageMs: number): string {
   const hours = Math.floor(ageMs / HOUR_MS);
   if (hours < 1) return t("sync.age_under_hour");
   if (hours === 1) return t("sync.age_hour");
   return hours < 48 ? t("sync.age_hours", { count: hours }) : t("sync.age_days", { count: Math.floor(hours / 24) });
-}
-
-/** The quiet line of Yhteenveto: when the oldest account was last fetched. Null before any account was fetched. */
-export function stampText(freshness: BankFreshness | null, now: Date): string | null {
-  return freshness ? t("sync.updated", { stamp: stamp(freshness.oldest.lastSyncedAt, now) }) : null;
 }
 
 /**
@@ -52,21 +47,24 @@ export function footText(answer: OpenSync | null, now: Date): string | null {
  * The one notice about how old the figures are: none while they are current. `late` waits for a fetch and offers Hae nyt
  * unless the bank holds the next one back (`limited`; the foot says until when); `action` needs the person to connect
  * again and names the oldest account that needs it and that no consent notice speaks for (`needsPerson`). A fetch that
- * failed before any account was ever fetched is late.
+ * failed before any account was ever fetched is late. Only the member who shared an account can update it.
  */
 export interface FreshnessNotice {
-  kind: "late" | "action";
+  kind: "late" | "action" | "shared";
+  name?: string;
   text: string;
   limited: boolean;
 }
 
-export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSync | null, now: Date): FreshnessNotice | null {
+export function freshnessNotice(freshness: BankFreshness | null, answer: OpenSync | null): FreshnessNotice | null {
   const limited = answer?.state === "limited";
   if (!freshness) return answer?.state === "failed" ? { kind: "late", text: t("sync.failed"), limited } : null;
   const person = needsPerson(freshness);
-  if (person) return { kind: "action", text: t(person.bankAsks ? "sync.action_bank" : "sync.action", { name: person.name, age: ageText(person.ageMs) }), limited };
+  if (person?.shared) return { kind: "shared", name: person.name, text: t("sync.shared_request"), limited };
+  if (person) return { kind: "action", name: person.name, text: person.bankAsks ? t("sync.confirm") : t("sync.action", { age: ageText(person.ageMs) }), limited };
   const late = freshness.accounts.find((a) => a.state === "late");
-  return late ? { kind: "late", text: t("sync.late", { name: late.name, stamp: stamp(late.lastSyncedAt, now) }), limited } : null;
+  if (late?.shared) return { kind: "shared", name: late.name, text: t("sync.shared_late"), limited };
+  return late ? { kind: "late", name: late.name, text: t("sync.action", { age: ageText(late.ageMs) }), limited } : null;
 }
 
 /** The page asks when it was never asked, or the last question is a minute old. */

@@ -1,0 +1,5 @@
+@layer components {
+.first-fetch-rows { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); overflow-wrap: anywhere; }
+.first-fetch-rows progress { inline-size: min(100%, 7rem); accent-color: var(--accent); }
+.first-fetch-rows strong { font-variant-numeric: tabular-nums; }
+}

@@ -4,16 +4,16 @@
 .front { row-gap: var(--sp-24); }
 .front-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-8) var(--sp-16); }
 .front-head .front-title { margin: 0; font-family: var(--font-display); font-size: var(--fs-find); line-height: var(--lh-find); font-weight: var(--w-display); }
-.front-head .sync-stamp { margin: 0; }
 
 /* the dark panel: the title and the switch, the readout, the line */
 .timeline { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16) var(--sp-32); padding-block-end: var(--sp-16); }
-.tl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-16); }
-.tl-head > div { min-inline-size: 0; }
+.tl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4) var(--sp-12); }
+.front-banks { background: none; border: 0; color: var(--tone-fg, var(--text)); font: inherit; font-weight: var(--w-strong); min-block-size: var(--tap-min); max-inline-size: 100%; padding: 0; overflow-wrap: anywhere; cursor: pointer; }
+.front-banks:hover { text-decoration: underline; }
+.front-banks span { color: var(--tone-hi, var(--text)); }
 .tl-switches .segmented { max-inline-size: 100%; flex: none; flex-wrap: nowrap; }
 .tl-switches { display: flex; min-inline-size: 0; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-8); }
 .tl-head .finding { margin: 0; overflow-wrap: anywhere; hyphens: auto; }
-.tl-head .sync-stamp { color: var(--tone-fg2); white-space: normal; overflow-wrap: anywhere; }
 .timeline .segmented { border-color: var(--tone-lo); background: color-mix(in oklch, var(--tone-fg) var(--mix-chip), transparent); }
 .timeline .segmented button { color: var(--tone-fg2); }
 .timeline .segmented button:hover { color: var(--tone-fg); }
@@ -117,7 +117,6 @@
   .numbers .fig-m { --fs-fig-l-fit: min(var(--fs-fig-l), 14cqi); font-size: var(--fs-fig-l-fit); }
 }
 @media (max-width: 1079px) {
-  .front .tl-head > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--sp-12); inline-size: 100%; }
   .numbers [data-figure] { padding-block: var(--sp-4); }
   .tl-switches { justify-content: space-between; }
 }
@@ -187,6 +186,7 @@
 
 /* the first fetch of a new bank */
 .first-fetch p { margin: 0; color: var(--text-2); }
+.first-fetch-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); overflow-wrap: anywhere; }
 .first-fetch-list { margin: var(--sp-8) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); font-size: var(--fs-body); color: var(--text); }
 
 /* the loading frame: the same blocks, grey bars where the text will stand */

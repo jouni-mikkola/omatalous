@@ -69,7 +69,7 @@ test("the top pages, 390 px with a finger and text at 200 %: nothing scrolls sid
       // A long update time can push the last button partly out of the panel even when its centre still takes a tap.
       expect(await head.evaluate((el) => {
         const panel = el.getBoundingClientRect();
-        return Array.from(el.querySelectorAll("button, .sync-stamp, .tl-label, .numbers a")).every((node) => {
+        return Array.from(el.querySelectorAll("button, .tl-label, .numbers a")).every((node) => {
           const box = node.getBoundingClientRect();
           return box.left >= panel.left && box.right <= panel.right && node.scrollWidth <= node.clientWidth + 1;
         });

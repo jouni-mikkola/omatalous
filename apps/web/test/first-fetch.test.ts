@@ -32,7 +32,7 @@ describe("a first fetch that fails", () => {
     expect(card).toContain("Pankkisovellus ei kelpaa.");
     expect(card.match(/role="alert"/g)).toHaveLength(1);
     expect(card).toContain("Avaa Pankit ja tilit");
-    expect(card).not.toContain("haemme tilejä");
+    expect(card).not.toContain("Haetaan tilejä");
     const empty = renderToStaticMarkup(createElement(EmptyStart, { onDemo: async () => {}, meta: { ...meta, bank: { source: "app" }, householdHasAccounts: false } as never }));
     expect(empty).toContain("Pankkisovellus ei kelpaa.");
     expect(empty).toContain("Avaa Pankit ja tilit");
@@ -48,14 +48,14 @@ describe("the front page after a bank is linked", () => {
     const meta = { connections: [conn("a"), conn("b", "OP"), conn("c", "S-Pankki")], accounts: [acc("a"), acc("a"), acc("b", "2026-10-08T09:30:00.000Z")] };
     expect(fetchLines(meta)).toEqual([
       { id: "a", bank: "Nordea", text: "2 tiliä odottaa hakua" },
-      { id: "c", bank: "S-Pankki", text: "haemme tilejä" },
+      { id: "c", bank: "S-Pankki", text: "Haetaan tilejä" },
     ]);
   });
 
   it("is drawn while a fetch is open and not once every account has an answer", () => {
     const waiting = renderToStaticMarkup(createElement(FirstFetch, { meta: { connections: [conn("a")], accounts: [] } }));
     expect(waiting).toContain("Ensimmäinen haku on kesken");
-    expect(waiting).toContain("Nordea: haemme tilejä");
+    expect(waiting).toContain("<b>Nordea</b><span>Haetaan tilejä</span>");
     const done = renderToStaticMarkup(createElement(FirstFetch, { meta: { connections: [conn("a")], accounts: [acc("a", "2026-10-08T09:30:00.000Z")] } }));
     expect(done).toBe("");
   });
@@ -68,10 +68,12 @@ describe("the front page after a bank is linked", () => {
     expect(rowsSoFar(null)).toBeNull();
     const waiting = { connections: [conn("a")], accounts: [acc("a")] };
     const running = renderToStaticMarkup(createElement(FirstFetch, { meta: { ...waiting, lastSync: run("running", 1234) } }));
-    expect(running.replace(/\s/g, " ")).toContain("Haetaan tapahtumia… 1 234 haettu");
+    expect(running.replace(/\s/g, " ")).toContain("1 234 tapahtumaa");
+    expect(running).toContain('<progress aria-label="Haetaan tapahtumia"');
+    expect(renderToStaticMarkup(createElement(FirstFetch, { meta: { ...waiting, lastSync: run("running", 1) } }))).toContain("1 tapahtuma</strong>");
     expect(running).not.toContain("voit sulkea");
     const empty = renderToStaticMarkup(createElement(EmptyStart, { onDemo: async () => {}, meta: { ...waiting, lastSync: run("running", 1234), bank: { source: "app" }, householdHasAccounts: false } as never }));
-    expect(empty.replace(/\s/g, " ")).toContain("Haetaan tapahtumia… 1 234 haettu");
+    expect(empty.replace(/\s/g, " ")).toContain("1 234 tapahtumaa");
     for (const lastSync of [run("failed", 12), null]) expect(renderToStaticMarkup(createElement(FirstFetch, { meta: { ...waiting, lastSync } }))).not.toContain("Haetaan tapahtumia");
     // every account has its answer: the card is gone, whatever the run says
     expect(renderToStaticMarkup(createElement(FirstFetch, { meta: { connections: [conn("a")], accounts: [acc("a", "2026-10-08T09:30:00.000Z")], lastSync: run("running", 5) } }))).toBe("");

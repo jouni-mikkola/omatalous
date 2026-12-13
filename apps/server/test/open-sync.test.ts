@@ -476,6 +476,10 @@ describe("inside what the bank allows", () => {
     const eero = await member("eero");
     await admin.call("PUT", `/api/accounts/${accounts[0]!.id}/shares/${eero.id}`);
     expect(await kinds(eero)).toContain("fetch");
+    for (const [member, shared] of [[eero, true], [admin, false]] as const) {
+      const items = (await member.call("GET", "/api/review")).body.items as { kind: string; shared?: boolean }[];
+      expect(items.find((item) => item.kind === "fetch")).toMatchObject({ shared });
+    }
     // a consent of the viewer that ended speaks for its accounts
     await s.db.run("UPDATE connections SET valid_until = '2020-01-01T00:00:00Z' WHERE id = (SELECT connection_id FROM accounts WHERE id = ?)", [accounts[0]!.id]);
     expect(await kinds(admin)).not.toContain("fetch");

@@ -6,7 +6,6 @@ import { addMonths, fold, type LoanKind, monthOf, type PayerRole, type Unresolve
 import { KIND_LABEL } from "../components/loans/labels.ts";
 import { PAYER_ROLE_LABEL } from "../components/questions.ts";
 import { answerMoney, date, dateTime, money } from "../format.ts";
-import { ageText } from "../open-sync.ts";
 import { t, tn } from "../text.ts";
 import { isBalancesItem, loanGain, type LoanDriftItem, type LoanTermsListItem } from "./review-loan-items.ts";
 import type { MovedOffItem } from "./review-moved-off-item.ts";
@@ -182,6 +181,7 @@ interface FetchItem extends Base {
   /** When the account was last fetched. */
   at: string;
   ageMs: number;
+  shared: boolean;
   /** The bank itself asks the person to act at the bank. */
   bankAsks: boolean;
 }
@@ -322,7 +322,7 @@ export function nameOf(item: ReviewItem): string {
       return item.name;
     case "consent":
       return item.institution;
-    case "fetch":
+    case "fetch": return item.accountName;
     case "sync_failing":
       return t("set.sync.fetches");
     case "setup":
@@ -374,9 +374,8 @@ export function questionOf(item: ReviewItem): string {
       return t("set.ri.unresolved_card_payer_unseen");
     case "bill":
       return t("set.ri.is_the_bill_still_coming");
-    case "fetch":
-    case "sync_failing":
-      return t(item.kind === "fetch" ? "sync.stale" : "sync.failing");
+    case "fetch": return t(item.shared ? "sync.shared_request" : item.bankAsks ? "sync.confirm" : "sync.stale");
+    case "sync_failing": return t("sync.failing");
     case "setup":
       return t("set.start.whose");
     case "row":
@@ -439,8 +438,7 @@ export function figureOf(item: ReviewItem): { text: string; unit?: string; line:
     case "sync_failing": return { text: "", line: t("sync.failing_line", { stamp: dateTime(item.at) }) };
     case "setup": return { text: "", line: "" };
     case "fetch":
-      // no sum: the account and its age, and when it was last fetched
-      return { text: "", line: [t(item.bankAsks ? "sync.action_bank" : "sync.action", { name: item.accountName, age: ageText(item.ageMs) }), dateTime(item.at)].join(" · ") };
+      return { text: "", line: t("sync.updated", { stamp: dateTime(item.at) }) };
     case "row":
       return { text: money(item.cents), line: date(item.date) };
   }

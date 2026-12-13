@@ -89,6 +89,7 @@ export function Choices({ item, meta, busy, onAnswer, onHold, onReload, onSkip }
         </div>
       );
     case "fetch":
+      if (item.shared) return null;
       // the bank is connected again where the connections are; the item goes when the accounts are up to date
       return (
         <div className="review-choices">

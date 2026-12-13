@@ -31,7 +31,8 @@ test("a running first fetch says Haetaan tapahtumia with the rows fetched so far
     await expect(card).toContainText("Ensimmäinen haku on kesken", { timeout: 15_000 });
     const line = card.locator(".first-fetch-rows");
     await expect(line).toBeVisible();
-    expect(plain(await line.innerText())).toBe(`Haetaan tapahtumia… ${plain(new Intl.NumberFormat("fi-FI").format(fetched))} haettu`);
+    await expect(line.getByRole("progressbar", { name: "Haetaan tapahtumia" })).toBeVisible();
+    expect(plain(await line.innerText())).toBe(`${plain(new Intl.NumberFormat("fi-FI").format(fetched))} ${fetched === 1 ? "tapahtuma" : "tapahtumaa"}`);
     // the held accounts are the ones the card still waits for
     await expect(card).toContainText("odottaa hakua");
 

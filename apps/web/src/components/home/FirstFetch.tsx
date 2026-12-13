@@ -50,7 +50,7 @@ export function FirstFetch({ meta, onReload }: { meta: FetchMeta; onReload?: () 
       <ul className="first-fetch-list">
         {fetchLines(meta).map((l) => (
           <li key={l.id}>
-            {l.bank}: {l.text}
+            <b>{l.bank}</b><span>{l.text}</span>
           </li>
         ))}
       </ul>
