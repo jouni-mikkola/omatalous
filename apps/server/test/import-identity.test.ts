@@ -262,6 +262,36 @@ describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (a
     expect((await t.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1700);
   });
 
+  it.each([false, true])("never certifies the current account from a content match on upgrade (legacy columns %s)", async (noHistory) => {
+    const source = await withAccount();
+    await source.fetchBank([buyA, buyB]);
+    const file = await exportOf(source.admin);
+    for (const row of file.transactions) {
+      delete row.import_account_id;
+      delete row.import_first_id;
+      delete row.import_ordinal;
+    }
+    const moved = await receiving("middle", []);
+    await importFile(moved.admin, file);
+    const previous = await receiving("other", []);
+    await importFile(previous.admin, await exportOf(moved.admin));
+    expect((await previous.fetch([buyB, buyA])).inserted).toBe(0);
+    const fresh = [buyA, buyB].map((r) => ({ ...r, balanceAfterCents: 500 }));
+    expect((await previous.fetch(fresh)).inserted).toBe(0);
+    if (noHistory) await previous.db.run("UPDATE transactions SET bank_reference_key = NULL, import_account_hint = NULL");
+    expect(await previous.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(noHistory ? 2 : 0);
+    expect(await previous.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(0);
+    const next = await exportOf(previous.admin);
+    for (const row of next.transactions) {
+      expect(row.import_account_id).toBeUndefined();
+      expect(row.import_first_id).toBeUndefined();
+    }
+    const target = await receiving(account, []);
+    await importFile(target.admin, next);
+    expect((await target.fetch(fresh)).inserted).toBe(0);
+    expect((await target.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
+  });
+
   it.each(["backfill", "same response", "new balance", "local match"])("exports a recovered series before another fetch (%s)", async (mode) => {
     const source = await withAccount();
     await source.fetchBank([buyA, buyB]);

@@ -18,6 +18,26 @@ export type RecoveredReference = { key: string; first: string; position: number 
 /** Rows per read of a whole history. */
 const HISTORY_PAGE = 5000;
 
+// A fresh response proves the bank key, but not the account used to hash an old
+// payment. A transfer may have passed through several accounts before this one.
+// Probe a bounded range for rows predating stored ordinals. If the original id
+// cannot be reproduced, keep the index local and export no new origin.
+function originalPosition(row: Row, ref: string) {
+  const account = String(row.import_account_id ?? row.import_account_hint ?? row.account_id);
+  const seed = [account, row.status, "x", ref, ""].join("|");
+  const original = row.import_payment_id ?? row.id;
+  const first = stableId(seed + "0");
+  if (original === first) return { account, first, ordinal: 0 };
+  if (row.import_ordinal != null) {
+    const ordinal = Number(row.import_ordinal);
+    return stableId(seed + ordinal) === original ? { account, first, ordinal } : null;
+  }
+  for (let ordinal = 1; ordinal < 128; ordinal++) {
+    if (stableId(seed + ordinal) === original) return { account, first, ordinal };
+  }
+  return null;
+}
+
 /** An object or array SQLite's json_extract gave as text; a plain string that is no JSON gives null. */
 const parsedJson = (text: string): unknown => {
   try {
@@ -393,7 +413,7 @@ export class TransactionsRepo {
     let filled = 0;
     for (;;) {
       const rows = await this.ctx.db.all<Row>(
-        `SELECT id, account_id, status, import_account_id,
+        `SELECT id, account_id, status, bank_reference_key, import_account_id, import_account_hint, import_payment_id, import_ordinal,
           CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END AS entry,
           CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END AS txn
          FROM transactions WHERE user_id = ? AND source = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL OR import_first_id IS NULL) AND json_valid(raw)
@@ -404,11 +424,12 @@ export class TransactionsRepo {
       for (const r of rows) {
         const ref = [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim());
         if (!ref) continue;
-        const first = stableId([r.import_account_id ?? r.account_id, r.status, "x", ref, 0].join("|"));
+        const proof = originalPosition(r, ref);
+        if (!proof && r.bank_reference_key) continue;
         writes.push({
-          sql: `UPDATE transactions SET bank_reference_key = ?, import_account_id = coalesce(import_account_id, account_id),
-                import_first_id = coalesce(import_first_id, ?) WHERE user_id = ? AND id = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL OR import_first_id IS NULL)`,
-          params: [keyOf(String(r.account_id), ref), first, this.ctx.userId, String(r.id)],
+          sql: `UPDATE transactions SET bank_reference_key = ?, import_account_id = coalesce(import_account_id, ?),
+                import_first_id = coalesce(import_first_id, ?), import_ordinal = coalesce(import_ordinal, ?) WHERE user_id = ? AND id = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL OR import_first_id IS NULL)`,
+          params: [keyOf(String(r.account_id), ref), proof?.account ?? null, proof?.first ?? null, proof?.ordinal ?? null, this.ctx.userId, String(r.id)],
         });
       }
       await this.batchInChunks(writes);
