@@ -75,3 +75,21 @@ test("the tax sheet prints alone and the page comes back after", async ({ browse
   expect(seen.problems).toEqual([]);
   await context.close();
 });
+
+test("the annual income and section titles fit a phone at twice the text size", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true });
+  const page = await context.newPage();
+  const seen = watch(page);
+  await page.goto("/#/reports?q=verovuosi#verovuosi");
+  const sheet = page.locator("#verovuosi");
+  await expect(sheet.locator(".fig-hero")).toBeVisible();
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await page.evaluate(() => document.fonts.ready);
+  const clipped = await sheet.locator(".sheet-part, .fig-hero").evaluateAll((els) => els.filter((el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.left < 0 || rect.right > window.innerWidth || el.scrollWidth > el.clientWidth + 1;
+  }).map((el) => el.className));
+  expect(clipped).toEqual([]);
+  expect(seen.problems).toEqual([]);
+  await context.close();
+});

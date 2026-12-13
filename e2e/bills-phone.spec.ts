@@ -26,6 +26,14 @@ for (const { width, scale } of [{ width: 390, scale: 100 }, { width: 390, scale:
     }
     expect(await rows.count(), "rows").toBeGreaterThan(5);
 
+    const fits = await page.locator(".bc-readout").evaluate((el) => {
+      const area = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll(".fig, li, b")).every((row) => {
+        const rect = row.getBoundingClientRect();
+        return rect.left >= area.left - 1 && rect.right <= area.right + 1 && row.scrollWidth <= row.clientWidth + 1;
+      });
+    });
+    expect(fits, "every monthly amount fits the readout").toBe(true);
     const edge = await page.locator("#laskut-taulukko, .bc-panel").locator("button, a[href], input, select, [tabindex='0']").evaluateAll((els) =>
       els.filter((el) => el.getBoundingClientRect().width > 0).map((el) => {
         const box = el.getBoundingClientRect();
@@ -47,13 +55,19 @@ test("the readout's sum of the month is the server's", async ({ browser }) => {
   const context = await browser.newContext({ storageState: STATE, viewport: { width: 1440, height: 900 } });
   const answer = await context.request.get("/api/reports?scope=own&reports=billCalendar");
   expect(answer.ok()).toBe(true);
-  const { billCalendar } = (await answer.json()) as { billCalendar: { months: { wholeBillsCents: number }[] } };
+  const { billCalendar } = (await answer.json()) as { billCalendar: { months: { wholeBillsCents: number; billsCents: number; paidCents: number }[] } };
   const running = billCalendar.months[0]!;
   const page = await context.newPage();
   await page.goto("/#/bills");
   const hero = page.locator(".bc-readout .fig-hero");
   await expect(hero).toBeVisible();
-  // the readout shows whole euros
-  expect(Math.abs(cents(await hero.innerText()) - running.wholeBillsCents), "the month's bills").toBeLessThanOrEqual(50);
+  expect(cents(await hero.innerText())).toBe(running.wholeBillsCents);
+  const parts = page.locator(".bc-totals .num");
+  expect((await parts.allInnerTexts()).map(cents)).toEqual([running.paidCents, running.billsCents]);
+  expect(running.paidCents + running.billsCents).toBe(running.wholeBillsCents);
+  expect(running.wholeBillsCents).toBeGreaterThan(0);
+  const bar = page.locator(".bc-progress");
+  const width = (await bar.boundingBox())!.width;
+  expect((await bar.locator("i").first().boundingBox())!.width / width).toBeCloseTo(running.paidCents / running.wholeBillsCents, 3);
   await context.close();
 });

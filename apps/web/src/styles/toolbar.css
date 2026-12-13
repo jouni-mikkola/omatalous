@@ -21,7 +21,9 @@
 .rtb-chip[data-selected] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
 .rtb-chip[data-selected] b { color: inherit; }
 .rtb-tools { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin-inline-start: auto; }
-.rtb-sort { display: inline-flex; align-items: center; gap: var(--sp-8); }
+.rtb-tools, .rtb-sort, .rtb-sort .btn { min-inline-size: 0; max-inline-size: 100%; }
+.rtb-sort .btn, .rtb-sort .btn > span { white-space: normal; overflow-wrap: anywhere; block-size: auto; }
+.rtb-sort { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
 .rtb-label { color: var(--muted); font-size: var(--fs-body); }
 .rtb-note { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-small); }
 

@@ -37,9 +37,9 @@ describe("Laskut: the calendar", () => {
     expect([...container.querySelectorAll(".bc-legend li")].map((li) => li.textContent)).toEqual(["Maksettu", "Tiedossa", "Arvio", "Ei tullut"]);
     const readout = plain(container.querySelector(".bc-readout")!.textContent);
     expect(readout).toContain("Laskut joulukuu");
-    expect(readout).toContain("310 €");
-    expect(readout).toContain("Maksettu180 €");
-    expect(readout).toContain("Maksamatta130 €");
+    expect(readout).toContain("310,00 €");
+    expect(readout).toContain("Maksettu180,00 €");
+    expect(readout).toContain("Maksamatta130,00 €");
   });
 
   it("names a tapped bill with its state and last sums, tells the page, and lets go on a second tap", () => {
