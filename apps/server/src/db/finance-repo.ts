@@ -27,7 +27,7 @@ export type { MerchantRule };
 import { SyncRunsRepo } from "./finance/sync-runs.ts";
 import { type TransactionFilter, TransactionListRepo } from "./finance/transaction-list.ts";
 import { TransactionPartsRepo } from "./finance/transaction-parts.ts";
-import { TransactionsRepo } from "./finance/transactions.ts";
+import { type RecoveredReference, TransactionsRepo } from "./finance/transactions.ts";
 import type { Connection, StoredTransaction, SyncRun } from "./rows.ts";
 import type { Db, Statement } from "./types.ts";
 
@@ -38,7 +38,7 @@ export type { OwnRows } from "./finance/part-sql.ts";
 export type { TransactionFilter } from "./finance/transaction-list.ts";
 export { trimPartsStatement } from "./finance/loan-parts.ts";
 export { bankSignature, SIGNATURE_COLUMNS, storedParty, rowSignature, type StoredParty } from "./finance/transaction-signatures.ts";
-export { searchText } from "./finance/transactions.ts";
+export { type RecoveredReference, searchText } from "./finance/transactions.ts";
 
 export class FinanceRepo {
   private readonly accounts: AccountsRepo;
@@ -126,7 +126,7 @@ export class FinanceRepo {
   getTransaction(id: string) { return this.transactions.getTransaction(id); }
   transactionsByIds(ids: readonly string[]) { return this.transactions.transactionsByIds(ids); }
   unindexedPayments(accountId: string, source: string) { return this.transactions.unindexedPayments(accountId, source); }
-  recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, string>, verified: boolean) { return this.transactions.recoverReferences(accountId, source, keys, verified); }
+  recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, RecoveredReference>) { return this.transactions.recoverReferences(accountId, source, keys); }
   bookedByReferences(accountId: string, ids: string[]) { return this.transactions.bookedByReferences(accountId, ids); }
   transactionKeys(accountId: string, from: string, to: string) { return this.transactions.transactionKeys(accountId, from, to); }
   latestBookingDate(accountId: string, source: string) { return this.transactions.latestBookingDate(accountId, source); }

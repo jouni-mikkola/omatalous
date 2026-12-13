@@ -11,7 +11,7 @@ import { FILE_SOURCES } from "./ingest.ts";
 
 type Incoming = { row: Row; account: string };
 type Entry = { id: string; fid: string; r: RawTransaction };
-type Proof = { key: string; origin: string; position: number };
+type Proof = { key: string; origin: string; position: number; first: string };
 type Series = { saved: Map<string, OwnTransaction>; rows: Entry[]; bankId: string | null };
 type Scope = {
   byId: Map<string, OwnTransaction>;
@@ -99,7 +99,7 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
               const fid = String(row.id);
               const id = group.saved.has(fid) ? fid : paymentId(sample.accountId, sample.status, bankId, n);
               group.rows.push({ id, fid, r: { ...fields(row), externalId: bankId } });
-              verified.set(fid, { key, origin, position: n });
+              verified.set(fid, { key, origin, position: n, first: n ? paymentId(origin, sample.status, bankId, 0) : original });
             }
             wanted.delete(original);
           }
@@ -147,7 +147,7 @@ async function matchSeries(scope: Scope, overlap: Map<string, string>, verified:
               if (++work % 2000 === 0) await yieldToLoop();
               if (paymentId(origin, r.status, candidate.bankId!, n) !== original) continue;
               const key = candidate.saved.values().next().value!.bankReferenceKey!;
-              verified.set(fid, { key, origin, position: n });
+              verified.set(fid, { key, origin, position: n, first: n ? paymentId(origin, r.status, candidate.bankId!, 0) : original });
               group = candidate;
               break;
             }

@@ -1,5 +1,5 @@
 import type { RawTransaction } from "@banking/core";
-import { type FinanceRepo, rowSignature, type StoredParty } from "../db/finance-repo.ts";
+import { type FinanceRepo, type RecoveredReference, rowSignature, type StoredParty } from "../db/finance-repo.ts";
 import { stableId } from "../platform/ids.ts";
 import { yieldToLoop } from "../platform/yield.ts";
 import { bankReferenceKey } from "./bank-occurrences.ts";
@@ -60,7 +60,7 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     if (r.reference) entry.cues.add(holdReference(r.amountCents, r.reference));
     for (const cue of bookingEvidence(r.bookingDate, r.amountCents, r.reference, r.description, r.identityDescription ?? r.alternateDescription)) entry.cues.add(cue);
   }
-  const keys = new Map<string, string>();
+  const keys = new Map<string, RecoveredReference>();
   let work = 0;
   for (const origin of origins.values()) {
     // The booked response can be the first evidence of a restored hold. Test its
@@ -74,8 +74,10 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
       const copies = origin.ids.get(original);
       if (!copies) return false;
       origin.ids.delete(original);
+      // A later export can be compared before another fetch, even if the original file lacked the series.
+      const first = ordinal ? stableId(`${origin.account}|${origin.status}|x|${entry.externalId}|0`) : original;
       for (const row of copies) {
-        keys.set(row.id, entry.key);
+        keys.set(row.id, { key: entry.key, first, position: ordinal });
         for (const cue of bookingEvidence(row.day, row.amount, row.reference, row.description)) {
           const left = unmatched.get(cue)! - 1;
           if (left) unmatched.set(cue, left);
@@ -150,7 +152,7 @@ export async function recoverImportedPayments(repo: FinanceRepo, accountId: stri
     }
   }
   if (keys.size) {
-    await repo.recoverReferences(accountId, source, keys, true);
+    await repo.recoverReferences(accountId, source, keys);
     for (const id of keys.keys()) {
       reserved.delete(id);
       legacy.delete(id);
@@ -187,7 +189,7 @@ export async function matchRestoredCopies(
   };
   include(existing, "booked");
   include(pending, "pending");
-  const keys = new Map<string, string>();
+  const keys = new Map<string, RecoveredReference>();
   for (const entry of entries) {
     if (!entry.bankReferenceKey || held.has(entry.id)) continue;
     const r = entry.r;
@@ -196,7 +198,7 @@ export async function matchRestoredCopies(
     if (!copy) continue;
     entry.id = copy.id;
     copy.bankReferenceKey = entry.bankReferenceKey;
-    keys.set(copy.id, entry.bankReferenceKey);
+    keys.set(copy.id, { key: entry.bankReferenceKey, first: null, position: null });
   }
-  if (keys.size) await repo.recoverReferences(accountId, source, keys, false);
+  if (keys.size) await repo.recoverReferences(accountId, source, keys);
 }

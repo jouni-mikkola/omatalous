@@ -13,6 +13,8 @@ import type { Statement } from "../types.ts";
 import { type FinanceContext, WRITE_CHUNK, writeBatch } from "./context.ts";
 import { type BankRowFields, SIGNATURE_COLUMNS, type StoredParty, storedParty } from "./transaction-signatures.ts";
 
+export type RecoveredReference = { key: string; first: string; position: number } | { key: string; first: null; position: null };
+
 /** Rows per read of a whole history. */
 const HISTORY_PAGE = 5000;
 
@@ -125,12 +127,13 @@ export class TransactionsRepo {
   }
 
   /** Rebuilding a local lookup changes no payment fields, ingestion time or user choices. */
-  async recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, string>, verified: boolean): Promise<void> {
-    await this.batchInChunks([...keys].map(([id, key]) => ({
+  async recoverReferences(accountId: string, source: string, keys: ReadonlyMap<string, RecoveredReference>): Promise<void> {
+    await this.batchInChunks([...keys].map(([id, { key, first, position }]) => ({
       sql: `UPDATE transactions SET bank_reference_key = ?,
-              import_account_id = CASE WHEN ? THEN coalesce(import_account_id, import_account_hint, account_id) ELSE import_account_id END
+              import_account_id = CASE WHEN ? IS NOT NULL THEN coalesce(import_account_id, import_account_hint, account_id) ELSE import_account_id END,
+              import_first_id = coalesce(?, import_first_id), import_ordinal = coalesce(?, import_ordinal)
             WHERE id = ? AND user_id = ? AND account_id = ? AND source = ? AND raw IS NULL AND bank_reference_key IS NULL`,
-      params: [key, verified ? 1 : 0, id, this.ctx.userId, accountId, source],
+      params: [key, first, first, position, id, this.ctx.userId, accountId, source],
     })));
   }
 
@@ -390,10 +393,10 @@ export class TransactionsRepo {
     let filled = 0;
     for (;;) {
       const rows = await this.ctx.db.all<Row>(
-        `SELECT id, account_id, status, import_account_id, import_payment_id,
+        `SELECT id, account_id, status, import_account_id,
           CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END AS entry,
           CASE WHEN json_type(raw, '$.transaction_id') = 'text' THEN json_extract(raw, '$.transaction_id') END AS txn
-         FROM transactions WHERE user_id = ? AND source = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL) AND json_valid(raw)
+         FROM transactions WHERE user_id = ? AND source = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL OR import_first_id IS NULL) AND json_valid(raw)
          AND id > ? ORDER BY id LIMIT ?`,
         [this.ctx.userId, source, after, HISTORY_PAGE],
       );
@@ -404,8 +407,8 @@ export class TransactionsRepo {
         const first = stableId([r.import_account_id ?? r.account_id, r.status, "x", ref, 0].join("|"));
         writes.push({
           sql: `UPDATE transactions SET bank_reference_key = ?, import_account_id = coalesce(import_account_id, account_id),
-                import_first_id = coalesce(import_first_id, ?) WHERE user_id = ? AND id = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL)`,
-          params: [keyOf(String(r.account_id), ref), first === (r.import_payment_id ?? r.id) ? null : first, this.ctx.userId, String(r.id)],
+                import_first_id = coalesce(import_first_id, ?) WHERE user_id = ? AND id = ? AND (bank_reference_key IS NULL OR import_account_id IS NULL OR import_first_id IS NULL)`,
+          params: [keyOf(String(r.account_id), ref), first, this.ctx.userId, String(r.id)],
         });
       }
       await this.batchInChunks(writes);

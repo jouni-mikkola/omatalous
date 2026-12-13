@@ -1,6 +1,7 @@
 /** A file can overlap a linked account without every identical purchase being the same payment. */
 import { describe, expect, it } from "vitest";
 import { stableId } from "../src/platform/ids.ts";
+import { bankReferenceKey } from "../src/services/bank-occurrences.ts";
 import { ingestTransactions } from "../src/services/ingest.ts";
 import { exportOf, importFile } from "./data-import-kit.ts";
 import { setupApp } from "./helpers.ts";
@@ -259,6 +260,42 @@ describe.each(["chk", "linked"])("gaps and successive transfers, account %s", (a
     expect((await t.fetch([buyB])).inserted).toBe(0);
     expect((await t.fetch([buyB, other, buyA])).inserted).toBe(0);
     expect((await t.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1700);
+  });
+
+  it.each(["backfill", "same response", "new balance", "local match"])("exports a recovered series before another fetch (%s)", async (mode) => {
+    const source = await withAccount();
+    await source.fetchBank([buyA, buyB]);
+    const onlyB = await withAccount();
+    await onlyB.fetchBank([buyB]);
+    let second;
+    if (mode === "backfill") {
+      await source.db.run("UPDATE transactions SET import_first_id = NULL");
+      expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(2);
+      expect(await source.repo.fillBankReferences("enablebanking", bankReferenceKey)).toBe(0);
+      second = await exportOf(source.admin);
+    } else {
+      const legacy = await exportOf(source.admin);
+      for (const row of legacy.transactions) {
+        delete row.import_account_id;
+        delete row.import_ordinal;
+        delete row.import_first_id;
+      }
+      const restored = await receiving(account, mode === "local match" ? [buyA] : []);
+      await importFile(restored.admin, legacy);
+      if (mode !== "local match") {
+        const response = [buyA, buyB].map((r) => mode === "new balance" ? { ...r, balanceAfterCents: 500 } : r);
+        expect((await restored.fetch(response)).inserted).toBe(0);
+      }
+      second = await exportOf(restored.admin);
+    }
+    const b = second.transactions.find((r: { reference: string }) => r.reference === "b");
+    expect(b).toMatchObject({ import_ordinal: 1, import_first_id: stableId("chk|booked|x|shared|0") });
+    const target = await receiving(account, []);
+    await importFile(target.admin, await exportOf(onlyB.admin));
+    await importFile(target.admin, second);
+    expect(await target.rows()).toHaveLength(2);
+    expect((await target.fetch([buyB, buyA])).inserted).toBe(0);
+    expect((await target.rows()).reduce((sum, r) => sum + r.amountCents, 0)).toBe(-1000);
   });
 
   it("accepts an earlier payment added in the second file", async () => {

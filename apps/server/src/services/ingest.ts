@@ -306,7 +306,7 @@ export async function ingestTransactions(repo: FinanceRepo, accountId: string, r
       accountId,
       bankReferenceKey: entry.bankReferenceKey,
       bankOrdinal: entry.bankOrdinal,
-      bankFirstId: r.externalId && entry.bankOrdinal ? stableId([accountId, r.status, "x", r.externalId, 0].join("|")) : undefined,
+      bankFirstId: r.externalId ? stableId([accountId, r.status, "x", r.externalId, 0].join("|")) : undefined,
       ...(old?.id === id && old.importOrigin && { importOrigin: old.importOrigin }),
       bookingDate: r.bookingDate,
       valueDate: r.valueDate,
