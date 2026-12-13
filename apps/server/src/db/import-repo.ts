@@ -3,6 +3,7 @@
  * one transaction that adds the rest. Nothing here updates or deletes: a row is added with INSERT OR IGNORE, so a row that
  * appeared since the plan was made is kept as it is.
  */
+import { SIGNATURE_COLUMNS, type StoredParty, storedParty } from "./finance/transaction-signatures.ts";
 import type { Db, SqlValue, Statement } from "./types.ts";
 
 /** Tables whose rows have an opaque id column `id` (the owner column is `user_id` where there is one). */
@@ -18,25 +19,12 @@ export interface OwnAccount {
   type: string;
 }
 
-export interface OwnTransaction {
+export interface OwnTransaction extends StoredParty {
   origin: string | null;
   original: string;
-  ordinal: number | null;
   bankId: string | null;
-  bankKey: string | null;
-  id: string;
   accountId: string;
-  bookingDate: string;
-  valueDate: string | null;
-  amountCents: number;
   status: string;
-  counterparty: string | null;
-  counterpartyIban: string | null;
-  description: string | null;
-  reference: string | null;
-  mcc: string | null;
-  bankTxnCode: string | null;
-  merchant: string;
 }
 
 export class ImportRepo {
@@ -85,8 +73,8 @@ export class ImportRepo {
   /** The user's own transactions on these accounts, with the fields the bank signature is made of. */
   async transactionsOf(userId: string, accountIds: readonly string[]): Promise<OwnTransaction[]> {
     const rows = await this.db.all<Record<string, string | number | null>>(
-      `SELECT id, account_id, booking_date, value_date, amount_cents, status, counterparty, counterparty_iban, description, reference, mcc, bank_txn_code, merchant,
-         import_account_id, import_payment_id, import_ordinal, bank_reference_key,
+      `SELECT id, account_id, source, ${SIGNATURE_COLUMNS},
+         import_account_id, import_payment_id, bank_reference_key,
          CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
            CASE WHEN json_type(raw, '$.entry_reference') = 'text' THEN json_extract(raw, '$.entry_reference') END END AS entry,
          CASE WHEN bank_reference_key IS NOT NULL AND json_valid(raw) THEN
@@ -94,25 +82,12 @@ export class ImportRepo {
        FROM transactions WHERE user_id = ? AND account_id IN (SELECT value FROM json_each(?))`,
       [userId, JSON.stringify(accountIds)],
     );
-    return rows.map((r) => ({
-      id: String(r.id),
+    return rows.map((r) => Object.assign(storedParty(r), {
       accountId: String(r.account_id),
+      status: String(r.status),
       origin: (r.import_account_id as string | null) ?? null,
       original: String(r.import_payment_id ?? r.id),
-      ordinal: r.import_ordinal == null ? null : Number(r.import_ordinal),
       bankId: [r.entry, r.txn].find((v): v is string => typeof v === "string" && !!v.trim()) ?? null,
-      bankKey: (r.bank_reference_key as string | null) ?? null,
-      bookingDate: String(r.booking_date),
-      valueDate: (r.value_date as string | null) ?? null,
-      amountCents: Number(r.amount_cents),
-      status: String(r.status),
-      counterparty: (r.counterparty as string | null) ?? null,
-      counterpartyIban: (r.counterparty_iban as string | null) ?? null,
-      description: (r.description as string | null) ?? null,
-      reference: (r.reference as string | null) ?? null,
-      mcc: (r.mcc as string | null) ?? null,
-      bankTxnCode: (r.bank_txn_code as string | null) ?? null,
-      merchant: String(r.merchant),
     }));
   }
 

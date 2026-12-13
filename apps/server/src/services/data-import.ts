@@ -188,22 +188,15 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
     if (account === undefined) dangling(s, ses, txStore, i, "account_id");
     candidates.push({ row, i, account });
   }
-  const byId = await repo.present("transactions", ["user_id", "id"], candidates.map((c) => [me.id, String(c.row.id)]));
-  const idsTaken = await repo.taken("transactions", candidates.filter((c) => !byId.has(JSON.stringify([me.id, String(c.row.id)]))).map((c) => String(c.row.id)));
+  const idsTaken = await repo.taken("transactions", candidates.map((c) => String(c.row.id)));
   const poolAccounts = [...new Set(candidates.map((c) => c.account))].filter((a) => !createdAccounts.has(a));
   const local = poolAccounts.length ? await repo.transactionsOf(me.id, poolAccounts) : [];
-  const exists = (id: string) => byId.has(JSON.stringify([me.id, id]));
-  const overlap = await overlappingPayments(candidates, local, exists);
+  const { overlap, verified } = await overlappingPayments(candidates, local);
   let n = 0;
   for (const { row, account } of candidates) {
     if (++n % 5000 === 0) await yieldToLoop();
     const fid = String(row.id);
     if (txMap.has(fid)) {
-      tally("transactions").exists++;
-      continue;
-    }
-    if (byId.has(JSON.stringify([me.id, fid]))) {
-      txMap.set(fid, fid);
       tally("transactions").exists++;
       continue;
     }
@@ -214,6 +207,7 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
       continue;
     }
     const id = idsTaken.has(fid) ? randomToken() : fid;
+    const proof = verified.get(fid);
     const bank = !FILE_SOURCES.has(String(row.source)) && row.source !== "demo";
     txMap.set(fid, id);
     newTx.add(id);
@@ -228,9 +222,10 @@ async function buildPlan(s: Services, ses: Session, committed: boolean, checks: 
         bank_txn_code: row.bank_txn_code!,
         // A bank can return the same account under a new local id. The payment's original
         // seed remains valid even when another member already occupies either id here.
-        import_ordinal: bank && row.import_account_id ? row.import_ordinal ?? null : null,
-        import_account_id: bank ? (row.import_account_id ?? null) : null,
-        import_account_hint: bank && !row.import_account_id ? row.account_id! : null,
+        bank_reference_key: proof?.key ?? null,
+        import_ordinal: proof?.position ?? (bank && row.import_account_id ? row.import_ordinal ?? null : null),
+        import_account_id: proof?.origin ?? (bank ? (row.import_account_id ?? null) : null),
+        import_account_hint: bank && !proof && !row.import_account_id ? row.account_id! : null,
         import_payment_id: bank ? (row.import_payment_id ?? (id === fid ? null : fid)) : null,
         purchase_date: row.purchase_date ?? null, balance_after_cents: row.balance_after_cents ?? null, bank_type: row.bank_type ?? null, paying_card: row.paying_card ?? null,
       }),

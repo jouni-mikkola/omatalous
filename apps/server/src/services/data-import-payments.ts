@@ -1,25 +1,33 @@
 /** Reconcile a personal file with the signed-in member's stored payments, one stored id at most once. */
+import type { RawTransaction } from "@banking/core";
 import { bankSignature } from "../db/finance-repo.ts";
 import type { OwnTransaction } from "../db/import-repo.ts";
 import { stableId } from "../platform/ids.ts";
 import { yieldToLoop } from "../platform/yield.ts";
-import { bankReferenceKey, contentBase } from "./bank-occurrences.ts";
+import { assignBankIds, bankReferenceKey, compatibleEvidence, contentBase } from "./bank-occurrences.ts";
 import type { Row } from "./data-import-session.ts";
 import { FILE_SOURCES } from "./ingest.ts";
 
 type Incoming = { row: Row; account: string };
-type Bucket = {
-  rows: OwnTransaction[];
-  unknown: OwnTransaction[];
-  transferred?: Map<string, OwnTransaction[]>;
-  requests?: Map<string, Map<string, string>>;
+type Entry = { id: string; fid: string; r: RawTransaction };
+type Proof = { key: string; origin: string; position: number };
+type Series = { saved: Map<string, OwnTransaction>; rows: Entry[]; bankId: string | null };
+type Scope = {
+  byId: Map<string, OwnTransaction>;
+  series: Map<string, Series>;
+  originals: Map<string, Series>;
+  candidates: Map<string, Map<string, Incoming[]>>;
+  byContent: Map<string, Set<OwnTransaction>>;
+  noReference: Map<string, Set<OwnTransaction>>;
 };
 
 const fields = (r: Row) => ({
   bookingDate: String(r.booking_date), valueDate: r.value_date as string | null, amountCents: Number(r.amount_cents),
-  status: String(r.status), counterparty: r.counterparty as string | null, counterpartyIban: r.counterparty_iban as string | null,
+  status: r.status as RawTransaction["status"], counterparty: r.counterparty as string | null, counterpartyIban: r.counterparty_iban as string | null,
   description: r.description as string | null, reference: r.reference as string | null, mcc: r.mcc as string | null,
-  bankTxnCode: r.bank_txn_code as string | null, merchant: String(r.merchant),
+  bankTxnCode: r.bank_txn_code as string | null, merchant: String(r.merchant), currency: String(r.currency),
+  purchaseDate: r.purchase_date as string | null, balanceAfterCents: r.balance_after_cents as number | null,
+  payingCard: r.paying_card as string | null, bankType: r.bank_type as string | null,
 });
 
 // A legacy file contains the local account and row id, without an origin field.
@@ -32,129 +40,156 @@ function originOf(r: Row): string | null {
   return stableId(content) === r.id ? null : String(r.account_id);
 }
 
-const originKey = (account: string, origin: string, payment: string) => JSON.stringify([account, origin, payment]);
+const paymentId = (origin: string, status: string, bankId: string, position: number) => stableId([origin, status, "x", bankId, position].join("|"));
+const scopeKey = (account: string, status: string) => JSON.stringify([account, status]);
+const originalKey = (origin: string, payment: string) => JSON.stringify([origin, payment]);
 
-const paymentId = (origin: string, old: OwnTransaction, position: number) => stableId([origin, old.status, "x", old.bankId, position].join("|"));
-
-/** Recover positions for histories from before the ordinal column. A shared
- * reference can span several days, signatures and even earlier file twins. */
-async function positions(local: OwnTransaction[]) {
-  const groups = new Map<string, Map<string, OwnTransaction>>();
-  const result = new Map<string, number>();
-  for (const old of local) {
-    if (!old.origin || !old.bankId || old.ordinal !== null || paymentId(old.origin, old, 0) === old.original) continue;
-    const key = JSON.stringify([old.origin, old.status, old.bankKey]);
-    let group = groups.get(key);
-    if (!group) groups.set(key, (group = new Map()));
-    group.set(old.original, old);
+function include(scope: Scope, old: OwnTransaction): void {
+  scope.byId.set(old.id, old);
+  const signature = bankSignature(old);
+  for (const index of old.bankId ? [scope.byContent] : [scope.byContent, scope.noReference]) {
+    const copies = index.get(signature);
+    if (copies) copies.add(old);
+    else index.set(signature, new Set([old]));
   }
-  let work = 0;
-  for (const group of groups.values()) {
-    const sample = group.values().next().value!;
-    let gaps = 0;
-    for (let n = 1; group.size && gaps < 128; n++) {
-      if (++work % 5000 === 0) await yieldToLoop();
-      const id = paymentId(sample.origin!, sample, n);
-      const old = group.get(id);
-      if (old) {
-        result.set(old.id, n);
-        group.delete(id);
-      } else gaps++;
-    }
-  }
-  return result;
+  const key = old.bankReferenceKey;
+  if (!key) return;
+  let series = scope.series.get(key);
+  if (!series) scope.series.set(key, (series = { saved: new Map(), rows: [], bankId: null }));
+  series.saved.set(old.id, old);
+  if (old.bankId && bankReferenceKey(old.accountId, old.bankId) === key) series.bankId = old.bankId;
+  scope.originals.set(originalKey(old.origin ?? old.accountId, old.original), series);
 }
 
 /**
- * Do not give a different payment's id to an identical purchase. Reserve proved matches
- * first, even when an older file row occurs earlier. The bank's private identifier, if
- * available here, is used only to reconstruct a local id and never enters a file or plan.
+ * Reconstruct only a series from the original id. Position zero may belong to a
+ * different purchase on the other installation. Leave the actual choice of row
+ * to the same matching passes that a fresh bank answer goes through.
  */
-export async function overlappingPayments(candidates: Incoming[], local: OwnTransaction[], exists: (id: string) => boolean): Promise<Map<string, string>> {
+async function matchSeries(scope: Scope, overlap: Map<string, string>, verified: Map<string, Proof>, used: Set<string>) {
+  let work = 0;
+  for (const [key, group] of scope.series) {
+    const sample = group.saved.values().next().value!;
+    const { bankId } = group;
+    if (bankId) {
+      for (const [origin, wanted] of scope.candidates) {
+        let n = 0;
+        while (wanted.size) {
+          if (++work % 2000 === 0) await yieldToLoop();
+          const original = paymentId(origin, sample.status, bankId, n);
+          const found = wanted.get(original);
+          if (!found && n >= group.saved.size) break;
+          if (found) {
+            for (const { row } of found) {
+              const fid = String(row.id);
+              const id = group.saved.has(fid) ? fid : paymentId(sample.accountId, sample.status, bankId, n);
+              group.rows.push({ id, fid, r: { ...fields(row), externalId: bankId } });
+              verified.set(fid, { key, origin, position: n });
+            }
+            wanted.delete(original);
+          }
+          n++;
+        }
+      }
+    }
+  }
+
+  // An earlier transfer may have no raw response. Match its original id, or
+  // check a sparse position against the reference of the known payment.
+  for (const [origin, wanted] of scope.candidates) {
+    for (const [original, rows] of wanted) {
+      for (const { row } of rows) {
+        const fid = String(row.id);
+        const old = scope.byId.get(fid);
+        let group = scope.originals.get(originalKey(origin, original)) ?? (old?.bankReferenceKey ? scope.series.get(old.bankReferenceKey) : undefined);
+        if (!group && row.import_ordinal) {
+          const position = Number(row.import_ordinal);
+          for (const candidate of scope.byContent.get(bankSignature(fields(row))) ?? []) {
+            if (++work % 2000 === 0) await yieldToLoop();
+            const key = candidate.bankReferenceKey;
+            if (!key) continue;
+            const possible = scope.series.get(key)!;
+            if (!possible.bankId || paymentId(origin, candidate.status, possible.bankId, position) !== original) continue;
+            verified.set(fid, { key, origin, position });
+            group = possible;
+            break;
+          }
+        }
+        if (group) group.rows.push({ id: fid, fid, r: { ...fields(row), externalId: group.bankId } });
+      }
+    }
+  }
+
+  const reserved = new Set<string>();
+  for (const { saved, rows } of scope.series.values()) {
+    if (!rows.length) continue;
+    if (++work % 2000 === 0) await yieldToLoop();
+    assignBankIds({ saved, rows, accountId: saved.values().next().value!.accountId }, reserved);
+    for (const entry of rows) {
+      if (!saved.has(entry.id)) continue;
+      overlap.set(entry.fid, entry.id);
+      used.add(entry.id);
+    }
+  }
+}
+
+/** Proved matches take precedence over a legacy file or an identical purchase with no bank evidence. */
+export async function overlappingPayments(candidates: Incoming[], local: OwnTransaction[]) {
   const overlap = new Map<string, string>();
-  if (!local.length) return overlap;
-  const originals = new Map<string, OwnTransaction>();
-  const pool = new Map<string, Bucket>();
+  const verified = new Map<string, Proof>();
+  if (!local.length) return { overlap, verified };
+  const scopes = new Map<string, Scope>();
   const used = new Set<string>();
-  const claim = (id: string, old: OwnTransaction) => {
-    used.add(old.id);
-    overlap.set(id, old.id);
-  };
   let work = 0;
   for (const old of local) {
     if (++work % 5000 === 0) await yieldToLoop();
-    if (exists(old.id)) continue;
-    if (old.origin) originals.set(originKey(old.accountId, old.origin, old.original), old);
-    const key = JSON.stringify([old.accountId, bankSignature(old)]);
-    let bucket = pool.get(key);
-    if (!bucket) pool.set(key, (bucket = { rows: [], unknown: [] }));
-    bucket.rows.push(old);
-    if (!old.origin) bucket.unknown.push(old);
-    else if (!old.bankId) {
-      bucket.transferred ??= new Map();
-      let rows = bucket.transferred.get(old.origin);
-      if (!rows) bucket.transferred.set(old.origin, (rows = []));
-      rows.push(old);
-    }
+    const key = scopeKey(old.accountId, old.status);
+    let scope = scopes.get(key);
+    if (!scope) scopes.set(key, (scope = { byId: new Map(), series: new Map(), originals: new Map(), candidates: new Map(), byContent: new Map(), noReference: new Map() }));
+    include(scope, old);
   }
-
-  const pending = new Map<string, { origin: string | null; bucket: Bucket }>();
-  for (const { row, account } of candidates) {
+  const pending = new Map<string, { row: Row; origin: string | null; scope: Scope }>();
+  for (const incoming of candidates) {
     if (++work % 5000 === 0) await yieldToLoop();
-    const id = String(row.id);
-    if (exists(id) || overlap.has(id) || pending.has(id)) continue;
+    const { row, account } = incoming;
+    const fid = String(row.id);
+    const scope = scopes.get(scopeKey(account, String(row.status)));
+    if (!scope || pending.has(fid)) continue;
     const origin = originOf(row);
-    const old = origin && originals.get(originKey(account, origin, String(row.import_payment_id ?? id)));
-    if (old && !used.has(old.id)) {
-      claim(id, old);
-      continue;
-    }
-    const bucket = pool.get(JSON.stringify([account, bankSignature(fields(row))]));
-    if (!bucket) continue;
-    pending.set(id, { origin, bucket });
-    if (origin) {
-      bucket.requests ??= new Map();
-      let wanted = bucket.requests.get(origin);
-      if (!wanted) bucket.requests.set(origin, (wanted = new Map()));
-      wanted.set(String(row.import_payment_id ?? id), id);
-    }
+    pending.set(fid, { row, origin, scope });
+    if (!origin) continue;
+    const payment = String(row.import_payment_id ?? fid);
+    let wanted = scope.candidates.get(origin);
+    if (!wanted) scope.candidates.set(origin, (wanted = new Map()));
+    const copies = wanted.get(payment);
+    if (copies) copies.push(incoming);
+    else wanted.set(payment, [incoming]);
   }
+  for (const scope of scopes.values()) await matchSeries(scope, overlap, verified, used);
 
-  const prior = await positions(local);
-  // One pass over matching rows per original account. Rebuilding the id with
-  // the original position keeps even identical occurrences in order.
-  for (const bucket of pool.values()) {
-    if (!bucket.requests) continue;
-    for (const [origin, wanted] of bucket.requests) {
-      for (const old of bucket.rows) {
-        if (++work % 5000 === 0) await yieldToLoop();
-        if (used.has(old.id) || !old.origin || old.origin === origin || !old.bankId) continue;
-        if (old.bankKey !== bankReferenceKey(old.accountId, old.bankId)) continue;
-        const id = wanted.get(paymentId(origin, old, old.ordinal ?? prior.get(old.id) ?? 0));
-        if (id && !overlap.has(id)) claim(id, old);
+  // Local ids of manual rows and earlier transfers survive edits to the data.
+  for (const [fid, { scope }] of pending) {
+    const old = scope.byId.get(fid);
+    if (overlap.has(fid) || verified.has(fid) || !old || used.has(fid) || old.bankReferenceKey) continue;
+    overlap.set(fid, fid);
+    used.add(fid);
+  }
+  for (const [fid, { row, origin, scope }] of pending) {
+    if (overlap.has(fid)) continue;
+    const input = fields(row);
+    const options = (origin ? scope.noReference : scope.byContent).get(bankSignature(input));
+    if (!options) continue;
+    for (const old of options) {
+      if (++work % 5000 === 0) await yieldToLoop();
+      if (used.has(old.id)) {
+        options.delete(old);
+        continue;
       }
+      if (!compatibleEvidence(old, input) || (origin && old.origin === origin)) continue;
+      overlap.set(fid, old.id);
+      used.add(old.id);
+      break;
     }
   }
-
-  // With no bank identity on one side, retain the established one-to-one
-  // content match for legacy files, manual imports and file twins.
-  for (const [id, { origin, bucket }] of pending) {
-    if (overlap.has(id)) continue;
-    const options = origin ? bucket.unknown : bucket.rows;
-    while (options.length && used.has(options.at(-1)!.id)) options.pop();
-    let old = options.pop();
-    // Two personal files can have different local account ids and no raw response
-    // left on either side. An id from the same origin is still decisive.
-    if (!old && origin && bucket.transferred) {
-      for (const [seed, rows] of bucket.transferred) {
-        if (seed === origin) continue;
-        while (rows.length && used.has(rows.at(-1)!.id)) rows.pop();
-        old = rows.pop();
-        if (!rows.length) bucket.transferred.delete(seed);
-        if (old) break;
-      }
-    }
-    if (old) claim(id, old);
-  }
-  return overlap;
+  return { overlap, verified };
 }

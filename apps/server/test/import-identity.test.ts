@@ -53,6 +53,15 @@ describe.each(["chk", "linked"])("import alongside account %s", (account) => {
     await verify();
   });
 
+  it("checks a local bank key created before the origin fields existed", async () => {
+    const file = await exporting([sale("file-entry")]);
+    const t = await receiving(account, [sale("local-entry")]);
+    await t.db.run("UPDATE transactions SET import_account_id = NULL, import_ordinal = NULL");
+    await importFile(t.admin, file);
+    await importFile(t.admin, file);
+    expect(await t.rows()).toHaveLength(2);
+  });
+
   it("keeps a second payment from an older file written before the origin fields", async () => {
     const file = await exporting([sale("file-entry")]);
     delete file.transactions[0].import_account_id;
@@ -138,5 +147,61 @@ describe.each(["chk", "linked"])("import alongside account %s", (account) => {
     expect(await t.rows()).toHaveLength(2);
     expect((await t.fetch([a, a])).inserted).toBe(0);
     expect(await t.rows()).toHaveLength(2);
+  });
+});
+
+const payment = (ref: string, extra: Partial<ReturnType<typeof sale>> = {}) => ({ ...sale("shared"), description: "Osto " + ref, reference: ref, ...extra });
+const buyA = payment("a", { amountCents: -300 });
+const buyB = payment("b");
+const cardA = payment("c", { payingCard: "1234" });
+const cardB = payment("c", { payingCard: "5678" });
+const dayA = payment("d", { purchaseDate: "2026-10-04" });
+const dayB = payment("d", { purchaseDate: "2026-10-06" });
+
+describe.each(["chk", "linked"])("overlapping history with reused bank keys, account %s", (account) => {
+  it.each([
+    { title: "order", fileRows: [buyA, buyB], local: [buyB, buyA], order: [1, 0] },
+    { title: "subset", fileRows: [buyB], local: [buyA, buyB], order: [1] },
+    { title: "cards", fileRows: [cardA, cardB], local: [cardB, cardA], order: [1, 0] },
+    { title: "purchase days", fileRows: [dayA, dayB], local: [dayB, dayA], order: [1, 0] },
+    { title: "changed price", fileRows: [buyA], local: [{ ...buyA, amountCents: -350 }], order: [0] },
+    { title: "corrected description", fileRows: [{ ...buyA, description: "O s t o  A" }], local: [buyA], order: [0] },
+  ])("matches $title by payment evidence and keeps the local amounts", async ({ fileRows, local, order }) => {
+    const a = await withAccount();
+    await a.fetchBank(fileRows);
+    for (let n = 0; n < fileRows.length; n++) await a.repo.setNote(stableId("chk|booked|x|shared|" + n), "note " + n, "2026-10-09T10:00:00Z");
+    const file = await exportOf(a.admin);
+    const t = await receiving(account, local);
+    for (let pass = 0; pass < 2; pass++) {
+      await importFile(t.admin, file);
+      const now = await t.rows();
+      expect(now).toHaveLength(local.length);
+      expect(now.reduce((sum, r) => sum + r.amountCents, 0)).toEqual(local.reduce((sum, r) => sum + r.amountCents, 0));
+      const notes = await t.repo.notesOf(now.map((r) => r.id));
+      for (const [n, pos] of order.entries()) expect(notes.get(stableId(account + "|booked|x|shared|" + pos))).toBe("note " + n);
+    }
+  });
+
+  it.each([
+    { title: "different payment", row: buyB, existing: buyA },
+    { title: "debit and refund", row: buyA, existing: { ...buyA, amountCents: 300 } },
+    { title: "another booking date", row: buyA, existing: { ...buyA, bookingDate: "2026-10-09" } },
+    { title: "another card", row: cardA, existing: cardB },
+    { title: "another purchase day", row: dayA, existing: dayB },
+  ])("retains a second first occurrence for $title", async ({ row, existing }) => {
+    const a = await withAccount();
+    await a.fetchBank([row]);
+    await a.repo.setNote(stableId("chk|booked|x|shared|0"), "new", "2026-10-09T10:00:00Z");
+    const file = await exportOf(a.admin);
+    const t = await receiving(account, [existing]);
+    const old = (await t.rows())[0]!.id;
+    for (let pass = 0; pass < 2; pass++) {
+      await importFile(t.admin, file);
+      const now = await t.rows();
+      expect(now).toHaveLength(2);
+      const added = now.find((r) => r.id !== old)!;
+      expect([...(await t.repo.notesOf([old, added.id])).entries()]).toEqual([[added.id, "new"]]);
+      expect((await t.fetch([existing, row])).inserted).toBe(0);
+    }
   });
 });
