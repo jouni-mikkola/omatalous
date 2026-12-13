@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BankFreshness } from "@banking/core";
-import { ageText, footText, freshnessNotice, type OpenSync, shouldAsk } from "../src/open-sync.ts";
+import { footText, freshnessNotice, type OpenSync, shouldAsk } from "../src/open-sync.ts";
 
 // the clock of the instance (Europe/Helsinki, +03:00 until 25.10.), not the machine's
 const stamped = (day: number, h: number, min: number) => `2026-10-${String(day).padStart(2, "0")}T${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}:00+03:00`;
@@ -82,11 +82,12 @@ describe("the one notice about old data", () => {
   });
 
   it("the age is in hours up to two days and then in days", () => {
-    expect(ageText(HOUR / 2)).toBe("alle tunnin");
-    expect(ageText(HOUR + 5)).toBe("tunnin");
-    expect(ageText(14 * HOUR + 5)).toBe("14 tuntia");
-    expect(ageText(47 * HOUR)).toBe("47 tuntia");
-    expect(ageText(72 * HOUR)).toBe("3 päivää");
+    const line = (age: number) => freshnessNotice(freshness(account("Tili", age, "action")), null)?.text;
+    expect(line(HOUR / 2)).toBe("Tiedot ovat alle tunnin vanhoja.");
+    expect(line(HOUR + 5)).toBe("Tiedot ovat tunnin vanhoja.");
+    expect(line(14 * HOUR + 5)).toBe("Tiedot ovat 14 tuntia vanhoja.");
+    expect(line(47 * HOUR)).toBe("Tiedot ovat 47 tuntia vanhoja.");
+    expect(line(72 * HOUR)).toBe("Tiedot ovat 3 päivää vanhoja.");
   });
 });
 
