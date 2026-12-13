@@ -123,3 +123,48 @@ test("a long paid-off loan name and the end date have room of their own at twice
   }
   await context.close();
 });
+
+test("transaction names and the merchant sort menu fit after changing the text size", async ({ browser }) => {
+  // A mobile viewport can grow to match an overflowing menu. Measure against the window instead.
+  const context = await browser.newContext({ storageState: STATE, viewport: { width: 390, height: 900 }, bypassCSP: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/#/transactions?period=all");
+  const names = page.locator(".tx-table .tx-name");
+  await expect(names.first()).toBeVisible();
+  const style = await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await expect(page.locator(".tx-table").locator("..")).toHaveAttribute("data-block");
+  for (const [width, scale] of [[320, 200], [390, 100], [390, 200]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await style.evaluate((el, size) => { el.textContent = `html { font-size: ${size}%; }`; }, scale);
+    await expect.poll(() => names.evaluateAll((els) => els.length > 0 && els.every((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth;
+    }))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+    expect(await page.locator(".nav a").evaluateAll((links) => links.every((el) =>
+      el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+    ))).toBe(true);
+    if (scale === 200) {
+      expect(await names.first().evaluate((el) => {
+        const amount = el.closest("tr")!.querySelector(".tx-amount")!;
+        return el.getBoundingClientRect().bottom <= amount.getBoundingClientRect().top;
+      })).toBe(true);
+    }
+  }
+  await page.goto("/#/transactions?view=merchants");
+  const sort = page.locator(".rtb-sort button").first();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await sort.focus();
+    await sort.press("Enter");
+    const popup = page.locator(".rtb-pop").first();
+    await expect(popup).toBeVisible();
+    await expect.poll(() => popup.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1;
+    })).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+  }
+  await context.close();
+});

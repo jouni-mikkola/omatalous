@@ -10,7 +10,7 @@
 :where(.stack:has(> .tabs)) p:not([class]) { font-size: var(--fs-body); margin: 0 0 var(--sp-8); }
 /* settings: the targets are one segmented control over the open target's panels, drawn as the segmented control of Tapahtumat (base.css); it wraps where a phone cannot hold it */
 .stack > .tabs { align-self: flex-start; max-inline-size: 100%; flex-wrap: wrap; gap: 0; margin: 0; padding: var(--sp-4); overflow: visible; mask-image: none; border: var(--hairline) solid var(--border); border-radius: var(--radius-pill); background: var(--surface-2); }
-.stack > .tabs a { min-height: var(--sp-32); padding: 0 var(--sp-12); border-radius: var(--radius-pill); font-size: var(--fs-small); }
+.stack > .tabs a { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; min-height: var(--sp-32); padding: 0 var(--sp-12); border-radius: var(--radius-pill); font-size: var(--fs-small); }
 .stack > .tabs a[aria-current="page"] { background: var(--surface); }
 @media (max-width: 600px) { .stack > .tabs { border-radius: var(--radius-m); } .stack > .tabs a { min-height: var(--tap-phone); } }
 @media (pointer: coarse) { .stack > .tabs a { min-height: var(--tap-min); } }

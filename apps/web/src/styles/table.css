@@ -138,6 +138,7 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
  */
 .rt-wrap[data-block] .rt thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .rt-wrap[data-block] .rt :is(tbody, tfoot) { display: block; }
+.rt-wrap[data-block] { container-type: inline-size; }
 .rt-wrap[data-block] .rt { display: block; }
 .rt-wrap[data-block] .rt caption { display: block; }
 .rt-wrap[data-block] .rt tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
@@ -184,6 +185,17 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
 .rt-wrap[data-block] .rt td.rt-series { display: none; }
 .rt-wrap[data-block] .rt tr[data-series-open] td.rt-series { display: flex; }
 
+/* Under 20 rem a sum can leave the row heading without room for a word. */
+@container (max-width: 20rem) {
+  .rt-wrap[data-block] .rt tr:not(.rt-detail, .rt-subrow) { grid-template-columns: minmax(0, 1fr); }
+  .rt-wrap[data-block] .rt tr > :is(th, td) { --reach-pad: 0px; }
+  .rt-wrap[data-block] .rt tr > td[data-rt="main"], .rt-wrap[data-block] .rt tr.rt-group > td:not([data-label]) { grid-column: 1; grid-row: auto; }
+  .rt-wrap[data-block] .rt tr > td[data-label] { flex-wrap: wrap; row-gap: 0; }
+  .rt-wrap[data-block] .rt tr > td[data-label]::before { flex: 1 1 auto; }
+  .rt-wrap[data-block] .rt tr > td[data-label] > * { margin-inline-start: auto; }
+  .rt-wrap[data-block] .rt tr > td.num { white-space: normal; overflow-wrap: anywhere; }
+}
+
 /* a list of facts about one thing (KeyValue): the name at the left, the value at the right */
 .rt-kv { margin: 0; font-size: var(--fs-body); line-height: var(--lh-small); }
 .rt-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
@@ -211,9 +223,8 @@ th[aria-sort="descending"] .rt-sort::after { content: "▼" / ""; color: var(--a
 
 /* the table of a chart, folded under it (ChartWithTable): the head line is the only thing drawn until it is opened */
 .chart-fold { border-top: 1px solid var(--grid); margin-top: var(--sp-16); }
-.chart-fold > summary { display: flex; align-items: center; gap: var(--sp-8); min-height: var(--tap-min); cursor: pointer; color: var(--text-2); }
-.chart-fold-count { color: var(--text-2); font-variant-numeric: tabular-nums; }
-.chart-fold-count::before { content: "\00b7"; margin-right: var(--sp-8); }
+.chart-fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); min-height: var(--tap-min); cursor: pointer; color: var(--text-2); }
+.chart-fold-count { margin-inline-start: auto; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .chart-fold[open] > summary { margin-bottom: var(--sp-8); }
 .chart-fold[open] .chart-fold-count { display: none; }
 

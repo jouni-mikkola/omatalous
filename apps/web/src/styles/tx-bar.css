@@ -47,7 +47,7 @@
 /* a phone: the search box takes its own line, the period and Suodata share the next */
 @media (max-width: 600px) {
   .tx-search { flex: 1 1 100%; max-inline-size: none; }
-  .tx-bar-main > .tx-period { flex: 1 1 0; min-width: 0; }
+  .tx-bar-main > .tx-period { flex: 1 1 9rem; min-width: 0; }
   .tx-period .tx-fchip-main { flex: 1 1 auto; min-width: 0; }
   .tx-period .tx-fchip-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }

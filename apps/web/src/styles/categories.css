@@ -7,12 +7,14 @@
 /* a merchant: the disc, the name with its category under it, the twelve months and their change beside the sum */
 .mer-who { display: flex; align-items: center; gap: var(--sp-12); min-inline-size: 0; }
 .mer-text { display: grid; min-inline-size: 0; }
-.mer-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-8); }
+.mer-line { --reach-pad: 0px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-8); }
 .mer-line .badge { margin-left: 0; }
 .mer-line a { font-weight: var(--w-strong); color: var(--text); text-decoration: none; }
 .mer-line a:hover { text-decoration: underline; }
 .mer-text .sub { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .mer-trend-cell { display: inline-flex; align-items: center; gap: var(--sp-12); }
+.rt-wrap[data-block] .mer-trend-cell { min-inline-size: 0; max-inline-size: 100%; flex-wrap: wrap; }
+.rt-wrap[data-block] .mer-trend-cell .pill { white-space: normal; max-inline-size: 100%; overflow-wrap: anywhere; }
 .merchant-table td.mer-trend { white-space: nowrap; }
 .merchant-table tbody td[data-rt="main"], .merchant-table tbody td.num { font-weight: var(--w-strong); }
 /* Säännöt: the search word takes the room left, so its placeholder reads whole */

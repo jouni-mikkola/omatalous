@@ -3,7 +3,7 @@
 
 @layer pages {
 .bal-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-32); }
-.bal-panel { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-inline-size: 0; }
+.bal-panel { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-inline-size: 0; }
 .bal-panel-head, .bal-account, .bal-card, .bal-loan { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 8rem; align-items: baseline; column-gap: var(--sp-16); }
 .bal-panel-head { padding-block-end: var(--sp-8); border-block-end: var(--stroke) solid var(--text); }
 .bal-panel-head .kicker { margin: 0; }
@@ -11,8 +11,8 @@
 .bal-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .bal-sub { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-2); }
 .bal-bad .fig, .bal-bad .fig-unit { color: var(--bad); }
-.bal-group { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-12); padding-block: var(--sp-12) var(--sp-4); }
-.bal-group .kicker { margin: 0; }
+.bal-group { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-12); padding-block: var(--sp-12) var(--sp-4); }
+.bal-group .kicker { margin: 0; overflow-wrap: anywhere; }
 .bal-group-sum { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--w-strong); font-variant-numeric: tabular-nums lining-nums; color: var(--text-2); }
 .bal-account, .bal-card, .bal-loan { padding-block: var(--sp-12); border-block-end: var(--hairline) solid var(--grid); }
 .bal-account-name { min-inline-size: 0; }
@@ -32,5 +32,10 @@
   .bal-change { grid-area: 2 / 1; justify-self: start; text-align: start; white-space: normal; }
   .bal-panel-head > .bal-change { display: none; }
   .bal-change-word { display: inline; }
+}
+@container (max-width: 17rem) {
+  .bal-panel-head, .bal-account, .bal-card, .bal-loan { grid-template-columns: minmax(0, 1fr); }
+  .bal-account-sum, .bal-head-sum, .bal-change { grid-area: auto; justify-self: start; max-inline-size: 100%; }
+  .bal-account-sum .fig, .bal-head-sum .fig { white-space: normal; overflow-wrap: anywhere; }
 }
 }

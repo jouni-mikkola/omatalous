@@ -28,9 +28,9 @@
 .rtb-note { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-small); }
 
 /* the popup of the grouping menu and of the sort choice */
-.rtb-pop { min-inline-size: 12rem; padding: var(--sp-4); border: 1px solid var(--pop-edge); border-radius: var(--radius-m); background: var(--surface); color: var(--text); box-shadow: var(--pop-shadow); }
+.rtb-pop { min-inline-size: min(12rem, 100vw - 32px); max-inline-size: calc(100vw - 32px); padding: var(--sp-4); border: 1px solid var(--pop-edge); border-radius: var(--radius-m); background: var(--surface); color: var(--text); box-shadow: var(--pop-shadow); }
 .rtb-list { margin: 0; padding: 0; outline: 0; }
-.rtb-item { display: block; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-s); color: var(--text); font-size: var(--fs-body); cursor: pointer; outline: 0; }
+.rtb-item { display: block; white-space: normal; overflow-wrap: anywhere; padding: var(--sp-8) var(--sp-12); border-radius: var(--radius-s); color: var(--text); font-size: var(--fs-body); cursor: pointer; outline: 0; }
 .rtb-item[data-focused], .rtb-item[data-hovered] { background: var(--control-hover); }
 /* the keyboard's row wears the accent ring inside its edge, which the pointer's row does not */
 .rtb-item[data-focus-visible] { outline: var(--ring) solid var(--accent); outline-offset: calc(var(--ring) * -1); }
